@@ -1759,17 +1759,6 @@ function commitG(ng){
   if(mode==="online"&&T)T.presence({game:G}).catch(()=>{});
   render();
 }
-// a new 방장 who doesn't have the running game (the old one left): back to the waiting room
-let engLostAt=0;
-function engGuard(){
-  if(mode!=="online"||!G||G.phase!=="play"||ownerCid()!==myCid)return;
-  if(ENG&&ENG.gid===G.gid){engLostAt=0;return}
-  if(loadEng(G.gid)){engLostAt=0;sentHand.clear();sendHands();return}
-  if(!engLostAt){engLostAt=Date.now();return}
-  if(Date.now()-engLostAt<3000)return;engLostAt=0;
-  commitG({phase:"lobby",players:G.players.map(p=>({cid:p.cid,name:p.name,ready:p.cid===myCid}))});
-  toast("이전 방장이 나가서 이번 판을 이어갈 수 없어요. 대기실로 돌아왔어요.");
-}
 /* ---------- online ---------- */
 function attach(t){
   T=t;
@@ -1923,7 +1912,7 @@ function checkOwnerAway(){
   const own=ownerCid();
   if(!own||own===myCid||presentCids().has(own)){ownerGoneAt=0;return}
   if(!ownerGoneAt){ownerGoneAt=Date.now();return}
-  if(Date.now()-ownerGoneAt<60000)return;
+  if(Date.now()-ownerGoneAt<(G.phase==="play"?20000:60000))return;
   ownerGoneAt=0;
   const name=(G.players.find(p=>p.cid===own)||{}).name||"방장";
   commitG(Object.assign(clone(G),{owner:myCid}));
@@ -2235,9 +2224,19 @@ function sendHands(){
     T.dm(p.peer,{t:"hand",gid:ENG.gid,seq:ENG.seq,cards});
   }
 }
+let earlyHand=null;
 function onDm(from,m){
-  if(!m||m.t!=="hand"||!G||m.gid!==G.gid||!isInt(m.seq,1,1e9)||!Array.isArray(m.cards)||m.cards.length>60||!m.cards.every(validCard))return;
-  const p=peers.find(x=>x.peer===from);if(!p||peerCid(p)!==ownerCid())return;   // only the 방장 deals
+  if(m&&m.t==="hand"&&G&&m.gid!==G.gid&&isInt(m.gid,1,2e9)){earlyHand={from,m,at:Date.now()};return}   // the table for it hasn't arrived yet
+  if(!m||!G||m.gid!==G.gid)return;
+  const p=peers.find(x=>x.peer===from),pc=p&&peerCid(p);if(!pc)return;
+  // a new 방장 asks for my cards to carry the game on; I answer only the 방장
+  // (it may ask before the change of 방장 reaches me: then its own newer table says it is the 방장)
+  if(m.t==="handreq"){const pg=p.presence&&p.presence.game,isNew=pc===ownerCid()||(pg&&pg.owner===pc&&pg.gid===G.gid&&validG(pg)&&better(pg,G));
+    if(isNew&&myHandGid===G.gid&&T)T.dm(from,{t:"myhand",gid:G.gid,cards:myHand.slice()});return}
+  if(m.t==="handplease"){if(ownerCid()===myCid&&runsGame()&&ENG.hands[pc]){sentHand.delete(pc);sendHands()}return}
+  if(m.t==="myhand"){if(ownerCid()===myCid&&handPool.gid===m.gid&&Array.isArray(m.cards)&&m.cards.length<=60&&m.cards.every(validCard))handPool.set(pc,m.cards.slice());return}
+  if(m.t!=="hand"||!isInt(m.seq,1,1e9)||!Array.isArray(m.cards)||m.cards.length>60||!m.cards.every(validCard))return;
+  if(pc!==ownerCid())return;   // only the 방장 deals
   if(myHandGid===m.gid&&m.seq<myHandSeq)return;
   myHand=m.cards;myHandGid=m.gid;myHandSeq=m.seq;render();
 }
@@ -2270,7 +2269,7 @@ function engRemove(cid){
   engPublish();
 }
 function loadEng(gid){
-  try{const e=JSON.parse(store.get("oc-eng-"+code)||"null");if(!e||e.gid!==gid||!e.hands)return false;
+  try{const e=JSON.parse(store.get("oc-eng-"+code)||"null");if(!e||e.gid!==gid||!e.hands||(G&&G.st&&e.seq<G.st.seq))return false;
     for(const k in e.stats)e.stats[k].feats=new Set(e.stats[k].feats||[]);ENG=e;return true}catch(e){return false}
 }
 const runsGame=()=>!!G&&G.phase==="play"&&!!ENG&&ENG.gid===G.gid&&(mode==="ai"||ownerCid()===myCid);
@@ -2387,6 +2386,69 @@ function blip(f1,f2,dur,vol,type,delay){
   o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(S.master);o.start(t);o.stop(t+dur+.03);
+}
+
+/* My cards must match the count everyone sees. If they don't (a private message got lost, or the
+   cards came before the table), use the early copy or ask the 방장 to send them again. */
+let handAskAt=0;
+setInterval(()=>{
+  if(mode!=="online"||!G||G.phase!=="play"||!G.st||!T||runsGame())return;
+  const st=G.st;if(!st.order.includes(myCid)||(st.out&&st.out[myCid]))return;
+  if(earlyHand&&earlyHand.m.gid===G.gid){const e=earlyHand;earlyHand=null;onDm(e.from,e.m)}
+  const ok=myHandGid===G.gid&&myHand.length===st.counts[myCid];
+  if(ok){handAskAt=0;return}
+  if(!handAskAt){handAskAt=Date.now();return}           // give a normal update a moment to arrive
+  if(Date.now()-handAskAt<1500)return;
+  const o=peerByCid(ownerCid());if(o){T.dm(o.peer,{t:"handplease",gid:G.gid});handAskAt=Date.now()}
+},500);
+
+/* ---------- a new 방장 carries on the game ----------
+   The 방장 who ran the game dropped and the role passed on. Nobody else ever had the whole game, so
+   the new 방장 asks each player for their own cards (privately) and rebuilds it from those plus the
+   table everyone sees. Cards of someone who is gone (usually the old 방장) are unknown: they get the
+   same number of cards from what is left. */
+const handPool=new Map();handPool.gid=0;
+let engLostAt=0;
+function askHands(){
+  if(!T||!G||!G.st)return;
+  for(const c of G.st.order){
+    if(c===myCid||isBot(c)||handPool.has(c)||(G.st.out&&G.st.out[c]))continue;
+    const p=peerByCid(c);if(p)T.dm(p.peer,{t:"handreq",gid:G.gid});
+  }
+}
+function engGuard(){
+  if(mode!=="online"||!G||G.phase!=="play"||!G.st)return;
+  if(ownerCid()!==myCid){if(ENG&&ENG.gid===G.gid&&!ENG.over)ENG=null;engLostAt=0;return}   // someone else runs it now
+  if(ENG&&ENG.gid===G.gid){engLostAt=0;return}
+  // my own saved copy (I am the 방장 and refreshed): carry on, and send the table again in case
+  // the last change never went out before the page closed
+  if(loadEng(G.gid)){engLostAt=0;sentHand.clear();ENG.turnAt=Date.now();engPublish();return}
+  if(!engLostAt||handPool.gid!==G.gid){engLostAt=Date.now();handPool.clear();handPool.gid=G.gid;askHands();return}
+  const pr=presentCids(),need=G.st.order.filter(c=>c!==myCid&&!isBot(c)&&!(G.st.out&&G.st.out[c])&&pr.has(c));
+  // everyone here must answer (we keep asking); only someone gone for good is given new cards
+  if(need.every(c=>handPool.has(c))||Date.now()-engLostAt>20000){engLostAt=0;engRebuild();return}
+  askHands();
+}
+setInterval(()=>{if(mode==="online")engGuard()},1000);
+function engRebuild(){
+  const st=G.st,order=st.order.slice(),hands={},used=new Set();
+  const put=(c,cards)=>{const ok=(cards||[]).filter(x=>validCard(x)&&!used.has(x));ok.forEach(x=>used.add(x));hands[c]=ok};
+  put(myCid,myHandGid===G.gid?myHand:[]);
+  for(const [c,cards] of handPool)if(order.includes(c)&&c!==myCid)put(c,cards);
+  const disc=[];used.add(st.top);if(st.under&&validCard(st.under)&&!used.has(st.under)){disc.push(st.under);used.add(st.under)}disc.push(st.top);
+  const rest=shuffle(newDeck().filter(x=>!used.has(x)));
+  for(const c of order){if(hands[c]&&(handPool.has(c)||c===myCid))continue;const n=st.out&&st.out[c]?0:(st.counts[c]||0);hands[c]=rest.splice(0,n)}
+  const stats={};for(const c of order)stats[c]={drew:0,maxHand:hands[c].length,counters:0,sevens:0,kRun:0,feats:new Set()};
+  // requests already sitting in everyone's presence belong to the old game: don't replay them
+  const lastAct={};for(const p of peers){const c=peerCid(p),a=p.presence&&p.presence.act;if(c&&a&&isInt(a.n,1,1e15))lastAct[c]=a.n}
+  const names=Object.fromEntries(G.players.map(p=>[p.cid,p.name]));for(const c of order)if(!names[c])names[c]="?";
+  const outs=Object.values(st.out||{}).map(Number).filter(n=>n>0);
+  ENG={gid:G.gid,seq:st.seq,deck:rest,disc,hands,order,names,turn:Math.max(0,order.indexOf(st.turn)),dir:st.dir===-1?-1:1,atk:Math.max(0,st.atk|0),chain:[],
+    suit:SUITS.includes(st.suit)?st.suit:null,called:Object.assign({},st.called||{}),out:Object.assign({},st.out||{}),outN:outs.length?Math.max(...outs):0,watch:null,stats,lastAct,
+    log:[],ev:{n:((st.ev&&st.ev.n)||0)+1,k:"takeover",text:`${myName}님이 방장을 이어받아서 하던 판을 이어가요.`,who:myCid},turnAt:Date.now(),over:false,lastWho:st.lastWho||null};
+  if(ENG.out[engCur()])engStep(1);
+  engSetWatch();sentHand.clear();handPool.clear();engPublish();
+  toast("방장을 이어받았어요. 하던 판을 그대로 이어가요.");
 }
 
 // screen theme: auto (follow the phone), light, dark; kept on this device
@@ -2522,7 +2584,7 @@ function renderGame(){
     // big notice in the middle of everyone's screen
     if(lastGidSeen===G.gid&&(ev.k==="call"||ev.k==="catch"||ev.k==="nocall")){
       const who=(G.players.find(x=>x.cid===ev.who)||{}).name||"";
-      shout(ev.k==="call"?`${who}: 라스트 카드!`:ev.k==="catch"?`${who}: 라스트 카드! 잡았다!`:`${who}님 라스트 카드를 안 외쳐서 ${CALL_PEN}장!`,ev.k);
+      shout(ev.k==="call"?`${who} 라스트 카드!`:ev.k==="catch"?`${who} 잡았다!`:`${who} 안 외침! +${CALL_PEN}장`,ev.k);
     }
     lastGidSeen=G.gid;
   }
@@ -2586,8 +2648,7 @@ function renderGame(){
   }else{const p=G.players.find(x=>x.cid===cur)||{name:(G.final||[]).find(x=>x.cid===cur)?.name||""};note=curAway?`${p.name}님 연결이 끊겼어요. 다시 들어올 때까지 기다려요.`:p.name?`${p.name}님 차례예요.`:""}
   $("handNote").textContent=note;
   // catching someone else who is about to go down to one card
-  $("catchBtn").hidden=!canCatch;
-  if(canCatch){const p=G.players.find(x=>x.cid===w.cid);setHTML($("catchBtn"),`라스트 카드!<small>${esc(p?p.name:"")}님이 2장이에요. 먼저 누르면 ${CALL_PEN}장을 먹여요</small>`)}
+  $("catchBtn").hidden=true;   // catching is done with the 라스트 카드 button under my cards
   // banner
   if(over)$("statusMain").textContent="게임 종료";
   else if(!meIn)$("statusMain").textContent=mode==="online"&&!seated()?"관전 중":"게임 중";
@@ -3455,6 +3516,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.4",time:"15:59",date:"2026.11.29",items:[
+    "게임 시작 때 내 카드가 0장으로 보이고 차례가 멈추던 문제를 고쳤어요. 내 카드 수가 판과 다르면 방장에게 자동으로 다시 받아와요.",
+    "방장이 튕겨서 20초 넘게 안 돌아오면 다음 사람이 방장을 이어받고, 하던 판을 그대로 이어가요. 남은 사람들의 카드는 그대로예요. 튕긴 방장의 카드는 같은 장수만큼 새로 받아요.",
+    "방장이 새로고침했을 때 다른 사람 화면에 카드 장수가 하나 다르게 보이던 문제를 고쳤어요.",
+    "화면 아래에 따로 뜨던 큰 잡기 버튼을 없앴어요. 잡기는 내 카드 아래 '라스트 카드' 버튼으로 해요. 알림 문구도 한 줄로 짧게 줄였어요."]},
   {ver:"1.3",time:"15:39",date:"2026.11.29",items:[
     "봇전 중에 새로고침해도 하던 판이 그대로 이어져요. 나가기를 누르면 저장된 판은 지워져요.",
     "온라인에서 누가 튕기면 다른 사람들은 계속 하다가, 그 사람 차례가 오면 돌아올 때까지 기다려요. 예전처럼 대신 한 장을 뽑지 않아요. 화면에 '○○님 기다리는 중'이 보여요.",
@@ -3794,7 +3860,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-11-29d";
+const APP_VER="oc-2026-11-29e";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
