@@ -813,9 +813,9 @@ button.chip:hover{border-color:var(--accent)}
 .homeback{margin:4px 0 0;font-size:13.5px}.homeback a{color:var(--accent);font-weight:700;text-decoration:none}.homeback a:hover{text-decoration:underline}
 
 /* "라스트 카드!" notice for everyone */
-.shout{position:fixed;left:50%;top:38%;z-index:32;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
-  padding:14px 26px;border-radius:20px;background:#e0533d;color:#fff;font:400 clamp(22px,6vw,34px) var(--f-display);text-align:center;white-space:nowrap;
-  box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 0 4px rgba(255,255,255,.85)}
+.shout{position:fixed;left:50%;top:34%;z-index:32;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+  padding:7px 16px;border-radius:14px;background:#e0533d;color:#fff;font:400 clamp(15px,4vw,21px) var(--f-display);text-align:center;white-space:nowrap;
+  box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.85)}
 .shout.catch,.shout.nocall{background:#2b2f36}
 .shout.in{animation:shoutIn 1.8s cubic-bezier(.2,.9,.3,1.2) forwards}
 @keyframes shoutIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
@@ -1824,7 +1824,7 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
   }finally{joining=false;$("createBtn").disabled=$("joinBtn").disabled=$("watchBtn").disabled=$("pwGo").disabled=false}
   hidePwBox();
   tablePw=pw;if(pw)store.set("oc-pw-"+c,pw);
-  store.set("oc-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));
+  store.set("oc-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));store.set("oc-ai","");
   mySpec=!fresh&&!!spec;store.set("oc-spec-"+c,mySpec?"1":"");
   mode="online";code=c;creating=fresh;G=restoreG||null;mePeer=null;peers=[];myReady=false;ENG=null;myHand=[];myHandGid=0;myHandSeq=0;
   boards.clear();lastK.clear();resetViews();chatReset(c);
@@ -1983,6 +1983,7 @@ function kick(cid){
   const ng=clone(G);ng.players=ng.players.filter(x=>x.cid!==cid);ng.banned=[...(G.banned||[]),cid].slice(-50);
   if(!ng.players.length)return;
   commitG(ng);toast(`${name}님을 내보냈어요.`);
+  if(p&&G.phase==="play")engRemove(cid);
 }
 // switch between watching and playing (watching only from the waiting room; the 방장 always plays)
 function setSpec(on){
@@ -2009,7 +2010,7 @@ function setPublic(pub){
 }
 function leave(){
   stopBot();chatClear();rejoining=false;tablePw="";$("suitPick").hidden=true;
-  store.set("oc-last-"+myCid,"");   // I left on purpose: a refresh shouldn't pull me back in
+  store.set("oc-last-"+myCid,"");store.set("oc-ai","");   // I left on purpose: a refresh shouldn't pull me back in
   if(T){T.leave().catch(()=>{});T=null}
   if(code)store.set("oc-spec-"+code,"");$("people").hidden=true;
   mode=null;G=null;code=null;mePeer=null;peers=[];mySpec=false;ENG=null;myHand=[];myHandGid=0;sel=null;pendingAct=null;
@@ -2221,7 +2222,7 @@ function engPublish(){
   if(ENG.over)ng.final=engFinal().map(f=>{const u=f.cid===myCid?ACC.uid:mode==="online"?uidOf(f.cid):null;if(isUUID(u))f.uid=u;return f});
   if(ENG.hands[myCid]){myHand=ENG.hands[myCid].slice();myHandGid=ENG.gid;myHandSeq=ENG.seq}   // before drawing the table
   commitG(ng);sendHands();saveEng();
-  if(mode==="ai")botKick();
+  if(mode==="ai"){saveAi();botKick()}
 }
 function sendHands(){
   if(!ENG||!G||G.gid!==ENG.gid)return;
@@ -2244,6 +2245,29 @@ function onDm(from,m){
 function saveEng(){
   if(mode!=="online"||!ENG||!code)return;
   try{store.set("oc-eng-"+code,JSON.stringify(Object.assign({},ENG,{stats:Object.fromEntries(Object.entries(ENG.stats).map(([k,v])=>[k,Object.assign({},v,{feats:[...v.feats]})]))})))}catch(e){}
+}
+// bot games are kept on this device too, so a refresh carries on (cleared when leaving)
+function saveAi(){
+  if(mode!=="ai"||!ENG||!G)return;
+  if(ENG.over){store.set("oc-ai","");return}
+  try{store.set("oc-ai",JSON.stringify({at:Date.now(),botLevel,G,eng:Object.assign({},ENG,{stats:Object.fromEntries(Object.entries(ENG.stats).map(([k,v])=>[k,Object.assign({},v,{feats:[...v.feats]})]))})}))}catch(e){}
+}
+function restoreAi(){
+  let d=null;try{d=JSON.parse(store.get("oc-ai")||"null")}catch(e){}
+  if(!d||!d.eng||!d.G||Date.now()-d.at>6*3600e3||!d.eng.hands||!d.eng.hands[myCid]){store.set("oc-ai","");return false}
+  for(const k in d.eng.stats)d.eng.stats[k].feats=new Set(d.eng.stats[k].feats||[]);
+  stopBot();mode="ai";botLevel=BOTLV[d.botLevel]?d.botLevel:"normal";ENG=d.eng;ENG.turnAt=Date.now();G=d.G;overDismissed=null;sel=null;
+  myHand=ENG.hands[myCid].slice();myHandGid=ENG.gid;myHandSeq=ENG.seq;
+  render();botKick();toast("하던 봇전을 이어서 해요.");return true;
+}
+// the 방장 removed a player during a game: their cards go back into the deck and they finish last
+function engRemove(cid){
+  if(!runsGame()||ENG.over||!ENG.hands[cid]||ENG.out[cid])return;
+  const wasTurn=engCur()===cid;engBust(cid);
+  ENG.ev.text=`${ENG.names[cid]}님이 내보내져서 게임에서 빠졌어요.`;ENG.log[ENG.log.length-1]=ENG.ev.text;
+  const act=engActive();if(act.length===1)engFinish(act[0],"last");
+  else{if(wasTurn)engStep(1);engSetWatch()}
+  engPublish();
 }
 function loadEng(gid){
   try{const e=JSON.parse(store.get("oc-eng-"+code)||"null");if(!e||e.gid!==gid||!e.hands)return false;
@@ -2282,12 +2306,8 @@ function startGame(players){
   G=Object.assign({v:0},G,{players:players.map(p=>({cid:p.cid,name:p.name}))});
   engPublish();
 }
-// the 방장's page: a player who is gone on their turn draws after 15 s so the game goes on
-setInterval(()=>{
-  if(mode!=="online"||!runsGame()||ENG.over)return;
-  const c=engCur();
-  if(isAway(c)&&Date.now()-ENG.turnAt>15000){engAct(c,{k:"draw"});toast(`${ENG.names[c]}님이 자리에 없어서 대신 뽑았어요.`)}
-},1000);
+// A player who dropped is waited for: the others play on until it's that player's turn, then wait.
+
 
 /* ---------- bots ---------- */
 function stopBot(){botGen++;for(const t of botTimers)clearTimeout(t);botTimers=[]}
@@ -2348,7 +2368,7 @@ function startAI(level,bots){
   if(BAN.info){$("banned").hidden=false;return}
   myName=nick;store.set("yd-nick",nick);
   stopBot();botLevel=BOTLV[level]?level:"normal";store.set("oc-ailevel",botLevel);store.set("oc-aibots",String(bots));
-  mode="ai";overDismissed=null;sel=null;G=null;ENG=null;
+  mode="ai";overDismissed=null;sel=null;G=null;ENG=null;store.set("oc-last-"+myCid,"");
   const names=shuffle(BOT_NAMES[botLevel].slice());
   const players=[{cid:myCid,name:nick}];for(let i=0;i<bots;i++)players.push({cid:"bot"+(i+1),name:names[i]});
   G={v:0,phase:"lobby",players};startGame(players);
@@ -2492,7 +2512,7 @@ function renderGame(){
   show("game");
   const st=G.st;if(!st){return}
   const over=G.phase==="over",meIn=st.order.includes(myCid)&&(mode==="ai"||seated());
-  const pr=presentCids(),cur=st.turn,hand=sortHand(handNow());
+  const pr=presentCids(),cur=st.turn,hand=sortHand(handNow()),curAway=mode==="online"&&!isBot(cur)&&!pr.has(cur)&&!over;
   // new events: sounds and a little motion
   if(G.gid!==lastGid){lastGid=G.gid;lastEvN=0;dealAnim=Date.now();sel=null;sfx("deal");evLog.length=0}
   const ev=st.ev||{};
@@ -2563,7 +2583,7 @@ function renderGame(){
     if(canCall)note="카드가 2장이에요. 내기 전에 '라스트 카드'를 먼저 눌러요! 늦으면 다른 사람이 먼저 누를 수 있어요.";
     else if(!legal.size)note=st.atk>0?"막을 카드가 없어요. 카드를 먹어야 해요.":"낼 카드가 없어요. 한 장 뽑아요.";
     else note=st.atk>0?"같거나 더 센 공격 카드로 받아치거나(2에는 같은 무늬 3으로 막기) 카드를 먹어요.":"낼 카드를 누르고 '내기'를 눌러요. 한 번 더 누르면 바로 내요.";
-  }else{const p=G.players.find(x=>x.cid===cur);note=p?`${p.name}님 차례예요.`:""}
+  }else{const p=G.players.find(x=>x.cid===cur)||{name:(G.final||[]).find(x=>x.cid===cur)?.name||""};note=curAway?`${p.name}님 연결이 끊겼어요. 다시 들어올 때까지 기다려요.`:p.name?`${p.name}님 차례예요.`:""}
   $("handNote").textContent=note;
   // catching someone else who is about to go down to one card
   $("catchBtn").hidden=!canCatch;
@@ -2571,7 +2591,7 @@ function renderGame(){
   // banner
   if(over)$("statusMain").textContent="게임 종료";
   else if(!meIn)$("statusMain").textContent=mode==="online"&&!seated()?"관전 중":"게임 중";
-  else $("statusMain").textContent=myTurn?"내 차례":`${(G.players.find(x=>x.cid===cur)||{}).name||""}님 차례`;
+  else $("statusMain").textContent=myTurn?"내 차례":curAway?`${(G.players.find(x=>x.cid===cur)||{}).name||""}님 기다리는 중`:`${(G.players.find(x=>x.cid===cur)||{}).name||""}님 차례`;
   $("statusSub").textContent=`${st.order.length}명 · 남은 카드 ${st.deckN}장`;
   $("joinPlayBtn").hidden=true;
   setHTML($("ocLog"),evLog.slice().reverse().map(t=>`<li>${esc(t)}</li>`).join(""));
@@ -3435,6 +3455,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.3",time:"15:39",date:"2026.11.29",items:[
+    "봇전 중에 새로고침해도 하던 판이 그대로 이어져요. 나가기를 누르면 저장된 판은 지워져요.",
+    "온라인에서 누가 튕기면 다른 사람들은 계속 하다가, 그 사람 차례가 오면 돌아올 때까지 기다려요. 예전처럼 대신 한 장을 뽑지 않아요. 화면에 '○○님 기다리는 중'이 보여요.",
+    "돌아오지 않는 사람은 방장이 내보낼 수 있어요. 게임 중에 내보내면 그 사람 카드는 덱으로 돌아가고 꼴찌가 돼요.",
+    "'라스트 카드!' 알림 크기를 작게 줄였어요."]},
   {ver:"1.2",time:"15:32",date:"2026.11.29",items:[
     "다른 사람이 카드 2장이 되면 내 카드 아래 '라스트 카드' 버튼이 '라스트 카드! (잡기)'로 바뀌어 켜져요. 그 사람보다 먼저 누르면 그 사람이 2장을 먹어요.",
     "잡기 버튼이 켜지는 시간을 내 화면 기준으로 바꿨어요. 휴대폰마다 시계가 조금 달라도 늦게 켜지지 않아요.",
@@ -3769,7 +3794,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-11-29c";
+const APP_VER="oc-2026-11-29d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
@@ -3801,6 +3826,7 @@ render();
   const age=Date.now()-last.at;
   if(/^[A-Z0-9]{4}$/.test(h)?(last.code===h&&age<3*3600e3):age<30*60e3)autoRejoin(last.code);
 })();
+if(!mode)restoreAi();
 })();
 </script>
 </body>
