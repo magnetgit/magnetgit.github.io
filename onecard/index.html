@@ -722,7 +722,7 @@ button.chip:hover{border-color:var(--accent)}
 #game .ctable{position:relative;margin-top:12px;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;
   background:radial-gradient(120% 90% at 50% 35%,var(--felt) 0%,var(--felt2) 100%);border:10px solid var(--rim);box-shadow:inset 0 0 0 2px var(--rim2),inset 0 12px 40px rgba(0,0,0,.45),var(--shadow-lg);color:#fff}
 .opps{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
-.opps[data-n="1"]{--n:1}.opps[data-n="2"]{--n:2}.opps[data-n="3"]{--n:3}.opps[data-n="4"]{--n:4}
+.opps[data-n="1"]{--n:1}.opps[data-n="2"]{--n:2}.opps[data-n="3"]{--n:3}.opps[data-n="4"]{--n:4}.opps[data-n="5"]{--n:5}.opps[data-n="6"]{--n:6}.opps[data-n="7"]{--n:7}
 .opp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.12);min-width:0;transition:box-shadow .2s,background .2s}
 .opp.turn{background:rgba(255,215,110,.16);box-shadow:0 0 0 2px #f2c94c,0 0 18px rgba(242,201,76,.45)}
 .opp.out{opacity:.5}
@@ -798,6 +798,9 @@ button.chip:hover{border-color:var(--accent)}
   .mid{--cw:62px;min-height:110px;gap:14px}
   .hand{--cw:56px}
   .opps{gap:6px}.opp{padding:6px 4px}.opp .onm{font-size:12.5px}
+  /* 5 or more others: two rows of up to four */
+  .opps[data-n="5"],.opps[data-n="6"],.opps[data-n="7"]{--n:4}
+  .opps[data-n="5"] .opp,.opps[data-n="6"] .opp,.opps[data-n="7"] .opp{padding:4px 3px}
   .opp .fan{height:28px}.card.mini{--cw:18px}
   .acts .btn{min-width:0;flex:1}
   .oclog{display:none}
@@ -844,7 +847,7 @@ button.chip:hover{border-color:var(--accent)}
   <section id="home">
     <div class="hero">
       <div>
-        <p class="eyebrow">가입 없이 · 2~4명 · 봇전도 가능</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../yacht-dice/">요트 다이스</a></p>
+        <p class="eyebrow">가입 없이 · 2~8명 · 봇전도 가능</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../yacht-dice/">요트 다이스</a></p>
         <p class="lead">손에 든 카드를 먼저 다 내면 이겨요. 공격 카드로 받아치고, 2장 남으면 "라스트 카드"를 먼저 외쳐요!</p>
         <div class="homelinks">
         <button id="newsBtn" class="newsline" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg><span class="nt" id="newsText"></span><span class="nb" id="newsNew" hidden>NEW</span><span class="ar" aria-hidden="true">›</span></button>
@@ -1006,7 +1009,7 @@ button.chip:hover{border-color:var(--accent)}
       <div class="row" style="justify-content:space-between"><h2 id="rulesTitle" style="margin:0">원카드 규칙</h2><button id="rulesClose" class="btn ghost small" type="button">닫기</button></div>
       <ul class="rules">
         <li><b>목표</b> 손에 든 카드를 가장 먼저 모두 내면 이겨요.</li>
-        <li><b>나눠 주기</b> 조커 2장을 포함한 54장. 2명은 7장, 3명은 6장, 4명은 5장씩 받아요.</li>
+        <li><b>나눠 주기</b> 2~4명은 조커 2장을 포함한 54장 한 벌, 5~8명은 두 벌(108장)을 써요. 2명 7장, 3명 6장, 4명 5장, 5~6명 6장, 7~8명 5장씩 받아요.</li>
         <li><b>내기</b> 맨 위 카드와 <b>무늬</b>나 <b>숫자</b>가 같은 카드를 한 장 내요. 조커는 언제든 낼 수 있어요. 낼 카드가 없으면 한 장 뽑고 차례가 넘어가요.</li>
         <li><b>공격</b> 2는 2장, A는 3장, ♠A는 5장, 흑백 조커는 5장, 컬러 조커는 7장을 다음 사람에게 먹여요.</li>
         <li><b>받아치기</b> 공격을 받으면 같거나 센 공격 카드로 받아쳐서 다음 사람에게 넘길 수 있어요(장수가 쌓여요). 2에는 아무 2나 같은 무늬 A, A에는 아무 A, ♠A에는 조커만, 조커에는 같거나 센 조커만 돼요.</li>
@@ -1215,7 +1218,7 @@ button.chip:hover{border-color:var(--accent)}
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const MAXP=4;
+const MAXP=8;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1703,7 +1706,7 @@ function validG(g){
     if(g.banned!==undefined&&(!Array.isArray(g.banned)||g.banned.length>50||!g.banned.every(c=>typeof c==="string"&&c.length<=40)))return false;
     if(g.phase==="over"){
       if(!Array.isArray(g.final)||!g.final.length||g.final.length>MAXP)return false;
-      for(const f of g.final)if(!f||typeof f.cid!=="string"||typeof f.name!=="string"||f.name.length>12||!isInt(f.rank,1,4)||!isInt(f.cards,0,60)||typeof f.bust!=="boolean"||(f.uid!==undefined&&!isUUID(f.uid)))return false;
+      for(const f of g.final)if(!f||typeof f.cid!=="string"||typeof f.name!=="string"||f.name.length>12||!isInt(f.rank,1,8)||!isInt(f.cards,0,60)||typeof f.bust!=="boolean"||(f.uid!==undefined&&!isUUID(f.uid)))return false;
     }
     return true;
   }catch(e){return false}
@@ -2009,25 +2012,29 @@ function leave(){
 
 /* ---------- cards and rules ----------
    54 cards: 4 suits x A..K, plus a black joker (JB) and a colour joker (JC).
-   A card is a short string: suit letter + rank ("S10", "HA", "DK") or "JB" / "JC". */
+   A card is a short string: suit letter + rank ("S10", "HA", "DK") or "JB" / "JC".
+   With 5 or more players two decks are used; the second copy of a card ends in "*" ("SA*"),
+   so every card is still unique. The rules only look at the card without the "*". */
 const SUITS=["S","H","D","C"],RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const SUIT_CH={S:"♠",H:"♥",D:"♦",C:"♣"},SUIT_NAME={S:"스페이드",H:"하트",D:"다이아",C:"클로버"};
-const isJoker=c=>c==="JB"||c==="JC";
+const cBase=c=>typeof c==="string"&&c.endsWith("*")?c.slice(0,-1):c;
+const isJoker=c=>{const b=cBase(c);return b==="JB"||b==="JC"};
 const cSuit=c=>isJoker(c)?null:c[0];
-const cRank=c=>isJoker(c)?"JK":c.slice(1);
-const validCard=c=>typeof c==="string"&&(isJoker(c)||(SUITS.includes(c[0])&&RANKS.includes(c.slice(1))));
+const cRank=c=>isJoker(c)?"JK":cBase(c).slice(1);
+const validCard=c=>{if(typeof c!=="string"||c.length>5)return false;const b=cBase(c);return b==="JB"||b==="JC"||(SUITS.includes(b[0])&&RANKS.includes(b.slice(1)))};
 // how many cards an attack card makes the next player take
-function power(c){if(c==="JC")return 7;if(c==="JB")return 5;if(c==="SA")return 5;const r=cRank(c);return r==="A"?3:r==="2"?2:0}
+function power(c){c=cBase(c);if(c==="JC")return 7;if(c==="JB")return 5;if(c==="SA")return 5;const r=cRank(c);return r==="A"?3:r==="2"?2:0}
 const isAttack=c=>power(c)>0;
-function cardName(c){if(c==="JC")return"컬러 조커";if(c==="JB")return"흑백 조커";return SUIT_CH[cSuit(c)]+cRank(c)}
+function cardName(c){c=cBase(c);if(c==="JC")return"컬러 조커";if(c==="JB")return"흑백 조커";return SUIT_CH[cSuit(c)]+cRank(c)}
 // Korean particles after a card name, by how the last part is read (삼, 육, 칠, 팔, 십 end in a consonant)
 const BAT={"3":1,"6":1,"7":2,"8":2,"10":1};   // 1 = consonant, 2 = ㄹ
 const josa=(c,a,b)=>{const k=isJoker(c)?0:BAT[cRank(c)]||0;return k?a:b};
 const eul=c=>cardName(c)+josa(c,"을","를");
 const ro=c=>cardName(c)+(isJoker(c)?"로":BAT[cRank(c)]===1?"으로":"로");
-function newDeck(){const d=[];for(const s of SUITS)for(const r of RANKS)d.push(s+r);d.push("JB","JC");return shuffle(d)}
+function newDeck(decks){const d=[];for(let k=0;k<(decks||1);k++){const m=k?"*":"";for(const s of SUITS)for(const r of RANKS)d.push(s+r+m);d.push("JB"+m,"JC"+m)}return shuffle(d)}
+const decksFor=n=>n>=5?2:1;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const DEAL={2:7,3:6,4:5},BUST=20,TAKE_MAX=20,CALL_PEN=2;
+const DEAL={2:7,3:6,4:5,5:6,6:6,7:5,8:5},BUST=20,TAKE_MAX=20,CALL_PEN=2;
 /* What may be played on the table now (st: {top, suit, atk}).
    Under attack: a stronger-or-equal attack card that answers it, or a 3 of the same suit on a 2.
      on a 2: any 2, the A of the same suit, or a joker · on an A: any A or a joker
@@ -2035,7 +2042,7 @@ const DEAL={2:7,3:6,4:5},BUST=20,TAKE_MAX=20,CALL_PEN=2;
    Otherwise: same suit (or the suit named with a 7), same rank, or a joker. After a joker, anything. */
 function canCounter(top,c){
   if(isJoker(c))return power(c)>=power(top);
-  if(isJoker(top)||top==="SA")return false;
+  if(isJoker(top)||cBase(top)==="SA")return false;
   const tr=cRank(top),r=cRank(c);
   if(tr==="2")return r==="2"||(r==="A"&&cSuit(c)===cSuit(top));
   if(tr==="A")return r==="A";
@@ -2058,12 +2065,12 @@ function sortHand(h){return h.slice().sort((a,b)=>{const ja=isJoker(a),jb=isJoke
    with only the number of cards each player holds; each player is sent their own hand privately. */
 let ENG=null;
 function engNew(gid,players){
-  const order=shuffle(players.map(p=>p.cid)),deck=newDeck(),hands={},stats={};
+  const decks=decksFor(players.length),order=shuffle(players.map(p=>p.cid)),deck=newDeck(decks),hands={},stats={};
   const n=DEAL[order.length]||5;
   for(const c of order){hands[c]=deck.splice(0,n);stats[c]={drew:0,maxHand:n,counters:0,sevens:0,kRun:0,feats:new Set()}}
   // the first face-up card is never a joker
   let i=deck.findIndex(c=>!isJoker(c));const top=deck.splice(i,1)[0];
-  ENG={gid,seq:1,deck,disc:[top],hands,order,names:Object.fromEntries(players.map(p=>[p.cid,p.name])),turn:Math.floor(Math.random()*order.length),dir:1,
+  ENG={gid,seq:1,decks,deck,disc:[top],hands,order,names:Object.fromEntries(players.map(p=>[p.cid,p.name])),turn:Math.floor(Math.random()*order.length),dir:1,
     atk:0,chain:[],suit:null,called:{},out:{},outN:0,watch:null,stats,lastAct:{},log:[],ev:{n:1,k:"start",text:"카드를 나눠 줬어요."},
     turnAt:Date.now(),over:false,lastWho:null};
   engSetWatch();
@@ -2185,7 +2192,7 @@ function engAct(cid,a){
 function engPublic(){
   const counts={},called={},out={};
   for(const c of ENG.order){counts[c]=ENG.hands[c].length;if(ENG.called[c]&&ENG.hands[c].length<=2)called[c]=true;if(ENG.out[c])out[c]=ENG.out[c]}
-  return{seq:ENG.seq,order:ENG.order.slice(),turn:engCur(),dir:ENG.dir,top:engTop(),under:ENG.disc.length>1?ENG.disc[ENG.disc.length-2]:null,suit:ENG.suit,atk:ENG.atk,
+  return{seq:ENG.seq,decks:ENG.decks||1,order:ENG.order.slice(),turn:engCur(),dir:ENG.dir,top:engTop(),under:ENG.disc.length>1?ENG.disc[ENG.disc.length-2]:null,suit:ENG.suit,atk:ENG.atk,
     counts,called,out,deckN:ENG.deck.length,watch:ENG.watch,ev:ENG.ev,lastWho:ENG.lastWho};   // the event log is kept on each page
 }
 function engFinal(){
@@ -2436,14 +2443,14 @@ function engRebuild(){
   put(myCid,myHandGid===G.gid?myHand:[]);
   for(const [c,cards] of handPool)if(order.includes(c)&&c!==myCid)put(c,cards);
   const disc=[];used.add(st.top);if(st.under&&validCard(st.under)&&!used.has(st.under)){disc.push(st.under);used.add(st.under)}disc.push(st.top);
-  const rest=shuffle(newDeck().filter(x=>!used.has(x)));
+  const decks=st.decks===2?2:1,rest=shuffle(newDeck(decks).filter(x=>!used.has(x)));
   for(const c of order){if(hands[c]&&(handPool.has(c)||c===myCid))continue;const n=st.out&&st.out[c]?0:(st.counts[c]||0);hands[c]=rest.splice(0,n)}
   const stats={};for(const c of order)stats[c]={drew:0,maxHand:hands[c].length,counters:0,sevens:0,kRun:0,feats:new Set()};
   // requests already sitting in everyone's presence belong to the old game: don't replay them
   const lastAct={};for(const p of peers){const c=peerCid(p),a=p.presence&&p.presence.act;if(c&&a&&isInt(a.n,1,1e15))lastAct[c]=a.n}
   const names=Object.fromEntries(G.players.map(p=>[p.cid,p.name]));for(const c of order)if(!names[c])names[c]="?";
   const outs=Object.values(st.out||{}).map(Number).filter(n=>n>0);
-  ENG={gid:G.gid,seq:st.seq,deck:rest,disc,hands,order,names,turn:Math.max(0,order.indexOf(st.turn)),dir:st.dir===-1?-1:1,atk:Math.max(0,st.atk|0),chain:[],
+  ENG={gid:G.gid,seq:st.seq,decks,deck:rest,disc,hands,order,names,turn:Math.max(0,order.indexOf(st.turn)),dir:st.dir===-1?-1:1,atk:Math.max(0,st.atk|0),chain:[],
     suit:SUITS.includes(st.suit)?st.suit:null,called:Object.assign({},st.called||{}),out:Object.assign({},st.out||{}),outN:outs.length?Math.max(...outs):0,watch:null,stats,lastAct,
     log:[],ev:{n:((st.ev&&st.ev.n)||0)+1,k:"takeover",text:`${myName}님이 방장을 이어받아서 하던 판을 이어가요.`,who:myCid},turnAt:Date.now(),over:false,lastWho:st.lastWho||null};
   if(ENG.out[engCur()])engStep(1);
@@ -2508,7 +2515,7 @@ function renderLobby(){
     $("startBtn").disabled=!allReady||G.players.length<2;
     $("startBtn").textContent=G.players.length===1?"2명부터 시작":`게임 시작 (${G.players.length}명)`;
     const notReady=G.players.filter(p=>p.cid!==host&&!p.ready).map(p=>p.name);
-    $("lobbyMsg").textContent=allReady?(G.players.length===1?"친구를 기다리는 중이에요(2~4명). 혼자라면 처음 화면의 봇과 대결을 해 보세요. 코드를 보낸 뒤에는 이 화면으로 돌아와 주세요. 다른 앱에 가 있으면(특히 아이폰) 연결이 멈춰서 친구가 들어오지 못해요.":"모두 준비됐어요. 시작해 주세요."):`준비를 기다리는 중: ${notReady.join(", ")}`;
+    $("lobbyMsg").textContent=allReady?(G.players.length===1?"친구를 기다리는 중이에요(2~8명). 혼자라면 처음 화면의 봇과 대결을 해 보세요. 코드를 보낸 뒤에는 이 화면으로 돌아와 주세요. 다른 앱에 가 있으면(특히 아이폰) 연결이 멈춰서 친구가 들어오지 못해요.":"모두 준비됐어요. 시작해 주세요."):`준비를 기다리는 중: ${notReady.join(", ")}`;
   }else{
     $("startBtn").hidden=true;$("readyBtn").hidden=!seated();
     $("readyBtn").textContent=myReady?"준비 취소":"준비";
@@ -2531,7 +2538,7 @@ function backCls(b){return b?(BACK_PATS.has(b.pat)?" pat-"+b.pat:"")+(["sheen","
 // one card, face up. f: the face look of whoever owns it (null = plain)
 function cardHTML(c,f,extra){
   const st=faceVars(f),cls=faceCls(f)+(extra?" "+extra:"");
-  if(isJoker(c))return`<span class="card joker ${c==="JC"?"jc":"jb"}${cls}" style="${st}" data-c="${c}" role="img" aria-label="${cardName(c)}"><span class="jt">JOKER</span><span class="jm">★</span><span class="jt b">JOKER</span></span>`;
+  if(isJoker(c))return`<span class="card joker ${cBase(c)==="JC"?"jc":"jb"}${cls}" style="${st}" data-c="${c}" role="img" aria-label="${cardName(c)}"><span class="jt">JOKER</span><span class="jm">★</span><span class="jt b">JOKER</span></span>`;
   const s=cSuit(c),r=cRank(c),red=s==="H"||s==="D";
   const mid=["J","Q","K"].includes(r)?`<span class="fc">${r}<i>${SUIT_CH[s]}</i></span>`:r==="A"?`<span class="ace">${SUIT_CH[s]}</span>`:`<span class="pip">${SUIT_CH[s]}</span>`;
   return`<span class="card s-${s}${red?" red":""}${cls}" style="${st}" data-c="${c}" role="img" aria-label="${cardName(c)}"><span class="cn">${r}<i>${SUIT_CH[s]}</i></span>${mid}<span class="cn b">${r}<i>${SUIT_CH[s]}</i></span></span>`;
@@ -3516,6 +3523,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.5",time:"16:04",date:"2026.11.29",items:[
+    "이제 원카드를 최대 8명까지 할 수 있어요. 5명 이상이면 카드 두 벌(108장, 조커 4장)을 써서 카드가 모자라지 않아요. 5~6명은 6장씩, 7~8명은 5장씩 받아요.",
+    "휴대폰에서 상대가 5명 이상이면 두 줄로 보여요."]},
   {ver:"1.4",time:"15:59",date:"2026.11.29",items:[
     "게임 시작 때 내 카드가 0장으로 보이고 차례가 멈추던 문제를 고쳤어요. 내 카드 수가 판과 다르면 방장에게 자동으로 다시 받아와요.",
     "방장이 튕겨서 20초 넘게 안 돌아오면 다음 사람이 방장을 이어받고, 하던 판을 그대로 이어가요. 남은 사람들의 카드는 그대로예요. 튕긴 방장의 카드는 같은 장수만큼 새로 받아요.",
@@ -3860,7 +3870,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-11-29e";
+const APP_VER="oc-2026-11-29f";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
