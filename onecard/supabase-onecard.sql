@@ -257,3 +257,5 @@ grant execute on function public.oc_my_practice() to authenticated;
 grant select on public.oc_reports to anon, authenticated;
 grant insert (game_id, subject, rank, players, cards, bankrupt) on public.oc_reports to authenticated;
 grant select on public.oc_results to anon, authenticated;
+
+-- 10) 최대 8명: onecard-8p.sql 참고 (oc_reports 등수·인원 8명, 넷 이상 중의 하나 업적)
