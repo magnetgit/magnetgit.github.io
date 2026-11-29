@@ -812,6 +812,15 @@ button.chip:hover{border-color:var(--accent)}
 
 .homeback{margin:4px 0 0;font-size:13.5px}.homeback a{color:var(--accent);font-weight:700;text-decoration:none}.homeback a:hover{text-decoration:underline}
 
+/* "라스트 카드!" notice for everyone */
+.shout{position:fixed;left:50%;top:38%;z-index:32;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+  padding:14px 26px;border-radius:20px;background:#e0533d;color:#fff;font:400 clamp(22px,6vw,34px) var(--f-display);text-align:center;white-space:nowrap;
+  box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 0 4px rgba(255,255,255,.85)}
+.shout.catch,.shout.nocall{background:#2b2f36}
+.shout.in{animation:shoutIn 1.8s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes shoutIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.shout.in{animation:none;opacity:1;transform:translate(-50%,-50%)}}
+
 #suitPick,#rules{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 </style>
 </head>
@@ -979,6 +988,7 @@ button.chip:hover{border-color:var(--accent)}
     </div>
     <ol class="oclog" id="ocLog"></ol>
     <button id="catchBtn" class="catch" type="button" hidden>라스트 카드!</button>
+    <div id="shout" class="shout" role="status" aria-live="assertive" hidden></div>
   </section>
   <div id="suitPick" class="modal" hidden>
     <div class="panel" role="dialog" aria-labelledby="suitTitle">
@@ -2125,7 +2135,7 @@ function engAct(cid,a){
   const st=ENG.stats[cid],me=ENG.names[cid];
   if(a.k==="catch"){   // someone else spotted a player about to go down to one card without calling
     const w=ENG.watch,t=a.t;
-    if(!w||w.cid!==t||t===cid||ENG.called[t]||ENG.hands[t].length!==2||Date.now()-w.at<900)return"";
+    if(!w||w.cid!==t||t===cid||ENG.called[t]||ENG.hands[t].length!==2||Date.now()-w.at<500)return"";
     engDraw(t,CALL_PEN);ENG.watch=null;st.feats.add("oc_catch");
     engEv("catch",`${me}님이 먼저 "라스트 카드!" ${ENG.names[t]}님이 ${CALL_PEN}장을 먹었어요.`,cid);
     if(engAfterDraw(t)){engPublish();return""}
@@ -2282,7 +2292,9 @@ setInterval(()=>{
 /* ---------- bots ---------- */
 function stopBot(){botGen++;for(const t of botTimers)clearTimeout(t);botTimers=[]}
 function botWait(ms,fn){const g=botGen;botTimers.push(setTimeout(()=>{if(g===botGen&&mode==="ai"&&ENG&&!ENG.over)fn()},ms))}
-const BOTLV={easy:{think:[1300,1900],call:[2000,2600],forget:.3,catchAt:4200},normal:{think:[900,1400],call:[1300,1700],forget:.08,catchAt:2700},hard:{think:[650,1050],call:[850,1100],forget:0,catchAt:1700}};
+// call: how long a bot takes to say "라스트 카드" (you can catch it before that); catchAt: how long it
+// gives you before catching you. Both sides get about the same time.
+const BOTLV={easy:{think:[1300,1900],call:[2800,3600],forget:.3,catchAt:3600},normal:{think:[900,1400],call:[2000,2600],forget:.08,catchAt:2300},hard:{think:[650,1050],call:[1500,1900],forget:0,catchAt:1600}};
 const rnd=([a,b])=>a+Math.random()*(b-a);
 function botKick(){
   stopBot();
@@ -2454,20 +2466,24 @@ function sfx(k){
   const swish=(at,dur,f,v)=>{const s=ctx.createBufferSource();s.buffer=noiseBuf;const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f;bp.Q.value=.9;const g=ctx.createGain();
     g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.012);g.gain.exponentialRampToValueAtTime(.0005,at+dur);s.connect(bp);bp.connect(g);g.connect(S.master);s.start(at);s.stop(at+dur+.02)};
   const tone=(at,f,dur,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.01);g.gain.exponentialRampToValueAtTime(.0005,at+dur);o.connect(g);g.connect(S.master);o.start(at);o.stop(at+dur+.02)};
-  if(k==="play")swish(t,.16,2600,.55);
-  else if(k==="draw")swish(t,.22,1500,.4);
-  else if(k==="take"){for(let i=0;i<4;i++)swish(t+i*.07,.14,1700,.35)}
-  else if(k==="attack"){swish(t,.18,2200,.6);tone(t+.02,180,.25,.25)}
-  else if(k==="call"){tone(t,880,.18,.25);tone(t+.12,1175,.25,.25)}
-  else if(k==="catch"){tone(t,520,.12,.3);tone(t+.1,330,.3,.3)}
-  else if(k==="deal"){for(let i=0;i<6;i++)swish(t+i*.09,.12,2400,.35)}
-  else if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(t+i*.12,f,.35,.22))}
+  // a card slapped on the table: a short bright noise plus the same "tak" the dice use (clack)
+  const slap=(at,v)=>{swish(at,.12,3000,v);clack(at+.01,.5*v,1500)};
+  if(k==="play")slap(t,1);
+  else if(k==="draw"){swish(t,.22,1800,.9);clack(t+.06,.2,1100)}
+  else if(k==="take"){for(let i=0;i<4;i++){swish(t+i*.08,.14,2000,.8);clack(t+i*.08+.01,.18,1200)}}
+  else if(k==="attack"){slap(t,1);tone(t+.03,170,.3,.45)}
+  else if(k==="call"){tone(t,880,.2,.45);tone(t+.13,1175,.3,.45)}
+  else if(k==="catch"){tone(t,560,.14,.5);tone(t+.12,350,.35,.5)}
+  else if(k==="deal"){for(let i=0;i<6;i++){swish(t+i*.09,.1,2800,.7);clack(t+i*.09,.15,1700)}}
+  else if(k==="turn"){tone(t,660,.12,.3);tone(t+.1,990,.18,.3)}
+  else if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(t+i*.12,f,.35,.4))}
 }
 
 /* ---------- the game screen ---------- */
 // only touch the page when a part actually changed (render runs on every chat line or presence update)
 function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
-let lastEvN=0,lastGid=0,dealAnim=0;const evLog=[];
+let lastEvN=0,lastGid=0,dealAnim=0,lastGidSeen=0,shoutT=0,turnDing=0,prevTurn=null;const evLog=[];
+function shout(t,k){const el=$("shout");el.textContent=t;el.className="shout "+(k||"");el.hidden=false;void el.offsetWidth;el.classList.add("in");clearTimeout(shoutT);shoutT=setTimeout(()=>{el.hidden=true;el.classList.remove("in")},1800)}
 function seatOrder(){
   const o=G.st.order,i=o.indexOf(myCid);
   return i<0?o.slice():o.slice(i+1).concat(o.slice(0,i));
@@ -2483,6 +2499,12 @@ function renderGame(){
   if(ev.n&&ev.n!==lastEvN){
     if(lastEvN)sfx(ev.k==="play"?(isAttack(st.top)&&st.atk>0?"attack":"play"):ev.k==="take"?"take":ev.k==="draw"?"draw":ev.k==="call"?"call":ev.k==="catch"||ev.k==="nocall"?"catch":ev.k==="win"?"win":"play");
     lastEvN=ev.n;if(ev.text&&ev.k!=="start"){evLog.push(ev.text);if(evLog.length>5)evLog.shift()}
+    // big notice in the middle of everyone's screen
+    if(lastGidSeen===G.gid&&(ev.k==="call"||ev.k==="catch"||ev.k==="nocall")){
+      const who=(G.players.find(x=>x.cid===ev.who)||{}).name||"";
+      shout(ev.k==="call"?`${who}: 라스트 카드!`:ev.k==="catch"?`${who}: 라스트 카드! 잡았다!`:`${who}님 라스트 카드를 안 외쳐서 ${CALL_PEN}장!`,ev.k);
+    }
+    lastGidSeen=G.gid;
   }
   if(pendingAct&&(st.seq>pendingAct.seq||Date.now()-pendingAct.at>4000))pendingAct=null;
   // opponents around the table
@@ -2509,6 +2531,8 @@ function renderGame(){
   $("evLine").textContent=over?"":ev.text||"";
   // my side
   const myTurn=!over&&meIn&&cur===myCid&&!pendingAct;
+  if(!over&&meIn&&cur===myCid&&st.seq!==turnDing&&prevTurn!==myCid&&lastGid===G.gid&&st.ev&&st.ev.k!=="start"){turnDing=st.seq;setTimeout(()=>sfx("turn"),260)}
+  prevTurn=cur;
   const legal=myTurn?new Set(legalOf(st,hand)):new Set();
   if(sel&&!hand.includes(sel))sel=null;
   const lk=looksOf(myCid),newDeal=Date.now()-dealAnim<1500;
@@ -2521,9 +2545,12 @@ function renderGame(){
   setHTML($("myTags"),(myTurn?'<span class="tag turn">내 차례</span>':"")+(iCalled?'<span class="tag lc">라스트 카드</span>':"")+(st.out&&st.out[myCid]?'<span class="tag bad">파산</span>':""));
   const canCall=myTurn&&hand.length===2&&!iCalled&&legal.size>0;
   $("playBtn").disabled=!myTurn||!sel||!legal.has(sel);
-  $("callBtn").hidden=!(meIn&&!over&&hand.length<=2&&!(st.out&&st.out[myCid]));
-  $("callBtn").disabled=!canCall;
-  $("callBtn").classList.toggle("hot",canCall);
+  // the same button also catches someone else who is at two cards and hasn't called yet
+  const w=st.watch,canCatch=!over&&meIn&&!(st.out&&st.out[myCid])&&!!w&&w.cid!==myCid&&!(st.called&&st.called[w.cid]);
+  if(canCatch){const k=w.cid+"|"+w.at;if(watchSeen.k!==k){watchSeen.k=k;watchSeen.at=Date.now()}}
+  $("callBtn").hidden=!(meIn&&!over&&!(st.out&&st.out[myCid])&&(hand.length<=2||canCatch));
+  $("callBtn").textContent=canCatch&&!canCall?"라스트 카드! (잡기)":"라스트 카드";
+  paintCallBtns();
   $("drawBtn").disabled=!myTurn;
   $("drawBtn").textContent=st.atk>0?`${Math.min(st.atk,TAKE_MAX)}장 먹기`:"한 장 뽑기";
   $("drawBtn").classList.toggle("danger",st.atk>0);
@@ -2539,7 +2566,6 @@ function renderGame(){
   }else{const p=G.players.find(x=>x.cid===cur);note=p?`${p.name}님 차례예요.`:""}
   $("handNote").textContent=note;
   // catching someone else who is about to go down to one card
-  const w=st.watch,canCatch=!over&&meIn&&!(st.out&&st.out[myCid])&&w&&w.cid!==myCid&&!(st.called&&st.called[w.cid]);
   $("catchBtn").hidden=!canCatch;
   if(canCatch){const p=G.players.find(x=>x.cid===w.cid);setHTML($("catchBtn"),`라스트 카드!<small>${esc(p?p.name:"")}님이 2장이에요. 먼저 누르면 ${CALL_PEN}장을 먹여요</small>`)}
   // banner
@@ -2565,7 +2591,7 @@ function playSel(){
 $("hand").addEventListener("click",e=>{const b=e.target.closest(".hc");if(b)tapCard(b.dataset.c)});
 $("playBtn").onclick=playSel;
 $("drawBtn").onclick=()=>act({k:"draw"});
-$("callBtn").onclick=()=>act({k:"call"});
+$("callBtn").onclick=()=>{const c=callState();if(c.call)act({k:"call"});else if(c.catchReady)act({k:"catch",t:G.st.watch.cid})};
 $("catchBtn").onclick=()=>{const w=G&&G.st&&G.st.watch;if(w)act({k:"catch",t:w.cid})};
 $("suitPick").addEventListener("click",e=>{
   if(e.target.id==="suitPick"){$("suitPick").hidden=true;return}
@@ -2573,7 +2599,18 @@ $("suitPick").addEventListener("click",e=>{
   $("suitPick").hidden=true;if(sel&&cRank(sel)==="7")act({k:"play",c:sel,s:b.dataset.s});
 });
 // the catch button only lights up a moment after it appears, so a player has time to call first
-setInterval(()=>{if(G&&G.phase==="play"&&G.st&&G.st.watch&&!$("catchBtn").hidden){const ok=Date.now()-G.st.watch.at>900;$("catchBtn").disabled=!ok}},200);
+// Timed on this screen (when I first saw it), not by comparing clocks with the 방장's phone.
+const watchSeen={k:"",at:0},CATCH_WAIT=650;
+function callState(){
+  const st=G&&G.st,over=!G||G.phase!=="play";if(!st||over)return{call:false,catchReady:false};
+  const meIn=st.order.includes(myCid)&&(mode==="ai"||seated()),out=st.out&&st.out[myCid],hand=handNow(),w=st.watch;
+  const myTurn=meIn&&!out&&st.turn===myCid&&!pendingAct;
+  const call=myTurn&&hand.length===2&&!(st.called&&st.called[myCid])&&legalOf(st,hand).length>0;
+  const catchReady=meIn&&!out&&!!w&&w.cid!==myCid&&!(st.called&&st.called[w.cid])&&watchSeen.k===w.cid+"|"+w.at&&Date.now()-watchSeen.at>=CATCH_WAIT&&!pendingAct;
+  return{call,catchReady};
+}
+function paintCallBtns(){const c=callState(),on=c.call||c.catchReady;$("callBtn").disabled=!on;$("callBtn").classList.toggle("hot",on);$("catchBtn").disabled=!c.catchReady}
+setInterval(()=>{if(G&&G.phase==="play"&&G.st&&G.st.watch)paintCallBtns()},120);
 function ordinal(n){return n+"등"}
 function renderOver(){
   if(!isOver()){$("over").hidden=true;$("ended").hidden=true;return}
@@ -3398,6 +3435,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.2",time:"15:32",date:"2026.11.29",items:[
+    "다른 사람이 카드 2장이 되면 내 카드 아래 '라스트 카드' 버튼이 '라스트 카드! (잡기)'로 바뀌어 켜져요. 그 사람보다 먼저 누르면 그 사람이 2장을 먹어요.",
+    "잡기 버튼이 켜지는 시간을 내 화면 기준으로 바꿨어요. 휴대폰마다 시계가 조금 달라도 늦게 켜지지 않아요.",
+    "봇이 '라스트 카드'를 너무 빨리 외쳐서 잡을 틈이 없던 문제를 고쳤어요. 봇이 외치는 데 걸리는 시간과 나를 잡기까지 기다리는 시간을 비슷하게 맞췄어요.",
+    "누가 '라스트 카드'를 외치거나, 잡히거나, 안 외쳐서 벌칙을 받으면 모두의 화면 가운데에 큰 알림이 떠요.",
+    "카드 소리를 크게 바꿨어요. 카드를 낼 때 '착' 하는 소리가 나고, 내 차례가 오면 짧은 알림음이 울려요."]},
   {ver:"1.1",time:"11:20",date:"2026.11.29",items:[
     "순위 창에 어느 기간의 기록인지 보여 줘요. 오늘은 '11월 29일 (일)', 이번 주는 '11월 4주차 · 11.23 ~ 11.29', 이번 달은 '2026년 11월', 올해는 '2026년'처럼 나와요."]},
   {ver:"1.0",time:"10:57",date:"2026.11.29",items:[
@@ -3726,7 +3769,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-11-29b";
+const APP_VER="oc-2026-11-29c";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
