@@ -1921,7 +1921,7 @@ function checkOwnerAway(){
   const own=ownerCid();
   if(!own||own===myCid||presentCids().has(own)){ownerGoneAt=0;return}
   if(!ownerGoneAt){ownerGoneAt=Date.now();return}
-  if(Date.now()-ownerGoneAt<(G.phase==="play"?20000:60000))return;
+  if(Date.now()-ownerGoneAt<(G.phase==="play"?30000:60000))return;
   ownerGoneAt=0;
   const name=(G.players.find(p=>p.cid===own)||{}).name||"방장";
   commitG(Object.assign(clone(G),{owner:myCid}));
@@ -2230,9 +2230,12 @@ function sendHands(){
   if(!ENG||!G||G.gid!==ENG.gid)return;
   for(const c of ENG.order){
     const cards=ENG.hands[c]||[];
-    if(c===myCid){myHand=cards.slice();myHandGid=ENG.gid;myHandSeq=ENG.seq;continue}
+    if(c===myCid){myHand=cards.slice();myHandGid=ENG.gid;myHandSeq=ENG.seq;keepHand();continue}
     if(mode!=="online"||!T||isBot(c))continue;
     const p=peerByCid(c);if(!p)continue;
+    // someone with stand-in cards: wait (up to 8 s) for their real cards before sending anything,
+    // or their device would keep the stand-ins as its own copy
+    if(ENG.prov&&ENG.prov[c]){ENG.provSeen=ENG.provSeen||{};if(!ENG.provSeen[c])ENG.provSeen[c]=Date.now();if(Date.now()-ENG.provSeen[c]<8000)continue;delete ENG.prov[c]}
     const k=p.peer+"|"+ENG.gid+"|"+cards.join();if(sentHand.get(c)===k)continue;sentHand.set(c,k);   // only when it changed
     T.dm(p.peer,{t:"hand",gid:ENG.gid,seq:ENG.seq,cards});
   }
@@ -2245,13 +2248,16 @@ function onDm(from,m){
   // a new 방장 asks for my cards to carry the game on; I answer only the 방장
   // (it may ask before the change of 방장 reaches me: then its own newer table says it is the 방장)
   if(m.t==="handreq"){const pg=p.presence&&p.presence.game,isNew=pc===ownerCid()||(pg&&pg.owner===pc&&pg.gid===G.gid&&validG(pg)&&better(pg,G));
-    if(isNew&&myHandGid===G.gid&&T)T.dm(from,{t:"myhand",gid:G.gid,cards:myHand.slice()});return}
+    // right after a refresh my cards may not have arrived yet: answer with the copy kept on this device
+    const mine=myHandGid===G.gid&&myHand.length?myHand:(savedHand(G.gid)||(myHandGid===G.gid?myHand:null));
+    if(isNew&&mine&&T)T.dm(from,{t:"myhand",gid:G.gid,cards:mine.slice()});return}
   if(m.t==="handplease"){if(ownerCid()===myCid&&runsGame()&&ENG.hands[pc]){sentHand.delete(pc);sendHands()}return}
+  if(m.t==="myhand"&&runsGame()&&ENG.prov&&ENG.prov[pc]){engRestoreHand(pc,m.cards);return}
   if(m.t==="myhand"){if(ownerCid()===myCid&&handPool.gid===m.gid&&Array.isArray(m.cards)&&m.cards.length<=60&&m.cards.every(validCard))handPool.set(pc,m.cards.slice());return}
   if(m.t!=="hand"||!isInt(m.seq,1,1e9)||!Array.isArray(m.cards)||m.cards.length>60||!m.cards.every(validCard))return;
   if(pc!==ownerCid())return;   // only the 방장 deals
   if(myHandGid===m.gid&&m.seq<myHandSeq)return;
-  myHand=m.cards;myHandGid=m.gid;myHandSeq=m.seq;render();
+  myHand=m.cards;myHandGid=m.gid;myHandSeq=m.seq;keepHand();render();
 }
 // keep the running game on the 방장's device so a refresh can carry on
 function saveEng(){
@@ -2297,6 +2303,32 @@ function act(a){
   sel=null;render();
 }
 // the 방장 picks up everyone's requests
+/* My own cards are kept on this device too (per table). If the 방장 changes while I'm away (e.g.
+   everyone refreshed after an update), the new 방장 only has stand-in cards for me; when I'm back I
+   send these and get my real cards again. */
+function keepHand(){if(mode==="online"&&code&&myHandGid)store.set("oc-hand-"+code,JSON.stringify({gid:myHandGid,cards:myHand}))}
+function savedHand(gid){try{const h=JSON.parse(store.get("oc-hand-"+code)||"null");return h&&h.gid===gid&&Array.isArray(h.cards)&&h.cards.every(validCard)?h.cards:null}catch(e){return null}}
+// the 방장: someone who only had stand-in cards is back with their real ones
+function engRestoreHand(c,cards){
+  const cur=ENG.hands[c]||[];delete ENG.prov[c];
+  if(!Array.isArray(cards)||cards.length!==cur.length||!cards.every(validCard)||new Set(cards).size!==cards.length)return;
+  // the real cards may sit in the draw pile, in my stand-ins, or in another absent player's stand-ins
+  const take=new Set(cards),others=Object.keys(ENG.prov||{}).filter(q=>q!==c);
+  const holder=x=>ENG.deck.includes(x)||cur.includes(x)?"":others.find(q=>(ENG.hands[q]||[]).includes(x));
+  if(cards.some(x=>holder(x)===undefined))return;   // some were played or drawn by someone here meanwhile: keep the stand-ins
+  let spare=ENG.deck.concat(cur).filter(x=>!take.has(x));
+  for(const q of others){const h=ENG.hands[q];for(let i=0;i<h.length;i++)if(take.has(h[i])){if(!spare.length)return;h[i]=spare.splice(Math.floor(Math.random()*spare.length),1)[0]}}
+  ENG.deck=shuffle(spare);
+  ENG.hands[c]=cards.slice();ENG.stats[c]&&(ENG.stats[c].maxHand=Math.max(ENG.stats[c].maxHand,cards.length));
+  engPublish();
+}
+function askProv(){
+  if(mode!=="online"||!runsGame()||!ENG.prov||!T)return;
+  ENG.provAsk=ENG.provAsk||{};
+  for(const c in ENG.prov){const p=peerByCid(c);if(!p||Date.now()-(ENG.provAsk[c]||0)<2000)continue;ENG.provAsk[c]=Date.now();T.dm(p.peer,{t:"handreq",gid:ENG.gid})}
+  sendHands();   // gives up waiting after 8 s
+}
+setInterval(askProv,1000);
 function engIngest(){
   if(mode!=="online"||!runsGame())return;
   for(const p of peers){
@@ -2450,14 +2482,15 @@ function engRebuild(){
   for(const [c,cards] of handPool)if(order.includes(c)&&c!==myCid)put(c,cards);
   const disc=[];used.add(st.top);if(st.under&&validCard(st.under)&&!used.has(st.under)){disc.push(st.under);used.add(st.under)}disc.push(st.top);
   const decks=st.decks===2?2:1,rest=shuffle(newDeck(decks).filter(x=>!used.has(x)));
-  for(const c of order){if(hands[c]&&(handPool.has(c)||c===myCid))continue;const n=st.out&&st.out[c]?0:(st.counts[c]||0);hands[c]=rest.splice(0,n)}
+  const prov={};
+  for(const c of order){if(hands[c]&&(handPool.has(c)||c===myCid))continue;const n=st.out&&st.out[c]?0:(st.counts[c]||0);hands[c]=rest.splice(0,n);if(n)prov[c]=true}
   const stats={};for(const c of order)stats[c]={drew:0,maxHand:hands[c].length,counters:0,sevens:0,kRun:0,feats:new Set()};
   // requests already sitting in everyone's presence belong to the old game: don't replay them
   const lastAct={};for(const p of peers){const c=peerCid(p),a=p.presence&&p.presence.act;if(c&&a&&isInt(a.n,1,1e15))lastAct[c]=a.n}
   const names=Object.fromEntries(G.players.map(p=>[p.cid,p.name]));for(const c of order)if(!names[c])names[c]="?";
   const outs=Object.values(st.out||{}).map(Number).filter(n=>n>0);
   ENG={gid:G.gid,seq:st.seq,decks,deck:rest,disc,hands,order,names,turn:Math.max(0,order.indexOf(st.turn)),dir:st.dir===-1?-1:1,atk:Math.max(0,st.atk|0),chain:[],
-    suit:SUITS.includes(st.suit)?st.suit:null,called:Object.assign({},st.called||{}),out:Object.assign({},st.out||{}),outN:outs.length?Math.max(...outs):0,watch:null,stats,lastAct,
+    suit:SUITS.includes(st.suit)?st.suit:null,prov,called:Object.assign({},st.called||{}),out:Object.assign({},st.out||{}),outN:outs.length?Math.max(...outs):0,watch:null,stats,lastAct,
     log:[],ev:{n:((st.ev&&st.ev.n)||0)+1,k:"takeover",text:`${myName}님이 방장을 이어받아서 하던 판을 이어가요.`,who:myCid},turnAt:Date.now(),over:false,lastWho:st.lastWho||null};
   if(ENG.out[engCur()])engStep(1);
   engSetWatch();sentHand.clear();handPool.clear();engPublish();
@@ -3531,6 +3564,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.7",time:"16:25",date:"2026.11.29",items:[
+    "업데이트 뒤 여럿이 한꺼번에 새로고침했을 때 내 카드가 바뀌던 문제를 고쳤어요. 내 카드를 이 기기에도 저장해 두고, 방장이 바뀐 사이에 나가 있었어도 돌아오면 원래 카드로 되돌려 받아요.",
+    "방장이 새로고침해도 방장이 쉽게 넘어가지 않게, 게임 중 방장이 넘어가는 시간을 20초에서 30초로 늘렸어요."]},
   {ver:"1.6",time:"16:11",date:"2026.11.29",items:[
     "방 채팅을 소리 내어 읽어 줘요. 마이페이지의 '목소리' 탭에서 내 목소리(기본, 낮고 굵은, 높고 맑은, 빠른, 느긋한, 아나운서, 아이, 할아버지, 로봇)를 고르면, 내가 쓴 채팅이 다른 사람에게 그 목소리로 들려요. 목소리는 계정에 저장돼서 요트 다이스와 원카드에서 똑같아요.",
     "읽어 주기를 듣기 싫으면 마이페이지 '목소리' 탭에서 끌 수 있어요(이 기기에서만). 소리가 꺼져 있으면 읽지 않아요.",
@@ -3956,7 +3992,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-11-29g";
+const APP_VER="oc-2026-11-29h";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
