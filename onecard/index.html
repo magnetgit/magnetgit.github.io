@@ -412,6 +412,66 @@ button.chip:hover{border-color:var(--accent)}
   animation:sweep 2.4s linear infinite,godGlow 1.8s ease-in-out infinite alternate}
 .ttl.t-god::before,.ttl.t-god::after{content:"✦";position:absolute;top:50%;margin-top:-.62em;font-size:.95em;color:#fff2b8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
 .ttl.t-god::before{left:4px}.ttl.t-god::after{right:4px;animation-delay:.75s}
+/* ---- titles: each one its own look (over the tier look) ---- */
+.ttl[class*="ts-"]{position:relative;overflow:hidden;animation:none;background-size:auto;box-shadow:none;text-shadow:none;letter-spacing:0;padding-left:calc(7px + var(--tpl,0px));padding-right:calc(7px + var(--tpr,0px))}
+.sitem .pv .ttl[class*="ts-"]{padding-left:calc(10px + var(--tpl,0px));padding-right:calc(10px + var(--tpr,0px))}
+/* 새벽반: night sky turning to sunrise */
+.ttl.ts-dawn{color:#fff;border:0;background:linear-gradient(90deg,#27325e,#6a4c93 45%,#f08a5d 85%,#ffc56b)}
+/* 행운의 주사위: fresh green,a clover */
+.ttl.ts-lucky{color:#1f6b35;border-color:#5cbf74;background:linear-gradient(180deg,#f1fff4,#d3f5dc);--tpl:12px}
+.ttl.ts-lucky::before{content:"✤";position:absolute;left:6px;top:50%;translate:0 -52%;color:#2e9a4c;font-size:.95em}
+/* 벚꽃 엔딩: pink blossoms,petals drifting through */
+.ttl.ts-sakura{color:#8a1f4b;border-color:#f39ab8;background:radial-gradient(circle at 12% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 88% 70%,#fff 0 1.5px,transparent 2px),linear-gradient(90deg,#ffe6ef,#ffc4d8 50%,#ffe6ef)}
+.ttl.ts-sakura::before,.ttl.ts-sakura::after{content:"";position:absolute;top:-6px;width:5px;height:4px;border-radius:60% 40% 60% 40%;background:#ff8fb6;animation:ttPetal 3.2s linear infinite}
+.ttl.ts-sakura::before{left:22%}.ttl.ts-sakura::after{left:68%;animation-delay:-1.6s;background:#fff}
+@keyframes ttPetal{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(14px,26px) rotate(260deg);opacity:0}}
+/* 스트레이트 장인: five dice in a row */
+.ttl.ts-straight{color:#24262b;border-color:#2a2c30;background:#fdfbf5;--tpl:38px}
+.ttl.ts-straight::before{content:"";position:absolute;left:7px;top:50%;translate:0 -50%;width:35px;height:6px;background:repeating-linear-gradient(90deg,#c33f2b 0 6px,transparent 6px 7.25px);border-radius:1px}
+/* 라스트 카드 장인: a red-edged playing card */
+.ttl.ts-lastcard{color:#c62828;border:1.5px solid #c62828;background:#fff;border-radius:5px;--tpl:11px;--tpr:11px}
+.ttl.ts-lastcard::before{content:"♠";position:absolute;left:5px;color:#222}.ttl.ts-lastcard::after{content:"♥";position:absolute;right:5px;color:#c62828}
+/* 봇 사냥꾼: hunter green with a sight that sweeps */
+.ttl.ts-hunter{color:#d7ff8a;border:1px solid #5d7a2c;background:repeating-linear-gradient(135deg,#2c3a1c 0 6px,#34451f 6px 12px);--tpl:12px}
+.ttl.ts-hunter::before{content:"◎";position:absolute;left:5px;color:#ff5a4a;animation:ttAim 2.4s ease-in-out infinite}
+@keyframes ttAim{0%,100%{transform:scale(1)}50%{transform:scale(.7);color:#ffd36a}}
+/* 요트 마스터: navy and gold,an anchor,a light swell */
+.ttl.ts-yacht{color:#ffd36a;border:1px solid #c9a043;background:linear-gradient(180deg,#1d4a7a,#0f2a4d);--tpl:13px}
+.ttl.ts-yacht::before{content:"⚓";position:absolute;left:5px;animation:ttBob 2.6s ease-in-out infinite}
+@keyframes ttBob{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 1px;rotate:8deg}}
+/* 역전의 명수: flames rising,an upward arrow */
+.ttl.ts-comeback{color:#fff;border:0;text-shadow:0 1px 2px rgba(120,20,0,.6);background:linear-gradient(0deg,#c2185b,#ff5a1f 45%,#ffb340);background-size:100% 200%;animation:ttRise 1.4s ease-in-out infinite alternate;--tpl:12px}
+.ttl.ts-comeback::before{content:"⤴";position:absolute;left:5px;font-weight:900}
+@keyframes ttRise{from{background-position:0 100%}to{background-position:0 0}}
+/* 보석 수집가: a cut gem,light moving over its facets */
+.ttl.ts-jewel{color:#fff;border:1px solid #9be7ff;text-shadow:0 1px 2px rgba(0,30,60,.6);background:conic-gradient(from 30deg at 30% 50%,#0e7490,#22d3ee,#6d28d9,#0e7490,#14b8a6,#0e7490);--tpr:11px}
+.ttl.ts-jewel::after{content:"◆";position:absolute;right:5px;color:#e0fbff;animation:twinkle 1.6s ease-in-out infinite}
+.ttl.ts-jewel::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);transform:translateX(-120%);animation:dxSweep 3s ease-in-out infinite}
+/* 펠트 위의 전설: a dice table: green felt,a wooden-gold rail,a die */
+.ttl.ts-legend{color:#ffe7a3;font-weight:800;border:2px solid #b8862b;outline:1px solid #5a3a12;background:radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);--tpl:15px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ttl.ts-legend::before{content:"";position:absolute;left:6px;top:50%;margin-top:-5.5px;width:11px;height:11px;border-radius:3px;background:radial-gradient(circle,#1c2422 0 1.2px,transparent 1.5px) 0 0/50% 50%,#fbf8f1;box-shadow:0 1px 2px rgba(0,0,0,.5);animation:ttRoll 3s ease-in-out infinite}
+@keyframes ttRoll{0%,70%{rotate:0deg}80%{rotate:200deg}90%,100%{rotate:360deg}}
+/* 카드의 제왕: black and crimson,a crown,the four suits going by */
+.ttl.ts-cardking{color:#ffd36a;font-weight:800;border:1px solid #d4a63a;background:linear-gradient(135deg,#120606,#5a0f14 55%,#120606);--tpl:15px;--tpr:15px;text-shadow:0 0 6px rgba(255,200,90,.5)}
+.ttl.ts-cardking::before{content:"♛";position:absolute;left:6px;color:#ffd36a}
+.ttl.ts-cardking::after{content:"♠";position:absolute;right:6px;animation:ttSuits 2.4s steps(1) infinite}
+@keyframes ttSuits{0%{content:"♠";color:#e8e8e8}25%{content:"♥";color:#ff5a5a}50%{content:"♣";color:#e8e8e8}75%{content:"♦";color:#ff5a5a}}
+/* 사이버 펑크: black panel,cut corners,neon text split into cyan and magenta,glitching */
+.ttl.ts-cyber{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-weight:800;letter-spacing:.06em;color:#e9ffff;border:0;border-radius:0;--tpl:5px;--tpr:5px;
+  background:linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6) border-box;border:1.5px solid transparent;
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);text-shadow:-1px 0 #ff2bd6,1px 0 #39f3ff;animation:ttGlitch 3.6s steps(1) infinite}
+.ttl.ts-cyber::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(57,243,255,.12) 0 1px,transparent 1px 3px);pointer-events:none}
+.ttl.ts-cyber::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;color:#39f3ff;clip-path:inset(0 0 100% 0);animation:ttSlice 3.6s steps(1) infinite}
+@keyframes ttGlitch{0%,86%,100%{transform:none}88%{transform:skewX(-12deg) translateX(1px)}90%{transform:skewX(8deg) translateX(-1px)}92%{transform:none}}
+@keyframes ttSlice{0%,86%,100%{clip-path:inset(0 0 100% 0);transform:none}88%{clip-path:inset(20% 0 45% 0);transform:translateX(-3px)}90%{clip-path:inset(60% 0 10% 0);transform:translateX(3px)}92%{clip-path:inset(0 0 100% 0)}}
+/* 주사위의 신 stays the golden aura (t-god) */
+@media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
+/* 마이페이지: my titles */
+.tlist{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.trow.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.trow .ttl{margin-left:0}
+.trow .tsub{font-size:12px;color:var(--muted);margin-right:auto}
 @keyframes sweep{from{background-position:140% 0,0 0}to{background-position:-60% 0,0 0}}
 @keyframes godGlow{from{box-shadow:0 0 0 1px #b8892a,0 0 5px rgba(240,200,110,.35)}to{box-shadow:0 0 0 1.5px #ffe08a,0 0 16px rgba(255,208,100,.9)}}
 @media (prefers-reduced-motion:reduce){.nk-rainbow,.nk-aurora,.nk-aurora::before,.nk-aurora::after,.ttl.t-gold,.ttl.t-legend,.ttl.t-god,.ttl.t-god::before,.ttl.t-god::after{animation:none}}
@@ -466,6 +526,7 @@ button.chip:hover{border-color:var(--accent)}
 .pcard::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(240,200,110,.28),transparent 70%);pointer-events:none}
 .pav{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:28px;color:#3b2a06;background:linear-gradient(145deg,#ffe9a6,#d9a94c);box-shadow:0 0 0 3px rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.3)}
 .pid{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ptitle:empty{display:none}
 .pid b{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
 .pid .ttl{margin-left:0}
 .pmeta2{font-size:12.5px;color:rgba(253,246,227,.78)}
@@ -880,6 +941,12 @@ button.chip:hover{border-color:var(--accent)}
 .shout.in{animation:shoutIn 1.8s cubic-bezier(.2,.9,.3,1.2) forwards}
 @keyframes shoutIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.shout.in{animation:none;opacity:1;transform:translate(-50%,-50%)}}
+
+/* card effects: particle layer over the table,a jolt for big attacks */
+#game .ctable canvas.fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;border-radius:inherit}
+#game .ctable.hit{animation:tblHit .44s ease-out}
+@keyframes tblHit{0%{translate:0 0}20%{translate:-5px 2px}40%{translate:4px -2px}60%{translate:-3px 1px}80%{translate:2px 0}100%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){#game .ctable.hit{animation:none}}
 
 #suitPick,#rules{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 </style>
@@ -2720,6 +2787,8 @@ function renderGame(){
   if(dp._k!==dk){
     const fresh=!!dp._k&&ev.k==="play",rot=((st.seq*37)%13)-6;dp._k=dk;
     dp.innerHTML=(st.under?cardHTML(st.under,null,"under"):"")+cardHTML(st.top,topLk.face,"top"+(fresh?" drop":"")).replace('style="','style="--rot:'+rot+'deg;');
+    // attack cards, jokers and blocks burst in the player's card-face theme
+    if(fresh){const blk=/막았어요/.test(ev.text||""),c=st.top,fc=topLk.face;if(blk||isAttack(c))setTimeout(()=>cardFx(c,fc,blk?"block":"attack"),170)}
   }
   setHTML($("dirInfo"),`<span class="dir${st.dir<0?" rev":""}" title="진행 방향">${st.dir>0?"↻":"↺"}</span>`);
   setHTML($("suitInfo"),st.suit?`<span class="suitb s-${st.suit}${st.suit==="H"||st.suit==="D"?" red":""}">${SUIT_CH[st.suit]} ${SUIT_NAME[st.suit]}로 바뀜</span>`:"");
@@ -2822,6 +2891,39 @@ function renderOver(){
   $("againBtn").hidden=!host;
   $("overNote").textContent=host?(mode==="online"?"다시 하기를 누르면 모두 대기실로 가요. 모두 준비하면 시작할 수 있어요.":""):"방장이 다시 하기를 누르면 대기실로 가요. 그때 준비를 눌러 주세요.";
 }
+/* ---------- attack cards, jokers and blocks: a burst in the player's card-face theme ---------- */
+const CARD_FX={
+  sakura:{burst:["petal","petal","spark"],col:["#ffd3e2","#ffffff"],ring:"rgba(255,190,215,.9)"},
+  wave:{burst:["drop","bubble","drop"],ring:"rgba(190,235,255,.95)"},
+  cyber:{burst:["zap","glitch","zap"],ring:"rgba(57,243,255,.95)"},
+  gold:{burst:["gold","spark","gold"],col:["#ffe08a","#fff6d0","#e3b440"],ring:"rgba(255,215,110,.95)"},
+  holo:{burst:["spark","star"],col:["#ff7ad9","#7fdcff","#9dff9a","#ffe066","#c69bff"],ring:"rgba(255,255,255,.9)"},
+  night:{burst:["star","spark"],col:["#ffffff","#e3d7ff","#9fd0ff"],ring:"rgba(200,180,255,.85)"},
+  kraft:{burst:["dust","leaf","dust"],ring:"rgba(234,215,180,.85)"},
+  plain:{burst:["spark","spark","dust"],col:["#fff3c4","#ffd36a","#ffffff"],ring:"rgba(255,240,200,.85)"}
+};
+function cardFx(c,face,kind){
+  if(typeof reduced!=="undefined"&&reduced)return;
+  const host=document.querySelector("#game .ctable"),dp=$("discPile");if(!host||!dp)return;
+  const hr=host.getBoundingClientRect(),r=(dp.querySelector(".card.top")||dp).getBoundingClientRect();if(!r.width)return;
+  const x=r.left+r.width/2-hr.left,y=r.top+r.height/2-hr.top,s=Math.min(96,r.width*1.15);
+  const L=fxLayer(host),f=CARD_FX[face&&face.fx]||CARD_FX.plain,block=kind==="block",pw=block?3:power(c),jk=isJoker(c);
+  // a flash on the card, then the burst
+  fxAdd(L,{k:"blob",x,y,vx:0,vy:0,life:.4,sz:s*.35,grow:s*(.5+pw*.06),a:.75,col:block?"rgba(150,230,255,1)":f.ring});
+  const n=Math.round(12+pw*4);
+  for(let i=0;i<n;i++){const a=i/n*6.28+Math.random()*.5,sp=(40+pw*10)*(.5+Math.random()*.8)*s/40;
+    fxSpawn(L,f.burst[i%f.burst.length],x+Math.cos(a)*s*.25,y+Math.sin(a)*s*.35,Math.cos(a)*sp*5,Math.sin(a)*sp*5,s,f.col)}
+  fxSpawn(L,"ring",x,y,0,0,s*(.9+pw*.12),[block?"rgba(150,230,255,.95)":f.ring]);
+  if(block)setTimeout(()=>fxSpawn(L,"ring",x,y,0,0,s*.7,["rgba(255,255,255,.9)"]),110);
+  if(pw>=5)setTimeout(()=>fxSpawn(L,"ring",x,y,0,0,s*1.5,[f.ring]),130);
+  if(jk){
+    const col=cBase(c)==="JC"?["#ff4d4d","#ffb000","#3ecf6a","#3b82f6","#a855f7"]:["#ffffff","#c9c9d6","#8a8a99"];
+    for(let i=0;i<16;i++){const a=i/16*6.28,sp=120*s/40;fxSpawn(L,"star",x+Math.cos(a)*s*.4,y+Math.sin(a)*s*.4,Math.cos(a)*sp*8,Math.sin(a)*sp*8,s*1.2,col)}
+    setTimeout(()=>fxSpawn(L,"ring",x,y,0,0,s*2,[cBase(c)==="JC"?"rgba(255,180,60,.9)":"rgba(230,230,240,.9)"]),220);
+  }
+  if(pw>=5||jk){host.classList.remove("hit");void host.offsetWidth;host.classList.add("hit");setTimeout(()=>host.classList.remove("hit"),460)}
+  fxGo();
+}
 
 let toastT=null;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),Math.max(2400,t.length*90))}
 
@@ -2871,8 +2973,243 @@ function nickHTML(name,lk){
   if(NICK_FX.has(n.fx))return`<span class="nk nk-${n.fx}">${esc(name)}</span>`;
   const c=hex(n.c,null);return c?`<span class="nk" style="color:${c}">${esc(name)}</span>`:esc(name);
 }
-function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}">${esc(t.t.slice(0,16))}</span>`}
-const SKIN={};function fxPreview(){}function skinOf(){return null}function fxAuraSync(){}
+const TITLE_ST=new Set(["dawn","lucky","sakura","straight","lastcard","hunter","yacht","comeback","jewel","legend","cardking","cyber"]);
+function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";const tx=esc(t.t.slice(0,16));return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}${TITLE_ST.has(t.st)?" ts-"+t.st:""}" data-t="${tx}">${tx}</span>`}
+/* ---------- themed dice: particles while thrown, a burst on landing, a glow at rest ----------
+   One small 2D canvas per tray (under the dice), drawn by one shared animation loop that stops
+   when nothing is left to draw. Which effect a die gets comes from its skin (item data fx). */
+const SKIN={
+  ink:{trail:["ink","ink","inkdrop"],land:"ink"},
+  ruby:{trail:["spark"],col:["#ff5a6e","#ffd0d6","#ff9aa8"],land:"gem",glint:1},
+  mint:{trail:["leaf","spark"],col:["#8ff0c8","#e8fff6"],land:"leaf"},
+  sakura:{trail:["petal","petal"],land:"petal"},
+  ocean:{trail:["bubble","drop"],land:"splash"},
+  pumpkin:{trail:["smoke","bat"],land:"spook"},
+  xmas:{trail:["snow","snow","spark"],col:["#ffe08a","#ff6b6b","#7be08f"],land:"snow"},
+  marble:{trail:["dust"],land:"dust"},
+  pearl:{trail:["pearl","spark"],col:["#ffffff","#ffd6ec","#d6ecff"],land:"pearl",glint:1},
+  cyber:{trail:["glitch","zap"],land:"zap",aura:"zap"},
+  emerald:{trail:["gem","spark"],col:["#5fe0a8","#d9fff0","#13c27a"],land:"gem",glint:1},
+  sapphire:{trail:["gem","spark"],col:["#7fb2ff","#e1ecff","#3a7bff"],land:"gem",glint:1},
+  gold:{trail:["gold","spark"],col:["#ffe08a","#fff6d0","#e3b440"],land:"gold",aura:"glint"},
+  stars:{trail:["meteor","star"],col:["#ffffff","#e3d7ff","#9fd0ff","#ff9ae6"],land:"star",aura:"twinkle"},
+  fire:{trail:["flame","flame","ember"],land:"fire",aura:"flame"}
+};
+const skinOf=v=>{const d=v&&v.look&&v.look.dice;return d&&SKIN[d.fx]?d.fx:null};
+const FXP={max:420,run:0,last:0,layers:new Set()};
+const fxReduced=()=>typeof reduced!=="undefined"&&reduced;
+// soft round sprites, made once per color (much cheaper than gradients per particle)
+const fxSpr=new Map();
+function fxSprite(col){
+  let c=fxSpr.get(col);if(c)return c;
+  c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,col);g.addColorStop(.35,col.replace(/[\d.]+\)$/,m=>(parseFloat(m)*.55)+")"));g.addColorStop(1,col.replace(/[\d.]+\)$/,"0)"));
+  x.fillStyle=g;x.fillRect(0,0,64,64);fxSpr.set(col,c);return c;
+}
+function fxLayer(host){
+  let L=host.__fx;if(L&&L.cv.parentNode===host)return L;
+  const cv=document.createElement("canvas");cv.className="fxc";host.appendChild(cv);
+  L={host,cv,ctx:cv.getContext("2d"),ps:[],rb:new Map(),W:0,H:0,pr:Math.min(2,window.devicePixelRatio||1),aura:null,d:40};
+  host.__fx=L;FXP.layers.add(L);fxFit(L);return L;
+}
+function fxFit(L){
+  const W=L.host.clientWidth,H=L.host.clientHeight;
+  if(W!==L.W||H!==L.H){L.W=W;L.H=H;L.cv.width=Math.max(1,Math.round(W*L.pr));L.cv.height=Math.max(1,Math.round(H*L.pr))}
+}
+function fxGo(){if(!FXP.run)FXP.run=requestAnimationFrame(fxFrame)}
+const fxR=(a,b)=>a+Math.random()*(b-a),fxPick=a=>a[Math.floor(Math.random()*a.length)];
+let fxCount=0;
+function fxAdd(L,p){if(fxCount>=FXP.max)return;p.t=0;p.vr=p.vr||0;p.rot=p.rot||0;L.ps.push(p);fxCount++}
+/* one particle of a kind at x,y (px), moving roughly along vx,vy (px/s); s = die size in px */
+function fxSpawn(L,kind,x,y,vx,vy,s,col){
+  const k=s/40,c=col||[];
+  switch(kind){
+  case"petal":return fxAdd(L,{k:"petal",x,y,vx:vx*.15+fxR(-40,40)*k,vy:vy*.15+fxR(-30,20)*k,ay:28*k,dr:1.6,life:fxR(1.1,1.8),sz:fxR(4,6.5)*k,rot:fxR(0,6.3),vr:fxR(-6,6),sw:fxR(0,6.3),col:fxPick(["#ffd3e2","#ffb7cf","#fff0f5","#ff9fc0"])});
+  case"leaf":return fxAdd(L,{k:"leaf",x,y,vx:vx*.12+fxR(-30,30)*k,vy:vy*.12+fxR(-30,20)*k,ay:22*k,dr:1.8,life:fxR(.9,1.4),sz:fxR(4,6)*k,rot:fxR(0,6.3),vr:fxR(-5,5),sw:fxR(0,6.3),col:fxPick(["#5fd39a","#8ff0c8","#3fb07c"])});
+  case"bubble":return fxAdd(L,{k:"bubble",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.08+fxR(-12,12)*k,vy:-fxR(20,55)*k+vy*.05,dr:1.2,life:fxR(.8,1.4),sz:fxR(2,5)*k,sw:fxR(0,6.3)});
+  case"drop":return fxAdd(L,{k:"dot",x,y,vx:-vx*.1+fxR(-60,60)*k,vy:-vy*.1+fxR(-70,10)*k,ay:220*k,dr:.6,life:fxR(.35,.6),sz:fxR(1.2,2.4)*k,col:fxPick(["rgba(190,235,255,.95)","rgba(120,200,255,.9)","rgba(255,255,255,.95)"])});
+  case"ink":return fxAdd(L,{k:"blob",x:x+fxR(-.25,.25)*s,y:y+fxR(-.25,.25)*s,vx:vx*.05,vy:vy*.05,dr:2.5,grow:fxR(18,30)*k,life:fxR(.8,1.3),sz:fxR(5,9)*k,a:.62,col:"rgba(8,8,12,1)"});
+  case"inkdrop":return fxAdd(L,{k:"dot",x,y,vx:vx*.12+fxR(-40,40)*k,vy:vy*.12+fxR(-40,20)*k,ay:160*k,dr:.8,life:fxR(.4,.7),sz:fxR(1.4,2.6)*k,col:"rgba(10,10,14,.95)"});
+  case"smoke":return fxAdd(L,{k:"blob",x:x+fxR(-.2,.2)*s,y:y+fxR(-.2,.2)*s,vx:vx*.06+fxR(-10,10)*k,vy:vy*.06-fxR(5,18)*k,dr:1.5,grow:fxR(16,26)*k,life:fxR(.8,1.3),sz:fxR(4,7)*k,a:.5,col:fxPick(["rgba(130,60,190,1)","rgba(255,140,40,1)","rgba(255,110,20,1)","rgba(60,30,80,1)"])});
+  case"bat":if(Math.random()<.6)return;return fxAdd(L,{k:"bat",x,y,vx:fxR(-80,80)*k,vy:-fxR(50,100)*k,dr:.4,life:fxR(1,1.5),sz:fxR(8,11)*k,sw:fxR(0,6.3)});
+  case"snow":return fxAdd(L,{k:"snow",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.1+fxR(-20,20)*k,vy:vy*.1+fxR(-20,10)*k,ay:18*k,dr:1.8,life:fxR(1,1.6),sz:fxR(1.8,3.6)*k,sw:fxR(0,6.3),rot:fxR(0,1),vr:fxR(-2,2)});
+  case"dust":return fxAdd(L,{k:"dot",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.08+fxR(-15,15)*k,vy:vy*.08+fxR(-15,15)*k,dr:2,life:fxR(.4,.8),sz:fxR(.8,1.8)*k,col:fxPick(["rgba(235,232,225,.9)","rgba(190,186,180,.8)","rgba(214,180,110,.8)"])});
+  case"pearl":return fxAdd(L,{k:"pearl",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.08+fxR(-12,12)*k,vy:vy*.08-fxR(5,25)*k,dr:1.2,life:fxR(.7,1.2),sz:fxR(1.8,3.6)*k});
+  case"spark":return fxAdd(L,{k:"spark",x:x+fxR(-.35,.35)*s,y:y+fxR(-.35,.35)*s,vx:vx*.1+fxR(-25,25)*k,vy:vy*.1+fxR(-25,25)*k,dr:2,life:fxR(.3,.6),sz:fxR(2.5,5)*k,col:fxPick(c.length?c:["#fff"]),rot:fxR(0,.8)});
+  case"gem":return fxAdd(L,{k:"gem",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.12+fxR(-40,40)*k,vy:vy*.12+fxR(-40,40)*k,ay:60*k,dr:1.4,life:fxR(.45,.8),sz:fxR(2.4,4.2)*k,rot:fxR(0,6.3),vr:fxR(-10,10),col:fxPick(c.length?c:["#fff"])});
+  case"gold":return fxAdd(L,{k:"dot",x:x+fxR(-.35,.35)*s,y:y+fxR(-.35,.35)*s,vx:vx*.1+fxR(-20,20)*k,vy:vy*.1+fxR(-20,20)*k,ay:40*k,dr:1.5,life:fxR(.5,.9),sz:fxR(1,2.2)*k,col:fxPick(["rgba(255,224,138,1)","rgba(255,246,208,1)","rgba(227,180,64,1)"]),glow:1});
+  case"star":return fxAdd(L,{k:"star",x:x+fxR(-.4,.4)*s,y:y+fxR(-.4,.4)*s,vx:vx*.12+fxR(-20,20)*k,vy:vy*.12+fxR(-20,20)*k,dr:1.6,life:fxR(.5,1),sz:fxR(2.5,4.5)*k,col:fxPick(c.length?c:["#fff"]),rot:fxR(0,6.3),vr:fxR(-3,3)});
+  case"flame":return fxAdd(L,{k:"flame",x:x+fxR(-.32,.32)*s,y:y+fxR(-.32,.32)*s,vx:vx*.12+fxR(-12,12)*k,vy:vy*.12-fxR(40,90)*k,dr:1.5,life:fxR(.4,.7),sz:fxR(10,17)*k});
+  case"ember":return fxAdd(L,{k:"dot",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.15+fxR(-30,30)*k,vy:vy*.1-fxR(40,90)*k,dr:.8,life:fxR(.5,1),sz:fxR(.9,1.8)*k,col:fxPick(["rgba(255,210,90,1)","rgba(255,140,40,1)","rgba(255,90,30,1)"]),glow:1,flick:1});
+  case"glitch":if(Math.random()<.45)return;return fxAdd(L,{k:"glitch",x:x+fxR(-.6,.6)*s,y:y+fxR(-.5,.5)*s,vx:0,vy:0,life:fxR(.07,.18),w:fxR(.3,1.1)*s,h:fxR(.06,.18)*s,col:fxPick(["rgba(57,243,255,.75)","rgba(255,43,214,.7)","rgba(240,255,255,.6)"])});
+  case"zap":if(Math.random()<.3)return;{const a=fxR(0,6.3),r1=fxR(.35,.55)*s,r2=r1+fxR(.5,1)*s;return fxAdd(L,{k:"zap",x,y,vx:vx*.6,vy:vy*.6,dr:4,life:fxR(.08,.16),x1:Math.cos(a)*r1,y1:Math.sin(a)*r1,x2:Math.cos(a+fxR(-.8,.8))*r2,y2:Math.sin(a+fxR(-.8,.8))*r2,col:fxPick(["#7ff8ff","#ff7ae6","#e9ffff"])})}
+  case"ring":return fxAdd(L,{k:"ring",x,y,vx:0,vy:0,life:.55,sz:.45*s,grow:1.4*s,col:col&&col[0]||"rgba(255,255,255,.7)"});
+  }
+}
+// a die moved from (x0,y0) to (x,y) this frame: leave its skin's trail behind it
+function fxTrail(L,fx,id,x,y,x0,y0,dt,s){
+  const sk=SKIN[fx];if(!sk||dt<=0)return;
+  const dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy),vx=dx/dt,vy=dy/dt;
+  if(sk.trail.includes("meteor")){let rb=L.rb.get(id);if(!rb){rb=[];L.rb.set(id,rb)}rb.push({x,y,t:performance.now(),s})}
+  if(dist<.4)return;
+  const n=Math.min(6,dist/(s*.12));let acc=n;
+  while(acc>0){if(acc<1&&Math.random()>acc)break;acc--;const f=Math.random(),kind=fxPick(sk.trail);if(kind!=="meteor")fxSpawn(L,kind,x0+dx*f,y0+dy*f,vx,vy,s,sk.col)}
+}
+// a die came to rest at x,y
+function fxBurst(L,fx,x,y,s){
+  const sk=SKIN[fx];if(!sk)return;const c=sk.col;
+  const burst=(kind,m,spd)=>{for(let i=0;i<m;i++){const a=i/m*6.28+fxR(-.3,.3),sp=fxR(.6,1.2)*(spd||90)*s/40;fxSpawn(L,kind,x+Math.cos(a)*s*.3,y+Math.sin(a)*s*.3,Math.cos(a)*sp*6,Math.sin(a)*sp*6,s,c)}};
+  switch(sk.land){
+  case"petal":burst("petal",9,70);break;
+  case"leaf":burst("leaf",6,60);burst("spark",4);break;
+  case"splash":fxSpawn(L,"ring",x,y,0,0,s,["rgba(200,240,255,.85)"]);burst("drop",10,70);burst("bubble",4);break;
+  case"spook":burst("smoke",6,30);fxSpawn(L,"bat",x,y,0,0,s);fxSpawn(L,"bat",x,y,0,0,s);break;
+  case"snow":burst("snow",10,50);break;
+  case"dust":burst("dust",10,50);fxSpawn(L,"ring",x,y,0,0,s,["rgba(235,230,220,.45)"]);break;
+  case"pearl":burst("pearl",7,40);fxSpawn(L,"ring",x,y,0,0,s,["rgba(255,235,250,.6)"]);break;
+  case"zap":for(let i=0;i<5;i++)fxSpawn(L,"zap",x,y,0,0,s);for(let i=0;i<4;i++)fxSpawn(L,"glitch",x,y,0,0,s);fxSpawn(L,"ring",x,y,0,0,s,["rgba(57,243,255,.8)"]);break;
+  case"gem":burst("gem",8,80);burst("spark",4);break;
+  case"gold":burst("gold",12,70);burst("spark",5);break;
+  case"star":burst("star",8,70);fxSpawn(L,"ring",x,y,0,0,s,["rgba(200,180,255,.6)"]);break;
+  case"fire":burst("flame",8,30);burst("ember",10,60);break;
+  case"ink":burst("ink",5,20);break;
+  }
+  fxGo();
+}
+// resting dice of premium skins keep a little life: flames, twinkles, sparks, glints
+function fxAuraTick(L,dt){
+  const a=L.aura;if(!a)return;
+  if(document.hidden)return;
+  const r0=L.host.getBoundingClientRect();if(r0.bottom<0||r0.top>innerHeight)return;
+  a.acc=(a.acc||0)+dt;
+  const rate={flame:34,twinkle:3.5,zap:3.5,glint:1.6}[a.kind]||2;
+  for(const el of a.els()){
+    if(!el.isConnected||el.style.visibility==="hidden"||el.parentNode!==L.host)continue;
+    const s=el.offsetWidth;if(!s)continue;
+    const x=el.offsetLeft,y=el.offsetTop;   // the flat die is centered on its left/top
+    let n=rate*dt;
+    while(n>0){if(n<1&&Math.random()>n)break;n--;
+      if(a.kind==="flame"){const ang=fxR(0,6.3),rr=s*.5;fxSpawn(L,Math.random()<.8?"flame":"ember",x+Math.cos(ang)*rr,y+Math.sin(ang)*rr*.7,0,0,s*.75)}
+      else if(a.kind==="twinkle"){const ang=fxR(0,6.3),rr=fxR(.55,.95)*s;fxAdd(L,{k:"star",x:x+Math.cos(ang)*rr,y:y+Math.sin(ang)*rr,vx:0,vy:0,life:fxR(.6,1.2),sz:fxR(2,3.6)*s/40,col:fxPick(SKIN.stars.col),rot:fxR(0,6),vr:fxR(-1,1),tw:1})}
+      else if(a.kind==="zap"){fxSpawn(L,"zap",x,y,0,0,s);if(Math.random()<.4)fxSpawn(L,"glitch",x,y,0,0,s)}
+      else if(a.kind==="glint"){const cx=x+fxR(-.38,.38)*s,cy=y+fxR(-.38,.38)*s;fxAdd(L,{k:"spark",x:cx,y:cy,vx:0,vy:0,life:.5,sz:fxR(4,6.5)*s/40,col:a.col||"#fff",rot:fxR(0,.8),tw:1})}
+    }
+  }
+}
+function fxFrame(now){
+  FXP.run=0;const dt=Math.min(.05,Math.max(0,(now-(FXP.last||now))/1000));FXP.last=now;
+  for(const L of FXP.layers){
+    if(!L.host.isConnected){FXP.layers.delete(L);fxCount-=L.ps.length;continue}
+    fxFit(L);fxAuraTick(L,dt);
+    const x=L.ctx;x.setTransform(L.pr,0,0,L.pr,0,0);x.clearRect(0,0,L.W,L.H);
+    // comet tails (galaxy dice)
+    for(const [id,rb] of L.rb){while(rb.length&&now-rb[0].t>320)rb.shift();if(!rb.length){L.rb.delete(id);continue}fxTail(x,rb,now)}
+    const keep=[];
+    for(const p of L.ps){
+      p.t+=dt;if(p.t>=p.life){fxCount--;continue}
+      const dr=p.dr?Math.exp(-p.dr*dt):1;p.vx*=dr;p.vy*=dr;p.vy+=(p.ay||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      if(p.sw!==undefined){p.sw+=dt*4;p.x+=Math.sin(p.sw)*8*dt*(p.sz/4)}
+      fxDraw(x,p);keep.push(p);
+    }
+    L.ps=keep;
+    if(!L.ps.length&&!L.rb.size&&!L.aura){x.clearRect(0,0,L.W,L.H);L.cv.remove();FXP.layers.delete(L);L.host.__fx=null}
+  }
+  if(FXP.layers.size)FXP.run=requestAnimationFrame(fxFrame);else FXP.last=0;
+}
+function fxTail(x,rb,now){
+  x.save();x.globalCompositeOperation="lighter";x.lineCap="round";
+  for(let i=1;i<rb.length;i++){const a=rb[i-1],b=rb[i],f=1-(now-b.t)/320;if(f<=0)continue;
+    x.strokeStyle=`rgba(${Math.round(170+80*f)},${Math.round(150+90*f)},255,${.55*f})`;x.lineWidth=b.s*.32*f;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+    x.strokeStyle=`rgba(255,255,255,${.7*f})`;x.lineWidth=b.s*.08*f;x.stroke()}
+  x.restore();
+}
+function fxStarPath(x,r,n,inner){x.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2-Math.PI/2,rr=i%2?r*inner:r;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath()}
+function fxDraw(x,p){
+  const f=p.t/p.life,fade=f<.15?f/.15:1-(f-.15)/.85;
+  x.save();x.translate(p.x,p.y);
+  switch(p.k){
+  case"petal":x.rotate(p.rot);x.globalAlpha=fade*.95;x.fillStyle=p.col;x.beginPath();x.ellipse(0,0,p.sz,p.sz*.62,0,0,7);x.fill();
+    x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.ellipse(-p.sz*.25,-p.sz*.15,p.sz*.35,p.sz*.2,0,0,7);x.fill();break;
+  case"leaf":x.rotate(p.rot);x.globalAlpha=fade;x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,0);x.quadraticCurveTo(0,-p.sz*.7,p.sz,0);x.quadraticCurveTo(0,p.sz*.7,-p.sz,0);x.fill();
+    x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=.8;x.beginPath();x.moveTo(-p.sz*.8,0);x.lineTo(p.sz*.8,0);x.stroke();break;
+  case"bubble":x.globalAlpha=fade*.9;x.strokeStyle="rgba(220,245,255,.9)";x.lineWidth=Math.max(.8,p.sz*.25);x.beginPath();x.arc(0,0,p.sz,0,7);x.stroke();
+    x.fillStyle="rgba(255,255,255,.8)";x.beginPath();x.arc(-p.sz*.35,-p.sz*.35,p.sz*.28,0,7);x.fill();break;
+  case"dot":x.globalAlpha=fade*(p.flick?.6+.4*Math.random():1);if(p.glow){x.globalCompositeOperation="lighter";x.drawImage(fxSprite(p.col.replace(/,1\)$/,",.8)")),-p.sz*4,-p.sz*4,p.sz*8,p.sz*8)}
+    x.fillStyle=p.col;x.beginPath();x.arc(0,0,p.sz,0,7);x.fill();break;
+  case"blob":{const r=p.sz+(p.grow||0)*f;x.globalAlpha=fade*(p.a||.4);x.drawImage(fxSprite(p.col.replace(/,1\)$/,",.9)")),-r,-r,r*2,r*2);break}
+  case"bat":{const fl=Math.sin(p.t*28)*.6;x.globalAlpha=fade;x.fillStyle="#140a1c";x.scale(1,1);x.beginPath();
+    x.moveTo(0,0);x.quadraticCurveTo(-p.sz*.6,-p.sz*fl,-p.sz*1.4,-p.sz*.2*fl);x.quadraticCurveTo(-p.sz*.9,p.sz*.1,-p.sz*.5,p.sz*.35);x.quadraticCurveTo(-p.sz*.2,p.sz*.15,0,p.sz*.35);
+    x.quadraticCurveTo(p.sz*.2,p.sz*.15,p.sz*.5,p.sz*.35);x.quadraticCurveTo(p.sz*.9,p.sz*.1,p.sz*1.4,-p.sz*.2*fl);x.quadraticCurveTo(p.sz*.6,-p.sz*fl,0,0);x.fill();
+    x.fillStyle="#ffb347";x.fillRect(-p.sz*.18,-p.sz*.02,p.sz*.1,p.sz*.1);x.fillRect(p.sz*.08,-p.sz*.02,p.sz*.1,p.sz*.1);break}
+  case"snow":x.rotate(p.rot);x.globalAlpha=fade;x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=Math.max(.7,p.sz*.28);x.beginPath();
+    for(let i=0;i<3;i++){const a=i*Math.PI/3;x.moveTo(Math.cos(a)*p.sz,Math.sin(a)*p.sz);x.lineTo(-Math.cos(a)*p.sz,-Math.sin(a)*p.sz)}x.stroke();break;
+  case"pearl":{x.globalAlpha=fade;const g=x.createRadialGradient(-p.sz*.35,-p.sz*.35,0,0,0,p.sz);g.addColorStop(0,"#fff");g.addColorStop(.5,"#ffe3f3");g.addColorStop(1,"#bcd8ff");x.fillStyle=g;x.beginPath();x.arc(0,0,p.sz,0,7);x.fill();break}
+  case"spark":{x.globalCompositeOperation="lighter";const tw=p.tw?Math.sin(f*Math.PI):fade;x.globalAlpha=tw;x.rotate(p.rot);x.fillStyle=p.col;
+    x.beginPath();x.moveTo(0,-p.sz);x.lineTo(p.sz*.18,-p.sz*.18);x.lineTo(p.sz,0);x.lineTo(p.sz*.18,p.sz*.18);x.lineTo(0,p.sz);x.lineTo(-p.sz*.18,p.sz*.18);x.lineTo(-p.sz,0);x.lineTo(-p.sz*.18,-p.sz*.18);x.closePath();x.fill();
+    x.drawImage(fxSprite("rgba(255,255,255,.7)"),-p.sz*.7,-p.sz*.7,p.sz*1.4,p.sz*1.4);break}
+  case"gem":x.globalAlpha=fade;x.rotate(p.rot);x.fillStyle=p.col;x.beginPath();x.moveTo(0,-p.sz);x.lineTo(p.sz*.7,0);x.lineTo(0,p.sz);x.lineTo(-p.sz*.7,0);x.closePath();x.fill();
+    x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.moveTo(0,-p.sz);x.lineTo(p.sz*.35,-p.sz*.1);x.lineTo(-p.sz*.1,-p.sz*.1);x.closePath();x.fill();break;
+  case"star":{x.globalCompositeOperation="lighter";x.globalAlpha=p.tw?Math.sin(f*Math.PI):fade;x.drawImage(fxSprite("rgba(200,180,255,.55)"),-p.sz*2,-p.sz*2,p.sz*4,p.sz*4);x.rotate(p.rot);x.fillStyle=p.col;fxStarPath(x,p.sz,5,.45);x.fill();break}
+  case"flame":{x.globalCompositeOperation="lighter";const r=p.sz*(1-f*.6);x.globalAlpha=fade*.85;
+    x.drawImage(fxSprite(f<.35?"rgba(255,225,120,.95)":f<.7?"rgba(255,130,40,.9)":"rgba(200,50,20,.75)"),-r,-r*1.3,r*2,r*2.6);break}
+  case"glitch":x.globalCompositeOperation="lighter";x.globalAlpha=Math.random()<.3?.2:.9;x.fillStyle=p.col;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    x.fillStyle="rgba(255,43,214,.5)";x.fillRect(-p.w/2+3,-p.h/2+1,p.w*.6,p.h*.5);break;
+  case"zap":{x.globalCompositeOperation="lighter";x.globalAlpha=Math.random()<.25?.35:1;const seg=5;let px=p.x1,py=p.y1;x.beginPath();x.moveTo(px,py);
+    for(let i=1;i<=seg;i++){const t=i/seg,jx=i<seg?fxR(-1,1)*5:0,jy=i<seg?fxR(-1,1)*5:0;px=p.x1+(p.x2-p.x1)*t+jx;py=p.y1+(p.y2-p.y1)*t+jy;x.lineTo(px,py)}
+    x.strokeStyle=p.col;x.lineWidth=3.2;x.globalAlpha*=.35;x.stroke();x.globalAlpha/=.35;x.lineWidth=1.2;x.strokeStyle="#fff";x.stroke();break}
+  case"ring":x.globalAlpha=(1-f)*.9;x.strokeStyle=p.col;x.lineWidth=2.2*(1-f)+.6;x.beginPath();x.arc(0,0,p.sz+p.grow*f,0,7);x.stroke();break;
+  }
+  x.restore();
+}
+/* hooks used by the tray code */
+// 3D throw: every frame, from the dice meshes (screen position via the camera)
+function fxFrom3D(a,now){
+  const v=a.v,fx=skinOf(v);if(!fx||fxReduced()||!a.cam)return;
+  const L=fxLayer(v.tray),T3=D3.T3;if(!a.fxp){a.fxp=[];a.fxv=new T3.Vector3()}
+  const s=(v.probe&&v.probe.offsetWidth)||40,dt=a.fxl?(now-a.fxl)/1000:0;a.fxl=now;
+  a.meshes.forEach((m,i)=>{
+    if(m.layers.mask===1&&!a.tick)return;            // still inside the cup
+    const p=a.fxv.copy(m.position).project(a.cam),x=(p.x+1)/2*a.W,y=(1-p.y)/2*a.H,o=a.fxp[i];
+    a.fxp[i]={x,y};
+    if(o&&dt>0&&!a.tick)fxTrail(L,fx,"d"+i,x,y,o.x,o.y,dt,s);
+  });
+  fxGo();
+}
+// 2D throw (no 3D): follow the flat dice while they fly in
+function fxFrom2D(v,els,dur){
+  const fx=skinOf(v);if(!fx||fxReduced()||!els.length)return;
+  const t0=performance.now(),prev=new Map();let last=t0;
+  const step=now=>{
+    if(!v.tray.isConnected||now-t0>dur)return;const dt=(now-last)/1000;last=now;const tr=v.tray.getBoundingClientRect(),L=fxLayer(v.tray);
+    els.forEach((el,i)=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2-tr.left,y=r.top+r.height/2-tr.top,o=prev.get(i);prev.set(i,{x,y});if(o&&dt>0)fxTrail(L,fx,"f"+i,x,y,o.x,o.y,dt,el.offsetWidth||40)});
+    fxGo();requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function fxLand(v,pts){const fx=skinOf(v);if(!fx||fxReduced())return;const L=fxLayer(v.tray),s=(v.probe&&v.probe.offsetWidth)||(v.dieEls[0]&&v.dieEls[0].offsetWidth)||40;for(const [x,y] of pts)fxBurst(L,fx,x*L.W/100,y*L.H/100,s)}
+// keep the resting glow running on boards whose dice have one
+function fxAuraSync(v){
+  const fx=skinOf(v),sk=fx&&SKIN[fx],kind=sk&&(sk.aura||(sk.glint?"glint":null));
+  if(!kind||fxReduced()){if(v.tray.__fx)v.tray.__fx.aura=null;return}
+  const L=fxLayer(v.tray);
+  if(!L.aura||L.aura.kind!==kind)L.aura={kind,col:sk.col&&sk.col[1],els:()=>v.dieEls};
+  fxGo();
+}
+// shop: the die rolls back and forth on a little loop, with its trail
+function fxPreview(box,fx){
+  if(!SKIN[fx]||fxReduced())return;
+  const die=box.querySelector(".die");if(!die)return;
+  const L=fxLayer(box);let prev=null,last=0;
+  L.aura={kind:"pv",els:()=>[]};
+  const step=now=>{
+    if(!box.isConnected){return}
+    const dt=last?(now-last)/1000:0;last=now;const br=box.getBoundingClientRect(),r=die.getBoundingClientRect();
+    const x=r.left+r.width/2-br.left,y=r.top+r.height/2-br.top;
+    if(prev&&dt>0&&br.bottom>0&&br.top<innerHeight)fxTrail(L,fx,"pv",x,y,prev.x,prev.y,dt,r.width*.9);
+    if(SKIN[fx].aura&&Math.random()<dt*3)fxBurst(L,fx,x,y,r.width*.7);
+    prev={x,y};requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);fxGo();
+}
 // dice look → CSS for the flat dice
 function diceCSS(d){
   const st=(Array.isArray(d.bg)?d.bg:[]).map(x=>hex(x,null)).filter(Boolean);if(!st.length)return null;
@@ -3463,10 +3800,10 @@ async function openProfile(uid){
     const day=s=>fmtDate(s).slice(0,10),lose=o.games-o.wins,rate=o.games?Math.round(o.wins/o.games*100):null,rec=o.recent||[];
     $("profTitle").textContent=mine?"마이페이지":"프로필";
     const back=lk&&lk.cback,ba=back&&hex(back.a,null),bb=back&&hex(back.b,null);
-    const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","봇전"],["pts","포인트"],["voice","목소리"]]:[]);
+    const tabs=[["rec","전적"],["ach","업적"]].concat(mine?[["prac","봇전"],["pts","포인트"],["ttl","칭호"],["voice","목소리"]]:[]);
     body.innerHTML=`<div class="pcard" style="${ba&&bb?`--pa:${ba};--pb:${bb}`:""}">
         <span class="pav" aria-hidden="true">${esc([...(d.name||"?")][0]||"?")}</span>
-        <div class="pid"><b>${nickHTML(d.name,lk)}${medalHTML(o.wins)}${adminTag(d.id)}</b>${titleHTML(lk)?`<div>${titleHTML(lk)}</div>`:""}
+        <div class="pid"><b>${nickHTML(d.name,lk)}${medalHTML(o.wins)}${adminTag(d.id)}</b><div class="ptitle">${titleHTML(lk)}</div>
           <span class="pmeta2">@${esc(d.username)} · ${day(d.joined)} 가입${o.last_played?` · 마지막 판 ${day(o.last_played)}`:""}</span></div>
         <div class="pchips"><span><b>${o.wins}</b>승</span><span><b>${lose}</b>패</span><span><b>${rate===null?"-":rate+"%"}</b>승률</span><span><b>${o.games?Number(o.avg_rank).toFixed(1):"-"}</b>평균 등수</span>${mine&&pt?`<span class="pp"><b>${pt.balance}</b>P</span>`:""}</div>
       </div>
@@ -3481,12 +3818,13 @@ async function openProfile(uid){
       <section class="ppane" data-pane="ach" hidden><p class="note">업적 불러오는 중…</p></section>
       ${mine?`<section class="ppane" data-pane="prac" hidden>${practiceHTML(pr)}</section>
       <section class="ppane" data-pane="pts" hidden><h3>포인트 <span class="lock">요트 다이스와 함께 써요</span></h3><div class="pts">${ptsHTML(pt)}</div><button class="btn small" type="button" id="profShop">꾸미기 상점 열기</button></section>
+      <section class="ppane" data-pane="ttl" hidden><p class="note">칭호 불러오는 중…</p></section>
       <section class="ppane" data-pane="voice" hidden>${voicePaneHTML()}</section>`:""}`;
     body.querySelector(".ptabs").addEventListener("click",e=>{const b=e.target.closest("[data-ptab]");if(!b)return;
       body.querySelectorAll("[data-ptab]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
       body.querySelectorAll(".ppane").forEach(x=>x.hidden=x.dataset.pane!==b.dataset.ptab)});
     const ps=$("profShop");if(ps)ps.onclick=()=>{$("prof").hidden=true;openShop()};
-    wireVoicePane(body);
+    wireVoicePane(body);if(mine)loadTitlePane(body);
     achSection(d.id,mine).then(h=>{if(seq===profSeq){const a=body.querySelector('[data-pane="ach"]');if(a)a.innerHTML=h;const n=/업적 (\d+)/.exec(h);const t=body.querySelector('[data-ptab="ach"]');if(n&&t)t.textContent="업적 "+n[1]}});
     if(!mine){const rb=document.createElement("button");rb.className="btn ghost small repb";rb.type="button";rb.textContent="이 사람 신고하기";rb.style.alignSelf="flex-start";rb.onclick=()=>openReport({uid:d.id,name:d.name+" (@"+d.username+")"});body.appendChild(rb)}
   }catch(e){if(seq===profSeq)body.innerHTML='<p class="note">프로필을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
@@ -3663,6 +4001,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.10",time:"02:50",date:"2026.12.01",items:[
+    "공격 카드(2·A·조커)를 내거나 3으로 공격을 막으면, 낸 사람의 카드 앞면 테마로 효과가 터져요. 벚꽃은 꽃잎, 바다는 물보라, 사이버는 전기 스파크, 골드는 금가루, 홀로그램은 무지개 별이에요. 센 공격과 조커는 테이블이 흔들려요.",
+    "칭호마다 디자인이 달라졌어요. 사이버 펑크는 네온 글리치, 벚꽃 엔딩은 꽃잎이 흩날리는 분홍, 펠트 위의 전설은 초록 펠트와 굴러가는 주사위, 카드의 제왕은 왕관과 바뀌는 카드 무늬예요. 주사위의 신은 황금 후광 그대로예요.",
+    "마이페이지에 '칭호' 탭이 생겼어요. 가진 칭호를 모두 볼 수 있고, 그중 하나를 대표 칭호로 고르면 다른 사람에게는 그 칭호만 보여요.",
+    "효과가 화려해진 고급 상품은 값을 올렸어요. 이미 산 상품은 산 값 그대로 계산돼서 남은 포인트는 줄지 않아요."]},
   {ver:"1.9",time:"02:39",date:"2026.12.01",items:[
     "카드 뒷면도 테마 무늬로 바꿨어요(벚꽃 꽃잎, 물결 비늘, 잭오랜턴, 크리스마스 눈꽃, 네온 회로, 보석). 은하수 뒷면에는 가끔 별똥별이 지나가요.",
     "카드 앞면도 벚꽃, 바다 물결, 사이버 네온(번쩍임), 크래프트지 결, 미드나이트 별빛이 들어갔어요.",
@@ -4006,6 +4349,33 @@ function ttsSet(v){
   if(ACC.sb&&ACC.uid)ACC.sb.rpc("set_tts_voice",{v}).then(({error})=>{if(error)toast("목소리를 저장하지 못했어요. 이 기기에서만 바뀌었어요.")},()=>{});
 }
 // 마이페이지 tab
+// 마이페이지 '칭호': every title I own; the one I pick is the only one others see
+async function loadTitlePane(body){
+  const pane=body.querySelector('[data-pane="ttl"]');if(!pane||!ACC.sb||!ACC.uid)return;
+  try{
+    const [ow,it,pr]=await Promise.all([ACC.sb.from("owned").select("item_id").eq("user_id",ACC.uid),
+      ACC.sb.from("items").select("id,name,data,sort").eq("kind","title").order("sort"),
+      ACC.sb.from("profiles").select("eq_title").eq("id",ACC.uid).single()]);
+    if(ow.error||it.error)throw 0;
+    const have=new Set((ow.data||[]).map(r=>r.item_id)),mine=(it.data||[]).filter(t=>have.has(t.id)),cur=pr.data&&pr.data.eq_title||null;
+    const tab=body.querySelector('[data-ptab="ttl"]');if(tab)tab.textContent="칭호 "+mine.length;
+    pane.innerHTML=`<h3>내 칭호 ${mine.length}개</h3><p class="note">다른 사람에게는 대표 칭호 하나만 보여요. 대표를 고르지 않으면 칭호가 보이지 않아요.</p>`+
+      (mine.length?`<div class="tlist">${mine.map(t=>`<div class="trow${t.id===cur?" on":""}">${titleHTML({title:t.data})||esc(t.name)}<span class="tsub">${t.id===cur?"대표 칭호":""}</span><button class="btn small${t.id===cur?" ghost":""}" type="button" data-tsel="${t.id===cur?"":t.id}">${t.id===cur?"대표 해제":"대표로"}</button></div>`).join("")}</div>`
+        :'<p class="note">아직 가진 칭호가 없어요.</p>')+
+      `<p class="note">아직 못 가진 칭호 ${(it.data||[]).length-mine.length}개는 꾸미기 상점에서 살 수 있어요.</p>`;
+    pane.onclick=async e=>{
+      const b=e.target.closest("[data-tsel]");if(!b)return;b.disabled=true;
+      const item=b.dataset.tsel||null,{error}=await ACC.sb.rpc("equip_item",{slot:"title",item});
+      if(error){toast("바꾸지 못했어요. 잠시 후 다시 해 주세요.");b.disabled=false;return}
+      const c=winsCache.get(ACC.uid);if(c)c.t=0;winsOf(ACC.uid);
+      if(typeof T!=="undefined"&&T)T.presence({lkv:Date.now()}).catch(()=>{});
+      if(typeof LC!=="undefined"&&LC&&LC.ch)LC.ch.send({type:"broadcast",event:"look",payload:{uid:ACC.uid}}).catch(()=>{});
+      if(typeof SHOP!=="undefined"&&SHOP.eq)SHOP.eq.eq_title=item;
+      const t=item&&mine.find(x=>x.id===item),hd=body.querySelector(".ptitle");if(hd)hd.innerHTML=t?titleHTML({title:t.data}):"";
+      toast(item?"대표 칭호를 바꿨어요.":"칭호를 숨겼어요.");loadTitlePane(body);
+    };
+  }catch(e){pane.innerHTML='<p class="note">칭호를 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
+}
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -4112,7 +4482,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-01a";
+const APP_VER="oc-2026-12-01b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
