@@ -737,6 +737,39 @@ button.chip:hover{border-color:var(--accent)}
 .card.back.cbfx-sheen::after,.card.back.cbfx-gold::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,240,200,.55) 50%,transparent 60%);transform:translateX(-120%);animation:cfSweep 3.8s ease-in-out infinite;pointer-events:none}
 .card.back.cbfx-stars .bp{animation:cbTw 2.6s ease-in-out infinite alternate}
 @keyframes cbTw{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
+/* themed card backs */
+.card.back.pat-petal .bp{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg fill='%23fff0f5' fill-opacity='.55'%3E%3Cellipse cx='11' cy='6.5' rx='2.4' ry='3.6'/%3E%3Cellipse cx='15.3' cy='9.6' rx='2.4' ry='3.6' transform='rotate(72 15.3 9.6)'/%3E%3Cellipse cx='13.6' cy='14.7' rx='2.4' ry='3.6' transform='rotate(144 13.6 14.7)'/%3E%3Cellipse cx='8.4' cy='14.7' rx='2.4' ry='3.6' transform='rotate(216 8.4 14.7)'/%3E%3Cellipse cx='6.7' cy='9.6' rx='2.4' ry='3.6' transform='rotate(288 6.7 9.6)'/%3E%3C/g%3E%3Ccircle cx='11' cy='11' r='1.5' fill='%23ff7fa8'/%3E%3C/svg%3E") 0 0/18px 18px}
+.card.back.pat-petal .bp::before{content:"✿";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:calc(var(--cw)*.5);text-shadow:0 0 6px rgba(255,120,170,.9)}
+.card.back.pat-wave .bp{background:repeating-radial-gradient(circle at 50% 100%,var(--cb-b) 0 2px,color-mix(in srgb,var(--cb-line) 70%,transparent) 2px 3px,var(--cb-b) 3px 5px,color-mix(in srgb,var(--cb-line) 45%,transparent) 5px 6px,var(--cb-b) 6px 8px) 0 0/16px 8px,var(--cb-b)}
+.card.back.pat-wave .bp::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 100%,transparent 0 2px,color-mix(in srgb,var(--cb-line) 55%,transparent) 2px 3px,transparent 3px 5px,color-mix(in srgb,var(--cb-line) 35%,transparent) 5px 6px,transparent 6px 8px) 8px 4px/16px 8px}
+.card.back.pat-pumpkin .bp{background:radial-gradient(circle,color-mix(in srgb,var(--cb-line) 25%,transparent) 0 1.5px,transparent 2px) 0 0/10px 10px,var(--cb-b)}
+.card.back.pat-pumpkin .bp::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--cw)*.55);height:calc(var(--cw)*.5);transform:translate(-50%,-45%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M21 4c0-3 4-4 5-3l-2 5z' fill='%234a7a2a'/%3E%3Cellipse cx='14' cy='23' rx='11' ry='15' fill='%23e8730f'/%3E%3Cellipse cx='30' cy='23' rx='11' ry='15' fill='%23e8730f'/%3E%3Cellipse cx='22' cy='23' rx='10' ry='16' fill='%23ff8a1f'/%3E%3Cpath d='M12 18l5 4h-6zM32 18l1 4h-6zM10 28c6 5 18 5 24 0l-3 1-2 3-2-3-4 3-2-3-3 3-2-3z' fill='%23ffe066'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 4px rgba(255,170,40,.8));animation:cbCandle 1.5s ease-in-out infinite alternate}
+@keyframes cbCandle{from{filter:drop-shadow(0 0 2px rgba(255,170,40,.5))}to{filter:drop-shadow(0 0 7px rgba(255,190,60,1))}}
+.card.back.pat-snow .bp{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--cb-b) 70%,transparent) 0 4px,transparent 4px 12px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--cb-b) 70%,transparent) 0 4px,transparent 4px 12px),repeating-linear-gradient(0deg,transparent 0 5px,color-mix(in srgb,var(--cb-line) 40%,transparent) 5px 6px,transparent 6px 12px),var(--cb-a)}
+.card.back.pat-snow .bp::before{content:"❄";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:calc(var(--cw)*.5);text-shadow:0 0 5px #fff,0 0 10px rgba(180,220,255,.9)}
+.card.back.pat-circuit .bp{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%2339f3ff' stroke-opacity='.7' stroke-width='1'%3E%3Cpath d='M0 6h8l4 4v14M24 18h-6l-3-3V0M6 24v-6h4'/%3E%3C/g%3E%3Cg fill='%23ff2bd6'%3E%3Ccircle cx='8' cy='6' r='1.3'/%3E%3Ccircle cx='15' cy='15' r='1.3'/%3E%3Ccircle cx='10' cy='18' r='1.3'/%3E%3C/g%3E%3C/svg%3E") 0 0/18px 18px,var(--cb-b);box-shadow:0 0 6px color-mix(in srgb,var(--cb-line) 70%,transparent),inset 0 0 6px color-mix(in srgb,var(--cb-line) 50%,transparent)}
+.card.back.pat-circuit .bp::before{content:"";position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #39f3ff;box-shadow:0 0 8px #39f3ff,inset 0 0 8px #ff2bd6}
+.card.back.cbfx-glitch{animation:cbGlitch 3.8s steps(1) infinite}
+@keyframes cbGlitch{0%,88%,100%{filter:none;translate:0 0}90%{filter:hue-rotate(90deg) saturate(1.6);translate:1.5px 0}92%{filter:none;translate:-1.5px 0}94%{translate:0 0}}
+.card.back.pat-gem .bp{background:repeating-linear-gradient(60deg,color-mix(in srgb,var(--cb-line) 20%,transparent) 0 1px,transparent 1px 7px),repeating-linear-gradient(-60deg,color-mix(in srgb,var(--cb-line) 20%,transparent) 0 1px,transparent 1px 7px),var(--cb-b)}
+.card.back.pat-gem .bp::before{content:"";position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M8 0h24l8 11-20 25L0 11z' fill='%2337c6ff'/%3E%3Cpath d='M8 0l5 11h14l5-11zM0 11h13l7 25zM40 11H27l-7 25z' fill='%239be7ff'/%3E%3Cpath d='M13 11h14l-7 25z' fill='%23d8f6ff'/%3E%3Cpath d='M13 11l7-11 7 11z' fill='%23fff' fill-opacity='.7'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(155,231,255,.8))}
+.card.back.cbfx-sparkle::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 28% 24%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 74% 70%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 70% 28%,#cdf3ff 0 .9px,transparent 1.4px),radial-gradient(circle at 30% 76%,#fff 0 .9px,transparent 1.4px);animation:cbTw2 1.8s ease-in-out infinite alternate}
+@keyframes cbTw2{from{opacity:.15}to{opacity:1}}
+/* galaxy back: now and then a shooting star */
+.card.back.pat-stars::after{content:"";position:absolute;top:22%;left:-40%;width:45%;height:1.5px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(20deg);opacity:0;animation:cbShoot 6s ease-in infinite;pointer-events:none}
+@keyframes cbShoot{0%,82%{opacity:0;translate:0 0}85%{opacity:1}97%{opacity:0;translate:calc(var(--cw)*1.6) calc(var(--cw)*.6)}100%{opacity:0}}
+/* themed card faces */
+.card.cf-sakura::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='%23ff9fc0' fill-opacity='.35'%3E%3Cellipse cx='10' cy='5' rx='2.6' ry='4'/%3E%3Cellipse cx='15' cy='8.6' rx='2.6' ry='4' transform='rotate(72 15 8.6)'/%3E%3Cellipse cx='13' cy='14.5' rx='2.6' ry='4' transform='rotate(144 13 14.5)'/%3E%3Cellipse cx='7' cy='14.5' rx='2.6' ry='4' transform='rotate(216 7 14.5)'/%3E%3Cellipse cx='5' cy='8.6' rx='2.6' ry='4' transform='rotate(288 5 8.6)'/%3E%3C/g%3E%3C/svg%3E") right -12% bottom -8%/62% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cellipse cx='5' cy='3' rx='4' ry='2.3' fill='%23ffb3cc' fill-opacity='.5'/%3E%3C/svg%3E") 18% 30%/18% no-repeat}
+.card.cf-wave::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;background:repeating-radial-gradient(circle at 50% 100%,transparent 0 2px,rgba(40,130,200,.35) 2px 3px,transparent 3px 5px) 0 0/12px 7px;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
+.card.cf-cyber{box-shadow:0 0 0 1px #39f3ff,0 0 6px rgba(57,243,255,.6),0 2px 6px rgba(0,0,0,.4)}
+.card.cf-cyber .cn,.card.cf-cyber .pip,.card.cf-cyber .ace,.card.cf-cyber .fc{text-shadow:0 0 4px currentColor}
+.card.cf-cyber::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(57,243,255,.07) 0 1px,transparent 1px 3px);animation:cfFlick 5s steps(1) infinite}
+@keyframes cfFlick{0%,94%,100%{opacity:1}95%{opacity:.3}97%{opacity:1}98%{opacity:.5}}
+.card.cf-kraft{background-image:repeating-linear-gradient(12deg,rgba(90,60,20,.06) 0 1px,transparent 1px 4px),repeating-linear-gradient(-30deg,rgba(255,255,255,.08) 0 1px,transparent 1px 5px),radial-gradient(circle at 30% 20%,rgba(90,60,20,.12) 0 1px,transparent 1.5px)}
+.card.cf-night::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 18%,#fff 0 .7px,transparent 1.2px),radial-gradient(circle at 78% 30%,#fff 0 .6px,transparent 1.1px),radial-gradient(circle at 70% 82%,#e9dcff 0 .8px,transparent 1.3px),radial-gradient(circle at 26% 78%,#fff 0 .6px,transparent 1.1px);opacity:.8}
+@media (prefers-reduced-motion:reduce){.card.back.pat-pumpkin .bp::before,.card.back.cbfx-glitch,.card.back.cbfx-sparkle::after,.card.back.pat-stars::after,.card.cf-cyber::after{animation:none!important}}
 .card.mini{--cw:22px;border-radius:3px}
 .card.mini .bp{inset:10%;border-width:1px}
 .card.mini.pat-crest .bp::before,.card.mini.pat-dragon .bp::before{display:none}
@@ -2598,7 +2631,7 @@ function renderLobby(){
   }
 }
 /* ---------- drawing the cards ---------- */
-const FACE_FX=new Set(["gold","holo"]),BACK_PATS=new Set(["diamond","check","dots","deco","crest","stars","dragon"]);
+const FACE_FX=new Set(["gold","holo","sakura","wave","cyber","kraft","night"]),BACK_PATS=new Set(["diamond","check","dots","deco","crest","stars","dragon","petal","wave","pumpkin","snow","circuit","gem"]);
 function faceVars(f){
   if(!f)return"";const bg=hex(f.bg,null),ink=hex(f.ink,null),red=hex(f.red,null);
   return(bg?`--cf-bg:${bg};`:"")+(ink?`--cf-ink:${ink};`:"")+(red?`--cf-red:${red};`:"");
@@ -2608,7 +2641,7 @@ function backVars(b){
   if(!b)return"";const a=hex(b.a,null),c=hex(b.b,null),l=hex(b.line,null);
   return(a?`--cb-a:${a};`:"")+(c?`--cb-b:${c};`:"")+(l?`--cb-line:${l};`:"");
 }
-function backCls(b){return b?(BACK_PATS.has(b.pat)?" pat-"+b.pat:"")+(["sheen","stars","gold"].includes(b.fx)?" cbfx-"+b.fx:""):""}
+function backCls(b){return b?(BACK_PATS.has(b.pat)?" pat-"+b.pat:"")+(["sheen","stars","gold","glitch","sparkle"].includes(b.fx)?" cbfx-"+b.fx:""):""}
 // one card, face up. f: the face look of whoever owns it (null = plain)
 function cardHTML(c,f,extra){
   const st=faceVars(f),cls=faceCls(f)+(extra?" "+extra:"");
@@ -2839,6 +2872,7 @@ function nickHTML(name,lk){
   const c=hex(n.c,null);return c?`<span class="nk" style="color:${c}">${esc(name)}</span>`:esc(name);
 }
 function titleHTML(lk){const t=lk&&lk.title;if(!t||typeof t.t!=="string")return"";return`<span class="ttl t-${TIERS.has(t.tier)?t.tier:"plain"}">${esc(t.t.slice(0,16))}</span>`}
+const SKIN={};function fxPreview(){}function skinOf(){return null}function fxAuraSync(){}
 // dice look → CSS for the flat dice
 function diceCSS(d){
   const st=(Array.isArray(d.bg)?d.bg:[]).map(x=>hex(x,null)).filter(Boolean);if(!st.length)return null;
@@ -2846,13 +2880,40 @@ function diceCSS(d){
   if(d.fx==="stars")bg="radial-gradient(circle at 24% 30%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 70% 22%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 62% 74%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 30% 80%,#cfc3ff 0 .8px,transparent 1.4px),radial-gradient(circle at 85% 55%,#fff 0 .7px,transparent 1.3px),"+bg;
   else if(d.fx==="marble")bg="linear-gradient(118deg,transparent 0 30%,rgba(120,118,126,.35) 31%,transparent 34% 58%,rgba(150,146,150,.28) 60%,transparent 63%),linear-gradient(62deg,transparent 0 44%,rgba(130,128,136,.22) 45%,transparent 48%),"+bg;
   else if(d.fx==="sheen"||d.fx==="pearl"||d.fx==="gold")bg="linear-gradient(125deg,transparent 0 35%,rgba(255,255,255,.75) 45%,transparent 56%),"+bg;
+  else if(FLAT_TEX[d.fx])bg=FLAT_TEX[d.fx]+","+bg;
   return{bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b")};
 }
-const FELT_FX=new Set(["gold","velvet","stars"]),DICE_FX=new Set(["marble","pearl","gold","stars"]);
+const FELT_FX=new Set(["gold","velvet","stars","royal","jewel","cyber","sakura","ocean","halloween","xmas"]),DICE_FX=new Set(["marble","pearl","gold","stars","ruby","emerald","sapphire","fire","cyber"]);
+const FLAT_TEX={
+  ink:"radial-gradient(ellipse 60% 40% at 30% 35%,rgba(255,255,255,.14),transparent 70%),radial-gradient(ellipse 50% 30% at 70% 72%,rgba(255,255,255,.1),transparent 70%)",
+  ruby:"conic-gradient(from 22deg at 50% 50%,rgba(255,255,255,.3),rgba(0,0,0,.18),rgba(255,255,255,.22),rgba(0,0,0,.25),rgba(255,255,255,.3),rgba(0,0,0,.18),rgba(255,255,255,.22),rgba(0,0,0,.25),rgba(255,255,255,.3))",
+  mint:"radial-gradient(ellipse 22% 10% at 26% 28%,rgba(255,255,255,.45),transparent 75%),radial-gradient(ellipse 22% 10% at 74% 72%,rgba(255,255,255,.4),transparent 75%)",
+  sakura:"radial-gradient(circle at 24% 26%,rgba(255,255,255,.9) 0 2.5px,transparent 3px),radial-gradient(circle at 76% 30%,rgba(255,255,255,.8) 0 2px,transparent 2.6px),radial-gradient(circle at 30% 78%,rgba(255,255,255,.8) 0 2px,transparent 2.6px),radial-gradient(circle at 72% 74%,rgba(255,150,190,.8) 0 2.5px,transparent 3px)",
+  ocean:"repeating-radial-gradient(ellipse 120% 60% at 50% 130%,transparent 0 5px,rgba(255,255,255,.28) 5px 6.5px,transparent 6.5px 11px)",
+  pumpkin:"repeating-linear-gradient(90deg,rgba(110,35,0,.28) 0 2px,transparent 2px 9px)",
+  xmas:"repeating-linear-gradient(45deg,rgba(212,42,42,.85) 0 3px,transparent 3px 7px)",
+  cyber:"linear-gradient(rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px",
+  fire:"radial-gradient(circle at 30% 72%,rgba(255,120,30,.75),transparent 38%),radial-gradient(circle at 74% 28%,rgba(255,80,0,.6),transparent 34%),radial-gradient(circle at 60% 60%,rgba(255,210,90,.35),transparent 25%)"};
+FLAT_TEX.emerald=FLAT_TEX.sapphire=FLAT_TEX.ruby;
+// what moves over each themed felt
+function feltLayer(fx){
+  const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join(""),r=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
+  switch(fx){
+  case"stars":return'<div class="gx"><i class="neb"></i><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="sh"></i><i class="sh h2"></i></div>';
+  case"sakura":return`<div class="fz fz-sakura">${n(9,i=>`<i class="pt" style="--x:${r(0,100)}%;--d:${r(6,11)}s;--dl:-${r(0,10)}s;scale:${r(.7,1.3)}"></i>`)}</div>`;
+  case"ocean":return'<div class="fz fz-ocean"><i class="cs c1"></i><i class="cs c2"></i><i class="wv w1"></i><i class="wv w2"></i></div>';
+  case"halloween":return'<div class="fz fz-halloween"><i class="fog f1"></i><i class="fog f2"></i><i class="gl g1"></i><i class="gl g2"></i><i class="bt b1"></i><i class="bt b2"></i></div>';
+  case"xmas":return'<div class="fz fz-xmas"><i class="sn s1"></i><i class="sn s2"></i><i class="lt"></i></div>';
+  case"cyber":return'<div class="fz fz-cyber"><i class="gd"></i><i class="hz"></i><i class="sc"></i><i class="gl g1"></i><i class="gl g2"></i></div>';
+  case"royal":return'<div class="fz fz-royal"><i class="cr"></i><i class="sh"></i></div>';
+  case"jewel":return`<div class="fz fz-jewel"><i class="pr"></i>${n(9,i=>`<i class="gm" style="--x:${r(6,90)}%;--y:${r(8,86)}%;--dl:-${r(0,3.2)}s;--c:${["#9be7ff","#5fe0a8","#ff7aa8","#ffd36a","#c69bff"][i%5]}"></i>`)}</div>`;
+  }
+  return"";
+}
 function syncGalaxy(v){
-  const want=v.el.classList.contains("ft-stars"),host=v.tray.classList.contains("c3")&&v.felt?v.felt:v.tray;
-  if(!want){if(v.gx){v.gx.remove();v.gx=null}return}
-  if(!v.gx){v.gx=document.createElement("div");v.gx.className="gx";v.gx.innerHTML='<i class="neb"></i><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="sh"></i><i class="sh h2"></i>'}
+  const fx=[...FELT_FX].find(x=>v.el.classList.contains("ft-"+x)),html=feltLayer(fx),host=v.tray.classList.contains("c3")&&v.felt?v.felt:v.tray;
+  if(!html){if(v.gx){v.gx.remove();v.gx=null}return}
+  if(!v.gx||v.gx.dataset.fx!==fx){if(v.gx)v.gx.remove();const t=document.createElement("div");t.innerHTML=html;v.gx=t.firstChild;v.gx.dataset.fx=fx}
   if(v.gx.parentNode!==host)host.prepend(v.gx);
 }
 // dice and felt too close in brightness: outline the dice (light outline on dark dice, dark on light)
@@ -3345,6 +3406,7 @@ function renderShop(){
       :own?`<button class="btn small" type="button" data-eq="${it.id}">장착</button>`
       :`<button class="btn small" type="button" data-buy="${it.id}" ${bal<it.price?"disabled":""}>${bal<it.price?`${it.price-bal}P 부족`:"사기"}</button>`;
     return`<div class="sitem${on?" on":""}">${itemPreview(it)}<div class="nm2"><span>${esc(it.name)}</span><span class="pr">${own?"보유":it.price+"P"}</span></div>${btn}</div>`}).join("")}</div>`;
+  for(const pv of $("shopBody").querySelectorAll("[data-pvfx]"))fxPreview(pv,pv.dataset.pvfx);
 }
 $("shopTabs").addEventListener("change",e=>{if(e.target.name==="shopkind"){SHOP.kind=e.target.value;renderShop()}});
 $("shopBody").addEventListener("click",async e=>{
@@ -3601,6 +3663,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.9",time:"02:39",date:"2026.12.01",items:[
+    "카드 뒷면도 테마 무늬로 바꿨어요(벚꽃 꽃잎, 물결 비늘, 잭오랜턴, 크리스마스 눈꽃, 네온 회로, 보석). 은하수 뒷면에는 가끔 별똥별이 지나가요.",
+    "카드 앞면도 벚꽃, 바다 물결, 사이버 네온(번쩍임), 크래프트지 결, 미드나이트 별빛이 들어갔어요.",
+    "요트 다이스 상점의 주사위와 펠트에도 테마마다 움직이는 효과가 생겼어요."]},
   {ver:"1.8",time:"19:04",date:"2026.11.30",items:[
     "'라스트 카드' 버튼이 이제 내 카드 위(내 카드 장수 옆)에 늘 떠 있어요. 누를 수 있을 때만 빨갛게 켜지고, 버튼이 갑자기 나타나면서 '한 장 뽑기'가 잘못 눌리던 일이 없어요.",
     "라스트 카드 잡기를 공평하게 바꿨어요. 이제 먼저 도착한 사람이 아니라, 각자 화면에서 더 빨리 반응한 사람이 이겨요. 그래서 인터넷이 느린 휴대폰(특히 아이폰)도 손해 보지 않아요. 대신 잡기 결과가 0.7초쯤 늦게 떠요.",
@@ -4046,7 +4112,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-11-30a";
+const APP_VER="oc-2026-12-01a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
