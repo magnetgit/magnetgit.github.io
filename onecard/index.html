@@ -4029,6 +4029,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.14",time:"12:09",date:"2026.12.01",items:[
+    "채팅 기록을 열면 가장 최근 대화부터 보여요. 게임을 하다 로비로 돌아와도 라운지 채팅이 최신 대화에 맞춰져 있어요.",
+  ]},
   {ver:"1.13",time:"11:57",date:"2026.12.01",items:[
     "출석 체크가 생겼어요. 로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 누적 출석 3·7·15·30·50·100일에 보너스 포인트(30~800P)를 받고, 그 뒤로는 50일마다 400P를 받아요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요.",
     "마이페이지 포인트 탭에서 이번 달 출석 달력과 다음 보너스까지 남은 날을 볼 수 있어요."
@@ -4547,7 +4550,11 @@ function chatUI(){
 // or the standings beside it; elsewhere it stays centred at the bottom.
 function chatPlace(){for(const el of [$("chatBar"),$("chatFeed")]){el.style.left="";el.style.width=""}}
 $("chatBar").addEventListener("submit",e=>{e.preventDefault();chatSend()});
-$("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();chatRenderHist();$("chatHist").hidden=false};
+// open first, then fill: a hidden list can't be scrolled, so it used to open at the oldest message
+$("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();$("chatHist").hidden=false;chatRenderHist()};
+// a chat list that comes back into view (opened, or back from a game to the lobby) shows the newest message
+try{const ro=new ResizeObserver(es=>{for(const e of es){const ul=e.target,h=ul.clientHeight;if(h&&!ul._h)ul.scrollTop=ul.scrollHeight;ul._h=h}});
+  for(const id of ["chatHistList","lcMsgs"])if($(id))ro.observe($(id))}catch(e){}
 $("chatHistClose").onclick=()=>{$("chatHist").hidden=true};
 $("chatHist").addEventListener("click",e=>{if(e.target.id==="chatHist")$("chatHist").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("chatHist").hidden)$("chatHist").hidden=true});
@@ -4559,7 +4566,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-01e";
+const APP_VER="oc-2026-12-01f";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
