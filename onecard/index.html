@@ -265,7 +265,7 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 @keyframes pour{0%{transform:translate(-50%,-68%) rotate(0)}45%{transform:translate(-20%,-60%) rotate(78deg)}100%{transform:translate(-50%,-50%) rotate(0)}}
 .die{width:var(--d);height:var(--d);background:var(--die);border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--d)*.16);gap:calc(var(--d)*.05);
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.8),0 4px 8px rgba(0,0,0,.35);border:0;flex:none;transition:box-shadow .12s,transform .12s}
-.die i{display:block;border-radius:50%;background:var(--pip);box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
+.die i{display:block;border-radius:50%;background:var(--pip);box-shadow:inset 0 1px 1px rgba(0,0,0,.4),0 0 0 var(--pipringw,0px) var(--pipring,transparent)}
 .die.v1 i{background:var(--pipred);transform:scale(1.35)}
 .tray .felt{display:none}
 .tray.c3{background:radial-gradient(120% 120% at 30% 30%,#6b4a2e 0%,#4a301b 70%,#3b2615 100%)}
@@ -3233,6 +3233,8 @@ function fxPreview(box,fx){
   requestAnimationFrame(step);fxGo();
 }
 // dice look → CSS for the flat dice
+const PIP_RING=new Set(["xmas","ocean","marble","sakura","pumpkin","ruby","emerald","sapphire","gold","pearl","mint"]);
+function pipRing(d){if(!d||!PIP_RING.has(d.fx))return null;const n=parseInt(hex(d.pip,"#1c2422").slice(1),16),l=(.2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255))/255;return l>.55?"rgba(8,18,40,.6)":"rgba(255,255,255,.85)"}
 function diceCSS(d){
   const st=(Array.isArray(d.bg)?d.bg:[]).map(x=>hex(x,null)).filter(Boolean);if(!st.length)return null;
   let bg=`linear-gradient(145deg,${st.join(",")})`;
@@ -3240,7 +3242,7 @@ function diceCSS(d){
   else if(d.fx==="marble")bg="linear-gradient(118deg,transparent 0 30%,rgba(120,118,126,.35) 31%,transparent 34% 58%,rgba(150,146,150,.28) 60%,transparent 63%),linear-gradient(62deg,transparent 0 44%,rgba(130,128,136,.22) 45%,transparent 48%),"+bg;
   else if(d.fx==="sheen"||d.fx==="pearl"||d.fx==="gold")bg="linear-gradient(125deg,transparent 0 35%,rgba(255,255,255,.75) 45%,transparent 56%),"+bg;
   else if(FLAT_TEX[d.fx])bg=FLAT_TEX[d.fx]+","+bg;
-  return{bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b")};
+  return{bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b"),ring:pipRing(d)};
 }
 const FELT_FX=new Set(["gold","velvet","stars","royal","jewel","cyber","sakura","ocean","halloween","xmas"]),DICE_FX=new Set(["marble","pearl","gold","stars","ruby","emerald","sapphire","fire","cyber"]);
 const FLAT_TEX={
@@ -3251,7 +3253,7 @@ const FLAT_TEX={
   ocean:"repeating-radial-gradient(ellipse 120% 60% at 50% 130%,transparent 0 5px,rgba(255,255,255,.28) 5px 6.5px,transparent 6.5px 11px)",
   pumpkin:"repeating-linear-gradient(90deg,rgba(110,35,0,.28) 0 2px,transparent 2px 9px)",
   xmas:"repeating-linear-gradient(45deg,rgba(212,42,42,.85) 0 3px,transparent 3px 7px)",
-  cyber:"linear-gradient(rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(57,243,255,.22) 1px,transparent 1px) 0 0/7px 7px",
+  cyber:"linear-gradient(rgba(150,110,255,.2) 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,rgba(150,110,255,.2) 1px,transparent 1px) 0 0/7px 7px",
   fire:"radial-gradient(circle at 30% 72%,rgba(255,120,30,.75),transparent 38%),radial-gradient(circle at 74% 28%,rgba(255,80,0,.6),transparent 34%),radial-gradient(circle at 60% 60%,rgba(255,210,90,.35),transparent 25%)"};
 FLAT_TEX.emerald=FLAT_TEX.sapphire=FLAT_TEX.ruby;
 // what moves over each themed felt
@@ -3288,7 +3290,7 @@ function applyLook(v,lk){
   const key=JSON.stringify([dc,f&&[hex(f.a,""),hex(f.b,""),f.fx]]);
   if(v.lookKey===key)return;v.lookKey=key;v.look=lk&&{dice:dc?d:null,felt:f};
   const st=v.el.style;
-  if(dc){st.setProperty("--die",dc.bg);st.setProperty("--pip",dc.pip);st.setProperty("--pipred",dc.red)}else for(const k of["--die","--pip","--pipred"])st.removeProperty(k);
+  if(dc){st.setProperty("--die",dc.bg);st.setProperty("--pip",dc.pip);st.setProperty("--pipred",dc.red);if(dc.ring){st.setProperty("--pipring",dc.ring);st.setProperty("--pipringw","1.5px")}else{st.removeProperty("--pipring");st.removeProperty("--pipringw")}}else for(const k of["--die","--pip","--pipred","--pipring","--pipringw"])st.removeProperty(k);
   const a=f&&hex(f.a,null),b=f&&hex(f.b,null);
   if(a&&b){st.setProperty("--felt",a);st.setProperty("--felt2",b)}else{st.removeProperty("--felt");st.removeProperty("--felt2")}
   for(const x of FELT_FX)v.el.classList.toggle("ft-"+x,!!(a&&b&&f.fx===x));
@@ -3760,7 +3762,7 @@ function itemPreview(it){
   if(it.kind==="nick")return`<div class="pv">${nickHTML(myName||$("nick").value.trim()||ACC.username||"닉네임",{nick:d})}</div>`;
   if(it.kind==="title")return`<div class="pv">${titleHTML({title:d})}</div>`;
   if(it.kind==="cback")return`<div class="pv"><div class="cpair">${backHTML(d)}${backHTML(d)}</div></div>`;
-  return`<div class="pv"><div class="cpair">${cardHTML("HA",d)}${cardHTML("SK",d)}${cardHTML("JC",d)}</div></div>`;
+  return`<div class="pv"><div class="cpair">${(d.four?["HA","DQ","CK"]:["HA","SK","JC"]).map(c=>cardHTML(c,d)).join("")}</div></div>`;
 }
 function renderShop(){
   const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind),bal=SHOP.pts?SHOP.pts.balance:0,eq=SHOP.eq[SLOT_COL[SHOP.kind]];
@@ -4029,6 +4031,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.15",time:"15:45",date:"2026.12.01",items:[
+    "채팅 읽어 주기가 더 빨리 시작돼요. 인터넷에서 받아오는 목소리보다 기기에 들어 있는 목소리를 먼저 쓰고, 처음 화면을 누를 때 목소리를 미리 준비해 둬요.",
+    "상점의 '네 가지 색' 카드 앞면 미리보기에 ♥·♦·♣ 카드가 보여서, 다른 앞면과 무엇이 다른지 알 수 있어요.",
+  ]},
   {ver:"1.14",time:"12:09",date:"2026.12.01",items:[
     "채팅 기록을 열면 가장 최근 대화부터 보여요. 게임을 하다 로비로 돌아와도 라운지 채팅이 최신 대화에 맞춰져 있어요.",
   ]},
@@ -4348,12 +4354,19 @@ const TTS={on:store.get("yd-chattts")!=="off",mine:TTS_V[store.get("yd-ttsv")]?s
 const ttsOK="speechSynthesis" in window;
 function ttsVoices(){if(!ttsOK)return[];try{return speechSynthesis.getVoices().filter(x=>/^ko/i.test(x.lang))}catch(e){return[]}}
 const TTS_MALE=/injoon|hyunsu|minjun|bongjin|gookmin|jimin|male|남성|남자/i;
+/* Speed first: a voice on the device starts in a few hundredths of a second; an online voice
+   (Edge "Online (Natural)", Chrome "Google") first fetches the sound and can take a second or more.
+   So a device voice wins; an online one is used only when the device has none (or none of the
+   wanted kind, e.g. no male voice). The pick is kept until the voice list changes. */
+const TTS_PICK={n:-1,m:{}};
 function ttsPickVoice(g){
   const vs=ttsVoices();if(!vs.length)return null;
-  const sc=x=>(/natural|neural/i.test(x.name)?8:0)+(/premium|enhanced|향상|고품질/i.test(x.name)?6:0)+(/online/i.test(x.name)?3:0)+(/google/i.test(x.name)?2:0);
+  if(TTS_PICK.n!==vs.length){TTS_PICK.n=vs.length;TTS_PICK.m={}}
+  const k=g||"-";if(TTS_PICK.m[k])return TTS_PICK.m[k];
+  const sc=x=>(x.localService?20:0)+(/natural|neural/i.test(x.name)?8:0)+(/premium|enhanced|향상|고품질/i.test(x.name)?6:0)+(/google/i.test(x.name)?2:0)-(/online/i.test(x.name)?3:0);
   const m=vs.filter(x=>TTS_MALE.test(x.name)),f=vs.filter(x=>!TTS_MALE.test(x.name));
   const pool=(g==="m"&&m.length?m:g==="f"&&f.length?f:vs).slice().sort((a,b)=>sc(b)-sc(a));
-  return pool[0];
+  return TTS_PICK.m[k]=pool[0];
 }
 function ttsText(x){return String(x||"").replace(/https?:\/\/\S+/gi,"링크").replace(/\*{2,}/g," ").replace(/(.)\1{3,}/g,"$1$1$1").slice(0,80)}
 // say a chat line (force: preview in 마이페이지 even when reading is off)
@@ -4373,9 +4386,15 @@ function ttsSay(text,key,force){
 }
 /* Phones (iPhone Safari above all) only let a page speak after it has spoken once during a tap.
    So on the first taps a silent, empty line is spoken; after that chat lines can be read anytime. */
+// The silent line is said in the voices chat will use, so each is loaded before the first message
+// (the first line in a voice is the slowest). Taps keep warming until the voice list has loaded.
 function ttsWarm(){
   if(!ttsOK||TTS.warmed)return;
-  try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ko-KR";speechSynthesis.speak(u);TTS.warmed=true}catch(e){}
+  try{
+    const vs=[...new Set([ttsPickVoice(),ttsPickVoice("m"),ttsPickVoice("f")].filter(Boolean))];
+    for(const v of vs.length?vs:[null]){const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ko-KR";if(v)u.voice=v;speechSynthesis.speak(u)}
+    TTS.warmed=vs.length>0;
+  }catch(e){}
 }
 for(const ev of ["touchend","click","keydown"])document.addEventListener(ev,ttsWarm,true);
 function ttsAnnounce(){if(typeof T!=="undefined"&&T)T.presence({tv:TTS.mine}).catch(()=>{})}
@@ -4566,7 +4585,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-01f";
+const APP_VER="oc-2026-12-01h";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
