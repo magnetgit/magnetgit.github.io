@@ -800,7 +800,7 @@ button.chip:hover{border-color:var(--accent)}
 @keyframes cfSweep{0%,60%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
 @keyframes cfHolo{from{background-position:0 0}to{background-position:100% 100%}}
 /* card backs */
-.card.back{background:linear-gradient(145deg,var(--cb-a),var(--cb-b));box-shadow:0 0 0 1px rgba(0,0,0,.3),0 2px 5px rgba(0,0,0,.25)}
+.card.back{background:linear-gradient(145deg,var(--cb-a),var(--cb-b));box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1.5px color-mix(in srgb,var(--cb-line,#fff) 60%,transparent),0 2px 5px rgba(0,0,0,.25)}
 .card.back .bp{position:absolute;inset:7%;border-radius:calc(var(--cw)*.07);border:1.5px solid var(--cb-line);opacity:.9;
   background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--cb-line) 35%,transparent) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--cb-line) 35%,transparent) 0 2px,transparent 2px 7px)}
 .card.back.pat-check .bp{background:repeating-conic-gradient(color-mix(in srgb,var(--cb-line) 30%,transparent) 0 25%,transparent 0 50%) 0 0/12px 12px}
@@ -2279,6 +2279,8 @@ function engFinish(winner,how){
     if(last&&isJoker(last))st.feats.add("oc_joker_end");
     if(st.maxHand>=15)st.feats.add("oc_comeback");
     if(st.drew===0)st.feats.add("oc_clean");
+    if(st.maxHand>=18)st.feats.add("oc_comeback18");
+    if((st.tn||99)<=5)st.feats.add("oc_quick");   // out within five of my own turns
   }
   engEv("win",how==="out"?`${ENG.names[winner]}님이 카드를 모두 냈어요!`:`${ENG.names[winner]}님만 남아서 이겼어요!`,winner);
 }
@@ -2327,16 +2329,21 @@ function engAct(cid,a){
   }
   // I play or draw while someone's catch on me is still waiting: the catch counts first (I never called)
   if(ENG.pend&&engPendT&&ENG.pend.t===cid){clearTimeout(engPendT);engPendT=0;engCatchDue()}
+  // count my turns (a K or a Q that gives me another go stays the same turn)
+  if(ENG.lastActor!==cid){st.tn=(st.tn||0)+1;ENG.lastActor=cid}
   if(a.k==="draw"){
-    st.kRun=0;
+    st.kRun=0;let ch=null;
     if(ENG.atk>0){
-      const n=Math.min(ENG.atk,TAKE_MAX),got=engDraw(cid,n);
-      if(got>=10)for(const c of new Set(ENG.chain))if(c!==cid&&ENG.stats[c])ENG.stats[c].feats.add("oc_attack10");
+      const n=Math.min(ENG.atk,TAKE_MAX),got=engDraw(cid,n);ch=new Set(ENG.chain);ch.delete(cid);
+      if(got>=10)for(const c of ch)if(ENG.stats[c])ENG.stats[c].feats.add("oc_attack10");
+      if(got>=15)for(const c of ch)if(ENG.stats[c])ENG.stats[c].feats.add("oc_bomb15");
       ENG.atk=0;ENG.chain=[];
       engEv("take",`${me}님이 ${got}장을 먹었어요.`,cid);
     }else{engDraw(cid,1);engEv("draw",`${me}님이 한 장 뽑았어요.`,cid)}
     ENG.suit=ENG.suit;   // a named suit stays until someone plays on it
-    if(engAfterDraw(cid)){engPublish();return""}
+    const fin=engAfterDraw(cid);
+    if(ch&&ENG.out[cid])for(const c of ch)if(ENG.stats[c])ENG.stats[c].feats.add("oc_finisher");   // my attack made them go bust
+    if(fin){engPublish();return""}
     engStep(1);engSetWatch();engPublish();return"";
   }
   if(a.k!=="play")return"알 수 없는 동작이에요.";
@@ -4057,6 +4064,11 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.17",time:"17:56",date:"2026.12.01",items:[
+    "얻기 힘든 업적 7개가 생겼어요. 판수가 아니라 실력과 상황으로 받는 업적이에요: 원카드 3연승·5연승, 6명 이상 판에서 1등, 그리고 숨은 업적 몇 개.",
+    "카드 앞면 크래프트지·골드 포일에서 빨간 무늬(♥♦)와 검은 무늬(♠♣)가 잘 구별되게 색을 바꿨어요. 이미 산 분도 바로 바뀌어요.",
+    "어두운 카드 뒷면(느와르 골드 등)이 어두운 펠트 위에서도 카드 테두리가 보여요.",
+  ]},
   {ver:"1.16",time:"17:16",date:"2026.12.01",items:[
     "누가 방에 들어오면 입장음이, 누가 나가거나 연결이 끊기면 오프라인 효과음이 나요. (소리가 켜져 있을 때)",
     "새로고침하거나 연결이 잠깐 끊겼다 돌아와도 다른 사람 점수표가 빈칸으로 보이지 않고 바로 이어서 보여요.",
@@ -4630,7 +4642,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-01i";
+const APP_VER="oc-2026-12-01k";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
