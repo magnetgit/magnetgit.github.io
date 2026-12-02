@@ -468,6 +468,13 @@ button.chip:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
 /* 마이페이지: my titles */
 /* 출석 */
+.stkbtn{min-width:38px;padding-left:8px;padding-right:8px;font-size:17px;line-height:1}
+.stkpop{position:fixed;z-index:80;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:min(330px,60vh);overflow:auto;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.stkpop button{all:unset;cursor:pointer;border-radius:10px;padding:2px;display:grid;place-items:center}
+.stkpop button:hover,.stkpop button:focus-visible{background:color-mix(in srgb,var(--brass) 18%,transparent)}
+.stkpop svg.stk{width:100%;height:auto}
+.stkw{display:block}.stkw svg.stk{width:96px;height:auto;display:block}
+.cbub.hasstk .stkw svg.stk{width:78px}
 .attbox{margin-top:14px;display:flex;flex-direction:column;gap:10px}
 .atthead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .atthead b{font-size:17px}.atthead small{font-size:12.5px;color:var(--brass);font-weight:700}
@@ -775,22 +782,24 @@ button.chip:hover{border-color:var(--accent)}
 :root{--cw:64px;--cf-bg:#fffdf8;--cf-ink:#1f2328;--cf-red:#c0392b;--cb-a:#9b2c2c;--cb-b:#5e1515;--cb-line:#f3d9c4}
 /* a playing card */
 .card{position:relative;display:inline-block;width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.1);background:var(--cf-bg);color:var(--cf-ink);
-  box-shadow:0 0 0 1px rgba(0,0,0,.16),0 2px 5px rgba(0,0,0,.22);font-family:var(--f-num);overflow:hidden;flex:none;user-select:none;vertical-align:top}
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.5),-2px 0 4px rgba(0,0,0,.3),0 2px 5px rgba(0,0,0,.22);font-family:var(--f-num);overflow:hidden;flex:none;user-select:none;vertical-align:top}
 .card.red{color:var(--cf-red)}
 .card.cf-four.s-D{color:#1f6fd1}.card.cf-four.s-C{color:#1d8a4a}
 .card .cn{position:absolute;left:7%;top:4%;display:flex;flex-direction:column;align-items:center;line-height:.95;font-weight:700;font-size:calc(var(--cw)*.24)}
-.card .cn i{font-style:normal;font-size:.8em}
+.card .cn i{font-style:normal;font-size:.95em}
 .card .cn.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
 .card .pip,.card .ace{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5);line-height:1}
 .card .ace{font-size:calc(var(--cw)*.7)}
 .card .fc{position:absolute;inset:22% 18%;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;font-family:var(--f-display);font-size:calc(var(--cw)*.42);line-height:1;opacity:.92;
   background:color-mix(in srgb,currentColor 7%,transparent)}
 .card .fc i{position:absolute;right:6%;bottom:4%;font-style:normal;font-size:.45em}
-.card.joker{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6% 0}
-.card.joker .jt{font-size:calc(var(--cw)*.13);letter-spacing:.06em;font-weight:800;writing-mode:horizontal-tb}
-.card.joker .jt.b{transform:rotate(180deg)}
-.card.joker .jm{font-size:calc(var(--cw)*.55);line-height:1}
-.card.joker.jb{color:#222}
+/* joker: the words top and bottom,the star exactly in the middle (placed,not flowed: the star glyph's
+   line box pushed everything down before) */
+.card.joker{display:inline-block}
+.card.joker .jt{position:absolute;left:0;right:0;top:6%;text-align:center;line-height:1;font-size:calc(var(--cw)*.13);letter-spacing:.06em;font-weight:800;writing-mode:horizontal-tb}
+.card.joker .jt.b{top:auto;bottom:6%;transform:rotate(180deg)}
+.card.joker .jm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--cw)*.55);line-height:1}
+.card.joker.jb{color:var(--cf-ink,#222)}   /* the theme's ink: dark on light faces,light on dark ones */
 .card.joker.jc{color:#d63384}
 .card.joker.jc .jm{background:linear-gradient(135deg,#ff4d4d,#ffb000,#3ecf6a,#3b82f6,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* card face themes */
@@ -800,7 +809,7 @@ button.chip:hover{border-color:var(--accent)}
 @keyframes cfSweep{0%,60%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
 @keyframes cfHolo{from{background-position:0 0}to{background-position:100% 100%}}
 /* card backs */
-.card.back{background:linear-gradient(145deg,var(--cb-a),var(--cb-b));box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1.5px color-mix(in srgb,var(--cb-line,#fff) 60%,transparent),0 2px 5px rgba(0,0,0,.25)}
+.card.back{background:linear-gradient(145deg,var(--cb-a),var(--cb-b));box-shadow:0 0 0 1px rgba(0,0,0,.55),-2px 0 4px rgba(0,0,0,.35),inset 0 0 0 1.5px color-mix(in srgb,var(--cb-line,#fff) 60%,transparent),0 2px 5px rgba(0,0,0,.25)}
 .card.back .bp{position:absolute;inset:7%;border-radius:calc(var(--cw)*.07);border:1.5px solid var(--cb-line);opacity:.9;
   background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--cb-line) 35%,transparent) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--cb-line) 35%,transparent) 0 2px,transparent 2px 7px)}
 .card.back.pat-check .bp{background:repeating-conic-gradient(color-mix(in srgb,var(--cb-line) 30%,transparent) 0 25%,transparent 0 50%) 0 0/12px 12px}
@@ -840,12 +849,22 @@ button.chip:hover{border-color:var(--accent)}
 /* themed card faces */
 .card.cf-sakura::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='%23ff9fc0' fill-opacity='.35'%3E%3Cellipse cx='10' cy='5' rx='2.6' ry='4'/%3E%3Cellipse cx='15' cy='8.6' rx='2.6' ry='4' transform='rotate(72 15 8.6)'/%3E%3Cellipse cx='13' cy='14.5' rx='2.6' ry='4' transform='rotate(144 13 14.5)'/%3E%3Cellipse cx='7' cy='14.5' rx='2.6' ry='4' transform='rotate(216 7 14.5)'/%3E%3Cellipse cx='5' cy='8.6' rx='2.6' ry='4' transform='rotate(288 5 8.6)'/%3E%3C/g%3E%3C/svg%3E") right -12% bottom -8%/62% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cellipse cx='5' cy='3' rx='4' ry='2.3' fill='%23ffb3cc' fill-opacity='.5'/%3E%3C/svg%3E") 18% 30%/18% no-repeat}
 .card.cf-wave::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;background:repeating-radial-gradient(circle at 50% 100%,transparent 0 2px,rgba(40,130,200,.35) 2px 3px,transparent 3px 5px) 0 0/12px 7px;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
-.card.cf-cyber{box-shadow:0 0 0 1px #39f3ff,0 0 6px rgba(57,243,255,.6),0 2px 6px rgba(0,0,0,.4)}
-.card.cf-cyber .cn,.card.cf-cyber .pip,.card.cf-cyber .ace,.card.cf-cyber .fc{text-shadow:0 0 4px currentColor}
+.card.cf-cyber{box-shadow:0 0 0 1px #000,inset 0 0 0 1.5px #39f3ff,-2px 0 5px rgba(0,0,0,.5),0 0 6px rgba(57,243,255,.45)}
+.card.cf-cyber .cn,.card.cf-cyber .pip,.card.cf-cyber .ace,.card.cf-cyber .fc{text-shadow:0 0 2px currentColor}
+.card.cf-night{box-shadow:0 0 0 1px #000,inset 0 0 0 1.5px rgba(255,255,255,.7),-2px 0 5px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.3)}
+.card.cf-night .cn,.card.cf-cyber .cn{font-weight:800}
 .card.cf-cyber::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(57,243,255,.07) 0 1px,transparent 1px 3px);animation:cfFlick 5s steps(1) infinite}
 @keyframes cfFlick{0%,94%,100%{opacity:1}95%{opacity:.3}97%{opacity:1}98%{opacity:.5}}
 .card.cf-kraft{background-image:repeating-linear-gradient(12deg,rgba(90,60,20,.06) 0 1px,transparent 1px 4px),repeating-linear-gradient(-30deg,rgba(255,255,255,.08) 0 1px,transparent 1px 5px),radial-gradient(circle at 30% 20%,rgba(90,60,20,.12) 0 1px,transparent 1.5px)}
 .card.cf-night::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 18%,#fff 0 .7px,transparent 1.2px),radial-gradient(circle at 78% 30%,#fff 0 .6px,transparent 1.1px),radial-gradient(circle at 70% 82%,#e9dcff 0 .8px,transparent 1.3px),radial-gradient(circle at 26% 78%,#fff 0 .6px,transparent 1.1px);opacity:.8}
+/* gift wrap (Christmas): red paper with little gold stars,a gold ribbon both ways and a bow */
+.card.back.pat-gift .bp{border-color:#f2c14e;background:linear-gradient(90deg,transparent calc(50% - 7%),#c48a1f calc(50% - 7%),#f7d56e calc(50% - 2%),#ffe9a3 50%,#f2c14e calc(50% + 2%),#c48a1f calc(50% + 7%),transparent calc(50% + 7%)),linear-gradient(0deg,transparent calc(50% - 5%),#c48a1f calc(50% - 5%),#f7d56e calc(50% - 1.5%),#ffe9a3 50%,#f2c14e calc(50% + 1.5%),#c48a1f calc(50% + 5%),transparent calc(50% + 5%)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 1.5l.9 1.9 2 .3-1.5 1.4.4 2L4 6.1 2.2 7.1l.4-2L1.1 3.7l2-.3z' fill='%23ffe08a' fill-opacity='.55'/%3E%3Ccircle cx='12' cy='11' r='1.3' fill='%23fff' fill-opacity='.45'/%3E%3C/svg%3E") 0 0/calc(var(--cw)*.22) calc(var(--cw)*.22),linear-gradient(160deg,var(--cb-a),var(--cb-b))}
+.card.back.pat-gift .bp::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--cw)*.62);aspect-ratio:60/44;transform:translate(-50%,-58%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a3'/%3E%3Cstop offset='.55' stop-color='%23f2c14e'/%3E%3Cstop offset='1' stop-color='%23b9831d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M30 22C22 8 8 4 5 12s8 14 25 10z' fill='url(%23g)' stroke='%238a5a0c' stroke-width='1.2'/%3E%3Cpath d='M30 22C38 8 52 4 55 12s-8 14-25 10z' fill='url(%23g)' stroke='%238a5a0c' stroke-width='1.2'/%3E%3Cpath d='M27 24l-9 17 6-2 3 5 5-18z' fill='url(%23g)' stroke='%238a5a0c' stroke-width='1.1'/%3E%3Cpath d='M33 24l9 17-6-2-3 5-5-18z' fill='url(%23g)' stroke='%238a5a0c' stroke-width='1.1'/%3E%3Cellipse cx='30' cy='22' rx='6' ry='5' fill='%23f7d36b' stroke='%238a5a0c' stroke-width='1.2'/%3E%3Cpath d='M12 12c4-3 9-2 13 4M48 12c-4-3-9-2-13 4' stroke='%23fff6d0' stroke-width='1.5' fill='none' opacity='.8'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+/* snowman: a cute snowman on a snowy night */
+.card.back.pat-snowman .bp{border-color:#dff1ff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='4' cy='5' r='1.3' fill='%23fff' fill-opacity='.85'/%3E%3Ccircle cx='15' cy='9' r='.9' fill='%23fff' fill-opacity='.7'/%3E%3Ccircle cx='9' cy='17' r='1.1' fill='%23fff' fill-opacity='.8'/%3E%3Ccircle cx='19' cy='19' r='.7' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E") 0 0/calc(var(--cw)*.3) calc(var(--cw)*.3),radial-gradient(ellipse at 50% 112%,#f4fbff 0 32%,transparent 33%),linear-gradient(180deg,var(--cb-a),var(--cb-b))}
+.card.back.pat-snowman .bp::before{content:"";position:absolute;left:50%;bottom:6%;width:62%;aspect-ratio:60/84;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 84'%3E%3Cellipse cx='30' cy='80' rx='20' ry='3.5' fill='%23000' opacity='.18'/%3E%3Ccircle cx='30' cy='60' r='19' fill='%23fff'/%3E%3Cpath d='M14 66a19 19 0 0 0 32 0' fill='%23d6e6f7'/%3E%3Ccircle cx='30' cy='30' r='14.5' fill='%23fff'/%3E%3Cpath d='M18 36a14.5 14.5 0 0 0 24 0' fill='%23dcebfa'/%3E%3Ccircle cx='30' cy='55' r='1.8' fill='%232b3442'/%3E%3Ccircle cx='30' cy='63' r='1.8' fill='%232b3442'/%3E%3Ccircle cx='30' cy='71' r='1.8' fill='%232b3442'/%3E%3Cpath d='M12 52L2 44M48 52l10-8' stroke='%237a4b23' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M4 46l-3-1M5 45l0-3M56 46l3-1M55 45l0-3' stroke='%237a4b23' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M16 41c5 4 23 4 28 0l1 5c-6 4-24 4-30 0z' fill='%23e23b3b'/%3E%3Cpath d='M37 44l3 12-5-1-1-10z' fill='%23c92b2b'/%3E%3Cpath d='M38 47h3M38.6 51h3' stroke='%23fff' stroke-width='1.2' opacity='.8'/%3E%3Ccircle cx='24.5' cy='28' r='2.3' fill='%232b3442'/%3E%3Ccircle cx='35.5' cy='28' r='2.3' fill='%232b3442'/%3E%3Ccircle cx='25.3' cy='27.2' r='.8' fill='%23fff'/%3E%3Ccircle cx='36.3' cy='27.2' r='.8' fill='%23fff'/%3E%3Ccircle cx='21' cy='33' r='2.6' fill='%23ff9bb0' opacity='.75'/%3E%3Ccircle cx='39' cy='33' r='2.6' fill='%23ff9bb0' opacity='.75'/%3E%3Cpath d='M30 31l9 2.5-9 1.6z' fill='%23ff8a24'/%3E%3Cpath d='M26.5 36.5q3.5 2.6 7 0' stroke='%232b3442' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M17 18h26l-2 3H19z' fill='%232b3442'/%3E%3Crect x='21' y='4' width='18' height='15' rx='2.5' fill='%232b3442'/%3E%3Crect x='21' y='13' width='18' height='3.4' fill='%23e23b3b'/%3E%3Ccircle cx='36' cy='12' r='2.2' fill='%237bc67b'/%3E%3Ccircle cx='34.3' cy='10.6' r='1.4' fill='%23e23b3b'/%3E%3C/svg%3E") center bottom/contain no-repeat;animation:snowBob 3.2s ease-in-out infinite}
+@keyframes snowBob{0%,100%{transform:translateX(-50%) rotate(-2deg)}50%{transform:translateX(-50%) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.card.back.pat-snowman .bp::before{animation:none}}
 @media (prefers-reduced-motion:reduce){.card.back.pat-pumpkin .bp::before,.card.back.cbfx-glitch,.card.back.cbfx-sparkle::after,.card.back.pat-stars::after,.card.cf-cyber::after{animation:none!important}}
 .card.mini{--cw:22px;border-radius:3px}
 .card.mini .bp{inset:10%;border-width:1px}
@@ -898,6 +917,7 @@ button.chip:hover{border-color:var(--accent)}
 .hand .hc:first-child{margin-left:0}
 .hand .hc .card{transition:filter .15s,box-shadow .15s}
 .hand .hc:not(.ok) .card{filter:brightness(.72) saturate(.8)}
+.hand .hc:not(.ok) .card.cf-night,.hand .hc:not(.ok) .card.cf-cyber{filter:brightness(.84) saturate(.85)}   /* dark faces: dimming them as much made the suits hard to read */
 #mine:not(.myturn) .hand .hc .card{filter:none}
 .hand .hc.ok:hover,.hand .hc.ok:focus-visible{transform:translateY(-8px)}
 .hand .hc.sel{transform:translateY(-16px)}
@@ -1912,10 +1932,12 @@ const meMode=()=>mode==="online"||mode==="ai";
 function isOwner(){return mode==="ai"||(!!G&&ownerCid()===myCid)}
 function dutyCid(){if(!G)return null;if(mode==="ai")return myCid;const pr=presentCids();const o=ownerCid();if(o&&pr.has(o))return o;const h=G.players.find(p=>pr.has(p.cid));return h?h.cid:null}
 function isOver(){return !!G&&G.phase==="over"}
+let seenV=0;
 function commitG(ng){
   // room settings ride along on every version unless explicitly changed
   if(G)for(const k of ["title","lock","pub","banned","lid","owner"])if(ng[k]===undefined&&G[k]!==undefined)ng[k]=G[k];
-  ng.v=(G&&G.v?G.v:0)+1;ng.w=mePeer||"local";G=ng;
+  // always above every copy anyone holds, so a refreshed page's updates are never ignored
+  ng.v=Math.max(G&&G.v?G.v:0,mode==="online"?seenV:0)+1;seenV=ng.v;ng.w=mePeer||"local";diag("commit",[ng.phase,ng.gid,ng.v,ng.st&&ng.st.seq]);G=ng;
   if(mode==="online"&&T)T.presence({game:G}).catch(()=>{});
   render();
 }
@@ -1977,6 +1999,7 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
   store.set("oc-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));store.set("oc-ai","");
   mySpec=!fresh&&!!spec;store.set("oc-spec-"+c,mySpec?"1":"");
   diag("enter",{c,cr:!!isCreate,rs:restoreG?[restoreG.gid,restoreG.phase,restoreG.v]:null});seenCids=null;
+  seenV=restoreG&&+restoreG.v||0;
   mode="online";code=c;creating=fresh;G=restoreG||null;mePeer=null;peers=[];myReady=false;ENG=null;myHand=[];myHandGid=0;myHandSeq=0;
   boards.clear();lastK.clear();resetViews();chatReset(c);
   if(G)restoreBoards();
@@ -2033,11 +2056,15 @@ function onPeers(ch){
   let adopted=false;
   for(const p of peers){
     const pr=p.presence||{};
+    if(pr.game&&validG(pr.game))seenV=Math.max(seenV,+pr.game.v||0);
+    if(typeof pr.gv==="number"&&pr.gv>0&&pr.gv<1e9)seenV=Math.max(seenV,pr.gv);   // the version each one holds now
     if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw)setTimeout(()=>diagSend("gidswap"),1500)}G=pr.game;adopted=true}
   }
   if(adopted)restoreBoards();
+  if(adopted&&T)T.presence({gv:G.v}).catch(()=>{});
   if(adopted&&T&&(G.phase!=="play"||!presentCids().has(ownerCid())))T.presence({game:G}).catch(()=>{});
   chatIngest();peopleSfx();
+  if(typeof afterPeers==="function")afterPeers();
   if(creating&&!G&&mePeer){creating=false;commitG(Object.assign({phase:"lobby",players:[{cid:myCid,name:myName,ready:true}],banned:[]},newRoom));return}
   if(G)creating=false;
   const banned=new Set(G&&G.banned||[]);
@@ -2475,6 +2502,14 @@ function loadEng(gid){
   try{const e=JSON.parse(store.get("oc-eng-"+code)||"null");if(!e||e.gid!==gid||!e.hands||(G&&G.st&&e.seq<G.st.seq))return false;
     for(const k in e.stats)e.stats[k].feats=new Set(e.stats[k].feats||[]);ENG=e;return true}catch(e){return false}
 }
+// The page running the game sees the table holding an older state than its own (e.g. it was refreshed
+// and its first update went out before it heard the others, so they ignored it): send the current one
+// again. Without this every page waited on a different player's turn and the game froze.
+let reassertAt=0;
+function afterPeers(){
+  if(!runsGame()||mode!=="online"||!G.st||typeof G.st.seq!=="number")return;
+  if((G.st.seq<ENG.seq||seenV>G.v)&&Date.now()-reassertAt>1500){reassertAt=Date.now();diag("reassert",[G.st.seq,ENG.seq,G.v]);engPublish()}
+}
 const runsGame=()=>!!G&&G.phase==="play"&&!!ENG&&ENG.gid===G.gid&&(mode==="ai"||ownerCid()===myCid);
 // what I do: run it myself if my page runs the game, else ask the 방장
 function act(a){
@@ -2747,7 +2782,7 @@ function renderLobby(){
   }
 }
 /* ---------- drawing the cards ---------- */
-const FACE_FX=new Set(["gold","holo","sakura","wave","cyber","kraft","night"]),BACK_PATS=new Set(["diamond","check","dots","deco","crest","stars","dragon","petal","wave","pumpkin","snow","circuit","gem"]);
+const FACE_FX=new Set(["gold","holo","sakura","wave","cyber","kraft","night"]),BACK_PATS=new Set(["diamond","check","dots","deco","crest","stars","dragon","petal","wave","pumpkin","snow","circuit","gem","gift","snowman"]);
 function faceVars(f){
   if(!f)return"";const bg=hex(f.bg,null),ink=hex(f.ink,null),red=hex(f.red,null);
   return(bg?`--cf-bg:${bg};`:"")+(ink?`--cf-ink:${ink};`:"")+(red?`--cf-red:${red};`:"");
@@ -3593,7 +3628,7 @@ function lcRender(stick){
   const ul=$("lcMsgs");if(!ul)return;const atEnd=ul.scrollHeight-ul.scrollTop-ul.clientHeight<40;
   if(!LC.msgs.length){ul.innerHTML='<li class="empty">아직 대화가 없어요. 먼저 인사해 보세요!</li>';return}
   ul.innerHTML=LC.msgs.map(m=>{const d=new Date(m.created_at),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;
-    return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${esc(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
+    return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${msgHTML(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
   if(stick||atEnd)ul.scrollTop=ul.scrollHeight;
 }
 function lcRenderWho(){
@@ -4064,6 +4099,15 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.18",time:"09:58",date:"2026.12.02",items:[
+    "게임 도중 방장이 새로고침하면 사람마다 차례가 다르게 보여서 아무도 카드를 못 내고 멈추던 문제를 고쳤어요.",
+    "카드마다 윤곽선이 생겨서, 겹쳐 있어도 한 장씩 구별돼요. 모서리의 무늬 표시도 조금 커졌어요.",
+    "어두운 카드(미드나이트·사이버 네온)는 무늬를 더 또렷하게 하고, 낼 수 없는 카드도 덜 어둡게 보여요.",
+    "채팅에 이모티콘이 생겼어요. 입력창 옆 😊을 누르면 동글동글한 몽이가 말풍선으로 인사하고, 응원하고, 도발해요. (라운지 채팅에서도 돼요)",
+    "조커의 별이 카드 정가운데에 오도록 맞췄어요. 어두운 카드에서 검은 조커가 바탕에 묻히던 것도 고쳤어요.",
+    "크리스마스 카드 뒷면이 리본을 묶은 선물 포장 디자인으로 바뀌었어요. 이미 산 분도 바로 바뀌어요.",
+    "새 카드 뒷면 '눈사람 친구'가 상점에 나왔어요. 눈 오는 밤에 목도리를 두른 눈사람이 살랑살랑 흔들려요.",
+  ]},
   {ver:"1.17",time:"17:56",date:"2026.12.01",items:[
     "얻기 힘든 업적 7개가 생겼어요. 판수가 아니라 실력과 상황으로 받는 업적이에요: 원카드 3연승·5연승, 6명 이상 판에서 1등, 그리고 숨은 업적 몇 개.",
     "카드 앞면 크래프트지·골드 포일에서 빨간 무늬(♥♦)와 검은 무늬(♠♣)가 잘 구별되게 색을 바꿨어요. 이미 산 분도 바로 바뀌어요.",
@@ -4532,6 +4576,86 @@ async function loadAttPane(body){
       <div class="attms">${ms}</div><p class="note">로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요. 100일 뒤로는 50일마다 +400P예요.</p>`;
   }catch(e){box.innerHTML='<p class="note">출석 기록을 불러오지 못했어요.</p>'}
 }
+// 채팅 이모티콘: a round mochi character "몽이" with a speech bubble. A sticker travels in chat as the
+// text "[s:id]" (so the lounge, the room chat and the filters need nothing new); pages that know it draw
+// the picture, older pages just show the text.
+const STK=[
+  {id:"hi",t:"안녕하세요",e:"happy",m:"smile",p:"wave",c:"#ffe9c7"},
+  {id:"can",t:"할 수 있다! 나라면!",e:"spark",m:"open",p:"fist",c:"#ffd6c2"},
+  {id:"did",t:"내가 해냄!",e:"happy",m:"grin",p:"crown",c:"#fff0b8"},
+  {id:"tease",t:"너 못하잖아~",e:"smug",m:"cat",p:"cover",c:"#e6dcff"},
+  {id:"night",t:"굿밤",e:"sleep",m:"small",p:"moon",c:"#d6e4ff"},
+  {id:"gg",t:"GG! 잘했어",e:"happy",m:"smile",p:"thumb",c:"#d7f5dc"},
+  {id:"wow",t:"대박!",e:"star",m:"o",p:"spark",c:"#fff0b8"},
+  {id:"lol",t:"ㅋㅋㅋㅋ",e:"laugh",m:"grin",p:"tears",c:"#ffe9c7"},
+  {id:"sorry",t:"미안해…",e:"sad",m:"wobble",p:"sweat",c:"#dcecff"},
+  {id:"angry",t:"두고 보자!",e:"angry",m:"pout",p:"steam",c:"#ffd0d0"},
+  {id:"thx",t:"고마워!",e:"happy",m:"smile",p:"heart",c:"#ffdbe8"},
+  {id:"wait",t:"잠깐만!",e:"dot",m:"o",p:"stop",c:"#e8f1ff"},
+  {id:"ready",t:"준비 완료!",e:"spark",m:"grin",p:"flag",c:"#d7f5dc"},
+  {id:"luck",t:"행운을 빌어!",e:"happy",m:"smile",p:"clover",c:"#e2f7d2"}];
+const STK_MAP=new Map(STK.map(s=>[s.id,s]));
+const stkOf=x=>{const m=/^\[s:([a-z]{2,8})\]$/.exec(String(x||"").trim());return m&&STK_MAP.get(m[1])||null};
+function stkSVG(s){
+  const L="#5b3d2a",B=s.c;
+  const eyes={
+    happy:`<path d="M45 76q4-5 8 0M67 76q4-5 8 0" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    spark:`<circle cx="49" cy="75" r="4.2" fill="${L}"/><circle cx="71" cy="75" r="4.2" fill="${L}"/><circle cx="50.5" cy="73.5" r="1.6" fill="#fff"/><circle cx="72.5" cy="73.5" r="1.6" fill="#fff"/>`,
+    smug:`<path d="M44 76h9M66 76h9" stroke="${L}" stroke-width="2.6" stroke-linecap="round"/><path d="M44 73q4-2 9 0M66 73q4-2 9 0" stroke="${L}" stroke-width="1.6" fill="none"/>`,
+    sleep:`<path d="M44 77q4.5 3 9 0M66 77q4.5 3 9 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    star:`<path d="M49 69l1.9 4 4.3.5-3.2 3 .9 4.3L49 78.6l-3.9 2.2.9-4.3-3.2-3 4.3-.5zM71 69l1.9 4 4.3.5-3.2 3 .9 4.3L71 78.6l-3.9 2.2.9-4.3-3.2-3 4.3-.5z" fill="#ffb72c" stroke="${L}" stroke-width="1"/>`,
+    laugh:`<path d="M44 73l7 3-7 3M76 73l-7 3 7 3" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    sad:`<circle cx="49" cy="76" r="3.6" fill="${L}"/><circle cx="71" cy="76" r="3.6" fill="${L}"/><path d="M43 71l8-3M77 71l-8-3" stroke="${L}" stroke-width="2" stroke-linecap="round"/>`,
+    angry:`<circle cx="49" cy="77" r="3.4" fill="${L}"/><circle cx="71" cy="77" r="3.4" fill="${L}"/><path d="M43 70l9 4M77 70l-9 4" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`,
+    dot:`<circle cx="49" cy="76" r="3.8" fill="${L}"/><circle cx="71" cy="76" r="3.8" fill="${L}"/><circle cx="50.3" cy="74.8" r="1.3" fill="#fff"/><circle cx="72.3" cy="74.8" r="1.3" fill="#fff"/>`}[s.e];
+  const mouth={
+    smile:`<path d="M55 84q5 5 10 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    open:`<path d="M53 83q7 10 14 0z" fill="#e8636f" stroke="${L}" stroke-width="2"/>`,
+    grin:`<path d="M52 82q8 11 16 0z" fill="#e8636f" stroke="${L}" stroke-width="2"/><path d="M54 83h12" stroke="#fff" stroke-width="2"/>`,
+    cat:`<path d="M54 84q3 3 6 0q3 3 6 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    small:`<ellipse cx="60" cy="85" rx="2.4" ry="1.8" fill="${L}"/>`,
+    o:`<ellipse cx="60" cy="86" rx="4" ry="5" fill="#e8636f" stroke="${L}" stroke-width="2"/>`,
+    wobble:`<path d="M53 87q2.3-3 4.6 0t4.6 0 4.6 0" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    pout:`<path d="M55 87q5-5 10 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}[s.m];
+  const arm=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="6" fill="${B}" stroke="${L}" stroke-width="2.4" transform="rotate(${r} ${x} ${y})"/>`;
+  const prop={
+    wave:arm(96,70,-30)+`<path d="M103 58q4 3 3 8M107 55q5 4 4 10" stroke="${L}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>`,
+    fist:arm(98,74,0)+`<path d="M90 50q8-12 18-4q-6 0-6 8q-6-6-12-4z" fill="#ff7a3d" opacity=".85"/>`,
+    crown:`<path d="M44 52l6 10 10-12 10 12 6-10v14H44z" fill="#ffc83d" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="58" r="2" fill="#e8636f"/>`,
+    cover:`<ellipse cx="69" cy="88" rx="8" ry="6" fill="${B}" stroke="${L}" stroke-width="2.4"/>`,
+    moon:`<path d="M95 52a10 10 0 1 0 8 15a8 8 0 0 1-8-15z" fill="#ffd95a" stroke="${L}" stroke-width="1.6"/><text x="84" y="62" font-size="9" font-weight="700" fill="${L}">z</text><text x="90" y="54" font-size="7" font-weight="700" fill="${L}">z</text>`,
+    thumb:arm(98,76,0)+`<rect x="95" y="62" width="6" height="10" rx="3" fill="${B}" stroke="${L}" stroke-width="2.2"/>`,
+    spark:`<path d="M24 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM98 54l1.5 3.5 3.5 1.5-3.5 1.5L98 64l-1.5-3.5L93 59l3.5-1.5z" fill="#ffc83d"/>`,
+    tears:`<path d="M41 80q-5 6-1 9q4-3 1-9zM79 80q5 6 1 9q-4-3-1-9z" fill="#7cc4ff"/>`,
+    sweat:`<path d="M84 62q-4 6-1 8q4-2 1-8z" fill="#7cc4ff" stroke="${L}" stroke-width="1"/>`,
+    steam:`<path d="M90 52q4-4 0-8q4-4 0-8M98 54q4-4 0-8q4-4 0-8" stroke="#ff6b6b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M40 82h6M74 82h6" stroke="#ff6b6b" stroke-width="2" opacity=".6"/>`,
+    heart:`<path d="M96 66c-6-5-10 2-5 6l5 5 5-5c5-4 1-11-5-6z" fill="#ff5d8f" stroke="${L}" stroke-width="1.6"/>`,
+    stop:arm(98,68,0)+`<path d="M93 60v-6M97 59v-7M101 60v-6" stroke="${L}" stroke-width="2.2" stroke-linecap="round"/>`,
+    flag:`<path d="M96 46v36" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/><path d="M96 47h16l-4 5 4 5H96z" fill="#5cc87a" stroke="${L}" stroke-width="1.6"/>`+arm(94,76,0),
+    clover:`<g transform="translate(97 62)" stroke="${L}" stroke-width="1.4" fill="#5cc87a"><circle cx="-4" cy="-4" r="4.5"/><circle cx="4" cy="-4" r="4.5"/><circle cx="-4" cy="4" r="4.5"/><circle cx="4" cy="4" r="4.5"/><path d="M0 4l3 12" fill="none" stroke-width="2"/></g>`}[s.p]||"";
+  // bubble width from the text (Korean ~ 11px a letter at this size)
+  const n=[...s.t].reduce((a,ch)=>a+(/[가-힣ㄱ-ㅎ]/.test(ch)?1:.6),0),w=Math.min(116,Math.max(44,n*11+18)),x=60-w/2;
+  return`<svg class="stk" viewBox="0 0 120 112" role="img" aria-label="${esc(s.t)}"><rect x="${x}" y="3" width="${w}" height="26" rx="13" fill="#fff" stroke="${L}" stroke-width="2"/><path d="M54 28l6 8 4-8" fill="#fff" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><path d="M55 27h8" stroke="#fff" stroke-width="3"/><text x="60" y="21" text-anchor="middle" font-size="${n>9?11:12.5}" font-weight="800" fill="${L}" font-family="var(--f-body,sans-serif)">${esc(s.t)}</text>
+<ellipse cx="60" cy="106" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M40 52q-6-12 4-12q6 2 8 9M80 52q6-12-4-12q-6 2-8 9" fill="${B}" stroke="${L}" stroke-width="2.4"/><path d="M26 82q0-34 34-34t34 34q0 22-34 22T26 82z" fill="${B}" stroke="${L}" stroke-width="2.6"/><ellipse cx="41" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/><ellipse cx="79" cy="84" rx="6" ry="3.6" fill="#ff9bb0" opacity=".6"/>${eyes}${mouth}${prop}</svg>`;
+}
+// text for a chat line: a sticker picture, or the plain (escaped) text
+function msgHTML(x){const s=stkOf(x);return s?`<span class="stkw">${stkSVG(s)}</span>`:esc(x)}
+// what the voice reads for a sticker
+function stkSay(x){const s=stkOf(x);return s?s.t:x}
+// the picker: a 😊 button beside a chat input; picking one sends "[s:id]" through that input's send
+function stkPicker(inputId,send){
+  const inp=$(inputId);if(!inp||inp.dataset.stk)return;inp.dataset.stk="1";
+  const b=document.createElement("button");b.type="button";b.className="btn ghost small stkbtn";b.setAttribute("aria-label","이모티콘");b.textContent="😊";
+  const pop=document.createElement("div");pop.className="stkpop";pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","이모티콘 고르기");
+  pop.innerHTML=STK.map(s=>`<button type="button" data-stk="${s.id}" title="${esc(s.t)}">${stkSVG(s)}</button>`).join("");
+  inp.insertAdjacentElement("beforebegin",b);document.body.appendChild(pop);
+  const place=()=>{const r=b.getBoundingClientRect(),w=Math.min(360,innerWidth-16);pop.style.width=w+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";pop.style.bottom=(innerHeight-r.top+8)+"px"};
+  b.onclick=e=>{e.preventDefault();if(b.disabled||inp.disabled)return;pop.hidden=!pop.hidden;if(!pop.hidden)place()};
+  pop.addEventListener("click",e=>{const k=e.target.closest("[data-stk]");if(!k)return;pop.hidden=true;const old=inp.value,code=`[s:${k.dataset.stk}]`;inp.value=code;send();setTimeout(()=>{if(inp.value===code)inp.value=old},60)});
+  document.addEventListener("pointerdown",e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==b)pop.hidden=true},true);
+  addEventListener("resize",()=>{if(!pop.hidden)place()});
+  new MutationObserver(()=>{b.disabled=inp.disabled}).observe(inp,{attributes:true,attributeFilter:["disabled"]});b.disabled=inp.disabled;
+}
 function voicePaneHTML(){
   return`<h3>내 목소리 <span class="lock">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</span></h3>
     <ul class="vlist">${Object.entries(TTS_V).map(([k,v])=>`<li class="${k===TTS.mine?"on":""}"><label><input type="radio" name="ttsv" value="${k}" ${k===TTS.mine?"checked":""}><span>${esc(v.n)}</span></label><button class="btn ghost small" type="button" data-ttstry="${k}">들어보기</button></li>`).join("")}</ul>
@@ -4568,7 +4692,7 @@ function chatIngest(){
       // float only fresh messages, and not the backlog we receive right after joining
       chatAdd({id:m.id,cid:c,name:peerName(p),t:m.t,x:m.x},chat.ready&&Date.now()-m.t<20000);
       if(chat.ready&&ready())blip(880,1320,.06,.07);
-      if(chat.ready&&Date.now()-m.t<20000)ttsSay(maskBad(m.x),p.presence.tv);   // read it out in the sender's voice
+      if(chat.ready&&Date.now()-m.t<20000)ttsSay(stkSay(maskBad(m.x)),p.presence.tv);   // read it out in the sender's voice
     }
   }
   chat.ready=true;
@@ -4591,7 +4715,7 @@ function chatSend(){
 function chatFloat(m){
   const feed=$("chatFeed");
   const d=document.createElement("div");d.className="cbub"+(m.cid===myCid?" mine":"");
-  const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);d.appendChild(document.createTextNode(m.x));
+  const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));d.appendChild(b);if(stkOf(m.x)){d.classList.add("hasstk");d.insertAdjacentHTML("beforeend",msgHTML(m.x))}else d.appendChild(document.createTextNode(m.x));
   feed.appendChild(d);
   while(feed.children.length>6)feed.firstChild.remove();
   setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),650)},8000);
@@ -4605,7 +4729,7 @@ function chatRenderHist(){
     const b=document.createElement("b");b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid));
     const tm=document.createElement("span");const dt=new Date(m.t);tm.textContent=String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
     meta.append(b,tm);
-    const tx=document.createElement("div");tx.className="txt";tx.textContent=m.x;
+    const tx=document.createElement("div");tx.className="txt";if(stkOf(m.x))tx.innerHTML=msgHTML(m.x);else tx.textContent=m.x;
     li.append(meta,tx);ul.appendChild(li);
   }
   ul.scrollTop=ul.scrollHeight;
@@ -4626,6 +4750,7 @@ function chatUI(){
 // or the standings beside it; elsewhere it stays centred at the bottom.
 function chatPlace(){for(const el of [$("chatBar"),$("chatFeed")]){el.style.left="";el.style.width=""}}
 $("chatBar").addEventListener("submit",e=>{e.preventDefault();chatSend()});
+stkPicker("chatInput",chatSend);stkPicker("lcInput",lcSend);
 // open first, then fill: a hidden list can't be scrolled, so it used to open at the oldest message
 $("chatHistBtn").onclick=()=>{chat.unread=false;chatBadge();$("chatHist").hidden=false;chatRenderHist()};
 // a chat list that comes back into view (opened, or back from a game to the lobby) shows the newest message
@@ -4642,7 +4767,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-01k";
+const APP_VER="oc-2026-12-02a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
