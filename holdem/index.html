@@ -1089,11 +1089,23 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .chipbtn{min-width:58px;border-radius:999px;font-family:var(--f-num)}
 .tgtable .note{color:#f4f1e6;opacity:.9;margin:0;text-align:center}
 #rank .sc{font-family:var(--f-num)}
+.rth{margin:14px 0 6px;font-size:14px}
+.rtwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:12px}
+.rtable{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--f-num)}
+.rtable th,.rtable td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable thead th{background:var(--panel2);font-family:var(--f-body);max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.rtable tbody th,.rtable tfoot th{font-family:var(--f-body);color:var(--muted);font-weight:700}
+.rtable td.up{color:#1f9e5a;font-weight:700}.rtable td.dn{color:#d0453a}.rtable td.z{color:var(--muted)}
+.rtable tfoot td,.rtable tfoot th{background:var(--panel2);border-bottom:0}.rtable tfoot tr:first-child td,.rtable tfoot tr:first-child th{border-top:2px solid var(--line2)}
 @media (max-width:640px){
   .tgtable{padding:10px;gap:8px;--cw:clamp(34px,10.5vw,48px)}
   .seats{gap:6px}.seat{flex:1 1 44%;max-width:none;padding:7px 4px}
   .tgacts .acts .btn{min-width:0;flex:1}
 }
+
+/* the end window holds the round table too: it scrolls inside itself and stays clear of the chat bar */
+#over{align-items:flex-start;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:84px;overflow:auto}
+#over>.panel,#over>div{max-height:none;margin:auto}
 
 .thmid{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
 .board{display:flex;gap:6px;justify-content:center}
@@ -2404,6 +2416,8 @@ const cval=c=>{const r=cRank(c);return r==="A"?11:["K","Q","J"].includes(r)?10:+
 function deck52(n){const d=[];for(let k=0;k<(n||1);k++){const m=k?"*":"";for(const s of SUITS)for(const r of RANKS)d.push(s+r+m)}return shuffle(d)}
 const runsGame=()=>!!G&&G.phase==="play"&&!!ENG&&ENG.gid===G.gid&&ownerCid()===myCid;
 function handNow(){return G&&G.phase!=="lobby"&&myHandGid===G.gid?myHand:[]}
+// things worth an achievement, noted per player while the game runs and handed out with the result
+function feat(c,id){if(!ENG.feats)ENG.feats={};const a=ENG.feats[c]||(ENG.feats[c]=[]);if(!a.includes(id))a.push(id)}
 function engEv(k,text,who){ENG.ev={n:(ENG.ev?ENG.ev.n:0)+1,k,text,who:who||null}}
 function engPublish(){
   ENG.seq++;
@@ -2500,12 +2514,22 @@ function blip(f1,f2,dur,vol,type,delay){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(S.master);o.start(t);o.stop(t+dur+.03);
 }
+// what each round did to everyone's chips, for the table shown when the game ends
+function histPush(d){if(!ENG.hist)ENG.hist=[];const c={};for(const k of ENG.order)c[k]=ENG.chips[k]|0;ENG.hist.push({d,c});if(ENG.hist.length>30)ENG.hist.shift()}
+function roundTableHTML(unit){
+  const st=G&&G.st,h=st&&st.hist;if(!Array.isArray(h)||!h.length)return"";
+  const f=G.final||[],cols=st.order.slice().sort((a,b)=>((f.find(x=>x.cid===a)||{}).rank||9)-((f.find(x=>x.cid===b)||{}).rank||9));
+  const nm=c=>esc(((G.players.find(p=>p.cid===c)||f.find(p=>p.cid===c)||{}).name||"?")),cell=v=>v>0?`<td class="up">+${v}</td>`:v<0?`<td class="dn">${v}</td>`:v===0?'<td class="z">0</td>':'<td class="z">-</td>';
+  return`<h3 class="rth">${unit}별 기록</h3><div class="rtwrap"><table class="rtable"><thead><tr><th>${unit}</th>${cols.map(c=>`<th>${nm(c)}</th>`).join("")}</tr></thead><tbody>${
+    h.map((r,i)=>`<tr><th>${i+1}</th>${cols.map(c=>cell(r.d[c])).join("")}</tr>`).join("")}</tbody><tfoot><tr><th>최종 칩</th>${cols.map(c=>`<td><b>${(f.find(x=>x.cid===c)||{}).chips??"-"}</b></td>`).join("")}</tr><tr><th>순위</th>${cols.map(c=>`<td>${(f.find(x=>x.cid===c)||{}).rank||"-"}등</td>`).join("")}</tr></tfoot></table></div>`;
+}
+function showRoundTable(unit){let rt=$("roundTable");if(!rt){rt=document.createElement("div");rt.id="roundTable";$("rank").insertAdjacentElement("afterend",rt)}rt.innerHTML=roundTableHTML(unit)}
 // final ranking by chips (ties share a place); players who went broke earlier come last, in the order they left
 function chipRanking(){
   const list=ENG.order.map(c=>({cid:c,name:ENG.names[c],chips:Math.max(0,ENG.chips[c]|0),out:ENG.out[c]||0}));
   list.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||b.chips-a.chips||b.out-a.out);
   list.forEach((x,i)=>{const p=list[i-1];x.rank=i&&((!x.out&&!p.out&&p.chips===x.chips))?p.rank:i+1});
-  return list.map(x=>({cid:x.cid,name:x.name,rank:x.rank,chips:x.chips}));
+  return list.map(x=>({cid:x.cid,name:x.name,rank:x.rank,chips:x.chips,feats:((ENG.feats&&ENG.feats[x.cid])||[]).slice(0,12)}));
 }
 
 /* ---------- Texas hold'em ----------
@@ -2541,15 +2565,16 @@ function thPay(c,n){n=Math.max(0,Math.min(n,ENG.chips[c]));ENG.chips[c]-=n;ENG.b
 function thNextFrom(c,list){const o=ENG.order,i=o.indexOf(c);for(let k=1;k<=o.length;k++){const x=o[(i+k)%o.length];if(list.includes(x))return x}return null}
 function gNew(gid,players){
   const order=players.map(p=>p.cid),names={},chips={};for(const p of players){names[p.cid]=p.name;chips[p.cid]=START_CHIPS}
-  ENG={gid,seq:0,hn:0,hseq:0,order,names,chips,out:{},outN:0,hands:{},board:[],street:"",phase:"",put:{},bet:{},cur:0,minRaise:20,turn:null,acted:{},folded:{},allin:{},dealer:null,sb:10,bb:20,dl:0,show:{},win:[],ev:null,over:false,lastAct:{},botAt:{},stepAt:0};
+  ENG={gid,seq:0,hn:0,hseq:0,feats:{},fs:{},order,names,chips,out:{},outN:0,hands:{},board:[],street:"",phase:"",put:{},bet:{},cur:0,minRaise:20,turn:null,acted:{},folded:{},allin:{},dealer:null,sb:10,bb:20,dl:0,show:{},win:[],ev:null,over:false,lastAct:{},botAt:{},stepAt:0};
   thHand();
 }
 function thHand(){
   const al=thAlive();
-  if(al.length<2||ENG.hn>=TH.hands){ENG.over=true;ENG.phase="over";ENG.turn=null;const f=chipRanking();engEv("win",`${f[0].name}님이 칩 ${f[0].chips}개로 1등!`,f[0].cid);return}
+  if(al.length<2||ENG.hn>=TH.hands){ENG.over=true;ENG.phase="over";ENG.turn=null;{const r=chipRanking()[0],m=ENG.fs[r.cid];if(m&&m.min<=200)feat(r.cid,"th_comeback")}const f=chipRanking();engEv("win",`${f[0].name}님이 칩 ${f[0].chips}개로 1등!`,f[0].cid);return}
   ENG.hn++;ENG.hseq=ENG.seq+1;ENG.sb=10*Math.pow(2,Math.floor((ENG.hn-1)/3));ENG.bb=ENG.sb*2;
   ENG.dealer=ENG.dealer?thNextFrom(ENG.dealer,al)||al[0]:al[Math.floor(Math.random()*al.length)];
   ENG.deck=deck52(1);ENG.hands={};ENG.board=[];ENG.put={};ENG.bet={};ENG.folded={};ENG.allin={};ENG.acted={};ENG.show={};ENG.win=[];ENG.botAt={};
+  ENG.c0=Object.assign({},ENG.chips);
   for(const c of al)ENG.hands[c]=[ENG.deck.pop(),ENG.deck.pop()];
   const sbp=al.length===2?ENG.dealer:thNextFrom(ENG.dealer,al),bbp=thNextFrom(sbp,al);ENG.sbp=sbp;ENG.bbp=bbp;
   thPay(sbp,ENG.sb);thPay(bbp,ENG.bb);
@@ -2579,6 +2604,7 @@ function thStreet(){
 function thRunOut(){ENG.turn=null;ENG.phase="run";ENG.stepAt=Date.now()+TH.runMs;if(thIn().length>1)for(const c of thIn())ENG.show[c]=ENG.hands[c].slice()}
 function thAward(){   // everyone else folded
   const w=thIn()[0],pot=thPot();ENG.chips[w]+=pot;ENG.win=[{cid:w,amt:pot,name:""}];
+  {const f=ENG.fs[w]||(ENG.fs[w]={fw:0,min:START_CHIPS});f.fw=(f.fw||0)+1;if(f.fw>=3)feat(w,"th_bluff");if(pot>=1500)feat(w,"th_bigpot")}
   engEv("take",`${ENG.names[w]}님이 ${pot}칩을 가져가요.`,w);thEndHand();
 }
 function thShow(){
@@ -2594,17 +2620,21 @@ function thShow(){
   }
   ENG.win=Object.keys(won).map(c=>({cid:c,amt:won[c],name:val[c]?thName(val[c]):""})).sort((a,b)=>b.amt-a.amt);
   for(const c in won)ENG.chips[c]+=won[c];
+  for(const c in won){const v=val[c],net=won[c]-(ENG.put[c]||0);if(!v||net<=0)continue;if(ENG.allin[c])feat(c,"th_allin_win");if(v[0]>=6)feat(c,"th_fullhouse");if(v[0]>=7)feat(c,"th_quads");if(v[0]===8)feat(c,"th_sflush");if(won[c]>=1500)feat(c,"th_bigpot")}
   const t=ENG.win[0];engEv("show",`${ENG.names[t.cid]}님 ${t.name}! ${t.amt}칩`,t.cid);thEndHand();
 }
 function thEndHand(){
   ENG.turn=null;ENG.phase="show";ENG.dl=Date.now()+(Object.keys(ENG.show).length?TH.showMs:3500);
-  for(const c of thAlive())if(ENG.chips[c]<=0){ENG.chips[c]=0;ENG.out[c]=++ENG.outN}
+  {const d={};for(const c of ENG.order)d[c]=ENG.c0&&ENG.c0[c]!==undefined&&!(ENG.out[c]&&ENG.c0[c]===0)?ENG.chips[c]-ENG.c0[c]:null;histPush(d)}
+  let ko=false;for(const c of thAlive())if(ENG.chips[c]<=0){ENG.chips[c]=0;ENG.out[c]=++ENG.outN;ko=true}
+  if(ko&&ENG.win[0])feat(ENG.win[0].cid,"th_knock");
+  for(const c of thAlive()){const f=ENG.fs[c]||(ENG.fs[c]={fw:0,min:START_CHIPS});f.min=Math.min(f.min,ENG.chips[c])}
 }
 function gPublic(){
   const priv={};for(const c in ENG.hands)if(!ENG.out[c]||ENG.show[c])priv[c]=2;
   return{game:"th",order:ENG.order.slice(),seq:ENG.seq,hn:ENG.hn,maxHands:TH.hands,phase:ENG.phase,street:ENG.street,turn:ENG.turn,dl:ENG.dl,chips:Object.assign({},ENG.chips),bet:Object.assign({},ENG.bet),
     put:Object.assign({},ENG.put),inpot:ENG.phase==="show"||ENG.phase==="over"?{}:Object.assign({},ENG.put),pot:ENG.phase==="show"||ENG.phase==="over"?0:thPot(),cur:ENG.cur,minRaise:ENG.minRaise,board:ENG.board.slice(),folded:Object.assign({},ENG.folded),allin:Object.assign({},ENG.allin),
-    dealer:ENG.dealer,sbp:ENG.sbp,bbp:ENG.bbp,sb:ENG.sb,bb:ENG.bb,priv,hs:ENG.hseq,show:JSON.parse(JSON.stringify(ENG.show)),win:ENG.win.slice(),out:Object.assign({},ENG.out),ev:ENG.ev};
+    dealer:ENG.dealer,sbp:ENG.sbp,bbp:ENG.bbp,sb:ENG.sb,bb:ENG.bb,priv,hs:ENG.hseq,show:JSON.parse(JSON.stringify(ENG.show)),win:ENG.win.slice(),out:Object.assign({},ENG.out),ev:ENG.ev,hist:ENG.over?ENG.hist||[]:undefined};
 }
 const gFinal=()=>chipRanking();
 function gHands(){const h={};for(const c of ENG.order)h[c]=ENG.hands[c]&&!ENG.out[c]?ENG.hands[c]:[];return h}
@@ -2874,6 +2904,7 @@ function renderOver(){
   const f=G.final||[],w=f[0];
   $("winner").innerHTML=w?`<div class="wn">"${esc(w.name)}"</div><div class="wr">WIN!</div><div class="ws">칩 ${w.chips}개 · ${f.length}명 중 1등</div>`:"";
   $("rank").innerHTML=f.map(p=>`<li class="${p.rank===1?"first":""}"><span class="pl">${ordinal(p.rank)}</span><span class="nm">"${nickHTML(p.name,isBot(p.cid)?null:lookOfCid(p.cid))}"</span><span class="sc">🪙 ${p.chips}</span></li>`).join("");
+  showRoundTable("판");
   $("overRec").textContent=recNote();
   const host=isOwner();
   $("againBtn").hidden=!host;
@@ -3545,7 +3576,7 @@ function achTick(){
   if(!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
   const k=(mode||"")+":"+G.gid;if(ACH.done.has(k))return;ACH.done.add(k);
   const me=G.final.find(f=>f.cid===myCid);if(!me)return;
-  const feats=(Array.isArray(me.feats)?me.feats:[]).filter(x=>typeof x==="string"&&/^oc_[a-z0-9_]{2,20}$/.test(x));
+  const feats=(Array.isArray(me.feats)?me.feats:[]).filter(x=>typeof x==="string"&&/^(bj|th)_[a-z0-9_]{2,20}$/.test(x));
   setTimeout(()=>claimAch(feats),3500);      // after this game's record is saved
   if(mode==="online")setTimeout(()=>claimAch([]),16000);   // once the others have confirmed the result
 }
@@ -3992,6 +4023,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.1",time:"11:55",date:"2026.12.02",items:[
+    "업적 10개가 생겼어요(올인의 맛, 큰 판의 주인, 숨은 업적 3개 등). 마이페이지 [업적]에서 볼 수 있어요.",
+    "게임이 끝나면 판별로 누가 얼마를 따고 잃었는지 표로 보여 줘요. 최종 칩과 순위도 함께 나와요.",
+  ]},
   {ver:"1.0",time:"00:00",date:"2026.12.02",items:[
     "텍사스 홀덤 라운지가 열렸어요! 2~4명이 1,000칩으로 10판을 겨뤄요. 블라인드는 3판마다 두 배가 되고, 끝났을 때 칩이 가장 많은 사람이 1등이에요.",
     "폴드·체크·콜·레이즈·올인을 할 수 있고, 내 카드로 만든 족보 이름을 바로 보여 줘요. 족보 순서는 [규칙·족보]에서 볼 수 있어요.",
@@ -5074,7 +5109,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="th-2026-12-02a";
+const APP_VER="th-2026-12-02b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;

@@ -1089,11 +1089,23 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .chipbtn{min-width:58px;border-radius:999px;font-family:var(--f-num)}
 .tgtable .note{color:#f4f1e6;opacity:.9;margin:0;text-align:center}
 #rank .sc{font-family:var(--f-num)}
+.rth{margin:14px 0 6px;font-size:14px}
+.rtwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:12px}
+.rtable{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--f-num)}
+.rtable th,.rtable td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable thead th{background:var(--panel2);font-family:var(--f-body);max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.rtable tbody th,.rtable tfoot th{font-family:var(--f-body);color:var(--muted);font-weight:700}
+.rtable td.up{color:#1f9e5a;font-weight:700}.rtable td.dn{color:#d0453a}.rtable td.z{color:var(--muted)}
+.rtable tfoot td,.rtable tfoot th{background:var(--panel2);border-bottom:0}.rtable tfoot tr:first-child td,.rtable tfoot tr:first-child th{border-top:2px solid var(--line2)}
 @media (max-width:640px){
   .tgtable{padding:10px;gap:8px;--cw:clamp(34px,10.5vw,48px)}
   .seats{gap:6px}.seat{flex:1 1 44%;max-width:none;padding:7px 4px}
   .tgacts .acts .btn{min-width:0;flex:1}
 }
+
+/* the end window holds the round table too: it scrolls inside itself and stays clear of the chat bar */
+#over{align-items:flex-start;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:84px;overflow:auto}
+#over>.panel,#over>div{max-height:none;margin:auto}
 
 [data-a="ranks"]{display:none!important}</style>
 </head>
@@ -2388,6 +2400,8 @@ const cval=c=>{const r=cRank(c);return r==="A"?11:["K","Q","J"].includes(r)?10:+
 function deck52(n){const d=[];for(let k=0;k<(n||1);k++){const m=k?"*":"";for(const s of SUITS)for(const r of RANKS)d.push(s+r+m)}return shuffle(d)}
 const runsGame=()=>!!G&&G.phase==="play"&&!!ENG&&ENG.gid===G.gid&&ownerCid()===myCid;
 function handNow(){return G&&G.phase!=="lobby"&&myHandGid===G.gid?myHand:[]}
+// things worth an achievement, noted per player while the game runs and handed out with the result
+function feat(c,id){if(!ENG.feats)ENG.feats={};const a=ENG.feats[c]||(ENG.feats[c]=[]);if(!a.includes(id))a.push(id)}
 function engEv(k,text,who){ENG.ev={n:(ENG.ev?ENG.ev.n:0)+1,k,text,who:who||null}}
 function engPublish(){
   ENG.seq++;
@@ -2484,12 +2498,22 @@ function blip(f1,f2,dur,vol,type,delay){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(S.master);o.start(t);o.stop(t+dur+.03);
 }
+// what each round did to everyone's chips, for the table shown when the game ends
+function histPush(d){if(!ENG.hist)ENG.hist=[];const c={};for(const k of ENG.order)c[k]=ENG.chips[k]|0;ENG.hist.push({d,c});if(ENG.hist.length>30)ENG.hist.shift()}
+function roundTableHTML(unit){
+  const st=G&&G.st,h=st&&st.hist;if(!Array.isArray(h)||!h.length)return"";
+  const f=G.final||[],cols=st.order.slice().sort((a,b)=>((f.find(x=>x.cid===a)||{}).rank||9)-((f.find(x=>x.cid===b)||{}).rank||9));
+  const nm=c=>esc(((G.players.find(p=>p.cid===c)||f.find(p=>p.cid===c)||{}).name||"?")),cell=v=>v>0?`<td class="up">+${v}</td>`:v<0?`<td class="dn">${v}</td>`:v===0?'<td class="z">0</td>':'<td class="z">-</td>';
+  return`<h3 class="rth">${unit}별 기록</h3><div class="rtwrap"><table class="rtable"><thead><tr><th>${unit}</th>${cols.map(c=>`<th>${nm(c)}</th>`).join("")}</tr></thead><tbody>${
+    h.map((r,i)=>`<tr><th>${i+1}</th>${cols.map(c=>cell(r.d[c])).join("")}</tr>`).join("")}</tbody><tfoot><tr><th>최종 칩</th>${cols.map(c=>`<td><b>${(f.find(x=>x.cid===c)||{}).chips??"-"}</b></td>`).join("")}</tr><tr><th>순위</th>${cols.map(c=>`<td>${(f.find(x=>x.cid===c)||{}).rank||"-"}등</td>`).join("")}</tr></tfoot></table></div>`;
+}
+function showRoundTable(unit){let rt=$("roundTable");if(!rt){rt=document.createElement("div");rt.id="roundTable";$("rank").insertAdjacentElement("afterend",rt)}rt.innerHTML=roundTableHTML(unit)}
 // final ranking by chips (ties share a place); players who went broke earlier come last, in the order they left
 function chipRanking(){
   const list=ENG.order.map(c=>({cid:c,name:ENG.names[c],chips:Math.max(0,ENG.chips[c]|0),out:ENG.out[c]||0}));
   list.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||b.chips-a.chips||b.out-a.out);
   list.forEach((x,i)=>{const p=list[i-1];x.rank=i&&((!x.out&&!p.out&&p.chips===x.chips))?p.rank:i+1});
-  return list.map(x=>({cid:x.cid,name:x.name,rank:x.rank,chips:x.chips}));
+  return list.map(x=>({cid:x.cid,name:x.name,rank:x.rank,chips:x.chips,feats:((ENG.feats&&ENG.feats[x.cid])||[]).slice(0,12)}));
 }
 
 /* ---------- blackjack ----------
@@ -2503,11 +2527,11 @@ const bjIn=()=>ENG.order.filter(c=>!ENG.out[c]);
 function gNew(gid,players){
   const order=players.map(p=>p.cid),names={},chips={};
   for(const p of players){names[p.cid]=p.name;chips[p.cid]=START_CHIPS}
-  ENG={gid,seq:0,hn:0,order,names,chips,out:{},outN:0,round:0,phase:"",bets:{},hands:{},stat:{},dealer:[],reveal:false,turn:null,deck:[],dl:0,res:{},ev:null,over:false,lastAct:{},stepAt:0,botAt:{}};
+  ENG={gid,seq:0,hn:0,feats:{},fs:{},order,names,chips,out:{},outN:0,round:0,phase:"",bets:{},hands:{},stat:{},dealer:[],reveal:false,turn:null,deck:[],dl:0,res:{},ev:null,over:false,lastAct:{},stepAt:0,botAt:{}};
   bjRound();
 }
 function bjRound(){
-  ENG.round++;ENG.hn++;ENG.phase="bet";ENG.bets={};ENG.hands={};ENG.stat={};ENG.dealer=[];ENG.reveal=false;ENG.turn=null;ENG.res={};ENG.botAt={};
+  ENG.round++;ENG.hn++;ENG.phase="bet";ENG.dbl={};ENG.allb={};ENG.bets={};ENG.hands={};ENG.stat={};ENG.dealer=[];ENG.reveal=false;ENG.turn=null;ENG.res={};ENG.botAt={};
   if(ENG.deck.length<60)ENG.deck=deck52(4);
   ENG.dl=Date.now()+BJ.betMs;engEv("round",`${ENG.round}라운드 · 베팅해 주세요.`);
 }
@@ -2531,15 +2555,22 @@ function bjSettle(){
     else if(d.t>21){w=b;why="딜러 버스트"}
     else if(v>d.t){w=b;why="승"}else if(v<d.t){w=-b;why="패"}else{w=0;why="무승부"}
     ENG.chips[c]+=w;ENG.res[c]={d:w,why};
+    const f=ENG.fs[c]||(ENG.fs[c]={streak:0,lost:0});
+    if(w>0){f.streak++;if(s==="bj")feat(c,"bj_natural");if(ENG.dbl[c])feat(c,"bj_double_win");if(h.length>=5)feat(c,"bj_five");if(ENG.allb[c])feat(c,"bj_allin_win");if(f.streak>=4)feat(c,"bj_streak4")}
+    else if(w<0){f.streak=0;f.lost++}
+    if(h.length>=3&&v===21)feat(c,"bj_21_3");
     if(ENG.chips[c]<=0){ENG.chips[c]=0;ENG.out[c]=++ENG.outN}
   }
+  {const d={};for(const c of ENG.order)d[c]=ENG.res[c]?ENG.res[c].d:null;histPush(d)}
   ENG.phase="settle";ENG.dl=Date.now()+BJ.showMs;engEv("settle",`딜러 ${d.t>21?"버스트":d.t}${dbj?" (블랙잭)":""}`);
 }
-function bjEnd(){ENG.over=true;ENG.phase="over";ENG.turn=null;const f=chipRanking();engEv("win",`${f[0].name}님이 칩 ${f[0].chips}개로 1등!`,f[0].cid)}
+function bjEnd(){ENG.over=true;ENG.phase="over";ENG.turn=null;
+  for(const c of ENG.order){if(ENG.chips[c]>=2000)feat(c,"bj_2000");const f=ENG.fs[c];if(f&&!f.lost&&ENG.round>=BJ.rounds&&!ENG.out[c])feat(c,"bj_perfect")}
+  const f=chipRanking();engEv("win",`${f[0].name}님이 칩 ${f[0].chips}개로 1등!`,f[0].cid)}
 function gPublic(){
   const dealer=ENG.reveal?ENG.dealer.slice():ENG.dealer.map((c,i)=>i===1?"??":c);
   return{game:"bj",order:ENG.order.slice(),seq:ENG.seq,round:ENG.round,rounds:BJ.rounds,phase:ENG.phase,turn:ENG.turn,dl:ENG.dl,chips:Object.assign({},ENG.chips),bets:Object.assign({},ENG.bets),
-    hands:JSON.parse(JSON.stringify(ENG.hands)),stat:Object.assign({},ENG.stat),dealer,res:JSON.parse(JSON.stringify(ENG.res)),out:Object.assign({},ENG.out),ev:ENG.ev};
+    hands:JSON.parse(JSON.stringify(ENG.hands)),stat:Object.assign({},ENG.stat),dealer,res:JSON.parse(JSON.stringify(ENG.res)),out:Object.assign({},ENG.out),ev:ENG.ev,hist:ENG.over?ENG.hist||[]:undefined};
 }
 const gFinal=()=>chipRanking();
 const gHands=()=>null;
@@ -2549,7 +2580,7 @@ function gAct(cid,a){
   if(!ENG.order.includes(cid)||ENG.out[cid])return"참가하지 않은 사람이에요.";
   if(a.k==="bet"){
     if(ENG.phase!=="bet")return"지금은 베팅할 수 없어요.";if(ENG.bets[cid])return"";
-    const v=Math.max(Math.min(10,ENG.chips[cid]),Math.min(a.v|0,ENG.chips[cid],500));ENG.bets[cid]=v;
+    const v=Math.max(Math.min(10,ENG.chips[cid]),Math.min(a.v|0,ENG.chips[cid],500));ENG.bets[cid]=v;if(v===ENG.chips[cid]&&v>=100)ENG.allb[cid]=true;
     engEv("bet",`${ENG.names[cid]}님 ${v}칩 베팅`,cid);
     if(bjIn().every(c=>ENG.bets[c]))bjDeal();return"";
   }
@@ -2558,7 +2589,7 @@ function gAct(cid,a){
   if(a.k==="stand"){ENG.stat[cid]="stand";engEv("stand",`${ENG.names[cid]}님 스탠드 (${bjTotal(h).t})`,cid);bjNext(cid);return""}
   if(a.k==="double"){
     if(h.length!==2||ENG.chips[cid]<ENG.bets[cid]*2)return"지금은 더블을 할 수 없어요.";
-    ENG.bets[cid]*=2;h.push(ENG.deck.pop());const v=bjTotal(h).t;ENG.stat[cid]=v>21?"bust":"stand";
+    ENG.bets[cid]*=2;ENG.dbl[cid]=true;h.push(ENG.deck.pop());const v=bjTotal(h).t;ENG.stat[cid]=v>21?"bust":"stand";
     engEv("double",`${ENG.names[cid]}님 더블! ${v>21?"버스트":v}`,cid);bjNext(cid);return"";
   }
   h.push(ENG.deck.pop());const v=bjTotal(h).t;
@@ -2789,6 +2820,7 @@ function renderOver(){
   const f=G.final||[],w=f[0];
   $("winner").innerHTML=w?`<div class="wn">"${esc(w.name)}"</div><div class="wr">WIN!</div><div class="ws">칩 ${w.chips}개 · ${f.length}명 중 1등</div>`:"";
   $("rank").innerHTML=f.map(p=>`<li class="${p.rank===1?"first":""}"><span class="pl">${ordinal(p.rank)}</span><span class="nm">"${nickHTML(p.name,isBot(p.cid)?null:lookOfCid(p.cid))}"</span><span class="sc">🪙 ${p.chips}</span></li>`).join("");
+  showRoundTable("라운드");
   $("overRec").textContent=recNote();
   const host=isOwner();
   $("againBtn").hidden=!host;
@@ -3460,7 +3492,7 @@ function achTick(){
   if(!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
   const k=(mode||"")+":"+G.gid;if(ACH.done.has(k))return;ACH.done.add(k);
   const me=G.final.find(f=>f.cid===myCid);if(!me)return;
-  const feats=(Array.isArray(me.feats)?me.feats:[]).filter(x=>typeof x==="string"&&/^oc_[a-z0-9_]{2,20}$/.test(x));
+  const feats=(Array.isArray(me.feats)?me.feats:[]).filter(x=>typeof x==="string"&&/^(bj|th)_[a-z0-9_]{2,20}$/.test(x));
   setTimeout(()=>claimAch(feats),3500);      // after this game's record is saved
   if(mode==="online")setTimeout(()=>claimAch([]),16000);   // once the others have confirmed the result
 }
@@ -3907,6 +3939,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.1",time:"11:55",date:"2026.12.02",items:[
+    "업적 10개가 생겼어요(블랙잭!, 두 배의 배짱, 칩 부자, 숨은 업적 3개 등). 마이페이지 [업적]에서 볼 수 있어요.",
+    "게임이 끝나면 라운드별로 누가 얼마를 따고 잃었는지 표로 보여 줘요. 최종 칩과 순위도 함께 나와요.",
+  ]},
   {ver:"1.0",time:"00:00",date:"2026.12.02",items:[
     "블랙잭 라운지가 열렸어요! 최대 4명이 딜러와 겨뤄요. 1,000칩으로 시작해 6라운드 뒤 칩이 가장 많은 사람이 1등이에요.",
     "방을 만들고 대기실에서 [🤖 봇 추가]로 봇을 넣을 수 있어요(쉬움·보통·어려움). 혼자서 딜러와만 해도 돼요.",
@@ -4988,7 +5024,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="bj-2026-12-02a";
+const APP_VER="bj-2026-12-02b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
