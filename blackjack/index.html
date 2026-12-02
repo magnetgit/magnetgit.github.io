@@ -256,6 +256,8 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
   .pboard{container-type:inline-size;--d:clamp(12px,min(11.5cqi,20cqi - 16px),26px)}
   .pboard.me,.pboard.big{--d:clamp(28px,9.5cqi,50px)}
 }
+.tray,.die,.dslot,.hold,.card,.hand,canvas,.pot,.seat,.opp,.chip,.btn{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;min-height:22px}
 .tray{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;
   border:9px solid var(--rim);box-shadow:inset 0 0 0 2px var(--rim2),inset 0 10px 30px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.16);
   background:radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 100%)}
@@ -291,7 +293,7 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .sheetwrap{overflow-x:auto;min-width:0;padding:14px}
 /* fixed layout: column widths depend only on how many players there are,never on the numbers or the
    leader mark{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
-/* names are never cut to "…": they wrap{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:2px;padding-right:2px}
+/* names are never cut to "…": they wrap{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding-left:2px;padding-right:2px;vertical-align:bottom}
 /* short screens (laptops,a browser window that is not full height): keep the whole score table in
    view,so the lower boxes (Choice..Yacht) don't hide below the panel's scroll */
 @media (min-width:1041px) and (max-height:880px){
@@ -4087,6 +4089,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.15",time:"01:10",date:"2026.12.03",items:[
+    "PC에서 주사위나 카드를 누르다가 끌려서 브라우저 검색창으로 넘어가던 것을 막았어요. 게임 화면의 그림은 끌어다 놓기와 글자 선택이 되지 않아요.",
+    "게임 중에는 '새 버전이 있어요' 알림을 미뤘다가 판이 끝나면 보여줘요. 알림이 뜨면서 화면이 밀리던 것을 막기 위해서예요.",
+  ]},
   {ver:"1.14",time:"00:10",date:"2026.12.03",items:[
     "이모티콘 2개가 늘었어요: 신고합니다!, 너 수상해…",
   ]},
@@ -6282,7 +6288,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="bj-2026-12-02s";
+const APP_VER="bj-2026-12-02t";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
@@ -6291,8 +6297,12 @@ function checkVersion(){
   }).catch(()=>{});
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});
+document.addEventListener("dragstart",e=>{const t=e.target;if(!(t&&t.closest&&t.closest("input,textarea,[contenteditable]")))e.preventDefault()});
+let updWait=0;
 function showUpdate(){
   if($("updBar"))return;
+  // not in the middle of a game: the strip pushes the whole page down, and the table under the finger with it
+  if(typeof G!=="undefined"&&G&&G.phase==="play"&&mode){clearTimeout(updWait);updWait=setTimeout(showUpdate,8000);return}
   const d=document.createElement("div");d.id="updBar";d.className="updbar";d.setAttribute("role","status");
   d.innerHTML='<span>새 버전이 있어요</span><button class="btn small" type="button">새로고침</button>';
   d.querySelector("button").onclick=()=>location.reload();$("app").prepend(d);
