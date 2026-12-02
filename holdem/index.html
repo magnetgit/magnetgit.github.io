@@ -998,6 +998,7 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .card.cf-four.s-D{color:#1f6fd1}.card.cf-four.s-C{color:#1d8a4a}
 .card .cn{position:absolute;left:7%;top:4%;display:flex;flex-direction:column;align-items:center;line-height:.95;font-weight:700;font-size:calc(var(--cw)*.24)}
 .card .cn i{font-style:normal;font-size:.95em}
+.card .su{display:block;width:.84em;height:.84em;fill:currentColor}.card .cn .su{width:.8em;height:.8em;margin-top:.08em}.card .fc .su{width:.78em;height:.78em}.card.cf-cyber .su{filter:drop-shadow(0 0 2px currentColor)}
 .card .cn.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
 .card .pip,.card .ace{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5);line-height:1}
 .card .ace{font-size:calc(var(--cw)*.7)}
@@ -2937,13 +2938,21 @@ function backVars(b){
   return(a?`--cb-a:${a};`:"")+(c?`--cb-b:${c};`:"")+(l?`--cb-line:${l};`:"");
 }
 function backCls(b){return b?(BACK_PATS.has(b.pat)?" pat-"+b.pat:"")+(["sheen","stars","gold","glitch","sparkle"].includes(b.fx)?" cbfx-"+b.fx:""):""}
+// the four suits are drawn, not typed: phone fonts make the ♠ and ♣ glyphs look alike at card-corner size.
+// spade = one smooth pointed blade; club = three round lobes with open notches between them
+const SUIT_D={
+  S:"M50 3C44 17 7 42 7 64C7 78 18 87 30 87C38 87 44 83 48 77C47 86 43 93 35 97H65C57 93 53 86 52 77C56 83 62 87 70 87C82 87 93 78 93 64C93 42 56 17 50 3Z",
+  H:"M50 93C22 70 6 52 6 33C6 18 17 8 29 8C38 8 46 13 50 22C54 13 62 8 71 8C83 8 94 18 94 33C94 52 78 70 50 93Z",
+  D:"M50 3C58 20 72 37 89 50C72 63 58 80 50 97C42 80 28 63 11 50C28 37 42 20 50 3Z",
+  C:"M50 3a21 21 0 1 1-.01 0ZM24 39a21 21 0 1 1-.01 0ZM76 39a21 21 0 1 1-.01 0ZM50 42a9 9 0 1 1-.01 0ZM50 56C50 72 54 88 66 97H34C46 88 50 72 50 56Z"};
+const suitSVG=s=>`<svg class="su" viewBox="0 0 100 100" aria-hidden="true"><path d="${SUIT_D[s]}"/></svg>`;
 // one card, face up. f: the face look of whoever owns it (null = plain)
 function cardHTML(c,f,extra){
   const st=faceVars(f),cls=faceCls(f)+(extra?" "+extra:"");
   if(isJoker(c))return`<span class="card joker ${cBase(c)==="JC"?"jc":"jb"}${cls}" style="${st}" data-c="${c}" role="img" aria-label="${cardName(c)}"><span class="jt">JOKER</span><span class="jm">★</span><span class="jt b">JOKER</span></span>`;
   const s=cSuit(c),r=cRank(c),red=s==="H"||s==="D";
-  const mid=["J","Q","K"].includes(r)?`<span class="fc">${r}<i>${SUIT_CH[s]}</i></span>`:r==="A"?`<span class="ace">${SUIT_CH[s]}</span>`:`<span class="pip">${SUIT_CH[s]}</span>`;
-  return`<span class="card s-${s}${red?" red":""}${cls}" style="${st}" data-c="${c}" role="img" aria-label="${cardName(c)}"><span class="cn">${r}<i>${SUIT_CH[s]}</i></span>${mid}<span class="cn b">${r}<i>${SUIT_CH[s]}</i></span></span>`;
+  const mid=["J","Q","K"].includes(r)?`<span class="fc">${r}<i>${suitSVG(s)}</i></span>`:r==="A"?`<span class="ace">${suitSVG(s)}</span>`:`<span class="pip">${suitSVG(s)}</span>`;
+  return`<span class="card s-${s}${red?" red":""}${cls}" style="${st}" data-c="${c}" role="img" aria-label="${cardName(c)}"><span class="cn">${r}<i>${suitSVG(s)}</i></span>${mid}<span class="cn b">${r}<i>${suitSVG(s)}</i></span></span>`;
 }
 function backHTML(b,extra){return`<span class="card back${backCls(b)}${extra?" "+extra:""}" style="${backVars(b)}" aria-hidden="true"><span class="bp"></span></span>`}
 const looksOf=cid=>{const lk=isBot(cid)?null:lookOfCid(cid);return{face:lk&&lk.cface||null,back:lk&&lk.cback||null}};
@@ -4236,6 +4245,10 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.23",time:"00:35",date:"2026.12.03",items:[
+    "카드의 ♠ 스페이드와 ♣ 클로버가 휴대폰에서도 잘 구별되게 문양을 새로 그렸어요. 스페이드는 끝이 뾰족한 한 덩어리, 클로버는 동그란 잎 세 장으로 보여요.",
+    "문양을 글꼴 대신 그림으로 그려서, 휴대폰 기종이 달라도 네 무늬가 똑같은 모양으로 나와요. 모서리의 작은 문양도 조금 커졌어요.",
+  ],shots:[{"cap": "카드 문양 · 휴대폰 크기", "before": "notes/suit-before.jpg", "after": "notes/suit-after.jpg"}]},
   {ver:"1.22",time:"20:38",date:"2026.12.02",items:[
     "화면 테마 '로열 카지노'를 다시 그렸어요. 방 전체를 하나의 원근에 맞춰, 멀리 있는 것일수록 같은 비율로 작아져요.",
     "슬롯머신을 벽 쪽으로 옮겼어요. 화면을 줄여도 테이블과 사람을 가리지 않아요.",
@@ -6950,7 +6963,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="th-2026-12-03f";
+const APP_VER="th-2026-12-03g";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
