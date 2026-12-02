@@ -468,6 +468,14 @@ button.chip:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
 /* 마이페이지: my titles */
 /* 출석 */
+.clshots{display:flex;flex-direction:column;gap:12px;margin:10px 0 6px}
+.clba{margin:0;border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--panel2)}
+.clba figcaption{font-size:12.5px;font-weight:700;margin-bottom:8px}
+.clba .ba{display:grid;grid-template-columns:1fr 1fr;gap:8px}.clba .ba.one{grid-template-columns:1fr}
+.clba .ba>a{position:relative;cursor:zoom-in;border-radius:10px;overflow:hidden;background:#0002;display:grid;place-items:center}
+.clba img{display:block;width:100%;height:auto}
+.clba .bal{position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
+.clba .bal.aft{background:#2f9e5b}
 .botlv{font:inherit;font-size:13px;padding:5px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:inherit;cursor:pointer}
 #frBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #frBtn svg{width:18px;height:18px}
@@ -4172,7 +4180,7 @@ const CHANGELOG=[
     "친구와 봇이 섞인 판도 할 수 있어요. 혼자 봇만 넣고 하면 봇전으로 마이페이지에 기록되고, 사람이 2명 이상이면 사람끼리의 순위만 전적에 남아요.",
     "처음 화면의 봇전 칸은 없어졌어요.",
     "휴대폰에서 방에 들어가면 위쪽의 테이블 코드 칸이 찌그러져 '테이블' 글자가 세로로 깨지고 로고를 가리던 문제를 고쳤어요.",
-  ]},
+  ],shots:[{cap:"봇전: 처음 화면의 봇과 대결 → 방 안에서 봇 추가",before:"notes/bots-before.jpg",after:"notes/bots-after.jpg"},{cap:"휴대폰 방 화면 위쪽",before:"notes/header-before.jpg",after:"notes/header-after.jpg"}]},
   {ver:"1.19",time:"10:06",date:"2026.12.02",items:[
     "친구 기능이 생겼어요. 닉네임을 눌러 프로필을 열고 [친구 추가]를 누르면 요청이 가요. 요청이 오면 화면 위에 바로 수락/거절 알림이 떠요.",
     "오른쪽 아래 [친구] 버튼에서 친구가 지금 어디서 노는지(온라인(요트다이스)·온라인(원카드)) 또는 오프라인인지 볼 수 있어요. 원하면 나를 자리비움으로 표시할 수도 있어요.",
@@ -4186,7 +4194,7 @@ const CHANGELOG=[
     "조커의 별이 카드 정가운데에 오도록 맞췄어요. 어두운 카드에서 검은 조커가 바탕에 묻히던 것도 고쳤어요.",
     "크리스마스 카드 뒷면이 리본을 묶은 선물 포장 디자인으로 바뀌었어요. 이미 산 분도 바로 바뀌어요.",
     "새 카드 뒷면 '눈사람 친구'가 상점에 나왔어요. 눈 오는 밤에 목도리를 두른 눈사람이 살랑살랑 흔들려요.",
-  ]},
+  ],shots:[{cap:"카드 윤곽선 (겹친 어두운 카드)",before:"notes/outline-before.jpg",after:"notes/outline-after.jpg"},{cap:"조커 가운데 맞춤 · 어두운 카드의 검은 조커",before:"notes/joker-before.jpg",after:"notes/joker-after.jpg"},{cap:"크리스마스 카드 뒷면",before:"notes/xmas-before.jpg",after:"notes/xmas-after.jpg"},{cap:"새 카드 뒷면 '눈사람 친구'",after:"notes/snowman.jpg"},{cap:"채팅 이모티콘",after:"notes/stickers.jpg"}]},
   {ver:"1.17",time:"17:56",date:"2026.12.01",items:[
     "얻기 힘든 업적 7개가 생겼어요. 판수가 아니라 실력과 상황으로 받는 업적이에요: 원카드 3연승·5연승, 6명 이상 판에서 1등, 그리고 숨은 업적 몇 개.",
     "카드 앞면 크래프트지·골드 포일에서 빨간 무늬(♥♦)와 검은 무늬(♠♣)가 잘 구별되게 색을 바꿨어요. 이미 산 분도 바로 바뀌어요.",
@@ -4296,7 +4304,9 @@ function newsActs(kind,id){
 }
 function newsItemHTML(it){
   const li=x=>`<ul class="cl">${x.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`;
-  if(it.kind==="u")return{head:`ver ${esc(it.c.ver)}<span class="d">${esc(it.c.date)} · 업데이트</span>`,body:li(it.c.items)+newsActs("u",it.c.ver)};
+  // pictures of what changed: "이전 / 이후" side by side (or just the new look)
+  const shots=x=>Array.isArray(x)&&x.length?`<div class="clshots">${x.map(s=>`<figure class="clba">${s.cap?`<figcaption>${esc(s.cap)}</figcaption>`:""}<div class="ba${s.before?"":" one"}">${s.before?`<a href="${esc(s.before)}" target="_blank" rel="noopener"><img src="${esc(s.before)}" alt="이전 모습" loading="lazy" decoding="async"><span class="bal">이전</span></a>`:""}<a href="${esc(s.after)}" target="_blank" rel="noopener"><img src="${esc(s.after)}" alt="${s.before?"바뀐 모습":"새 모습"}" loading="lazy" decoding="async"><span class="bal aft">${s.before?"이후":"NEW"}</span></a></div></figure>`).join("")}</div>`:"";
+  if(it.kind==="u")return{head:`ver ${esc(it.c.ver)}<span class="d">${esc(it.c.date)} · 업데이트</span>`,body:li(it.c.items)+shots(it.c.shots)+newsActs("u",it.c.ver)};
   return{head:`${esc(it.p.title)}<span class="d">${fmtDate(it.p.created_at)} · ${esc(it.p.author_name)}</span>`,body:`<div class="nbody">${esc(it.p.body)}</div>`+newsActs("n",String(it.p.id))};
 }
 function renderNewsBody(){
