@@ -1708,6 +1708,9 @@ function openTable(c,asHost,pw,hostWait){
     });
     peer.on("disconnected",()=>{if(!closed)setTimeout(()=>{try{if(!closed&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(e){}},1500)});
     peer.on("open",pid=>{
+      // "open" comes again each time the link to the signalling server is restored. Starting over there wiped
+      // what this page was announcing (a relay then sent newcomers an empty table) and wired everything twice.
+      if(myId)return;
       myId=pid;pres[myId]={};
       if(asHost){
         settled=true;clearTimeout(to);resolve(api);
@@ -2251,7 +2254,8 @@ function onPeers(ch){
     const pr=p.presence||{};
     if(pr.game&&validG(pr.game))seenV=Math.max(seenV,+pr.game.v||0);
     if(typeof pr.gv==="number"&&pr.gv>0&&pr.gv<1e9)seenV=Math.max(seenV,pr.gv);   // the version each one holds now
-    if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw)setTimeout(()=>diagSend("gidswap"),1500)}G=pr.game;adopted=true}
+    if(pr.game&&validG(pr.game)&&better(pr.game,G)){if(G&&pr.game.gid!==G.gid){const sw=G.phase==="play"&&pr.game.phase==="play";diag(sw?"gidswap":"newgame",{from:[G.gid,G.phase,G.v,G.w],to:[pr.game.gid,pr.game.phase,pr.game.v,pr.game.w],by:peerCid(p)});if(sw){setTimeout(()=>diagSend("gidswap"),1500);const q=pr.game.gid;setTimeout(()=>{if(T)T.presence({dq:q}).catch(()=>{})},300)}}G=pr.game;adopted=true}
+    if(pr.dq&&!p.sameTab&&G&&pr.dq===G.gid&&G.w===mePeer)diagSend("gidswap-src");
   }
   if(adopted)restoreBoards();
   adoptSeat();   // (my board is picked up right after, by syncMyBoard)
@@ -2582,7 +2586,7 @@ function thHand(){
   if(al.length<2||ENG.hn>=TH.hands){ENG.over=true;ENG.phase="over";ENG.turn=null;{const r=chipRanking()[0],m=ENG.fs[r.cid];if(m&&m.min<=200)feat(r.cid,"th_comeback")}const f=chipRanking();engEv("win",`${f[0].name}님이 칩 ${f[0].chips}개로 1등!`,f[0].cid);return}
   ENG.hn++;ENG.hseq=ENG.seq+1;ENG.sb=10*Math.pow(2,Math.floor((ENG.hn-1)/3));ENG.bb=ENG.sb*2;
   ENG.dealer=ENG.dealer?thNextFrom(ENG.dealer,al)||al[0]:al[Math.floor(Math.random()*al.length)];
-  ENG.deck=deck52(1);ENG.hands={};ENG.board=[];ENG.put={};ENG.bet={};ENG.folded={};ENG.allin={};ENG.acted={};ENG.show={};ENG.win=[];ENG.botAt={};
+  ENG.deck=deck52(1);ENG.lock={};ENG.hands={};ENG.board=[];ENG.put={};ENG.bet={};ENG.folded={};ENG.allin={};ENG.acted={};ENG.show={};ENG.win=[];ENG.botAt={};
   ENG.c0=Object.assign({},ENG.chips);
   for(const c of al)ENG.hands[c]=[ENG.deck.pop(),ENG.deck.pop()];
   const sbp=al.length===2?ENG.dealer:thNextFrom(ENG.dealer,al),bbp=thNextFrom(sbp,al);ENG.sbp=sbp;ENG.bbp=bbp;
@@ -2590,17 +2594,19 @@ function thHand(){
   ENG.street="pre";ENG.phase="bet";ENG.cur=ENG.bb;ENG.minRaise=ENG.bb;
   engEv("deal",`${ENG.hn}번째 판 · 블라인드 ${ENG.sb}/${ENG.bb}`);
   const first=thNextFrom(bbp,thCan());
-  if(!first||thCan().length<2&&thCan().every(c=>(ENG.bet[c]||0)>=ENG.cur))thRunOut();else thTurn(first);
+  if(!first||thLone())thRunOut();else thTurn(first);
 }
+function thLone(){const can=thCan();if(can.length>1)return false;if(!can.length)return true;const me=can[0],m=Math.max(0,...thIn().filter(x=>x!==me).map(x=>ENG.bet[x]||0));return(ENG.bet[me]||0)>=m}
 function thTurn(c){ENG.turn=c;ENG.dl=Date.now()+TH.turnMs;ENG.botAt={}}
 function thAfter(c){
   if(thIn().length===1){thAward();return}
+  if(thLone()){thStreet();return}
   const can=thCan(),done=can.every(x=>ENG.acted[x]&&(ENG.bet[x]||0)===ENG.cur);
   if(!done){const n=thNextFrom(c,can.filter(x=>!(ENG.acted[x]&&(ENG.bet[x]||0)===ENG.cur)));if(n){thTurn(n);return}}
   thStreet();
 }
 function thStreet(){
-  ENG.bet={};ENG.cur=0;ENG.minRaise=ENG.bb;ENG.acted={};ENG.turn=null;
+  ENG.bet={};ENG.cur=0;ENG.minRaise=ENG.bb;ENG.acted={};ENG.lock={};ENG.turn=null;
   if(ENG.street==="river"){thShow();return}
   if(ENG.street==="pre"){ENG.board=[ENG.deck.pop(),ENG.deck.pop(),ENG.deck.pop()];ENG.street="flop";engEv("board","플랍")}
   else if(ENG.street==="flop"){ENG.board.push(ENG.deck.pop());ENG.street="turn";engEv("board","턴")}
@@ -2619,18 +2625,20 @@ function thAward(){   // everyone else folded
 function thShow(){
   const ins=thIn(),val={};for(const c of ins){val[c]=thEval(ENG.hands[c].concat(ENG.board));ENG.show[c]=ENG.hands[c].slice()}
   // side pots: one layer for each distinct amount put in
-  const lv=[...new Set(Object.values(ENG.put).filter(x=>x>0))].sort((a,b)=>a-b),won={};let prev=0;
+  {const ps=Object.keys(ENG.put).sort((a,b)=>ENG.put[b]-ENG.put[a]);if(ps.length>1&&ins.includes(ps[0])){const ex=ENG.put[ps[0]]-ENG.put[ps[1]];if(ex>0){ENG.put[ps[0]]-=ex;ENG.chips[ps[0]]+=ex}}}
+  const lv=[...new Set(Object.values(ENG.put).filter(x=>x>0))].sort((a,b)=>a-b),won={},top=Math.max(0,...ins.map(c=>ENG.put[c]||0));let prev=0;
   for(const L of lv){
-    const size=Object.values(ENG.put).reduce((a,x)=>a+Math.max(0,Math.min(x,L)-prev),0),el=ins.filter(c=>(ENG.put[c]||0)>=L);prev=L;
+    const size=Object.values(ENG.put).reduce((a,x)=>a+Math.max(0,Math.min(x,L)-prev),0);let el=ins.filter(c=>(ENG.put[c]||0)>=L);prev=L;
     if(!size)continue;
-    if(!el.length){const back=Object.keys(ENG.put).find(c=>ENG.put[c]>=L);if(back)won[back]=(won[back]||0)+size;continue}
+    if(!el.length)el=ins.filter(c=>(ENG.put[c]||0)===top);
+    if(!el.length)continue;
     let best=null,ws=[];for(const c of el){const d=best?thCmp(val[c],best):1;if(d>0){best=val[c];ws=[c]}else if(d===0)ws.push(c)}
     const share=Math.floor(size/ws.length);ws.forEach(c=>won[c]=(won[c]||0)+share);won[ws[0]]+=size-share*ws.length;
   }
   ENG.win=Object.keys(won).map(c=>({cid:c,amt:won[c],name:val[c]?thName(val[c]):""})).sort((a,b)=>b.amt-a.amt);
   for(const c in won)ENG.chips[c]+=won[c];
   for(const c in won){const v=val[c],net=won[c]-(ENG.put[c]||0);if(!v||net<=0)continue;if(ENG.allin[c])feat(c,"th_allin_win");if(v[0]>=6)feat(c,"th_fullhouse");if(v[0]>=7)feat(c,"th_quads");if(v[0]===8)feat(c,"th_sflush");if(won[c]>=1500)feat(c,"th_bigpot")}
-  const t=ENG.win[0];engEv("show",`${ENG.names[t.cid]}님 ${t.name}! ${t.amt}칩`,t.cid);thEndHand();
+  const t=ENG.win[0];if(t)engEv("show",`${ENG.names[t.cid]}님 ${t.name}! ${t.amt}칩`,t.cid);thEndHand();
 }
 function thEndHand(){
   ENG.turn=null;ENG.phase="show";ENG.dl=Date.now()+(Object.keys(ENG.show).length?TH.showMs:3500);
@@ -2642,7 +2650,7 @@ function thEndHand(){
 function gPublic(){
   const priv={};for(const c in ENG.hands)if(!ENG.out[c]||ENG.show[c])priv[c]=2;
   return{game:"th",names:Object.assign({},ENG.names),order:ENG.order.slice(),seq:ENG.seq,hn:ENG.hn,maxHands:TH.hands,phase:ENG.phase,street:ENG.street,turn:ENG.turn,dl:ENG.dl,chips:Object.assign({},ENG.chips),bet:Object.assign({},ENG.bet),
-    put:Object.assign({},ENG.put),inpot:ENG.phase==="show"||ENG.phase==="over"?{}:Object.assign({},ENG.put),pot:ENG.phase==="show"||ENG.phase==="over"?0:thPot(),cur:ENG.cur,minRaise:ENG.minRaise,board:ENG.board.slice(),folded:Object.assign({},ENG.folded),allin:Object.assign({},ENG.allin),
+    put:Object.assign({},ENG.put),inpot:ENG.phase==="show"||ENG.phase==="over"?{}:Object.assign({},ENG.put),pot:ENG.phase==="show"||ENG.phase==="over"?0:thPot(),cur:ENG.cur,minRaise:ENG.minRaise,noRaise:!!(ENG.turn&&ENG.lock&&ENG.lock[ENG.turn]),board:ENG.board.slice(),folded:Object.assign({},ENG.folded),allin:Object.assign({},ENG.allin),
     dealer:ENG.dealer,sbp:ENG.sbp,bbp:ENG.bbp,sb:ENG.sb,bb:ENG.bb,priv,hs:ENG.hseq,show:JSON.parse(JSON.stringify(ENG.show)),win:ENG.win.slice(),out:Object.assign({},ENG.out),ev:ENG.ev,hist:ENG.over?ENG.hist||[]:undefined};
 }
 const gFinal=()=>chipRanking();
@@ -2659,8 +2667,9 @@ function gAct(cid,a){
     let to=a.k==="allin"?(ENG.bet[cid]||0)+ENG.chips[cid]:a.v|0;const max=(ENG.bet[cid]||0)+ENG.chips[cid];to=Math.min(to,max);
     if(to<=ENG.cur){if(to<max)return"그 금액으로는 올릴 수 없어요.";return gAct(cid,{k:"call"})}   // an all-in that does not even reach the bet is a call
     if(to<ENG.cur+ENG.minRaise&&to<max)return`최소 ${ENG.cur+ENG.minRaise}칩까지 올려야 해요.`;
+    if(ENG.lock&&ENG.lock[cid])return"앞의 올인이 최소 레이즈에 못 미쳐서 다시 올릴 수 없어요. 콜하거나 폴드해 주세요.";
     const raise=to-ENG.cur;thPay(cid,to-(ENG.bet[cid]||0));
-    if(raise>=ENG.minRaise){ENG.minRaise=raise;ENG.acted={}}   // a full raise lets everyone act again
+    if(raise>=ENG.minRaise){ENG.minRaise=raise;ENG.acted={};ENG.lock={}}else ENG.lock=Object.assign({},ENG.lock,ENG.acted);   // a full raise lets everyone act again
     ENG.cur=to;engEv("raise",ENG.allin[cid]?`${nm}님 올인! (${to})`:`${nm}님 레이즈 ${to}`,cid);
   }
   ENG.acted[cid]=true;thAfter(cid);return"";
@@ -2668,7 +2677,7 @@ function gAct(cid,a){
 function gDrop(cid){
   if(!ENG.order.includes(cid)||ENG.out[cid])return;
   ENG.folded[cid]=true;ENG.out[cid]=++ENG.outN;ENG.chips[cid]=0;
-  if(ENG.phase==="bet"){if(ENG.turn===cid){ENG.acted[cid]=true;thAfter(cid)}else if(thIn().length===1)thAward()}
+  if(ENG.phase==="bet"){if(ENG.turn===cid){ENG.acted[cid]=true;thAfter(cid)}else if(thIn().length===1)thAward();else if(thLone())thStreet()}
 }
 // ----- bots -----
 function thStrength(c){
@@ -2873,7 +2882,7 @@ function renderGame(){
   $("playRow").hidden=!myTurn;if(!myTurn)$("raiseRow").hidden=true;
   if(myTurn){
     $("callBtn").textContent=need<=0?"체크":need>=chips?`올인 콜 ${chips}`:`콜 ${need}`;
-    $("raiseBtn").hidden=max<=st.cur;$("raiseBtn").textContent=st.cur>0?"레이즈":"베팅";
+    $("raiseBtn").hidden=max<=st.cur||!!st.noRaise;if(st.noRaise)$("raiseRow").hidden=true;$("raiseBtn").textContent=st.cur>0?"레이즈":"베팅";
     const r=$("raiseAmt");r.min=minTo;r.max=max;r.step=10;if(!raiseTo||raiseTo<minTo||raiseTo>max)raiseTo=minTo;r.value=raiseTo;
     $("raiseVal").textContent=raiseTo>=max?`올인 ${max}`:String(raiseTo);
     const q=[["최소",minTo],["팟 절반",st.cur+Math.round(st.pot*.5/10)*10],["팟",st.cur+Math.round(st.pot/10)*10],["올인",max]].filter(([,v],i)=>i===3||v>minTo&&v<max);
@@ -4032,6 +4041,13 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.4",time:"14:05",date:"2026.12.02",items:[
+    "방에 들어갔는데 '테이블에 연결됐지만 게임 정보를 아직 받지 못했어요'만 뜨고 멈추던 문제를 고쳤어요. 방장의 인터넷이 잠깐 끊겼다 다시 붙으면 방 정보가 비워진 채로 전달되던 것이 원인이었어요. (방장 화면이 새 버전이어야 해요. 방장이 새로고침하면 바로 적용돼요.)",
+    "상대가 블라인드보다 적은 칩으로 올인했을 때, 이미 그만큼 낸 사람에게 다시 콜/폴드를 묻던 것을 고쳤어요. 이제 바로 카드를 끝까지 깔아요.",
+    "아무도 받지 못한 초과 베팅은 승리 금액이 아니라 먼저 돌려받는 것으로 처리해요. (진 사람에게 '+900칩'처럼 보이던 표시가 사라져요.)",
+    "최소 레이즈에 못 미치는 올인이 나오면, 이미 행동한 사람은 콜/폴드만 할 수 있어요(다시 레이즈 불가).",
+    "게임 도중 나간 사람이 낸 칩은 남은 사람 중 이긴 쪽이 가져가요.",
+  ]},
   {ver:"1.3",time:"13:35",date:"2026.12.02",items:[
     "타짜 패러디 이모티콘 3개가 늘었어요: 싸늘하다…, 자 지금부터 확인 들어가겠습니다잉, 이봐 예림이! 그 패 봐봐!",
     "PC처럼 넓은 화면에서 게임이 끝났을 때 [다시 하기]·[나가기] 버튼이 채팅 입력창에 가려지던 것을 고쳤어요. 끝 화면이 채팅창 위에서 멈추고, 길면 그 안에서 스크롤돼요.",
@@ -4176,7 +4192,8 @@ document.addEventListener("click",e=>{
 $("plist").addEventListener("change",e=>{const s=e.target.closest("[data-botlv]");if(s)setBotLv(s.dataset.botlv,s.value)});
 $("plist").addEventListener("click",e=>{const b=e.target.closest("[data-botdel]");if(b)removeBot(b.dataset.botdel)});
 $("startBtn").onclick=()=>{
-  if(!G||!isOwner())return;
+  if(!G||!isOwner()||G.phase!=="lobby")return;   // only from the waiting room: never over a game in progress
+  diag("start",[G.gid||0,G.v,G.players.length,peers.length]);
   if(G.players.length<2){toast("2명부터 시작할 수 있어요. 혼자라면 🤖 봇 추가로 봇을 넣어 주세요.");return}
   startGame(G.players.map(p=>botSeat(p.cid)?{cid:p.cid,name:p.name,lv:botLvOf(p.cid)}:{cid:p.cid,name:p.name}));
 };
@@ -4186,7 +4203,8 @@ $("closeOver").onclick=()=>{overDismissed=G&&G.gid;$("over").hidden=true};
 // 다시 하기: everyone goes back to the waiting room; once all press 준비, the 방장 starts.
 $("againBtn").onclick=()=>{
   if(mode==="ai"){startAI(botLevel,G.players.length-1);return}
-  if(!isOwner()||!G)return;
+  if(!isOwner()||!G||G.phase!=="over")return;
+  diag("again",[G.gid||0,G.v]);
   const pr=presentCids();
   commitG({phase:"lobby",players:G.players.filter(p=>pr.has(p.cid)).map(p=>({cid:p.cid,name:p.name,ready:p.cid===myCid}))});
   myReady=false;
@@ -5150,7 +5168,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="th-2026-12-02h";
+const APP_VER="th-2026-12-02i";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
