@@ -171,7 +171,7 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .hero .lead{margin:4px 0 0;font-size:15px;color:var(--ink2);max-width:62ch}
 /* desktop: my cards stacked on the left,the room list as one tall card on the right */
 .home-grid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);
-  grid-template-areas:"me rooms" "join rooms" "ai rooms" "create lchat";grid-template-rows:auto auto auto 1fr;gap:18px;align-items:start}
+  grid-template-areas:"me rooms" "join rooms" "create rooms" "create lchat";grid-template-rows:auto auto auto 1fr;gap:18px;align-items:start}
 .lchat{grid-area:lchat}
 .records{grid-area:rec}
 .adm{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1.6;letter-spacing:.02em;vertical-align:.12em;
@@ -189,13 +189,13 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .lcmsgs li.empty{color:var(--muted);text-align:center;margin:auto}
 .lcin{display:flex;gap:8px}.lcin input{flex:1;min-width:0}
 .home-col{display:contents}
-.me-card{grid-area:me}.a-join{grid-area:join}.a-ai{grid-area:ai}.a-create{grid-area:create}
+.me-card{grid-area:me}.a-join{grid-area:join}.a-ai{display:none!important}.a-create{grid-area:create}
 .rooms{grid-area:rooms;align-self:stretch}
 .rooms .rlist{flex:1 1 auto;max-height:620px;min-height:240px}
 .rooms .rlist li.empty{flex:1;align-items:center;text-align:center;line-height:1.7}
 /* phones: nickname,join by code,room list,then create */
 @media (max-width:860px){
-  .home-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "join" "ai" "rooms" "lchat" "create";grid-template-rows:none}
+  .home-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "join" "create" "rooms" "lchat";grid-template-rows:none}
   .rooms .rlist{max-height:420px;min-height:0}
 }
 .me-card{display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,color-mix(in srgb,var(--felt) 9%,var(--panel)),var(--panel) 70%)}
@@ -468,6 +468,7 @@ button.chip:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ttl[class*="ts-"],.ttl[class*="ts-"]::before,.ttl[class*="ts-"]::after{animation:none!important}}
 /* 마이페이지: my titles */
 /* 출석 */
+.botlv{font:inherit;font-size:13px;padding:5px 8px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:inherit;cursor:pointer}
 #frBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #frBtn svg{width:18px;height:18px}
 #frBtn .n{position:absolute;top:-5px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
@@ -717,6 +718,10 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
   .soundbar{padding-right:10px;gap:4px}
   .vol{width:52px}
   .sound{padding:8px 10px}
+  /* the code chip keeps its size: squeezed,its label broke into one letter per line and covered the logo */
+  #codeChip{flex:none;white-space:nowrap;padding:6px 10px}#codeChip .cl{display:none}
+  .logo{flex:none}.brand{min-width:34px}
+  #peopleBtn{flex:none;white-space:nowrap;padding:6px 10px}#peopleBtn .pl{display:none}
 }
 @media (max-width:400px){
   .soundbar{gap:2px;padding-right:6px}
@@ -725,11 +730,15 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
   .sound{padding:8px 7px}
   .brand{gap:8px}
   #peopleBtn{padding:6px 10px;flex:none}#peopleBtn .pl{display:none}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+  .vol{width:34px}
   .panel{padding:16px}
   .lobby-card{padding:18px}
   .codebox{width:100%}
   .hero .lead{font-size:14px}
 }
+@media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
+@media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
 /* ---- phones: my dice and the score table on one screen ----
    Portrait: my board stays pinned at the top while the score table scrolls under it.
    Landscape: my board on the left,the score table (and the other boards) on the right.
@@ -1014,7 +1023,7 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
       <h1><small>One Card Lounge</small>원카드 라운지</h1>
     </div>
     <span class="sp"></span>
-    <span id="codeChip" class="chip" hidden>테이블 <b id="codeChipVal"></b></span>
+    <span id="codeChip" class="chip" hidden><span class="cl">테이블</span> <b id="codeChipVal"></b></span>
     <button id="peopleBtn" class="chip" type="button" hidden aria-haspopup="dialog" title="접속자 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span class="pl">접속자</span> <b id="peopleN"></b></button>
     <div class="soundbar">
       <button id="soundBtn" class="btn ghost small sound" type="button" aria-pressed="true"></button>
@@ -1061,6 +1070,7 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
         </div>
         <div class="panel stack a-create">
           <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h2>방 만들기</h2><button id="createOpts" class="btn ghost small" type="button" aria-expanded="false">설정 열기</button></div>
+          <p class="note" style="margin:0">봇과 하고 싶다면 방을 만든 뒤 대기실에서 <b>🤖 봇 추가</b>를 눌러요. 봇마다 난이도를 고를 수 있어요.</p>
           <div class="field"><label for="roomTitle">방 이름</label><input id="roomTitle" type="text" maxlength="20" placeholder="비워 두면 '닉네임의 방'"></div>
           <div class="field"><span class="lbl">공개 설정</span>
             <div class="seg" role="radiogroup" aria-label="공개 설정">
@@ -1133,6 +1143,7 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
       <div class="actions">
         <button id="readyBtn" class="btn" type="button" hidden>준비</button>
         <button id="specBtn" class="btn ghost" type="button" hidden>관전으로 바꾸기</button>
+        <button id="addBotBtn" class="btn ghost" type="button" hidden>🤖 봇 추가</button>
         <button id="startBtn" class="btn" type="button" hidden>게임 시작</button>
         <span class="sp"></span>
         <button id="leaveBtn" class="btn ghost" type="button">나가기</button>
@@ -1932,13 +1943,32 @@ function peopleSfx(){
   }
   seenCids=now;
 }
-function isAway(cid){return mode==="online"&&!presentCids().has(cid)}
+/* Bots in a room: the 방장 adds them in the waiting room (봇 추가), one at a time, each with its own
+   level. They sit in G.players as bot1..bot8 and are run by whoever does the table's chores. */
+const botSeat=c=>typeof c==="string"&&/^bot[1-8]$/.test(c);
+const BOT_LV={easy:"쉬움",normal:"보통",hard:"어려움"};
+function botSeatName(n,lv){return`${ACH_GAME==="onecard"?"카드봇":"요트봇"}${n} (${BOT_LV[lv]||"보통"})`}
+const humansOf=list=>(list||[]).filter(p=>!botSeat(p.cid));
+function addBot(){
+  if(mode!=="online"||!G||G.phase!=="lobby"||!isOwner())return;
+  if(G.players.length>=MAXP){toast(`자리가 다 찼어요(${MAXP}명).`);return}
+  let n=1;while(G.players.some(p=>p.cid==="bot"+n))n++;
+  const lv=BOT_LV[store.get("yd-botlv")]?store.get("yd-botlv"):"normal";
+  commitG(Object.assign(clone(G),{players:G.players.concat({cid:"bot"+n,name:botSeatName(n,lv),ready:true,bot:true,lv})}));
+}
+function setBotLv(cid,lv){
+  if(!G||G.phase!=="lobby"||!isOwner()||!BOT_LV[lv])return;store.set("yd-botlv",lv);
+  commitG(Object.assign(clone(G),{players:G.players.map(p=>p.cid===cid?Object.assign({},p,{lv,name:botSeatName(+cid.slice(3),lv)}):p)}));
+}
+function removeBot(cid){if(!G||G.phase!=="lobby"||!isOwner())return;commitG(Object.assign(clone(G),{players:G.players.filter(p=>p.cid!==cid)}))}
+const botLvOf=cid=>{const p=G&&G.players.find(x=>x.cid===cid);return p&&BOT_LV[p.lv]?p.lv:"normal"};
+function isAway(cid){return mode==="online"&&!botSeat(cid)&&!presentCids().has(cid)}
 // a spectator asked to watch only; the 방장 always plays
 function isSpec(cid){if(cid===myCid)return mySpec;const p=peerByCid(cid);return !!(p&&p.presence&&p.presence.spec===true)}
 // everyone connected to the room: seated players (here or dropped) and spectators
 function roomPeople(){
   const pr=presentCids(),inG=new Set(G?G.players.map(p=>p.cid):[]),banned=new Set(G&&G.banned||[]);
-  const players=(G?G.players:[]).map(p=>({cid:p.cid,name:p.cid===myCid?myName:p.name,away:!pr.has(p.cid)}));
+  const players=(G?G.players:[]).map(p=>({cid:p.cid,name:p.cid===myCid?myName:p.name,away:!botSeat(p.cid)&&!pr.has(p.cid)}));
   const specs=[],seen=new Set();
   for(const p of peers){const c=peerCid(p);if(!c||inG.has(c)||banned.has(c)||seen.has(c))continue;seen.add(c);specs.push({cid:c,name:c===myCid?myName:peerName(p)})}
   return{players,specs};
@@ -2104,6 +2134,7 @@ function hostDuties(){
   const readyOf=c=>c===own?true:c===myCid?myReady:!!(peerByCid(c)?.presence?.ready===true);
   const watching=c=>c!==own&&isSpec(c);
   for(const p of G.players){
+    if(botSeat(p.cid)){list.push({cid:p.cid,name:p.name,ready:true,bot:true,lv:BOT_LV[p.lv]?p.lv:"normal"});continue}
     if(pr.has(p.cid)){if(!watching(p.cid))list.push({cid:p.cid,name:p.cid===myCid?myName:peerName(peerByCid(p.cid)),ready:readyOf(p.cid)})}
     else if(p.cid===own)list.push({cid:p.cid,name:p.name,ready:true});   // keep the 방장's seat while they're briefly away
   }
@@ -2443,7 +2474,10 @@ function engFinal(){
    The 방장 (or this page, against bots) runs ENG. Everyone else sends what they want to do in
    their presence ({act:{gid,n,k,c,s,t}}, n always grows) and gets their own hand by direct message. */
 const BOT_NAMES={easy:["토끼봇","거북봇","다람봇"],normal:["여우봇","너구리봇","수달봇"],hard:["호랑봇","독수리봇","상어봇"]};
-const isBot=c=>typeof c==="string"&&/^bot[1-3]$/.test(c);
+const isBot=c=>typeof c==="string"&&/^bot[1-8]$/.test(c);
+// bots move on the page that runs the game: always in a bot game, and in a room on the 방장's page
+const botsRun=()=>mode==="ai"||(mode==="online"&&runsGame());
+const lvOf=c=>mode==="ai"?botLevel:botLvOf(c);
 let actLast=0,pendingAct=null,sel=null,botLevel="normal",botGen=0,botTimers=[];
 let myHand=[],myHandGid=0,myHandSeq=0;
 const sentHand=new Map();   // cid -> "peer|seq" last sent
@@ -2454,7 +2488,8 @@ function engPublish(){
   if(ENG.over)ng.final=engFinal().map(f=>{const u=f.cid===myCid?ACC.uid:mode==="online"?uidOf(f.cid):null;if(isUUID(u))f.uid=u;return f});
   if(ENG.hands[myCid]){myHand=ENG.hands[myCid].slice();myHandGid=ENG.gid;myHandSeq=ENG.seq}   // before drawing the table
   commitG(ng);sendHands();saveEng();
-  if(mode==="ai"){saveAi();botKick()}
+  if(mode==="ai")saveAi();
+  if(botsRun())botKick();
 }
 function sendHands(){
   if(!ENG||!G||G.gid!==ENG.gid)return;
@@ -2585,7 +2620,7 @@ function startGame(players){
   const gid=rid();
   engNew(gid,players);
   sentHand.clear();
-  G=Object.assign({v:0},G,{players:players.map(p=>({cid:p.cid,name:p.name}))});
+  G=Object.assign({v:0},G,{players:players.map(p=>isBot(p.cid)&&p.lv?{cid:p.cid,name:p.name,bot:true,lv:p.lv}:{cid:p.cid,name:p.name})});
   engPublish();
 }
 // A player who dropped is waited for: the others play on until it's that player's turn, then wait.
@@ -2593,17 +2628,19 @@ function startGame(players){
 
 /* ---------- bots ---------- */
 function stopBot(){botGen++;for(const t of botTimers)clearTimeout(t);botTimers=[]}
-function botWait(ms,fn){const g=botGen;botTimers.push(setTimeout(()=>{if(g===botGen&&mode==="ai"&&ENG&&!ENG.over)fn()},ms))}
+function botWait(ms,fn){const g=botGen;botTimers.push(setTimeout(()=>{if(g===botGen&&botsRun()&&ENG&&!ENG.over)fn()},ms))}
 // call: how long a bot takes to say "라스트 카드" (you can catch it before that); catchAt: how long it
 // gives you before catching you. Both sides get about the same time.
 const BOTLV={easy:{think:[1300,1900],call:[2800,3600],forget:.3,catchAt:3600},normal:{think:[900,1400],call:[2000,2600],forget:.08,catchAt:2300},hard:{think:[650,1050],call:[1500,1900],forget:0,catchAt:1600}};
 const rnd=([a,b])=>a+Math.random()*(b-a);
 function botKick(){
   stopBot();
-  if(mode!=="ai"||!ENG||ENG.over)return;
-  const L=BOTLV[botLevel]||BOTLV.normal,cur=engCur(),seq=ENG.seq;
-  // I am about to go down to one card without calling: a bot may catch me
-  if(ENG.watch&&ENG.watch.cid===myCid){const b=ENG.order.find(isBot);if(b)botWait(L.catchAt+Math.random()*700,()=>{if(ENG.watch&&ENG.watch.cid===myCid){engAct(b,{k:"catch",t:myCid})}})}
+  if(!botsRun()||!ENG||ENG.over)return;
+  const cur=engCur(),seq=ENG.seq,L=BOTLV[lvOf(cur)]||BOTLV.normal;
+  // a person is about to go down to one card without calling: the sharpest bot still in may catch them
+  const w=ENG.watch;
+  if(w&&!isBot(w.cid)){const bs=ENG.order.filter(c=>isBot(c)&&!ENG.out[c]).sort((a,b)=>(BOTLV[lvOf(a)]||BOTLV.normal).catchAt-(BOTLV[lvOf(b)]||BOTLV.normal).catchAt);
+    const b=bs[0];if(b){const t=w.cid,at=w.at;botWait((BOTLV[lvOf(b)]||BOTLV.normal).catchAt+Math.random()*700,()=>{if(ENG.watch&&ENG.watch.cid===t&&ENG.watch.at===at){engAct(b,{k:"catch",t});render()}})}}
   if(!isBot(cur))return;
   const h=ENG.hands[cur];
   if(h.length===2&&!ENG.called[cur]&&legalOf(engSt(),h).length&&Math.random()>=L.forget){
@@ -2612,6 +2649,7 @@ function botKick(){
   botWait(rnd(L.think),()=>{if(ENG.seq!==seq||engCur()!==cur)return;const a=botChoose(cur);engAct(cur,a);render()});
 }
 function botChoose(cid){
+  const botLevel=lvOf(cid);   // this bot's own level
   const h=ENG.hands[cid],st=engSt(),legal=legalOf(st,h);
   if(!legal.length)return{k:"draw"};
   const suitPick=rest=>{const n={S:0,H:0,D:0,C:0};for(const c of rest)if(!isJoker(c))n[cSuit(c)]++;return SUITS.reduce((a,b)=>n[b]>n[a]?b:a,SUITS[Math.floor(Math.random()*4)])};
@@ -2770,6 +2808,11 @@ function renderLobby(){
   G.players.forEach(p=>{
     const li=document.createElement("li");
     const away=!pr.has(p.cid);
+    if(botSeat(p.cid)){
+      li.className="botrow";
+      li.innerHTML=`<span class="av" aria-hidden="true">🤖</span><b>${esc(p.name)}</b><span class="sp"></span>${amHost?`<select class="botlv" data-botlv="${p.cid}" aria-label="봇 난이도">${Object.entries(BOT_LV).map(([k,v])=>`<option value="${k}"${(p.lv||"normal")===k?" selected":""}>${v}</option>`).join("")}</select><button class="btn ghost small" type="button" data-botdel="${p.cid}">빼기</button>`:`<span class="tag ok">준비 완료</span>`}`;
+      ul.appendChild(li);return;
+    }
     li.innerHTML=`<span class="av" aria-hidden="true">${esc([...p.name][0]||"?")}</span><b>${nickHTML(p.name,lookOfCid(p.cid))}${medalOfCid(p.cid)}</b>${titleHTML(lookOfCid(p.cid))}${p.cid===myCid?' <span class="tag">나</span>':""}<span class="sp"></span>${away?'<span class="tag bad">자리 비움</span> ':""}${p.cid===host?'<span class="tag host">방장</span>':(p.ready?'<span class="tag ok">준비 완료</span>':'<span class="tag">대기 중</span>')}`;
     if(amHost&&p.cid!==myCid){
       if(!away){const g=document.createElement("button");g.type="button";g.className="btn ghost small";g.textContent="방장 넘기기";g.onclick=()=>giveOwner(p.cid);li.appendChild(g)}
@@ -2789,12 +2832,13 @@ function renderLobby(){
   const allReady=G.players.filter(p=>p.cid!==host).every(p=>p.ready);
   if(myCid===host){
     $("readyBtn").hidden=true;$("startBtn").hidden=false;
+    $("addBotBtn").hidden=false;$("addBotBtn").disabled=G.players.length>=MAXP;
     $("startBtn").disabled=!allReady||G.players.length<2;
     $("startBtn").textContent=G.players.length===1?"2명부터 시작":`게임 시작 (${G.players.length}명)`;
     const notReady=G.players.filter(p=>p.cid!==host&&!p.ready).map(p=>p.name);
-    $("lobbyMsg").textContent=allReady?(G.players.length===1?"친구를 기다리는 중이에요(2~8명). 혼자라면 처음 화면의 봇과 대결을 해 보세요. 코드를 보낸 뒤에는 이 화면으로 돌아와 주세요. 다른 앱에 가 있으면(특히 아이폰) 연결이 멈춰서 친구가 들어오지 못해요.":"모두 준비됐어요. 시작해 주세요."):`준비를 기다리는 중: ${notReady.join(", ")}`;
+    $("lobbyMsg").textContent=allReady?(G.players.length===1?"친구를 기다리거나 🤖 봇 추가로 봇과 할 수 있어요(2~8명). 코드를 보낸 뒤에는 이 화면으로 돌아와 주세요. 다른 앱에 가 있으면(특히 아이폰) 연결이 멈춰서 친구가 들어오지 못해요.":"모두 준비됐어요. 시작해 주세요."):`준비를 기다리는 중: ${notReady.join(", ")}`;
   }else{
-    $("startBtn").hidden=true;$("readyBtn").hidden=!seated();
+    $("startBtn").hidden=true;$("addBotBtn").hidden=true;$("readyBtn").hidden=!seated();
     $("readyBtn").textContent=myReady?"준비 취소":"준비";
     $("readyBtn").className=myReady?"btn ghost":"btn";
     $("lobbyMsg").textContent=ownerAway?"방장이 잠시 자리를 비웠어요. 1분 안에 돌아오지 않으면 다른 사람이 방장이 돼요.":seated()?"준비를 누르면 방장이 게임을 시작할 수 있어요.":mySpec?(full?"관전 중이에요. 자리가 가득 차서 지금은 참가할 수 없어요. 채팅은 함께 할 수 있어요.":"관전 중이에요. 채팅은 함께 할 수 있고, 같이 하려면 '게임 참가'를 눌러 주세요."):(full?"자리가 가득 찼어요. 다음 판을 기다려 주세요.":"자리에 앉는 중…");
@@ -3507,18 +3551,20 @@ function refreshWinsAfter(){
   for(const d of [5000,15000])setTimeout(()=>{for(const u of ids){const c=winsCache.get(u);if(c)c.t=0;winsOf(u)}},d);
 }
 // 봇전: 나만 볼 수 있는 기록 (증인이 없어 순위·메달에는 쓰지 않는다)
+const roomBotGame=()=>mode==="online"&&!!G&&Array.isArray(G.final)&&G.final.length>1&&G.final.filter(f=>!isBot(f.cid)).length===1;
 function practiceTick(){
-  if(mode!=="ai"||!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
+  if(!(mode==="ai"||roomBotGame())||!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
   const me=G.final.find(f=>f.cid===myCid);if(!me)return;
-  const k="ai:"+G.gid;if(ACC.reported.has(k))return;ACC.reported.add(k);
+  const k=mode==="ai"?"ai:"+G.gid:"bots:"+gameKey();
+  const lvs=G.players.filter(p=>isBot(p.cid)).map(p=>p.lv),lvl=mode==="ai"?botLevel:lvs.includes("hard")?"hard":lvs.includes("normal")?"normal":"easy";if(ACC.reported.has(k))return;ACC.reported.add(k);
   if(store.get("oc-rep-"+k)){ACC.rec[k]="ok";return}
-  const row={game_key:k,level:botLevel,bots:Math.max(1,Math.min(3,G.final.length-1)),rank:me.rank,cards:Math.min(60,me.cards)};ACC.rec[k]="saving";
+  const row={game_key:k,level:lvl,bots:Math.max(1,Math.min(3,G.final.length-1)),rank:me.rank,cards:Math.min(60,me.cards)};ACC.rec[k]="saving";
   ACC.sb.from("oc_practice").insert(row).then(({error})=>{
     if(error&&error.code!=="23505"){ACC.rec[k]=/too fast/.test(error.message||"")?"fast":"fail";renderOver();return}
     store.set("oc-rep-"+k,"1");ACC.rec[k]="ok";renderOver();
   },()=>{ACC.rec[k]="fail";renderOver()});
 }
-function practiceKey(){return mode==="ai"&&G?"ai:"+G.gid:""}
+function practiceKey(){return mode==="ai"&&G?"ai:"+G.gid:roomBotGame()?"bots:"+gameKey():""}
 function reportTick(){
   refreshWinsAfter();practiceTick();achTick();
   if(mode!=="online"||!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
@@ -3527,8 +3573,9 @@ function reportTick(){
   if(store.get("oc-rep-"+k)){ACC.rec[k]="ok";return}
   const me=G.final.find(f=>f.cid===myCid);
   if(!me||me.uid!==ACC.uid){ACC.rec[k]="none";return}
-  const n=G.final.length,rows=[];
-  for(const f of G.final)if(isUUID(f.uid)&&!rows.some(r=>r.subject===f.uid))rows.push({game_id:k,subject:f.uid,rank:f.rank,players:n,cards:Math.min(60,f.cards),bankrupt:!!f.bust});
+  // people only, ranked among themselves (bots don't count for records)
+  const ppl=G.final.filter(f=>!isBot(f.cid)).sort((a,b)=>a.rank-b.rank),n=ppl.length,rows=[];
+  ppl.forEach((f,i)=>{if(isUUID(f.uid)&&!rows.some(r=>r.subject===f.uid))rows.push({game_id:k,subject:f.uid,rank:i+1,players:n,cards:Math.min(60,f.cards),bankrupt:!!f.bust})});
   if(n<2||rows.length<2){ACC.rec[k]="solo";renderOver();return}
   ACC.rec[k]="saving";
   ACC.sb.from("oc_reports").insert(rows).then(({error})=>{
@@ -4120,6 +4167,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.20",time:"10:12",date:"2026.12.02",items:[
+    "봇전이 방 안으로 들어왔어요. 방을 만든 뒤 대기실에서 [🤖 봇 추가]를 누를 때마다 봇이 한 명씩 들어와요(8명까지). 봇마다 쉬움·보통·어려움을 고를 수 있어요.",
+    "친구와 봇이 섞인 판도 할 수 있어요. 혼자 봇만 넣고 하면 봇전으로 마이페이지에 기록되고, 사람이 2명 이상이면 사람끼리의 순위만 전적에 남아요.",
+    "처음 화면의 봇전 칸은 없어졌어요.",
+    "휴대폰에서 방에 들어가면 위쪽의 테이블 코드 칸이 찌그러져 '테이블' 글자가 세로로 깨지고 로고를 가리던 문제를 고쳤어요.",
+  ]},
   {ver:"1.19",time:"10:06",date:"2026.12.02",items:[
     "친구 기능이 생겼어요. 닉네임을 눌러 프로필을 열고 [친구 추가]를 누르면 요청이 가요. 요청이 오면 화면 위에 바로 수락/거절 알림이 떠요.",
     "오른쪽 아래 [친구] 버튼에서 친구가 지금 어디서 노는지(온라인(요트다이스)·온라인(원카드)) 또는 오프라인인지 볼 수 있어요. 원하면 나를 자리비움으로 표시할 수도 있어요.",
@@ -4328,10 +4381,13 @@ $("joinBtn").onclick=()=>enterTable($("joinCode").value,false);
 $("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").click()});
 $("nick").addEventListener("keydown",e=>{if(e.key==="Enter")$("createBtn").click()});
 $("readyBtn").onclick=()=>{myReady=!myReady;if(T)T.presence({ready:myReady}).catch(()=>{});renderLobby()};
+$("addBotBtn").onclick=addBot;
+$("plist").addEventListener("change",e=>{const s=e.target.closest("[data-botlv]");if(s)setBotLv(s.dataset.botlv,s.value)});
+$("plist").addEventListener("click",e=>{const b=e.target.closest("[data-botdel]");if(b)removeBot(b.dataset.botdel)});
 $("startBtn").onclick=()=>{
   if(!G||!isOwner())return;
-  if(G.players.length<2){toast("2명부터 시작할 수 있어요. 혼자라면 처음 화면에서 봇과 대결해 보세요.");return}
-  startGame(G.players.map(p=>({cid:p.cid,name:p.name})));
+  if(G.players.length<2){toast("2명부터 시작할 수 있어요. 혼자라면 🤖 봇 추가로 봇을 넣어 주세요.");return}
+  startGame(G.players.map(p=>botSeat(p.cid)?{cid:p.cid,name:p.name,lv:botLvOf(p.cid)}:{cid:p.cid,name:p.name}));
 };
 $("leaveBtn").onclick=leaveTable;$("quitBtn").onclick=leaveTable;$("overLeave").onclick=leaveTable;
 $("endedOk").onclick=()=>{leave();$("homeMsg").textContent="종료된 게임이라 처음 화면으로 돌아왔어요."};
@@ -4912,7 +4968,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-02b";
+const APP_VER="oc-2026-12-02c";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
