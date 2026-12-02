@@ -1001,7 +1001,6 @@ body:has(#chatBar:not([hidden])) #frPanel{bottom:calc(122px + env(safe-area-inse
 .card .su{display:block;width:.84em;height:.84em;fill:currentColor}.card .cn .su{width:.8em;height:.8em;margin-top:.08em}.card .fc .su{width:.78em;height:.78em}.card.cf-cyber .su{filter:drop-shadow(0 0 2px currentColor)}
 .card .cn.b{left:auto;top:auto;right:7%;bottom:4%;transform:rotate(180deg)}
 .card .pip,.card .ace{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.5);line-height:1}
-.card .ace{font-size:calc(var(--cw)*.7)}
 .card .fc{position:absolute;inset:22% 18%;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:6px;font-family:var(--f-display);font-size:calc(var(--cw)*.42);line-height:1;opacity:.92;
   background:color-mix(in srgb,currentColor 7%,transparent)}
 .card .fc i{position:absolute;right:6%;bottom:4%;font-style:normal;font-size:.45em}
@@ -4245,6 +4244,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.25",time:"00:41",date:"2026.12.03",items:[
+    "A 카드의 가운데 문양을 숫자 카드와 같은 크기로 맞췄어요. 전에는 A만 문양이 더 컸어요.",
+  ]},
   {ver:"1.24",time:"00:39",date:"2026.12.03",items:[
     "마지막 판이 끝났는데도 '곧 다음 판이 시작돼요'라고 나오던 문구를 고쳤어요. 이제 마지막 판(10판째이거나 한 명만 남았을 때)에는 '마지막 판이 끝났어요. 곧 최종 결과가 나와요.'라고 나와요.",
   ]},
@@ -6966,7 +6968,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="th-2026-12-03h";
+const APP_VER="th-2026-12-03i";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
