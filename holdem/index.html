@@ -3033,7 +3033,7 @@ function renderGame(){
   else if(pendingAct)note="보내는 중…";else if(st.folded[myCid])note="이번 판은 폴드했어요.";
   else if(myTurn)note=need>0?`${need}칩을 내고 따라가거나(콜), 더 올리거나, 폴드해요.`:"체크로 넘기거나 베팅해요.";
   else if(st.phase==="bet"){const p=G.players.find(x=>x.cid===st.turn)||{};note=`${p.name||""}님 차례예요.`}
-  else if(st.phase==="run")note="모두 올인! 남은 카드를 열어요.";else if(st.phase==="show")note="곧 다음 판이 시작돼요.";
+  else if(st.phase==="run")note="모두 올인! 남은 카드를 열어요.";else if(st.phase==="show"){const left=st.order.filter(c=>!(st.out&&st.out[c])&&(st.chips[c]||0)>0).length;note=st.hn>=st.maxHands||left<2?"마지막 판이 끝났어요. 곧 최종 결과가 나와요.":"곧 다음 판이 시작돼요."}
   $("handNote").textContent=note;
   $("statusMain").textContent=over?"게임 종료":myTurn?"내 차례":st.phase==="show"?"결과":({pre:"프리플랍",flop:"플랍",turn:"턴",river:"리버"})[st.street]||"진행 중";
   $("statusSub").textContent=`${st.hn} / ${st.maxHands}판 · 블라인드 ${st.sb}/${st.bb}`;
@@ -4245,6 +4245,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.24",time:"00:39",date:"2026.12.03",items:[
+    "마지막 판이 끝났는데도 '곧 다음 판이 시작돼요'라고 나오던 문구를 고쳤어요. 이제 마지막 판(10판째이거나 한 명만 남았을 때)에는 '마지막 판이 끝났어요. 곧 최종 결과가 나와요.'라고 나와요.",
+  ]},
   {ver:"1.23",time:"00:35",date:"2026.12.03",items:[
     "카드의 ♠ 스페이드와 ♣ 클로버가 휴대폰에서도 잘 구별되게 문양을 새로 그렸어요. 스페이드는 끝이 뾰족한 한 덩어리, 클로버는 동그란 잎 세 장으로 보여요.",
     "문양을 글꼴 대신 그림으로 그려서, 휴대폰 기종이 달라도 네 무늬가 똑같은 모양으로 나와요. 모서리의 작은 문양도 조금 커졌어요.",
@@ -6963,7 +6966,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="th-2026-12-03g";
+const APP_VER="th-2026-12-03h";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
