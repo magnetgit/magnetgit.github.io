@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%2311493f'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='%23fffaf0'/%3E%3Cg fill='%23c0392b'%3E%3Ccircle cx='16' cy='16' r='2.2'/%3E%3C/g%3E%3Cg fill='%231d1d1d'%3E%3Ccircle cx='11' cy='11' r='1.8'/%3E%3Ccircle cx='21' cy='11' r='1.8'/%3E%3Ccircle cx='11' cy='21' r='1.8'/%3E%3Ccircle cx='21' cy='21' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
 <title>요트 다이스 라운지</title>
 <meta name="robots" content="noai, noimageai">
 <meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="요트 다이스 라운지 · 친구와 한 판"><meta property="og:description" content="가입 없이 링크 하나로 바로! 주사위 5개로 족보를 만드는 요트 다이스."><meta property="og:image" content="https://magnetgit.github.io/yacht-dice/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -9,10 +10,11 @@
    that is the ONLY difference between the preview file and the real one. When set: the page opens only for a logged-in admin
    account, rooms live in their own name space (never listed on, or joinable from, the real site), search engines are told
    not to index it, and a "미리보기" tag stays on screen. The source is public, so this is a door, not a vault: no secrets here. */
-var PREVIEW="1203-1656";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
+var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). deploy puts a notice page at their addresses (tools-claude/closed.py) and every page hides the links to them */
+var PREVIEW="1204-0134";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.e548aa5279.css" onerror="__loadFail()">
+<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.28aa8aec8f.css" onerror="__loadFail()">
 </head>
 <body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
 <div id="app">
@@ -57,7 +59,7 @@ var PREVIEW="1203-1656";if(PREVIEW){document.documentElement.className+=" pv pvl
 <!--RG-HOME-BEGIN-->
         <div class="panel stack a-rogue">
           <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M12 4l6 9h-6M12 7l-4 6h4M4 17h16l-2 3H6z"/></svg></span><h2>요트 로그라이크 <b class="nw">NEW</b></h2></div>
-          <p class="note">혼자 떠나는 주사위 항해예요. 목표 점수를 넘기고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
+          <p class="note">혼자 떠나는 주사위 항해예요. 길을 막는 괴물을 점수로 물리치고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
           <p class="note rg-best" id="rgHomeBest" hidden></p>
           <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button><button id="rgAchBtn" class="btn ghost" type="button">업적</button></div>
         </div>
@@ -198,8 +200,10 @@ var PREVIEW="1203-1656";if(PREVIEW){document.documentElement.className+=" pv pvl
       <button id="rgQuit" class="rg-b" type="button" aria-label="나가기"><span class="i"></span><span class="t">나가기</span></button>
     </div>
     <div class="rg-p rg-goal" id="rgGoal">
-      <div class="rg-goalrow"><span class="lb">점수</span><b id="rgScoreNow">0</b><span class="sl">/ 목표 <span id="rgTarget"></span></span><span class="sp"></span><span class="rg-turns" id="rgTurns"></span></div>
-      <div class="rg-bar" id="rgBar"></div>
+      <div class="rg-monrow"><span class="rg-mon" id="rgMon"></span><div class="rg-monbox">
+        <div class="rg-goalrow"><span class="nm" id="rgMonName"></span><span class="lb">체력</span><b id="rgScoreNow">0</b><span class="sl">/ <span id="rgTarget"></span></span><span class="sp"></span><span class="rg-turns" id="rgTurns"></span></div>
+        <div class="rg-bar" id="rgBar"></div>
+      </div></div>
       <p class="rg-storm" id="rgStorm" hidden></p>
       <p class="rg-next" id="rgNext" hidden></p>
     </div>
@@ -211,7 +215,7 @@ var PREVIEW="1203-1656";if(PREVIEW){document.documentElement.className+=" pv pvl
     <div class="rg-ov" id="rgShip" hidden>
       <div class="rg-p rg-dlg" role="dialog" aria-labelledby="rgShipTitle">
         <h2 id="rgShipTitle">어떤 배로 떠날까요?</h2>
-        <p class="rg-note">스테이지마다 4턴 안에 목표 점수를 넘기면 통과예요. 같은 족보는 한 스테이지에 한 번만 쓸 수 있어요. 3스테이지마다 폭풍이 와요.</p>
+        <p class="rg-note">스테이지마다 괴물이 길을 막아요. 4턴 안에 괴물의 체력만큼 점수를 내면 통과예요. 같은 족보는 한 스테이지에 한 번만 쓸 수 있어요. 3스테이지마다 폭풍이 와요.</p>
         <div class="rg-ships" id="rgShipList"></div>
         <button id="rgShipBack" class="rg-b" type="button" style="align-self:flex-start">첫 화면으로</button>
       </div>
@@ -498,6 +502,6 @@ var PREVIEW="1203-1656";if(PREVIEW){document.documentElement.className+=" pv pvl
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.e8390b9587.js" onerror="__loadFail()"></script>
+<script src="app.72da00081b.js" onerror="__loadFail()"></script>
 </body>
 </html>
