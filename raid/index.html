@@ -14,7 +14,7 @@ var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). 
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.b5e21b707a.css" onerror="__loadFail()">
+<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.7e4da822f0.css" onerror="__loadFail()">
 </head>
 <body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
 <div id="app">
@@ -112,6 +112,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
               <li><b>L. Straight</b> 공격 30 + 보스 기절(그 턴 공격을 못 해요)</li>
               <li><b>Choice</b> 주사위 합만큼 원정대 체력 회복</li>
               <li><b>장비</b> 대기실에서 하나를 골라요. 검·망치·방패·약초 가방·활마다 강해지는 칸이 달라요</li>
+              <li><b>얻는 장비</b> 토벌에 성공하면 가끔 새 장비를 얻어요(쌍검·성배·화약통·전투 북). 같이 갈수록 확률이 올라가고, 얻은 장비는 다음 원정부터 처음부터 쓸 수 있어요. 더 세지는 게 아니라 싸우는 방법이 달라져요</li>
               <li><b>승패</b> 12턴 안에 보스 체력을 0으로 만들면 성공. 원정대 체력은 함께 써요</li>
             </ul>
           </details>
@@ -176,7 +177,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
     </div>
     <div id="raid" hidden>
       <div class="rg-p rd-top">
-        <canvas id="rdScene" class="rgpx" width="200" height="64" aria-hidden="true"></canvas>
+        <canvas id="rdScene" class="rgpx" width="256" height="100" aria-hidden="true"></canvas>
         <div>
           <div class="rd-barrow"><span id="rdBossName"></span><span class="v" id="rdBossHp"></span></div><div class="rd-bar boss"><i id="rdBossBar"></i></div>
           <div class="rd-barrow" style="margin-top:6px"><span>원정대 체력</span><span class="v" id="rdTeamHp"></span></div><div class="rd-bar team"><i id="rdTeamBar"></i></div>
@@ -432,6 +433,6 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.eae248f483.js" onerror="__loadFail()"></script>
+<script src="app.46b1f1dd9a.js" onerror="__loadFail()"></script>
 </body>
 </html>
