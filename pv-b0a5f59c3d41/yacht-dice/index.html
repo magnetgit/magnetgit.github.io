@@ -9,7 +9,7 @@
    that is the ONLY difference between the preview file and the real one. When set: the page opens only for a logged-in admin
    account, rooms live in their own name space (never listed on, or joinable from, the real site), search engines are told
    not to index it, and a "미리보기" tag stays on screen. The source is public, so this is a door, not a vault: no secrets here. */
-var PREVIEW="1203-1252";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
+var PREVIEW="1203-1429";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&family=IBM+Plex+Mono:wght@600&display=swap">
 <style>
@@ -194,6 +194,10 @@ input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .lcmsgs .t{font-size:11px;color:var(--muted);margin-left:6px}
 .lcmsgs .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:11px;margin-left:4px}
 .lcmsgs li.empty{color:var(--muted);text-align:center;margin:auto}
+/* a sticker line is tall: keep the name, level chip, time and delete button on one level at the top, beside the speech bubble */
+.lcmsgs li:has(.stkw){display:flex;align-items:flex-start;flex-wrap:wrap}
+.lcmsgs li:has(.stkw)>.n,.lcmsgs li:has(.stkw)>.t,.lcmsgs li:has(.stkw)>.del{display:inline-flex;align-items:center;gap:4px;min-height:30px;flex:none}
+.lcmsgs li:has(.stkw)>.n>*{margin:0;vertical-align:middle}
 .lcin{display:flex;gap:8px}.lcin input{flex:1;min-width:0}
 .home-col{display:contents}
 .me-card{grid-area:me}.a-join{grid-area:join}.a-ai{display:none!important}.a-create{grid-area:create}
@@ -1193,6 +1197,17 @@ body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 .opterr{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}.opterr input{width:20px;height:20px;flex:none;margin-top:2px}.opterr small{display:block;opacity:.75;font-size:12.5px;line-height:1.4}
 .envbox{border:1px solid var(--line2,rgba(0,0,0,.15));border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
 .envs{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.envc{font-size:12.5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 8%,transparent)}
+#useDetail .uwrap{margin-top:8px}
+/* yacht tutorial */
+.tutask{display:block;margin:8px auto 0}.tutask.first{border-color:var(--brass,#b8893b);font-weight:800}
+#tutBox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;width:min(430px,calc(100vw - 20px));padding:10px 12px 12px;border-radius:14px;background:#fffdf6;color:#3d2616;border:2px solid #b8893b;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:14.5px;line-height:1.5}
+#tutBox.top{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px))}
+#tutBox .tuth{display:flex;align-items:center;gap:8px;margin-bottom:4px}#tutBox .tuth b{font-size:13px;color:#8a5a14}#tutBox #tutStep{flex:1;font-size:12px;opacity:.7}
+#tutBox .btn.ghost{color:#3d2616;border-color:rgba(61,38,22,.35);min-height:32px}
+#tutBox p{margin:0}#tutBox #tutOk{display:block;margin:8px 0 0 auto}#tutBox #tutOk[hidden]{display:none}
+.tutring{outline:3px solid #e0a12c!important;outline-offset:3px;border-radius:12px;animation:tutpulse 1.2s ease-in-out infinite}
+@keyframes tutpulse{50%{outline-color:rgba(224,161,44,.25)}}
+@media (prefers-reduced-motion:reduce){.tutring{animation:none}}
 /*OPS-CSS-END*/
 /* preview build only (html.pv): the tag that is always on screen, and the admin-only door */
 #pvTag,#pvGate{display:none}
@@ -1627,6 +1642,33 @@ button.rg-c:focus-visible{outline:2px solid var(--s4);outline-offset:2px}
 .rg-rr{justify-content:flex-end}
 .rg-nextbox{padding:8px;background:var(--k);box-shadow:0 0 0 2px var(--n2);display:flex;flex-direction:column;gap:2px}
 .rg-nextbox b{color:var(--s4)}
+/* the achievements window: same idea as the ranking window (site look from the first screen, dots inside the mode) */
+#rgAch{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#rgAch[hidden]{display:none}
+#rgAch .panel{width:min(480px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
+#rgAch h2{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
+#rgAch .rg-asum{margin:0 0 8px}
+.rg-al{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rg-al li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.rg-al li.got{background:color-mix(in srgb,#c8862a 18%,transparent)}
+.rg-al li.hid{opacity:.7}
+.rg-al .p{font-weight:700;font-variant-numeric:tabular-nums}
+.rg-al .d{grid-column:1;font-size:13px;opacity:.78}
+.rg-al .pg{grid-column:2;font-size:13px;opacity:.78;text-align:right;white-space:nowrap}
+.rg-newach li span{display:inline-flex;align-items:center;gap:6px}
+body.rgpx #rgAch{background:rgba(8,12,22,.82);-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px;font-family:var(--rgf);font-size:16px;line-height:20px;color:var(--s3);-webkit-font-smoothing:none}
+body.rgpx #rgAch .panel{background:var(--n1);border:0;border-radius:0;padding:12px;gap:10px;color:var(--s3);width:min(520px,calc(100% - 4px));
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 2px 0 0 var(--n2)}
+body.rgpx #rgAch h2{font-family:var(--rgf);font-size:32px;line-height:32px;color:var(--s4)}
+body.rgpx #rgAch .note{font:inherit;color:var(--s2)}
+body.rgpx #rgAch .btn{font:inherit;letter-spacing:0;border:0;border-radius:0;color:var(--s4);background:var(--n3);padding:6px 10px;margin:2px 2px 6px;
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+body.rgpx .rg-al{gap:8px;padding:2px}
+body.rgpx .rg-al li{border-radius:0;background:var(--k);box-shadow:0 0 0 2px var(--n2);padding:6px 8px}
+body.rgpx .rg-al li.got{background:var(--n2);box-shadow:0 0 0 2px var(--g3)}
+body.rgpx .rg-al li.got .n,body.rgpx .rg-al .p{color:var(--g3);font-weight:400}
+body.rgpx .rg-al .n{font-weight:400;color:var(--s4)}
+body.rgpx .rg-al .d,body.rgpx .rg-al .pg{font-size:16px;opacity:1;color:var(--s2)}
 /* the ranking window: dots only when it is opened from inside the mode (from the first screen it keeps the site's look) */
 #rgRanks{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #rgRanks .panel{width:min(480px,100%);max-height:min(640px,calc(100vh - 32px));display:flex;flex-direction:column;gap:12px;padding:18px;overflow:auto}
@@ -1727,7 +1769,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
           <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M12 4l6 9h-6M12 7l-4 6h4M4 17h16l-2 3H6z"/></svg></span><h2>요트 로그라이크 <b class="nw">NEW</b></h2></div>
           <p class="note">혼자 떠나는 주사위 항해예요. 목표 점수를 넘기고, 항구에서 유물을 사서 점점 더 큰 점수를 만들어요.</p>
           <p class="note rg-best" id="rgHomeBest" hidden></p>
-          <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button></div>
+          <div class="rg-homebtns"><button id="rgStartBtn" class="btn" type="button">항해 시작</button><button id="rgNewBtn" class="btn ghost" type="button" hidden>새 항해</button><button id="rgRankBtn" class="btn ghost" type="button">순위</button><button id="rgAchBtn" class="btn ghost" type="button">업적</button></div>
         </div>
 <!--RG-HOME-END-->
         <div class="panel stack a-ai">
@@ -1903,10 +1945,17 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
         <h2 id="rgOverTitle">항해가 끝났어요</h2>
         <div id="rgOverBody"></div>
         <p class="rg-note" id="rgOverRec" style="margin:0"></p>
-        <div class="rg-row"><button id="rgOverAgain" class="rg-b go" type="button">새 항해</button><button id="rgOverSend" class="rg-b" type="button" hidden>순위에 올리기</button><button id="rgOverRanks" class="rg-b" type="button">순위</button><button id="rgOverLeave" class="rg-b" type="button">나가기</button></div>
+        <div class="rg-row"><button id="rgOverAgain" class="rg-b go" type="button">새 항해</button><button id="rgOverSend" class="rg-b" type="button" hidden>순위에 올리기</button><button id="rgOverRanks" class="rg-b" type="button">순위</button><button id="rgOverAch" class="rg-b" type="button">업적</button><button id="rgOverLeave" class="rg-b" type="button">나가기</button></div>
       </div>
     </div>
   </section>
+  <div id="rgAch" hidden>
+    <div class="panel" role="dialog" aria-labelledby="rgAchTitle">
+      <div class="row" style="align-items:center"><h2 id="rgAchTitle" style="flex:1">요트 로그라이크 업적</h2><button id="rgAchClose" class="btn ghost small" type="button">닫기</button></div>
+      <div id="rgABody"><p class="note">불러오는 중…</p></div>
+      <p class="note" style="margin:0">판 포인트: 항해를 끝내면 통과한 스테이지 1개에 1P, 폭풍 스테이지(3·6·9…)를 넘을 때마다 2P를 더 받아요. 한 판에 최대 30P, 하루에 최대 40P예요. 로그인하고 한 항해만 받아요.</p>
+    </div>
+  </div>
   <div id="rgRanks" hidden>
     <div class="panel" role="dialog" aria-labelledby="rgRanksTitle">
       <div class="row" style="align-items:center"><h2 id="rgRanksTitle" style="flex:1">요트 로그라이크 순위</h2><button id="rgRanksClose" class="btn ghost small" type="button">닫기</button></div>
@@ -5747,6 +5796,29 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.70",time:"14:01",date:"2026.12.03",items:[
+    "라운지 채팅에서 이모티콘을 보낸 줄의 별명·레벨·시간이 말풍선 옆에 같은 높이로 나와요. 전에는 별명이 아래로 처져 보였어요.",
+  ]},
+  {ver:"2.69",time:"13:51",date:"2026.12.03",items:[
+    "첫 화면에 큰 '바로 하기' 버튼이 생겼어요. 기다리는 공개방이 있으면 들어가고, 없으면 봇과 바로 시작해요. 휴대폰에서는 '방 직접 만들기 · 코드로 입장'을 눌러야 나머지가 펼쳐져요.",
+    "게임이 끝나면 이번 판에서 눈에 띈 장면과 받은 포인트를 보여주고, '다시 하기' 버튼이 가장 크게 나와요.",
+    "친구 목록에 '같이 하기' 버튼이 생겼어요. 친구가 비밀번호 없는 공개방에 있으면 그 방으로 바로 가요. 다른 게임을 하고 있어도 그 게임으로 옮겨 가요.",
+    "순위를 게임별로, 그리고 '친구만' 따로 볼 수 있어요. 블랙잭과 홀덤 화면에서도 순위 버튼이 보여요.",
+    "상점에서 사기 전에 '입어 보기'를 할 수 있어요. 내 화면에서만 바뀌어 보이고, 다른 사람에게는 보이지 않아요.",
+    "채팅에서 보기 싫은 사람을 '차단'할 수 있어요. 차단하면 그 사람의 방 채팅과 라운지 채팅이 내 화면에 안 보여요. 설정에서 풀 수 있어요. 차단 목록은 이 브라우저에만 저장돼요.",
+    "한 사람이 10초 안에 채팅을 너무 많이 올리면 넘친 줄은 내 화면에 안 보여요.",
+    "'의견 남기기'와 설정의 '의견 보내기'를 '의견·버그 보내기' 하나로 합쳤어요. 누르면 지금 화면이 자동으로 찍혀서 붙고, 설명만 쓰면 돼요. 찍힌 화면은 뺄 수 있고, 사진을 따로 붙일 수도 있어요. 운영자에게만 보낼지, 의견 게시판에 올릴지 고를 수 있어요.",
+    "오류 정보를 보내도 되는지 먼저 물어봐요. '보낼게요'를 누른 경우에만 익명으로 보내요. 설정에서 언제든 바꿀 수 있어요. 보내는 내용은 전과 같아요(계정, 별명, 채팅, IP는 보내지 않아요).",
+    "상점의 포인트 설명을 접어 두었어요. '포인트는 어떻게 모으나요?'를 누르면 펼쳐져요.",
+    "라운지 접속자 목록에서 요트 로그라이크를 하는 사람은 '요트 로그라이크 플레이 중'이라고 보여요.",
+    "요트 로그라이크에 전용 음악이 생겼어요. 8비트 게임기 느낌의 곡 8개예요: 잔잔한 항해풍 2곡, 신나는 오락실풍 2곡, 해적풍 2곡, 그리고 항구(상점)와 폭풍 스테이지 전용 곡이에요.",
+    "모드 위쪽의 ♪ 단추를 누를 때마다 '자동 → 잔잔 → 오락실 → 해적 → 끄기'로 바뀌어요. 자동은 스테이지마다 곡이 달라져요.",
+    "로그라이크 전용 효과음도 생겼어요. 점수를 낼 때 배수가 클수록 소리가 더 높이 올라가요. 금화, 유물 구매, 스테이지 통과, 폭풍 시작에도 소리가 나요.",
+    "이 음악은 로그라이크 모드 안에서만 나와요. 나가면 원래 듣던 사이트 음악으로 돌아가요.",
+    "요트 로그라이크에 업적 17개가 생겼어요. 첫 화면 카드와 항해가 끝난 화면의 '업적' 단추에서 목록과 내 진행도를 볼 수 있어요. 숨은 업적도 있어요.",
+    "요트 로그라이크 항해를 끝내면 포인트를 받아요. 통과한 스테이지 1개에 1P, 폭풍 스테이지(3·6·9…)를 넘을 때마다 2P를 더 받아요. 한 판에 최대 30P, 하루에 최대 40P예요.",
+    "업적과 포인트는 로그인하고 끝낸 항해만 받아요. 이 기능이 생기기 전에 끝낸 항해에는 포인트가 붙지 않아요.",
+  ]},
   {ver:"2.68",time:"11:53",date:"2026.12.03",items:[
     "'설정' 버튼(톱니바퀴)이 생겼어요. 빠른 연출, 큰 결정은 한 번 더 묻기, 배경 움직임을 켜고 끌 수 있어요. 게임 규칙은 그대로예요.",
     "설정 안에 '의견 보내기'가 생겼어요. 불편한 점이나 바라는 점을 적어 보내면 운영자가 읽어요. 글과 함께 버전, 화면 크기, 어느 게임·화면인지만 붙어요.",
@@ -9929,12 +10001,24 @@ function rgHold(i){
 function rgDoPick(c){
   if(!rgPlaying()||busy.get(myCid))return;
   const R=RG.run,r=rgPick(R,c);if(!r)return;
+  rgFeat(R,r);
   if(r.total)rgSfx("score",r.mult*r.x);else rgSfx("zero");if(r.coin)setTimeout(()=>rgSfx("coin"),260);rgPop(r);
   if(R.phase==="clear"){rgMusicHush(1700);setTimeout(()=>rgSfx("clear"),420);const v=RG.v;if(v)setTimeout(()=>{if(RG.on&&v.el.isConnected)celebrate(v,{id:"rgclear",text:"통과!",say:"",fireworks:false,color:"#ffd54a",edge:"#7a1d10",size:.2},true);rgTrayKick()},60)}
   if(R.phase==="over"){rgEnd();setTimeout(()=>rgSfx("over"),450)}
   // let the score pop (and the fireworks) be seen before the result window covers the board
   if(R.phase!=="play"&&!reduced){const ms=R.phase==="clear"?1500:1000;RG.hold=Date.now()+ms;setTimeout(()=>{if(RG.on)render()},ms+20)}
   rgSave();render();
+}
+// things that happened in this run and count for an achievement; sent with the result (server keeps only names it knows)
+function rgFeat(R,r){
+  const f=Array.isArray(R.feats)?R.feats:(R.feats=[]),add=k=>{if(!f.includes(k))f.push(k)};
+  if(R.relics.length)R.hadRel=1;
+  if(R.gold>=30)add("rich");
+  if(r&&R.phase==="clear"){
+    if(r.c===11&&r.total>0)add("yacht");
+    if(R.reward&&R.reward.stage>=4&&R.st.turn===1)add("oneturn");
+    if(R.cleared===3&&!R.relics.length&&!R.hadRel)add("bare");
+  }
 }
 function rgPop(r){
   const v=RG.v;if(!v||!v.el.isConnected)return;
@@ -9955,15 +10039,25 @@ async function rgSubmit(){
   if(RG.rec==="saving")return;
   RG.rec="saving";
   try{
-    const {error}=await ACC.sb.rpc("rogue_submit",{p_key:R.id,p_stage:R.cleared,p_score:Math.round(R.total),p_ship:R.ship||"",p_relics:R.relics.map(x=>x.id)});
+    const a={p_key:R.id,p_stage:R.cleared,p_score:Math.round(R.total),p_ship:R.ship||"",p_relics:R.relics.map(x=>x.id)};
+    // rogue_finish = the same record + points for this run + achievements (older servers only know rogue_submit)
+    let {data,error}=await ACC.sb.rpc("rogue_finish",Object.assign({p_feats:(Array.isArray(R.feats)?R.feats:[]).slice(0,8)},a));
+    if(error&&(error.code==="PGRST202"||error.code==="42883"))({data,error}=await ACC.sb.rpc("rogue_submit",a));
     if(error)throw error;
-    R.sent=true;RG.rec="ok";if(RG.run===R)rgSave();
+    R.sent=true;RG.rec="ok";
+    if(data&&isInt(data.pts,0,999)){
+      R.pts=data.pts;R.day=isInt(data.day,0,9999)?data.day:null;R.dayMax=isInt(data.day_max,1,9999)?data.day_max:40;
+      const got=Array.isArray(data.ach)?data.ach.filter(x=>x&&typeof x.name==="string"&&isInt(x.points,0,1000)):[];
+      R.ach=got.map(x=>({name:x.name,points:x.points}));RG.acat=null;
+      if(!data.dup){for(const x of got)ACH.queue.push(x);achShow()}
+    }
+    if(RG.run===R)rgSave();
   }catch(e){RG.rec=/too fast/.test(String(e&&e.message||""))?"fast":"fail"}
   if(RG.on)render();
 }
 function rgRecNote(){
   const R=RG.run;if(R&&R.sent)return"순위에 기록했어요.";
-  return({saving:"기록하는 중…",anon:"로그인하면 다음 항해부터 순위에 올라가요. 이 기기의 내 최고 기록에는 남겼어요.",off:"전적 서버에 연결하지 못해 순위에는 올리지 못했어요.",fast:"너무 빨리 끝난 항해라 순위에는 올리지 않았어요.",fail:"순위에 올리지 못했어요. 인터넷 연결을 확인해 주세요."})[RG.rec]||"";
+  return({saving:"기록하는 중…",anon:"로그인하면 다음 항해부터 순위에 올라가고, 포인트와 업적도 받아요. 이 기기의 내 최고 기록에는 남겼어요.",off:"전적 서버에 연결하지 못해 순위에는 올리지 못했어요.",fast:"너무 빨리 끝난 항해라 순위에는 올리지 않았어요.",fail:"순위에 올리지 못했어요. 인터넷 연결을 확인해 주세요."})[RG.rec]||"";
 }
 /* ---------- drawing ---------- */
 const rgIc=(name,scale)=>RGPX.img(name,scale||2);
@@ -10079,9 +10173,17 @@ function rgShopUI(){
   h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · 목표 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
   $("rgShopBody").innerHTML=h;
 }
+// under the result list: today's total and any achievement this run unlocked
+function rgGainHTML(R){
+  if(!R.sent||!isInt(R.pts,0,999))return"";
+  const max=R.dayMax||40,full=isInt(R.day,0,9999)&&R.day>=max;
+  let h=isInt(R.day,0,9999)?`<p class="rg-note" style="margin:0">오늘 로그라이크로 받은 포인트 ${R.day} / ${max}P${full?" · 오늘 받을 수 있는 만큼 다 받았어요":""}</p>`:"";
+  if(Array.isArray(R.ach)&&R.ach.length)h+=`<ul class="rg-rw rg-newach">${R.ach.map(a=>`<li><span>${rgIc("rank",1)} 새 업적 · ${esc(a.name)}</span><b>+${a.points}P</b></li>`).join("")}</ul>`;
+  return h;
+}
 function rgOverUI(){
   const R=RG.run,b=rgBest();
-  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} (${rgN(R.st.score)} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}</ul>`;
+  $("rgOverBody").innerHTML=`<p class="rg-big">스테이지 ${R.cleared}개 통과</p><ul class="rg-rw"><li><span>멈춘 곳</span><b>스테이지 ${R.stage} (${rgN(R.st.score)} / ${rgN(R.st.target)})</b></li><li><span>총점</span><b>${rgN(R.total)}</b></li><li><span>한 번에 낸 최고 점수</span><b>${rgN(R.best||0)}</b></li><li><span>배</span><b>${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)}</b></li>${b?`<li><span>내 최고 기록</span><b>${b.stage}개 통과 · ${rgN(b.score)}</b></li>`:""}${R.sent&&isInt(R.pts,0,999)?`<li class="sum"><span>받은 포인트</span><b>+${R.pts}P</b></li>`:""}</ul>${rgGainHTML(R)}`;
   $("rgOverRec").textContent=rgRecNote();
   $("rgOverSend").hidden=!(!R.sent&&ACC.uid&&ACC.sb&&RG.rec!=="saving"&&RG.rec!=="fast"&&RG.rec!=="");
 }
@@ -10175,7 +10277,36 @@ async function rgRanksLoad(p){
     body.innerHTML=`<table class="rtab"><thead><tr><th>#</th><th>이름</th><th class="num">통과</th><th class="num">총점</th><th class="num">날짜</th></tr></thead><tbody>${data.map((r,i)=>`<tr class="pl${i+1}${r.user_id===ACC.uid?" mine":""}"><td class="num rk">${i+1}</td><td class="nm">${plink(r.user_id,r.name)}</td><td class="num big">${r.stage}</td><td class="num">${rgN(Number(r.score))}</td><td class="num when">${shortWhen(r.best_at,"all")}</td></tr>`).join("")}</tbody></table>`;
   }catch(e){if(seq===RG.rseq)body.innerHTML='<p class="note">순위를 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
 }
+/* ---------- achievements window ----------
+   The list is public (table achievements, game = rogue). What I have unlocked and my numbers need a login.
+   Everything is decided by the server from my saved runs; this window only shows it. */
+function rgAchOpen(){$("rgAch").hidden=false;rgAchLoad()}
+async function rgAchLoad(){
+  const body=$("rgABody"),seq=RG.aseq=(RG.aseq||0)+1;
+  if(!ACC.sb){body.innerHTML='<p class="note">'+(ACC.failed?"전적 서버에 연결하지 못했어요.":"전적 서버에 연결하는 중이에요. 잠시 후 다시 열어 주세요.")+"</p>";return}
+  body.innerHTML='<p class="note">불러오는 중…</p>';
+  try{
+    if(!RG.acat){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,metric,threshold,sort").eq("game","rogue").order("sort");if(r.error)throw r.error;RG.acat=r.data||[]}
+    let mine=new Set(),pg=null;
+    if(ACC.uid){
+      const [u,p]=await Promise.all([ACC.sb.from("user_achievements").select("ach_id").eq("user_id",ACC.uid),ACC.sb.rpc("rogue_progress")]);
+      if(!u.error&&Array.isArray(u.data))mine=new Set(u.data.map(x=>x.ach_id));
+      if(!p.error&&p.data&&typeof p.data==="object")pg=p.data;
+    }
+    if(seq!==RG.aseq)return;
+    const cat=RG.acat;if(!cat.length){body.innerHTML='<p class="note">아직 업적이 없어요.</p>';return}
+    const n=cat.filter(a=>mine.has(a.id)).length,sum=cat.filter(a=>mine.has(a.id)).reduce((s,a)=>s+a.points,0);
+    const head=ACC.uid?`<p class="note rg-asum">업적 ${n} / ${cat.length}개 · 업적으로 받은 포인트 ${sum}P${pg&&isInt(Number(pg.day_pts),0,9999)?` · 오늘 판 포인트 ${Number(pg.day_pts)} / 40P`:""}</p>`:'<p class="note rg-asum">로그인하고 항해를 끝내면 업적과 포인트를 받아요.</p>';
+    body.innerHTML=head+`<ul class="rg-al">${cat.map(a=>{
+      const got=mine.has(a.id),hid=a.hidden&&!got,cur=pg?Math.max(0,Number(pg[a.metric])||0):0,th=a.threshold||1;
+      const prog=!got&&!hid&&ACC.uid&&pg&&th>1?`<span class="pg">${rgN(Math.min(cur,th))} / ${rgN(th)}</span>`:"";
+      return`<li class="${got?"got":""}${hid?" hid":""}"><b class="n">${got?"✔ ":""}${hid?"???":esc(a.name)}</b><span class="p">+${a.points}P</span><span class="d">${hid?"숨겨진 업적이에요. 달성하면 보여요.":esc(a.descr)}</span>${prog}</li>`}).join("")}</ul>`;
+  }catch(e){if(seq===RG.aseq)body.innerHTML='<p class="note">업적을 불러오지 못했어요. 잠시 후 다시 해 주세요.</p>'}
+}
 /* ---------- wiring ---------- */
+$("rgAchBtn").onclick=rgAchOpen;$("rgOverAch").onclick=rgAchOpen;
+$("rgAchClose").onclick=()=>{$("rgAch").hidden=true};
+$("rgAch").addEventListener("click",e=>{if(e.target.id==="rgAch")$("rgAch").hidden=true});
 $("rgStartBtn").onclick=()=>rgOpen(false);
 $("rgNewBtn").onclick=()=>{
   if(Date.now()-RG.newArm<4000){RG.newArm=0;rgOpen(true);return}
@@ -10201,7 +10332,7 @@ $("rgShopBody").addEventListener("click",e=>{
   const k=b.dataset.buy;let ok=false;
   if(k==="rr")ok=rgReroll(R),RG.diePick=false;
   else if(k==="d"){RG.diePick=true;rgShopUI();return}
-  else if(k&&k[0]==="r")ok=rgBuyRelic(R,+k.slice(1));
+  else if(k&&k[0]==="r"){ok=rgBuyRelic(R,+k.slice(1));if(ok)R.hadRel=1}
   else if(k&&k[0]==="u")ok=rgBuyUp(R,+k.slice(1));
   else if(b.dataset.slot!==undefined){if(b.dataset.slot==="x"){RG.diePick=false;rgShopUI();return}ok=rgBuyDie(R,+b.dataset.slot);if(ok)RG.diePick=false}
   else if(b.dataset.sell)ok=rgSellRelic(R,b.dataset.sell);
@@ -10235,7 +10366,10 @@ rgHomeUI();
    What is sent to the server, and what never is:
    - an error: its text and place, page version, screen size, browser kind, which game and screen, and a random
      number made just for this (yd-eid). Never the account, the nickname, chat, the table code or the device/seat id.
-   - usage: "+1" to today's count of visits / games started / games finished for this game. Nothing about who.
+   - usage: "+1" to today's count of visits / games started / games finished for this game, split by mode (people / bot /
+     alone / roguelike), kind of device (pc / android / ios / kakao in-app / other), number of people (1..4, 5+) and, for a
+     finished game, how long it took (short / medium / long). Totals only: nothing about who, no device number, no browser
+     version, no screen size, no table code.
    - an opinion: the text the person wrote, plus version, screen size, browser kind, game and screen.
    Test pages (?cid=zz…) send nothing unless ?ops is added, and then only as game "zztest". */
 const OPS_Q=new URLSearchParams(location.search),OPS_TEST=/^zz/.test(OPS_Q.get("cid")||"")||/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);   // test pages: a zz device id, or a page opened from this computer
@@ -10451,17 +10585,33 @@ window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;if(r instan
    that runs the table (the owner, or me in a bot game), and only when it saw the game begin ----- */
 const USE={q:[],seen:(()=>{try{return JSON.parse(sessionStorage.getItem("yd-use")||"{}")}catch(e){return{}}})()};
 // (a count made before the server link is ready waits in USE.q, at most 6, and goes out when the link is up)
-function opsBump(kind){try{if(!ACC.sb){if(USE.q.length<6)USE.q.push(kind);return}if(opsOn())ACC.sb.rpc("stat_bump",{p_game:opsGame(),p_kind:kind}).then(()=>{},()=>{})}catch(e){}}
+function opsEnv(){try{const u=navigator.userAgent||"";return /KAKAOTALK/i.test(u)?"kakao":/Android/i.test(u)?"android":/iPhone|iPad|iPod/.test(u)?"ios":/Windows|Macintosh|Mac OS X|Linux|CrOS/.test(u)?"pc":"other"}catch(e){return"other"}}
+// x = {mode,size,len}: which kind of game it was ("-" when not known). Only these few fixed words are sent.
+function opsBump(kind,x){x=x||{};try{if(!ACC.sb){if(USE.q.length<6)USE.q.push([kind,x]);return}if(opsOn())ACC.sb.rpc("stat_bump2",{p_game:opsGame(),p_kind:kind,p_mode:x.mode||"-",p_env:opsEnv(),p_size:x.size||"-",p_len:x.len||"-"}).then(()=>{},()=>{})}catch(e){}}
+// people at the table (bots are not counted) -> mode and size
+function opsModeSize(){try{const ps=(G&&G.players)||[],isBot=p=>!!p.bot||/^bot/i.test(p.cid||""),hum=ps.filter(p=>!isBot(p)).length,bots=ps.length-hum,sz=n=>n>=5?"5+":String(Math.max(1,n));
+  if(mode==="online")return hum>=2?{mode:"online",size:sz(hum)}:{mode:bots?"bot":"solo",size:"1"};
+  if(mode==="ai")return{mode:ps.length>1||bots?"bot":"solo",size:"1"};
+  return hum<=1?{mode:"solo",size:"1"}:{mode:"-",size:sz(hum)};   // one device passed around: people counted, mode unknown
+ }catch(e){return{}}}
+const opsLen=t0=>{if(!(t0>0))return"-";const m=(Date.now()-t0)/60000;return m<0||m>600?"-":m<=5?"s":m<=15?"m":"l"};
+USE.t=(()=>{try{return JSON.parse(sessionStorage.getItem("yd-uset")||"{}")}catch(e){return{}}})();
+function opsUseT(k,v){if(v)USE.t[k]=v;else delete USE.t[k];const ks=Object.keys(USE.t);if(ks.length>30)delete USE.t[ks[0]];try{sessionStorage.setItem("yd-uset",JSON.stringify(USE.t))}catch(e){}}
+// roguelike voyages: a start when a new voyage is first seen, a finish when it reaches its end screen (giving up midway is not a finish)
+function opsRogueUse(){try{if(typeof RG==="undefined"||!RG.on||!RG.run||!RG.run.id)return;const R=RG.run,id=String(R.id),k="rg:"+id;
+  if(R.phase!=="over"){if(store.get("yd-rgst")!==id){store.set("yd-rgst",id);opsUseT(k,Date.now());opsBump("start",{mode:"rogue",size:"1"})}}
+  else if(store.get("yd-rgfin")!==id){store.set("yd-rgfin",id);if(store.get("yd-rgst")===id)opsBump("finish",{mode:"rogue",size:"1",len:opsLen(USE.t[k])});opsUseT(k,0)}}catch(e){}}
 setInterval(()=>{
   try{
-    if(ACC.sb){opsErrFlush();for(const k of USE.q.splice(0))opsBump(k)}
+    if(ACC.sb){opsErrFlush();for(const k of USE.q.splice(0))opsBump(k[0],k[1])}
     if(ACC.sb&&!USE.visit){USE.visit=true;const d=new Date(),day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),key="yd-vis-"+ACH_GAME;if(store.get(key)!==day||OPS_TEST){store.set(key,day);opsBump("visit")}}
+    opsRogueUse();
     if(!G||!mode)return;
     const k=mode+":"+(code||""),was=USE.seen[k]||"",runs=mode!=="online"||ownerCid()===myCid;
     if(G.phase===was)return;
     // (a bot game has no waiting room: it counts when first seen. A room counts when it goes from waiting to playing.)
-    if(G.phase==="play"&&(was==="lobby"||was==="over"||(mode!=="online"&&!was))&&runs)opsBump("start");
-    if(G.phase==="over"&&was==="play"&&runs)opsBump("finish");
+    if(G.phase==="play"&&(was==="lobby"||was==="over"||(mode!=="online"&&!was))&&runs){opsUseT(k,Date.now());opsBump("start",opsModeSize())}
+    if(G.phase==="over"&&was==="play"&&runs){opsBump("finish",Object.assign(opsModeSize(),{len:opsLen(USE.t[k])}));opsUseT(k,0)}
     USE.seen[k]=G.phase;const ks=Object.keys(USE.seen);if(ks.length>30)delete USE.seen[ks[0]];
     try{sessionStorage.setItem("yd-use",JSON.stringify(USE.seen))}catch(e){}
   }catch(e){}
@@ -10497,7 +10647,8 @@ function opsAdmin(tab,body,live){
       ${r.src?`<div class="note">${esc(r.src)}</div>`:""}${r.stack?`<details><summary>호출 위치</summary><pre class="stk">${esc(r.stack)}</pre></details>`:""}</li>`).join("")}</ul>`:'<p class="note">최근 14일 동안 모인 오류가 없어요.</p>';
     else if(tab==="usage"){
       const days=[...new Set(list.map(r=>r.day))].sort().reverse(),gs=["yacht","onecard","blackjack","holdem"],at=(d,g,k)=>{const r=list.find(x=>x.day===d&&x.game===g&&x.kind===k);return r?r.n:0};
-      body.innerHTML=days.length?`<p class="note" style="margin:0">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 방문 / 시작한 판 / 끝낸 판.</p><div class="uwrap"><table class="utab"><thead><tr><th>날짜</th>${gs.map(g=>`<th>${OPS_GN[g]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${days.map(d=>`<tr><td>${esc(String(d).slice(5))}</td>${gs.map(g=>`<td>${at(d,g,"visit")} / ${at(d,g,"start")} / ${at(d,g,"finish")}</td>`).join("")}<td><b>${["visit","start","finish"].map(k=>gs.reduce((s,g)=>s+at(d,g,k),0)).join(" / ")}</b></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">아직 모인 숫자가 없어요.</p>';
+      body.innerHTML=days.length?`<p class="note" style="margin:0">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 방문 / 시작한 판 / 끝낸 판.</p><div id="useDetail"></div><div class="uwrap"><table class="utab"><thead><tr><th>날짜</th>${gs.map(g=>`<th>${OPS_GN[g]}</th>`).join("")}<th>합계</th></tr></thead><tbody>${days.map(d=>`<tr><td>${esc(String(d).slice(5))}</td>${gs.map(g=>`<td>${at(d,g,"visit")} / ${at(d,g,"start")} / ${at(d,g,"finish")}</td>`).join("")}<td><b>${["visit","start","finish"].map(k=>gs.reduce((s,g)=>s+at(d,g,k),0)).join(" / ")}</b></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">아직 모인 숫자가 없어요.</p>';
+      opsUseDetail(live);
     }else body.innerHTML=list.length?`<ul class="alist">${list.map(r=>`<li class="${r.done?"done":""}">
       <div class="ah"><b>${esc(OPS_GN[r.game]||r.game)} · ${esc(OPS_SN[r.screen]||r.screen)}</b><span class="d">${fmtDate(r.at)}${r.done?" · 읽음":""}</span></div>
       <div style="white-space:pre-wrap">${esc(r.body)}</div><div class="note">버전 ${esc(r.ver)} · 화면 ${r.vw||"?"}×${r.vh||"?"} · ${esc(r.br||"")}</div>${Array.isArray(r.images)&&r.images.length?`<div class="opimgs" data-opimgs="${esc(r.images.join(","))}"></div>`:""}
@@ -10752,7 +10903,7 @@ try{new MutationObserver(()=>{for(const d of $("adminBody").querySelectorAll("[d
   if(!list.length||!ACC.sb)continue;ACC.sb.storage.from("reports").createSignedUrls(list,3600).then(r=>{for(const x of (r&&r.data)||[])if(x&&x.signedUrl){const a=document.createElement("a");a.href=x.signedUrl;a.target="_blank";a.rel="noopener";const im=document.createElement("img");im.src=x.signedUrl;im.alt="첨부 사진";a.appendChild(im);d.appendChild(a)}},()=>{})}}).observe($("adminBody"),{childList:true,subtree:true})}catch(e){}
 
 /* ----- asking first: error reports are sent only after the person says yes (asked once on the first screen; the setting can be changed any time).
-   Usage counts are date totals with nothing about the device, and opinions are sent by hand, so they are not part of this question. ----- */
+   Usage counts are date totals (game, mode, kind of device, people, length; no device number and nothing about who), and opinions are sent by hand, so they are not part of this question. ----- */
 function opsErrOk(on){store.set("yd-errok",on?"on":"off");const a=$("errAsk");if(a)a.remove();try{$("optErr").checked=on}catch(e){}if(!on)ERR.q.length=0;toast(on?"고마워요! 오류가 나면 익명으로 보낼게요.":"오류 정보를 보내지 않아요. 설정에서 바꿀 수 있어요.")}
 try{$("optErr").addEventListener("change",e=>opsErrOk(e.target.checked))}catch(e){}
 {const grid=document.querySelector("#home .home-grid");
@@ -10761,6 +10912,62 @@ try{$("optErr").addEventListener("change",e=>opsErrOk(e.target.checked))}catch(e
   d.addEventListener("click",e=>{const b=e.target.closest("[data-ok]");if(b)opsErrOk(b.dataset.ok==="1")});grid.insertAdjacentElement("beforebegin",d)}}
 
 try{if(window.__yd)window.__yd.opsAdmin=(t,b,l)=>opsAdmin(t,b,l)}catch(e){}
+
+/* ----- admin, usage tab: the same counts split by mode / kind of device / number of people / length (kept since 2026-12-03) ----- */
+function opsUseDetail(live){
+  ACC.sb.rpc("admin_usage2",{days:14}).then(({data,error})=>{const box=$("useDetail");if(!live()||!box||error)return;const L=data||[];
+    const sum=(f)=>L.filter(f).reduce((a,r)=>a+(+r.n||0),0);
+    const tab=(title,col,names,kinds)=>{const keys=Object.keys(names).filter(v=>sum(r=>r[col]===v&&kinds.includes(r.kind))>0);if(!keys.length)return"";
+      return `<div class="uwrap"><table class="utab"><thead><tr><th>${title}</th>${kinds.map(k=>`<th>${({visit:"방문",start:"시작한 판",finish:"끝낸 판"})[k]}</th>`).join("")}</tr></thead><tbody>${keys.map(v=>`<tr><td>${names[v]}</td>${kinds.map(k=>`<td>${sum(r=>r[col]===v&&r.kind===k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`};
+    const html=tab("모드별","mode",{online:"사람끼리",bot:"봇 상대",solo:"혼자",rogue:"요트 로그라이크","-":"모름"},["start","finish"])
+      +tab("기기 종류별","env",{pc:"PC",android:"안드로이드",ios:"아이폰·아이패드",kakao:"카카오톡 안 화면",other:"그 밖"},["visit","start","finish"])
+      +tab("사람 수별(봇 제외)","size",{"1":"1명","2":"2명","3":"3명","4":"4명","5+":"5명 이상","-":"모름"},["start","finish"])
+      +tab("걸린 시간별","len",{s:"5분 이하",m:"5~15분",l:"15분 넘게","-":"모름"},["finish"]);
+    box.innerHTML=html?`<p class="note" style="margin:10px 0 0"><b>최근 14일을 나눠 본 합계</b> · 2026-12-03 이전 날짜는 게임별 합계만 있어요.</p>${html}`:'<p class="note" style="margin:10px 0 0">모드·기기 종류별 숫자는 아직 모이지 않았어요.</p>';
+  }).catch(()=>{});
+}
+
+/* ===== yacht tutorial: a first game played hand in hand (yacht only). It is a real game against the easy bot; the coach only
+   watches my board and says what to press next. Nothing is forced and no rule is changed; "건너뛰기" ends it at any time. ===== */
+const TUT={on:false,step:"",t:0,el:null,ring:null};
+const TUT_TXT={
+  shake:["1 / 5","<b>'흔들기'</b>를 눌러 주사위를 컵에 담아 흔들어요."],
+  throw:["2 / 5","<b>'던지기'</b>를 누르면 주사위 5개가 나와요."],
+  hold:["3 / 5","남기고 싶은 주사위를 눌러 <b>고정</b>해요. 고정한 주사위는 다시 굴려도 그대로예요. 예를 들어 같은 눈을 모아 보세요."],
+  again:["4 / 5","<b>'다시 흔들기'</b>로 고정하지 않은 주사위만 다시 굴려요. 한 차례에 3번까지 굴릴 수 있어요. 지금 점수가 마음에 들면 바로 점수판에 적어도 돼요."],
+  score:["5 / 5","이제 <b>점수판에서 칸 하나</b>를 눌러 점수를 적어요. 한 번 적은 칸은 다시 쓸 수 없으니, 어느 칸에 적을지 골라 보세요."],
+  done:["끝","잘했어요! 이렇게 <b>12칸을 모두 채우면</b> 끝나고, 합계가 가장 높은 사람이 이겨요.<br>· 위쪽 여섯 칸(1~6)의 합이 <b>63점 이상이면 보너스 35점</b>을 받아요.<br>· 요트는 <b>모두 동시에</b> 굴려요. 상대를 기다리지 않아도 돼요.<br>이 판은 그대로 이어서 하면 돼요."]
+};
+function tutTarget(k){try{const v=views.get(myCid);if(!v)return null;return k==="shake"||k==="throw"||k==="again"?v.rollBtn:k==="hold"?v.tray:k==="score"?$("sheet"):null}catch(e){return null}}
+function tutPaint(k){
+  if(!TUT.el){const d=document.createElement("div");d.id="tutBox";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
+    d.innerHTML='<div class="tuth"><b>따라 하며 배우기</b><span id="tutStep"></span><button id="tutSkip" class="btn ghost small" type="button">건너뛰기</button></div><p id="tutMsg"></p><button id="tutOk" class="btn small" type="button" hidden>알겠어요</button>';
+    document.body.appendChild(d);TUT.el=d;$("tutSkip").onclick=()=>tutEnd(true);$("tutOk").onclick=()=>tutEnd(false)}
+  const t=TUT_TXT[k];$("tutStep").textContent=t[0];$("tutMsg").innerHTML=t[1];$("tutOk").hidden=k!=="done";$("tutSkip").hidden=k==="done";TUT.el.hidden=false;
+  if(TUT.ring)TUT.ring.classList.remove("tutring");const el=tutTarget(k);TUT.ring=el;
+  let top=false;if(el){el.classList.add("tutring");try{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-8||r.top<60)el.scrollIntoView({block:"center",behavior:"smooth"});top=(r.top+r.height/2)>innerHeight*0.5}catch(e){}}
+  TUT.el.classList.toggle("top",top);
+}
+function tutEnd(skipped){TUT.on=false;clearInterval(TUT.t);if(TUT.ring)TUT.ring.classList.remove("tutring");TUT.ring=null;if(TUT.el)TUT.el.hidden=true;store.set("yd-tut","1");const a=$("tutAsk");if(a)a.classList.remove("first");if(skipped)toast("건너뛰었어요. 첫 화면의 '따라 하며 배우기'로 다시 볼 수 있어요.")}
+function tutTick(){
+  try{
+    if(!TUT.on)return;
+    if(!G||mode!=="ai"||G.phase!=="play"){if(TUT.step)tutEnd(false);return}
+    const b=boards.get(myCid);if(!b)return;const filled=b.scores.filter(x=>x!=null).length;
+    const k=filled>=1?"done":b.rolling?"throw":b.rolls===0?"shake":b.rolls>=3?"score":(b.held.some(Boolean)||b.rolls>=2)?"again":"hold";
+    if(k!==TUT.step){TUT.step=k;tutPaint(k)}else{const el=tutTarget(k);if(el&&TUT.ring!==el)tutPaint(k)}   // (the board is redrawn now and then: put the ring back)
+  }catch(e){}
+}
+function tutStart(){
+  try{
+    if(mode||ACH_GAME!=="yacht")return;TUT.on=true;TUT.step="";
+    startAI("easy");if(mode!=="ai"){TUT.on=false;return}
+    clearInterval(TUT.t);TUT.t=setInterval(tutTick,300);setTimeout(tutTick,50);
+  }catch(e){TUT.on=false}
+}
+if(ACH_GAME==="yacht"){const note=document.querySelector("#home .quicknote");
+  if(note){const b=document.createElement("button");b.id="tutAsk";b.type="button";b.className="btn ghost small tutask"+(store.get("yd-tut")?"":" first");b.textContent="처음이에요 · 따라 하며 배우기";b.onclick=tutStart;note.insertAdjacentElement("afterend",b)}
+  try{if(window.__yd)window.__yd.tut=TUT}catch(e){}}
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
@@ -10768,7 +10975,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03l";
+const APP_VER="2026-12-03n";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
