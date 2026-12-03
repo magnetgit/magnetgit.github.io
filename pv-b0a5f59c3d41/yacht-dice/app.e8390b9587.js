@@ -1578,10 +1578,15 @@ function faceVals(up,target){
 }
 function d3Draw(a,now){
   if(a.tick){a.tick(now);d3Blit(a);return}
-  const k=Math.min(a.frames.length-1,Math.max(0,Math.floor((now-a.start)*(a.rate||1)*60/1000))),f=a.frames[k];
+  // the stored frames are 1/60 s apart; the picture is taken at the real time between two of them (smooth on any screen rate)
+  const F=a.frames,x=Math.min(F.length-1,Math.max(0,(now-a.start)*(a.rate||1)*60/1000)),k=Math.floor(x),t=x-k,f=F[k],g=F[Math.min(F.length-1,k+1)];
   // thrown dice are never hidden by the cup: those out of it go on layer 1, drawn over everything
-  a.meshes.forEach((m,i)=>{const p=f[i];m.position.set(p[0],p[1],p[2]);m.quaternion.set(p[3],p[4],p[5],p[6]);m.layers.set(p[7]===0?0:1)});
-  if(a.cupM)cupThrow(a.cupM,(now-a.start)*(a.rate||1)/1000);
+  a.meshes.forEach((m,i)=>{const p=f[i],q=g[i];
+    if(t<.002||p===q){m.position.set(p[0],p[1],p[2]);m.quaternion.set(p[3],p[4],p[5],p[6])}
+    else{const u=1-t,w=(p[3]*q[3]+p[4]*q[4]+p[5]*q[5]+p[6]*q[6]<0?-1:1)*t;m.position.set(p[0]*u+q[0]*t,p[1]*u+q[1]*t,p[2]*u+q[2]*t);m.quaternion.set(p[3]*u+q[3]*w,p[4]*u+q[4]*w,p[5]*u+q[5]*w,p[6]*u+q[6]*w).normalize()}
+    m.layers.set(p[7]===0?0:1)});
+  // the cup: over the last 0.3 s it is set fully down, so the final frame is exactly the resting picture (no small jump when the throw ends)
+  if(a.cupM){const c=cupThrowAt((now-a.start)*(a.rate||1)/1000,a.cupM.userData.Rt),r=Math.min(1,Math.max(0,(F.length-1-x)/18));cupPose(a.cupM,c.ox,0,c.tilt,c.tilt?c.lift:c.lift*r)}
   d3Blit(a,true);
   fxFrom3D(a,now);
 }
@@ -1616,15 +1621,63 @@ function d3Blit(a,front){
   }else r.render(a.scene,a.cam);
   d3Copy(a.ctx,a.W,a.H,a.pr,a.cv.width,a.cv.height);
 }
+// A board that is not on screen (scrolled away, or the tab is hidden) is not drawn while its dice fly; the last frame still is.
+const D3IO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{let back=false;for(const e of es){e.target.__d3off=!e.isIntersecting;if(e.isIntersecting&&e.target.__d3skip){e.target.__d3skip=0;back=true}}
+  if(back)requestAnimationFrame(()=>{try{render()}catch(_){}})},{rootMargin:"40px"}):null;
+function d3Off(el){if(document.hidden)return true;if(!D3IO)return false;if(el.__d3o===undefined){el.__d3o=1;el.__d3off=false;D3IO.observe(el)}return !!el.__d3off}
 function d3Loop(now){
   d3Pace(now);
   for(const a of [...D3.anims]){
     if(!a.v.el.isConnected){a.stop();continue}
     const end=now-a.start>=a.dur,other=a.v.cid!==myCid&&!a.tick;
-    if(end||!other||(a.fr=(a.fr||0)+1)%(D3Q.lv?3:2)===0)d3Draw(a,now);
+    if(!end&&a.stillAt&&!a.preTried&&(now-a.start)*(a.rate||1)*60/1000>a.stillAt+1&&!d3Off(a.v.el)){d3Pre(a);continue}
+    if(end||(!d3Off(a.v.el)&&(!other||(a.fr=(a.fr||0)+1)%(D3Q.lv?3:2)===0)))d3Draw(a,now);
     if(end)a.finish();
   }
   if(D3.anims.size)requestAnimationFrame(d3Loop);else{D3.loop=false;D3Q.last=0}
+}
+// The very end of a throw, made calm. Once a die is within a hair of where it will rest (the same "near" measure the
+// combo announcement uses), physics only adds a slow creep, a tiny rock and then a dead stop. That tail is replaced by
+// one eased glide into the resting pose. Tumbles and falls before that point are physics, untouched. Same result.
+function d3Settle(sim){
+  if(sim.settled)return;sim.settled=true;
+  const F=sim.frames,n=F.length,last=F[n-1];let still=0;
+  for(let k=0;k<last.length;k++){
+    const e=last[k];let s=n-1;
+    while(s>0){const p=F[s-1][k];if(Math.hypot(p[0]-e[0],p[1]-e[1],p[2]-e[2])<.06&&Math.abs(p[3]*e[3]+p[4]*e[4]+p[5]*e[5]+p[6]*e[6])>.999)s--;else break}
+    const m=Math.min(n-1-s,12);still=Math.max(still,s+m);if(m<2)continue;
+    const p0=F[s][k].slice(),sg=p0[3]*e[3]+p0[4]*e[4]+p0[5]*e[5]+p0[6]*e[6]<0?-1:1;
+    for(let j=1;s+j<n;j++){
+      const t=Math.min(1,j/m),w=1-(1-t)*(1-t),u=1-w,c=F[s+j][k];let q=[p0[3]*u+e[3]*w*sg,p0[4]*u+e[4]*w*sg,p0[5]*u+e[5]*w*sg,p0[6]*u+e[6]*w*sg];
+      const l=Math.hypot(q[0],q[1],q[2],q[3])||1;
+      F[s+j][k]=[p0[0]*u+e[0]*w,p0[1]*u+e[1]*w,p0[2]*u+e[2]*w,q[0]/l,q[1]/l,q[2]/l,q[3]/l,c[7]];
+    }
+  }
+  sim.stillAt=Math.min(n-1,still);
+}
+// what the resting picture of a tray depends on (d3Rest redraws only when this changes)
+function d3RestSig(v,b){
+  const tray=[];if(b&&b.rolls>0)for(let i=0;i<5;i++)if(!b.held[i])tray.push(i);
+  const {W,H,d}=traySize(v),mats=d3Mats(v);
+  return{tray,W,H,d,mats,sig:[b?b.rollId:0,tray.join(""),tray.map(i=>b.dice[i]).join(""),W,H,d,mats.key].join("|")};
+}
+// The resting picture is drawn a little early: in the still moment after the last die has settled and before the
+// throw ends, onto a spare canvas. When the throw ends it is simply put in place, so nothing heavy runs at the stop.
+function d3Pre(a){
+  a.preTried=true;
+  try{
+    const v=a.v,b=boardOf(v.cid);if(!b||b.rolling||b.rollId!==a.rid||!d3on()||!v.el.isConnected)return;
+    const g=d3RestSig(v,b);if(g.W<60||g.H<40||g.d<8||g.W!==a.W||g.H!==a.H)return;
+    const cv=document.createElement("canvas");cv.className="d3 rest";
+    d3RestPaint(v,b,g,cv);a.pre={cv,sig:g.sig};
+  }catch(e){}
+}
+function d3PreUse(a){
+  try{
+    const v=a.v,b=boardOf(v.cid),p=a.pre;if(!p||!b||b.rolling||d3RestSig(v,b).sig!==p.sig)return;
+    if(v.restCv&&v.restCv!==p.cv)v.restCv.remove();
+    v.restCv=p.cv;v.tray.insertBefore(p.cv,a.cv);v.rest={sig:p.sig};return true;
+  }catch(e){}
 }
 // Roll dice idx of board b in view v in 3D. Returns {dur} or null (then the 2D animation is used).
 function d3Roll(v,b,idx){
@@ -1640,6 +1693,7 @@ function d3Roll(v,b,idx){
     if(pre&&Math.abs(pre.Wu-Wu)<.01&&Math.abs(pre.Hu-Hu)<.01&&pre.sim.frames[0].length===idx.length)sim=pre.sim;
     else{sim=live?d3SimFrom(Wu,Hu,live.states()):null;if(!sim||!sim.allOut)sim=d3Sim(Wu,Hu,idx.length,v.cid===myCid?8:3)}
   }catch(e){return null}
+  try{d3Settle(sim)}catch(e){}
   const T3=D3.T3,C=D3.C,last=sim.frames[sim.frames.length-1],out=[],taken=[];
   // where each die ends up, as the flat dice will show it (position in % of the tray, angle)
   idx.forEach((i,k)=>{
@@ -1671,9 +1725,10 @@ function d3Roll(v,b,idx){
   const pr=D3PR(),cv=document.createElement("canvas");
   cv.className="d3";cv.width=Math.round(W*pr);cv.height=Math.round(H*pr);v.tray.appendChild(cv);
   if(v.anim)v.anim.stop();
-  const a={v,hide:new Set(idx),scene,cam,meshes,cupM,frames:sim.frames,cv,ctx:cv.getContext("2d"),pr,W,H,start:performance.now(),rate:v.cid===myCid&&opsFast()?1.8:1,dur:0,done:false};a.dur=(sim.frames.length-1)*1000/60/a.rate;   // "빠른 연출": my own throw plays back faster (same dice, same result)
+  const a={v,hide:new Set(idx),scene,cam,meshes,cupM,frames:sim.frames,cv,ctx:cv.getContext("2d"),pr,W,H,start:performance.now(),rate:v.cid===myCid&&opsFast()?1.8:1,dur:0,done:false,rid:b.rollId,stillAt:sim.stillAt||0};a.dur=(sim.frames.length-1)*1000/60/a.rate;   // "빠른 연출": my own throw plays back faster (same dice, same result)
   a.stop=()=>{if(a.done)return;a.done=true;D3.anims.delete(a);if(v.anim===a)v.anim=null;flG.dispose();flM.dispose();L.dispose&&L.dispose();cv.style.opacity="0";setTimeout(()=>cv.remove(),220)};
-  a.finish=()=>{if(a.done)return;a.stop();render()};
+  // (when the resting picture was ready, the stop needs no redraw of the whole screen: the board's own timer does that a moment later, see busyT in syncTray)
+  a.finish=()=>{if(a.done)return;const ok=d3PreUse(a);a.stop();if(ok&&v.busyT&&busy.get(v.cid)){for(const i of a.hide){const el=v.dieEls[i];if(el.parentNode===v.tray)el.classList.add("ghost");el.style.visibility=""}}else render()};
   setTimeout(a.finish,a.dur+600);   // in case frames stop (tab in the background)
   v.anim=a;D3.anims.add(a);d3Draw(a,a.start);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
@@ -1693,15 +1748,8 @@ function traySize(v){
   if(trayRO&&!v.tray.__v){v.tray.__v=v;trayRO.observe(v.tray)}
   if(trayRO&&sz.W>0)v.sz=sz;return sz;
 }
-function d3Rest(v,b){
-  const drop=()=>{if(v.restCv){v.restCv.remove();v.restCv=null}v.rest=null;return false};
-  if(!d3on()||!v.el.isConnected||v.anim||(b&&b.rolling))return drop();
-  const tray=[];if(b&&b.rolls>0)for(let i=0;i<5;i++)if(!b.held[i])tray.push(i);
-  const {W,H,d}=traySize(v);
-  if(W<60||H<40||d<8)return drop();
-  const mats=d3Mats(v),sig=[b?b.rollId:0,tray.join(""),tray.map(i=>b.dice[i]).join(""),W,H,d,mats.key].join("|");
-  if(v.rest&&v.rest.sig===sig&&v.restCv&&v.restCv.isConnected)return tray.length>0;
-  try{
+function d3RestPaint(v,b,g,cv){
+  const {tray,W,H,d,mats}=g;
     const T3=D3.T3,Wu=W/d,Hu=H/d,pos=positions(b?b.rollId:0),keep=(b&&restQ.get(b.rollId))||{},geo=d3Geo(),scene=new T3.Scene();
     scene.add(d3Cup(cupGeom(Wu,Hu)));
     for(const i of tray){
@@ -1721,12 +1769,22 @@ function d3Rest(v,b){
     const Hc=16,cam=new T3.PerspectiveCamera(2*Math.atan(Hu/2/Hc)*180/Math.PI,W/H,1,60);
     cam.position.set(0,1+Hc,0);cam.up.set(0,0,-1);cam.lookAt(0,1,0);
     const pr=D3PR(),r=D3.r;
-    if(!v.restCv){v.restCv=document.createElement("canvas");v.restCv.className="d3 rest"}
-    const cv=v.restCv;if(cv.parentNode!==v.tray)v.tray.appendChild(cv);
     cv.width=Math.round(W*pr);cv.height=Math.round(H*pr);
     d3Fit(W,H,pr);r.render(scene,cam);
     d3Copy(cv.getContext("2d"),W,H,pr,cv.width,cv.height);
     flG.dispose();flM.dispose();L.dispose&&L.dispose();
+}
+function d3Rest(v,b){
+  const drop=()=>{if(v.restCv){v.restCv.remove();v.restCv=null}v.rest=null;return false};
+  if(!d3on()||!v.el.isConnected||v.anim||(b&&b.rolling))return drop();
+  if(v.cid!==myCid&&d3Off(v.el)&&!document.hidden){v.el.__d3skip=1;return drop()}   // someone else's board, off screen: flat dice until it scrolls into view
+  const {tray,W,H,d,mats,sig}=d3RestSig(v,b);
+  if(W<60||H<40||d<8)return drop();
+  if(v.rest&&v.rest.sig===sig&&v.restCv&&v.restCv.isConnected)return tray.length>0;
+  try{
+    if(!v.restCv){v.restCv=document.createElement("canvas");v.restCv.className="d3 rest"}
+    const cv=v.restCv;if(cv.parentNode!==v.tray)v.tray.appendChild(cv);
+    d3RestPaint(v,b,{tray,W,H,d,mats},cv);
     v.rest={sig};return tray.length>0;
   }catch(e){return drop()}
 }
@@ -1767,7 +1825,7 @@ function syncTray(v,b,act,away){
   if(landed){v.cup.classList.remove("pour");void v.cup.offsetWidth;v.cup.classList.add("pour");setTimeout(()=>v.cup.classList.remove("pour"),850);if(ready())thump(S.ctx.currentTime,isMine(v.cid)?.5:.2)}
   if(d3on())placeCup(v);else if(v.tray.classList.contains("c3")){v.tray.classList.remove("c3");v.cup.style.cssText="";if(v.felt){v.felt.remove();v.felt=null}}
   let sim3=null;
-  if(landed&&!reduced){const idx=[];for(let i=0;i<5;i++)if(b.mask[i]&&!b.held[i])idx.push(i);if(idx.length)sim3=d3Roll(v,b,idx)}
+  if(landed&&!reduced){const idx=[];for(let i=0;i<5;i++)if(b.mask[i]&&!b.held[i])idx.push(i);if(idx.length){if(v.cid!==myCid&&d3on()&&d3Off(v.el))v.far=true;else{v.far=false;sim3=d3Roll(v,b,idx)}}}
   const pos=positions(b?b.rollId:0);
   let trect=null;const TR=()=>trect||(trect=v.tray.getBoundingClientRect());
   const can=act&&b&&!rolling&&b.rolls>0&&b.rolls<3;
@@ -1778,11 +1836,13 @@ function syncTray(v,b,act,away){
     const show=!!b&&b.rolls>0&&!(rolling&&!b.held[i]);
     if(!show){el.remove();continue}
     if(b.held[i]){
-      el.style.left=el.style.top="";el.style.removeProperty("--r");el.style.visibility="";el.getAnimations().forEach(a=>a.cancel());
+      el.style.left=el.style.top="";el.style.removeProperty("--r");el.style.visibility="";
+      // (asking for the running animations forces a style pass: once a held die has none left and nothing about it changed, don't ask again)
+      {const hk=el.className+"|"+b.dice[i]+"|"+(el.parentNode===v.slotEls[i]);if(el.__hk!==hk){const l=el.getAnimations();l.forEach(a=>a.cancel());el.__hk=l.length?"":hk}}
       if(el.parentNode!==v.slotEls[i])v.slotEls[i].appendChild(el);
       face(el,b.dice[i]);continue;
     }
-    const p=pos[i];
+    const p=pos[i];el.__hk="";
     if(el.parentNode!==v.tray)v.tray.appendChild(el);
     el.style.left=p.x+"%";el.style.top=p.y+"%";el.style.setProperty("--r",p.r+"deg");
     el.style.visibility=v.anim&&v.anim.hide.has(i)?"hidden":"";
@@ -1805,6 +1865,7 @@ function syncTray(v,b,act,away){
       }else face(el,b.dice[i]);
     }else face(el,b.dice[i]);
   }
+  if(landed&&v.far&&!sim3&&maxDur)maxDur=Math.max(maxDur,1750);   // off screen: flat dice, but the board stays busy as long as a 3D throw would
   if(landed){busy.set(v.cid,true);clearTimeout(v.busyT);v.busyT=setTimeout(()=>{busy.set(v.cid,false);render()},maxDur+40)}
   if(fly2d.length&&!reduced)fxFrom2D(v,fly2d,maxDur);
   if(landed&&!reduced&&skinOf(v)){const rid0=b.rollId;setTimeout(()=>landFx(v,b,rid0),Math.max(0,sim3?sim3.rest-60:maxDur-120))}
@@ -2106,6 +2167,7 @@ function leaders(){
 }
 const FLAME='<span class="fl" aria-hidden="true">🔥</span>';
 let sheetHead="";
+let sheetAll="";
 function renderSheet(){
   // my own column comes first on my screen (right beside the category names); everyone else keeps the seat order
   const ps=meMode()&&G.players.some(p=>p.cid===myCid)?[G.players.find(p=>p.cid===myCid)].concat(G.players.filter(p=>p.cid!==myCid)):G.players,lead=leaders();
@@ -2134,6 +2196,9 @@ function renderSheet(){
   // after the end, totals come from the recorded result (covers boards this view never saw)
   const tot=i=>{if(isOver()){const f=G.final.find(x=>x.cid===ps[i].cid);if(f)return f.t}return totals(bs[i]&&bs[i].scores).total};
   h+=`<tr class="total"><td>총점</td>${ps.map((p,i)=>`<td class="num">${tot(i)}</td>`).join("")}</tr></tbody>`;
+  if(sheetAll===h&&$("sheet").tBodies[0]&&$("sheet").tBodies[0].rows.length>=15){   // nothing on the sheet changed (most redraws: someone's dice moved)
+    ps.forEach((p,i)=>{if(bs[i]&&bs[i].last)flashed.set(p.cid,bs[i].last.k)});renderStandings();return;
+  }
   {const hi=h.indexOf("<tbody>"),head=h.slice(0,hi),body=h.slice(hi+7).replace(/<\/tbody>$/,""),tb=$("sheet").tBodies[0];
    if(tb&&sheetHead===head){
      // change only the cells that differ: rebuilding every cell on each update (someone else's throw) swapped my
@@ -2145,6 +2210,7 @@ function renderSheet(){
        for(let j=b.cells.length-1;j>=0;j--){const x=a.cells[j],y=b.cells[j];if(x.outerHTML!==y.outerHTML)x.replaceWith(y)}}
    }else{$("sheet").innerHTML=h;sheetHead=head}
    try{const n=$("sheet").tHead.rows[0].cells.length-1,em=parseFloat(getComputedStyle($("sheet")).fontSize)||14;$("sheet").style.minWidth=Math.round(8.4*em+n*56)+"px"}catch(e){}}
+  sheetAll=h;
   ps.forEach((p,i)=>{if(bs[i]&&bs[i].last)flashed.set(p.cid,bs[i].last.k)});
   $("sheet").querySelectorAll("button.pot").forEach(b=>b.onclick=()=>opsPick(b.dataset.cid,+b.dataset.c));
   renderStandings();
@@ -3593,6 +3659,13 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.73",time:"16:18",date:"2026.12.03",items:[
+    "다른 사람이 주사위를 굴릴 때 덜 버벅이게 했어요. 화면 밖에 있는 판(스크롤로 지나간 판, 다른 탭을 볼 때)의 3D 주사위는 그리지 않고, 화면에 보일 때만 그려요. 굴린 결과와 보이는 모양은 그대로예요.",
+  ]},
+  {ver:"2.72",time:"15:51",date:"2026.12.03",items:[
+    "가만히 있을 때 덜 버벅이게 했어요. 화면에 안 보이는 별명·칭호 효과(라운지 채팅에서 위로 지나간 줄, 접힌 창, 다른 탭을 볼 때)는 멈춰 두고, 보일 때만 움직여요. 보이는 모양은 그대로예요.",
+    "받는 글꼴을 줄였어요. 본문 글씨는 기기에 들어 있는 기본 글꼴로 나오고, 제목 글씨와 숫자 글씨는 그대로예요. 처음 들어올 때 받는 양이 줄어요.",
+  ]},
   {ver:"2.71",time:"14:33",date:"2026.12.03",items:[
     "이용 통계를 조금 더 나눠 세요. 날짜별 합계 숫자에 어떤 방식(사람끼리·봇 상대·혼자·요트 로그라이크), 기기 종류(PC·안드로이드·아이폰·카카오톡 안 화면), 사람 수, 끝낸 판이 걸린 시간(5분 이하·5~15분·15분 넘게)을 붙여요. 누가 했는지, 기기 번호, 브라우저 버전, 화면 크기는 남기지 않아요.",
     "처음 하는 분을 위한 '따라 하며 배우기'가 생겼어요. 첫 화면에서 누르면 쉬운 봇과 한 판을 하면서 무엇을 누르면 되는지 차례로 알려줘요. 언제든 건너뛸 수 있고, 규칙은 그대로예요.",
@@ -6702,7 +6775,9 @@ function chatUI(){
 // On the PC game screen, line the chat up under my board so it never covers the score table
 // or the standings beside it; elsewhere it stays centred at the bottom.
 const landPhone=matchMedia("(max-height:520px) and (orientation:landscape) and (max-width:1040px)");
-function chatPlace(){
+let chatPlaceK="",chatPlaceT=0;
+function chatPlace(ev){
+  {const k=$("game").hidden+"|"+innerWidth+"|"+innerHeight+"|"+landPhone.matches,n=Date.now();if(!ev&&k===chatPlaceK&&n-chatPlaceT<5000)return;chatPlaceK=k;chatPlaceT=n}
   const lp=!$("game").hidden&&landPhone.matches,m=lp?document.querySelector(".arena>.center"):$("colM"),r=!$("game").hidden&&(innerWidth>1040||lp)&&m?m.getBoundingClientRect():null;
   for(const el of [$("chatBar"),$("chatFeed")]){
     if(r&&r.width>200){el.style.left=Math.round(r.left+r.width/2)+"px";el.style.width=Math.round(Math.min(560,r.width))+"px"}
@@ -8827,6 +8902,38 @@ setInterval(()=>{try{
 }catch(e){}},1500);
 try{if(window.__yd)window.__yd.judge=JUDGE}catch(e){}
 try{if(window.__yd)window.__yd.act={roll:()=>doRoll(myCid),hold:i=>toggleHold(myCid,i),pick:c=>pick(myCid,c),board:()=>boardOf(myCid),total:()=>totals(boardOf(myCid).scores).total}}catch(e){}
+
+/* ── 안 보이는 별명·칭호 효과 멈추기 ──
+   별명 효과(.nk)·칭호(.ttl)의 끝없이 도는 CSS 애니메이션은 화면 밖이거나 접힌 패널 안에 있어도
+   계속 계산됩니다(라운지 채팅에 수십 개가 쌓이면 대기 화면이 무거워짐). 보일 때만 돌게 합니다. */
+(function(){try{
+  const H=document.documentElement,vis=()=>H.classList.toggle("fxhide",!!document.hidden);
+  document.addEventListener("visibilitychange",vis);vis();
+  if(!("IntersectionObserver" in window)||!("MutationObserver" in window)||!document.body)return;
+  const SEL=".nk,.ttl",seen=new WeakSet();
+  const io=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle("fxoff",!e.isIntersecting)},{rootMargin:"60px"});
+  const add=el=>{if(seen.has(el))return;seen.add(el);io.observe(el)};
+  const scan=n=>{if(!n||n.nodeType!==1)return;if(n.matches(SEL))add(n);if(n.firstElementChild)n.querySelectorAll(SEL).forEach(add)};
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)scan(n)}).observe(document.body,{childList:true,subtree:true});
+  scan(document.body);
+}catch(e){}})();
+
+/* ── 기간 순위 보상 받기 (서버 심판이 켜진 곳에서만) ──
+   로그인한 사람이 들어오면 서버에 "밀린 순위 보상 있나요"를 한 번 묻습니다(rank_claim). 서버가 지난 날·주·달을
+   정산하고, 아직 못 본 보상을 돌려주면 한 줄로 알려 줍니다. 금액·순위는 전부 서버가 정합니다. */
+const RKW={uid:null,busy:false};
+function opsRankTxt(list){
+  const G={yacht:"요트",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤"},P={day:"하루",week:"주간",month:"월간"};
+  const sum=list.reduce((a,x)=>a+(+x.pts||0),0),f=list[0];
+  return list.length===1?`${G[f.game]||f.game} ${P[f.period]||""} 순위 ${f.rank}위 보상 ${f.pts}P를 받았어요.`:`순위 보상 ${list.length}건, 모두 ${sum}P를 받았어요.`;
+}
+function opsRankClaim(){
+  if(!JUDGE.on||!ACC.sb||!ACC.uid||RKW.busy||RKW.uid===ACC.uid)return;
+  RKW.busy=true;const u=ACC.uid;
+  Promise.resolve(ACC.sb.rpc("rank_claim")).then(r=>{RKW.uid=u;const l=r&&!r.error&&r.data&&Array.isArray(r.data.new)?r.data.new:[];RKW.last=l;if(l.length)toast(opsRankTxt(l))},()=>{}).then(()=>{RKW.busy=false});
+}
+setInterval(()=>{try{opsRankClaim()}catch(e){}},5000);
+try{if(window.__yd)window.__yd.rank={RKW,txt:opsRankTxt}}catch(e){}
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
@@ -8834,7 +8941,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-03o";
+const APP_VER="2026-12-03q";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
