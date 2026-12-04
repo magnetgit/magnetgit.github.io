@@ -14,7 +14,7 @@ var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). 
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.2138aaedd6.css" onerror="__loadFail()">
+<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.6fdc4afc11.css" onerror="__loadFail()">
 </head>
 <body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
 <div id="app">
@@ -38,7 +38,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
   <section id="home">
     <div class="hero">
       <div>
-        <p class="eyebrow">가입 없이 · 1~6명 · 모두 동시에 · 협동</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../yacht-dice/">요트 다이스</a> · <a href="../onecard/">원카드</a></p><p class="lead">장비를 하나씩 골라 들고 보스를 토벌하러 가요. 모두 동시에 주사위를 굴리고, 채운 칸이 곧 공격·방어·회복이 돼요. 12턴 안에 잡아야 해요.</p>
+        <p class="eyebrow">가입 없이 · 1~6명 · 모두 동시에 · 협동</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../yacht-dice/">요트 다이스</a> · <a href="../onecard/">원카드</a></p><p class="lead">우리는 운명의 주사위를 굴려 싸우는 용병단이에요. 숲에서 화산까지, 그 땅의 주인들을 토벌하러 가요. 모두 동시에 주사위를 굴리고, 채운 칸이 곧 공격·방어·회복이 돼요. 길목의 적 둘을 지나 12턴 안에 보스까지 잡아야 해요.</p>
         <div class="homelinks">
         <button id="newsBtn" class="newsline" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg><span class="nt" id="newsText"></span><span class="nb" id="newsNew" hidden>NEW</span><span class="ar" aria-hidden="true">›</span></button>
         <button id="feedbackBtn" class="newsline sm" type="button" aria-haspopup="dialog">피드백 남기기</button>
@@ -113,7 +113,13 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
               <li><b>Choice</b> 주사위 합만큼 원정대 체력 회복</li>
               <li><b>장비</b> 대기실에서 하나를 골라요. 검·망치·방패·약초 가방·활마다 강해지는 칸이 달라요</li>
               <li><b>얻는 장비</b> 토벌에 성공하면 가끔 새 장비를 얻어요(쌍검·성배·화약통·전투 북). 같이 갈수록 확률이 올라가고, 얻은 장비는 다음 원정부터 처음부터 쓸 수 있어요. 더 세지는 게 아니라 싸우는 방법이 달라져요</li>
-              <li><b>승패</b> 12턴 안에 보스 체력을 0으로 만들면 성공. 원정대 체력은 함께 써요</li>
+              <li><b>가는 길</b> 길목의 적 둘을 차례로 쓰러뜨려야 보스를 만나요. 12턴과 칸 12개는 길 전체에 써요. 길목에서 좋은 칸을 쓰면 보스에게 쓸 칸이 줄어요</li>
+              <li><b>넘친 피해</b> 길목의 적을 쓰러뜨리고 남은 피해는 절반만 다음 적에게 가요</li>
+              <li><b>야영지</b> 길목의 적을 쓰러뜨릴 때마다 두 가지를 골라요. 함께 하나(지름길·덫·든든한 식사): 가장 많이 고른 것으로, 같으면 방장이 고른 것으로 정해요. 각자 하나(숫돌·급소·붕대): 고른 사람만 받아요</li>
+              <li><b>체력</b> 기사마다 자기 체력이 있어요. 적은 서 있는 기사를 모두 때려요. 내 방어가 남으면 옆 기사를 덮어 주고, 회복은 가장 다친 기사부터 채워요</li>
+              <li><b>되받아치기</b> 내 방어로 적의 공격을 다 막으면 그 공격의 절반을 적에게 돌려줘요</li>
+              <li><b>쓰러짐</b> 체력이 0이 되면 쓰러져서 쉬고, 다음 야영지에서 체력 절반으로 일어나요</li>
+              <li><b>승패</b> 12턴 안에 보스 체력을 0으로 만들면 성공. 기사가 모두 쓰러지면 실패예요</li>
             </ul>
           </details>
         </div>
@@ -436,6 +442,6 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.829e897048.js" onerror="__loadFail()"></script>
+<script src="app.0f3ceb285f.js" onerror="__loadFail()"></script>
 </body>
 </html>
