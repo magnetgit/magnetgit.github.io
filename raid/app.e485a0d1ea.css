@@ -59,6 +59,8 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
   transition:transform .08s,filter .15s,box-shadow .15s,background .15s}
 .btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+button,.btn{touch-action:manipulation}
+.btn.rollb.going,#rogue .pboard.rgb .controls .btn.rollb.going{transform:translateY(2px);filter:brightness(.86)}
 .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .btn.ghost:hover{background:var(--panel2);filter:none}
 .btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
@@ -1367,6 +1369,22 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 }
 @media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
 @media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
+/* phones, in a room: the top row never pushes the page wider than the screen (a wider page could be pinched out, and the
+   scene behind stopped short of the right edge). The logo gives its place to the code and people chips, the icons sit tighter,
+   and if a big system font still does not fit, the icon group drops to a second row instead of sticking out. */
+@media (max-width:520px){
+  header{flex-wrap:wrap}
+  .soundbar{max-width:100%;min-width:0}
+  header:has(#codeChip:not([hidden])) .brand{display:none}
+  header:has(#codeChip:not([hidden])) .soundbar{margin-left:auto}
+  html.scenic header{padding:8px}
+}
+@media (max-width:440px){header:has(#codeChip:not([hidden])){gap:5px}html.scenic header:has(#codeChip:not([hidden])){padding:8px 6px}header:has(#codeChip:not([hidden])) .vol{width:26px}}
+@media (min-width:401px) and (max-width:440px){
+  .soundbar{gap:2px;padding-right:6px}.soundbar .vbtn{padding:6px 5px}.vol{width:34px}.sound{padding:8px 7px}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+}
+@media (max-width:400px){header:has(#codeChip:not([hidden])) .sound{padding:8px 5px}header:has(#codeChip:not([hidden])) #peopleBtn,header:has(#codeChip:not([hidden])) #codeChip{padding:6px 7px}}
 /* board header: one row (the profile window's .phead rule above must not stack it) */
 .pboard .phead{flex-direction:row;gap:8px}
 /* ---- phones: my dice and the score table on one screen ----
@@ -2221,4 +2239,18 @@ body.rdpx .sitem,body.rdpx .sitem .pv,body.rdpx .tierb,body.rdpx .hotb{border-ra
   #raid .rd-opts .lg{display:none}
   #raid .rd-opts .rg-b{min-height:20px;padding:0 5px;margin:0;line-height:20px;opacity:.9}
 }
+/* the road: an enemy's first words, what the camp gave us, the camp's three choices */
+.rd-intent p.rd-say{color:var(--g3)}
+.rd-intent p.rd-eff{color:var(--gr2)}
+.rd-camp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+.rg-b.rd-cp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n c" "d d";gap:0 6px;text-align:left;justify-content:stretch;padding:4px 8px;background:var(--n2)}
+.rg-b.rd-cp b{grid-area:n;color:var(--s4)}.rg-b.rd-cp i{grid-area:c;font-style:normal;color:var(--g3)}.rg-b.rd-cp small{grid-area:d;font-size:16px;line-height:16px;color:var(--s2)}
+.rg-b.rd-cp.on{background:var(--g1);box-shadow:0 -2px 0 0 var(--g3),-2px 0 0 0 var(--g3),2px 0 0 0 var(--g3),0 2px 0 0 var(--g3),0 6px 0 0 var(--k)}
+.rg-b.rd-cp{white-space:normal;align-items:start;min-width:0}.rg-b.rd-cp small{white-space:normal;line-height:18px}
+@media (max-width:860px){.rd-camp{grid-template-columns:minmax(0,1fr);gap:0}.rg-b.rd-cp{padding:2px 6px;margin:2px 2px 6px}}
+
+.rd-ch{margin:4px 0 0;color:var(--g3)}.rd-ch small{color:var(--s2);font-size:16px}
+.rd-hp{display:block;position:relative;width:74px;height:14px;margin:2px 0 3px 2px;background:var(--k);box-shadow:0 0 0 2px var(--n3)}.rd-hp i{position:absolute;left:0;top:0;bottom:0;background:var(--gr2,#4caf50)}.rd-hp.low i{background:var(--r2,#e2553d)}.rd-hp em{position:relative;display:block;text-align:center;font-style:normal;font-size:14px;line-height:14px;color:#fff}
+@media (max-width:860px){.rd-hp{display:inline;width:auto;height:auto;margin:0 4px 0 0;background:none;box-shadow:none;vertical-align:baseline}.rd-hp i{display:none}.rd-hp em{display:inline;font-size:inherit;line-height:inherit;color:var(--gr2)}.rd-hp.low em{color:var(--c4)}}
+@media (max-width:860px){body.rdpx:has(.arena[data-n="many"]) .rd-say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 

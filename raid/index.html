@@ -14,7 +14,7 @@ var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). 
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.4078bddf7c.css" onerror="__loadFail()">
+<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.e485a0d1ea.css" onerror="__loadFail()">
 </head>
 <body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
 <div id="app">
@@ -113,13 +113,14 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
               <li><b>Choice</b> 주사위 합만큼 원정대 체력 회복</li>
               <li><b>장비</b> 대기실에서 하나를 골라요. 검·망치·방패·약초 가방·활마다 강해지는 칸이 달라요</li>
               <li><b>얻는 장비</b> 토벌에 성공하면 가끔 새 장비를 얻어요(쌍검·성배·화약통·전투 북). 같이 갈수록 확률이 올라가고, 얻은 장비는 다음 원정부터 처음부터 쓸 수 있어요. 더 세지는 게 아니라 싸우는 방법이 달라져요</li>
-              <li><b>가는 길</b> 길목의 적 둘을 차례로 쓰러뜨려야 보스를 만나요. 12턴과 칸 12개는 길 전체에 써요. 길목에서 좋은 칸을 쓰면 보스에게 쓸 칸이 줄어요</li>
+              <li><b>가는 길</b> 길목의 적 둘을 차례로 쓰러뜨려야 보스를 만나요. 12턴과 칸 12개는 한 지역의 길 전체에 써요. 길목에서 좋은 칸을 쓰면 보스에게 쓸 칸이 줄어요</li>
               <li><b>넘친 피해</b> 길목의 적을 쓰러뜨리고 남은 피해는 절반만 다음 적에게 가요</li>
-              <li><b>야영지</b> 길목의 적을 쓰러뜨릴 때마다 두 가지를 골라요. 함께 하나(지름길·덫·든든한 식사): 가장 많이 고른 것으로, 같으면 방장이 고른 것으로 정해요. 각자 하나(숫돌·급소·붕대): 고른 사람만 받아요</li>
+              <li><b>야영지</b> 길목의 적을 쓰러뜨릴 때마다 잃은 체력의 절반을 되찾고 두 가지를 골라요. 함께 하나(지름길·덫·든든한 식사): 가장 많이 고른 것으로, 같으면 방장이 고른 것으로 정해요. 내 강화 하나: 숫돌·급소·붕대·방패 끈·회복 부적·용사의 심장 가운데 그때 나온 셋에서 골라요(숫돌과 급소 중 하나는 꼭 나와요). 고른 사람만 받아요</li>
+              <li><b>쉼터와 다음 지역</b> 지역의 보스를 토벌하면 쉼터에서 모두 체력을 다 채우고 유물(뿔피리·낡은 지도·든든한 식사)과 내 강화를 하나씩 골라요. 그다음 지역으로 이어 가요. 지역마다 12턴과 칸 12개를 새로 받고, 얻은 강화와 유물은 이어져요. 이어 간 지역의 적은 체력이 15% 많아요</li>
               <li><b>체력</b> 기사마다 자기 체력이 있어요. 적은 서 있는 기사를 모두 때려요. 내 방어가 남으면 옆 기사를 덮어 주고, 회복은 가장 다친 기사부터 채워요</li>
               <li><b>되받아치기</b> 내 방어로 적의 공격을 다 막으면 그 공격의 절반을 적에게 돌려줘요</li>
-              <li><b>쓰러짐</b> 체력이 0이 되면 쓰러져서 쉬고, 다음 야영지에서 체력 절반으로 일어나요</li>
-              <li><b>승패</b> 12턴 안에 보스 체력을 0으로 만들면 성공. 기사가 모두 쓰러지면 실패예요</li>
+              <li><b>쓰러짐</b> 체력이 0이 되면 쓰러져서 쉬고, 다음 야영지에서 체력 절반으로, 쉼터에서는 체력을 다 채워 일어나요</li>
+              <li><b>승패</b> 지역마다 12턴 안에 보스 체력을 0으로 만들면 토벌 성공이고 기록이 남아요. 마지막 지역까지 토벌하면 원정 완주예요. 기사가 모두 쓰러지거나 12턴을 다 쓰면 원정이 거기서 끝나요</li>
             </ul>
           </details>
         </div>
@@ -358,7 +359,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
         <label><input type="radio" name="shopkind" value="felt"><span>펠트</span></label>
         <label><input type="radio" name="shopkind" value="theme"><span>테마</span></label>
         <label><input type="radio" name="shopkind" value="bgm"><span>BGM</span></label>
-        <label><input type="radio" name="shopkind" value="rhat"><span>원정대 모자</span></label>
+        <label><input type="radio" name="shopkind" value="rhat"><span>원정대</span></label>
       </div>
       <div id="shopBody"></div>
       <p class="note" style="margin:0">꾸미기는 보이기만 하고 게임에는 영향이 없어요. 장착한 닉네임·칭호·주사위·펠트는 다른 사람 화면에도 보여요. 원정대 모자는 원정 장면에서 내 캐릭터가 써요.</p>
@@ -442,6 +443,6 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.66506c3163.js" onerror="__loadFail()"></script>
+<script src="app.149568b0e4.js" onerror="__loadFail()"></script>
 </body>
 </html>
