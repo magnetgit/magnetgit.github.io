@@ -1118,7 +1118,7 @@ html.fast .cup.pour{animation-duration:.4s}
 body.chatlg #chatWhere{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .cbub.lg b::before{content:"라운지 ";font-weight:700;opacity:.7;font-size:.85em}
 body.chatmini #chatBar{width:auto;left:auto;right:10px;transform:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-body.chatmini #chatBar>:not(#chatWhere){display:none}
+body.chatmini #chatBar>:not(#chatWhere):not(.stkbtn){display:none}   /* folded: the switch and the 😊 stay */
 body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:var(--line2)}
 body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 #chatWhere{position:relative}
@@ -1369,6 +1369,23 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 }
 @media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
 @media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
+/* phones, in a room: the top row never pushes the page wider than the screen (a wider page could be pinched out, and the
+   scene behind stopped short of the right edge). The logo gives its place to the code and people chips, the icons sit tighter,
+   and if a big system font still does not fit, the icon group drops to a second row instead of sticking out. */
+@media (max-width:520px){
+  header{flex-wrap:wrap}
+  .soundbar{max-width:100%;min-width:0}
+  header:has(#codeChip:not([hidden])) .brand{display:none}
+  header:has(#codeChip:not([hidden])) .soundbar{margin-left:auto}
+  html.scenic header{padding:8px}
+}
+@media (max-width:440px){header:has(#codeChip:not([hidden])){gap:5px}html.scenic header:has(#codeChip:not([hidden])){padding:8px 6px}header:has(#codeChip:not([hidden])) .vol{width:26px}}
+@media (min-width:401px) and (max-width:440px){
+  .soundbar{gap:2px;padding-right:6px}.soundbar .vbtn{padding:6px 5px}.vol{width:34px}.sound{padding:8px 7px}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+}
+@media (max-width:383px){header:has(#codeChip:not([hidden])) .soundbar{gap:0;padding-right:4px}header:has(#codeChip:not([hidden])) .soundbar .vbtn{padding:6px 4px}}
+@media (max-width:400px){header:has(#codeChip:not([hidden])) .sound{padding:8px 5px}header:has(#codeChip:not([hidden])) #peopleBtn,header:has(#codeChip:not([hidden])) #codeChip{padding:6px 7px}}
 /* board header: one row (the profile window's .phead rule above must not stack it) */
 .pboard .phead{flex-direction:row;gap:8px}
 /* ---- phones: my dice and the score table on one screen ----
@@ -1690,6 +1707,8 @@ img.rgpx{display:inline-block;vertical-align:middle;flex:none;-webkit-user-drag:
 /* HUD */
 .rg-hud{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .rg-hud .rg-b{margin-block:2px 6px}
+#rgChat{display:none;font-size:15px;line-height:1}
+@media (max-width:860px){#rgChat{display:inline-flex}body.rgpx:not(.chatmini) #rgChat{outline:2px solid var(--accent,#c33f2b);outline-offset:-2px}}
 .rg-st{display:flex;align-items:center;gap:6px;min-width:0}
 .rg-st .who{color:var(--s4);white-space:nowrap}.rg-st .who b{font-size:32px;line-height:32px;vertical-align:-4px;margin-left:4px}
 .rg-gold{display:inline-flex;align-items:center;gap:4px;color:var(--g3);white-space:nowrap;font-size:32px;line-height:32px}
@@ -1907,7 +1926,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 /* phones: the whole play screen in one view, no scrolling (small numbers in the top rows, the turn line laid over the tray, three short rows... of boxes) */
 @media (max-width:860px){
   body.rgpx #app{padding-block:2px 4px;gap:2px}
-  body.rgpx #chatBar{display:none!important}   /* the floating chat button sat on the last row of boxes; the chat is back when the run is left */
+  body.rgpx.chatmini #chatBar{display:none!important}   /* folded, the floating chat button sat on the last row of boxes: on phones the 💬 in the top row opens the bar instead */
   .rg-p{padding:4px 6px;margin-bottom:5px}
   .rg-hud{gap:2px 6px}.rg-hud .rg-b{min-height:28px;padding:4px;margin-block:2px 5px}
   .rg-st .who b{font-size:16px;line-height:20px;vertical-align:0}
@@ -2162,7 +2181,7 @@ button.rd-a.zero,.rd-a.see.zero{background:var(--n1);box-shadow:0 -2px 0 0 var(-
   .rd-intent{padding:2px 6px}
   .rd-intent p.rd-next{display:none}
   .rd-party{grid-template-columns:1fr 1fr;gap:2px 6px}
-  .rd-m img{width:24px!important;height:30px!important}
+  .rd-m img{width:20px!important;height:27px!important}
   .rd-m>div{white-space:nowrap;text-overflow:ellipsis}
   .rd-opts .rg-b{min-height:24px;padding:2px 6px;margin-block:2px 5px}
   body.rdpx .pboard.rgb.big .tray{height:150px}
@@ -2234,6 +2253,50 @@ body.rdpx .sitem,body.rdpx .sitem .pv,body.rdpx .tierb,body.rdpx .hotb{border-ra
 @media (max-width:860px){.rd-camp{grid-template-columns:minmax(0,1fr);gap:0}.rg-b.rd-cp{padding:2px 6px;margin:2px 2px 6px}}
 
 .rd-ch{margin:4px 0 0;color:var(--g3)}.rd-ch small{color:var(--s2);font-size:16px}
-.rd-hp{display:inline-block;position:relative;vertical-align:middle;width:74px;height:14px;margin:0 6px 0 2px;background:var(--k);box-shadow:0 0 0 2px var(--n3)}.rd-hp i{position:absolute;left:0;top:0;bottom:0;background:var(--gr2,#4caf50)}.rd-hp.low i{background:var(--r2,#e2553d)}.rd-hp em{position:relative;display:block;text-align:center;font-style:normal;font-size:14px;line-height:14px;color:#fff}
-@media (max-width:860px){.rd-hp{width:auto;height:auto;margin:0 4px 0 0;background:none;box-shadow:none;vertical-align:baseline}.rd-hp i{display:none}.rd-hp em{display:inline;font-size:inherit;line-height:inherit;color:var(--gr2)}.rd-hp.low em{color:var(--c4)}}
+.rd-hp{display:block;position:relative;width:74px;height:14px;margin:2px 0 3px 2px;background:var(--k);box-shadow:0 0 0 2px var(--n3)}.rd-hp i{position:absolute;left:0;top:0;bottom:0;background:var(--gr2,#4caf50)}.rd-hp.low i{background:var(--r2,#e2553d)}.rd-hp em{position:relative;display:block;text-align:center;font-style:normal;font-size:14px;line-height:14px;color:#fff}
+@media (max-width:860px){.rd-hp{display:inline;width:auto;height:auto;margin:0 4px 0 0;background:none;box-shadow:none;vertical-align:baseline}.rd-hp i{display:none}.rd-hp em{display:inline;font-size:inherit;line-height:inherit;color:var(--gr2)}.rd-hp.low em{color:var(--c4)}}
+@media (max-width:860px){body.rdpx:has(.arena[data-n="many"]) .rd-say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* ---------- 2026-12-05 the battle screen as JRPG windows (looks only: no rule, no wording changed) ----------
+   a window = dark outline, a light 2px frame, a dark hairline inside it, navy fill with a lighter band on top and a darker one at the foot */
+#raid .rg-p,#raid .rd-intent,body.rdpx .sheetwrap{
+  background:linear-gradient(180deg,var(--n2) 0 8px,var(--n1) 8px calc(100% - 8px),var(--k) calc(100% - 8px)) var(--n1);
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 0 0 2px var(--s2),inset 0 0 0 4px var(--k)}
+#raid .rg-p,body.rdpx .sheetwrap{padding:8px}
+#raid .rd-intent{padding:6px 10px;margin:2px 2px 6px}
+#raid .rd-ih b{color:var(--g3)}
+#raid .rd-intent p.rd-next{color:var(--s2)}
+body.rdpx .sheetwrap>h3{color:var(--g3)}
+/* the scene sits in its own light frame inside the window */
+#raid .rd-scenewrap{margin:2px;box-shadow:0 0 0 2px var(--s2),0 0 0 4px var(--k)}
+/* gauges: a light frame outside, ten notches over the fill */
+#raid .rd-bar{position:relative;height:12px;margin:4px 4px 2px;background:var(--k);box-shadow:0 0 0 2px var(--s2),0 0 0 4px var(--k)}
+#raid .rd-bar::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--k) calc(10% - 2px) 10%)}
+#raid .rd-barrow{padding:0 4px}
+#rdBossName{color:var(--c4)}
+#raid .rd-barrow span:first-child{color:var(--s3)}
+#raid .rd-hp{box-shadow:0 0 0 2px var(--s2),0 0 0 4px var(--k);margin:4px 0 5px 4px}
+/* the action list: menu rows; the ones I can pick are raised, and a gold cursor points at the one under the pointer */
+.rd-a{background:var(--k);box-shadow:0 0 0 2px var(--n2)}
+button.rd-a{background:var(--n2);box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--n3),inset 0 -2px 0 0 var(--n1)}
+button.rd-a.go{position:relative}
+@media (min-width:861px){
+  button.rd-a.go{padding-left:14px}
+  button.rd-a.go:not(.zero):hover,button.rd-a.go:focus-visible{background:var(--n3);box-shadow:0 -2px 0 0 var(--g3),-2px 0 0 0 var(--g3),2px 0 0 0 var(--g3),0 2px 0 0 var(--g3),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+  button.rd-a.go:hover::before,button.rd-a.go:focus-visible::before{content:"";position:absolute;left:4px;top:50%;margin-top:-1px;width:2px;height:2px;background:var(--g3);
+    box-shadow:0 2px 0 var(--g3),0 4px 0 var(--g3),0 -2px 0 var(--g3),0 -4px 0 var(--g3),2px 0 0 var(--g3),2px 2px 0 var(--g3),2px -2px 0 var(--g3),4px 0 0 var(--g3)}
+}
+@media (max-width:860px){
+  /* a phone keeps every size it had: a thin frame only, no extra padding */
+  #raid .rg-p,#raid .rd-intent,body.rdpx .sheetwrap{background:linear-gradient(180deg,var(--n2) 0 4px,var(--n1) 4px) var(--n1);
+    box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 0 0 2px var(--s1)}
+  #raid .rg-p{padding:4px 6px}body.rdpx .sheetwrap{padding:4px}
+  #raid .rd-intent{padding:2px 6px;margin:0}
+  #raid .rd-scenewrap{margin:0;box-shadow:0 0 0 2px var(--k)}
+  #raid .rd-bar{height:8px;margin:2px 2px 0;box-shadow:0 0 0 2px var(--s1)}
+  #raid .rd-barrow{padding:0}
+  #raid .rd-hp{box-shadow:none;margin:0 4px 0 0}
+}
+/* the hand's name over the knight when its dice turn into the blow */
+.rd-fl.n{color:var(--g3);font-size:16px;line-height:20px}
 
