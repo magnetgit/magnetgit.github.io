@@ -3,7 +3,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const MAXP=4;
+const MAXP=8;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -88,7 +88,7 @@ $("soundBtn").onclick=()=>{
 /* ---------- network: PeerJS star, no sign-up ----------
    The table code is the host's peer id; the host relays everyone's presence.
    If the host drops, the remaining players race to re-open the same code. */
-const PFX="bjlounge-";
+const PFX="oclounge-";
 // Relay (TURN) servers. Two devices normally connect directly; on mobile networks (5G/LTE),
 // many iPhones and some Wi-Fi this fails and the data must go through a relay. PeerJS's own
 // free relays are gone, so we use a free TURN relay credential (TURN-only; it cannot manage the
@@ -490,7 +490,7 @@ function renderRooms(){
   Dir.shown=html;box.innerHTML=html;
   box.querySelectorAll("button[data-code]").forEach(b=>b.onclick=()=>{
     const c=b.dataset.code,spec=!!b.dataset.spec;
-    if(b.dataset.lock&&!store.get("bj-pw-"+c))showPwBox(c,b.dataset.title,"비밀번호가 필요한 방이에요.",spec);
+    if(b.dataset.lock&&!store.get("oc-pw-"+c))showPwBox(c,b.dataset.title,"비밀번호가 필요한 방이에요.",spec);
     else enterTable(c,false,undefined,undefined,false,spec);
   });
 }
@@ -521,7 +521,7 @@ function validG(g){
     if(!Array.isArray(g.players)||g.players.length<1||g.players.length>MAXP)return false;
     for(const p of g.players)if(!p||typeof p.cid!=="string"||!/^[A-Za-z0-9]{1,40}$/.test(p.cid)||typeof p.name!=="string"||p.name.length>12)return false;
     if(g.phase!=="lobby"){
-      if(!isInt(g.gid,1,2e9)||!g.st||typeof g.st!=="object"||!Array.isArray(g.st.order)||!g.st.chips||typeof g.st.chips!=="object")return false;
+      if(!isInt(g.gid,1,2e9)||!g.st||typeof g.st!=="object"||!Array.isArray(g.st.order)||!validCard(g.st.top)||!g.st.counts||typeof g.st.counts!=="object")return false;
     }
     if(g.title!==undefined&&(typeof g.title!=="string"||g.title.length>20))return false;
     if(g.lock!==undefined&&typeof g.lock!=="boolean")return false;
@@ -532,7 +532,7 @@ function validG(g){
     if(g.banned!==undefined&&(!Array.isArray(g.banned)||g.banned.length>50||!g.banned.every(c=>typeof c==="string"&&c.length<=40)))return false;
     if(g.phase==="over"){
       if(!Array.isArray(g.final)||!g.final.length||g.final.length>MAXP)return false;
-      for(const f of g.final)if(!f||typeof f.cid!=="string"||typeof f.name!=="string"||f.name.length>12||!isInt(f.rank,1,8)||!isInt(f.chips,0,1e7)||(f.uid!==undefined&&!isUUID(f.uid)))return false;
+      for(const f of g.final)if(!f||typeof f.cid!=="string"||typeof f.name!=="string"||f.name.length>12||!isInt(f.rank,1,8)||!isInt(f.cards,0,60)||typeof f.bust!=="boolean"||(f.uid!==undefined&&!isUUID(f.uid)))return false;
     }
     return true;
   }catch(e){return false}
@@ -589,7 +589,7 @@ function peopleSfx(){
    level. They sit in G.players as bot1..bot8 and are run by whoever does the table's chores. */
 const botSeat=c=>typeof c==="string"&&/^bot[1-8]$/.test(c);
 const BOT_LV={easy:"쉬움",normal:"보통",hard:"어려움"};
-function botSeatName(n,lv){return`블랙잭봇${n} (${BOT_LV[lv]||"보통"})`}
+function botSeatName(n,lv){return`${ACH_GAME==="onecard"?"카드봇":"요트봇"}${n} (${BOT_LV[lv]||"보통"})`}
 const humansOf=list=>(list||[]).filter(p=>!botSeat(p.cid));
 function addBot(){
   if(mode!=="online"||!G||G.phase!=="lobby"||!isOwner())return;
@@ -663,7 +663,7 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
   if(!netReady()){$("netErr").hidden=false;$("homeMsg").textContent="온라인 연결 모듈을 불러오지 못했어요.";return "net"}
   myName=nick;store.set("yd-nick",nick);
   const fresh=isCreate&&!restoreG;
-  let pw=fresh?$("roomPw").value:(pwIn!==undefined?pwIn:(store.get("bj-pw-"+c)||""));
+  let pw=fresh?$("roomPw").value:(pwIn!==undefined?pwIn:(store.get("oc-pw-"+c)||""));
   if(fresh){
     const pub=document.querySelector('input[name=vis]:checked').value==="pub";
     newRoom={title:($("roomTitle").value.trim()||nick+"의 방").slice(0,20),lock:!!pw,pub,lid:randId(),owner:myCid};
@@ -681,7 +681,7 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
           $("homeMsg").textContent=`한 번 더 연결해 보는 중… (2/2)`;await new Promise(r=>setTimeout(r,800));continue;
         }
         if(e&&e.code==="badpw"){
-          store.set("bj-pw-"+c,"");$("homeMsg").textContent="";
+          store.set("oc-pw-"+c,"");$("homeMsg").textContent="";
           showPwBox(c,(Dir.rooms||[]).find(r=>r.code===c)?.title||c,pw?"비밀번호가 틀렸어요. 다시 입력해 주세요.":"비밀번호가 필요한 방이에요.",spec);
         }else $("homeMsg").textContent=e&&e.code==="kicked"?"이 방에서 내보내져서 들어갈 수 없어요.":netMsg(e);
         return (e&&e.code)||"net";
@@ -689,9 +689,9 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
     }
   }finally{joining=false;$("createBtn").disabled=$("joinBtn").disabled=$("watchBtn").disabled=$("pwGo").disabled=false}
   hidePwBox();
-  tablePw=pw;if(pw)store.set("bj-pw-"+c,pw);
-  store.set("bj-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));store.set("bj-ai","");
-  mySpec=!fresh&&!!spec;store.set("bj-spec-"+c,mySpec?"1":"");
+  tablePw=pw;if(pw)store.set("oc-pw-"+c,pw);
+  store.set("oc-last-"+myCid,JSON.stringify({code:c,at:Date.now()}));store.set("oc-ai","");
+  mySpec=!fresh&&!!spec;store.set("oc-spec-"+c,mySpec?"1":"");
   diag("enter",{c,cr:!!isCreate,rs:restoreG?[restoreG.gid,restoreG.phase,restoreG.v]:null});seenCids=null;myJt=Date.now();
   seenV=restoreG&&+restoreG.v||0;
   mode="online";code=c;creating=fresh;G=restoreG||null;mePeer=null;peers=[];myReady=false;ENG=null;myHand=[];myHandGid=0;myHandSeq=0;
@@ -709,8 +709,8 @@ async function enterTable(c,isCreate,pwIn,restoreG,quick,spec){
 // (e.g. I was alone, or everyone refreshed), reopen it from my saved copy of the game.
 async function autoRejoin(c){
   const lbl=t=>{$("homeMsg").textContent=t};
-  let g=null;try{g=JSON.parse(store.get("bj-g-"+c)||"null")}catch(e){}
-  const canReopen=validG(g),until=Date.now()+60000,spec=store.get("bj-spec-"+c)==="1";
+  let g=null;try{g=JSON.parse(store.get("oc-g-"+c)||"null")}catch(e){}
+  const canReopen=validG(g),until=Date.now()+60000,spec=store.get("oc-spec-"+c)==="1";
   try{history.replaceState(null,"",location.pathname+location.search+"#"+c)}catch(e){}
   $("joinCode").value=c;
   for(let n=1;Date.now()<until&&!mode;n++){
@@ -874,7 +874,7 @@ function setSpec(on){
     if(!seated()&&G.players.length>=MAXP){toast("자리가 가득 찼어요.");return}
     if(G.phase!=="lobby"){toast("게임 중에는 참가할 수 없어요. 다음 판부터 함께해요.");return}
   }
-  mySpec=on;myReady=false;store.set("bj-spec-"+code,on?"1":"");
+  mySpec=on;myReady=false;store.set("oc-spec-"+code,on?"1":"");
   if(T)T.presence({spec:on,ready:false}).catch(()=>{});
   toast(on?"관전으로 바꿨어요. 채팅은 계속 할 수 있어요.":"참가할게요. 자리에 앉는 중…");
   render();
@@ -891,9 +891,9 @@ function setPublic(pub){
 }
 function leave(){
   stopBot();chatClear();rejoining=false;tablePw="";$("suitPick").hidden=true;
-  store.set("bj-last-"+myCid,"");store.set("bj-ai","");   // I left on purpose: a refresh shouldn't pull me back in
+  store.set("oc-last-"+myCid,"");store.set("oc-ai","");   // I left on purpose: a refresh shouldn't pull me back in
   if(T){T.leave().catch(()=>{});T=null}
-  if(code)store.set("bj-spec-"+code,"");$("people").hidden=true;
+  if(code)store.set("oc-spec-"+code,"");$("people").hidden=true;
   mode=null;G=null;code=null;mePeer=null;peers=[];mySpec=false;ENG=null;myHand=[];myHandGid=0;sel=null;pendingAct=null;
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   render();
@@ -912,108 +912,463 @@ const isJoker=c=>{const b=cBase(c);return b==="JB"||b==="JC"};
 const cSuit=c=>isJoker(c)?null:c[0];
 const cRank=c=>isJoker(c)?"JK":cBase(c).slice(1);
 const validCard=c=>{if(typeof c!=="string"||c.length>5)return false;const b=cBase(c);return b==="JB"||b==="JC"||(SUITS.includes(b[0])&&RANKS.includes(b.slice(1)))};
-function cardName(c){c=cBase(c);return SUIT_CH[cSuit(c)]+cRank(c)}
+// how many cards an attack card makes the next player take
+function power(c){c=cBase(c);if(c==="JC")return 7;if(c==="JB")return 5;if(c==="SA")return 5;const r=cRank(c);return r==="A"?3:r==="2"?2:0}
+const isAttack=c=>power(c)>0;
+function cardName(c){c=cBase(c);if(c==="JC")return"컬러 조커";if(c==="JB")return"흑백 조커";return SUIT_CH[cSuit(c)]+cRank(c)}
+// Korean particles after a card name, by how the last part is read (삼, 육, 칠, 팔, 십 end in a consonant)
+const BAT={"3":1,"6":1,"7":2,"8":2,"10":1};   // 1 = consonant, 2 = ㄹ
+const josa=(c,a,b)=>{const k=isJoker(c)?0:BAT[cRank(c)]||0;return k?a:b};
+const eul=c=>cardName(c)+josa(c,"을","를");
+const ro=c=>cardName(c)+(isJoker(c)?"로":BAT[cRank(c)]===1?"으로":"로");
+function newDeck(decks){const d=[];for(let k=0;k<(decks||1);k++){const m=k?"*":"";for(const s of SUITS)for(const r of RANKS)d.push(s+r+m);d.push("JB"+m,"JC"+m)}return shuffle(d)}
+const decksFor=n=>n>=5?2:1;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-/* ---------- table games (blackjack, hold'em): the shared part ----------
-   The 방장's page runs the game in ENG and publishes what everyone may see in G.st. The others send what
-   they want to do in their presence ({act:{gid,n,k,...}}, n always grows); cards only one player may see
-   go to that player by direct message. Each game supplies:
-     gNew(gid,players) -> ENG      gPublic() -> st        gFinal() -> [{cid,name,rank,chips}]
-     gAct(cid,a) -> "" or an error  gTick(now)  (deadlines and bots; called twice a second on the 방장's page)
-     gValidAct(a) -> bool           gHands() -> {cid:[cards]} to send privately (or null)   gDrop(cid) */
+const DEAL={2:7,3:6,4:5,5:6,6:6,7:5,8:5},BUST=20,TAKE_MAX=20,CALL_PEN=2;
+/* What may be played on the table now (st: {top, suit, atk}).
+   Under attack: a stronger-or-equal attack card that answers it, or a 3 of the same suit on a 2.
+     on a 2: any 2, the A of the same suit, or a joker · on an A: any A or a joker
+     on the ♠A: a joker only · on a joker: a joker at least as strong (colour beats black)
+   Otherwise: same suit (or the suit named with a 7), same rank, or a joker. After a joker, anything. */
+function canCounter(top,c){
+  if(isJoker(c))return power(c)>=power(top);
+  if(isJoker(top)||cBase(top)==="SA")return false;
+  const tr=cRank(top),r=cRank(c);
+  if(tr==="2")return r==="2"||(r==="A"&&cSuit(c)===cSuit(top));
+  if(tr==="A")return r==="A";
+  return false;
+}
+const isBlock=(top,c)=>!isJoker(top)&&cRank(top)==="2"&&cRank(c)==="3"&&cSuit(c)===cSuit(top);
+function canPlay(st,c){
+  if(!st||!st.top)return false;
+  if(st.atk>0)return canCounter(st.top,c)||isBlock(st.top,c);
+  if(isJoker(c)||isJoker(st.top))return true;
+  const want=st.suit||cSuit(st.top);
+  return cSuit(c)===want||cRank(c)===cRank(st.top);
+}
+const legalOf=(st,hand)=>hand.filter(c=>canPlay(st,c));
+const SORT_S={S:0,H:1,D:2,C:3};
+/* Why a card cannot be played now, in plain words (display only: says what canPlay already decided). */
+function whyNot(st,c){
+  if(!st||!st.top||canPlay(st,c))return"";
+  const top=st.top;
+  if(st.atk>0){
+    if(cBase(top)==="JC")return"컬러 조커 공격은 컬러 조커로만 받아칠 수 있어요.";
+    if(cBase(top)==="JB")return"흑백 조커 공격은 조커로만 받아칠 수 있어요.";
+    if(cBase(top)==="SA")return"♠A 공격은 조커로만 받아칠 수 있어요.";
+    if(cRank(top)==="2")return"2 공격은 다른 2, 같은 무늬 A, 조커로 받아치거나 같은 무늬 3으로 막을 수 있어요.";
+    return"A 공격은 다른 A나 조커로만 받아칠 수 있어요.";
+  }
+  const want=st.suit||cSuit(top);
+  if(st.suit&&st.suit!==cSuit(top))return`7로 무늬가 ${SUIT_NAME[want]}(${SUIT_CH[want]})로 바뀌었어요. ${SUIT_NAME[want]} 무늬나 숫자 ${cRank(top)} 카드, 조커만 낼 수 있어요.`;
+  return`무늬(${SUIT_CH[want]} ${SUIT_NAME[want]})나 숫자(${cRank(top)})가 같아야 낼 수 있어요. 조커는 언제나 낼 수 있어요.`;
+}
+/* How my hand is laid out (display only; the order of the hand means nothing to the game):
+   suit = by suit then number · rank = by number then suit · ok = cards I can play now first */
+const SORT_MODES=["suit","rank","ok"],SORT_LABEL={suit:"무늬순",rank:"숫자순",ok:"낼 카드 먼저"};
+function sortHandBy(h,m,st){
+  const a=sortHand(h);
+  if(m==="rank")return a.sort((x,y)=>{const jx=isJoker(x),jy=isJoker(y);if(jx||jy)return jx-jy;return RANKS.indexOf(cRank(x))-RANKS.indexOf(cRank(y))||SORT_S[x[0]]-SORT_S[y[0]]});
+  if(m==="ok"&&st){const ok=new Set(legalOf(st,a));return a.filter(c=>ok.has(c)).concat(a.filter(c=>!ok.has(c)))}
+  return a;
+}
+function sortHand(h){return h.slice().sort((a,b)=>{const ja=isJoker(a),jb=isJoker(b);if(ja||jb)return ja-jb||a.localeCompare(b);return SORT_S[a[0]]-SORT_S[b[0]]||RANKS.indexOf(cRank(a))-RANKS.indexOf(cRank(b))})}
+
+/* ---------- the game itself (runs only on the 방장's page, or locally against bots) ----------
+   ENG holds everything, including every hand. The table everyone sees (G.st) is built from it,
+   with only the number of cards each player holds; each player is sent their own hand privately. */
+let ENG=null;
+function engNew(gid,players){
+  const decks=decksFor(players.length),order=shuffle(players.map(p=>p.cid)),deck=newDeck(decks),hands={},stats={};
+  const n=DEAL[order.length]||5;
+  for(const c of order){hands[c]=deck.splice(0,n);stats[c]={drew:0,maxHand:n,counters:0,sevens:0,kRun:0,feats:new Set()}}
+  // the first face-up card is never a joker
+  let i=deck.findIndex(c=>!isJoker(c));const top=deck.splice(i,1)[0];
+  ENG={gid,seq:1,decks,deck,disc:[top],hands,order,names:Object.fromEntries(players.map(p=>[p.cid,p.name])),turn:Math.floor(Math.random()*order.length),dir:1,
+    atk:0,chain:[],suit:null,called:{},out:{},outN:0,watch:null,stats,lastAct:{},log:[],ev:{n:1,k:"start",text:"카드를 나눠 줬어요."},
+    turnAt:Date.now(),over:false,lastWho:null};
+  engSetWatch();
+  return ENG;
+}
+const engActive=()=>ENG.order.filter(c=>!ENG.out[c]);
+const engCur=()=>ENG.order[ENG.turn];
+const engTop=()=>ENG.disc[ENG.disc.length-1];
+const engSt=()=>({top:engTop(),suit:ENG.suit,atk:ENG.atk});
+function engDraw(cid,n){
+  const h=ENG.hands[cid];let got=0;
+  for(let i=0;i<n;i++){
+    if(!ENG.deck.length){const top=ENG.disc.pop();ENG.deck=shuffle(ENG.disc);ENG.disc=[top];if(ENG.deck.length)engEv("shuffle","남은 카드가 없어서 버린 카드를 다시 섞었어요.",null,true)}
+    if(!ENG.deck.length)break;
+    h.push(ENG.deck.pop());got++;
+  }
+  const s=ENG.stats[cid];s.drew+=got;s.maxHand=Math.max(s.maxHand,h.length);
+  if(h.length!==1)ENG.called[cid]=false;
+  return got;
+}
+function engStep(k){   // move the turn k active seats along (0 = same player again)
+  const n=ENG.order.length;let i=ENG.turn;
+  for(let m=0;m<k;){i=(i+ENG.dir+n)%n;if(!ENG.out[ENG.order[i]])m++}
+  if(ENG.out[ENG.order[i]]){for(let t=0;t<n;t++){i=(i+ENG.dir+n)%n;if(!ENG.out[ENG.order[i]])break}}
+  ENG.turn=i;ENG.turnAt=Date.now();
+}
+function engEv(k,text,who,quiet){
+  ENG.ev={n:(ENG.ev?ENG.ev.n:0)+1,k,text,who:who||null};
+  if(!quiet||k==="shuffle"){ENG.log.push(text);if(ENG.log.length>6)ENG.log.shift()}
+}
+// a player down to two cards who can play: anyone may now catch them before they call
+function engSetWatch(){
+  const c=engCur(),h=ENG.hands[c];
+  ENG.watch=!ENG.over&&h&&h.length===2&&!ENG.called[c]&&legalOf(engSt(),h).length?{cid:c,at:Date.now()}:null;
+}
+function engBust(cid){
+  ENG.out[cid]=++ENG.outN;
+  const h=ENG.hands[cid];ENG.deck=shuffle(ENG.deck.concat(h));ENG.hands[cid]=[];
+  engEv("bust",`${ENG.names[cid]}님이 카드가 ${BUST}장 이상이 돼서 파산했어요.`,cid);
+}
+function engFinish(winner,how){
+  ENG.over=true;ENG.watch=null;ENG.winner=winner;
+  const st=ENG.stats[winner],last=ENG.lastCard;
+  if(how==="out"){
+    if(last&&isJoker(last))st.feats.add("oc_joker_end");
+    if(st.maxHand>=15)st.feats.add("oc_comeback");
+    if(st.drew===0)st.feats.add("oc_clean");
+    if(st.maxHand>=18)st.feats.add("oc_comeback18");
+    if((st.tn||99)<=5)st.feats.add("oc_quick");   // out within five of my own turns
+  }
+  engEv("win",how==="out"?`${ENG.names[winner]}님이 카드를 모두 냈어요!`:`${ENG.names[winner]}님만 남아서 이겼어요!`,winner);
+}
+function engAfterDraw(cid){
+  if(ENG.hands[cid].length>=BUST){engBust(cid);const act=engActive();if(act.length===1){engFinish(act[0],"last");return true}}
+  return false;
+}
+/* Catching: the first press doesn't win at once. The 방장 waits a moment (CATCH_GRACE) for presses that
+   are still on their way over the network, then the one with the quickest reaction on its own screen wins.
+   Without this the 방장's own phone (no network trip) always beat a slower phone, e.g. an iPhone on a relay. */
+const CATCH_GRACE=700;let engPendT=0;
+function engCatchDue(){
+  const P=ENG&&ENG.pend;if(ENG)ENG.pend=null;if(!P||ENG.over)return false;
+  const w=ENG.watch,t=P.t;
+  if(!w||w.at!==P.at||w.cid!==t||ENG.called[t]||!ENG.hands[t]||ENG.hands[t].length!==2||ENG.out[P.cid])return false;
+  engDraw(t,CALL_PEN);ENG.watch=null;ENG.stats[P.cid].feats.add("oc_catch");
+  engEv("catch",`${ENG.names[P.cid]}님이 먼저 "라스트 카드!" ${ENG.names[t]}님이 ${CALL_PEN}장을 먹었어요.`,P.cid);
+  if(engAfterDraw(t))return true;
+  if(engCur()===t&&ENG.out[t])engStep(1);
+  engSetWatch();return true;
+}
+/* One action by one player. Returns an error text, or "" when done. */
+function engAct(cid,a){
+  if(!ENG||ENG.over)return"게임이 끝났어요.";
+  const hand=ENG.hands[cid];if(!hand||ENG.out[cid])return"참가하지 않은 사람이에요.";
+  const st=ENG.stats[cid],me=ENG.names[cid];
+  if(a.k==="catch"){   // someone else spotted a player about to go down to one card without calling
+    const w=ENG.watch,t=a.t;
+    if(!w||w.cid!==t||t===cid||ENG.called[t]||ENG.hands[t].length!==2||Date.now()-w.at<500)return"";
+    const r=Math.max(600,typeof a.r==="number"?a.r:Date.now()-w.at),P=ENG.pend;
+    if(P&&P.at===w.at&&engPendT){if(r<P.r){P.cid=cid;P.r=r}return""}
+    ENG.pend={t,at:w.at,cid,r};clearTimeout(engPendT);
+    engPendT=setTimeout(()=>{engPendT=0;if(engCatchDue())engPublish();if(typeof render==="function")render()},CATCH_GRACE);
+    return"";
+  }
+  if(engCur()!==cid)return"내 차례가 아니에요.";
+  if(a.k==="call"){
+    if(hand.length!==2||ENG.called[cid])return"";
+    const P=ENG.pend,w=ENG.watch;
+    if(P&&engPendT&&w&&P.at===w.at&&P.t===cid){   // someone already pressed to catch me: whoever was quicker on their own screen wins
+      const r=typeof a.r==="number"?a.r:Date.now()-w.at;
+      if(r>P.r){clearTimeout(engPendT);engPendT=0;engCatchDue();engPublish();return""}
+    }
+    ENG.pend=null;clearTimeout(engPendT);engPendT=0;
+    ENG.called[cid]=true;ENG.watch=null;engEv("call",`${me}: 라스트 카드!`,cid);engPublish();return"";
+  }
+  // I play or draw while someone's catch on me is still waiting: the catch counts first (I never called)
+  if(ENG.pend&&engPendT&&ENG.pend.t===cid){clearTimeout(engPendT);engPendT=0;engCatchDue()}
+  // count my turns (a K or a Q that gives me another go stays the same turn)
+  if(ENG.lastActor!==cid){st.tn=(st.tn||0)+1;ENG.lastActor=cid}
+  if(a.k==="draw"){
+    st.kRun=0;let ch=null;
+    if(ENG.atk>0){
+      const n=Math.min(ENG.atk,TAKE_MAX),got=engDraw(cid,n);ch=new Set(ENG.chain);ch.delete(cid);
+      if(got>=10)for(const c of ch)if(ENG.stats[c])ENG.stats[c].feats.add("oc_attack10");
+      if(got>=15)for(const c of ch)if(ENG.stats[c])ENG.stats[c].feats.add("oc_bomb15");
+      ENG.atk=0;ENG.chain=[];
+      engEv("take",`${me}님이 ${got}장을 먹었어요.`,cid);
+    }else{engDraw(cid,1);engEv("draw",`${me}님이 한 장 뽑았어요.`,cid)}
+    ENG.suit=ENG.suit;   // a named suit stays until someone plays on it
+    const fin=engAfterDraw(cid);
+    if(ch&&ENG.out[cid])for(const c of ch)if(ENG.stats[c])ENG.stats[c].feats.add("oc_finisher");   // my attack made them go bust
+    if(fin){engPublish();return""}
+    engStep(1);engSetWatch();engPublish();return"";
+  }
+  if(a.k!=="play")return"알 수 없는 동작이에요.";
+  const c=a.c,i=hand.indexOf(c);
+  if(i<0)return"가지고 있지 않은 카드예요.";
+  const tab=engSt();if(!canPlay(tab,c))return"지금은 낼 수 없는 카드예요.";
+  if(cRank(c)==="7"&&!SUITS.includes(a.s))return"바꿀 무늬를 골라 주세요.";
+  const wasAtk=ENG.atk>0,hadTwo=hand.length===2,called=!!ENG.called[cid];
+  hand.splice(i,1);ENG.disc.push(c);ENG.lastCard=c;ENG.lastWho=cid;ENG.watch=null;ENG.suit=null;
+  let text=`${me}님이 ${eul(c)} 냈어요.`;
+  // effects
+  let step=1;
+  if(wasAtk&&isBlock(tab.top,c)){ENG.atk=0;ENG.chain=[];st.feats.add("oc_block");text=`${me}님이 ${ro(c)} 공격을 막았어요!`}
+  else if(isAttack(c)){
+    if(wasAtk){st.counters++;if(st.counters>=3)st.feats.add("oc_counter3")}
+    ENG.atk+=power(c);ENG.chain.push(cid);
+    text=wasAtk?`${me}님이 ${ro(c)} 받아쳤어요! 다음 사람은 ${ENG.atk}장`:`${me}님이 ${cardName(c)} 공격! 다음 사람은 ${ENG.atk}장`;
+  }else{
+    const r=cRank(c),active=engActive().length;
+    if(r==="7"){ENG.suit=a.s;st.sevens++;if(st.sevens>=5)st.feats.add("oc_seven5");text=`${me}님이 7을 내고 무늬를 ${SUIT_CH[a.s]} ${SUIT_NAME[a.s]}로 바꿨어요.`}
+    else if(r==="J"){step=2;text=`${me}님이 J! 다음 사람을 건너뛰어요.`}
+    else if(r==="Q"){ENG.dir=-ENG.dir;if(active===2)step=0;text=`${me}님이 Q! 순서가 거꾸로 바뀌었어요.`}
+    else if(r==="K"){step=0;text=`${me}님이 K! 한 번 더 내요.`}
+  }
+  if(cRank(c)==="K"){st.kRun++;if(st.kRun>=3)st.feats.add("oc_king3")}else st.kRun=0;
+  if(!hand.length){engEv("play",text,cid);engFinish(cid,"out");engPublish();return""}
+  // two cards, played one without calling first: take the penalty
+  if(hadTwo&&hand.length===1&&!called){
+    engEv("play",text,cid);engDraw(cid,CALL_PEN);
+    engEv("nocall",`${me}님이 라스트 카드를 외치지 않아서 ${CALL_PEN}장을 먹었어요.`,cid);
+    if(engAfterDraw(cid)){engPublish();return""}
+  }else engEv("play",text,cid);
+  engStep(step);engSetWatch();engPublish();return"";
+}
+// The table as everyone sees it (no hands)
+function engPublic(){
+  const counts={},called={},out={};
+  for(const c of ENG.order){counts[c]=ENG.hands[c].length;if(ENG.called[c]&&ENG.hands[c].length<=2)called[c]=true;if(ENG.out[c])out[c]=ENG.out[c]}
+  return{seq:ENG.seq,decks:ENG.decks||1,order:ENG.order.slice(),turn:engCur(),dir:ENG.dir,top:engTop(),under:ENG.disc.length>1?ENG.disc[ENG.disc.length-2]:null,suit:ENG.suit,atk:ENG.atk,
+    counts,called,out,deckN:ENG.deck.length,watch:ENG.watch,ev:ENG.ev,lastWho:ENG.lastWho};   // the event log is kept on each page
+}
+function engFinal(){
+  const rest=ENG.order.filter(c=>c!==ENG.winner);
+  const alive=rest.filter(c=>!ENG.out[c]).sort((a,b)=>ENG.hands[a].length-ENG.hands[b].length);
+  const bust=rest.filter(c=>ENG.out[c]).sort((a,b)=>ENG.out[b]-ENG.out[a]);
+  const list=[ENG.winner,...alive,...bust];
+  return list.map((c,i)=>({cid:c,name:ENG.names[c],rank:i+1,cards:ENG.hands[c].length,bust:!!ENG.out[c],feats:[...ENG.stats[c].feats]}));
+}
+
+/* ---------- playing: engine <-> network <-> screen ----------
+   The 방장 (or this page, against bots) runs ENG. Everyone else sends what they want to do in
+   their presence ({act:{gid,n,k,c,s,t}}, n always grows) and gets their own hand by direct message. */
+const BOT_NAMES={easy:["토끼봇","거북봇","다람봇"],normal:["여우봇","너구리봇","수달봇"],hard:["호랑봇","독수리봇","상어봇"]};
 const isBot=c=>typeof c==="string"&&/^bot[1-8]$/.test(c);
-const lvOf=c=>botLvOf(c);
-let ENG=null,actLast=0,pendingAct=null,sel=null,botLevel="normal";
+// bots move on the page that runs the game: always in a bot game, and in a room on the 방장's page
+const botsRun=()=>mode==="ai"||(mode==="online"&&runsGame());
+const lvOf=c=>mode==="ai"?botLevel:botLvOf(c);
+let actLast=0,pendingAct=null,sel=null,botLevel="normal",botGen=0,botTimers=[];
 let myHand=[],myHandGid=0,myHandSeq=0;
-const sentHand=new Map();
-const START_CHIPS=1000;
-const cval=c=>{const r=cRank(c);return r==="A"?11:["K","Q","J"].includes(r)?10:+r};
-function deck52(n){const d=[];for(let k=0;k<(n||1);k++){const m=k?"*":"";for(const s of SUITS)for(const r of RANKS)d.push(s+r+m)}return shuffle(d)}
-const runsGame=()=>!!G&&G.phase==="play"&&!!ENG&&ENG.gid===G.gid&&ownerCid()===myCid;
+const sentHand=new Map();   // cid -> "peer|seq" last sent
 function handNow(){return G&&G.phase!=="lobby"&&myHandGid===G.gid?myHand:[]}
-// things worth an achievement, noted per player while the game runs and handed out with the result
-function feat(c,id){if(!ENG.feats)ENG.feats={};const a=ENG.feats[c]||(ENG.feats[c]=[]);if(!a.includes(id))a.push(id)}
-function engEv(k,text,who){ENG.ev={n:(ENG.ev?ENG.ev.n:0)+1,k,text,who:who||null}}
 function engPublish(){
   ENG.seq++;
-  const ng={phase:ENG.over?"over":"play",gid:ENG.gid,players:G.players.map(p=>isBot(p.cid)&&p.lv?{cid:p.cid,name:p.name,bot:true,lv:p.lv}:{cid:p.cid,name:p.name}),st:gPublic()};
-  if(ENG.over)ng.final=gFinal().map(f=>{const u=f.cid===myCid?ACC.uid:uidOf(f.cid);if(isUUID(u))f.uid=u;return f});
+  const ng={phase:ENG.over?"over":"play",gid:ENG.gid,players:G.players.map(p=>({cid:p.cid,name:p.name})),st:engPublic()};
+  if(ENG.over)ng.final=engFinal().map(f=>{const u=f.cid===myCid?ACC.uid:mode==="online"?uidOf(f.cid):null;if(isUUID(u))f.uid=u;return f});
+  if(ENG.hands[myCid]){myHand=ENG.hands[myCid].slice();myHandGid=ENG.gid;myHandSeq=ENG.seq}   // before drawing the table
   commitG(ng);sendHands();saveEng();
+  if(mode==="ai")saveAi();
+  if(botsRun())botKick();
 }
 function sendHands(){
-  if(!ENG||!G||G.gid!==ENG.gid)return;const H=gHands();if(!H)return;
+  if(!ENG||!G||G.gid!==ENG.gid)return;
   for(const c of ENG.order){
-    const cards=H[c]||[];
-    if(c===myCid){myHand=cards.slice();myHandGid=ENG.gid;myHandSeq=ENG.seq;continue}
-    if(!T||isBot(c))continue;const p=peerByCid(c);if(!p)continue;
-    const k=p.peer+"|"+ENG.gid+"|"+ENG.hn+"|"+cards.join();if(sentHand.get(c)===k)continue;sentHand.set(c,k);
+    const cards=ENG.hands[c]||[];
+    if(c===myCid){myHand=cards.slice();myHandGid=ENG.gid;myHandSeq=ENG.seq;keepHand();continue}
+    if(mode!=="online"||!T||isBot(c))continue;
+    const p=peerByCid(c);if(!p)continue;
+    // someone with stand-in cards: wait (up to 8 s) for their real cards before sending anything,
+    // or their device would keep the stand-ins as its own copy
+    if(ENG.prov&&ENG.prov[c]){ENG.provSeen=ENG.provSeen||{};if(!ENG.provSeen[c])ENG.provSeen[c]=Date.now();if(Date.now()-ENG.provSeen[c]<8000)continue;delete ENG.prov[c]}
+    const k=p.peer+"|"+ENG.gid+"|"+cards.join();if(sentHand.get(c)===k)continue;sentHand.set(c,k);   // only when it changed
     T.dm(p.peer,{t:"hand",gid:ENG.gid,seq:ENG.seq,cards});
   }
 }
+let earlyHand=null;
 function onDm(from,m){
+  if(m&&m.t==="hand"&&G&&m.gid!==G.gid&&isInt(m.gid,1,2e9)){earlyHand={from,m,at:Date.now()};return}   // the table for it hasn't arrived yet
   if(!m||!G||m.gid!==G.gid)return;
   const p=peers.find(x=>x.peer===from),pc=p&&peerCid(p);if(!pc)return;
-  if(m.t==="handplease"){if(runsGame()){sentHand.delete(pc);sendHands()}return}
-  if(m.t!=="hand"||!isInt(m.seq,1,1e9)||!Array.isArray(m.cards)||m.cards.length>4||!m.cards.every(validCard))return;
-  if(pc!==ownerCid())return;
+  // a new 방장 asks for my cards to carry the game on; I answer only the 방장
+  // (it may ask before the change of 방장 reaches me: then its own newer table says it is the 방장)
+  if(m.t==="handreq"){const pg=p.presence&&p.presence.game,isNew=pc===ownerCid()||(pg&&pg.owner===pc&&pg.gid===G.gid&&validG(pg)&&better(pg,G));
+    // right after a refresh my cards may not have arrived yet: answer with the copy kept on this device
+    const mine=myHandGid===G.gid&&myHand.length?myHand:(savedHand(G.gid)||(myHandGid===G.gid?myHand:null));
+    if(isNew&&mine&&T)T.dm(from,{t:"myhand",gid:G.gid,cards:mine.slice()});return}
+  if(m.t==="handplease"){if(ownerCid()===myCid&&runsGame()&&ENG.hands[pc]){sentHand.delete(pc);sendHands()}return}
+  if(m.t==="myhand"&&runsGame()&&ENG.prov&&ENG.prov[pc]){engRestoreHand(pc,m.cards);return}
+  if(m.t==="myhand"){if(ownerCid()===myCid&&handPool.gid===m.gid&&Array.isArray(m.cards)&&m.cards.length<=60&&m.cards.every(validCard))handPool.set(pc,m.cards.slice());return}
+  if(m.t!=="hand"||!isInt(m.seq,1,1e9)||!Array.isArray(m.cards)||m.cards.length>60||!m.cards.every(validCard))return;
+  if(pc!==ownerCid())return;   // only the 방장 deals
   if(myHandGid===m.gid&&m.seq<myHandSeq)return;
-  myHand=m.cards;myHandGid=m.gid;myHandSeq=m.seq;render();
+  myHand=m.cards;myHandGid=m.gid;myHandSeq=m.seq;keepHand();render();
 }
-// my private cards should be here whenever the table says I hold some: ask again if they are not
-setInterval(()=>{
-  if(mode!=="online"||!G||G.phase!=="play"||!G.st||!T||runsGame()||!G.st.priv)return;
-  const need=G.st.priv[myCid]||0;if(need&&handNow().length!==need){const o=peerByCid(ownerCid());if(o)T.dm(o.peer,{t:"handplease",gid:G.gid})}
-},1500);
-function saveEng(){if(mode!=="online"||!ENG||!code)return;try{store.set("tg-eng-"+code,JSON.stringify(ENG))}catch(e){}}
-function loadEng(gid){try{const e=JSON.parse(store.get("tg-eng-"+code)||"null");if(!e||e.gid!==gid||!e.order||(G&&G.st&&e.seq<G.st.seq))return false;ENG=e;return true}catch(e){return false}}
+// keep the running game on the 방장's device so a refresh can carry on
+function saveEng(){
+  if(mode!=="online"||!ENG||!code)return;
+  try{store.set("oc-eng-"+code,JSON.stringify(Object.assign({},ENG,{stats:Object.fromEntries(Object.entries(ENG.stats).map(([k,v])=>[k,Object.assign({},v,{feats:[...v.feats]})]))})))}catch(e){}
+}
+// bot games are kept on this device too, so a refresh carries on (cleared when leaving)
+function saveAi(){
+  if(mode!=="ai"||!ENG||!G)return;
+  if(ENG.over){store.set("oc-ai","");return}
+  try{store.set("oc-ai",JSON.stringify({at:Date.now(),botLevel,G,eng:Object.assign({},ENG,{stats:Object.fromEntries(Object.entries(ENG.stats).map(([k,v])=>[k,Object.assign({},v,{feats:[...v.feats]})]))})}))}catch(e){}
+}
+function restoreAi(){
+  let d=null;try{d=JSON.parse(store.get("oc-ai")||"null")}catch(e){}
+  if(!d||!d.eng||!d.G||Date.now()-d.at>6*3600e3||!d.eng.hands||!d.eng.hands[myCid]){store.set("oc-ai","");return false}
+  for(const k in d.eng.stats)d.eng.stats[k].feats=new Set(d.eng.stats[k].feats||[]);
+  stopBot();mode="ai";botLevel=BOTLV[d.botLevel]?d.botLevel:"normal";ENG=d.eng;ENG.turnAt=Date.now();G=d.G;overDismissed=null;sel=null;
+  myHand=ENG.hands[myCid].slice();myHandGid=ENG.gid;myHandSeq=ENG.seq;
+  render();botKick();toast("하던 봇전을 이어서 해요.");return true;
+}
+// the 방장 removed a player during a game: their cards go back into the deck and they finish last
+function engRemove(cid){
+  if(!runsGame()||ENG.over||!ENG.hands[cid]||ENG.out[cid])return;
+  const wasTurn=engCur()===cid;engBust(cid);
+  ENG.ev.text=`${ENG.names[cid]}님이 내보내져서 게임에서 빠졌어요.`;ENG.log[ENG.log.length-1]=ENG.ev.text;
+  const act=engActive();if(act.length===1)engFinish(act[0],"last");
+  else{if(wasTurn)engStep(1);engSetWatch()}
+  engPublish();
+}
+function loadEng(gid){
+  try{const e=JSON.parse(store.get("oc-eng-"+code)||"null");if(!e||e.gid!==gid||!e.hands||(G&&G.st&&e.seq<G.st.seq))return false;
+    for(const k in e.stats)e.stats[k].feats=new Set(e.stats[k].feats||[]);ENG=e;return true}catch(e){return false}
+}
+// The page running the game sees the table holding an older state than its own (e.g. it was refreshed
+// and its first update went out before it heard the others, so they ignored it): send the current one
+// again. Without this every page waited on a different player's turn and the game froze.
+let reassertAt=0;
+function afterPeers(){
+  if(!runsGame()||mode!=="online"||!G.st||typeof G.st.seq!=="number")return;
+  if((G.st.seq<ENG.seq||seenV>G.v)&&Date.now()-reassertAt>1500){reassertAt=Date.now();diag("reassert",[G.st.seq,ENG.seq,G.v]);engPublish()}
+}
+const runsGame=()=>!!G&&G.phase==="play"&&!!ENG&&ENG.gid===G.gid&&(mode==="ai"||ownerCid()===myCid);
+// what I do: run it myself if my page runs the game, else ask the 방장
 function act(a){
   if(!G||G.phase!=="play")return;
-  if(runsGame()){const e=gAct(myCid,a);if(e)toast(e);else engPublish();render();return}
+  if(runsGame()){const e=engAct(myCid,a);if(e)toast(e);sel=null;render();return}
   if(mode!=="online"||!T)return;
-  actLast=Math.max(actLast+1,Date.now());pendingAct={n:actLast,seq:G.st.seq,at:Date.now()};
-  T.presence({act:Object.assign({gid:G.gid,n:actLast},a)}).catch(()=>{});render();
+  actLast=Math.max(actLast+1,Date.now());
+  pendingAct={n:actLast,seq:G.st.seq,at:Date.now()};
+  T.presence({act:Object.assign({gid:G.gid,n:actLast},a)}).catch(()=>{});
+  sel=null;render();
 }
+// the 방장 picks up everyone's requests
+/* My own cards are kept on this device too (per table). If the 방장 changes while I'm away (e.g.
+   everyone refreshed after an update), the new 방장 only has stand-in cards for me; when I'm back I
+   send these and get my real cards again. */
+function keepHand(){if(mode==="online"&&code&&myHandGid)store.set("oc-hand-"+code,JSON.stringify({gid:myHandGid,cards:myHand}))}
+function savedHand(gid){try{const h=JSON.parse(store.get("oc-hand-"+code)||"null");return h&&h.gid===gid&&Array.isArray(h.cards)&&h.cards.every(validCard)?h.cards:null}catch(e){return null}}
+// the 방장: someone who only had stand-in cards is back with their real ones
+function engRestoreHand(c,cards){
+  const cur=ENG.hands[c]||[];delete ENG.prov[c];
+  if(!Array.isArray(cards)||cards.length!==cur.length||!cards.every(validCard)||new Set(cards).size!==cards.length)return;
+  // the real cards may sit in the draw pile, in my stand-ins, or in another absent player's stand-ins
+  const take=new Set(cards),others=Object.keys(ENG.prov||{}).filter(q=>q!==c);
+  const holder=x=>ENG.deck.includes(x)||cur.includes(x)?"":others.find(q=>(ENG.hands[q]||[]).includes(x));
+  if(cards.some(x=>holder(x)===undefined))return;   // some were played or drawn by someone here meanwhile: keep the stand-ins
+  let spare=ENG.deck.concat(cur).filter(x=>!take.has(x));
+  for(const q of others){const h=ENG.hands[q];for(let i=0;i<h.length;i++)if(take.has(h[i])){if(!spare.length)return;h[i]=spare.splice(Math.floor(Math.random()*spare.length),1)[0]}}
+  ENG.deck=shuffle(spare);
+  ENG.hands[c]=cards.slice();ENG.stats[c]&&(ENG.stats[c].maxHand=Math.max(ENG.stats[c].maxHand,cards.length));
+  engPublish();
+}
+function askProv(){
+  if(mode!=="online"||!runsGame()||!ENG.prov||!T)return;
+  ENG.provAsk=ENG.provAsk||{};
+  for(const c in ENG.prov){const p=peerByCid(c);if(!p||Date.now()-(ENG.provAsk[c]||0)<2000)continue;ENG.provAsk[c]=Date.now();T.dm(p.peer,{t:"handreq",gid:ENG.gid})}
+  sendHands();   // gives up waiting after 8 s
+}
+setInterval(askProv,1000);
 function engIngest(){
-  if(mode!=="online"||!runsGame())return;let ch=false;
+  if(mode!=="online"||!runsGame())return;
   for(const p of peers){
-    if(p.sameTab)continue;const c=peerCid(p),a=p.presence&&p.presence.act;
+    if(p.sameTab)continue;
+    const c=peerCid(p),a=p.presence&&p.presence.act;
     if(!c||!a||typeof a!=="object"||a.gid!==ENG.gid||!isInt(a.n,1,1e15)||a.n<=(ENG.lastAct[c]||0))continue;
-    ENG.lastAct[c]=a.n;if(!gValidAct(a))continue;
-    if(!gAct(c,a))ch=true;
+    ENG.lastAct[c]=a.n;
+    if(!["play","draw","call","catch"].includes(a.k))continue;
+    if(a.k==="play"&&!validCard(a.c))continue;
+    engAct(c,{k:a.k,c:a.c,s:SUITS.includes(a.s)?a.s:undefined,t:typeof a.t==="string"?a.t:undefined,r:isInt(a.r,0,600000)?a.r:undefined});
   }
-  if(ch)engPublish();
+  sendHands();
 }
+// start a game (방장 online, or against bots)
 function startGame(players){
-  const gid=rid();gNew(gid,players);ENG.lastAct={};ENG.seq=0;sentHand.clear();
+  const gid=rid();
+  engNew(gid,players);
+  sentHand.clear();
   G=Object.assign({v:0},G,{players:players.map(p=>isBot(p.cid)&&p.lv?{cid:p.cid,name:p.name,bot:true,lv:p.lv}:{cid:p.cid,name:p.name})});
   engPublish();
 }
-/* The 방장 role moved to me in the middle of a game (the old 방장 left for good): the hidden cards went
-   with them, so the hand in play is called off and the game ends on the chips everyone can see. */
-let engLostAt=0;
-function engGuard(){
-  if(mode!=="online"||!G||G.phase!=="play"||!G.st)return;
-  if(ownerCid()!==myCid){if(ENG&&ENG.gid===G.gid&&!ENG.over)ENG=null;engLostAt=0;return}
-  if(ENG&&ENG.gid===G.gid){engLostAt=0;return}
-  if(loadEng(G.gid)){engLostAt=0;sentHand.clear();engPublish();return}
-  if(!engLostAt){engLostAt=Date.now();return}
-  if(Date.now()-engLostAt<4000)return;engLostAt=0;
-  const st=G.st,list=st.order.map(c=>({cid:c,name:(G.players.find(p=>p.cid===c)||{}).name||(st.names&&st.names[c])||"?",chips:(st.chips[c]||0)+(st.inpot&&st.inpot[c]||0)})).sort((a,b)=>b.chips-a.chips);
-  list.forEach((x,i)=>{x.rank=i&&list[i-1].chips===x.chips?list[i-1].rank:i+1;const u=x.cid===myCid?ACC.uid:uidOf(x.cid);if(isUUID(u))x.uid=u});
-  commitG({phase:"over",gid:G.gid,players:G.players,st:Object.assign({},st,{phase:"over",note:"방장이 나가서 지금 칩으로 순위를 정했어요."}),final:list});
-  toast("방장이 나가서 지금 칩으로 게임을 마쳤어요.");
+// A player who dropped is waited for: the others play on until it's that player's turn, then wait.
+
+
+/* ---------- bots ---------- */
+function stopBot(){botGen++;for(const t of botTimers)clearTimeout(t);botTimers=[]}
+function botWait(ms,fn){const g=botGen;botTimers.push(setTimeout(()=>{if(g===botGen&&botsRun()&&ENG&&!ENG.over)fn()},ms))}
+// call: how long a bot takes to say "라스트 카드" (you can catch it before that); catchAt: how long it
+// gives you before catching you. Both sides get about the same time.
+const BOTLV={easy:{think:[1300,1900],call:[2800,3600],forget:.3,catchAt:3600},normal:{think:[900,1400],call:[2000,2600],forget:.08,catchAt:2300},hard:{think:[650,1050],call:[1500,1900],forget:0,catchAt:1600}};
+const rnd=([a,b])=>a+Math.random()*(b-a);
+function botKick(){
+  stopBot();
+  if(!botsRun()||!ENG||ENG.over)return;
+  const cur=engCur(),seq=ENG.seq,L=BOTLV[lvOf(cur)]||BOTLV.normal;
+  // a person is about to go down to one card without calling: the sharpest bot still in may catch them
+  const w=ENG.watch;
+  if(w&&!isBot(w.cid)){const bs=ENG.order.filter(c=>isBot(c)&&!ENG.out[c]).sort((a,b)=>(BOTLV[lvOf(a)]||BOTLV.normal).catchAt-(BOTLV[lvOf(b)]||BOTLV.normal).catchAt);
+    const b=bs[0];if(b){const t=w.cid,at=w.at;botWait((BOTLV[lvOf(b)]||BOTLV.normal).catchAt+Math.random()*700,()=>{if(ENG.watch&&ENG.watch.cid===t&&ENG.watch.at===at){engAct(b,{k:"catch",t});render()}})}}
+  if(!isBot(cur))return;
+  const h=ENG.hands[cur];
+  if(h.length===2&&!ENG.called[cur]&&legalOf(engSt(),h).length&&Math.random()>=L.forget){
+    botWait(rnd(L.call),()=>{if(ENG.seq===seq&&engCur()===cur){engAct(cur,{k:"call"});render()}});return;
+  }
+  botWait(rnd(L.think),()=>{if(ENG.seq!==seq||engCur()!==cur)return;const a=botChoose(cur);engAct(cur,a);render()});
 }
-setInterval(()=>{if(mode==="online")engGuard()},1000);
-function afterPeers(){
-  if(!runsGame()||!G.st||typeof G.st.seq!=="number")return;
-  if((G.st.seq<ENG.seq||seenV>G.v)&&Date.now()-(afterPeers.t||0)>1500){afterPeers.t=Date.now();engPublish()}
+function botChoose(cid){
+  const botLevel=lvOf(cid);   // this bot's own level
+  const h=ENG.hands[cid],st=engSt(),legal=legalOf(st,h);
+  if(!legal.length)return{k:"draw"};
+  const suitPick=rest=>{const n={S:0,H:0,D:0,C:0};for(const c of rest)if(!isJoker(c))n[cSuit(c)]++;return SUITS.reduce((a,b)=>n[b]>n[a]?b:a,SUITS[Math.floor(Math.random()*4)])};
+  const play=c=>({k:"play",c,s:cRank(c)==="7"?suitPick(h.filter(x=>x!==c)):undefined});
+  if(botLevel==="easy"){
+    if(st.atk>0&&Math.random()<.35)return{k:"draw"};
+    return play(legal[Math.floor(Math.random()*legal.length)]);
+  }
+  if(st.atk>0){
+    const blk=legal.find(c=>isBlock(st.top,c));if(blk)return play(blk);
+    // answer with the weakest card that works; a hard bot takes a small hit rather than spend a joker
+    const cs=legal.filter(c=>isAttack(c)).sort((a,b)=>power(a)-power(b));
+    if(botLevel==="hard"&&st.atk<=2&&cs.length&&isJoker(cs[0])&&h.length<8)return{k:"draw"};
+    return cs.length?play(cs[0]):{k:"draw"};
+  }
+  const act=engActive(),n=act.length,i=act.indexOf(cid),next=act[(i+ENG.dir+n)%n],nextN=ENG.hands[next].length;
+  const cnt={S:0,H:0,D:0,C:0};for(const c of h)if(!isJoker(c))cnt[cSuit(c)]++;
+  let best=null,bs=-1e9;
+  for(const c of legal){
+    const r=cRank(c);let s=0;
+    if(!isJoker(c))s+=cnt[cSuit(c)]*1.2;
+    if(isAttack(c))s+=nextN<=2?9:(botLevel==="hard"?-4:-2)+(h.length<=3?4:0);
+    if(isJoker(c))s-=3;
+    if(r==="J")s+=nextN<=2?7:1;
+    if(r==="Q")s+=nextN<=2?5:.5;
+    if(r==="K"){const rest=h.filter(x=>x!==c);s+=legalOf({top:c,suit:null,atk:0},rest).length?4:-3}
+    if(r==="7")s+=-1.5+(legal.length===1?3:0);
+    s+=Math.random()*(botLevel==="hard"?.6:1.6);
+    if(s>bs){bs=s;best=c}
+  }
+  return play(best);
 }
-function engRemove(cid){if(!runsGame()||ENG.over)return;gDrop(cid);engPublish()}
-// deadlines and bots, on the page that runs the game
-setInterval(()=>{if(runsGame()&&!ENG.over){let ch=false;try{ch=gTick(Date.now())}catch(e){}if(ch)engPublish()}},400);
-function stopBot(){}
-function startAI(){toast("방을 만든 뒤 대기실에서 🤖 봇 추가를 눌러 봇과 할 수 있어요.")}
-function restoreAi(){return false}
+function startAI(level,bots){
+  let nick=($("nick").value.trim()||myName||"나").slice(0,12);
+  if(badKind(nick)==="abuse"){$("homeMsg").textContent="닉네임에 쓸 수 없는 말이 있어요.";$("nick").focus();return}
+  if(BAN.info){$("banned").hidden=false;return}
+  myName=nick;store.set("yd-nick",nick);
+  stopBot();botLevel=BOTLV[level]?level:"normal";store.set("oc-ailevel",botLevel);store.set("oc-aibots",String(bots));
+  mode="ai";overDismissed=null;sel=null;G=null;ENG=null;store.set("oc-last-"+myCid,"");
+  const names=shuffle(BOT_NAMES[botLevel].slice());
+  const players=[{cid:myCid,name:nick}];for(let i=0;i<bots;i++)players.push({cid:"bot"+(i+1),name:names[i]});
+  G={v:0,phase:"lobby",players};startGame(players);
+}
 function fanfare(vol){
   if(!ready())return;const c=S.ctx,t0=c.currentTime+.02;
   [[523.25,0],[659.25,.09],[783.99,.18],[1046.5,.27],[1318.5,.42]].forEach(([f,d],i)=>{
@@ -1029,144 +1384,69 @@ function blip(f1,f2,dur,vol,type,delay){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(S.master);o.start(t);o.stop(t+dur+.03);
 }
-// what each round did to everyone's chips, for the table shown when the game ends
-function histPush(d){if(!ENG.hist)ENG.hist=[];const c={};for(const k of ENG.order)c[k]=ENG.chips[k]|0;ENG.hist.push({d,c});if(ENG.hist.length>30)ENG.hist.shift()}
-function roundTableHTML(unit){
-  const st=G&&G.st,h=st&&st.hist;if(!Array.isArray(h)||!h.length)return"";
-  const f=G.final||[],cols=st.order.slice().sort((a,b)=>((f.find(x=>x.cid===a)||{}).rank||9)-((f.find(x=>x.cid===b)||{}).rank||9));
-  const nm=c=>esc(((G.players.find(p=>p.cid===c)||f.find(p=>p.cid===c)||{}).name||(st.names&&st.names[c])||"?")),cell=v=>v>0?`<td class="up">+${v}</td>`:v<0?`<td class="dn">${v}</td>`:v===0?'<td class="z">0</td>':'<td class="z">-</td>';
-  return`<h3 class="rth">${unit}별 기록</h3><div class="rtwrap"><table class="rtable"><thead><tr><th>${unit}</th>${cols.map(c=>`<th>${nm(c)}</th>`).join("")}</tr></thead><tbody>${
-    h.map((r,i)=>`<tr><th>${i+1}</th>${cols.map(c=>cell(r.d[c])).join("")}</tr>`).join("")}</tbody><tfoot><tr><th>최종 칩</th>${cols.map(c=>`<td><b>${(f.find(x=>x.cid===c)||{}).chips??"-"}</b></td>`).join("")}</tr><tr><th>순위</th>${cols.map(c=>`<td>${(f.find(x=>x.cid===c)||{}).rank||"-"}등</td>`).join("")}</tr></tfoot></table></div>`;
-}
-function showRoundTable(unit){let rt=$("roundTable");if(!rt){rt=document.createElement("div");rt.id="roundTable";$("rank").insertAdjacentElement("afterend",rt)}rt.innerHTML=roundTableHTML(unit)}
-// final ranking by chips (ties share a place); players who went broke earlier come last, in the order they left
-function chipRanking(){
-  const list=ENG.order.map(c=>({cid:c,name:ENG.names[c],chips:Math.max(0,ENG.chips[c]|0),out:ENG.out[c]||0}));
-  list.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||b.chips-a.chips||b.out-a.out);
-  list.forEach((x,i)=>{const p=list[i-1];x.rank=i&&((!x.out&&!p.out&&p.chips===x.chips))?p.rank:i+1});
-  return list.map(x=>({cid:x.cid,name:x.name,rank:x.rank,chips:x.chips,feats:((ENG.feats&&ENG.feats[x.cid])||[]).slice(0,12)}));
-}
 
-/* ---------- blackjack ----------
-   Up to four players against the dealer, each starting with 1,000 chips. A game is six rounds; whoever
-   holds the most chips at the end wins. A round: everyone bets, two cards each (the dealer hides one),
-   then in turn 히트 / 스탠드 / 더블. The dealer draws to 17. A two-card 21 pays 3:2. All cards but the
-   dealer's hidden one are open, so nothing is sent privately. */
-const BJ={rounds:6,bets:[10,50,100,200],betMs:20000,turnMs:25000,showMs:5200};
-function bjTotal(cards){let t=0,a=0;for(const c of cards){const v=cval(c);t+=v;if(v===11)a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
-const bjIn=()=>ENG.order.filter(c=>!ENG.out[c]);
-function gNew(gid,players){
-  const order=players.map(p=>p.cid),names={},chips={};
-  for(const p of players){names[p.cid]=p.name;chips[p.cid]=START_CHIPS}
-  ENG={gid,seq:0,hn:0,feats:{},fs:{},order,names,chips,out:{},outN:0,round:0,phase:"",bets:{},hands:{},stat:{},dealer:[],reveal:false,turn:null,deck:[],dl:0,res:{},ev:null,over:false,lastAct:{},stepAt:0,botAt:{}};
-  bjRound();
-}
-function bjRound(){
-  ENG.round++;ENG.hn++;ENG.phase="bet";ENG.dbl={};ENG.allb={};ENG.bets={};ENG.hands={};ENG.stat={};ENG.dealer=[];ENG.reveal=false;ENG.turn=null;ENG.res={};ENG.botAt={};
-  if(ENG.deck.length<60)ENG.deck=deck52(4);
-  ENG.dl=Date.now()+BJ.betMs;engEv("round",`${ENG.round}라운드 · 베팅해 주세요.`);
-}
-function bjDeal(){
-  for(const c of bjIn()){if(!ENG.bets[c])ENG.bets[c]=Math.min(10,ENG.chips[c]);ENG.hands[c]=[ENG.deck.pop(),ENG.deck.pop()];ENG.stat[c]=bjTotal(ENG.hands[c]).t===21?"bj":"play"}
-  ENG.dealer=[ENG.deck.pop(),ENG.deck.pop()];ENG.phase="turn";engEv("deal","카드를 나눠 줬어요.");bjNext(null);
-}
-function bjNext(after){
-  const ins=bjIn();let i=after?ins.indexOf(after)+1:0;
-  while(i<ins.length&&ENG.stat[ins[i]]!=="play")i++;
-  if(i<ins.length){ENG.turn=ins[i];ENG.dl=Date.now()+BJ.turnMs;ENG.botAt={};return}
-  ENG.turn=null;ENG.phase="dealer";ENG.reveal=true;ENG.stepAt=Date.now()+900;engEv("dealer","딜러 차례예요.");
-}
-function bjSettle(){
-  const d=bjTotal(ENG.dealer),dbj=d.t===21&&ENG.dealer.length===2;
-  for(const c of bjIn()){
-    const h=ENG.hands[c],v=bjTotal(h).t,b=ENG.bets[c],s=ENG.stat[c];let w=0,why="";
-    if(s==="bust"){w=-b;why="버스트"}
-    else if(s==="bj"){if(dbj){w=0;why="무승부"}else{w=Math.floor(b*1.5);why="블랙잭!"}}
-    else if(dbj){w=-b;why="딜러 블랙잭"}
-    else if(d.t>21){w=b;why="딜러 버스트"}
-    else if(v>d.t){w=b;why="승"}else if(v<d.t){w=-b;why="패"}else{w=0;why="무승부"}
-    ENG.chips[c]+=w;ENG.res[c]={d:w,why};
-    const f=ENG.fs[c]||(ENG.fs[c]={streak:0,lost:0});
-    if(w>0){f.streak++;if(s==="bj")feat(c,"bj_natural");if(ENG.dbl[c])feat(c,"bj_double_win");if(h.length>=5)feat(c,"bj_five");if(ENG.allb[c])feat(c,"bj_allin_win");if(f.streak>=4)feat(c,"bj_streak4")}
-    else if(w<0){f.streak=0;f.lost++}
-    if(h.length>=3&&v===21)feat(c,"bj_21_3");
-    if(ENG.chips[c]<=0){ENG.chips[c]=0;ENG.out[c]=++ENG.outN}
+/* My cards must match the count everyone sees. If they don't (a private message got lost, or the
+   cards came before the table), use the early copy or ask the 방장 to send them again. */
+let handAskAt=0;
+setInterval(()=>{
+  if(mode!=="online"||!G||G.phase!=="play"||!G.st||!T||runsGame())return;
+  const st=G.st;if(!st.order.includes(myCid)||(st.out&&st.out[myCid]))return;
+  if(earlyHand&&earlyHand.m.gid===G.gid){const e=earlyHand;earlyHand=null;onDm(e.from,e.m)}
+  const ok=myHandGid===G.gid&&myHand.length===st.counts[myCid];
+  if(ok){handAskAt=0;return}
+  if(!handAskAt){handAskAt=Date.now();return}           // give a normal update a moment to arrive
+  if(Date.now()-handAskAt<1500)return;
+  const o=peerByCid(ownerCid());if(o){T.dm(o.peer,{t:"handplease",gid:G.gid});handAskAt=Date.now()}
+},500);
+
+/* ---------- a new 방장 carries on the game ----------
+   The 방장 who ran the game dropped and the role passed on. Nobody else ever had the whole game, so
+   the new 방장 asks each player for their own cards (privately) and rebuilds it from those plus the
+   table everyone sees. Cards of someone who is gone (usually the old 방장) are unknown: they get the
+   same number of cards from what is left. */
+const handPool=new Map();handPool.gid=0;
+let engLostAt=0;
+function askHands(){
+  if(!T||!G||!G.st)return;
+  for(const c of G.st.order){
+    if(c===myCid||isBot(c)||handPool.has(c)||(G.st.out&&G.st.out[c]))continue;
+    const p=peerByCid(c);if(p)T.dm(p.peer,{t:"handreq",gid:G.gid});
   }
-  {const d={};for(const c of ENG.order)d[c]=ENG.res[c]?ENG.res[c].d:null;histPush(d)}
-  ENG.phase="settle";ENG.dl=Date.now()+BJ.showMs;engEv("settle",`딜러 ${d.t>21?"버스트":d.t}${dbj?" (블랙잭)":""}`);
 }
-function bjEnd(){ENG.over=true;ENG.phase="over";ENG.turn=null;
-  for(const c of ENG.order){if(ENG.chips[c]>=2000)feat(c,"bj_2000");const f=ENG.fs[c];if(f&&!f.lost&&ENG.round>=BJ.rounds&&!ENG.out[c])feat(c,"bj_perfect")}
-  const f=chipRanking();engEv("win",`${f[0].name}님이 칩 ${f[0].chips}개로 1등!`,f[0].cid)}
-function gPublic(){
-  const dealer=ENG.reveal?ENG.dealer.slice():ENG.dealer.map((c,i)=>i===1?"??":c);
-  return{game:"bj",names:Object.assign({},ENG.names),order:ENG.order.slice(),seq:ENG.seq,round:ENG.round,rounds:BJ.rounds,phase:ENG.phase,turn:ENG.turn,dl:ENG.dl,chips:Object.assign({},ENG.chips),bets:Object.assign({},ENG.bets),
-    hands:JSON.parse(JSON.stringify(ENG.hands)),stat:Object.assign({},ENG.stat),dealer,res:JSON.parse(JSON.stringify(ENG.res)),out:Object.assign({},ENG.out),ev:ENG.ev,hist:ENG.over?ENG.hist||[]:undefined};
+function engGuard(){
+  if(mode!=="online"||!G||G.phase!=="play"||!G.st)return;
+  if(ownerCid()!==myCid){if(ENG&&ENG.gid===G.gid&&!ENG.over)ENG=null;engLostAt=0;return}   // someone else runs it now
+  if(ENG&&ENG.gid===G.gid){engLostAt=0;return}
+  // my own saved copy (I am the 방장 and refreshed): carry on, and send the table again in case
+  // the last change never went out before the page closed
+  if(loadEng(G.gid)){engLostAt=0;sentHand.clear();ENG.turnAt=Date.now();engPublish();return}
+  if(!engLostAt||handPool.gid!==G.gid){engLostAt=Date.now();handPool.clear();handPool.gid=G.gid;askHands();return}
+  const pr=presentCids(),need=G.st.order.filter(c=>c!==myCid&&!isBot(c)&&!(G.st.out&&G.st.out[c])&&pr.has(c));
+  // everyone here must answer (we keep asking); only someone gone for good is given new cards
+  if(need.every(c=>handPool.has(c))||Date.now()-engLostAt>20000){engLostAt=0;engRebuild();return}
+  askHands();
 }
-const gFinal=()=>chipRanking();
-const gHands=()=>null;
-const gValidAct=a=>["bet","hit","stand","double"].includes(a.k)&&(a.k!=="bet"||isInt(a.v,1,1e6));
-function gAct(cid,a){
-  if(!ENG||ENG.over)return"게임이 끝났어요.";
-  if(!ENG.order.includes(cid)||ENG.out[cid])return"참가하지 않은 사람이에요.";
-  if(a.k==="bet"){
-    if(ENG.phase!=="bet")return"지금은 베팅할 수 없어요.";if(ENG.bets[cid])return"";
-    const v=Math.max(Math.min(10,ENG.chips[cid]),Math.min(a.v|0,ENG.chips[cid],500));ENG.bets[cid]=v;if(v===ENG.chips[cid]&&v>=100)ENG.allb[cid]=true;
-    engEv("bet",`${ENG.names[cid]}님 ${v}칩 베팅`,cid);
-    if(bjIn().every(c=>ENG.bets[c]))bjDeal();return"";
-  }
-  if(ENG.phase!=="turn"||ENG.turn!==cid)return"내 차례가 아니에요.";
-  const h=ENG.hands[cid];
-  if(a.k==="stand"){ENG.stat[cid]="stand";engEv("stand",`${ENG.names[cid]}님 스탠드 (${bjTotal(h).t})`,cid);bjNext(cid);return""}
-  if(a.k==="double"){
-    if(h.length!==2||ENG.chips[cid]<ENG.bets[cid]*2)return"지금은 더블을 할 수 없어요.";
-    ENG.bets[cid]*=2;ENG.dbl[cid]=true;h.push(ENG.deck.pop());const v=bjTotal(h).t;ENG.stat[cid]=v>21?"bust":"stand";
-    engEv("double",`${ENG.names[cid]}님 더블! ${v>21?"버스트":v}`,cid);bjNext(cid);return"";
-  }
-  h.push(ENG.deck.pop());const v=bjTotal(h).t;
-  if(v>21){ENG.stat[cid]="bust";engEv("bust",`${ENG.names[cid]}님 버스트 (${v})`,cid);bjNext(cid)}
-  else if(v===21){ENG.stat[cid]="stand";engEv("hit",`${ENG.names[cid]}님 21!`,cid);bjNext(cid)}
-  else{engEv("hit",`${ENG.names[cid]}님 히트 (${v})`,cid);ENG.dl=Date.now()+BJ.turnMs;ENG.botAt={}}
-  return"";
-}
-// someone removed from the room: they lose their bet and leave the game
-function gDrop(cid){
-  if(!ENG.order.includes(cid)||ENG.out[cid])return;ENG.chips[cid]=0;ENG.out[cid]=++ENG.outN;
-  if(ENG.phase==="turn"&&ENG.turn===cid){ENG.stat[cid]="bust";bjNext(cid)}
-  if(!bjIn().length)bjEnd();
-}
-function bjBotBet(c){const ch=ENG.chips[c],lv=lvOf(c);let v=lv==="easy"?[10,50,50,100][Math.floor(Math.random()*4)]:lv==="hard"?Math.round(ch*.1/10)*10:Math.round(ch*.06/10)*10;return Math.max(10,Math.min(v,ch,500))}
-function bjBotMove(c){
-  const h=ENG.hands[c],{t,soft}=bjTotal(h),up=cval(ENG.dealer[0]),lv=lvOf(c);
-  if(lv==="easy")return t<14||(t<16&&Math.random()<.5)?"hit":"stand";
-  let m;
-  if(soft)m=t<=17?"hit":t===18?(up>=9?"hit":"stand"):"stand";
-  else if(t<=11)m="hit";else if(t===12)m=up>=4&&up<=6?"stand":"hit";else if(t<=16)m=up<=6?"stand":"hit";else m="stand";
-  if(lv==="hard"&&h.length===2&&!soft&&(t===11||(t===10&&up<10))&&ENG.chips[c]>=ENG.bets[c]*2)m="double";
-  if(lv==="normal"&&t>=12&&t<=16&&Math.random()<.18)m=m==="hit"?"stand":"hit";
-  return m;
-}
-function gTick(now){
-  if(ENG.phase==="bet"){
-    let ch=false;
-    for(const c of bjIn())if(isBot(c)&&!ENG.bets[c]){if(!ENG.botAt[c])ENG.botAt[c]=now+800+Math.random()*1800;else if(now>=ENG.botAt[c]){gAct(c,{k:"bet",v:bjBotBet(c)});ch=true;if(ENG.phase!=="bet")return true}}
-    if(now>ENG.dl){bjDeal();return true}return ch;
-  }
-  if(ENG.phase==="turn"){
-    const c=ENG.turn;
-    if(isBot(c)){if(!ENG.botAt[c])ENG.botAt[c]=now+900+Math.random()*900;else if(now>=ENG.botAt[c]){ENG.botAt={};gAct(c,{k:bjBotMove(c)});return true}return false}
-    if(now>ENG.dl){gAct(c,{k:"stand"});return true}return false;
-  }
-  if(ENG.phase==="dealer"){
-    if(now<ENG.stepAt)return false;
-    const need=bjIn().some(c=>ENG.stat[c]==="stand")&&bjTotal(ENG.dealer).t<17;
-    if(need){ENG.dealer.push(ENG.deck.pop());ENG.stepAt=now+850;engEv("dealerhit",`딜러 ${bjTotal(ENG.dealer).t}`);return true}
-    bjSettle();return true;
-  }
-  if(ENG.phase==="settle"&&now>ENG.dl){
-    if(ENG.round>=BJ.rounds||bjIn().length===0)bjEnd();else bjRound();return true;
-  }
-  return false;
+setInterval(()=>{if(mode==="online")engGuard()},1000);
+function engRebuild(){
+  const st=G.st,order=st.order.slice(),hands={},used=new Set();
+  const put=(c,cards)=>{const ok=(cards||[]).filter(x=>validCard(x)&&!used.has(x));ok.forEach(x=>used.add(x));hands[c]=ok};
+  put(myCid,myHandGid===G.gid?myHand:[]);
+  for(const [c,cards] of handPool)if(order.includes(c)&&c!==myCid)put(c,cards);
+  const disc=[];used.add(st.top);if(st.under&&validCard(st.under)&&!used.has(st.under)){disc.push(st.under);used.add(st.under)}disc.push(st.top);
+  const decks=st.decks===2?2:1,rest=shuffle(newDeck(decks).filter(x=>!used.has(x)));
+  const prov={};
+  for(const c of order){if(hands[c]&&(handPool.has(c)||c===myCid))continue;const n=st.out&&st.out[c]?0:(st.counts[c]||0);hands[c]=rest.splice(0,n);if(n)prov[c]=true}
+  const stats={};for(const c of order)stats[c]={drew:0,maxHand:hands[c].length,counters:0,sevens:0,kRun:0,feats:new Set()};
+  // requests already sitting in everyone's presence belong to the old game: don't replay them
+  const lastAct={};for(const p of peers){const c=peerCid(p),a=p.presence&&p.presence.act;if(c&&a&&isInt(a.n,1,1e15))lastAct[c]=a.n}
+  const names=Object.fromEntries(G.players.map(p=>[p.cid,p.name]));for(const c of order)if(!names[c])names[c]="?";
+  const outs=Object.values(st.out||{}).map(Number).filter(n=>n>0);
+  ENG={gid:G.gid,seq:st.seq,decks,deck:rest,disc,hands,order,names,turn:Math.max(0,order.indexOf(st.turn)),dir:st.dir===-1?-1:1,atk:Math.max(0,st.atk|0),chain:[],
+    suit:SUITS.includes(st.suit)?st.suit:null,prov,called:Object.assign({},st.called||{}),out:Object.assign({},st.out||{}),outN:outs.length?Math.max(...outs):0,watch:null,stats,lastAct,
+    log:[],ev:{n:((st.ev&&st.ev.n)||0)+1,k:"takeover",text:`${myName}님이 방장을 이어받아서 하던 판을 이어가요.`,who:myCid},turnAt:Date.now(),over:false,lastWho:st.lastWho||null};
+  if(ENG.out[engCur()])engStep(1);
+  engSetWatch();sentHand.clear();handPool.clear();engPublish();
+  toast("방장을 이어받았어요. 하던 판을 그대로 이어가요.");
 }
 
 // screen theme: auto (follow the phone), light, dark; kept on this device
@@ -1192,7 +1472,7 @@ function renderLobby(){
   if(!G){$("readyBtn").hidden=true;$("startBtn").hidden=true;$("specBtn").hidden=true;$("specList").hidden=true;if(!$("lobbyMsg").textContent)$("lobbyMsg").textContent="테이블을 찾는 중…";return}
   clearTimeout(joinTimer);
   const host=ownerCid(),amHost=isOwner(),pub=G.pub!==false;
-  $("lobbyTitle").textContent=G.title||"블랙잭 테이블";
+  $("lobbyTitle").textContent=G.title||"원카드 테이블";
   // room settings line; the 방장 can flip public/private here
   const info=$("lobbyInfo");info.innerHTML="";
   info.insertAdjacentHTML("beforeend",`<span class="tag${pub?" ok":""}">${pub?"공개방":"비공개방"}</span> ${G.lock?`<span class="tag"><span class="lock">${LOCK}</span> 비밀번호</span> `:""}`);
@@ -1229,10 +1509,10 @@ function renderLobby(){
   if(myCid===host){
     $("readyBtn").hidden=true;$("startBtn").hidden=false;
     $("addBotBtn").hidden=false;$("addBotBtn").disabled=G.players.length>=MAXP;
-    $("startBtn").disabled=!allReady;
-    $("startBtn").textContent=G.players.length===1?"혼자 시작":`게임 시작 (${G.players.length}명)`;
+    $("startBtn").disabled=!allReady||G.players.length<2;
+    $("startBtn").textContent=G.players.length===1?"2명부터 시작":`게임 시작 (${G.players.length}명)`;
     const notReady=G.players.filter(p=>p.cid!==host&&!p.ready).map(p=>p.name);
-    $("lobbyMsg").textContent=allReady?(G.players.length===1?"친구를 기다리거나 🤖 봇 추가로 봇과 할 수 있어요(1~4명). 코드를 보낸 뒤에는 이 화면으로 돌아와 주세요. 다른 앱에 가 있으면(특히 아이폰) 연결이 멈춰서 친구가 들어오지 못해요.":"모두 준비됐어요. 시작해 주세요."):`준비를 기다리는 중: ${notReady.join(", ")}`;
+    $("lobbyMsg").textContent=allReady?(G.players.length===1?"친구를 기다리거나 🤖 봇 추가로 봇과 할 수 있어요(2~8명). 코드를 보낸 뒤에는 이 화면으로 돌아와 주세요. 다른 앱에 가 있으면(특히 아이폰) 연결이 멈춰서 친구가 들어오지 못해요.":"모두 준비됐어요. 시작해 주세요."):`준비를 기다리는 중: ${notReady.join(", ")}`;
   }else{
     $("startBtn").hidden=true;$("addBotBtn").hidden=true;$("readyBtn").hidden=!seated();
     $("readyBtn").textContent=myReady?"준비 취소":"준비";
@@ -1293,66 +1573,151 @@ function sfx(k){
   else if(k==="win"){[523,659,784,1047].forEach((f,i)=>tone(t+i*.12,f,.35,.4))}
 }
 
-/* ---------- the blackjack screen ---------- */
+/* ---------- the game screen ---------- */
+// only touch the page when a part actually changed (render runs on every chat line or presence update)
 function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
-let lastEvN=0,lastGid=0,shoutT=0,turnDing=0;
-function shout(t,k){const el=$("shout");el.textContent=t;el.className="shout"+(k?" k-"+k:"");el.hidden=false;void el.offsetWidth;el.classList.add("in");clearTimeout(shoutT);shoutT=setTimeout(()=>{el.hidden=true},1500)}
-function bjCards(cards,face,back){return cards.map(c=>c==="??"?backHTML(back||null):cardHTML(c,face||null)).join("")}
+let lastEvN=0,lastGid=0,dealAnim=0,lastGidSeen=0,shoutT=0,turnDing=0,prevTurn=null;const evLog=[];
+function shout(t,k){const el=$("shout");el.textContent=t;el.className="shout"+(k?" k-"+k:"");el.hidden=false;void el.offsetWidth;el.classList.add("in");clearTimeout(shoutT);shoutT=setTimeout(()=>{el.hidden=true;el.classList.remove("in")},1800)}
+function seatOrder(){
+  const o=G.st.order,i=o.indexOf(myCid);
+  return i<0?o.slice():o.slice(i+1).concat(o.slice(0,i));
+}
 function renderGame(){
   show("game");
-  const st=G.st;if(!st)return;
-  const over=G.phase==="over",meIn=st.order.includes(myCid)&&seated()&&!(st.out&&st.out[myCid]),pr=presentCids();
-  if(G.gid!==lastGid){lastGid=G.gid;lastEvN=0;sfx("deal")}
+  const st=G.st;if(!st){return}
+  const over=G.phase==="over",meIn=st.order.includes(myCid)&&(mode==="ai"||seated());
+  const pr=presentCids(),cur=st.turn,hand=sortHandBy(handNow(),sortMode,G.phase==="play"&&st.turn===myCid?st:null),curAway=mode==="online"&&!isBot(cur)&&!pr.has(cur)&&!over;
+  // new events: sounds and a little motion
+  if(G.gid!==lastGid){lastGid=G.gid;lastEvN=0;dealAnim=Date.now();sel=null;peek=null;sfx("deal");evLog.length=0}
   const ev=st.ev||{};
   if(ev.n&&ev.n!==lastEvN){
-    if(lastEvN)sfx(ev.k==="deal"?"deal":ev.k==="hit"||ev.k==="double"||ev.k==="dealerhit"?"play":ev.k==="bust"?"catch":ev.k==="settle"?"call":ev.k==="win"?"win":ev.k==="bet"?"draw":"turn");
-    lastEvN=ev.n;
-    if(ev.k==="settle"&&st.res&&st.res[myCid]){const r=st.res[myCid];shout(r.d>0?`+${r.d} ${r.why}`:r.d<0?`${r.d} ${r.why}`:r.why,r.d>0?"call":r.d<0?"catch":"")}
-    if(ev.k==="win")fanfare(ev.who===myCid?1:.5);
+    if(lastEvN)sfx(ev.k==="play"?(isAttack(st.top)&&st.atk>0?"attack":"play"):ev.k==="take"?"take":ev.k==="draw"?"draw":ev.k==="call"?"call":ev.k==="catch"||ev.k==="nocall"?"catch":ev.k==="win"?"win":"play");
+    lastEvN=ev.n;if(ev.text&&ev.k!=="start"){evLog.push(ev.text);if(evLog.length>5)evLog.shift()}
+    // big notice in the middle of everyone's screen
+    if(lastGidSeen===G.gid&&(ev.k==="call"||ev.k==="catch"||ev.k==="nocall")){
+      const who=(G.players.find(x=>x.cid===ev.who)||{}).name||"";
+      shout(ev.k==="call"?`${who} 라스트 카드!`:ev.k==="catch"?`${who} 잡았다!`:`${who} 안 외침! +${CALL_PEN}장`,ev.k);
+    }
+    lastGidSeen=G.gid;
   }
-  const dv=st.dealer.filter(c=>c!=="??"),dt=dv.length?bjTotal(dv).t:0;
-  setHTML($("dealerCards"),bjCards(st.dealer));
-  $("dealerTot").textContent=st.dealer.length?(st.dealer.includes("??")?`${dt} + ?`:dt>21?`${dt} 버스트`:String(dt)):"";
-  $("evLine").textContent=st.note||ev.text||"";
-  setHTML($("seats"),st.order.map(c=>{
-    const p=G.players.find(x=>x.cid===c)||{name:"?"},h=st.hands[c]||[],lk=isBot(c)?{face:null}:looksOf(c),t=h.length?bjTotal(h):null,s=st.stat[c],out=st.out&&st.out[c],away=!isBot(c)&&!pr.has(c)&&!over,r=st.res&&st.res[c];
-    const tag=out?'<span class="tag bad">탈락</span>':s==="bj"?'<span class="tag lc">블랙잭!</span>':s==="bust"?'<span class="tag bad">버스트</span>':st.turn===c?'<span class="tag turn">차례</span>':s==="stand"?'<span class="tag">스탠드</span>':"";
-    return`<div class="seat${st.turn===c?" turn":""}${c===myCid?" me":""}${out?" out":""}"><div class="snm"><b data-pcid="${esc(c)}">${nickHTML(p.name,isBot(c)?null:lookOfCid(c))}</b>${lvOfCidHTML(c)}${c===myCid?'<span class="tag">나</span>':""}${away?'<span class="tag bad">끊김</span>':""}</div>
-      <div class="schips"><span class="chip">🪙 ${st.chips[c]|0}</span>${st.bets[c]?`<span class="bet">베팅 ${st.bets[c]}</span>`:st.phase==="bet"&&!out?'<span class="bet wait">고르는 중…</span>':""}</div>
-      <div class="scards">${bjCards(h,lk.face)}</div><div class="stot">${t?`<b>${t.t}</b>${t.soft&&t.t<21?'<small>소프트</small>':""}`:""}${tag}${r?`<span class="res ${r.d>0?"win":r.d<0?"lose":""}">${r.d>0?"+"+r.d:r.d<0?r.d:"±0"} ${esc(r.why)}</span>`:""}</div></div>`}).join(""));
-  // my controls
-  const myTurn=meIn&&!over&&st.phase==="turn"&&st.turn===myCid&&!pendingAct,canBet=meIn&&!over&&st.phase==="bet"&&!st.bets[myCid]&&!pendingAct;
   if(pendingAct&&(st.seq>pendingAct.seq||Date.now()-pendingAct.at>4000))pendingAct=null;
-  $("mine").hidden=!meIn||over;
-  $("betRow").hidden=!canBet;$("playRow").hidden=!myTurn;
-  if(canBet){const ch=st.chips[myCid]|0;setHTML($("betBtns"),BJ.bets.filter(v=>v<=ch).map(v=>`<button class="btn chipbtn" type="button" data-bet="${v}">${v}</button>`).join("")+(ch>10?`<button class="btn ghost chipbtn" type="button" data-bet="${Math.min(ch,500)}">${ch<=500?"올인":"최대 500"}</button>`:"")+(ch<10?`<button class="btn chipbtn" type="button" data-bet="${ch}">${ch} 올인</button>`:""))}
-  if(myTurn){const h=st.hands[myCid]||[];$("dblBtn").disabled=!(h.length===2&&st.chips[myCid]>=st.bets[myCid]*2)}
-  if(myTurn&&turnDing!==st.seq&&ev.k!=="hit"){turnDing=st.seq;setTimeout(()=>sfx("turn"),200)}
+  // opponents around the table
+  const opps=seatOrder().filter(c=>c!==myCid||!meIn);
+  $("opps").dataset.n=opps.length;
+  setHTML($("opps"),opps.map(c=>{
+    const p=G.players.find(x=>x.cid===c)||{name:"?"},n=st.counts[c]||0,lk=looksOf(c),out=st.out&&st.out[c],away=mode==="online"&&!isBot(c)&&!pr.has(c);
+    const fan=Array.from({length:Math.min(n,10)},(_,i)=>backHTML(lk.back,"mini")).join("");
+    const tags=(c===cur&&!over?'<span class="tag turn">차례</span>':"")+(st.called&&st.called[c]?'<span class="tag lc">라스트 카드</span>':"")+(out?'<span class="tag bad">파산</span>':"")+(away?'<span class="tag bad">연결 끊김</span>':"")+(c===ownerCid()&&mode==="online"?'<span class="tag host">방장</span>':"");
+    return`<div class="opp${c===cur&&!over?" turn":""}${out?" out":""}" data-cid="${esc(c)}"><div class="fan" data-n="${n}">${fan}</div><div class="onm"><b data-pcid="${esc(c)}">${nickHTML(p.name,isBot(c)?null:lookOfCid(c))}</b>${lvOfCidHTML(c)}${isBot(c)?"":medalOfCid(c)}</div><div class="otg"><span class="cnt">${n}장</span>${tags}</div></div>`;
+  }).join(""));
+  // centre: draw pile and the card on top
+  setHTML($("deckPile"),backHTML(null,"pile")+`<span class="dn">${st.deckN}장</span>`);
+  const who=st.lastWho,topLk=who?looksOf(who):{face:null};
+  // a new card on the pile drops in; the same card is not drawn again
+  const dp=$("discPile"),dk=st.top+"|"+st.under+"|"+JSON.stringify(topLk.face);
+  if(dp._k!==dk){
+    const fresh=!!dp._k&&ev.k==="play",rot=((st.seq*37)%13)-6;dp._k=dk;
+    dp.innerHTML=(st.under?cardHTML(st.under,null,"under"):"")+cardHTML(st.top,topLk.face,"top"+(fresh?" drop":"")).replace('style="','style="--rot:'+rot+'deg;');
+    // attack cards, jokers and blocks burst in the player's card-face theme
+    if(fresh){const blk=/막았어요/.test(ev.text||""),c=st.top,fc=topLk.face;if(blk||isAttack(c))setTimeout(()=>cardFx(c,fc,blk?"block":"attack"),170)}
+  }
+  setHTML($("dirInfo"),`<span class="dir${st.dir<0?" rev":""}" title="진행 방향">${st.dir>0?"↻":"↺"}</span>`);
+  setHTML($("suitInfo"),st.suit?`<span class="suitb s-${st.suit}${st.suit==="H"||st.suit==="D"?" red":""}">${SUIT_CH[st.suit]} ${SUIT_NAME[st.suit]}로 바뀜</span>`:"");
+  setHTML($("atkInfo"),st.atk>0?`<span class="atkb">공격 +${st.atk}장</span>`:"");
+  $("evLine").textContent=over?"":ev.text||"";
+  // my side
+  const myTurn=!over&&meIn&&cur===myCid&&!pendingAct;
+  if(!over&&meIn&&cur===myCid&&st.seq!==turnDing&&prevTurn!==myCid&&lastGid===G.gid&&st.ev&&st.ev.k!=="start"){turnDing=st.seq;setTimeout(()=>sfx("turn"),260)}
+  prevTurn=cur;
+  const legal=myTurn?new Set(legalOf(st,hand)):new Set();
+  if(sel&&!hand.includes(sel))sel=null;
+  const lk=looksOf(myCid),newDeal=Date.now()-dealAnim<1500;
+  $("mine").hidden=!meIn;
+  $("mine").classList.toggle("myturn",myTurn);
+  $("hand").dataset.n=hand.length;
+  setHTML($("hand"),hand.map((c,i)=>`<button type="button" class="hc${legal.has(c)?" ok":""}${sel===c?" sel":""}${newDeal?" deal":""}" data-c="${c}" style="--i:${i}" aria-label="${cardName(c)}${legal.has(c)?" (낼 수 있음)":""}">${cardHTML(c,lk.face)}</button>`).join(""));
+  // the card I tapped, shown large with a line saying whether it can be played and why not
+  if(peek&&(!hand.includes(peek)||over))peek=null;
+  $("peek").hidden=!peek;
+  if(peek){const okp=legal.has(peek),why=myTurn?(okp?"낼 수 있어요. 한 번 더 누르면 바로 내요.":whyNot(st,peek)||"지금은 낼 수 없는 카드예요."):"지금은 내 차례가 아니에요.";
+    setHTML($("peek"),cardHTML(peek,lk.face)+`<span><b>${cardName(peek)}</b><span class="${myTurn&&okp?"yes":"no"}">${esc(why)}</span></span>`)}
+  $("sortBtn").textContent="↕ "+SORT_LABEL[sortMode];
+  $("myCount").textContent=meIn?`내 카드 ${hand.length}장`:"";
+  const iCalled=st.called&&st.called[myCid];
+  setHTML($("myTags"),(myTurn?'<span class="tag turn">내 차례</span>':"")+(iCalled?'<span class="tag lc">라스트 카드</span>':"")+(st.out&&st.out[myCid]?'<span class="tag bad">파산</span>':""));
+  const canCall=myTurn&&hand.length===2&&!iCalled&&legal.size>0;
+  $("playBtn").disabled=!myTurn||!sel||!legal.has(sel);
+  // the same button also catches someone else who is at two cards and hasn't called yet
+  const w=st.watch,canCatch=!over&&meIn&&!(st.out&&st.out[myCid])&&!!w&&w.cid!==myCid&&!(st.called&&st.called[w.cid]);
+  if(w){const k=w.cid+"|"+w.at;if(watchSeen.k!==k){watchSeen.k=k;watchSeen.at=Date.now()}}
+  $("callBtn").hidden=!(meIn&&!over&&!(st.out&&st.out[myCid]));
+  $("callBtn").textContent=canCatch&&!canCall?"라스트 카드! (잡기)":"라스트 카드";
+  paintCallBtns();
+  $("drawBtn").disabled=!myTurn;
+  $("drawBtn").textContent=st.atk>0?`${Math.min(st.atk,TAKE_MAX)}장 먹기`:"한 장 뽑기";
+  $("drawBtn").classList.toggle("danger",st.atk>0);
   let note="";
-  if(over)note="";else if(!st.order.includes(myCid)||!seated())note="관전 중이에요.";else if(st.out&&st.out[myCid])note="칩을 모두 잃어 탈락했어요. 끝날 때까지 구경해요.";
-  else if(pendingAct)note="보내는 중…";else if(canBet)note="이번 라운드에 걸 칩을 골라요.";else if(st.phase==="bet")note="다른 사람이 베팅하는 중이에요.";
-  else if(myTurn){const t=bjTotal(st.hands[myCid]||[]).t;note=`내 합 ${t}. 히트(한 장 더)나 스탠드(그만)를 골라요.`;if($("dblBtn").disabled)note+=(st.hands[myCid]||[]).length!==2?" 더블은 카드가 두 장일 때만 할 수 있어요.":" 칩이 모자라서 더블은 할 수 없어요."}
-  else if(st.phase==="turn"){const p=G.players.find(x=>x.cid===st.turn)||{};note=`${p.name||""}님 차례예요.`}
-  else if(st.phase==="dealer")note="딜러가 카드를 받는 중이에요.";else if(st.phase==="settle")note="정산 중… 곧 다음 라운드예요.";
+  if(over)note="";
+  else if(!meIn)note=mode==="online"?"관전 중이에요. 다른 사람의 카드는 보이지 않아요.":"";
+  else if(st.out&&st.out[myCid])note="파산했어요. 끝날 때까지 구경해요.";
+  else if(pendingAct)note="보내는 중…";
+  else if(myTurn){
+    if(canCall)note="카드가 2장이에요. 내기 전에 '라스트 카드'를 먼저 눌러요! 늦으면 다른 사람이 먼저 누를 수 있어요.";
+    else if(!legal.size)note=st.atk>0?"막을 카드가 없어요. 카드를 먹어야 해요.":"낼 카드가 없어요. 한 장 뽑아요.";
+    else note=st.atk>0?"같거나 더 센 공격 카드로 받아치거나(2에는 같은 무늬 3으로 막기) 카드를 먹어요.":"낼 카드를 누르고 '내기'를 눌러요. 한 번 더 누르면 바로 내요.";
+  }else{const p=G.players.find(x=>x.cid===cur)||{name:(G.final||[]).find(x=>x.cid===cur)?.name||""};note=curAway?`${p.name}님 연결이 끊겼어요. 다시 들어올 때까지 기다려요.`:p.name?`${p.name}님 차례예요.`:""}
   $("handNote").textContent=note;
-  $("statusMain").textContent=over?"게임 종료":myTurn?"내 차례":canBet?"베팅하세요":st.phase==="bet"?"베팅 중":st.phase==="dealer"?"딜러 차례":st.phase==="settle"?"정산":"진행 중";
-  $("statusSub").textContent=`${st.round} / ${st.rounds} 라운드 · 내 칩 ${st.chips[myCid]!=null?st.chips[myCid]:"-"}`;
+  // catching someone else who is about to go down to one card
+  $("catchBtn").hidden=true;   // catching is done with the 라스트 카드 button under my cards
+  // banner
+  if(over)$("statusMain").textContent="게임 종료";
+  else if(!meIn)$("statusMain").textContent=mode==="online"&&!seated()?"관전 중":"게임 중";
+  else $("statusMain").textContent=myTurn?"내 차례":curAway?`${(G.players.find(x=>x.cid===cur)||{}).name||""}님 기다리는 중`:`${(G.players.find(x=>x.cid===cur)||{}).name||""}님 차례`;
+  $("statusSub").textContent=`${st.order.length}명 · 남은 카드 ${st.deckN}장`;
   $("joinPlayBtn").hidden=true;
-  tgTimer();renderOver();
+  setHTML($("ocLog"),evLog.slice().reverse().map(t=>`<li>${esc(t)}</li>`).join(""));
+  renderOver();
 }
-// the time bar for bets and turns
-function tgTimer(){
-  const st=G&&G.st,bar=$("tgBar");if(!bar)return;
-  const total=st&&G.phase==="play"?(st.phase==="bet"?BJ.betMs:st.phase==="turn"?BJ.turnMs:0):0;
-  if(!total||!st.dl){bar.style.width="0%";return}
-  bar.style.width=Math.max(0,Math.min(100,(st.dl-Date.now())/total*100))+"%";
+let peek=null,peekT=0,sortMode=SORT_MODES.includes(store.get("yd-ocsort"))?store.get("yd-ocsort"):"suit";
+function peekSet(c){peek=c;clearTimeout(peekT);if(c)peekT=setTimeout(()=>{peek=null;try{render()}catch(e){}},4500)}
+function tapCard(c){
+  if(!G||G.phase!=="play")return;
+  const ok=G.st.turn===myCid&&!pendingAct&&legalOf(G.st,handNow()).includes(c);
+  if(ok&&sel===c){peekSet(null);playSel();return}
+  if(ok)sel=c;
+  peekSet(!ok&&peek===c?null:c);render();
 }
-setInterval(()=>{if(G&&G.phase==="play")tgTimer()},250);
-// (betting every chip I have asks once more first: the question only, the bet is the same)
-$("betBtns").addEventListener("click",e=>{const b=e.target.closest("[data-bet]");if(!b)return;const v=+b.dataset.bet,st=G.st,ch=st.chips[myCid]|0;
-  if(v>=ch&&ch>0){const seq=st.seq;askSure(`가진 칩 ${ch}개를 전부 걸어요(올인). 계속할까요?`,"올인").then(ok=>{if(ok&&G&&G.phase==="play"&&G.st&&G.st.phase==="bet"&&!G.st.bets[myCid]&&G.st.round===st.round)act({k:"bet",v})});return}
-  act({k:"bet",v})});
-$("hitBtn").onclick=()=>act({k:"hit"});$("standBtn").onclick=()=>act({k:"stand"});$("dblBtn").onclick=()=>act({k:"double"});
+$("sortBtn").onclick=()=>{sortMode=SORT_MODES[(SORT_MODES.indexOf(sortMode)+1)%SORT_MODES.length];store.set("yd-ocsort",sortMode);render()};
+function playSel(){
+  const c=sel;if(!c)return;
+  if(cRank(c)==="7"){$("suitPick").hidden=false;return}
+  act({k:"play",c});
+}
+$("hand").addEventListener("click",e=>{const b=e.target.closest(".hc");if(b)tapCard(b.dataset.c)});
+$("playBtn").onclick=playSel;
+$("drawBtn").onclick=()=>act({k:"draw"});
+// how long after this screen showed the chance I pressed: the 방장 compares these, so a slow phone isn't beaten by a fast one
+const reactMs=()=>Math.max(0,Date.now()-watchSeen.at);
+$("callBtn").onclick=()=>{const c=callState();if(c.call)act({k:"call",r:reactMs()});else if(c.catchReady)act({k:"catch",t:G.st.watch.cid,r:reactMs()})};
+$("catchBtn").onclick=()=>{const w=G&&G.st&&G.st.watch;if(w)act({k:"catch",t:w.cid})};
+$("suitPick").addEventListener("click",e=>{
+  if(e.target.id==="suitPick"){$("suitPick").hidden=true;return}
+  const b=e.target.closest("[data-s]");if(!b)return;
+  $("suitPick").hidden=true;if(sel&&cRank(sel)==="7")act({k:"play",c:sel,s:b.dataset.s});
+});
+// the catch button only lights up a moment after it appears, so a player has time to call first
+// Timed on this screen (when I first saw it), not by comparing clocks with the 방장's phone.
+const watchSeen={k:"",at:0},CATCH_WAIT=650;
+function callState(){
+  const st=G&&G.st,over=!G||G.phase!=="play";if(!st||over)return{call:false,catchReady:false};
+  const meIn=st.order.includes(myCid)&&(mode==="ai"||seated()),out=st.out&&st.out[myCid],hand=handNow(),w=st.watch;
+  const myTurn=meIn&&!out&&st.turn===myCid&&!pendingAct;
+  const call=myTurn&&hand.length===2&&!(st.called&&st.called[myCid])&&legalOf(st,hand).length>0;
+  const catchReady=meIn&&!out&&!!w&&w.cid!==myCid&&!(st.called&&st.called[w.cid])&&watchSeen.k===w.cid+"|"+w.at&&Date.now()-watchSeen.at>=CATCH_WAIT&&!pendingAct;
+  return{call,catchReady};
+}
+function paintCallBtns(){const c=callState(),on=c.call||c.catchReady;$("callBtn").disabled=!on;$("callBtn").classList.toggle("hot",on);$("catchBtn").disabled=!c.catchReady}
+setInterval(()=>{if(G&&G.phase==="play"&&G.st&&G.st.watch)paintCallBtns()},120);
 function ordinal(n){return n+"등"}
 function renderOver(){
   if(!isOver()){$("over").hidden=true;$("ended").hidden=true;return}
@@ -1360,13 +1725,45 @@ function renderOver(){
   if(overDismissed===G.gid){$("over").hidden=true;return}
   $("over").hidden=false;
   const f=G.final||[],w=f[0];
-  $("winner").innerHTML=w?`<div class="wn">"${esc(w.name)}"</div><div class="wr">WIN!</div><div class="ws">칩 ${w.chips}개 · ${f.length}명 중 1등</div>`:"";
-  $("rank").innerHTML=f.map(p=>`<li class="${p.rank===1?"first":""}"><span class="pl">${ordinal(p.rank)}</span><span class="nm">"${nickHTML(p.name,isBot(p.cid)?null:lookOfCid(p.cid))}"</span><span class="sc">🪙 ${p.chips}</span></li>`).join("");
-  showRoundTable("라운드");
+  $("winner").innerHTML=w?`<div class="wn">"${esc(w.name)}"</div><div class="wr">WIN!</div><div class="ws">${f.length}명 중 1등</div>`:"";
+  $("rank").innerHTML=f.map(p=>`<li class="${p.rank===1?"first":""}"><span class="pl">${ordinal(p.rank)}</span><span class="nm">"${nickHTML(p.name,isBot(p.cid)?null:lookOfCid(p.cid))}"${isBot(p.cid)?"":medalOfCid(p.cid)}</span><span class="sc">${p.rank===1?"다 냄":p.bust?"파산":p.cards+"장 남음"}</span></li>`).join("");
   $("overRec").textContent=recNote();
   const host=isOwner();
   $("againBtn").hidden=!host;
-  $("overNote").textContent=host?"다시 하기를 누르면 모두 대기실로 가요. 모두 준비하면 시작할 수 있어요.":"방장이 다시 하기를 누르면 대기실로 가요.";
+  $("overNote").textContent=host?(mode==="online"?"다시 하기를 누르면 모두 대기실로 가요. 모두 준비하면 시작할 수 있어요.":""):"방장이 다시 하기를 누르면 대기실로 가요. 그때 준비를 눌러 주세요.";
+}
+/* ---------- attack cards, jokers and blocks: a burst in the player's card-face theme ---------- */
+const CARD_FX={
+  sakura:{burst:["petal","petal","spark"],col:["#ffd3e2","#ffffff"],ring:"rgba(255,190,215,.9)"},
+  wave:{burst:["drop","bubble","drop"],ring:"rgba(190,235,255,.95)"},
+  cyber:{burst:["zap","glitch","zap"],ring:"rgba(57,243,255,.95)"},
+  gold:{burst:["gold","spark","gold"],col:["#ffe08a","#fff6d0","#e3b440"],ring:"rgba(255,215,110,.95)"},
+  holo:{burst:["spark","star"],col:["#ff7ad9","#7fdcff","#9dff9a","#ffe066","#c69bff"],ring:"rgba(255,255,255,.9)"},
+  night:{burst:["star","spark"],col:["#ffffff","#e3d7ff","#9fd0ff"],ring:"rgba(200,180,255,.85)"},
+  kraft:{burst:["dust","leaf","dust"],ring:"rgba(234,215,180,.85)"},
+  plain:{burst:["spark","spark","dust"],col:["#fff3c4","#ffd36a","#ffffff"],ring:"rgba(255,240,200,.85)"}
+};
+function cardFx(c,face,kind){
+  if(typeof reduced!=="undefined"&&reduced)return;
+  const host=document.querySelector("#game .ctable"),dp=$("discPile");if(!host||!dp)return;
+  const hr=host.getBoundingClientRect(),r=(dp.querySelector(".card.top")||dp).getBoundingClientRect();if(!r.width)return;
+  const x=r.left+r.width/2-hr.left,y=r.top+r.height/2-hr.top,s=Math.min(96,r.width*1.15);
+  const L=fxLayer(host),f=CARD_FX[face&&face.fx]||CARD_FX.plain,block=kind==="block",pw=block?3:power(c),jk=isJoker(c);
+  // a flash on the card, then the burst
+  fxAdd(L,{k:"blob",x,y,vx:0,vy:0,life:.4,sz:s*.35,grow:s*(.5+pw*.06),a:.75,col:block?"rgba(150,230,255,1)":f.ring});
+  const n=Math.round(12+pw*4);
+  for(let i=0;i<n;i++){const a=i/n*6.28+Math.random()*.5,sp=(40+pw*10)*(.5+Math.random()*.8)*s/40;
+    fxSpawn(L,f.burst[i%f.burst.length],x+Math.cos(a)*s*.25,y+Math.sin(a)*s*.35,Math.cos(a)*sp*5,Math.sin(a)*sp*5,s,f.col)}
+  fxSpawn(L,"ring",x,y,0,0,s*(.9+pw*.12),[block?"rgba(150,230,255,.95)":f.ring]);
+  if(block)setTimeout(()=>fxSpawn(L,"ring",x,y,0,0,s*.7,["rgba(255,255,255,.9)"]),110);
+  if(pw>=5)setTimeout(()=>fxSpawn(L,"ring",x,y,0,0,s*1.5,[f.ring]),130);
+  if(jk){
+    const col=cBase(c)==="JC"?["#ff4d4d","#ffb000","#3ecf6a","#3b82f6","#a855f7"]:["#ffffff","#c9c9d6","#8a8a99"];
+    for(let i=0;i<16;i++){const a=i/16*6.28,sp=120*s/40;fxSpawn(L,"star",x+Math.cos(a)*s*.4,y+Math.sin(a)*s*.4,Math.cos(a)*sp*8,Math.sin(a)*sp*8,s*1.2,col)}
+    setTimeout(()=>fxSpawn(L,"ring",x,y,0,0,s*2,[cBase(c)==="JC"?"rgba(255,180,60,.9)":"rgba(230,230,240,.9)"]),220);
+  }
+  if(pw>=5||jk){host.classList.remove("hit");void host.offsetWidth;host.classList.add("hit");setTimeout(()=>host.classList.remove("hit"),460)}
+  fxGo();
 }
 
 let toastT=null;function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),Math.max(2400,t.length*90))}
@@ -1919,47 +2316,44 @@ function refreshWinsAfter(){
   // looks until the new answer came back, so the skins blinked off for a moment)
   for(const d of [5000,15000])setTimeout(()=>{for(const u of ids){const c=winsCache.get(u);if(c)c.t=0;winsOf(u)}},d);
 }
-// 봇전: 나만 볼 수 있는 기록 (증인이 없어 순위에는 쓰지 않는다). 혼자 + 봇이면 봇전, 사람이 둘 이상이면 온라인 대전.
-const TG_GAME="blackjack";
-const roomBotGame=()=>mode==="online"&&!!G&&Array.isArray(G.final)&&G.final.filter(f=>!isBot(f.cid)).length===1;
+// 봇전: 나만 볼 수 있는 기록 (증인이 없어 순위·메달에는 쓰지 않는다)
+const roomBotGame=()=>mode==="online"&&!!G&&Array.isArray(G.final)&&G.final.length>1&&G.final.filter(f=>!isBot(f.cid)).length===1;
 function practiceTick(){
-  if(!roomBotGame()||G.phase!=="over"||!ACC.sb||!ACC.uid)return;
+  if(!(mode==="ai"||roomBotGame())||!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
   const me=G.final.find(f=>f.cid===myCid);if(!me)return;
-  const k="bots:"+gameKey();if(ACC.reported.has(k))return;ACC.reported.add(k);
-  if(store.get("tg-rep-"+k)){ACC.rec[k]="ok";return}
-  const bots=G.players.filter(p=>isBot(p.cid)),lvs=bots.map(p=>p.lv),lvl=lvs.includes("hard")?"hard":lvs.includes("normal")?"normal":"easy";
-  // against the dealer alone there is nobody to beat: finishing with more than I started counts as the win
-  const rank=bots.length?me.rank:(me.chips>START_CHIPS?1:2);
-  const row={game:TG_GAME,game_key:k.slice(0,60),level:bots.length?lvl:"easy",bots:Math.min(3,bots.length),rank:Math.min(4,rank),chips:Math.min(1e7,me.chips|0)};ACC.rec[k]="saving";
-  ACC.sb.from("tg_practice").insert(row).then(({error})=>{
+  const k=mode==="ai"?"ai:"+G.gid:"bots:"+gameKey();
+  const lvs=G.players.filter(p=>isBot(p.cid)).map(p=>p.lv),lvl=mode==="ai"?botLevel:lvs.includes("hard")?"hard":lvs.includes("normal")?"normal":"easy";if(ACC.reported.has(k))return;ACC.reported.add(k);
+  if(store.get("oc-rep-"+k)){ACC.rec[k]="ok";return}
+  const row={game_key:k,level:lvl,bots:Math.max(1,Math.min(3,G.final.length-1)),rank:me.rank,cards:Math.min(60,me.cards)};ACC.rec[k]="saving";
+  ACC.sb.from("oc_practice").insert(row).then(({error})=>{
     if(error&&error.code!=="23505"){ACC.rec[k]=/too fast/.test(error.message||"")?"fast":"fail";renderOver();return}
-    store.set("tg-rep-"+k,"1");ACC.rec[k]="ok";renderOver();
+    store.set("oc-rep-"+k,"1");ACC.rec[k]="ok";renderOver();
   },()=>{ACC.rec[k]="fail";renderOver()});
 }
-function practiceKey(){return roomBotGame()?"bots:"+gameKey():""}
+function practiceKey(){return mode==="ai"&&G?"ai:"+G.gid:roomBotGame()?"bots:"+gameKey():""}
 function reportTick(){
   refreshWinsAfter();practiceTick();achTick();
-  if(mode!=="online"||!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid||roomBotGame())return;
+  if(mode!=="online"||!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
   const k=gameKey();if(ACC.reported.has(k))return;
   ACC.reported.add(k);
-  if(store.get("tg-rep-"+k)){ACC.rec[k]="ok";return}
+  if(store.get("oc-rep-"+k)){ACC.rec[k]="ok";return}
   const me=G.final.find(f=>f.cid===myCid);
   if(!me||me.uid!==ACC.uid){ACC.rec[k]="none";return}
   // people only, ranked among themselves (bots don't count for records)
   const ppl=G.final.filter(f=>!isBot(f.cid)).sort((a,b)=>a.rank-b.rank),n=ppl.length,rows=[];
-  ppl.forEach((f,i)=>{if(isUUID(f.uid)&&!rows.some(r=>r.subject===f.uid))rows.push({game:TG_GAME,game_id:k,subject:f.uid,rank:i+1,players:n,chips:Math.min(1e7,f.chips|0)})});
+  ppl.forEach((f,i)=>{if(isUUID(f.uid)&&!rows.some(r=>r.subject===f.uid))rows.push({game_id:k,subject:f.uid,rank:i+1,players:n,cards:Math.min(60,f.cards),bankrupt:!!f.bust})});
   if(n<2||rows.length<2){ACC.rec[k]="solo";renderOver();return}
   ACC.rec[k]="saving";
-  ACC.sb.from("tg_reports").insert(rows).then(({error})=>{
+  ACC.sb.from("oc_reports").insert(rows).then(({error})=>{
     if(error&&error.code!=="23505"){ACC.rec[k]="fail";ACC.reported.delete(k);renderOver();return}
-    store.set("tg-rep-"+k,"1");ACC.rec[k]="ok";renderOver();
+    store.set("oc-rep-"+k,"1");ACC.rec[k]="ok";renderOver();
   },()=>{ACC.rec[k]="fail";renderOver()});
 }
 function recNote(){
   if(ACC.failed)return"";
   const pk=practiceKey();
   if(pk){
-    if(!ACC.uid)return"로그인하면 봇전도 기록되고 포인트를 받아요.";
+    if(!ACC.uid)return"로그인하면 봇전도 마이페이지에 기록돼요.";
     const st=ACC.rec[pk];
     return st==="ok"?"마이페이지에 기록했어요. 나만 볼 수 있고, 기록판과 순위에는 들어가지 않아요."
       :st==="saving"?"기록하는 중…":st==="fast"?"너무 빨리 끝난 판이라 기록하지 않았어요.":st==="fail"?"기록하지 못했어요. 인터넷 연결을 확인해 주세요.":"";
@@ -2100,13 +2494,13 @@ function wrapInit(){}
    auto ones are judged by the database from the records; "feat" ones (things that happened in a
    game) are noticed here and sent at the end of the game. Each can be earned once. */
 const ACH={done:new Set(),catalog:null,queue:[],showing:false};
-const ACH_GAME="blackjack";
+const ACH_GAME="onecard";
 // the game's result carries the feats each player earned (counted by the page that ran the game)
 function achTick(){
   if(!G||G.phase!=="over"||!Array.isArray(G.final)||!ACC.sb||!ACC.uid)return;
   const k=(mode||"")+":"+G.gid;if(ACH.done.has(k))return;ACH.done.add(k);
   const me=G.final.find(f=>f.cid===myCid);if(!me)return;
-  const feats=(Array.isArray(me.feats)?me.feats:[]).filter(x=>typeof x==="string"&&/^(bj|th)_[a-z0-9_]{2,20}$/.test(x));
+  const feats=(Array.isArray(me.feats)?me.feats:[]).filter(x=>typeof x==="string"&&/^oc_[a-z0-9_]{2,20}$/.test(x));
   setTimeout(()=>claimAch(feats),3500);      // after this game's record is saved
   if(mode==="online")setTimeout(()=>claimAch([]),16000);   // once the others have confirmed the result
 }
@@ -2124,7 +2518,7 @@ function achShow(){
 }
 async function achSection(uid,mine){
   try{
-    if(!ACH.catalog){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","blackjack").order("sort");if(r.error)throw r.error;ACH.catalog=r.data||[]}
+    if(!ACH.catalog){const r=await ACC.sb.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","onecard").order("sort");if(r.error)throw r.error;ACH.catalog=r.data||[]}
     if(mine)await opsAchLoad();
     // how many of all users earned each one (re-read at most every 5 minutes); shown only on the ones earned
     const [u]=await Promise.all([ACC.sb.from("user_achievements").select("ach_id,at").eq("user_id",uid),
@@ -2577,52 +2971,55 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
-  {ver:"1.39",time:"11:09",date:"2026.12.04",items:[
+  {ver:"1.63",time:"21:51",date:"2026.12.04",items:[
+    "휴대폰에서 방에 들어가면 화면이 옆으로 넓어져서, 화면을 축소하면 배경이 오른쪽에서 잘려 보이던 문제를 고쳤어요. 방 안에서는 위쪽 줄의 로고가 숨고 아이콘 간격이 조금 좁아져요.",
+  ]},
+  {ver:"1.62",time:"11:09",date:"2026.12.04",items:[
     "일일·주간 퀘스트가 생겼어요. 홈 화면의 퀘스트에서 오늘 3개, 이번 주 3개를 볼 수 있고, 다 채운 뒤 받기를 누르면 포인트가 들어와요. 퀘스트는 날마다·주마다 바뀌고, 여러 게임을 골고루 하도록 섞여 나와요.",
     "레벨 보상에 주사위와 펠트가 더해졌어요. 레벨 50 초신성 펠트, 레벨 75 블랙홀 주사위와 사건의 지평선 펠트, 레벨 100 빅뱅 주사위와 빅뱅 펠트. 이미 그 레벨을 넘었다면 로그인할 때 바로 받아요.",
     "주사위 원정대에 업적 8개와 꾸미기 보상 7개가 생겼어요(칭호 2, 펠트, 주사위, 닉네임 효과, BGM, 테마 '용의 화산'). 로그인하고 토벌에 성공하면 쌓이고, 받은 보상은 모든 게임에서 쓸 수 있어요.",
     "칭호와 닉네임 효과가 새로 그려졌어요. '용 사냥꾼' 칭호는 붉은 비늘·눈·날개·불꽃으로, '용의 숨결' 닉네임은 타오르는 글자로, '크라켄 학살자' 칭호는 빨판 달린 다리가 움직이도록 바뀌었어요.",
   ]},
-  {ver:"1.38",time:"06:07",date:"2026.12.04",items:[
+  {ver:"1.61",time:"06:07",date:"2026.12.04",items:[
     "테마 '빅뱅'을 새로 그렸어요. 초신성과 헷갈리지 않게, 금빛 격자가 늘어나며 은하들이 서로 멀어지는 모습이에요.",
     "레벨 100 칭호, 빅뱅 닉네임 효과, 카드 앞면, 레벨 100 배지, 버튼 무늬도 금빛 격자로 맞췄어요.",
   ]},
-  {ver:"1.37",time:"01:33",date:"2026.12.04",items:[
+  {ver:"1.60",time:"01:33",date:"2026.12.04",items:[
     "블랙잭과 텍사스 홀덤을 당분간 닫았어요. 모아 둔 포인트와 꾸미기, 전적은 그대로 남아 있어요.",
   ]},
-  {ver:"1.36",time:"01:20",date:"2026.12.04",items:[
+  {ver:"1.59",time:"01:20",date:"2026.12.04",items:[
     "꾸미기 상점이 훨씬 빨리 열려요. 테마 그림은 보이는 것만 그리고, 한 번 그린 그림은 기억해 둬요.",
     "새 테마 4개(대항해 범선, 검은 해적선, 블랙홀, 빅뱅)에 각자 어울리는 배경 음악이 생겼어요.",
     "첫 화면이 조금 가벼워졌어요(3D 주사위는 필요할 때 받아요).",
   ]},
-  {ver:"1.35",time:"23:59",date:"2026.12.03",items:[
+  {ver:"1.58",time:"23:59",date:"2026.12.03",items:[
     "꾸미기 상점: 휴대폰에서 항해 보상 버튼 글자가 칸 밖으로 넘치던 것을 고쳤어요('⚓ 6스테이지 돌파').",
     "브라우저 탭에 주사위 아이콘이 보여요.",
     "테마 '빅뱅' 배경을 조금 가볍게 했어요.",
   ]},
-  {ver:"1.34",time:"23:01",date:"2026.12.03",items:[
+  {ver:"1.57",time:"23:01",date:"2026.12.03",items:[
     "새 달성 보상 '항해 보상' 8종: 요트 로그라이크에서 한 번의 항해에 스테이지 3·6·9·12·15개를 통과하면 받아요. 칭호 '노련한 항해사'·'일곱 바다의 패자'·'크라켄 학살자', 테마 '대항해 범선'·'검은 해적선', 카드 뒷면 '폭풍 해도', 카드 앞면 '심해의 밤', 닉네임 효과 '폭풍우'. 포인트로는 살 수 없고, 이미 기록이 있으면 로그인할 때 바로 받아요.",
     "레벨 상한이 50에서 100으로 올랐어요. 레벨 75(블랙홀)에 칭호 '사건의 지평선'·카드 뒷면·테마, 레벨 100(빅뱅)에 칭호·닉네임 효과·카드 앞면·테마를 받아요. 경험치 계산은 그대로예요.",
     "테마마다 UI 한 벌: 고른 테마에 따라 버튼 모양, 창 테두리, 점수 문구의 글꼴과 장식이 함께 바뀌어요.",
     "레벨 보상 카드 '별자리'(뒷면)와 '별밤'(앞면)에 별똥별이 지나가요.",
   ]},
-  {ver:"1.33",time:"22:11",date:"2026.12.03",items:[
+  {ver:"1.56",time:"22:11",date:"2026.12.03",items:[
     "지난 버전에서 넣은 소리 안전장치를 다시 맞췄어요. 요트 로그라이크를 하는 동안에만 작동하고, 다른 때는 예전 소리 그대로예요.",
   ]},
-  {ver:"1.32",time:"20:00",date:"2026.12.03",items:[
+  {ver:"1.55",time:"20:00",date:"2026.12.03",items:[
     "여러 효과음이 한순간에 겹칠 때 소리가 갑자기 크게 튀던 것을 막았어요. 평소 소리 크기는 그대로예요.",
   ]},
-  {ver:"1.31",time:"15:51",date:"2026.12.03",items:[
+  {ver:"1.54",time:"15:51",date:"2026.12.03",items:[
     "가만히 있을 때 덜 버벅이게 했어요. 화면에 안 보이는 별명·칭호 효과(라운지 채팅에서 위로 지나간 줄, 접힌 창, 다른 탭을 볼 때)는 멈춰 두고, 보일 때만 움직여요. 보이는 모양은 그대로예요.",
     "받는 글꼴을 줄였어요. 본문 글씨는 기기에 들어 있는 기본 글꼴로 나오고, 제목 글씨와 숫자 글씨는 그대로예요. 처음 들어올 때 받는 양이 줄어요.",
   ]},
-  {ver:"1.30",time:"14:33",date:"2026.12.03",items:[
+  {ver:"1.53",time:"14:33",date:"2026.12.03",items:[
     "이용 통계를 조금 더 나눠 세요. 날짜별 합계 숫자에 어떤 방식(사람끼리·봇 상대·혼자·요트 로그라이크), 기기 종류(PC·안드로이드·아이폰·카카오톡 안 화면), 사람 수, 끝낸 판이 걸린 시간(5분 이하·5~15분·15분 넘게)을 붙여요. 누가 했는지, 기기 번호, 브라우저 버전, 화면 크기는 남기지 않아요.",
   ]},
-  {ver:"1.29",time:"14:01",date:"2026.12.03",items:[
+  {ver:"1.52",time:"14:01",date:"2026.12.03",items:[
     "라운지 채팅에서 이모티콘을 보낸 줄의 별명·레벨·시간이 말풍선 옆에 같은 높이로 나와요. 전에는 별명이 아래로 처져 보였어요.",
   ]},
-  {ver:"1.28",time:"13:51",date:"2026.12.03",items:[
+  {ver:"1.51",time:"13:51",date:"2026.12.03",items:[
     "첫 화면에 큰 '바로 하기' 버튼이 생겼어요. 기다리는 공개방이 있으면 들어가고, 없으면 봇과 바로 시작해요. 휴대폰에서는 '방 직접 만들기 · 코드로 입장'을 눌러야 나머지가 펼쳐져요.",
     "게임이 끝나면 이번 판에서 눈에 띈 장면과 받은 포인트를 보여주고, '다시 하기' 버튼이 가장 크게 나와요.",
     "친구 목록에 '같이 하기' 버튼이 생겼어요. 친구가 비밀번호 없는 공개방에 있으면 그 방으로 바로 가요. 다른 게임을 하고 있어도 그 게임으로 옮겨 가요.",
@@ -2634,10 +3031,10 @@ const CHANGELOG=[
     "오류 정보를 보내도 되는지 먼저 물어봐요. '보낼게요'를 누른 경우에만 익명으로 보내요. 설정에서 언제든 바꿀 수 있어요. 보내는 내용은 전과 같아요(계정, 별명, 채팅, IP는 보내지 않아요).",
     "상점의 포인트 설명을 접어 두었어요. '포인트는 어떻게 모으나요?'를 누르면 펼쳐져요.",
     "라운지 접속자 목록에서 요트 로그라이크를 하는 사람은 '요트 로그라이크 플레이 중'이라고 보여요.",
-    "판 위의 카드를 누르면 크게 볼 수 있어요.",
-    "더블을 못 할 때 왜 못 하는지 알려줘요. 규칙은 그대로예요.",
+    "내 카드를 정렬할 수 있어요. '무늬순 / 숫자순 / 낼 카드 먼저' 버튼을 누르면 바뀌어요.",
+    "내 카드를 누르면 낼 수 있는지, 못 내면 왜 못 내는지 알려줘요. 버린 카드 더미를 누르면 맨 위 카드를 크게 볼 수 있어요. 규칙은 그대로예요.",
   ]},
-  {ver:"1.27",time:"11:53",date:"2026.12.03",items:[
+  {ver:"1.50",time:"11:53",date:"2026.12.03",items:[
     "'설정' 버튼(톱니바퀴)이 생겼어요. 빠른 연출, 큰 결정은 한 번 더 묻기, 배경 움직임을 켜고 끌 수 있어요. 게임 규칙은 그대로예요.",
     "설정 안에 '의견 보내기'가 생겼어요. 불편한 점이나 바라는 점을 적어 보내면 운영자가 읽어요. 글과 함께 버전, 화면 크기, 어느 게임·화면인지만 붙어요.",
     "오류가 나면 오류 정보를 익명으로 모아요. 모으는 것은 오류 내용과 위치, 버전, 화면 크기, 브라우저 종류, 어느 게임·화면인지, 기기마다 아무렇게나 만든 번호예요. 계정, 별명, 채팅, IP는 모으지 않아요.",
@@ -2650,68 +3047,67 @@ const CHANGELOG=[
     "AI 수집 로봇이 사이트 내용을 가져가지 않도록 차단 요청을 넣었어요.",
     "내 차례가 되면 화면 테두리가 빛나고, 다른 탭을 보고 있으면 탭 제목으로 알려줘요. 마지막 10초에는 남은 시간이 화면 위에 떠요. 휴대폰은 짧게 진동해요(설정에서 끌 수 있어요).",
     "빠른 연출을 켜면 내 화면에서 카드가 움직이는 모습이 더 빨라져요. 차례가 넘어가는 시간과 규칙은 그대로예요.",
-    "가진 칩을 전부 거는 베팅은 한 번 더 물어봐요. 설정에서 끌 수 있어요.",
   ]},
-  {ver:"1.26",time:"00:45",date:"2026.12.03",items:[
+  {ver:"1.49",time:"00:45",date:"2026.12.03",items:[
     "소리 켜고 끄는 버튼이 눌러도 반응하지 않던 문제를 고쳤어요. 버튼의 스피커 그림 부분을 누르면 탭이 무시되고 있었어요. 이제 어디를 눌러도 한 번에 돼요.",
     "소리를 끄면 배경 음악과 나오던 효과음, 채팅 읽어 주는 목소리가 바로 멈춰요. 전에는 배경 음악이 몇 초 늦게 꺼지거나 켜질 때가 있었어요.",
   ]},
-  {ver:"1.25",time:"00:41",date:"2026.12.03",items:[
+  {ver:"1.48",time:"00:41",date:"2026.12.03",items:[
     "A 카드의 가운데 문양을 숫자 카드와 같은 크기로 맞췄어요. 전에는 A만 문양이 더 컸어요.",
   ]},
-  {ver:"1.23",time:"00:35",date:"2026.12.03",items:[
+  {ver:"1.47",time:"00:35",date:"2026.12.03",items:[
     "카드의 ♠ 스페이드와 ♣ 클로버가 휴대폰에서도 잘 구별되게 문양을 새로 그렸어요. 스페이드는 끝이 뾰족한 한 덩어리, 클로버는 동그란 잎 세 장으로 보여요.",
     "문양을 글꼴 대신 그림으로 그려서, 휴대폰 기종이 달라도 네 무늬가 똑같은 모양으로 나와요. 모서리의 작은 문양도 조금 커졌어요.",
   ],shots:[{"cap": "카드 문양 · 휴대폰 크기", "before": "notes/suit-before.jpg", "after": "notes/suit-after.jpg"}]},
-  {ver:"1.22",time:"20:38",date:"2026.12.02",items:[
+  {ver:"1.46",time:"20:38",date:"2026.12.02",items:[
     "화면 테마 '로열 카지노'를 다시 그렸어요. 방 전체를 하나의 원근에 맞춰, 멀리 있는 것일수록 같은 비율로 작아져요.",
     "슬롯머신을 벽 쪽으로 옮겼어요. 화면을 줄여도 테이블과 사람을 가리지 않아요.",
     "딜러와 손님을 실제 사람 비율로 다시 그렸어요. 만화 같던 얼굴과 몸을 차분한 모습으로 바꾸고, 바·룰렛 테이블·샹들리에도 새로 그렸어요.",
   ],shots:[{"cap": "테마 · 로열 카지노", "before": "notes/th3-casino-before.jpg", "after": "notes/th3-casino-after.jpg"}]},
-  {ver:"1.21",time:"19:14",date:"2026.12.02",items:[
+  {ver:"1.45",time:"19:14",date:"2026.12.02",items:[
     "새 테마 '카드 느와르'가 상점에 나왔어요(480P). 영화 오프닝 타이틀 같은 평면 종이오림 아트로 그린 카지노예요. 진홍·검정·크림·금색만 써서, 천천히 도는 룰렛과 반대로 구르는 공, 겹겹이 도는 카드 문양 고리, 카드를 날리는 턱시도 실루엣과 벽에 드리운 긴 그림자, 뒤집히며 날아오는 카드들, 스쳐 가는 빛줄기를 담았어요. 기존 '로열 카지노' 테마는 그대로 있어요.",
   ],shots:[{"cap": "테마 · 카드 느와르", "after": "notes/noir.jpg"}]},
-  {ver:"1.20",time:"17:01",date:"2026.12.02",items:[
+  {ver:"1.44",time:"17:01",date:"2026.12.02",items:[
     "테마 실사화 3차: 할로윈 밤, 가을 단풍, 햇살 비치는 바닷속, 벚꽃 바람을 손봤어요. 할로윈은 달빛 받은 구름과 묘지 안개, 가을은 뭉게구름과 나무 사이로 드는 햇살, 바닷속은 깊어질수록 어두워지는 물과 모래 위의 빛 그물, 벚꽃은 뭉게구름과 햇빛, 나무 그늘이 들어갔어요.",
     "패치노트의 시각을 바로잡았어요. 최근 항목들이 실제 배포 시각보다 늦게(12월 3일 새벽으로) 잘못 적혀 있었어요.",
   ],shots:[{"cap": "테마 · 할로윈 밤", "before": "notes/th5-halloween-before.jpg", "after": "notes/th5-halloween-after.jpg"}, {"cap": "테마 · 가을 단풍", "before": "notes/th5-autumn-before.jpg", "after": "notes/th5-autumn-after.jpg"}, {"cap": "테마 · 햇살 비치는 바닷속", "before": "notes/th5-deep-before.jpg", "after": "notes/th5-deep-after.jpg"}, {"cap": "테마 · 벚꽃 바람", "before": "notes/th5-sakura-before.jpg", "after": "notes/th5-sakura-after.jpg"}]},
-  {ver:"1.19",time:"16:52",date:"2026.12.02",items:[
+  {ver:"1.43",time:"16:52",date:"2026.12.02",items:[
     "테마 실사화 2차: 열대 휴양지, 파도치는 바다, 겨울 눈밤을 손봤어요. 휴양지는 사람들은 그대로 두고 하늘·바다·모래사장을 새로 칠했고, 파도치는 바다에는 노을빛 뭉게구름과 수평선 안개, 겨울 눈밤에는 빛과 그늘이 있는 설산과 산허리 안개, 눈밭의 달빛과 서리 반짝임이 들어갔어요.",
   ],shots:[{"cap": "테마 · 열대 휴양지", "before": "notes/th4-resort-before.jpg", "after": "notes/th4-resort-after.jpg"}, {"cap": "테마 · 파도치는 바다", "before": "notes/th4-ocean-before.jpg", "after": "notes/th4-ocean-after.jpg"}, {"cap": "테마 · 겨울 눈밤", "before": "notes/th4-winter-before.jpg", "after": "notes/th4-winter-after.jpg"}]},
-  {ver:"1.18",time:"16:48",date:"2026.12.02",items:[
+  {ver:"1.42",time:"16:48",date:"2026.12.02",items:[
     "수정 동굴 테마를 다시 짰어요. 멀리 빛이 드는 굴 안쪽으로 물길이 이어지고, 큰 수정 무리 하나를 중심으로 벽·천장·바닥의 바위 틈에서 크고 작은 수정이 제각각 방향으로 자라요.",
   ],shots:[{"cap": "테마 · 수정 동굴", "before": "notes/th3-cave-after.jpg", "after": "notes/cave4.jpg"}]},
-  {ver:"1.17",time:"16:43",date:"2026.12.02",items:[
+  {ver:"1.41",time:"16:43",date:"2026.12.02",items:[
     "테마 실사화 1차: 봄 들판, 한여름 바다, 수정 동굴을 새로 그렸어요. 봄 들판은 뭉게구름과 먼 산, 개울, 꽃밭과 흔들리는 풀. 한여름 바다는 모래사장으로 밀려오는 파도와 파라솔. 수정 동굴은 암벽과 종유석, 빛줄기, 호수에 비치는 수정이에요. 나머지 테마도 차례로 바꿀 예정이에요.",
   ],shots:[{"cap": "테마 · 봄 들판", "before": "notes/th3-spring-before.jpg", "after": "notes/th3-spring-after.jpg"}, {"cap": "테마 · 한여름 바다", "before": "notes/th3-summer-before.jpg", "after": "notes/th3-summer-after.jpg"}, {"cap": "테마 · 수정 동굴", "before": "notes/th3-cave-before.jpg", "after": "notes/th3-cave-after.jpg"}]},
-  {ver:"1.16",time:"16:35",date:"2026.12.02",items:[
+  {ver:"1.40",time:"16:35",date:"2026.12.02",items:[
     "로열 카지노 테마를 실제 카지노처럼 다시 그렸어요. 블랙잭 테이블에서 딜러가 카드를 돌리고 손님들이 앉아 있어요. 룰렛 테이블과 크루피어, 술병이 진열된 바, 옆면이 보이는 슬롯머신, 금장 기둥과 벽등, 샹들리에가 있어요.",
     "이모티콘 3개가 늘었어요: 맛있다!, 이거 맛없다ㅠㅠ, 이거지!",
   ],shots:[{"cap": "테마 · 로열 카지노", "before": "notes/th2-casino-after.jpg", "after": "notes/casino3.jpg"}]},
-  {ver:"1.15",time:"16:31",date:"2026.12.02",items:[
+  {ver:"1.39",time:"16:31",date:"2026.12.02",items:[
     "PC에서 주사위나 카드를 누르다가 끌려서 브라우저 검색창으로 넘어가던 것을 막았어요. 게임 화면의 그림은 끌어다 놓기와 글자 선택이 되지 않아요.",
     "게임 중에는 '새 버전이 있어요' 알림을 미뤘다가 판이 끝나면 보여줘요. 알림이 뜨면서 화면이 밀리던 것을 막기 위해서예요.",
   ]},
-  {ver:"1.14",time:"16:20",date:"2026.12.02",items:[
+  {ver:"1.38",time:"16:20",date:"2026.12.02",items:[
     "이모티콘 2개가 늘었어요: 신고합니다!, 너 수상해…",
   ]},
-  {ver:"1.13",time:"16:11",date:"2026.12.02",items:[
+  {ver:"1.37",time:"16:11",date:"2026.12.02",items:[
     "레벨 전용 보상이 나왔어요. 포인트로는 살 수 없고, 그 레벨에 오르면 받아요. 컨셉은 '별빛 → 초신성'이에요: Lv 5 칭호 별지기 · Lv 10 별빛 주사위 · Lv 15 카드 뒷면 별자리 · Lv 20 이모티콘 3종 · Lv 25 카드 앞면 별밤 · Lv 30 BGM 별의 노래 · Lv 35 닉네임 효과 별무리 · Lv 40 테마 별빛 천문대 · Lv 50 초신성 주사위와 테마 초신성.",
     "이미 도달한 레벨의 보상은 접속하면 한꺼번에 지급돼요. 받은 보상은 꾸미기 상점의 해당 탭에서 장착하고, 마이페이지의 '레벨 보상'에서 목록을 볼 수 있어요.",
     "태엽 공방: 왼쪽 증기구가 시계에 가려지지 않게 배관을 옮겼고, 빨간 핸들 밸브와 배관을 더 넣었어요.",
   ],shots:[{"cap": "레벨 보상 · 칭호·닉네임·주사위·이모티콘과 보상 목록", "after": "notes/lv-rewards.jpg"}, {"cap": "레벨 보상 · 카드 뒷면 별자리와 앞면 별밤", "after": "notes/lv-cards.jpg"}, {"cap": "레벨 보상 테마 · 별빛 천문대(Lv 40)와 초신성(Lv 50)", "after": "notes/lv-themes.jpg"}, {"cap": "태엽 공방 · 밸브와 배관", "after": "notes/steam-valves.jpg"}]},
-  {ver:"1.12",time:"15:58",date:"2026.12.02",items:[
+  {ver:"1.36",time:"15:58",date:"2026.12.02",items:[
     "태엽 공방 테마를 실사 느낌으로 바꿔 봤어요(시험 적용). 기어에 금속 결과 광택, 솟은 테두리와 볼트, 바닥 그림자가 생겼고, 벽은 리벳 박힌 철판, 배관은 둥근 구리관으로 보여요. 시계와 무브먼트에는 유리 반사와 그림자가 들어갔어요.",
   ],shots:[{"cap": "태엽 공방 · 실사 느낌", "before": "notes/th2-steam.jpg", "after": "notes/steam-real.jpg"}]},
-  {ver:"1.11",time:"15:51",date:"2026.12.02",items:[
+  {ver:"1.35",time:"15:51",date:"2026.12.02",items:[
     "태엽 공방의 시계 무브먼트를 실제 오토매틱 시계 뒷면처럼 다시 그렸어요. 줄무늬 브리지와 각인, 금테 루비와 청색 나사, 조정 나사가 달린 밸런스 휠과 숨 쉬는 헤어스프링, 똑딱이는 이스케이프 휠, 위에서 흔들리는 금색 로터가 있어요.",
-    "졌을 때 뜨는 알림이 화면 아래까지 세로로 길게 늘어나던 것을 고쳤어요.",
+    "라스트 카드를 잡거나 잡혔을 때 뜨는 알림이 화면 아래까지 세로로 길게 늘어나던 것을 고쳤어요.",
   ],shots:[{"cap": "태엽 공방 · 오토매틱 무브먼트", "after": "notes/movement.jpg"}]},
-  {ver:"1.10",time:"15:46",date:"2026.12.02",items:[
+  {ver:"1.34",time:"15:46",date:"2026.12.02",items:[
     "태엽 공방 테마를 보강했어요. 크고 작은 기어가 40개 넘게 맞물려 돌아요. 넓은 모니터에서는 시계가 왼쪽 여백, 밸런스 휠이 오른쪽 여백에 놓여서 가운데 창에 가려지지 않아요.",
     "태엽 공방 배경음에 밸브에서 증기가 뿜어지는 소리가 간간이 들려요. 기어 걸리는 소리는 처음 그대로예요.",
   ],shots:[{"cap": "태엽 공방 · 넓은 화면", "after": "notes/steam2.jpg"}]},
-  {ver:"1.9",time:"15:39",date:"2026.12.02",items:[
+  {ver:"1.33",time:"15:39",date:"2026.12.02",items:[
     "계정 레벨이 생겼어요. 게임을 하면 경험치가 쌓이고 레벨이 올라요(최고 50). 사람과 겨루면 승리 100 / 패배 50, 봇전은 승리 15(쉬움)·25(보통)·40(어려움) / 패배 10이고 봇전 경험치는 하루 300까지예요. 네 게임이 같은 레벨을 써요.",
     "지금까지의 전적으로 경험치를 소급해서, 기존 유저는 이미 그만큼 레벨이 올라 있어요.",
     "레벨이 오를 때마다 20P, 5의 배수 레벨에서는 50P를 더 받아요. 이미 오른 레벨만큼의 포인트도 지급됐어요.",
@@ -2723,45 +3119,159 @@ const CHANGELOG=[
     "닉네임 효과 '홀로그램'을 오로라와 확실히 다르게 바꿨어요. 어두운 포일 판 위에 무지갯빛 글자가 흐르고 빛줄기가 지나가요.",
     "태엽 공방 배경음에서 기어 걸리는 소리가 주사위 굴리는 소리처럼 들리던 것을, 짧고 맑은 금속음으로 바꾸고 줄였어요.",
   ],shots:[{"cap": "레벨 뱃지와 새 메달", "after": "notes/level.jpg"}]},
-  {ver:"1.8",time:"15:26",date:"2026.12.02",items:[
+  {ver:"1.32",time:"15:26",date:"2026.12.02",items:[
     "닉네임 효과 8종이 상점에 새로 나왔어요: 석양(60P), 얼음 결정(90P), 캔디(130P), 맹독(140P), 번개(160P), 용암(320P), 홀로그램(380P), 황금 왕관(400P).",
     "꾸미기 효과를 가격에 맞춰 차등했어요. 비쌀수록 움직임과 빛이 풍성해요. 전설 등급 닉네임(용암·홀로그램·황금 왕관)은 이름 뒤로 빛이 번지고 장식이 움직여요.",
     "칭호도 가격대에 맞춰 보강했어요. 150P대는 금빛 테두리, 320P(펠트 위의 전설·카드의 제왕)는 더 크게·빛줄기·숨 쉬는 후광, 500P 사이버 펑크는 네온 테두리가 맥동하고 스캔 빔과 깜빡이는 커서가 생겼어요. 이미 가진 분도 그대로 적용돼요.",
   ],shots:[{"cap": "새 닉네임 효과 8종", "after": "notes/nick2.jpg"}, {"cap": "가격대별 칭호", "after": "notes/title2.jpg"}]},
-  {ver:"1.7",time:"15:16",date:"2026.12.02",items:[
+  {ver:"1.31",time:"15:16",date:"2026.12.02",items:[
     "새 테마 '태엽 공방'(스팀펑크)이 상점에 나왔어요. 서로 맞물려 도는 황동·구리 기어, 실제 시각을 가리키는 스켈레톤 시계, 오토매틱 시계처럼 뛰는 밸런스 휠, 배관과 증기, 전구가 있는 작업실이에요. (전설 등급 · 520P)",
     "태엽 공방 테마에서는 전용 배경음 '태엽 소리'가 나와요. 초침의 똑딱 소리, 기어가 걸리는 소리, 낮은 기계 울림에 오르골 가락이 얹혀요. (♪에서 BGM을 켜면 들려요)",
   ],shots:[{"cap": "테마 · 태엽 공방", "after": "notes/th2-steam.jpg"}]},
-  {ver:"1.6",time:"15:07",date:"2026.12.02",items:[
+  {ver:"1.30",time:"15:07",date:"2026.12.02",items:[
     "화면 테마 7종의 그림을 크게 보강했어요. 로열 카지노(슬롯머신·룰렛 테이블·샹들리에), 할로윈 밤(유령의 집·해골·유령·허수아비·빗자루 탄 마녀·제각각인 호박), 가을 단풍(진짜 단풍잎·은행잎 모양, 낙엽 더미, 숲), 겨울 눈밤(산타와 루돌프 썰매, 눈밭을 걷는 사슴·여우·토끼, 오두막), 파도치는 바다(뾰족한 파도 마루와 거품, 바위 물보라, 등대), 햇살 비치는 바닷속(침몰선, 거북·해파리·가오리·상어·물고기 떼), 벚꽃 바람(크게 퍼진 벚나무).",
     "그림을 많이 보강한 가을 단풍·겨울 눈밤·할로윈 밤·파도치는 바다 테마는 상점 등급이 전설로 올랐어요. 가격은 그대로예요.",
     "이모티콘 2개가 늘었어요: 쏘옥 쏙쏙, 까비~",
-    "카드 뒷면 '황금 용'을 용 없이 새로 그리고 이름을 '황금 태양'으로 바꿨어요.",
+    "카드 뒷면 '황금 용'을 용 없이 새로 그리고 이름을 '황금 태양'으로 바꿨어요. 금테 액자와 햇살 메달, 보석 장식에 빛이 은은하게 흘러요.",
   ],shots:[{"cap": "카드 뒷면 · 황금 태양", "after": "notes/goldback.jpg"}, {"cap": "테마 · 로열 카지노", "before": "notes/th2-casino-before.jpg", "after": "notes/th2-casino-after.jpg"}, {"cap": "테마 · 할로윈 밤", "before": "notes/th2-halloween-before.jpg", "after": "notes/th2-halloween-after.jpg"}, {"cap": "테마 · 가을 단풍", "before": "notes/th2-autumn-before.jpg", "after": "notes/th2-autumn-after.jpg"}, {"cap": "테마 · 겨울 눈밤", "before": "notes/th2-winter-before.jpg", "after": "notes/th2-winter-after.jpg"}, {"cap": "테마 · 파도치는 바다", "before": "notes/th2-ocean-before.jpg", "after": "notes/th2-ocean-after.jpg"}, {"cap": "테마 · 햇살 비치는 바닷속", "before": "notes/th2-deep-before.jpg", "after": "notes/th2-deep-after.jpg"}, {"cap": "테마 · 벚꽃 바람", "before": "notes/th2-sakura-before.jpg", "after": "notes/th2-sakura-after.jpg"}]},
-  {ver:"1.5",time:"14:12",date:"2026.12.02",items:[
+  {ver:"1.29",time:"14:12",date:"2026.12.02",items:[
     "위쪽 ♪ 버튼을 누르면 배경 음악 창이 열려요. 켜기/끄기, 곡 넘김(◀ ▶), BGM 음량과 효과음 음량을 따로 조절할 수 있어요. 음량은 각자 자기 화면에만 적용돼요.",
     "방에서는 방장이 고른 곡이 모두에게 나와요. 방장이 가진 곡 중에서 ◀ ▶로 고르고, 다른 사람 화면에서는 곡 넘김 버튼이 꺼져 있어요. 방장이 곡을 정하지 않으면 각자 고른 곡이 나와요.",
   ]},
-  {ver:"1.4",time:"13:52",date:"2026.12.02",items:[
+  {ver:"1.28",time:"13:52",date:"2026.12.02",items:[
     "방에 들어갔는데 '테이블에 연결됐지만 게임 정보를 아직 받지 못했어요'만 뜨고 멈추던 문제를 고쳤어요. 방장의 인터넷이 잠깐 끊겼다 다시 붙으면 방 정보가 비워진 채로 전달되던 것이 원인이었어요. (방장 화면이 새 버전이어야 해요. 방장이 새로고침하면 바로 적용돼요.)",
   ]},
-  {ver:"1.3",time:"13:28",date:"2026.12.02",items:[
+  {ver:"1.27",time:"13:28",date:"2026.12.02",items:[
     "타짜 패러디 이모티콘 3개가 늘었어요: 싸늘하다…, 자 지금부터 확인 들어가겠습니다잉, 이봐 예림이! 그 패 봐봐!",
-    "PC처럼 넓은 화면에서 게임이 끝났을 때 [다시 하기]·[나가기] 버튼이 채팅 입력창에 가려지던 것을 고쳤어요. 끝 화면이 채팅창 위에서 멈추고, 길면 그 안에서 스크롤돼요.",
   ]},
-  {ver:"1.2",time:"13:02",date:"2026.12.02",items:[
+  {ver:"1.26",time:"13:02",date:"2026.12.02",items:[
     "이모티콘 7개가 늘었어요: 사기치지마, 말도 안 돼, 살려주세요, 선물이에요, You just activated my trap card!, Take the L~, 요트 가즈아!!!",
     "새 버전 알림이 화면 위에 떠서 창 제목·닫기 버튼과 위쪽 칸을 가리던 것을, 페이지 맨 위의 얇은 띠로 바꿨어요.",
   ]},
-  {ver:"1.1",time:"11:57",date:"2026.12.02",items:[
-    "업적 10개가 생겼어요(블랙잭!, 두 배의 배짱, 칩 부자, 숨은 업적 3개 등). 마이페이지 [업적]에서 볼 수 있어요.",
-    "게임이 끝나면 라운드별로 누가 얼마를 따고 잃었는지 표로 보여 줘요. 최종 칩과 순위도 함께 나와요.",
+  {ver:"1.25",time:"12:20",date:"2026.12.02",items:[
+    "카드 뒷면 '황금 용'을 다시 그렸어요. S자로 몸을 튼 금빛 쌍룡이 여의주를 사이에 두고 좌우 대칭으로 마주 봐요.",
+    "처음 화면 위쪽에 블랙잭·텍사스 홀덤으로 바로 가는 링크가 생겼어요.",
+  ],shots:[{cap:"카드 뒷면 · 황금 용 (쌍룡)",after:"notes/dragon.png"}]},
+  {ver:"1.24",time:"12:00",date:"2026.12.02",items:[
+    "카드 뒷면 '황금 용'이 새로워졌어요. 금빛 용이 카드 테두리를 따라 구불구불 돌면서 여의주를 쫓아가요. 이미 가진 분도 바로 바뀌어요.",
+    "블랙잭과 텍사스 홀덤이 새로 열렸어요! 처음 화면의 [게임 고르기]에서 갈 수 있고, 카드 앞·뒷면 꾸미기는 세 카드 게임이 함께 써요.",
+  ],shots:[{cap:"카드 뒷면 · 황금 용",after:"notes/dragon.png"}]},
+  {ver:"1.23",time:"11:26",date:"2026.12.02",items:[
+    "상점에 [테마]가 생겼어요. 사이트 전체 배경이 바뀌고, 요트·원카드 둘 다에 적용돼요. 색만 바꾸는 테마 5종(40P)과 움직이는 배경 11종(봄·여름·가을·겨울·할로윈·바다·수정 동굴·카지노·바닷속·벚꽃 바람·열대 휴양지)이 있어요. 사기 전에 [미리보기]로 10초 동안 볼 수 있어요.",
+    "배경 음악(BGM)이 생겼어요. 위쪽 ♪ 버튼으로 켜고 꺼요. 기본은 라운지 재즈이고, 움직이는 테마를 쓰면 그 테마에 맞는 곡이 나와요. 상점 [BGM]에서 곡만 따로 사서 고를 수도 있어요. 모든 곡은 직접 만든 창작곡이에요.",
+    "코드 입장 칸에 0·1·O·I가 들어간 값을 넣으면, 방 코드에는 그 글자를 쓰지 않는다고 알려 줘요(비밀번호와 헷갈릴 때).",
+  ],shots:[{cap:"테마 · 열대 휴양지",after:"notes/theme-resort.jpg"},{cap:"테마 · 햇살 비치는 바닷속",after:"notes/theme-deep.jpg"},{cap:"테마 · 벚꽃 바람",after:"notes/theme-sakura.jpg"}]},
+  {ver:"1.22",time:"11:05",date:"2026.12.02",items:[
+    "게임 도중 튕겼다가 다시 들어오면 새 사람으로 처음부터 시작하던 문제를 고쳤어요. 이제 하던 자리와 기록으로 돌아와요. (오늘 낮 업데이트 뒤에 생긴 문제였어요)",
+    "이모티콘 말풍선 글씨가 흐리게 보이던 것을 또렷하게 고쳤어요.",
+    "상점 아이템에 등급(일반·고급·희귀·전설)이 표시돼요. 최근 많이 팔린 아이템에는 🔥 HOT 표시가 붙어요.",
+    "봇전 포인트를 올렸어요. 이기면 쉬움 3P·보통 5P·어려움 8P, 하루 최대 40P예요.",
   ]},
-  {ver:"1.0",time:"11:45",date:"2026.12.02",items:[
-    "블랙잭 라운지가 열렸어요! 최대 4명이 딜러와 겨뤄요. 1,000칩으로 시작해 6라운드 뒤 칩이 가장 많은 사람이 1등이에요.",
-    "방을 만들고 대기실에서 [🤖 봇 추가]로 봇을 넣을 수 있어요(쉬움·보통·어려움). 혼자서 딜러와만 해도 돼요.",
-    "요트 다이스·원카드와 같은 계정, 채팅, 이모티콘, 친구, 상점(카드 앞·뒷면, 테마, BGM)을 그대로 써요.",
+  {ver:"1.21",time:"10:38",date:"2026.12.02",items:[
+    "게임 중에도 대기실·게임판·채팅의 닉네임을 누르면 그 사람 프로필이 열려요. 거기서 바로 친구 추가를 할 수 있어요.",
+    "같은 계정이면 다른 브라우저나 폰(카카오톡 안, 삼성 인터넷 등)으로 들어와도 같은 사람으로 봐요. 하던 방에 들어오면 내 자리와 점수·손패를 그대로 이어받고, 먼저 있던 화면은 방에서 나가요. (로그인했을 때)",
+    "대기실에 봇전 포인트(이기면 쉬움 2P·보통 3P·어려움 5P, 하루 최대 20P)를 항상 보여 줘요.",
   ]},
+  {ver:"1.20",time:"10:19",date:"2026.12.02",items:[
+    "봇전이 방 안으로 들어왔어요. 방을 만든 뒤 대기실에서 [🤖 봇 추가]를 누를 때마다 봇이 한 명씩 들어와요(8명까지). 봇마다 쉬움·보통·어려움을 고를 수 있어요.",
+    "친구와 봇이 섞인 판도 할 수 있어요. 혼자 봇만 넣고 하면 봇전으로 마이페이지에 기록되고, 사람이 2명 이상이면 사람끼리의 순위만 전적에 남아요.",
+    "처음 화면의 봇전 칸은 없어졌어요.",
+    "휴대폰에서 방에 들어가면 위쪽의 테이블 코드 칸이 찌그러져 '테이블' 글자가 세로로 깨지고 로고를 가리던 문제를 고쳤어요.",
+  ],shots:[{cap:"봇전: 처음 화면의 봇과 대결 → 방 안에서 봇 추가",before:"notes/bots-before.jpg",after:"notes/bots-after.jpg"},{cap:"휴대폰 방 화면 위쪽",before:"notes/header-before.jpg",after:"notes/header-after.jpg"}]},
+  {ver:"1.19",time:"10:06",date:"2026.12.02",items:[
+    "친구 기능이 생겼어요. 닉네임을 눌러 프로필을 열고 [친구 추가]를 누르면 요청이 가요. 요청이 오면 화면 위에 바로 수락/거절 알림이 떠요.",
+    "오른쪽 아래 [친구] 버튼에서 친구가 지금 어디서 노는지(온라인(요트다이스)·온라인(원카드)) 또는 오프라인인지 볼 수 있어요. 원하면 나를 자리비움으로 표시할 수도 있어요.",
+    "친구마다 10자 메모를 달 수 있어요. 메모는 나만, 친구 목록에서만 보여요.",
+  ]},
+  {ver:"1.18",time:"10:03",date:"2026.12.02",items:[
+    "게임 도중 방장이 새로고침하면 사람마다 차례가 다르게 보여서 아무도 카드를 못 내고 멈추던 문제를 고쳤어요.",
+    "카드마다 윤곽선이 생겨서, 겹쳐 있어도 한 장씩 구별돼요. 모서리의 무늬 표시도 조금 커졌어요.",
+    "어두운 카드(미드나이트·사이버 네온)는 무늬를 더 또렷하게 하고, 낼 수 없는 카드도 덜 어둡게 보여요.",
+    "채팅에 이모티콘이 생겼어요. 입력창 옆 😊을 누르면 동글동글한 몽이가 말풍선으로 인사하고, 응원하고, 도발해요. (라운지 채팅에서도 돼요)",
+    "조커의 별이 카드 정가운데에 오도록 맞췄어요. 어두운 카드에서 검은 조커가 바탕에 묻히던 것도 고쳤어요.",
+    "크리스마스 카드 뒷면이 리본을 묶은 선물 포장 디자인으로 바뀌었어요. 이미 산 분도 바로 바뀌어요.",
+    "새 카드 뒷면 '눈사람 친구'가 상점에 나왔어요. 눈 오는 밤에 목도리를 두른 눈사람이 살랑살랑 흔들려요.",
+  ],shots:[{cap:"카드 윤곽선 (겹친 어두운 카드)",before:"notes/outline-before.jpg",after:"notes/outline-after.jpg"},{cap:"조커 가운데 맞춤 · 어두운 카드의 검은 조커",before:"notes/joker-before.jpg",after:"notes/joker-after.jpg"},{cap:"크리스마스 카드 뒷면",before:"notes/xmas-before.jpg",after:"notes/xmas-after.jpg"},{cap:"새 카드 뒷면 '눈사람 친구'",after:"notes/snowman.jpg"},{cap:"채팅 이모티콘",after:"notes/stickers.jpg"}]},
+  {ver:"1.17",time:"17:56",date:"2026.12.01",items:[
+    "얻기 힘든 업적 7개가 생겼어요. 판수가 아니라 실력과 상황으로 받는 업적이에요: 원카드 3연승·5연승, 6명 이상 판에서 1등, 그리고 숨은 업적 몇 개.",
+    "카드 앞면 크래프트지·골드 포일에서 빨간 무늬(♥♦)와 검은 무늬(♠♣)가 잘 구별되게 색을 바꿨어요. 이미 산 분도 바로 바뀌어요.",
+    "어두운 카드 뒷면(느와르 골드 등)이 어두운 펠트 위에서도 카드 테두리가 보여요.",
+  ]},
+  {ver:"1.16",time:"17:17",date:"2026.12.01",items:[
+    "누가 방에 들어오면 입장음이, 누가 나가거나 연결이 끊기면 오프라인 효과음이 나요. (소리가 켜져 있을 때)",
+    "새로고침하거나 연결이 잠깐 끊겼다 돌아와도 다른 사람 점수표가 빈칸으로 보이지 않고 바로 이어서 보여요.",
+    "게임 도중 점수표가 모두 비는 문제를 찾고 있어요. 그런 일이 생기면 원인 확인용 연결 기록(테이블 코드와 기기 번호만)을 자동으로 한 번 보내요.",
+  ]},
+  {ver:"1.15",time:"15:47",date:"2026.12.01",items:[
+    "채팅 읽어 주기가 더 빨리 시작돼요. 인터넷에서 받아오는 목소리보다 기기에 들어 있는 목소리를 먼저 쓰고, 처음 화면을 누를 때 목소리를 미리 준비해 둬요.",
+    "상점의 '네 가지 색' 카드 앞면 미리보기에 ♥·♦·♣ 카드가 보여서, 다른 앞면과 무엇이 다른지 알 수 있어요.",
+  ]},
+  {ver:"1.14",time:"12:14",date:"2026.12.01",items:[
+    "채팅 기록을 열면 가장 최근 대화부터 보여요. 게임을 하다 로비로 돌아와도 라운지 채팅이 최신 대화에 맞춰져 있어요.",
+  ]},
+  {ver:"1.13",time:"11:57",date:"2026.12.01",items:[
+    "출석 체크가 생겼어요. 로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 누적 출석 3·7·15·30·50·100일에 보너스 포인트(30~800P)를 받고, 그 뒤로는 50일마다 400P를 받아요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요.",
+    "마이페이지 포인트 탭에서 이번 달 출석 달력과 다음 보너스까지 남은 날을 볼 수 있어요."
+  ]},
+  {ver:"1.12",time:"09:43",date:"2026.12.01",items:[
+    "업적 목록에서 달성한 업적마다 전체 유저의 몇 %가 달성했는지 보여요.",
+    "프로필의 업적 개수에 다른 게임 업적까지 같이 세던 문제를 고쳤어요."
+  ]},
+  {ver:"1.11",time:"07:44",date:"2026.12.01",items:[
+    "가끔 카드와 꾸미기이 잠깐 기본 모양으로 돌아가던 문제를 고쳤어요. 상대 연결이 잠깐 끊기거나, 판이 끝나고 기록을 새로 읽을 때 생기던 일이에요.",
+    "서버를 덜 쓰도록 다듬었어요. 다른 사람의 꾸미기와 메달은 5분마다 다시 읽고, 꾸미기를 바꾸면 그때 바로 다시 읽어요. 데이터베이스의 보안 규칙과 색인도 더 빠르게 손봤어요."
+  ]},
+  {ver:"1.10",time:"02:51",date:"2026.12.01",items:[
+    "공격 카드(2·A·조커)를 내거나 3으로 공격을 막으면, 낸 사람의 카드 앞면 테마로 효과가 터져요. 벚꽃은 꽃잎, 바다는 물보라, 사이버는 전기 스파크, 골드는 금가루, 홀로그램은 무지개 별이에요. 센 공격과 조커는 테이블이 흔들려요.",
+    "칭호마다 디자인이 달라졌어요. 사이버 펑크는 네온 글리치, 벚꽃 엔딩은 꽃잎이 흩날리는 분홍, 펠트 위의 전설은 초록 펠트와 굴러가는 주사위, 카드의 제왕은 왕관과 바뀌는 카드 무늬예요. 주사위의 신은 황금 후광 그대로예요.",
+    "마이페이지에 '칭호' 탭이 생겼어요. 가진 칭호를 모두 볼 수 있고, 그중 하나를 대표 칭호로 고르면 다른 사람에게는 그 칭호만 보여요.",
+    "효과가 화려해진 고급 상품은 값을 올렸어요. 이미 산 상품은 산 값 그대로 계산돼서 남은 포인트는 줄지 않아요."]},
+  {ver:"1.9",time:"02:39",date:"2026.12.01",items:[
+    "카드 뒷면도 테마 무늬로 바꿨어요(벚꽃 꽃잎, 물결 비늘, 잭오랜턴, 크리스마스 눈꽃, 네온 회로, 보석). 은하수 뒷면에는 가끔 별똥별이 지나가요.",
+    "카드 앞면도 벚꽃, 바다 물결, 사이버 네온(번쩍임), 크래프트지 결, 미드나이트 별빛이 들어갔어요.",
+    "요트 다이스 상점의 주사위와 펠트에도 테마마다 움직이는 효과가 생겼어요."]},
+  {ver:"1.8",time:"19:24",date:"2026.11.30",items:[
+    "'라스트 카드' 버튼이 이제 내 카드 위(내 카드 장수 옆)에 늘 떠 있어요. 누를 수 있을 때만 빨갛게 켜지고, 버튼이 갑자기 나타나면서 '한 장 뽑기'가 잘못 눌리던 일이 없어요.",
+    "라스트 카드 잡기를 공평하게 바꿨어요. 이제 먼저 도착한 사람이 아니라, 각자 화면에서 더 빨리 반응한 사람이 이겨요. 그래서 인터넷이 느린 휴대폰(특히 아이폰)도 손해 보지 않아요. 대신 잡기 결과가 0.7초쯤 늦게 떠요.",
+    "포인트를 훨씬 쉽게 모을 수 있게 바꿨어요. 온라인 판마다 참가 3P에 1등 +15P, 2등 +7P(3명 이상), 3등 +3P(4명 이상)를 받아요. 하루 첫 온라인 판은 +10P를 더 받아요. 봇전 승리는 쉬움 2P·보통 3P·어려움 5P(게임마다 하루 최대 20P)예요. 지금까지 한 판에도 똑같이 적용돼요.",
+    "상점에 벚꽃·바다·할로윈·크리스마스·사이버 네온·보석 테마 상품 42가지를 더했어요(닉네임, 칭호, 주사위, 펠트, 카드 뒷면, 카드 앞면).",
+    "채팅 말풍선의 닉네임을 밝은 이름표 위에 보여 줘서, 어두운 색이나 네온 닉네임도 잘 보여요.",
+    "휴대폰에서 채팅 읽어 주기가 안 들리던 문제를 고쳤어요. 화면을 처음 터치할 때 소리를 미리 깨워 둬요.",
+    "연결을 도와주던 중계 서버 중 하나(체험판)가 끝나서 빼고, 남은 무료 중계 서버로 연결해요."]},
+  {ver:"1.7",time:"16:25",date:"2026.11.29",items:[
+    "업데이트 뒤 여럿이 한꺼번에 새로고침했을 때 내 카드가 바뀌던 문제를 고쳤어요. 내 카드를 이 기기에도 저장해 두고, 방장이 바뀐 사이에 나가 있었어도 돌아오면 원래 카드로 되돌려 받아요.",
+    "방장이 새로고침해도 방장이 쉽게 넘어가지 않게, 게임 중 방장이 넘어가는 시간을 20초에서 30초로 늘렸어요."]},
+  {ver:"1.6",time:"16:11",date:"2026.11.29",items:[
+    "방 채팅을 소리 내어 읽어 줘요. 마이페이지의 '목소리' 탭에서 내 목소리(기본, 낮고 굵은, 높고 맑은, 빠른, 느긋한, 아나운서, 아이, 할아버지, 로봇)를 고르면, 내가 쓴 채팅이 다른 사람에게 그 목소리로 들려요. 목소리는 계정에 저장돼서 요트 다이스와 원카드에서 똑같아요.",
+    "읽어 주기를 듣기 싫으면 마이페이지 '목소리' 탭에서 끌 수 있어요(이 기기에서만). 소리가 꺼져 있으면 읽지 않아요.",
+    "방 채팅에도 라운지처럼 링크·전화번호·광고 문구를 막고, 같은 말을 연달아 보내지 못하게 했어요. 욕설은 가려지고 읽어 줄 때도 빠져요."]},
+  {ver:"1.5",time:"16:04",date:"2026.11.29",items:[
+    "이제 원카드를 최대 8명까지 할 수 있어요. 5명 이상이면 카드 두 벌(108장, 조커 4장)을 써서 카드가 모자라지 않아요. 5~6명은 6장씩, 7~8명은 5장씩 받아요.",
+    "휴대폰에서 상대가 5명 이상이면 두 줄로 보여요."]},
+  {ver:"1.4",time:"15:59",date:"2026.11.29",items:[
+    "게임 시작 때 내 카드가 0장으로 보이고 차례가 멈추던 문제를 고쳤어요. 내 카드 수가 판과 다르면 방장에게 자동으로 다시 받아와요.",
+    "방장이 튕겨서 20초 넘게 안 돌아오면 다음 사람이 방장을 이어받고, 하던 판을 그대로 이어가요. 남은 사람들의 카드는 그대로예요. 튕긴 방장의 카드는 같은 장수만큼 새로 받아요.",
+    "방장이 새로고침했을 때 다른 사람 화면에 카드 장수가 하나 다르게 보이던 문제를 고쳤어요.",
+    "화면 아래에 따로 뜨던 큰 잡기 버튼을 없앴어요. 잡기는 내 카드 아래 '라스트 카드' 버튼으로 해요. 알림 문구도 한 줄로 짧게 줄였어요."]},
+  {ver:"1.3",time:"15:39",date:"2026.11.29",items:[
+    "봇전 중에 새로고침해도 하던 판이 그대로 이어져요. 나가기를 누르면 저장된 판은 지워져요.",
+    "온라인에서 누가 튕기면 다른 사람들은 계속 하다가, 그 사람 차례가 오면 돌아올 때까지 기다려요. 예전처럼 대신 한 장을 뽑지 않아요. 화면에 '○○님 기다리는 중'이 보여요.",
+    "돌아오지 않는 사람은 방장이 내보낼 수 있어요. 게임 중에 내보내면 그 사람 카드는 덱으로 돌아가고 꼴찌가 돼요.",
+    "'라스트 카드!' 알림 크기를 작게 줄였어요."]},
+  {ver:"1.2",time:"15:32",date:"2026.11.29",items:[
+    "다른 사람이 카드 2장이 되면 내 카드 아래 '라스트 카드' 버튼이 '라스트 카드! (잡기)'로 바뀌어 켜져요. 그 사람보다 먼저 누르면 그 사람이 2장을 먹어요.",
+    "잡기 버튼이 켜지는 시간을 내 화면 기준으로 바꿨어요. 휴대폰마다 시계가 조금 달라도 늦게 켜지지 않아요.",
+    "봇이 '라스트 카드'를 너무 빨리 외쳐서 잡을 틈이 없던 문제를 고쳤어요. 봇이 외치는 데 걸리는 시간과 나를 잡기까지 기다리는 시간을 비슷하게 맞췄어요.",
+    "누가 '라스트 카드'를 외치거나, 잡히거나, 안 외쳐서 벌칙을 받으면 모두의 화면 가운데에 큰 알림이 떠요.",
+    "카드 소리를 크게 바꿨어요. 카드를 낼 때 '착' 하는 소리가 나고, 내 차례가 오면 짧은 알림음이 울려요."]},
+  {ver:"1.1",time:"11:21",date:"2026.11.29",items:[
+    "순위 창에 어느 기간의 기록인지 보여 줘요. 오늘은 '11월 29일 (일)', 이번 주는 '11월 4주차 · 11.23 ~ 11.29', 이번 달은 '2026년 11월', 올해는 '2026년'처럼 나와요."]},
+  {ver:"1.0",time:"10:58",date:"2026.11.29",items:[
+    "원카드 라운지를 열었어요! 2~4명이 온라인으로 하거나, 카드봇 1~3명과 바로 할 수 있어요.",
+    "공격(2·A·♠A·조커), 받아치기, 3으로 막기, J 건너뛰기, Q 방향 바꾸기, K 한 번 더, 7 무늬 바꾸기, 20장 파산 규칙이에요.",
+    "카드가 2장일 때 '라스트 카드'를 먼저 눌러야 해요. 그냥 내거나 다른 사람이 먼저 누르면 2장을 먹어요.",
+    "내 카드는 나만 보여요. 관전하는 사람도 다른 사람의 카드는 볼 수 없어요.",
+    "요트 다이스 계정 그대로 로그인돼요. 포인트를 함께 쓰고, 원카드 업적·순위·전적이 따로 쌓여요. 상점에 카드 뒷면·앞면 꾸미기가 생겼어요."]}
 ];
 // One 공지 window for everything the players should know: version update notes (CHANGELOG, in this
 // file) and notices the admin writes (posts with board = 'notice'), newest first. Every item can be
@@ -2776,7 +3286,7 @@ function newsItems(){
   return u.concat(n).sort((a,b)=>b.t-a.t);
 }
 function newsLabel(it){return it.kind==="u"?`${it.c.date} ver ${it.c.ver} 업데이트 공지`:`${fmtDate(it.p.created_at).slice(0,10)} ${it.p.title}`}
-function newsSeen(key){const s=store.get("bj-news-seen");return s===key||"u:"+s===key}
+function newsSeen(key){const s=store.get("oc-news-seen");return s===key||"u:"+s===key}
 function renderNews(){
   const top=newsItems()[0];
   $("newsText").textContent=newsLabel(top);
@@ -2824,7 +3334,7 @@ async function loadNews(){
 }
 function openNews(){
   NV.composing=false;renderNewsBody();
-  $("news").hidden=false;store.set("bj-news-seen",newsItems()[0].key);$("newsNew").hidden=true;
+  $("news").hidden=false;store.set("oc-news-seen",newsItems()[0].key);$("newsNew").hidden=true;
   loadNews();
 }
 $("newsBody").addEventListener("click",async e=>{
@@ -2864,7 +3374,7 @@ $("nSend").onclick=async()=>{
   NV.busy=false;
   if(error){$("nMsg").textContent="올리지 못했어요. 잠시 후 다시 해 주세요.";return}
   $("nTitle").value="";$("nBody").value="";NV.composing=false;toast("공지를 올렸어요.");
-  await loadNews();store.set("bj-news-seen",newsItems()[0].key);$("newsNew").hidden=true;
+  await loadNews();store.set("oc-news-seen",newsItems()[0].key);$("newsNew").hidden=true;
 };
 $("newsBtn").onclick=openNews;
 $("newsClose").onclick=()=>{$("news").hidden=true};
@@ -2891,6 +3401,7 @@ $("plist").addEventListener("click",e=>{const b=e.target.closest("[data-botdel]"
 $("startBtn").onclick=()=>{
   if(!G||!isOwner()||G.phase!=="lobby")return;   // only from the waiting room: never over a game in progress
   diag("start",[G.gid||0,G.v,G.players.length,peers.length]);
+  if(G.players.length<2){toast("2명부터 시작할 수 있어요. 혼자라면 🤖 봇 추가로 봇을 넣어 주세요.");return}
   startGame(G.players.map(p=>botSeat(p.cid)?{cid:p.cid,name:p.name,lv:botLvOf(p.cid)}:{cid:p.cid,name:p.name}));
 };
 $("leaveBtn").onclick=leaveTable;$("quitBtn").onclick=leaveTable;$("overLeave").onclick=leaveTable;
@@ -2974,7 +3485,7 @@ let savedG="";
 function saveTable(){
   if(mode!=="online"||!G||!code)return;
   const s=JSON.stringify(G);if(s===savedG)return;savedG=s;
-  store.set("bj-g-"+code,s);store.set("bj-last-"+myCid,JSON.stringify({code,at:Date.now()}));
+  store.set("oc-g-"+code,s);store.set("oc-last-"+myCid,JSON.stringify({code,at:Date.now()}));
 }
 // Everyone else's boards are saved here too, so after a refresh (or while they reconnect) their
 // scores show at once instead of empty boxes until they come back.
@@ -3004,8 +3515,8 @@ $("aiBtn").onclick=async()=>{
   if(n){const np=await nickProblem(n);if(np){$("homeMsg").textContent=np;$("nick").focus();return}}
   startAI(document.querySelector('input[name=aidiff]:checked').value,+document.querySelector('input[name=aibots]:checked').value);
 };
-{const lv=store.get("bj-ailevel");const r=document.querySelector(`input[name=aidiff][value="${lv}"]`);if(r)r.checked=true;
- const nb=store.get("bj-aibots");const r2=document.querySelector(`input[name=aibots][value="${nb}"]`);if(r2)r2.checked=true}
+{const lv=store.get("oc-ailevel");const r=document.querySelector(`input[name=aidiff][value="${lv}"]`);if(r)r.checked=true;
+ const nb=store.get("oc-aibots");const r2=document.querySelector(`input[name=aibots][value="${nb}"]`);if(r2)r2.checked=true}
 $("rulesBtn").onclick=$("rulesBtn2").onclick=()=>{$("rules").hidden=false};
 $("rulesClose").onclick=()=>{$("rules").hidden=true};
 $("rules").addEventListener("click",e=>{if(e.target.id==="rules")$("rules").hidden=true});
@@ -5712,44 +6223,113 @@ if(typeof DTEX!=="undefined")Object.assign(DTEX,{   // 카드 게임 페이지�
     const q=g.createRadialGradient(cx,cy,0,cx,cy,N*.34);q.addColorStop(0,"rgba(255,255,255,.95)");q.addColorStop(.3,"rgba(255,220,130,.5)");q.addColorStop(1,"rgba(255,160,40,0)");g.fillStyle=q;g.fillRect(0,0,N,N);
     const w=x.createRadialGradient(cx,cy,0,cx,cy,N*.2);w.addColorStop(0,"rgba(255,255,255,.95)");w.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=w;x.fillRect(0,0,N,N);
     return em},
-  // 해적 금화: 톱니 테두리, 두 겹 테, 긁힌 자국
+  // 해적 금화: 톱니 테두리, 두 겹 테, 구슬 띠, 가운데에 도드라진 해골과 엇갈린 뼈, 긁힌 자국
   doubloon(x,v,N){const r=sRand(v*97+11),c=N/2;
+    const vg=x.createRadialGradient(c,c,N*.3,c,c,N*.74);vg.addColorStop(0,"rgba(120,70,8,0)");vg.addColorStop(1,"rgba(90,48,4,.5)");x.fillStyle=vg;x.fillRect(0,0,N,N);   // worn, darker toward the corners
     x.strokeStyle="rgba(90,50,5,.5)";x.lineWidth=N*.012;for(let k=0;k<56;k++){const a=k/56*6.283;x.beginPath();x.moveTo(c+Math.cos(a)*N*.445,c+Math.sin(a)*N*.445);x.lineTo(c+Math.cos(a)*N*.48,c+Math.sin(a)*N*.48);x.stroke()}
     x.strokeStyle="rgba(90,50,5,.55)";x.lineWidth=N*.022;x.beginPath();x.arc(c,c,N*.43,0,7);x.stroke();
     x.strokeStyle="rgba(255,246,200,.7)";x.lineWidth=N*.01;x.beginPath();x.arc(c,c,N*.41,0,7);x.stroke();
-    x.strokeStyle="rgba(90,50,5,.3)";x.lineWidth=N*.008;x.beginPath();x.arc(c,c,N*.36,0,7);x.stroke();
+    for(let k=0;k<44;k++){const a=k/44*6.283,bx=c+Math.cos(a)*N*.378,by=c+Math.sin(a)*N*.378;x.fillStyle="rgba(90,50,5,.45)";x.beginPath();x.arc(bx+N*.003,by+N*.004,N*.011,0,7);x.fill();x.fillStyle="rgba(255,248,205,.8)";x.beginPath();x.arc(bx,by,N*.008,0,7);x.fill()}   // beading
+    // crossed bones, then the skull over them: raised (pale) with a dark edge, so the pips still read on top
+    const R=N*.215,lift="rgba(255,248,214,.62)",edge="rgba(74,38,2,.62)";x.lineCap="round";
+    for(const sg of[1,-1]){const ax=c-R*1.25,ay=c-R*1.05*sg,bx=c+R*1.25,by=c+R*1.05*sg;
+      for(const[col,w]of[[edge,N*.07],[lift,N*.05]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke()}
+      for(const[px,py]of[[ax,ay],[bx,by]])for(const d of[-1,1]){const kx=px+d*N*.022*sg,ky=py-d*N*.022;x.fillStyle=edge;x.beginPath();x.arc(kx,ky,N*.034,0,7);x.fill();x.fillStyle="rgba(255,246,205,.5)";x.beginPath();x.arc(kx,ky,N*.024,0,7);x.fill()}}
+    x.lineCap="butt";x.beginPath();x.arc(c,c-R*.18,R*.78,0,7);x.rect(c-R*.42,c+R*.32,R*.84,R*.56);x.fillStyle="rgba(226,178,70,1)";x.fill();x.fillStyle=lift;x.fill();
+    x.strokeStyle=edge;x.lineWidth=N*.016;x.beginPath();x.arc(c,c-R*.18,R*.78,Math.PI*.8,Math.PI*2.2);x.stroke();x.strokeRect(c-R*.42,c+R*.4,R*.84,R*.48);
+    x.fillStyle="rgba(58,28,2,.88)";for(const d of[-1,1]){x.beginPath();x.ellipse(c+d*R*.31,c-R*.12,R*.21,R*.25,d*.25,0,7);x.fill()}
+    x.beginPath();x.moveTo(c,c+R*.1);x.lineTo(c-R*.1,c+R*.32);x.lineTo(c+R*.1,c+R*.32);x.fill();
+    x.strokeStyle="rgba(74,40,4,.5)";x.lineWidth=N*.008;for(const d of[-1,0,1]){x.beginPath();x.moveTo(c+d*R*.2,c+R*.5);x.lineTo(c+d*R*.2,c+R*.86);x.stroke()}
     x.strokeStyle="rgba(255,250,215,.55)";x.lineWidth=N*.03;x.lineCap="round";x.beginPath();x.arc(c,c,N*.39,3.5,4.6);x.stroke();
     x.lineCap="butt";for(let k=0;k<9;k++){x.strokeStyle=`rgba(${r()<.5?"70,40,0":"255,250,220"},${.12+r()*.16})`;x.lineWidth=1+r()*1.4;const px=N*(.18+r()*.64),py=N*(.18+r()*.64),a=r()*3.14,l=N*(.04+r()*.1);x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}},
-  // 엄니: 상아의 결, 실금, 네 귀퉁이에 새긴 톱니 무늬
-  tusk(x,v,N){const r=sRand(v*53+19);x.lineCap="round";
-    for(let k=0;k<16;k++){x.strokeStyle=`rgba(120,80,40,${.07+r()*.1})`;x.lineWidth=1+r()*2;const y0=N*(k+r())/16;x.beginPath();x.moveTo(-6,y0);x.bezierCurveTo(N*.3,y0+(r()-.5)*N*.12,N*.7,y0+(r()-.5)*N*.12,N+6,y0+(r()-.5)*N*.06);x.stroke()}
-    for(let k=0;k<2;k++){x.strokeStyle="rgba(74,44,34,.4)";x.lineWidth=1.2;let px=N*r(),py=k?N:0;x.beginPath();x.moveTo(px,py);for(let i=0;i<5;i++){px+=(r()-.5)*N*.1;py+=(k?-1:1)*N*(.03+r()*.05);x.lineTo(px,py)}x.stroke()}
-    x.fillStyle="rgba(74,44,34,.55)";for(const[sx,sy]of[[0,0],[1,0],[0,1],[1,1]]){const ox=sx?N:0,oy=sy?N:0,dx=sx?-1:1,dy=sy?-1:1;
-      for(let i=0;i<3;i++){const a=N*(.06+i*.055);x.beginPath();x.moveTo(ox+dx*a,oy+dy*N*.035);x.lineTo(ox+dx*(a+N*.04),oy+dy*N*.035);x.lineTo(ox+dx*(a+N*.02),oy+dy*N*.085);x.fill();
-        x.beginPath();x.moveTo(ox+dx*N*.035,oy+dy*a);x.lineTo(ox+dx*N*.035,oy+dy*(a+N*.04));x.lineTo(ox+dx*N*.085,oy+dy*(a+N*.02));x.fill()}}}
+  // 용 비늘 (서버의 fx 이름은 예전 그대로 "tusk"): 검붉은 비늘이 기와처럼 겹치고, 비늘 틈으로 불빛이 샌다
+  tusk(x,v,N){const em=glowCanvas(N),g=em.getContext("2d"),r=sRand(v*53+19),w=N/4,h=w*.96,st=h*.6;
+    const bc=document.createElement("canvas");bc.width=bc.height=N;const bq=bc.getContext("2d");bq.fillStyle="#000";bq.fillRect(0,0,N,N);em.__bump=bc;   // height map: each scale rises toward its tip
+    const bg=x.createLinearGradient(0,0,N,N);bg.addColorStop(0,"#7a1612");bg.addColorStop(.55,"#3d090b");bg.addColorStop(1,"#170304");x.fillStyle=bg;x.fillRect(0,0,N,N);
+    for(let row=Math.ceil(N/st)+1;row>=-1;row--){const y=row*st,off=(row&1)?w/2:0;   // from the bottom up: each row lies over the one below it
+      for(let c=-1;c<=4;c++){const cx=c*w+off+w/2,t=r(),hot=r()<.22;
+        const path=q=>{q.beginPath();q.moveTo(cx-w*.5,y);q.lineTo(cx+w*.5,y);q.bezierCurveTo(cx+w*.5,y+h*.62,cx+w*.2,y+h*.94,cx,y+h);q.bezierCurveTo(cx-w*.2,y+h*.94,cx-w*.5,y+h*.62,cx-w*.5,y)};
+        // the scale throws a shadow on the row under it
+        x.save();x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=N*.035;x.shadowOffsetX=N*.008;x.shadowOffsetY=N*.03;path(x);x.fillStyle="#2a0607";x.fill();x.restore();
+        // a domed body: lit from the upper left, falling to near black at the lower right edge
+        const q=x.createRadialGradient(cx-w*.16,y+h*.3,w*.03,cx,y+h*.42,w*.72);q.addColorStop(0,`hsl(${8+t*10} 86% ${58+t*10}%)`);q.addColorStop(.3,`hsl(${3+t*8} 82% ${40+t*8}%)`);q.addColorStop(.72,`hsl(${358+t*5} 80% ${20+t*5}%)`);q.addColorStop(1,"hsl(354 76% 7%)");
+        path(x);x.fillStyle=q;x.fill();
+        x.save();path(x);x.clip();
+        const sh=x.createLinearGradient(0,y,0,y+h*.4);sh.addColorStop(0,"rgba(0,0,0,.6)");sh.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sh;x.fillRect(cx-w*.5,y,w,h*.4);   // tucked under the scale above
+        x.strokeStyle="rgba(0,0,0,.6)";x.lineWidth=N*.03;x.beginPath();x.moveTo(cx+w*.5,y+h*.1);x.bezierCurveTo(cx+w*.5,y+h*.62,cx+w*.2,y+h*.94,cx,y+h);x.stroke();                // the dark side of the rim
+        x.strokeStyle="rgba(255,196,150,.6)";x.lineWidth=N*.016;x.beginPath();x.moveTo(cx-w*.46,y+h*.3);x.bezierCurveTo(cx-w*.44,y+h*.64,cx-w*.2,y+h*.9,cx-w*.02,y+h*.97);x.stroke(); // the lit side of the rim
+        x.restore();
+        x.strokeStyle="rgba(255,205,170,.5)";x.lineWidth=N*.008;x.beginPath();x.moveTo(cx-w*.03,y+h*.3);x.lineTo(cx-w*.03,y+h*.88);x.stroke();                                         // the keel: a lit line with its shadow beside it
+        x.strokeStyle="rgba(0,0,0,.4)";x.lineWidth=N*.01;x.beginPath();x.moveTo(cx+w*.035,y+h*.3);x.lineTo(cx+w*.035,y+h*.9);x.stroke();
+        x.fillStyle="rgba(255,236,214,.55)";x.beginPath();x.ellipse(cx-w*.2,y+h*.36,w*.09,h*.05,-.6,0,7);x.fill();                                                                     // a glint
+        path(x);x.strokeStyle="rgba(6,0,0,.9)";x.lineWidth=N*.012;x.stroke();
+        const bh=bq.createLinearGradient(0,y,0,y+h);bh.addColorStop(0,"#3a3a3a");bh.addColorStop(.75,"#e8e8e8");bh.addColorStop(1,"#ffffff");path(bq);bq.fillStyle=bh;bq.fill();bq.strokeStyle="#000";bq.lineWidth=N*.014;bq.stroke();
+        bq.strokeStyle="rgba(255,255,255,.5)";bq.lineWidth=N*.012;bq.beginPath();bq.moveTo(cx,y+h*.3);bq.lineTo(cx,y+h*.9);bq.stroke();
+        path(g);g.fillStyle="#000";g.fill();g.strokeStyle=hot?"rgba(255,170,60,.95)":"rgba(255,96,24,.5)";g.lineWidth=N*(hot?.016:.01);g.stroke()}}                 // glowing seams (the scale itself stays dark)
+    return em}
 });
 // ----- 주사위 면 (납작한 화면) -----
 FLAT_TEX.blackhole="radial-gradient(circle at 50% 50%,#000 0 17%,rgba(255,214,150,.95) 18% 20%,transparent 22%),radial-gradient(ellipse 48% 15% at 50% 50%,rgba(255,150,40,.85),rgba(255,90,10,.35) 60%,transparent 100%),radial-gradient(circle at 20% 22%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 78% 74%,#ffe7c0 0 1px,transparent 1.8px),radial-gradient(circle at 76% 20%,#fff 0 .8px,transparent 1.6px)";
 FLAT_TEX.bigbang="radial-gradient(circle at 46% 46%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,0) 30%),repeating-conic-gradient(from 8deg at 46% 46%,rgba(255,255,230,.5) 0 5deg,transparent 5deg 19deg),radial-gradient(circle at 46% 46%,transparent 0 38%,rgba(150,60,0,.22) 39% 41%,transparent 42% 60%,rgba(150,60,0,.14) 61% 63%,transparent 64%)";
-FLAT_TEX.doubloon="radial-gradient(circle at 50% 50%,transparent 0 58%,rgba(90,50,5,.5) 59% 62%,rgba(255,246,200,.6) 63% 65%,transparent 66%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(90,50,5,.35) 0 3deg,transparent 3deg 7deg)";
-FLAT_TEX.tusk="repeating-linear-gradient(176deg,rgba(120,80,40,.13) 0 1px,transparent 1px 5px),linear-gradient(135deg,rgba(74,44,34,.5) 0 7%,transparent 7.5% 92.5%,rgba(74,44,34,.5) 93%)";
+{const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='none' stroke-linecap='round'><path d='M9 10L31 30M31 10L9 30' stroke='#5a3205' stroke-opacity='.5' stroke-width='4.6'/><path d='M9 10L31 30M31 10L9 30' stroke='#fff3c0' stroke-opacity='.75' stroke-width='3'/></g><g fill='#f2d47a' stroke='#5a3205' stroke-opacity='.6' stroke-width='.9'><circle cx='20' cy='18' r='8.2'/><rect x='15.6' y='22.5' width='8.8' height='6.4' rx='1.4'/></g><g fill='#4a2804' fill-opacity='.75'><ellipse cx='16.7' cy='18.6' rx='2.3' ry='2.6'/><ellipse cx='23.3' cy='18.6' rx='2.3' ry='2.6'/><path d='M20 21.2l-1.3 2.3h2.6z'/></g></svg>";
+  FLAT_TEX.doubloon="url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29")+"') 50% 50%/74% 74% no-repeat,radial-gradient(circle at 50% 50%,transparent 0 58%,rgba(90,50,5,.5) 59% 62%,rgba(255,246,200,.6) 63% 65%,transparent 66%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(90,50,5,.35) 0 3deg,transparent 3deg 7deg),radial-gradient(circle at 50% 50%,transparent 45%,rgba(90,48,4,.4) 100%)"}
+// 용 비늘: 반달 모양 비늘을 두 줄 엇갈려 깔고, 비늘 끝에 불빛 한 줄
+{const sc="radial-gradient(ellipse 50% 100% at 50% 0,rgba(0,0,0,.6) 0,rgba(0,0,0,.18) 30%,rgba(40,4,4,.0) 44%,rgba(20,0,0,.55) 60%,rgba(6,0,0,.92) 64% 74%,rgba(255,120,36,.8) 78% 87%,transparent 91%)",   // dark where it is tucked in, a dark rim, a line of fire at the tip
+    hl="radial-gradient(ellipse 17% 30% at 36% 50%,rgba(255,214,180,.85),rgba(255,120,80,.35) 55%,transparent 100%)",                                                                                                // the lit shoulder of each scale
+    lay=(gr,ox,oy)=>gr+" "+ox+" "+oy+"/25% 23%";
+  FLAT_TEX.tusk=[lay(hl,"0","0"),lay(hl,"16.67%","14.94%"),lay(sc,"0","0"),lay(sc,"16.67%","14.94%"),"radial-gradient(ellipse 60% 45% at 30% 25%,rgba(255,130,90,.3),transparent 70%)"].join(",")}
+// 서버에 들어 있는 색(예전 상아색)과 상관없이, 용 비늘은 여기 색으로 그린다
+const DICE_RECOL={tusk:{bg:["#7a1612","#3d090b","#170304"],pip:"#ffe2a0",red:"#ff9a2e"}};
+if(typeof diceCSS==="function"){const base=diceCSS;diceCSS=function(d){const c=d&&DICE_RECOL[d.fx];return base(c?Object.assign({},d,c):d)}}
 // ----- 던질 때의 입자: 이미 있는 것들을 색만 바꿔 쓴다 -----
 Object.assign(SKIN,{
   // 블랙홀: 빛이 휘돌며 빨려 든다 / 빅뱅: 한 점에서 물질이 퍼져 나가며 식는다 (아래 "주사위 전용 효과")
   blackhole:{trail:["bhin","bhin","bhvoid"],col:["#ffcf8a","#ff7a1a","#ffffff"],land:"implode",aura:"accrete"},
   bigbang:{trail:["bbmat","bbmat","bbwave"],col:["#ffffff","#ffe9a8","#ffb347"],land:"bang",aura:"expand"},
-  doubloon:Object.assign({},SKIN.gold||{trail:["spark"],land:"gem"},{col:["#fff3b0","#f4cf4a","#d29a1e"]}),
-  tusk:{trail:["dust"],land:"dust"}});
+  // 해적 금화: 금화가 뒤집히며 튄다 / 멈춘 자리에 보물 지도의 X 표시, 금화가 솟았다 떨어진다
+  doubloon:{trail:["coin","gold","spark"],col:["#fff3b0","#f4cf4a","#d29a1e"],land:"treasure",aura:"booty"},
+  // 용 비늘: 색이 도는 용의 불 (주황 → 금 → 초록 → 파랑 → 보라 → 진홍), 비늘 조각이 튄다
+  tusk:{trail:["dflame","dflame","dember","dscale"],land:"dbreath",aura:"dflame"}});
 if(typeof skinMat==="function"){const base=skinMat;
   skinMat=function(T3,fx,t,em){
     if(fx==="blackhole")return new T3.MeshStandardMaterial({map:t,roughness:.35,metalness:.3,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.4});
     if(fx==="bigbang")return new T3.MeshStandardMaterial({map:t,roughness:.6,metalness:.05,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.05});
     if(fx==="doubloon")return new T3.MeshPhysicalMaterial({map:t,roughness:.26,metalness:.55,clearcoat:1,clearcoatRoughness:.15,emissive:0x2a1a00});
-    if(fx==="tusk")return new T3.MeshPhysicalMaterial({map:t,roughness:.42,clearcoat:.5,clearcoatRoughness:.3});
+    if(fx==="tusk"){const m=new T3.MeshPhysicalMaterial({map:t,roughness:.36,metalness:.25,clearcoat:.8,clearcoatRoughness:.18,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.05});
+      try{const bc=em&&em.image&&em.image.__bump;if(bc){m.bumpMap=new T3.CanvasTexture(bc);m.bumpScale=typeof DSCALE_BUMP==="number"?DSCALE_BUMP:2.2}}catch(e){}   // real relief under the light
+      return m}
     return base(T3,fx,t,em)}}
 // ----- 주사위 전용 효과: 블랙홀(안으로), 빅뱅(밖으로). 초신성의 빛살·번개와 겹치지 않게 따로 그린다 -----
 if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof fxAuraTick==="function"){
+  // 용의 불 색: u 가 0→1 로 가는 동안 한 바퀴. 같은 때 나온 불꽃은 같은 색이라, 불 전체가 색을 바꾸는 것처럼 보인다
+  const DFIRE=[[255,96,24],[255,196,48],[96,232,96],[56,170,255],[170,96,255],[255,60,120]];
+  const dfCol=u=>{u=((u%1)+1)%1*DFIRE.length;const i=Math.floor(u),f=u-i,a=DFIRE[i],b=DFIRE[(i+1)%DFIRE.length];return[0,1,2].map(k=>Math.min(255,Math.round((a[k]+(b[k]-a[k])*f)/16)*16))};   // steps of 16: few sprites to keep
+  const dfNow=()=>performance.now()/5200;
   const RW2_DRAW={
+    // a tongue of dragon fire: a colored body with a white-hot heart, and a dark core underneath so it shows on a pale felt
+    dflame(x,p,f){const al=f<.15?f/.15:1-(f-.15)/.85,r=p.sz*(1-f*.55),c=dfCol(p.u+f*.08);x.translate(p.x,p.y);
+      x.globalAlpha=al*.4;x.fillStyle=`rgb(${c[0]>>2},${c[1]>>2},${c[2]>>2})`;x.beginPath();x.ellipse(0,0,r*.42,r*.7,0,0,7);x.fill();
+      x.globalCompositeOperation="lighter";x.globalAlpha=al*.9;x.drawImage(fxSprite(`rgba(${c[0]},${c[1]},${c[2]},.9)`),-r,-r*1.35,r*2,r*2.7);
+      if(f<.5){const q=r*.42;x.globalAlpha=al*.85*(1-f*2);x.drawImage(fxSprite("rgba(255,250,225,.95)"),-q,-q*.8,q*2,q*2.2)}},
+    // a ring of fire that opens where the die stops
+    dring(x,p,f){const e=1-(1-f)*(1-f),r=p.sz+p.grow*e,c=dfCol(p.u+f*.22);x.translate(p.x,p.y);
+      x.strokeStyle=`rgba(${c[0]>>1},${c[1]>>1},${c[2]>>1},${(1-f)*.55})`;x.lineWidth=p.w+2;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
+      x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(1-f)*.9})`;x.lineWidth=p.w*(1-.5*f);x.beginPath();x.arc(0,0,r,0,7);x.stroke()},
+    // a scale knocked loose: dark red, its edge lit by the fire
+    dscale(x,p,f){const al=f<.1?f/.1:1-(f-.1)/.9,s=p.sz,c=dfCol(p.u);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=al;
+      x.beginPath();x.moveTo(-s*.7,-s*.6);x.lineTo(s*.7,-s*.6);x.bezierCurveTo(s*.7,s*.2,s*.25,s*.8,0,s);x.bezierCurveTo(-s*.25,s*.8,-s*.7,s*.2,-s*.7,-s*.6);
+      x.fillStyle="#5a0d10";x.fill();x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},.95)`;x.lineWidth=Math.max(.8,s*.24);x.stroke();
+      x.fillStyle="rgba(255,190,150,.55)";x.beginPath();x.ellipse(-s*.2,-s*.22,s*.24,s*.12,-.5,0,7);x.fill()},
+    // a gold coin turning over in the air: it narrows to its edge and flashes when it faces us
+    coin(x,p,f){const al=f>.8?(1-f)/.2:Math.min(1,f*8),w=Math.cos(p.t*p.sp+p.ph),a=Math.abs(w),s=p.sz;x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=al;x.scale(Math.max(.14,a),1);
+      x.fillStyle="#7a4c0c";x.beginPath();x.arc(0,s*.16,s,0,7);x.fill();
+      x.fillStyle=w>0?"#f6d04a":"#e0b030";x.beginPath();x.arc(0,0,s,0,7);x.fill();
+      x.strokeStyle="rgba(120,70,10,.75)";x.lineWidth=Math.max(.6,s*.17);x.beginPath();x.arc(0,0,s*.64,0,7);x.stroke();
+      x.fillStyle="rgba(255,252,225,.85)";x.beginPath();x.ellipse(-s*.3,-s*.34,s*.3,s*.16,-.6,0,7);x.fill();
+      if(a>.9){x.globalCompositeOperation="lighter";x.globalAlpha=al*(a-.9)*9;x.drawImage(fxSprite("rgba(255,246,200,.9)"),-s*2,-s*2,s*4,s*4)}},
+    // "X marks the spot": the red cross of a treasure map, stamped under the die and fading
+    xmark(x,p,f){const al=f<.1?f/.1:1-(f-.1)/.9,s=p.sz*(f<.1?1.5-f*5:1);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=al*.9;x.lineCap="round";
+      for(const[c,w]of[["rgba(50,8,4,.6)",s*.3],["#c8281c",s*.19],["rgba(255,150,120,.7)",s*.05]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(-s,-s*.92);x.lineTo(s,s*.92);x.moveTo(s,-s*.92);x.lineTo(-s,s*.92);x.stroke()}},
     // a streak of light circling in toward (cx,cy): slow and orange far out, fast and white near the hole
     bhin(x,p,f){const at=q=>{const r=p.r1+(p.r0-p.r1)*Math.pow(1-q,1.5),a=p.a+p.w*q*(1+1.6*q);return[p.cx+Math.cos(a)*r,p.cy+Math.sin(a)*r*p.fl]};
       const A=at(f),B=at(Math.max(0,f-.07)),C=at(Math.max(0,f-.14)),al=Math.min(1,f*6)*(p.r1?Math.min(1,(1-f)*4):1);
@@ -5765,10 +6345,14 @@ if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="fu
       x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(255,205,140,${.8*k})`;x.lineWidth=1.3;x.beginPath();x.arc(0,0,r*.64,0,7);x.stroke()},
     // a wave that cools as it spreads: white, then gold, then a dull red
     bbwave(x,p,f){const e=1-(1-f)*(1-f),r=p.sz+p.grow*e,c=f<.3?[255,255,255-Math.round(f*300)]:f<.7?[255,Math.round(230-(f-.3)*200),Math.round(165-(f-.3)*250)]:[Math.round(255-(f-.7)*250),Math.round(150-(f-.7)*300),65];
-      x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(1-f)*.85})`;x.lineWidth=p.w*(1-.6*f);x.beginPath();x.arc(0,0,r,0,7);x.stroke()},
+      x.translate(p.x,p.y);
+      // (on a pale felt, light added to light does not show: a dark amber line goes underneath first)
+      x.strokeStyle=`rgba(150,62,0,${(1-f)*.6})`;x.lineWidth=p.w*(1-.6*f)+1.6;x.beginPath();x.arc(0,0,r,0,7);x.stroke();
+      x.globalCompositeOperation="lighter";x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(1-f)*.85})`;x.lineWidth=p.w*(1-.6*f);x.beginPath();x.arc(0,0,r,0,7);x.stroke()},
     // matter thrown out: a white-hot point that turns gold, then settles into a small blue-white star
     bbmat(x,p,f){const al=f<.1?f/.1:1-(f-.1)/.9,col=f<.25?"rgba(255,255,255,1)":f<.6?"rgba(255,214,120,1)":"rgba(185,210,255,1)",r=p.sz*(1+.5*f);
-      x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=al;x.drawImage(fxSprite(col.replace(",1)",",.8)")),-r*3.4,-r*3.4,r*6.8,r*6.8);x.fillStyle=col;
+      x.translate(p.x,p.y);x.globalAlpha=al*.75;x.fillStyle=f<.6?"rgba(196,88,0,1)":"rgba(40,70,170,1)";x.beginPath();x.arc(0,0,r*1.7,0,7);x.fill();   // dark body under the glow (shows on a pale felt)
+      x.globalCompositeOperation="lighter";x.globalAlpha=al;x.drawImage(fxSprite(col.replace(",1)",",.8)")),-r*3.4,-r*3.4,r*6.8,r*6.8);x.fillStyle=col;
       if(f>.6){x.rotate(p.rot);fxStarPath(x,r*1.9,4,.32);x.fill()}else{x.beginPath();x.arc(0,0,r,0,7);x.fill()}}};
   const bhIn=(L,cx,cy,s,o)=>fxAdd(L,Object.assign({k:"bhin",x:cx,y:cy,vx:0,vy:0,cx,cy,a:fxR(0,6.283),w:fxR(3.2,5)*(Math.random()<.5?1:1),r0:fxR(.8,1.25)*s,r1:0,fl:.6,life:fxR(.45,.75),sz:fxR(1.2,2.2)*s/40},o));
   {const base=fxDraw;fxDraw=function(x,p){const d=RW2_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
@@ -5777,6 +6361,10 @@ if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="fu
     case"bhin":return bhIn(L,x,y,s,{});
     case"bhvoid":if(Math.random()<.5)return;return fxAdd(L,{k:"blob",x:x+fxR(-.15,.15)*s,y:y+fxR(-.15,.15)*s,vx:vx*.04,vy:vy*.04,dr:3,grow:fxR(8,16)*k,life:fxR(.5,.9),sz:fxR(9,14)*k,a:.6,col:"rgba(0,0,0,1)"});
     case"bbmat":return fxAdd(L,{k:"bbmat",x:x+fxR(-.2,.2)*s,y:y+fxR(-.2,.2)*s,vx:vx*.1+fxR(-110,110)*k,vy:vy*.1+fxR(-110,110)*k,dr:2.4,life:fxR(.6,1.1),sz:fxR(.9,1.8)*k,rot:fxR(0,6.283),vr:fxR(-2,2)});
+    case"dflame":return fxAdd(L,{k:"dflame",x:x+fxR(-.32,.32)*s,y:y+fxR(-.32,.32)*s,vx:vx*.12+fxR(-14,14)*k,vy:vy*.12-fxR(45,95)*k,dr:1.5,life:fxR(.45,.75),sz:fxR(10,17)*k,u:dfNow()+fxR(-.03,.03)});
+    case"dember":{const c=dfCol(dfNow()+fxR(-.05,.05));return fxAdd(L,{k:"dot",x:x+fxR(-.3,.3)*s,y:y+fxR(-.3,.3)*s,vx:vx*.15+fxR(-30,30)*k,vy:vy*.1-fxR(40,95)*k,dr:.8,life:fxR(.5,1),sz:fxR(.9,1.8)*k,col:`rgba(${c[0]},${c[1]},${c[2]},1)`,glow:1,flick:1})}
+    case"dscale":if(Math.random()<.72)return;return fxAdd(L,{k:"dscale",x,y,vx:vx*.2+fxR(-70,70)*k,vy:vy*.2+fxR(-90,10)*k,ay:240*k,dr:.8,life:fxR(.5,.9),sz:fxR(2.6,4.2)*k,rot:fxR(0,6.283),vr:fxR(-9,9),u:dfNow()});
+    case"coin":if(Math.random()<.55)return;return fxAdd(L,{k:"coin",x:x+fxR(-.25,.25)*s,y:y+fxR(-.25,.25)*s,vx:vx*.18+fxR(-45,45)*k,vy:vy*.18-fxR(30,110)*k,ay:380*k,dr:.6,life:fxR(.55,.95),sz:fxR(2.6,4)*k,rot:fxR(-.5,.5),vr:fxR(-2,2),sp:fxR(9,16),ph:fxR(0,6.283)});
     case"bbwave":if(Math.random()<.65)return;return fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:fxR(.45,.7),sz:.2*s,grow:fxR(.45,.7)*s,w:1.6});
     }
     return base(L,kind,x,y,vx,vy,s,col)}}
@@ -5790,14 +6378,29 @@ if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="fu
       fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.7,sz:.2*s,grow:1.9*s,w:3.4});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.95,sz:.15*s,grow:1.3*s,w:2.4});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:1.2,sz:.1*s,grow:.8*s,w:1.6});
       for(let i=0;i<26;i++){const a=i/26*6.283+fxR(-.12,.12),sp=fxR(130,300)*k;fxAdd(L,{k:"bbmat",x:x+Math.cos(a)*s*.2,y:y+Math.sin(a)*s*.2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dr:2.3,life:fxR(.7,1.25),sz:fxR(1,2.1)*k,rot:fxR(0,6.283),vr:fxR(-2,2)})}
       return fxGo()}
+    if(sk&&sk.land==="dbreath"){const u=dfNow();
+      fxAdd(L,{k:"dring",x,y,vx:0,vy:0,life:.65,sz:.3*s,grow:1.5*s,w:1+4.5*k,u});fxAdd(L,{k:"dring",x,y,vx:0,vy:0,life:.95,sz:.2*s,grow:1*s,w:1+3*k,u:u+.17});
+      for(let i=0;i<16;i++){const a=i/16*6.283+fxR(-.15,.15),sp=fxR(90,190)*k;fxAdd(L,{k:"dflame",x:x+Math.cos(a)*s*.35,y:y+Math.sin(a)*s*.35,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30*k,dr:2.6,life:fxR(.5,.85),sz:fxR(12,19)*k,u:u+i/16*.34})}   // around the ring the fire runs through a third of its colors
+      for(let i=0;i<7;i++){const a=fxR(0,6.283),sp=fxR(120,230)*k;fxAdd(L,{k:"dscale",x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-80*k,ay:300*k,dr:.7,life:fxR(.6,1),sz:fxR(3,4.8)*k,rot:fxR(0,6.283),vr:fxR(-10,10),u:u+fxR(0,.3)})}
+      for(let i=0;i<10;i++)fxSpawn(L,"dember",x,y,fxR(-300,300),fxR(-300,300),s);
+      return fxGo()}
+    if(sk&&sk.land==="treasure"){
+      {const pv=L.aura&&L.aura.kind==="pv";if(!pv||Math.random()<.4)fxAdd(L,{k:"xmark",x,y,vx:0,vy:0,life:pv?.7:1.6,sz:.8*s,rot:fxR(-.12,.12)})}   // (the shop preview lands again and again: fewer, shorter crosses there)
+      fxSpawn(L,"ring",x,y,0,0,s,["rgba(255,224,138,.85)"]);
+      for(let i=0;i<11;i++){const a=-Math.PI/2+fxR(-1.25,1.25),sp=fxR(150,290)*k;fxAdd(L,{k:"coin",x:x+fxR(-.2,.2)*s,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,ay:560*k,dr:.5,life:fxR(.8,1.25),sz:fxR(3,4.6)*k,rot:fxR(-.5,.5),vr:fxR(-2,2),sp:fxR(9,16),ph:fxR(0,6.283)})}
+      for(let i=0;i<8;i++)fxSpawn(L,"spark",x,y,fxR(-200,200),fxR(-200,200),s,sk.col);
+      return fxGo()}
     return base(L,fx,x,y,s)}}
-  {const base=fxAuraTick;fxAuraTick=function(L,dt){base(L,dt);const a=L.aura;if(!a||(a.kind!=="accrete"&&a.kind!=="expand")||document.hidden)return;
+  {const base=fxAuraTick;fxAuraTick=function(L,dt){base(L,dt);const a=L.aura;if(!a||!["accrete","expand","dflame","booty"].includes(a.kind)||document.hidden)return;
     const r0=L.host.getBoundingClientRect();if(r0.bottom<0||r0.top>innerHeight)return;
     for(const el of a.els()){if(!el.isConnected||el.style.visibility==="hidden"||el.parentNode!==L.host)continue;const s=el.offsetWidth;if(!s)continue;const x=el.offsetLeft,y=el.offsetTop;
-      let n=(a.kind==="accrete"?7:.9)*dt;
+      let n=({accrete:7,dflame:24,booty:1.7}[a.kind]||.9)*dt;
       while(n>0){if(n<1&&Math.random()>n)break;n--;
-        if(a.kind==="accrete")bhIn(L,x,y,s,{r0:fxR(.78,1)*s,r1:.56*s,fl:.5,w:fxR(2.2,3.2),life:fxR(1,1.6),sz:fxR(1,1.7)*s/40});   // light held in orbit at the die's edge
-        else{fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:1,sz:.5*s,grow:.5*s,w:1.5});
+        if(a.kind==="dflame"){const g=fxR(0,6.283),rr=s*.5;fxSpawn(L,Math.random()<.85?"dflame":"dember",x+Math.cos(g)*rr,y+Math.sin(g)*rr*.7,0,0,s*.75)}   // the die keeps burning, and the fire keeps changing color
+        else if(a.kind==="booty"){if(Math.random()<.3)fxAdd(L,{k:"coin",x:x+fxR(-.3,.3)*s,y:y-s*.3,vx:fxR(-40,40)*s/40,vy:-fxR(130,190)*s/40,ay:430*s/40,dr:.4,life:fxR(.7,.95),sz:fxR(2.6,3.6)*s/40,rot:fxR(-.4,.4),vr:fxR(-2,2),sp:fxR(10,15),ph:fxR(0,6.283)});   // now and then a coin is flipped
+          else fxAdd(L,{k:"spark",x:x+fxR(-.38,.38)*s,y:y+fxR(-.38,.38)*s,vx:0,vy:0,life:.5,sz:fxR(4,6.5)*s/40,col:"#fff6d0",rot:fxR(0,.8),tw:1})}
+        else if(a.kind==="accrete")bhIn(L,x,y,s,{r0:fxR(.78,1)*s,r1:.56*s,fl:.5,w:fxR(2.2,3.2),life:fxR(1,1.6),sz:fxR(1,1.7)*s/40});   // light held in orbit at the die's edge
+        else if(a.kind==="expand"){fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:1,sz:.5*s,grow:.5*s,w:1.5});
           for(let i=0;i<2;i++){const g=fxR(0,6.283);fxAdd(L,{k:"bbmat",x:x+Math.cos(g)*s*.5,y:y+Math.sin(g)*s*.5,vx:Math.cos(g)*fxR(25,55)*s/40,vy:Math.sin(g)*fxR(25,55)*s/40,dr:1.2,life:fxR(.9,1.5),sz:fxR(.8,1.5)*s/40,rot:fxR(0,6.283),vr:fxR(-1.5,1.5)})}}
       }}}}
 }
@@ -5893,7 +6496,7 @@ try{
 try{RW_ROGUE.push([6,"펠트","항해 지도 펠트"],[12,"주사위","해적 금화 주사위"]);RW_ROGUE.sort((a,b)=>a[0]-b[0])}catch(e){}
 try{LV_REWARDS.push([50,"펠트","초신성 펠트"],[75,"주사위","블랙홀 주사위"],[75,"펠트","사건의 지평선 펠트"],[100,"주사위","빅뱅 주사위"],[100,"펠트","빅뱅 펠트"]);LV_REWARDS.sort((a,b)=>a[0]-b[0])}catch(e){}
 // ----- 주사위 원정대 보상: 조건 문구, 받기, 상점 표시 -----
-const RW2_RAID=[["boar",1,"칭호","멧돼지 사냥꾼"],["win",3,"펠트","달빛 숲 펠트"],["win",5,"주사위","엄니 주사위"],["drake",1,"닉네임 효과","용의 숨결"],["win",10,"BGM","원정대 행진곡"],["drake",3,"테마","용의 화산"],["drake",5,"칭호","용 사냥꾼"]];
+const RW2_RAID=[["boar",1,"칭호","멧돼지 사냥꾼"],["win",3,"펠트","달빛 숲 펠트"],["win",5,"주사위","용 비늘 주사위"],["drake",1,"닉네임 효과","용의 숨결"],["win",10,"BGM","원정대 행진곡"],["drake",3,"테마","용의 화산"],["drake",5,"칭호","용 사냥꾼"]];
 function rw2Cond(k,n){return(k==="boar"?"멧돼지 토벌 ":k==="drake"?"붉은 용 토벌 ":"보스 토벌 ")+n+"번"}
 function rw2Have(st,k){return st?+(st[k==="boar"?"rd_boar":k==="drake"?"rd_drake":"rd_wins"]||0):0}
 const RW2={uid:null,busy:false,st:null};
@@ -6675,7 +7278,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="bj-2026-12-04w";
+const APP_VER="oc-2026-12-04w";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
@@ -6707,7 +7310,7 @@ render();
 // refreshed while at a table (same code in the address, recent, nickname known)? go straight back in
 (()=>{
   // the last table, under any id this browser has used (device or account): the newest one
-  let last=null;for(const id of new Set([myCid,store.get("yd-cid"),store.get("yd-acid")])){if(!id)continue;try{const l=JSON.parse(store.get("bj-last-"+id)||"null");if(l&&l.code&&(!last||l.at>last.at))last=l}catch(e){}}
+  let last=null;for(const id of new Set([myCid,store.get("yd-cid"),store.get("yd-acid")])){if(!id)continue;try{const l=JSON.parse(store.get("oc-last-"+id)||"null");if(l&&l.code&&(!last||l.at>last.at))last=l}catch(e){}}
   if(!last||!/^[A-Z0-9]{4}$/.test(last.code||"")||!myName||!netReady())return;
   const age=Date.now()-last.at;
   if(/^[A-Z0-9]{4}$/.test(h)?(last.code===h&&age<3*3600e3):age<30*60e3)autoRejoin(last.code);
