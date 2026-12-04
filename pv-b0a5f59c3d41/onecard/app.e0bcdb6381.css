@@ -59,6 +59,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
   transition:transform .08s,filter .15s,box-shadow .15s,background .15s}
 .btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.42;cursor:not-allowed;filter:none;box-shadow:none}
+button,.btn{touch-action:manipulation}
 .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line2);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .btn.ghost:hover{background:var(--panel2);filter:none}
 .btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
@@ -856,7 +857,7 @@ html.fast .shout.in{animation-duration:.9s}
 body.chatlg #chatWhere{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .cbub.lg b::before{content:"라운지 ";font-weight:700;opacity:.7;font-size:.85em}
 body.chatmini #chatBar{width:auto;left:auto;right:10px;transform:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-body.chatmini #chatBar>:not(#chatWhere){display:none}
+body.chatmini #chatBar>:not(#chatWhere):not(.stkbtn){display:none}   /* folded: the switch and the 😊 stay */
 body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:var(--line2)}
 body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 #chatWhere{position:relative}
@@ -1100,6 +1101,22 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 }
 @media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
 @media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
+/* phones,in a room: the top row never pushes the page wider than the screen (a wider page could be pinched out,and the
+   scene behind stopped short of the right edge). The logo gives its place to the code and people chips,the icons sit tighter,and if a big system font still does not fit,the icon group drops to a second row instead of sticking out. */
+@media (max-width:520px){
+  header{flex-wrap:wrap}
+  .soundbar{max-width:100%;min-width:0}
+  header:has(#codeChip:not([hidden])) .brand{display:none}
+  header:has(#codeChip:not([hidden])) .soundbar{margin-left:auto}
+  html.scenic header{padding:8px}
+}
+@media (max-width:440px){header:has(#codeChip:not([hidden])){gap:5px}html.scenic header:has(#codeChip:not([hidden])){padding:8px 6px}header:has(#codeChip:not([hidden])) .vol{width:26px}}
+@media (min-width:401px) and (max-width:440px){
+  .soundbar{gap:2px;padding-right:6px}.soundbar .vbtn{padding:6px 5px}.vol{width:34px}.sound{padding:8px 7px}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+}
+@media (max-width:383px){header:has(#codeChip:not([hidden])) .soundbar{gap:0;padding-right:4px}header:has(#codeChip:not([hidden])) .soundbar .vbtn{padding:6px 4px}}
+@media (max-width:400px){header:has(#codeChip:not([hidden])) .sound{padding:8px 5px}header:has(#codeChip:not([hidden])) #peopleBtn,header:has(#codeChip:not([hidden])) #codeChip{padding:6px 7px}}
 /* ---- phones: my dice and the score table on one screen ----
    Portrait: my board stays pinned at the top while the score table scrolls under it.
    Landscape: my board on the left,the score table (and the other boards) on the right.
@@ -1486,6 +1503,8 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 #mine.myturn{box-shadow:0 0 0 2px #f2c94c,0 0 22px rgba(242,201,76,.35)}
 .mhead{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
 .mhead .sp{flex:1}
+/* narrow phones: with the '내 차례' tag the row was wider than the table and '라스트 카드' stuck out past the screen edge */
+@media (max-width:380px){.mhead{flex-wrap:wrap;row-gap:6px;gap:5px}.mhead #callBtn{margin-left:auto;padding:0 8px;font-size:13px;min-height:34px}#sortBtn{padding:4px 5px}}
 #myCount{font-family:var(--f-num);font-weight:700}
 .hand{display:flex;justify-content:safe center;padding:14px 4px 6px;min-height:calc(var(--cw)*1.4 + 20px);--cw:74px;overflow-x:auto;scrollbar-width:thin}
 .hand[data-n]{--ov:calc(var(--cw) * -0.18)}
