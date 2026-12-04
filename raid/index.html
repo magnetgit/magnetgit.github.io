@@ -14,7 +14,7 @@ var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). 
 var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.7e4da822f0.css" onerror="__loadFail()">
+<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.2138aaedd6.css" onerror="__loadFail()">
 </head>
 <body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
 <div id="app">
@@ -154,6 +154,8 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
       <div id="rdLobby" hidden>
         <div class="rg-p"><h3>토벌 대상</h3><div class="rd-picks" id="rdBossPick"></div></div>
         <div class="rg-p"><h3>내 장비 <small>하나를 골라 들고 가요</small></h3><div class="rd-picks" id="rdGearPick"></div><p id="rdGearList" style="margin-top:6px"></p></div>
+        <div class="rg-p"><h3>내 모습 <small>장면에서 서로 알아보게</small></h3><div id="rdLookPick"></div></div>
+        <div class="rg-p"><h3>원정 보상 <small>토벌에 성공하면 쌓여요</small></h3><div class="rd-rws" id="rdRewards"></div></div>
       </div>
       <div class="speclist" id="specList" hidden></div>
       <div class="actions">
@@ -177,10 +179,10 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
     </div>
     <div id="raid" hidden>
       <div class="rg-p rd-top">
-        <canvas id="rdScene" class="rgpx" width="256" height="100" aria-hidden="true"></canvas>
-        <div>
-          <div class="rd-barrow"><span id="rdBossName"></span><span class="v" id="rdBossHp"></span></div><div class="rd-bar boss"><i id="rdBossBar"></i></div>
-          <div class="rd-barrow" style="margin-top:6px"><span>원정대 체력</span><span class="v" id="rdTeamHp"></span></div><div class="rd-bar team"><i id="rdTeamBar"></i></div>
+        <div class="rd-scenewrap"><canvas id="rdScene" class="rgpx" width="256" height="100" aria-hidden="true"></canvas><div id="rdFl" aria-hidden="true"></div></div>
+        <div class="rd-bars">
+          <div><div class="rd-barrow"><span id="rdBossName"></span><span class="v" id="rdBossHp"></span></div><div class="rd-bar boss"><i id="rdBossBar"></i></div></div>
+          <div><div class="rd-barrow"><span>원정대 체력</span><span class="v" id="rdTeamHp"></span></div><div class="rd-bar team"><i id="rdTeamBar"></i></div></div>
         </div>
       </div>
       <div class="rd-intent" id="rdIntent" aria-live="polite"></div>
@@ -188,7 +190,7 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
     </div>
     <div class="arena">
       <div class="bcol" id="colL"></div>
-      <div class="panel sheetwrap center"><h3>장비판 <small style="font-weight:400">공 = 공격 · 방 = 방어 · 회 = 회복</small></h3><table class="sheet" id="sheet"></table><div class="standings" id="standings" aria-live="polite"></div></div>
+      <div class="panel sheetwrap center"><h3>행동 목록 <small style="font-weight:400">고른 칸 하나가 이번 턴의 내 행동이에요</small></h3><table class="sheet" id="sheet"></table><div class="standings" id="standings" aria-live="polite"></div></div>
       <div id="colM"></div>
       <div class="bcol" id="colR"></div>
     </div>
@@ -350,9 +352,10 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
         <label><input type="radio" name="shopkind" value="felt"><span>펠트</span></label>
         <label><input type="radio" name="shopkind" value="theme"><span>테마</span></label>
         <label><input type="radio" name="shopkind" value="bgm"><span>BGM</span></label>
+        <label><input type="radio" name="shopkind" value="rhat"><span>원정대 모자</span></label>
       </div>
       <div id="shopBody"></div>
-      <p class="note" style="margin:0">꾸미기는 보이기만 하고 게임에는 영향이 없어요. 장착한 닉네임·칭호·주사위·펠트는 다른 사람 화면에도 보여요.</p>
+      <p class="note" style="margin:0">꾸미기는 보이기만 하고 게임에는 영향이 없어요. 장착한 닉네임·칭호·주사위·펠트는 다른 사람 화면에도 보여요. 원정대 모자는 원정 장면에서 내 캐릭터가 써요.</p>
     </div>
   </div>
   <div id="prof" hidden>
@@ -433,6 +436,6 @@ var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var 
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.46b1f1dd9a.js" onerror="__loadFail()"></script>
+<script src="app.829e897048.js" onerror="__loadFail()"></script>
 </body>
 </html>
