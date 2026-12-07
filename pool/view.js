@@ -120,10 +120,12 @@ function build(){
     var rg=new T.Mesh(new T.RingGeometry(R*1.12,R*1.3,28),bas({color:"#fff",transparent:true,opacity:.55,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.visible=false;scene.add(rg);rings.push(rg);
   }
   /* 큐 */
-  cue=new T.Group();cueMat={shaft:std({roughness:.45}),butt:std({roughness:.35}),ring:std({roughness:.3}),tip:std({color:"#3b78b8"}),aura:bas({transparent:true,opacity:.16,depthWrite:false})};
+  cue=new T.Group();cueMat={shaft:std({roughness:.45}),butt:std({roughness:.35}),ring:std({roughness:.3}),tip:std({color:"#3b78b8"}),aura:new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color("#fff")}},
+    vertexShader:"varying vec3 n;varying vec3 e;varying float k;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);k=uv.y;gl_Position=projectionMatrix*p;}",
+    fragmentShader:"uniform vec3 c;varying vec3 n;varying vec3 e;varying float k;void main(){float f=pow(abs(dot(normalize(n),normalize(e))),2.2);gl_FragColor=vec4(c,f*.55*(1.-k*.75));}"})};
   function cy_(r0,r1,len,at,mt){var g=new T.CylinderGeometry(r0,r1,len,16);g.rotateZ(Math.PI/2);g.translate(-at-len/2,0,0);var me=new T.Mesh(g,mt);cue.add(me);return me;}
   cy_(.0062,.0062,.012,0,cueMat.tip);cy_(.0064,.0064,.02,.012,cueMat.ring);cy_(.0066,.0115,.72,.032,cueMat.shaft);cy_(.0118,.0118,.02,.752,cueMat.ring);cy_(.012,.016,.6,.772,cueMat.butt);cy_(.0162,.0162,.03,1.372,cueMat.ring);
-  aura=cy_(.016,.03,1.38,.03,cueMat.aura);cue.visible=false;scene.add(cue);
+  aura=cy_(.014,.03,1.38,.03,cueMat.aura);cue.visible=false;scene.add(cue);
   /* 조준선: 얇은 판 */
   function bar(c,o){var m=new T.Mesh(new T.PlaneGeometry(1,.0055),bas({color:c,transparent:true,opacity:o,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;var g=new T.Group();g.add(m);scene.add(g);g.userData.m=m;return g;}
   guide.a=bar("#fff",.85);guide.o=bar("#ffe27a",.95);guide.c=bar("#fff",.45);
@@ -151,7 +153,7 @@ function paintTable(){
 }
 function paintCue(){
   var d=CUES[shot.cue];cueMat.shaft.color.set(d.shaft);cueMat.butt.color.set(d.butt);cueMat.ring.color.set(d.ring);
-  cueMat.butt.metalness=cueMat.shaft.metalness=d.metal||0;aura.visible=!!d.aura;if(d.aura)cueMat.aura.color.set(d.aura);dirty=true;
+  cueMat.butt.metalness=cueMat.shaft.metalness=d.metal||0;aura.visible=!!d.aura;if(d.aura)cueMat.aura.uniforms.c.value.set(d.aura);dirty=true;
   var k=shot.cue;["shaft","butt"].forEach(function(n){var m=cueMat[n];setMap(m,null);pic("cue/"+k+"-"+n,function(t){if(shot.cue===k){setMap(m,t);m.color.set("#fff");m.metalness=d.metal?.2:0;}});});
 }
 function put(i,x,y,h){var m=balls[i],s=m.userData.sh;m.visible=s.visible=true;m.position.set(x,R+(h||0),-y);s.position.set(x+.004,.002+i*.00001,-y+.004);if(h)s.visible=false;dirty=true;}
@@ -179,6 +181,8 @@ function aimCam(snap){
   if(mode==="cue"&&c){
     var d=W<H?1.15:.8;wantPos.set(c[0]-aim.dx*d,W<H?.62:.45,-(c[1]-aim.dy*d));wantAt.set(c[0]+aim.dx*.45,0,-(c[1]+aim.dy*.45));
     wantOff={x:pad.side/2,y:(pad.bot-pad.top)/2};
+  }else if(mode==="show"&&c){                        /* 꾸미기 화면: 큐와 공이 함께 보이게 비스듬히 */
+    if(W<H){wantPos.set(c[0]-1.25,1.05,-c[1]+.8);wantAt.set(c[0]-.02,0,-c[1]);}else{wantPos.set(c[0]-.75,.75,-c[1]+1.0);wantAt.set(c[0]-.1,0,-c[1]);}wantOff={x:0,y:(pad.bot-pad.top)/2};
   }else{
     var f=fitTop(),b=f.box;wantPos.copy(f.pos);wantAt.copy(f.at);
     /* 쓸 수 있는 네모(오른쪽 막대, 위아래 띠 뺀 곳)의 가운데로 */
@@ -285,7 +289,7 @@ function stepSim(now,dt){
   for(i=0;i<16;i++){
     if(s.on[i]){spin(i,s,s.t-n0);if(balls[i].position.x!==s.x[i]||balls[i].position.z!==-s.y[i])put(i,s.x[i],s.y[i]);}
   }
-  while(s.fell&&s.fell.length){e=s.fell.shift();if(potFx.material.map){potT=.6;potFx.visible=true;potFx.position.set(P.POCK[e[1]][0],.055,-P.POCK[e[1]][1]);}fall.push({i:e[0],k:e[1],t:0,x:s.x[e[0]],y:s.y[e[0]]});}
+  while(s.fell&&s.fell.length){e=s.fell.shift();if(potFx.material.map){potFx.material.color.set(CUES[shot.cue].aura||BALLS[shot.ball].trail||"#fff");potT=.6;potFx.visible=true;potFx.position.set(P.POCK[e[1]][0],.055,-P.POCK[e[1]][1]);}fall.push({i:e[0],k:e[1],t:0,x:s.x[e[0]],y:s.y[e[0]]});}
   var mx=[0,0,0];s.hits.forEach(function(h){mx[h[0]]=Math.max(mx[h[0]],h[1]);});s.hits.length=0;
   if(mx[0]>.12)ev("ball",Math.min(1,mx[0]/4));if(mx[1]>.25)ev("rail",Math.min(1,mx[1]/4));if(mx[2])ev("pot",1);
   var tc=BALLS[shot.ball].trail;
