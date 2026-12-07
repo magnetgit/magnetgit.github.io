@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>포켓볼 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1207-2337">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1207-2337">
+<link rel="stylesheet" href="pool.css?v=1207-2337">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <h1>포켓볼 <span class="tag">시험판</span></h1>
+    <p class="sub">당구대를 끌거나 톡 눌러 겨누고, 오른쪽 막대를 아래로 당겼다 놓으면 칩니다. 많이 당길수록 세게 칩니다. 8볼과 9볼을 할 수 있습니다.</p>
+    <button id="bSnd0" class="btn sm ghost"></button>
+    <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+    <button id="bLook" class="btn sm ghost">꾸미기</button>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>게임 종류</h2>
+      <div class="seg" id="oMode"><button data-v="8">8볼</button><button data-v="9">9볼</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">점수표</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+    <div id="hBalls" class="hballs" hidden></div>
+  </header>
+  <div id="toast"></div>
+  <div id="pw" class="off" aria-label="당겨서 치기"><div id="pwIn"></div><span>당겨서<br>치기</span></div>
+  <footer id="foot">
+    <div id="ctl" class="off">
+      <button id="bView" class="btn sm ghost">큐 시점</button>
+      <button id="bL" class="btn sm" aria-label="왼쪽으로 조금">◀</button>
+      <button id="bSpin" aria-label="칠 곳 고르기"><i id="spDot"></i></button>
+      <button id="bR" class="btn sm" aria-label="오른쪽으로 조금">▶</button>
+    </div>
+    <div id="fTurn"></div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+  <div id="spin" hidden><div class="spBox"><div id="spBall"><i id="spDot2"></i></div><p class="dim">흰 공의 칠 곳. 위는 밀어 치기, 아래는 끌어 치기, 옆은 회전</p><div class="row"><button id="spZero" class="btn sm ghost">가운데</button><button id="spOk" class="btn sm pri">됐어요</button></div></div></div>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="cue">큐</button><button data-t="table">당구대</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><button id="lkThrow" class="btn sm ghost">쳐 보기</button><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1207-2337";</script>
+<script src="phys.js?v=1207-2337"></script>
+<script src="engine.js?v=1207-2337"></script>
+<script src="bot.js?v=1207-2337"></script>
+<script src="../g3kit/net.js?v=1207-2337"></script>
+<script src="../g3kit/pvgate.js?v=1207-key2"></script>
+<script src="../g3kit/snd.js?v=1207-2337"></script>
+<script src="bgm.js?v=1207-2337"></script>
+<script src="../g3kit/stickers.js?v=1207-2337"></script>
+<script src="../g3kit/chat.js?v=1207-2337"></script>
+<script src="view.js?v=1207-2337"></script>
+<script src="game.js?v=1207-2337"></script>
+</body>
+</html>

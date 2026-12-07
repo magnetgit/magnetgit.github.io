@@ -23,6 +23,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
 .game{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s}
 .game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent),var(--shadow)}
 .game:focus-visible{outline:none}
+.game.soon{opacity:.72}.game.soon:hover{transform:none;box-shadow:var(--shadow)}.game.soon .go{background:var(--muted);color:var(--panel)}
 .art{height:190px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 35%,var(--felt),var(--felt2));border-bottom:8px solid var(--rim);overflow:hidden}
 .art svg{width:78%;max-width:300px;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));transition:transform .4s}
 .game:hover .art svg{transform:scale(1.05) rotate(-2deg)}
@@ -157,6 +158,54 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
+    <a class="game" data-pv href="pv3-f50e67874c58/bowling/">
+      <span class="new">시험판</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <g transform="translate(130 30)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><g transform="translate(206 30)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><g transform="translate(168 48)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><circle cx="88" cy="104" r="40" fill="#2c4fa8"/><circle cx="84" cy="84" r="5" fill="#122250"/><circle cx="100" cy="86" r="5" fill="#122250"/><circle cx="91" cy="99" r="5.5" fill="#122250"/>
+      </svg></div>
+      <div class="body">
+        <h2>볼링</h2>
+        <p>공을 옆으로 끌어 자리를 잡고 위로 튕겨 굴려요. 각자 레인에서 동시에 겨루거나 팀으로 번갈아 쳐요.</p>
+        <div class="tags"><span>봇전</span><span>팀전</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" data-pv href="pv3-f50e67874c58/golf/">
+      <span class="new">시험판</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <ellipse cx="150" cy="118" rx="128" ry="32" fill="#5fae4b"/><ellipse cx="190" cy="112" rx="60" ry="15" fill="#7cc963"/><ellipse cx="196" cy="112" rx="11" ry="4" fill="#1c2422"/><rect x="194.5" y="20" width="3" height="92" fill="#f3ead6"/><path d="M197 20 L246 36 L197 52 Z" fill="#c33f2b"/><circle cx="88" cy="112" r="13" fill="#fffdf8"/><circle cx="84" cy="108" r="2" fill="#d9d3c4"/><circle cx="91" cy="107" r="2" fill="#d9d3c4"/><circle cx="88" cy="114" r="2" fill="#d9d3c4"/>
+      </svg></div>
+      <div class="body">
+        <h2>골프</h2>
+        <p>모두 같은 홀에서 동시에 치는 3D 골프. 9홀을 가장 적은 타수로 끝내 보세요.</p>
+        <div class="tags"><span>9홀</span><span>동시에</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" data-pv href="pv3-f50e67874c58/pool/">
+      <span class="new">시험판</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <rect x="30" y="18" width="240" height="124" rx="14" fill="#7a4a2a"/><rect x="44" y="32" width="212" height="96" rx="4" fill="#1f7d63"/><circle cx="46" cy="33" r="9" fill="#111816"/><circle cx="46" cy="127" r="9" fill="#111816"/><circle cx="150" cy="33" r="9" fill="#111816"/><circle cx="150" cy="127" r="9" fill="#111816"/><circle cx="254" cy="33" r="9" fill="#111816"/><circle cx="254" cy="127" r="9" fill="#111816"/><circle cx="170" cy="80" r="10.5" fill="#e0ae2b"/><circle cx="170" cy="80" r="4.5" fill="#fffdf8"/><circle cx="189" cy="69" r="10.5" fill="#2c6fd6"/><circle cx="189" cy="69" r="4.5" fill="#fffdf8"/><circle cx="189" cy="91" r="10.5" fill="#c33f2b"/><circle cx="189" cy="91" r="4.5" fill="#fffdf8"/><circle cx="208" cy="58" r="10.5" fill="#6a3fa0"/><circle cx="208" cy="58" r="4.5" fill="#fffdf8"/><circle cx="208" cy="80" r="10.5" fill="#1c2422"/><circle cx="208" cy="80" r="4.5" fill="#fffdf8"/><circle cx="208" cy="102" r="10.5" fill="#2f8f5a"/><circle cx="208" cy="102" r="4.5" fill="#fffdf8"/><circle cx="104" cy="80" r="10.5" fill="#fffdf8"/><rect x="10" y="78" width="78" height="4" rx="2" fill="#d9a866"/>
+      </svg></div>
+      <div class="body">
+        <h2>포켓볼</h2>
+        <p>겨누고 막대를 당겼다 놓아 치는 3D 포켓볼. 8볼과 9볼 가운데 골라 겨뤄요.</p>
+        <div class="tags"><span>봇전</span><span>8볼·9볼</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" data-pv href="pv3-f50e67874c58/ludo/">
+      <span class="new">시험판</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <rect x="80" y="10" width="140" height="140" rx="12" fill="#fbf8f1"/><rect x="88" y="18" width="48" height="48" rx="8" fill="#c33f2b"/><circle cx="112" cy="42" r="13" fill="#fffdf8"/><circle cx="112" cy="42" r="8" fill="#c33f2b"/><rect x="164" y="18" width="48" height="48" rx="8" fill="#2c6fd6"/><circle cx="188" cy="42" r="13" fill="#fffdf8"/><circle cx="188" cy="42" r="8" fill="#2c6fd6"/><rect x="164" y="94" width="48" height="48" rx="8" fill="#e0ae2b"/><circle cx="188" cy="118" r="13" fill="#fffdf8"/><circle cx="188" cy="118" r="8" fill="#e0ae2b"/><rect x="88" y="94" width="48" height="48" rx="8" fill="#2f8f5a"/><circle cx="112" cy="118" r="13" fill="#fffdf8"/><circle cx="112" cy="118" r="8" fill="#2f8f5a"/><path d="M150 80 L136 66 H164 Z" fill="#2c6fd6"/><path d="M150 80 L164 66 V94 Z" fill="#e0ae2b"/><path d="M150 80 L164 94 H136 Z" fill="#2f8f5a"/><path d="M150 80 L136 94 V66 Z" fill="#c33f2b"/>
+      </svg></div>
+      <div class="body">
+        <h2>루도</h2>
+        <p>주사위를 굴려 내 말을 먼저 다 집에 넣으면 이겨요. 말 2개로 하는 빠른 판도 있어요.</p>
+        <div class="tags"><span>2~4명</span><span>봇전</span><span>빠른 판</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
     <a class="game" href="blackjack/" style="display:none">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
@@ -187,4 +236,6 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
   </div>
   <p class="note"><b>계정 하나로 모든 게임.</b> 한 번 만든 아이디로 모든 게임에 그대로 로그인돼요. 포인트·친구·테마·BGM은 함께 쓰고, 카드 게임(원카드·블랙잭·홀덤)은 카드 앞·뒷면 꾸미기도 함께 써요.</p>
 </main>
+<script>/* 첫 화면을 친구용 열쇠(?t=)로 열었으면 시험판 카드에도 그 열쇠를 이어 줍니다. 열쇠 자체는 여기에 적지 않습니다. */
+(function(){var t=new URLSearchParams(location.search).get("t");if(t&&/^[0-9a-z]{8,64}$/i.test(t))document.querySelectorAll("a[data-pv]").forEach(function(a){a.href+="?t="+t;});})();</script>
 </body></html>
