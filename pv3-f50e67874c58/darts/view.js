@@ -207,6 +207,7 @@ function zap(def,x,y,z){
 }
 /* 꽂힌 다트에 일렁이는 빛을 답니다 */
 function addAura(m){
+  return; /* 사용자 요청(12-07): 꽂힌 뒤 효과는 아예 없앰. 아래는 남겨 둔 옛 코드 */
   var def=FXDEF[m.userData.fx];if(!def||m.userData.aura) return;
   var sp=fxSprite({col:[def.col[0]],star:false},0.6);sp.position.set(0,0,0.035);m.add(sp);
   m.userData.aura=true;auras.push({m:m,sp:sp,def:def,acc:0,ph:Math.random()*6});
@@ -217,16 +218,15 @@ function stepParts(now){
   for(var i=parts.length-1;i>=0;i--){var p=parts[i],t=(now-p.t0)/p.life;
     if(t>=1){scene.remove(p.sp);p.sp.material.dispose();parts.splice(i,1);continue;}
     p.sp.position.x+=p.vx*dt;p.sp.position.y+=p.vy*dt;p.sp.position.z+=p.vz*dt;p.vx*=0.94;p.vy=p.vy*0.97;
-    var s=p.s*(1-0.55*t);p.sp.scale.set(s,s,1);p.sp.material.opacity=p.al*(1-t)*(p.tw?0.55+0.45*Math.sin(now/1000*p.tw+i):1);}
+    var s=p.s*(1-0.55*t);p.sp.scale.set(s,s,1);p.sp.material.opacity=p.al*Math.min(1,t*5)*(1-t)*(p.tw?0.55+0.45*Math.sin(now/1000*p.tw+i):1);}
   for(i=zaps.length-1;i>=0;i--){var z=zaps[i],u=(now-z.t0)/z.life;
     if(u>=1){scene.remove(z.l);z.l.geometry.dispose();z.l.material.dispose();zaps.splice(i,1);continue;}
     z.l.material.opacity=1-u;}
   for(i=0;i<auras.length;i++){var a=auras[i],d=a.def,k=now/1000;
-    var w=0.8+0.1*Math.sin(k*d.flick+a.ph)+0.04*Math.sin(k*d.flick*2.7+a.ph*2);
-    var sc=d.aura*w/a.m.scale.x;a.sp.scale.set(sc,sc,1);a.sp.material.opacity=0.22+0.25*w;
+    var w=1; /* 꽂힌 뒤에는 깜빡이지 않습니다(사용자 요청). 빛은 일정하게 */
+    var sc=d.aura*w/a.m.scale.x;a.sp.scale.set(sc,sc,1);a.sp.material.opacity=0.4;
     a.acc+=d.rate*dt;
-    while(a.acc>=1){a.acc-=1;v3.set((Math.random()-0.5)*0.004,(Math.random()-0.5)*0.004,0.008+Math.random()*0.085);a.m.localToWorld(v3);puff(d,v3.x,v3.y,v3.z,0,1,0.6);
-      if(d.zap&&Math.random()<0.08)zap(d,v3.x,v3.y,v3.z);}}
+    while(a.acc>=1){a.acc-=1;v3.set((Math.random()-0.5)*0.004,(Math.random()-0.5)*0.004,0.008+Math.random()*0.085);a.m.localToWorld(v3);puff(d,v3.x,v3.y,v3.z,0,1,0.6);parts.length&&(parts[parts.length-1].tw=0);}}
 }
 /* ── 과녁 효과: 과녁 위에 얇은 빛 막을 한 장 덧씌워 컨셉마다 다르게 움직입니다(셰이더) ── */
 var BFX={neon:1,ice:2,night:3,gold:4,aurora:5,vintage:6},bfx=null;
