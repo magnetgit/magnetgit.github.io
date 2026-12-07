@@ -13,6 +13,15 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
 S.tracks.ludo={bpm:104,len:64,vol:.42,ev:ev};
 S.def("lroll",function(k){for(var i=0;i<6;i++){var t=k.t+i*.1+Math.random()*.03;k.noise(t,"bandpass",1500+Math.random()*700,900,2,.045,.35);k.tone(t,"triangle",420+Math.random()*160,240,.05,.16);}});
 S.def("ldie",function(k){k.noise(k.t,"bandpass",1200,700,2,.06,.4);k.tone(k.t,"triangle",330,180,.08,.22);});
+S.def("lhome",function(k){[76,81,88].forEach(function(m,i){k.tone(k.t+i*.09,"sine",k.hz(m),0,.35,.15);});});
+S.def("lsix",function(k){k.tone(k.t,"sine",k.hz(79),0,.14,.12);k.tone(k.t+.1,"sine",k.hz(84),0,.25,.12);});
 S.def("lstep",function(k){k.tone(k.t,"triangle",560,390,.06,.16);k.noise(k.t,"bandpass",2000,0,2,.02,.12);});
 S.def("lhit",function(k){k.tone(k.t,"triangle",300,90,.2,.4);k.noise(k.t,"lowpass",1200,300,1,.15,.35);k.tone(k.t+.12,"sine",700,1250,.4,.1);});
+})();
+/* 니트로5에서 만든 음원(assets/ludo, 출처.md 참고). 못 받으면 위의 가락과 코드 소리로 대신합니다 */
+(function(){
+var S=window.G3SND,A="../assets/ludo/";
+if(/[?&]noassets/.test(location.search)) return;
+S.tracks.ludo.file=A+"bgm/ludo.mp3";
+S.loadSfx(A+"sfx/",["bust","click","good","ldie","lhit","lhome","lroll","lsix","lstep","over","turn"]);
 })();
