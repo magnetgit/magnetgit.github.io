@@ -15,7 +15,7 @@ var BOARDS={
 };
 var TOKENS={
   classic:{rough:.42,metal:0},wood:{rough:.85,metal:0,ring:"#8a5a34"},candy:{rough:.25,metal:0,ring:"#ffffff",twist:true},
-  glass:{rough:.06,metal:0,op:.72},steel:{rough:.28,metal:.8,ring:"#cfd6dd"},gold:{rough:.3,metal:.55,ring:"#ffd766",crown:true}
+  glass:{rough:.06,metal:0,op:.72},steel:{rough:.28,metal:.22,ring:"#cfd6dd"},gold:{rough:.35,metal:.15,ring:"#ffd766",crown:true}
 };
 /* ── 칸 자리 (15×15, x 오른쪽, y 아래) ── */
 var Q0=[[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]],TRACK=[];
@@ -94,9 +94,10 @@ function makeGeo(){
 }
 function makeToken(c,look){
   var d=TOKENS[look]||TOKENS.classic,g=new T.Group(),o={color:COL[c],roughness:d.rough,metalness:d.metal};
-  if(look==="wood")o.color=new T.Color(COL[c]).lerp(new T.Color("#8a5a34"),.35);
+  if(look==="wood")o.color=new T.Color(COL[c]).lerp(new T.Color("#c08a58"),.15);
+  var tt=tokTex(look&&TOKENS[look]?look:"classic");if(tt&&tt.t)o.map=tt.t;
   if(d.op){o.transparent=true;o.opacity=d.op;}
-  var m=new T.MeshStandardMaterial(o),b=new T.Mesh(bodyGeo,m),h=new T.Mesh(headGeo[c],m);
+  var m=new T.MeshStandardMaterial(o);if(tt&&!tt.t)tt.w.push(m);var b=new T.Mesh(bodyGeo,m),h=new T.Mesh(headGeo[c],m);
   h.position.y=c===1?.93:.88;if(c===2)h.rotation.y=Math.PI/4;
   b.castShadow=h.castShadow=true;g.add(b,h);
   if(d.ring){var rm=new T.MeshStandardMaterial({color:d.ring,roughness:.4,metalness:d.metal*.6});
@@ -131,9 +132,32 @@ function build(){
   makeGeo();
   die=new T.Mesh(dieGeo(),FACE.map(function(n){return new T.MeshStandardMaterial({map:pipTex(n),roughness:.35});}));die.scale.setScalar(1.7);die.castShadow=true;scene.add(die);restDie(6);
   for(var i=0;i<4;i++){var m=new T.Mesh(new T.RingGeometry(.42,.56,32),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.95,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;world.add(m);ring.push(m);}
-  paintBoard();demo();
+  paintBoard();demo();if(AS)["home","capture"].forEach(function(k){FX[k]=new T.TextureLoader().load(AS+"fx/"+k+".webp",function(t){t.ready=true;});FX[k].colorSpace=T.SRGBColorSpace;});
 }
-function paintBoard(){var d=BOARDS[boardK];if(boardMat.map)boardMat.map.dispose();boardMat.map=boardTex(boardK);boardMat.needsUpdate=true;frameMat.color.set(d.fr);dirty=true;}
+function paintBoard(){var d=BOARDS[boardK];if(boardMat.map)boardMat.map.dispose();boardMat.map=boardTex(boardK);boardMat.needsUpdate=true;frameMat.color.set(d.fr);dirty=true;
+  /* 니트로5에서 만든 말판 그림. 못 받으면 위의 코드 그림 그대로 */
+  var k=boardK;if(AS)loadImg(k,function(im){if(k!==boardK)return;boardMat.map.dispose();boardMat.map=tex(noStars(im));boardMat.needsUpdate=true;dirty=true;});}
+var AS=/[?&]noassets/.test(location.search)?"":"../assets/ludo/",IMGS={},TT={},FX={};
+function loadImg(k,cb){var im=IMGS[k];if(im){if(im.ok)cb(im);else im.addEventListener("load",function(){cb(im);});return;}im=IMGS[k]=new Image();im.onload=function(){im.ok=true;cb(im);};im.onerror=function(){delete IMGS[k];};im.src=AS+"board/"+k+".webp";}
+/* 그림에 그려진 별 칸은 이제 특별한 칸이 아니라서, 바로 앞 빈 칸을 덮어 그림 */
+function noStars(im){
+  var U=102,c=canvas(U*15,U*15),x=c.getContext("2d"),u=im.width/15;x.drawImage(im,0,0,U*15,U*15);
+  for(var a=8;a<52;a+=13){var p=TRACK[a],q=TRACK[a-1];x.drawImage(im,q[0]*u,q[1]*u,u,u,p[0]*U,p[1]*U,U,U);}
+  return c;
+}
+function tokTex(k){
+  if(!AS) return null;
+  if(!TT[k]){TT[k]={t:null,w:[]};new T.TextureLoader().load(AS+"token/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;TT[k].t=t;TT[k].w.forEach(function(m){m.map=t;m.needsUpdate=true;});TT[k].w=[];dirty=true;},null,function(){});}
+  return TT[k];
+}
+/* 효과 그림: 한 번 커지며 서서히 사라짐(번쩍이지 않게) */
+function fx(k,x,z,size){
+  if(!AS) return;
+  if(!FX[k]||!FX[k].ready) return;
+  var m=new T.Sprite(new T.SpriteMaterial({map:FX[k],transparent:true,opacity:0,depthTest:false,depthWrite:false}));m.position.set(x,.8,z);m.renderOrder=6;world.add(m);
+  soft.push({t0:performance.now(),ms:900,m:m,size:size});dirty=true;
+}
+var soft=[];
 var DIE={x:0,y:.27,z:10.2},TS=1.28,rug;
 function restDie(n){die.position.set(DIE.x,DIE.y,DIE.z);var y=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.35);die.quaternion.copy(y.multiply(upQuat(n)));dirty=true;}
 function setup(list,k,r){
@@ -191,8 +215,8 @@ function moveTok(e,cb){
   }
   function arrive(){
     pos[e.s][e.k]=e.b;var n=e.h.length;
-    if(!n){snap(pos);if(e.b===56)ev("goal");cb();return;}
-    ev("hit");
+    if(!n){snap(pos);if(e.b===56){ev("goal");fx("home",t.position.x,t.position.z,3.6);}cb();return;}
+    ev("hit");fx("capture",t.position.x,t.position.z,2.8);
     e.h.forEach(function(h){
       var q=tokens[h[0]][h[1]],f=q.position.clone();pos[h[0]][h[1]]=-1;var to=spot(h[0],h[1],pos);
       anim(620*LV.speed,function(u){var k=ease(u);q.position.set(f.x+(to[0]-f.x)*k,Math.sin(u*Math.PI)*3.2,f.z+(to[1]-f.z)*k);q.rotation.x=u*Math.PI*2;q.scale.setScalar(TS);},
@@ -237,6 +261,7 @@ function frame(now){
   var i,a,done=[];
   for(i=0;i<anims.length;i++){a=anims[i];var u=Math.min(1,(now-a.t0)/a.ms);if(u<0)u=0;a.step(u);if(u>=1)done.push(a);}
   if(anims.length) dirty=true;
+  if(soft.length){soft=soft.filter(function(f){var u=(now-f.t0)/f.ms;if(u>=1){world.remove(f.m);f.m.material.dispose();return false;}u=Math.max(0,u);f.m.scale.setScalar(f.size*(.6+.4*u));f.m.material.opacity=.7*Math.sin(Math.PI*Math.pow(u,.6));return true;});dirty=true;}
   if(done.length){anims=anims.filter(function(x){return done.indexOf(x)<0;});done.forEach(function(x){if(x.end)x.end();});dirty=true;}
   /* 고를 수 있는 말과 굴릴 주사위는 천천히 들썩임(번쩍이지 않게). 30번/초만 그림 */
   if(!anims.length&&(pick||canRoll)&&now-lastW>32){

@@ -224,6 +224,7 @@ function nm(s){return G.g.P[s].name;}
 function after(e){
   var mine=myPi();
   if(e.t==="roll"){
+    if(e.d===6&&e.x!=="three") SND.sfx("lsix");
     if(e.x==="three"){toast("6이 세 번! 차례가 넘어가요","bad");SND.sfx("bust");}
     else if(e.x==="none") toast(e.d+" · 움직일 말이 없어요","");
   }else if(e.h.length){
@@ -394,7 +395,7 @@ function recOpen(){
 }
 
 /* ───── 소리 ───── */
-LV.onEvent=function(n){SND.sfx({roll:"lroll",die:"ldie",step:"lstep",hit:"lhit",goal:"good"}[n]);};
+LV.onEvent=function(n){SND.sfx({roll:"lroll",die:"ldie",step:"lstep",hit:"lhit",goal:"lhome"}[n]);};
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
