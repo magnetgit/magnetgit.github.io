@@ -3703,6 +3703,15 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.93",time:"10:18",date:"2026.12.07",items:[
+    "요트 로그라이크(솔로)의 전투 화면이 새로워졌어요. 내 배와 괴물이 바다 위에서 마주 서고, 점수를 내면 카메라가 내 배로 다가가 포를 쏜 뒤 포탄을 따라가 괴물이 맞는 모습을 보여 줘요. 크게 맞히면 전체 화면에서 포 세 발이 한꺼번에 날아가요.",
+    "턴을 하나 쓰면 괴물이 받아치는 모습이 나와요. (보여 주는 것만 바뀌었어요. 점수, 턴 수, 보상 같은 규칙은 그대로예요.)",
+    "괴물 다섯 마리와 배 여섯 척을 크고 자세한 도트 그림으로 새로 그렸어요. 배마다 생김새가 달라요.",
+    "배경이 생겼어요. 스테이지에 따라 낮 바다, 노을, 밤 바다가 나오고 폭풍 스테이지는 번개 치는 바다예요.",
+    "유물 17개의 그림도 새로 그렸어요.",
+    "항구(상점) 위쪽에 등대와 마을, 내 배가 묶여 있는 항구 그림이 생겼어요.",
+    "묵직한 주사위는 놋쇠 못이 박힌 쇠 주사위로, 낮은 주사위는 푸른색으로, 금화 주사위는 반짝임이 있는 모습으로 바뀌었어요. (나오는 눈은 그대로예요.)",
+  ]},
   {ver:"2.92",time:"04:04",date:"2026.12.05",items:[
     "요트 로그라이크를 하는 중에도 휴대폰에서 채팅과 이모티콘을 쓸 수 있어요. 위쪽 줄의 말풍선 단추를 누르면 채팅 줄이 열리고, 한 번 더 누르면 접혀요. (전에는 휴대폰에서 항해 중에 채팅 줄이 아예 숨겨져 있었어요.)",
     "PC에서는 접어 둔 '라운지 채팅' 단추 옆에 😊 이모티콘 단추가 바로 보여요.",
@@ -7581,6 +7590,102 @@ setInterval(()=>{if(ACC.uid&&RW2.uid!==ACC.uid){RW2.uid=ACC.uid;setTimeout(rw2Cl
         const b=el.querySelector("button");if(b){if(ACC.uid){b.textContent="⚔ "+rw2Cond(k,+n||1);b.title="주사위 원정대에서 "+rw2Cond(k,+n||1)+" 성공"}else b.textContent="로그인하고 원정 가기"}});
     }catch(e){}}}
 try{if(window.__yd)window.__yd.rw2={claim:rw2Claim,get st(){return RW2.st},felt:f=>feltLayer(f),RAID:RW2_RAID,pv:it=>itemPreview(it),pvw:el=>fxPvWatch(el),lv:LV_REWARDS,rg:RW_ROGUE,th:SITE_TH,bg:BG_TR,shop:()=>SHOP,render:()=>renderShop(),scene:k=>SCENES[k]}}catch(e){}
+/* ===== 주사위 효과 리메이크 1 (2026-12-07): 서로 겹치던 효과를 주사위마다 다르게 (보이는 것만, 주사위 눈과는 무관) =====
+   루비 = 깎은 면과 붉은 빛줄기 / 에메랄드 = 수정 기둥이 자라남 / 사파이어 = 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦 / 골드 = 나부끼는 금박과 빛띠
+   민트 = 바람 소용돌이 / 진주 = 무지갯빛 방울과 구르는 진주 / 대리석 = 돌 조각과 금 간 자국. 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였고, 반짝임 꼬리를 8종이 같이 썼다. */
+if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"){
+  Object.assign(SKIN.ruby,{trail:["rfacet","rfacet","rglow"],land:"rcut"});
+  Object.assign(SKIN.emerald,{trail:["ecol","ecol","emote"],land:"egrow"});
+  Object.assign(SKIN.sapphire,{trail:["saster","sdrift"],land:"sstar"});
+  Object.assign(SKIN.gold,{trail:["gleaf","gleaf","gold"],land:"gfoil"});
+  Object.assign(SKIN.mint,{trail:["leaf","mswirl"],land:"mgust"});
+  Object.assign(SKIN.pearl,{trail:["pbub","pbub","pearl"],land:"pnacre"});
+  Object.assign(SKIN.marble,{trail:["mchip","dust"],land:"mcrack"});
+  if(SKIN.doubloon)SKIN.doubloon.trail=["coin","coin","gold"];
+  const fd=f=>f<.15?f/.15:1-(f-.15)/.85,TAU=6.283;
+  const RM_DRAW={
+    rfacet(x,p,f){const r=p.sz*(1.25-.5*f);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,p.sz*.28);x.strokeStyle="#ff3355";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(r,0);x.lineTo(0,r*1.4);x.lineTo(-r,0);x.closePath();x.fillStyle="rgba(255,90,110,.28)";x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.9)";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(-r,0);x.stroke()},
+    // a ray of light: a long thin wedge from r0 outward (ruby: still; sapphire: the whole star turns)
+    rray(x,p,f){const l=p.len*(.3+.7*Math.min(1,f*3));x.translate(p.x,p.y);x.rotate(p.a+p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=1-f;const g=x.createLinearGradient(p.r0,0,p.r0+l,0);g.addColorStop(0,p.c0);g.addColorStop(1,p.c1);x.fillStyle=g;x.beginPath();x.moveTo(p.r0,-p.w);x.lineTo(p.r0+l,0);x.lineTo(p.r0,p.w);x.fill()},
+    // the outline of a cut stone seen from above: girdle, table, and the edges between them
+    rgirdle(x,p,f){const r=p.sz*(.5+.9*f),P=(rr,i)=>[Math.cos(i/8*TAU)*rr,Math.sin(i/8*TAU)*rr];x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=1-f;x.strokeStyle="#ff5a6e";x.lineWidth=p.w;x.beginPath();
+      for(const k of[1,.55]){for(let i=0;i<8;i++){const[q,w]=P(r*k,i);i?x.lineTo(q,w):x.moveTo(q,w)}x.closePath()}
+      for(let i=0;i<8;i++){const a=P(r,i),b=P(r*.55,i);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()},
+    ecol(x,p,f){const a=fd(f),w=p.sz,h=p.sz*2.6;x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=a;x.fillStyle="#13a86a";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(w/2,-h/2+w*.6);x.lineTo(w/2,h/2);x.closePath();x.fill();
+      x.globalAlpha=a*.75;x.fillStyle="#b8ffe0";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(0,h/2);x.closePath();x.fill()},
+    // a crystal that shoots out of the ground and stays a moment
+    espike(x,p,f){const g=Math.min(1,f*4),l=p.len*(1-(1-g)*(1-g)),w=p.w;x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=f<.6?1:1-(f-.6)/.4;x.fillStyle="#0e8a58";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(l*.8,w);x.lineTo(0,w);x.closePath();x.fill();
+      x.fillStyle="#7df0bd";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(0,0);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.8)";x.fillRect(l*.15,-w*.7,l*.5,Math.max(1,w*.25))},
+    saster(x,p,f){const a=Math.sin(f*Math.PI),r=p.sz*(.6+.6*a);x.translate(p.x,p.y);x.rotate(p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=a;x.drawImage(fxSprite("rgba(90,150,255,.8)"),-r*.7,-r*.7,r*1.4,r*1.4);x.strokeStyle="#cfe2ff";x.lineWidth=Math.max(1,p.sz*.14);x.beginPath();
+      for(let i=0;i<3;i++){const an=i/3*Math.PI;x.moveTo(Math.cos(an)*r,Math.sin(an)*r);x.lineTo(-Math.cos(an)*r,-Math.sin(an)*r)}x.stroke()},
+    sring(x,p,f){x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI)*.8;x.strokeStyle="#6fa0ff";x.lineWidth=p.w;x.beginPath();x.arc(0,0,p.sz*(1.6-1.1*f),0,7);x.stroke()},
+    gleaf(x,p,f){const fl=Math.cos(p.ph+p.t*p.sp);x.translate(p.x,p.y);x.rotate(p.rot);x.scale(1,fl||.01);x.globalAlpha=fd(f);x.fillStyle=fl>0?"#ffe08a":"#c8912a";x.beginPath();x.moveTo(-p.sz,-p.sz*.5);x.lineTo(p.sz*.7,-p.sz*.8);x.lineTo(p.sz,p.sz*.4);x.lineTo(-p.sz*.6,p.sz*.7);x.closePath();x.fill();
+      if(fl>.8){x.fillStyle="rgba(255,255,255,.85)";x.fillRect(-p.sz*.5,-p.sz*.3,p.sz,p.sz*.25)}},
+    // a band of light sliding across the face of the die
+    gsweep(x,p,f){const s=p.sz,o=(f*2-1)*s*.9;x.translate(p.x,p.y);x.beginPath();x.rect(-s*.5,-s*.5,s,s);x.clip();x.rotate(-.6);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI);x.fillStyle="rgba(255,246,208,.9)";x.fillRect(o-s*.09,-s,s*.18,s*2);x.fillRect(o+s*.16,-s,s*.05,s*2)},
+    mswirl(x,p,f){const r=p.sz;x.translate(p.x,p.y);x.rotate(p.rot+f*2.5*p.dir);x.globalAlpha=Math.sin(f*Math.PI)*.85;x.strokeStyle="#bff5df";x.lineWidth=Math.max(1,p.sz*.16);x.lineCap="round";x.beginPath();
+      for(let i=0;i<=14;i++){const t=i/14,an=t*4.2*p.dir,rr=r*(1-t*.75),q=Math.cos(an)*rr,w=Math.sin(an)*rr;i?x.lineTo(q,w):x.moveTo(q,w)}x.stroke()},
+    pbub(x,p,f){const r=p.sz*(1+.3*f);x.translate(p.x,p.y);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,r*.22);x.strokeStyle="rgba(255,200,230,.95)";x.beginPath();x.arc(0,0,r,.3,3.4);x.stroke();x.strokeStyle="rgba(180,220,255,.95)";x.beginPath();x.arc(0,0,r,3.4,6.58);x.stroke();
+      x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(-r*.35,-r*.35,r*.22,0,7);x.fill()},
+    pring(x,p,f){const r=p.sz+p.grow*f,C=["rgba(255,205,232,1)","rgba(205,228,255,1)","rgba(255,250,225,1)"];x.translate(p.x,p.y);x.rotate(p.rot+f*1.5);x.globalAlpha=(1-f)*.9;x.lineWidth=p.w*(1-.5*f);
+      for(let i=0;i<6;i++){x.strokeStyle=C[i%3];x.beginPath();x.arc(0,0,r,i*1.047,i*1.047+1.06);x.stroke()}},
+    mchip(x,p,f){x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.lineTo(p.sz,p.sz*.3);x.closePath();x.fill();x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.stroke()},
+    // a crack running out from under the die: it opens fast and fades slowly
+    mcrk(x,p,f){const n=Math.max(1,Math.ceil(p.pts.length*Math.min(1,f*6)));x.translate(p.x,p.y);x.globalAlpha=(f<.5?1:1-(f-.5)/.5)*.85;x.lineJoin="round";
+      for(const[col,w,o]of[["rgba(255,255,255,.55)",Math.max(.6,p.w*.5),1],["rgba(62,58,52,1)",p.w,0]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(o,o);for(let i=0;i<n;i++)x.lineTo(p.pts[i][0]+o,p.pts[i][1]+o);x.stroke()}}
+  };
+  {const base=fxDraw;fxDraw=function(x,p){const d=RM_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
+  {const base=fxSpawn;fxSpawn=function(L,kind,x,y,vx,vy,s,col){const k=s/40,j=(a)=>fxR(-a,a)*s;
+    switch(kind){
+    case"rfacet":if(Math.random()<.35)return;return fxAdd(L,{k:"rfacet",x:x+j(.3),y:y+j(.3),vx:vx*.06,vy:vy*.06,dr:3,life:fxR(.35,.6),sz:fxR(2.4,4)*k,rot:fxR(-.5,.5),vr:fxR(-1.5,1.5)});
+    case"rglow":return fxAdd(L,{k:"dot",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-15,15)*k,vy:vy*.05+fxR(-15,15)*k,dr:2,life:fxR(.35,.7),sz:fxR(1,2)*k,col:"rgba(255,70,95,1)",glow:1});
+    case"ecol":if(Math.random()<.3)return;return fxAdd(L,{k:"ecol",x:x+j(.3),y:y+j(.3),vx:vx*.08+fxR(-25,25)*k,vy:vy*.08-fxR(10,50)*k,ay:210*k,dr:.8,life:fxR(.5,.85),sz:fxR(1.8,3)*k,rot:fxR(-.35,.35),vr:fxR(-1,1)});
+    case"emote":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:fxR(-12,12)*k,vy:-fxR(8,30)*k,dr:1.5,life:fxR(.5,.9),sz:fxR(.9,1.8)*k,col:"rgba(95,224,168,1)",glow:1});
+    case"saster":if(Math.random()<.45)return;return fxAdd(L,{k:"saster",x:x+j(.45),y:y+j(.45),vx:0,vy:0,life:fxR(.4,.75),sz:fxR(3.5,6)*k,rot:fxR(0,1),vr:fxR(-.6,.6)});
+    case"sdrift":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:vx*.04+fxR(-8,8)*k,vy:vy*.04+fxR(-8,8)*k,dr:2,life:fxR(.5,1),sz:fxR(.8,1.6)*k,col:"rgba(127,178,255,1)",glow:1});
+    case"gleaf":if(Math.random()<.3)return;return fxAdd(L,{k:"gleaf",x:x+j(.3),y:y+j(.3),vx:vx*.1+fxR(-35,35)*k,vy:vy*.1+fxR(-45,5)*k,ay:60*k,dr:1.4,life:fxR(.8,1.3),sz:fxR(2.2,3.8)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)});
+    case"mswirl":if(Math.random()<.6)return;return fxAdd(L,{k:"mswirl",x:x+j(.3),y:y+j(.3),vx:vx*.15,vy:vy*.15,dr:2,life:fxR(.45,.7),sz:fxR(6,10)*k,rot:fxR(0,TAU),dir:Math.random()<.5?1:-1});
+    case"pbub":if(Math.random()<.35)return;return fxAdd(L,{k:"pbub",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-10,10)*k,vy:-fxR(12,34)*k,dr:.9,life:fxR(.7,1.2),sz:fxR(2.4,4.6)*k,sw:fxR(0,TAU)});
+    case"mchip":if(Math.random()<.35)return;return fxAdd(L,{k:"mchip",x:x+j(.25),y:y+j(.25),vx:vx*.15+fxR(-60,60)*k,vy:vy*.15-fxR(20,90)*k,ay:420*k,dr:.5,life:fxR(.4,.7),sz:fxR(1.6,3)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])});
+    }
+    return base(L,kind,x,y,vx,vy,s,col)}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land,ring=(m,f)=>{for(let i=0;i<m;i++)f(i/m*TAU+fxR(-.15,.15),i)};
+    if(ld==="rcut"){
+      ring(8,(a,i)=>fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:i%2?.4:.6,a:i/8*TAU,r0:.42*s,len:(i%2?.55:1.05)*s,w:(i%2?1.6:2.6)*k,c0:"rgba(255,230,235,.95)",c1:"rgba(255,40,80,0)"}));
+      fxAdd(L,{k:"rgirdle",x,y,vx:0,vy:0,life:.6,sz:.75*s,w:Math.max(1,1.4*k),rot:fxR(0,.4)});
+      ring(6,a=>fxAdd(L,{k:"rfacet",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*120*k,vy:Math.sin(a)*120*k,dr:3,life:fxR(.45,.7),sz:fxR(2.6,4.2)*k,rot:a,vr:0}));
+      return fxGo()}
+    if(ld==="egrow"){
+      ring(7,a=>fxAdd(L,{k:"espike",x:x+Math.cos(a)*s*.32,y:y+Math.sin(a)*s*.32,vx:0,vy:0,life:fxR(.75,1.05),a,len:fxR(.45,.95)*s,w:fxR(2.2,3.6)*k}));
+      ring(6,a=>fxAdd(L,{k:"ecol",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*90*k,vy:Math.sin(a)*90*k-70*k,ay:300*k,dr:.8,life:fxR(.5,.8),sz:fxR(1.8,2.8)*k,rot:fxR(-.4,.4),vr:fxR(-2,2)}));
+      for(let i=0;i<5;i++)fxSpawn(L,"emote",x,y,0,0,s*1.6);
+      return fxGo()}
+    if(ld==="sstar"){const r=fxR(0,1),vr=Math.random()<.5?.9:-.9;
+      for(let i=0;i<6;i++)fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:.95,a:i/6*TAU,rot:r,vr,r0:.3*s,len:1.25*s,w:1.8*k,c0:"rgba(215,230,255,.95)",c1:"rgba(60,120,255,0)"});
+      fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.6,sz:s,w:Math.max(1,2*k)});fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.85,sz:s*.75,w:Math.max(1,1.4*k)});
+      ring(6,a=>fxAdd(L,{k:"saster",x:x+Math.cos(a)*s*fxR(.8,1.2),y:y+Math.sin(a)*s*fxR(.8,1.2),vx:0,vy:0,life:fxR(.5,.9),sz:fxR(3,5)*k,rot:fxR(0,1),vr:.5}));
+      return fxGo()}
+    if(ld==="gfoil"){
+      fxAdd(L,{k:"gsweep",x,y,vx:0,vy:0,life:.55,sz:s});
+      ring(10,a=>fxAdd(L,{k:"gleaf",x:x+Math.cos(a)*s*.3,y:y+Math.sin(a)*s*.3,vx:Math.cos(a)*fxR(60,130)*k,vy:Math.sin(a)*fxR(60,130)*k-60*k,ay:90*k,dr:1.8,life:fxR(.9,1.5),sz:fxR(2.4,4.2)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)}));
+      for(let i=0;i<6;i++)fxSpawn(L,"gold",x,y,fxR(-200,200),fxR(-200,200),s);
+      return fxGo()}
+    if(ld==="mgust"){const dir=Math.random()<.5?1:-1;
+      for(let i=0;i<3;i++)fxAdd(L,{k:"mswirl",x,y,vx:0,vy:0,life:.6+i*.12,sz:(.55+i*.3)*s,rot:i*2.1,dir});
+      ring(7,a=>fxAdd(L,{k:"leaf",x:x+Math.cos(a)*s*.45,y:y+Math.sin(a)*s*.45,vx:(-Math.sin(a)*dir*150+Math.cos(a)*40)*k,vy:(Math.cos(a)*dir*150+Math.sin(a)*40)*k,ay:20*k,dr:2,life:fxR(.8,1.2),sz:fxR(4,6)*k,rot:fxR(0,TAU),vr:fxR(-5,5),sw:fxR(0,TAU),col:fxPick(["#5fd39a","#8ff0c8","#bff5df"])}));
+      return fxGo()}
+    if(ld==="pnacre"){
+      fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:.7,sz:.4*s,grow:.9*s,w:Math.max(1.5,3*k),rot:fxR(0,TAU)});fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:1,sz:.3*s,grow:.55*s,w:Math.max(1,2*k),rot:fxR(0,TAU)});
+      ring(6,a=>fxAdd(L,{k:"pearl",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*150*k,vy:Math.sin(a)*150*k,dr:3.2,life:fxR(.8,1.2),sz:fxR(2.4,3.8)*k}));
+      for(let i=0;i<4;i++)fxSpawn(L,"pbub",x,y,0,0,s*1.4);
+      return fxGo()}
+    if(ld==="mcrack"){
+      ring(5,a=>{const pts=[];let r=.35*s,an=a;for(let i=0;i<6;i++){r+=fxR(.12,.24)*s;an+=fxR(-.35,.35);pts.push([Math.cos(an)*r,Math.sin(an)*r])}fxAdd(L,{k:"mcrk",x,y,vx:0,vy:0,life:fxR(1.1,1.5),pts,w:Math.max(1,1.6*k)})});
+      ring(8,a=>fxAdd(L,{k:"mchip",x:x+Math.cos(a)*s*.35,y:y+Math.sin(a)*s*.35,vx:Math.cos(a)*fxR(80,170)*k,vy:Math.sin(a)*fxR(80,170)*k-90*k,ay:460*k,dr:.5,life:fxR(.45,.75),sz:fxR(1.8,3.2)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])}));
+      for(let i=0;i<6;i++)fxSpawn(L,"dust",x,y,fxR(-150,150),fxR(-150,150),s);
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -8424,12 +8529,14 @@ mute:`
       rc(1,0,14,16,O);rc(0,1,16,14,O);
       rc(1,1,14,14,L);rc(13,2,1,12,M);rc(2,13,12,1,M);rc(14,2,1,13,S);rc(2,14,13,1,S);
     }
+    if(type==="heavy"){const e=big?2:1,q=n-1-e;for(const[a,b]of[[e,e],[q,e],[e,q],[q,q]])rc(a,b,1,1,"#f4cf4a")}   // iron with brass rivets
+    if(type==="coin"){rc(n-(big?5:4),big?2:1,2,1,"#fffaf0");rc(n-(big?3:2),big?3:2,1,2,"#fffaf0")}                            // a glint on the gold
     const X=n===24?[4,10,16]:n===20?[3,8,13]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
     at.forEach(([i,j])=>pip(X[i],X[j]));
     return this._c[id]=c;
   },
-  dieCol:{heavy:["#d9a05a","#b0733a","#7a4a2a","#fffaf0"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
-          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#b9b3a6","#6f6a78","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
+  dieCol:{heavy:["#b9b3a6","#6f6a78","#3d3a4a","#f4cf4a"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
+          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#5f86ad","#3b5a80","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
   /* the leather dice cup, w dots wide (drawn by rule so it fits any tray). lying: on its side, mouth to the right */
   cup(w,lying){
     w=Math.max(16,w&~1);const id="cup"+w+(lying?"L":"");if(this._c[id])return this._c[id];
@@ -8669,6 +8776,57 @@ const RGA={
     for(let n=0;n<w*(h-hz)/(B.rough?60:110);n++){const y=hz+2+Math.floor(rnd()*(h-hz-3)),l=2+Math.floor(rnd()*(B.rough?8:5));x.fillStyle=y<hz+(h-hz)*.4?B.sea[3]:B.sea[2];x.fillRect(Math.floor(rnd()*w),y,l,1)}
     if(B.sun&&kind!=="day")for(let y=hz+1;y<h;y+=2){const l=Math.max(1,Math.round((kind==="dusk"?9:5)*(1-(y-hz)/(h-hz))+rnd()*3));x.fillStyle=kind==="dusk"?"#f8c06a":"#9fd6c2";x.fillRect(sx-l+Math.floor(rnd()*3)-1,y,l*2,1)}
     c._hz=hz;c._sea=B.sea;return this._c[id]=c;
+  },
+  /* ---------- relics (the things the ship carries): 16×16, shaded and outlined like the big figures ---------- */
+  rel(id){
+    const key="r"+id;if(this._c[key])return this._c[key];
+    const C=this.C,K=this.K,k=this.kit(16,16),W="#fffaf0",G=C.gold,T=C.teal,R=C.red,Wd=C.wood2,Wh=C.white,P=C.pink;
+    const D={
+      compass(){k.ell(7.5,8,6,6,G);k.ell(7.5,8,4,4,Wh[3]);k.outline();k.line(7,8,5,5,R[2]);k.line(8,8,6,6,R[1]);k.line(8,8,10,11,T[1]);k.line(7,9,9,11,T[2]);k.set(7.5,8,K);k.rect(7,1,2,1,G[2])},
+      light(){k.poly([[5,13],[6,5],[9,5],[10,13]],(x,y)=>(y>=7&&y<9)||(y>=11&&y<13)?(x<8?R[2]:R[1]):(x<8?W:Wh[2]));k.rect(6,2,4,3,G[2]);k.rect(7,3,2,1,G[3]);k.rect(6,1,4,1,R[1]);k.rect(3,13,10,2,(x,y)=>y===13?Wh[1]:Wh[0]);k.outline();k.set(3,3,G[3]);k.set(2,2,G[2]);k.set(12,3,G[3]);k.set(13,2,G[2])},
+      sails(){k.rect(7,1,1,12,Wd[1]);k.poly([[8,2],[8,10],[13,10]],(x,y)=>x<10?W:Wh[2]);k.poly([[6,3],[6,10],[2,10]],(x,y)=>x>4?Wh[2]:Wh[1]);k.poly([[2,11],[13,11],[11,14],[4,14]],(x,y)=>y===11?R[1]:y<13?Wd[2]:Wd[1]);k.outline()},
+      chart(){k.rect(3,3,10,10,(x,y)=>y===3||x===3?Wh[3]:(x===12||y===12)?Wh[1]:Wh[2]);k.rect(1,2,2,12,(x)=>x===1?Wd[3]:Wd[2]);k.rect(13,2,2,12,(x)=>x===13?Wd[2]:Wd[1]);k.outline();k.line(4,6,7,5,T[1]);k.line(7,5,9,8,T[1]);k.line(5,10,8,10,T[2]);k.line(9,9,11,11,R[2]);k.line(11,9,9,11,R[2])},
+      barn(){k.poly([[1,13],[5,4],[10,4],[14,13]],(x,y)=>x%3===1?C.grey[1]:x<6?C.grey[3]:x<10?C.grey[2]:C.grey[1]);k.rect(5,3,6,1,C.grey[3]);k.rect(1,13,14,2,(x,y)=>y===13?Wd[1]:Wd[0]);k.outline();k.rect(6,4,4,2,K);k.set(7,5,T[1]);k.set(8,5,T[1])},
+      star(){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3:7;p.push([7.5+Math.cos(a)*r,8.3+Math.sin(a)*r])}k.poly(p,(x,y)=>x+y<14?G[3]:x+y<19?G[2]:G[1]);k.outline();k.set(7,7,K);k.set(9,7,K)},
+      map(){k.poly([[2,3],[13,2],[14,12],[3,13]],(x,y)=>y<4?Wh[3]:x>11||y>11?Wd[3]:"#efd9a0");k.outline();for(let i=0;i<4;i++)k.set(4+i*2,10-i,K);k.line(10,5,12,7,R[2]);k.line(12,5,10,7,R[2]);k.rect(4,5,2,2,C.green[2])},
+      log(){k.rect(3,2,10,12,(x,y)=>x===3?R[0]:y===2?R[3]:x>10?R[1]:R[2]);k.rect(4,13,9,1,Wh[2]);k.outline();k.rect(6,5,5,4,G[2]);k.rect(7,6,3,2,G[0]);k.rect(12,7,2,2,G[2])},
+      wind(){for(const[y,a,b]of[[4,2,10],[8,1,12],[12,3,9]]){k.line(a,y,b,y,T[3]);k.line(a+1,y+1,b,y+1,T[2]);k.set(b+1,y-1,T[3]);k.set(b+2,y-2,T[2]);k.set(b+1,y-3,T[2])}k.outline(C.navy[1])},
+      tide(){k.ell(7.5,8,6.5,6.5,T,{clip:(x,y)=>x<8});k.ell(7.5,8,6.5,6.5,C.purple,{clip:(x,y)=>x>=8});k.outline();k.rect(4,7,2,2,W);k.rect(10,5,2,2,W);k.rect(10,10,2,2,W)},
+      last(){k.ell(7,9.5,5.5,5.5,["#0a0f1e","#1b2a44","#27466b","#5f86ad"]);k.rect(9,3,3,2,C.grey[1]);k.outline();k.line(11,3,13,1,Wd[3]);k.set(14,1,G[3]);k.set(13,0,R[2]);k.set(15,2,G[2]);k.set(14,0,G[2])},
+      chest(){k.rect(2,7,12,7,(x,y)=>x===2||x===13?G[1]:y===7?Wd[1]:Wd[2]);k.poly([[2,6],[3,3],[12,3],[13,6]],(x,y)=>x===2||x===3||x>=12?G[1]:y===3?Wd[3]:Wd[2]);k.rect(2,6,12,1,G[2]);k.outline();k.rect(7,6,2,4,G[3]);k.set(7,8,K);k.rect(5,4,6,1,G[3])},
+      rum(){k.ell(7.5,8,5,6.5,Wd);k.outline();k.rect(3,4,10,1,C.grey[1]);k.rect(3,12,10,1,C.grey[1]);k.rect(6,7,4,3,K);k.rect(7,8,2,1,G[2])},
+      pearl(){k.ell(7.5,10,6.5,4,P,{clip:(x,y)=>y>=9});k.ell(7.5,6,6.5,5,P,{clip:(x,y)=>y<=7});for(const x of[3,6,9,12])k.line(x,2,x,6,P[1]);k.outline();k.rect(2,8,12,1,K);k.ell(7.5,8.5,2.2,2.2,Wh);k.set(7,8,W)},
+      hat(){k.ell(7.5,7,6,5,C.navy.map((c,i)=>["#141e34","#1b2a44","#27466b","#3b5a80"][i]),{clip:(x,y)=>y<=9});k.rect(1,10,14,2,(x,y)=>y===10?G[2]:G[1]);k.rect(2,12,12,1,K);k.outline();k.rect(6,5,4,4,G[2]);k.rect(7,6,2,2,G[3])},
+      gull(){k.poly([[1,5],[5,3],[8,7],[11,3],[15,5],[11,6],[9,10],[7,10],[5,6]],(x,y)=>y<5?W:x<8?Wh[2]:Wh[1]);k.ell(8,9,2.5,3,Wh);k.outline();k.rect(8,13,3,1,G[2]);k.set(7,8,K);k.set(0,5,K);k.set(15,5,K)},
+      echo(){const E=["#b0733a","#f08aa8","#ffd0dc","#fffaf0"];k.ell(3,3,2,1.8,E);k.ell(5.5,5.5,3.5,3,E);k.ell(8.5,9,6,5,E);k.outline();k.ell(10.5,10,3,2.4,P[1]);k.ell(10.5,10.3,1.8,1.3,P[0]);k.line(4,8,7,6,E[1]);k.line(3,10,5,12,E[1]);k.line(6,13,9,14,E[1])}
+    };
+    (D[id]||D.compass)();return this._c[key]=k.canvas();
+  },
+  /* ---------- the harbour above the shop: the day sea with a lighthouse, a row of houses, a pier, and my ship moored ---------- */
+  harbor(w,h,ship){
+    const id="hb"+w+"x"+h+ship;if(this._c[id])return this._c[id];
+    const b=this.bg("day",w,h),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),hz=b._hz,m=w>>1,C=this.C,K=this.K;
+    const r=(a,y,ww,hh,k)=>{x.fillStyle=k;x.fillRect(a,y,ww,hh)};
+    x.drawImage(b,0,0);
+    // the town on the shore, right of the middle
+    r(m+34,hz-2,150,3,"#3f8f5a");r(m+34,hz-3,150,1,"#59b86a");
+    const roofs=["#a52a35","#2f6f8f","#d29a1e","#a52a35","#5a3a8a","#2f6f8f"];
+    for(let i=0;i<6;i++){const hx=m+40+i*22,hh=9+(i*5)%6,ww=14+(i%2)*3;
+      r(hx-1,hz-2-hh-1,ww+2,hh+1,K);r(hx,hz-2-hh,ww,hh,i%2?"#efe6cf":"#fffaf0");r(hx+ww-3,hz-2-hh,3,hh,"#b9b3a6");
+      for(let j=0;j<5;j++){r(hx-2+j,hz-3-hh-j,ww+4-j*2,1,roofs[i]);r(hx-3+j,hz-3-hh-j,1,1,K);r(hx+ww+2-j,hz-3-hh-j,1,1,K)}
+      r(hx+3,hz-2-hh+3,3,3,"#f4cf4a");if(ww>14)r(hx+9,hz-2-hh+3,3,3,"#f4cf4a");r(hx+ww-6,hz-6,3,4,"#7a4a2a")}
+    // the lighthouse on its rock, left of the middle
+    const lx=m-92;r(lx-10,hz-3,26,4,"#6f6a78");r(lx-8,hz-5,20,2,"#b9b3a6");
+    for(let y=0;y<22;y++){const ww=6+Math.floor(y/8);r(lx-1+3-Math.floor(ww/2),hz-27+y,ww+2,1,K);r(lx+3-Math.floor(ww/2),hz-27+y,ww,1,(y>>2)%2?"#e0533d":"#fffaf0");r(lx+3+Math.floor(ww/2)-2,hz-27+y,2,1,(y>>2)%2?"#a52a35":"#b9b3a6")}
+    r(lx-1,hz-33,8,6,K);r(lx,hz-32,6,4,"#f4cf4a");r(lx+1,hz-31,3,2,"#fff3b0");r(lx-1,hz-35,8,2,"#a52a35");r(lx+7,hz-31,10,1,"#fff3b0");r(lx-12,hz-31,10,1,"#fff3b0");
+    // my ship, moored
+    const s=this.ship(ship||"sail");x.drawImage(s,m-30,h-12-38);
+    // the pier across the front
+    r(0,h-9,w,9,K);r(0,h-8,w,3,"#b0733a");r(0,h-5,w,5,"#7a4a2a");for(let a=0;a<w;a+=12){r(a,h-8,1,3,"#7a4a2a");r(a+5,h-4,2,4,"#4a2c22")}
+    for(const a of[m-70,m+46]){r(a-1,h-17,6,10,K);r(a,h-16,4,9,"#7a4a2a");r(a,h-16,4,2,"#d9a05a")}
+    r(m+60,h-16,9,8,K);r(m+61,h-15,7,7,"#d9a05a");r(m+61,h-12,7,1,"#7a4a2a");r(m+64,h-15,1,7,"#7a4a2a");                      // a crate
+    r(m-56,h-15,8,7,K);r(m-55,h-14,6,6,"#b0733a");r(m-55,h-12,6,1,"#6f6a78");r(m-55,h-10,6,1,"#6f6a78");                     // a barrel
+    return this._c[id]=c;
   },
   url(cv){return cv._u||(cv._u=cv.toDataURL())}
 };
@@ -9021,7 +9179,7 @@ function rgRecNote(){
 /* ---------- drawing ---------- */
 const rgIc=(name,scale)=>RGPX.img(name,scale||2);
 const rgCoin=n=>RGPX.img("coin",1)+n;
-const rgRelIc=id=>rgIc(RGPX.rel[id]||"lock");
+const rgRelIc=id=>RGPX.rel[id]?RGPX.img(RGA.rel(id),2):rgIc("lock");
 const rgDieIc=(t,face,scale)=>RGPX.img(RGPX.die(face||6,t||"",16),scale||2);
 const rgRelicHTML=(id,extra)=>{const r=rgBy(RGD.relics,id);return`<span class="rg-rn r${r.r}">${esc(r.n)}</span><span class="rg-rd">${esc(r.d)}${extra||""}</span>`};
 const rgStormHTML=id=>{const s=rgBy(RGD.storms,id);return s?`${RGPX.img(RGPX.stm[id]||"storm",1)}<b>${esc(s.n)}</b><span class="x"> · ${esc(s.d)}</span>`:""};
@@ -9047,7 +9205,7 @@ function rgRender(){
   $("rgShip").hidden=ph!=="ship";$("rgClear").hidden=ph!=="clear"||hold;$("rgShop").hidden=ph!=="shop";$("rgOver").hidden=ph!=="over"||hold;
   $("rgArena").hidden=$("rgGoal").hidden=ph==="ship";
   const gold=rgIc("coin",2)+R.gold;if(RG.goldH!==gold){RG.goldH=gold;$("rgGold").innerHTML=gold}
-  const shipIc=R.ship?RGPX.img(RGPX.ship(R.ship),2):rgIc("anchor",2);if(RG.shipH!==shipIc){RG.shipH=shipIc;$("rgShipIc").innerHTML=shipIc}
+  const shipIc=R.ship?RGPX.img(RGA.ship(R.ship),1):rgIc("anchor",2);if(RG.shipH!==shipIc){RG.shipH=shipIc;$("rgShipIc").innerHTML=shipIc}
   if(ph==="ship"){
     $("rgStage").textContent="배 고르기";stopRattle();
     $("rgShipList").innerHTML=R.ships.map(id=>{const s=rgBy(RGD.ships,id);return`<button type="button" class="rg-card" data-ship="${id}"><span class="rg-slot shp">${RGPX.img(RGA.ship(id),2)}</span><b>${esc(s.n)}</b><span>${esc(s.d)}</span></button>`}).join("");
@@ -9128,7 +9286,7 @@ function rgClearUI(){
 function rgShopUI(){
   const R=RG.run,s=R.shop,full=R.relics.length>=rgSlots(R);
   $("rgShopGold").innerHTML=rgIc("coin",2)+R.gold;if(!$("rgShopIc").firstChild)$("rgShopIc").innerHTML=rgIc("anchor",2);
-  let h=`<h3>유물 <small>${R.relics.length}/${rgSlots(R)}칸</small></h3><div class="rg-offers">`;
+  let h=`<div class="rg-harbor" style="background-image:url(${RGA.url(RGA.harbor(380,56,R.ship))})"></div><h3>유물 <small>${R.relics.length}/${rgSlots(R)}칸</small></h3><div class="rg-offers">`;
   s.relics.forEach((id,i)=>{if(!id){h+='<div class="rg-off sold">팔렸어요</div>';return}const r=rgBy(RGD.relics,id);
     h+=`<div class="rg-off"><span class="rg-slot r${r.r}">${rgRelIc(id)}</span><div class="tx"><div class="nm r${r.r}">${esc(r.n)}<span class="tg">${RGD.rare[r.r]}</span></div><div class="ds">${esc(r.d)}</div></div><button type="button" class="rg-b buy" data-buy="r${i}"${R.gold<r.p||full?" disabled":""}>${full?"칸 없음":rgCoin(r.p)}</button></div>`});
   h+=`</div><h3>족보 강화 <small>기본점과 배수가 같이 올라요</small></h3><div class="rg-offers two">`;
@@ -9143,7 +9301,7 @@ function rgShopUI(){
   h+=`</div><div class="rg-row rg-rr"><button type="button" class="rg-b" data-buy="rr"${R.gold<s.rr?" disabled":""}>진열 새로고침 ${rgCoin(s.rr)}</button></div>`;
   h+=`<h3>내 유물 <small>${R.relics.length}/${rgSlots(R)}</small></h3>`+(R.relics.length?`<ul class="rg-rl sell">${R.relics.map(x=>{const r=rgBy(RGD.relics,x.id);return`<li><span class="rg-slot r${r.r}">${rgRelIc(x.id)}</span><div>${rgRelicHTML(x.id)}</div><button type="button" class="rg-b" data-sell="${x.id}">팔기 ${rgCoin("+"+rgSellGold(x.id))}</button></li>`}).join("")}</ul>`:'<p class="rg-note">아직 없어요.</p>');
   const storm=R.stage%3===0?R.nextStorm:null,tg=rgTarget(R.stage,storm);
-  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · ${RGPX.img(RGPX.mon(rgMon(R.stage).id,0),1)} ${esc(rgMon(R.stage).n)} 체력 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
+  h+=`<div class="rg-nextbox"><span>다음: <b>스테이지 ${R.stage}</b> · ${RGPX.img(RGA.mon(rgMon(R.stage).id,0),1)} ${esc(rgMon(R.stage).n)} 체력 <span class="gd">${rgN(tg)}</span></span>${storm?`<span class="rg-storm">폭풍 · ${rgStormHTML(storm)}</span>`:""}</div>`;
   $("rgShopBody").innerHTML=h;
 }
 // under the result list: today's total and any achievement this run unlocked
@@ -9424,6 +9582,7 @@ function rgStageDraw(R,stageNo,rolling){
   if(RG.shipS!==R.ship){RG.shipS=R.ship;$("rgShipS").innerHTML=RGPX.img(RGA.ship(R.ship),2);$("rgShipName").textContent=(rgBy(RGD.ships,R.ship)||{n:""}).n}
   if(!RGC.busy&&!reduced){const want=rolling?"aim":"";if(RG.camK!==want){RG.camK=want;rgcCam(want?$("rgShipS"):null,1.3,600)}}
 }
+try{if(window.__yd)window.__yd.rg=RG}catch(e){}   // tests only (?debug)
 /* ===== 요트 로그라이크: 구경하기 (rogue-src/watch.js) =====
    A run is still played alone. Others can only look and talk:
    - the player's page sends a copy of the run (never its id, so nobody else can hand it in) on a Supabase Realtime
@@ -10289,7 +10448,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-05zj";
+const APP_VER="2026-12-07a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
