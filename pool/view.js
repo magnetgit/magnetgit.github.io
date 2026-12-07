@@ -1,0 +1,359 @@
+/* 포켓볼 3D 화면. 상태를 받아 그리기만 합니다(규칙 판단 없음). 공의 움직임은 phys.js.
+   무늬는 ../assets/pool 의 그림을 쓰고, 못 받으면 코드로 만든 무늬로 대신합니다(?noassets 로 확인). 물리 (x,y) → 3D (x, 높이, -y) */
+(function(){
+"use strict";
+var T=null,P=window.PPHYS,R=P.R,ren,scene,cam,cv,W=1,H=1,dirty=true,lastT=0;
+var pad={top:90,bot:110,side:64},mode="top",camPos=null,camAt=null,wantPos=null,wantAt=null;
+var balls=[],q=[],tex_=[],cue,cueMat,aura,tMats={},guide={},rings=[],trail=[],trailN=0,bed;
+var sim=null,fall=[],potFx=null,potT=0;
+var aim={on:false,hand:0,b:null,dx:1,dy:0,p:0,legal:[],ox:0,oy:0};
+var look={ball:"classic",cue:"classic",table:"classic"},shot={ball:"classic",cue:"classic"};
+var COL=["#f4f1e6","#f0c02c","#2456b8","#d2312c","#5c3a92","#ee7b22","#1f8a4c","#8c2230","#1d1d20"];
+
+/* ── 꾸미기: 색과 무늬를 정하는 값 ── */
+var BALLS={
+  classic:{},
+  marble:{vein:"rgba(60,50,40,.22)",white:"#efe9dd"},
+  candy:{white:"#fff3f7",cols:["","#ffc94d","#5ab0ff","#ff5d78","#b07bff","#ff9a4d","#4fd08a","#e0559a","#4a3550"],trail:"#ff9ac0"},
+  jade:{white:"#e6f3ea",cols:["","#d8c34a","#2f7fa0","#c25b4a","#6a5aa0","#d08a3a","#2f9a6a","#8a4a5a","#16302a"],vein:"rgba(255,255,255,.2)",trail:"#7fe0b0"},
+  ember:{white:"#fff0dc",cols:["","#ffb52e","#a8552a","#e0301e","#7a2440","#ff7a1f","#8a7a2a","#6a1414","#150a08"],trail:"#ff7a2e"},
+  night:{white:"#dfe6ff",cols:["","#ffe27a","#3f6bff","#ff5f8f","#9a6bff","#ffa25f","#4fd6b8","#b05fd6","#0d1030"],trail:"#8fa8ff"},
+  gold:{white:"#fff3c4",band:"#b88a1e",trail:"#ffd668",metal:.35}
+};
+var CUES={
+  classic:{shaft:"#e3c796",butt:"#6b3a1e",ring:"#f0ece0"},
+  walnut:{shaft:"#c79a68",butt:"#3b2416",ring:"#c9a24a"},
+  mint:{shaft:"#e8f2ea",butt:"#2a8f74",ring:"#ffffff"},
+  ocean:{shaft:"#cfe2f2",butt:"#1a4f8a",ring:"#7fd6ff",aura:"#4fb0ff"},
+  ember:{shaft:"#3a1a12",butt:"#8a1f10",ring:"#ffb02e",aura:"#ff5a1f"},
+  galaxy:{shaft:"#2a2458",butt:"#120f33",ring:"#c58bff",aura:"#8a6bff"},
+  gold:{shaft:"#e8c55a",butt:"#8a5f10",ring:"#fff6d0",aura:"#ffcf4a",metal:.6}
+};
+var TABLES={
+  classic:{cloth:"#1f7a52",wood:"#5a331c",mark:"#e8dcc0"},
+  blue:{cloth:"#2a62a8",wood:"#3a2a22",mark:"#e6eef8"},
+  wine:{cloth:"#8a2a40",wood:"#2c1a16",mark:"#f0d8b0"},
+  night:{cloth:"#2c2f6b",wood:"#15162c",mark:"#b8c4ff"},
+  gold:{cloth:"#1c5a48",wood:"#b88a2e",mark:"#fff2c0",metal:.55}
+};
+function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
+/* 그림 파일: 한 번 받은 것은 계속 씁니다. 다 받으면 cb(무늬) */
+var AB="../assets/pool/",got={},NOA=/[?&]noassets/.test(location.search);
+function pic(n,cb,rep){
+  if(NOA) return;
+  var g=got[n];
+  if(!g){g=got[n]={t:null,w:[]};new T.TextureLoader().load(AB+n+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);}t.userData={keep:true};g.t=t;g.w.forEach(function(f){f(t);});g.w=[];dirty=true;},undefined,function(){got[n]=null;});}
+  if(g.t) cb(g.t); else g.w.push(cb);
+}
+function setMap(m,t){if(m.map===t)return;if(m.map&&!(m.map.userData&&m.map.userData.keep))m.map.dispose();m.map=t;m.needsUpdate=true;dirty=true;}
+function has(n){return !!(got[n]&&got[n].t);}
+function rng(s){return function(){s=(s*9301+49297)%233280;return s/233280;};}
+function std(o){return new T.MeshStandardMaterial(o);}
+function bas(o){return new T.MeshBasicMaterial(o);}
+function ballColor(d,i){return (d.cols&&d.cols[i>8?i-8:i])||COL[i>8?i-8:i];}
+function ballTex(i,k){
+  var d=BALLS[k]||BALLS.classic,c=canvas(256,128),x=c.getContext("2d"),w=d.white||COL[0],r=rng(i*7+3);
+  x.fillStyle=i===0||i>8?w:ballColor(d,i);x.fillRect(0,0,256,128);
+  if(i>8){x.fillStyle=ballColor(d,i);x.fillRect(0,36,256,56);}
+  if(d.band&&i){x.fillStyle=d.band;x.fillRect(0,i>8?33:14,256,3);x.fillRect(0,i>8?92:111,256,3);}
+  if(d.vein){x.strokeStyle=d.vein;for(var v=0;v<9;v++){x.lineWidth=.6+r()*1.6;x.beginPath();var a=r()*256,b=r()*128;x.moveTo(a,b);x.bezierCurveTo(a+r()*70,b+r()*50-25,a+r()*110-30,b+r()*70-35,a+r()*140-30,b+r()*90-45);x.stroke();}}
+  if(i===0){x.fillStyle="#d2312c";[[64,64],[192,64],[128,4],[0,64],[128,64],[256,64],[128,124]].forEach(function(p){x.beginPath();x.arc(p[0],p[1],3.4,0,7);x.fill();});return tex(c);}
+  [64,192].forEach(function(u){x.fillStyle="#fffdf5";x.beginPath();x.arc(u,64,20,0,7);x.fill();x.fillStyle="#14141a";x.font="800 25px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(String(i),u,66);
+    if(i===6||i===9)x.fillRect(u-7,76,14,2.4);});
+  return tex(c);
+}
+function blobTex(){var c=canvas(64,64),x=c.getContext("2d"),g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(.55,"rgba(0,0,0,.3)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return tex(c);}
+function dotTex(){var c=canvas(64,64),x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return tex(c);}
+function clothTex(k){
+  var d=TABLES[k]||TABLES.classic,c=canvas(1024,512),x=c.getContext("2d"),r=rng(9),i;
+  x.fillStyle=d.cloth;x.fillRect(0,0,1024,512);
+  for(i=0;i<5200;i++){x.fillStyle=i%2?"rgba(255,255,255,.025)":"rgba(0,0,0,.04)";x.fillRect(r()*1024,r()*512,2,1);}
+  var g=x.createRadialGradient(512,256,80,512,256,640);g.addColorStop(0,"rgba(255,255,255,.13)");g.addColorStop(1,"rgba(0,0,0,.28)");x.fillStyle=g;x.fillRect(0,0,1024,512);
+  x.strokeStyle=d.mark;x.globalAlpha=.35;x.lineWidth=2;x.beginPath();x.moveTo(256,0);x.lineTo(256,512);x.stroke();x.globalAlpha=.6;x.fillStyle=d.mark;x.beginPath();x.arc(768,256,4,0,7);x.fill();
+  return tex(c);
+}
+function floorTex(){
+  var c=canvas(512,512),x=c.getContext("2d"),r=rng(21);x.fillStyle="#2b1d17";x.fillRect(0,0,512,512);
+  for(var i=0;i<8;i++)for(var j=0;j<3;j++){var s=26+r()*16|0;x.fillStyle="rgb("+(s+22)+","+(s+8)+","+s+")";x.fillRect((j*190+i%2*95)%570-60,i*64+1,188,62);}
+  var t=tex(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,4);return t;
+}
+function build(){
+  var i,HX=P.HX,HY=P.HY;
+  scene=new T.Scene();scene.background=new T.Color("#120d12");scene.fog=new T.Fog("#120d12",8,16);
+  cam=new T.PerspectiveCamera(38,1,.05,30);
+  scene.add(new T.HemisphereLight(0xfff2dd,0x35241c,1.1));
+  var l=new T.DirectionalLight(0xfff0d6,1.7);l.position.set(-.4,3,.8);scene.add(l);
+  var l2=new T.PointLight(0xffe2b0,2.2,6,1.5);l2.position.set(0,1.6,0);scene.add(l2);
+  var fl=new T.Mesh(new T.PlaneGeometry(16,16),std({map:floorTex(),roughness:.9}));fl.rotation.x=-Math.PI/2;fl.position.y=-.8;scene.add(fl);
+  /* 바닥 천 */
+  tMats.cloth=std({roughness:.95});tMats.rail=std({roughness:.9});tMats.wood=std({roughness:.4});tMats.mark=bas({color:"#e8dcc0"});
+  bed=new T.Mesh(new T.PlaneGeometry(HX*2+.12,HY*2+.12),tMats.cloth);bed.rotation.x=-Math.PI/2;scene.add(bed);
+  var dark=bas({color:"#050405"}),under=new T.Mesh(new T.PlaneGeometry(HX*2+.3,HY*2+.3),dark);under.rotation.x=-Math.PI/2;under.position.y=-.06;scene.add(under);
+  P.POCK.forEach(function(p){var m=new T.Mesh(new T.CircleGeometry(p[0]?.064:.055,32),dark);m.rotation.x=-Math.PI/2;m.position.set(p[0],.0015,-p[1]);scene.add(m);});
+  /* 쿠션: 안쪽 선과 구멍 입구를 따라 (물리의 NOSE 와 같은 자리) */
+  P.NOSE.forEach(function(n){
+    var sh=new T.Shape();n.forEach(function(p,k){if(k)sh.lineTo(p[0],p[1]);else sh.moveTo(p[0],p[1]);});sh.closePath();
+    var m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.036,bevelEnabled:false}),tMats.rail);m.rotation.x=-Math.PI/2;scene.add(m);
+  });
+  /* 나무 틀: 구멍 자리를 파낸 모양 */
+  var ox=HX+.15,oy=HY+.15,ix=HX+.05,iy=HY+.05,rr=.06,fr=new T.Shape();
+  fr.moveTo(-ox+rr,-oy);fr.lineTo(ox-rr,-oy);fr.absarc(ox-rr,-oy+rr,rr,-Math.PI/2,0,false);fr.lineTo(ox,oy-rr);fr.absarc(ox-rr,oy-rr,rr,0,Math.PI/2,false);fr.lineTo(-ox+rr,oy);fr.absarc(-ox+rr,oy-rr,rr,Math.PI/2,Math.PI,false);fr.lineTo(-ox,-oy+rr);fr.absarc(-ox+rr,-oy+rr,rr,Math.PI,Math.PI*1.5,false);
+  var h=new T.Path(),cr=.064,sr=.055,cx=HX+.035,cy=HY+.035,sy=HY+.047,a=Math.asin(.015/cr),b=Math.asin(.003/sr);
+  h.moveTo(-sr*Math.cos(b),-iy);h.absarc(0,-sy,sr,Math.PI+b,-b,false);
+  h.absarc(cx,-cy,cr,Math.PI+a,Math.PI*2.5-a,false);h.absarc(cx,cy,cr,-Math.PI/2+a,Math.PI-a,false);
+  h.absarc(0,sy,sr,b,Math.PI-b,false);
+  h.absarc(-cx,cy,cr,a,Math.PI*1.5-a,false);h.absarc(-cx,-cy,cr,Math.PI/2+a,Math.PI*2-a,false);h.closePath();
+  fr.holes.push(h);
+  var f=new T.Mesh(new T.ExtrudeGeometry(fr,{depth:.12,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2,curveSegments:20}),tMats.wood);f.rotation.x=-Math.PI/2;f.position.y=-.078;scene.add(f);
+  for(i=-3;i<=3;i++)if(i)[-1,1].forEach(function(s){dm(i*HX/4,s*(HY+.1));});
+  [-1,0,1].forEach(function(k){[-1,1].forEach(function(s){dm(s*(HX+.1),k*HY/2);});});
+  function dm(x,y){var m=new T.Mesh(new T.CircleGeometry(.0085,12),tMats.mark);m.rotation.x=-Math.PI/2;m.position.set(x,.0492,-y);scene.add(m);}
+  [-1,1].forEach(function(u){[-1,1].forEach(function(s){var g=new T.Mesh(new T.CylinderGeometry(.07,.05,.7,16),tMats.wood);g.position.set(u*(HX-.12),-.45,s*(HY-.1));scene.add(g);});});
+  var sk=new T.Mesh(new T.BoxGeometry(HX*2+.16,.16,HY*2+.16),tMats.wood);sk.position.y=-.15;scene.add(sk);
+  /* 공 */
+  var geo=new T.SphereGeometry(R,32,20),bt=blobTex();
+  for(i=0;i<16;i++){
+    var m=new T.Mesh(geo,std({roughness:.14,metalness:.02}));m.visible=false;scene.add(m);balls.push(m);
+    m.quaternion.setFromEuler(new T.Euler(-.9+(i%3)*.35,i*1.3,(i%4)*.2));
+    var s=new T.Mesh(new T.PlaneGeometry(R*3,R*3),bas({map:bt,transparent:true,depthWrite:false}));s.rotation.x=-Math.PI/2;s.visible=false;scene.add(s);m.userData.sh=s;
+    var rg=new T.Mesh(new T.RingGeometry(R*1.12,R*1.3,28),bas({color:"#fff",transparent:true,opacity:.55,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.visible=false;scene.add(rg);rings.push(rg);
+  }
+  /* 큐 */
+  cue=new T.Group();cueMat={shaft:std({roughness:.45}),butt:std({roughness:.35}),ring:std({roughness:.3}),tip:std({color:"#3b78b8"}),aura:new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color("#fff")}},
+    vertexShader:"varying vec3 n;varying vec3 e;varying float k;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);k=uv.y;gl_Position=projectionMatrix*p;}",
+    fragmentShader:"uniform vec3 c;varying vec3 n;varying vec3 e;varying float k;void main(){float f=pow(abs(dot(normalize(n),normalize(e))),2.2);gl_FragColor=vec4(c,f*.55*(1.-k*.75));}"})};
+  function cy_(r0,r1,len,at,mt){var g=new T.CylinderGeometry(r0,r1,len,16);g.rotateZ(Math.PI/2);g.translate(-at-len/2,0,0);var me=new T.Mesh(g,mt);cue.add(me);return me;}
+  cy_(.0062,.0062,.012,0,cueMat.tip);cy_(.0064,.0064,.02,.012,cueMat.ring);cy_(.0066,.0115,.72,.032,cueMat.shaft);cy_(.0118,.0118,.02,.752,cueMat.ring);cy_(.012,.016,.6,.772,cueMat.butt);cy_(.0162,.0162,.03,1.372,cueMat.ring);
+  aura=cy_(.014,.03,1.38,.03,cueMat.aura);cue.visible=false;scene.add(cue);
+  /* 조준선: 얇은 판 */
+  function bar(c,o){var m=new T.Mesh(new T.PlaneGeometry(1,.0055),bas({color:c,transparent:true,opacity:o,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;var g=new T.Group();g.add(m);scene.add(g);g.userData.m=m;return g;}
+  guide.a=bar("#fff",.85);guide.o=bar("#ffe27a",.95);guide.c=bar("#fff",.45);
+  guide.g=new T.Mesh(new T.RingGeometry(R*.88,R,32),bas({color:"#fff",transparent:true,opacity:.9,depthTest:false}));guide.g.rotation.x=-Math.PI/2;guide.g.visible=false;guide.g.renderOrder=5;scene.add(guide.g);
+  guide.k=new T.Mesh(new T.PlaneGeometry(P.HX/2,P.HY*2),bas({color:"#fff",transparent:true,opacity:.09,depthWrite:false}));guide.k.rotation.x=-Math.PI/2;guide.k.position.set(-P.HX*.75,.003,0);guide.k.visible=false;scene.add(guide.k);
+  guide.h=new T.Mesh(new T.RingGeometry(R*1.5,R*1.75,32),bas({color:"#ffe27a",transparent:true,opacity:.9,depthWrite:false}));guide.h.rotation.x=-Math.PI/2;guide.h.visible=false;scene.add(guide.h);
+  /* 꼬리 */
+  var dt=dotTex();
+  for(i=0;i<36;i++){var t=new T.Mesh(new T.PlaneGeometry(R*1.7,R*1.7),bas({map:dt,transparent:true,depthWrite:false,opacity:0}));t.rotation.x=-Math.PI/2;t.visible=false;t.userData.a=0;scene.add(t);trail.push(t);}
+  /* 공이 들어갈 때 구멍에서 은은하게 퍼지는 고리(번쩍이지 않게) */
+  potFx=new T.Mesh(new T.PlaneGeometry(1,1),bas({transparent:true,opacity:0,depthWrite:false}));potFx.rotation.x=-Math.PI/2;potFx.visible=false;scene.add(potFx);pic("fx/pot",function(t){setMap(potFx.material,t);});
+  camPos=new T.Vector3(0,3,1);camAt=new T.Vector3();wantPos=camPos.clone();wantAt=new T.Vector3();
+  paintBalls();paintTable();paintCue();
+}
+function paintBalls(){
+  var d=BALLS[look.ball];
+  var k=look.ball;
+  balls.forEach(function(b,i){var m=b.material,n="ball/"+k+"/"+i;m.metalness=d.metal?.15:.02;if(!has(n))setMap(m,ballTex(i,k));pic(n,function(t){if(look.ball===k)setMap(m,t);});});
+  dirty=true;
+}
+function paintTable(){
+  var d=TABLES[look.table],m=tMats.cloth,k=look.table;if(!has("cloth/"+k))setMap(m,clothTex(k));pic("cloth/"+k,function(t){if(look.table===k)setMap(m,t);});
+  tMats.rail.color.set(d.cloth).multiplyScalar(.8);tMats.wood.color.set(d.wood);tMats.wood.metalness=d.metal||0;tMats.mark.color.set(d.mark);dirty=true;
+  setMap(tMats.wood,null);pic("wood/"+k,function(t){if(look.table===k){setMap(tMats.wood,t);tMats.wood.color.setScalar(k==="gold"?1:1.7);tMats.wood.metalness=k==="gold"?.2:0;}},2);
+}
+function paintCue(){
+  var d=CUES[shot.cue];cueMat.shaft.color.set(d.shaft);cueMat.butt.color.set(d.butt);cueMat.ring.color.set(d.ring);
+  cueMat.butt.metalness=cueMat.shaft.metalness=d.metal||0;aura.visible=!!d.aura;if(d.aura)cueMat.aura.uniforms.c.value.set(d.aura);dirty=true;
+  var k=shot.cue;["shaft","butt"].forEach(function(n){var m=cueMat[n];setMap(m,null);pic("cue/"+k+"-"+n,function(t){if(shot.cue===k){setMap(m,t);m.color.set("#fff");m.metalness=d.metal?.2:0;}});});
+}
+function put(i,x,y,h){var m=balls[i],s=m.userData.sh;m.visible=s.visible=true;m.position.set(x,R+(h||0),-y);s.position.set(x+.004,.002+i*.00001,-y+.004);if(h)s.visible=false;dirty=true;}
+function hide(i){balls[i].visible=balls[i].userData.sh.visible=false;dirty=true;}
+function setBalls(b){for(var i=0;i<16;i++){if(b[i])put(i,b[i][0],b[i][1]);else hide(i);}fall=[];}
+/* ── 카메라 ── */
+function portrait(){return W-pad.side<H-pad.top-pad.bot;}
+function fitTop(){
+  /* 당구대 바깥 네 모서리가 쓸 수 있는 네모 안에 들어오는 거리 */
+  var ax=P.HX+.17,ay=P.HY+.17,por=portrait(),tilt=por?.3:.42,dir=por?new T.Vector3(-Math.sin(tilt),Math.cos(tilt),0):new T.Vector3(0,Math.cos(tilt),Math.sin(tilt));
+  var aw=(W-pad.side-10)/W*2,ah=(H-pad.top-pad.bot-8)/H*2,lo=.6,hi=14,k,box=null,v=new T.Vector3();
+  var c=new T.PerspectiveCamera(cam.fov,W/H,.05,30);c.updateProjectionMatrix();
+  for(k=0;k<26;k++){
+    var d=(lo+hi)/2;c.position.copy(dir).multiplyScalar(d);c.lookAt(0,0,0);c.updateMatrixWorld();
+    var x0=9,x1=-9,y0=9,y1=-9;
+    [-1,1].forEach(function(a){[-1,1].forEach(function(b){v.set(a*ax,.04,b*ay).project(c);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);});});
+    if(x1-x0<=aw&&y1-y0<=ah){hi=d;box=[x0,x1,y0,y1];}else lo=d;
+  }
+  return {pos:dir.multiplyScalar(hi),at:new T.Vector3(),box:box||[-1,1,-1,1]};
+}
+var off={x:0,y:0},wantOff={x:0,y:0};
+function aimCam(snap){
+  if(!ren) return;
+  var c=aim.on&&cuePos();
+  if(mode==="cue"&&c){
+    var d=W<H?1.15:.8;wantPos.set(c[0]-aim.dx*d,W<H?.62:.45,-(c[1]-aim.dy*d));wantAt.set(c[0]+aim.dx*.45,0,-(c[1]+aim.dy*.45));
+    wantOff={x:pad.side/2,y:(pad.bot-pad.top)/2};
+  }else if(mode==="show"&&c){                        /* 꾸미기 화면: 큐와 공이 함께 보이게 비스듬히 */
+    if(W<H){wantPos.set(c[0]-1.25,1.05,-c[1]+.8);wantAt.set(c[0]-.02,0,-c[1]);}else{wantPos.set(c[0]-.75,.75,-c[1]+1.0);wantAt.set(c[0]-.1,0,-c[1]);}wantOff={x:0,y:(pad.bot-pad.top)/2};
+  }else{
+    var f=fitTop(),b=f.box;wantPos.copy(f.pos);wantAt.copy(f.at);
+    /* 쓸 수 있는 네모(오른쪽 막대, 위아래 띠 뺀 곳)의 가운데로 */
+    wantOff={x:pad.side/2+(b[0]+b[1])/2*W/2,y:(pad.bot-pad.top)/2-(b[2]+b[3])/2*H/2};
+  }
+  if(snap){camPos.copy(wantPos);camAt.copy(wantAt);off.x=wantOff.x;off.y=wantOff.y;}
+  dirty=true;
+}
+function moveCam(dt){
+  var k=1-Math.exp(-dt*(mode==="cue"&&aim.on?14:6));
+  if(camPos.distanceTo(wantPos)+camAt.distanceTo(wantAt)+(Math.abs(off.x-wantOff.x)+Math.abs(off.y-wantOff.y))/400>.002){camPos.lerp(wantPos,k);camAt.lerp(wantAt,k);off.x+=(wantOff.x-off.x)*k;off.y+=(wantOff.y-off.y)*k;dirty=true;}
+}
+function applyCam(){
+  cam.position.copy(camPos);cam.lookAt(camAt);
+  cam.setViewOffset(W,H,off.x,off.y,W,H);cam.updateMatrixWorld();
+}
+function layout(){
+  var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aimCam(true);
+}
+/* ── 조준 ── */
+function cuePos(){return aim.hand?[aim.ox,aim.oy]:aim.b&&aim.b[0];}
+function showBar(g,x,y,dx,dy,len){var m=g.userData.m;m.visible=len>.005;m.scale.x=len;m.position.x=len/2;g.position.set(x,R,-y);g.rotation.y=Math.atan2(dy,dx);}
+function paintAim(){
+  if(!ren) return;
+  var on=aim.on&&!sim,c=on&&cuePos(),i;
+  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
+  for(i=0;i<16;i++)rings[i].visible=false;
+  if(!sim)cue.visible=!!on;
+  dirty=true;
+  if(!c) return;
+  if(aim.hand){put(0,c[0],c[1]);guide.h.position.set(c[0],.0035,-c[1]);}
+  aim.legal.forEach(function(k){var b=aim.b[k];if(b&&rings[k]){rings[k].visible=true;rings[k].position.set(b[0],.0028,-b[1]);}});
+  var r=P.ray(aim.b,c[0],c[1],aim.dx,aim.dy,-1);
+  showBar(guide.a,c[0]+aim.dx*R,c[1]+aim.dy*R,aim.dx,aim.dy,Math.max(0,r.d-R*2));
+  guide.g.visible=true;guide.g.position.set(r.x,R,-r.y);
+  var bad=r.ball&&aim.legal.length&&aim.legal.indexOf(r.ball)<0;
+  guide.g.material.color.set(bad?"#ff6a5e":"#ffffff");guide.o.userData.m.material.color.set(bad?"#ff6a5e":"#ffe27a");
+  if(r.ball){
+    var o=aim.b[r.ball],cut=aim.dx*r.nx+aim.dy*r.ny,s=aim.dx*-r.ny+aim.dy*r.nx;
+    showBar(guide.o,o[0]+r.nx*R,o[1]+r.ny*R,r.nx,r.ny,.06+.3*cut);
+    if(Math.abs(s)>.03){var k=s>0?1:-1;showBar(guide.c,r.x,r.y,-r.ny*k,r.nx*k,.05+.2*Math.abs(s));}
+  }
+  putCue(c,aim.dx,aim.dy,.012+aim.p*.24);
+}
+function putCue(c,dx,dy,back){cue.position.set(c[0]-dx*(R+back),R+.006,-(c[1]-dy*(R+back)));cue.rotation.set(0,Math.atan2(dy,dx),0);cue.rotateZ(-.075);cue.visible=true;}
+function setDir(dx,dy){var l=Math.hypot(dx,dy);if(l<1e-6)return;aim.dx=dx/l;aim.dy=dy/l;paintAim();if(mode==="cue")aimCam();}
+function turn(a){var c=Math.cos(a),s=Math.sin(a);setDir(aim.dx*c-aim.dy*s,aim.dx*s+aim.dy*c);}
+var ray_=null,pt={on:false};
+function world(e){
+  var r=cv.getBoundingClientRect(),n=new T.Vector2((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);
+  applyCam();ray_=ray_||new T.Raycaster();ray_.setFromCamera(n,cam);
+  var o=ray_.ray.origin,d=ray_.ray.direction;if(d.y>-.02)return null;var t=(R-o.y)/d.y;return [o.x+d.x*t,-(o.z+d.z*t)];
+}
+function down(e){
+  if(!aim.on||sim||pt.on) return;
+  var w=world(e),c=cuePos();if(!c) return;
+  pt={on:true,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,drag:false,w:w};
+  if(aim.hand&&w&&Math.hypot(w[0]-c[0],w[1]-c[1])<(e.pointerType==="mouse"?.07:.13)){pt.drag=true;pt.gx=c[0]-w[0];pt.gy=c[1]-w[1];}
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  e.preventDefault();
+}
+function move(e){
+  if(!pt.on||e.pointerId!==pt.id||!aim.on) return;
+  if(!pt.moved&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)<6) return;
+  var first=!pt.moved;pt.moved=true;
+  var w=world(e),c=cuePos();
+  if(pt.drag){
+    if(w){var x=w[0]+pt.gx,y=w[1]+pt.gy,mx=P.HX-R-.001,my=P.HY-R-.001;x=Math.max(-mx,Math.min(aim.hand===2?P.HEAD:mx,x));y=Math.max(-my,Math.min(my,y));
+      if(P.canPlace(aim.b,x,y,aim.hand===2)){aim.ox=Math.round(x*1e5)/1e5;aim.oy=Math.round(y*1e5)/1e5;paintAim();}}
+  }else if(mode==="cue"){turn((first?0:pt.lx-e.clientX)*.0032);}
+  else if(w){
+    if(pt.w&&!first){var a=Math.atan2(w[1]-c[1],w[0]-c[0])-Math.atan2(pt.w[1]-c[1],pt.w[0]-c[0]);a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.hypot(w[0]-c[0],w[1]-c[1])>.06)turn(a);}
+  }
+  pt.w=w;pt.lx=e.clientX;
+}
+function up(e){
+  if(!pt.on||e.pointerId!==pt.id) return;
+  var c=cuePos(),w=pt.w;
+  if(aim.on&&!pt.moved&&!pt.drag&&w&&c&&mode==="top"){
+    /* 톡 누르면 그곳을 겨눔 */
+    if(Math.hypot(w[0]-c[0],w[1]-c[1])>.05) setDir(w[0]-c[0],w[1]-c[1]);
+  }
+  if(mode==="cue"&&pt.drag) aimCam();
+  pt={on:false};
+}
+/* ── 공 움직임 보이기 ── */
+function ev(n,v){if(PV.onEvent)PV.onEvent(n,v);}
+function spin(i,s,dt){
+  var x=s.wx[i],y=s.wz[i],z=-s.wy[i],w=Math.sqrt(x*x+y*y+z*z);if(w<.01)return;
+  var dq=new T.Quaternion().setFromAxisAngle(new T.Vector3(x/w,y/w,z/w),w*dt);balls[i].quaternion.premultiply(dq);
+}
+function stepSim(now,dt){
+  var s=sim.s,i,e;
+  if(sim.pre>0){                                    /* 큐를 당겼다 치는 짧은 동작 */
+    sim.pre-=dt;var k=Math.max(0,sim.pre/sim.pre0),back=k>.25?.02+sim.in.p*.24*Math.min(1,(1-k)/.75*1.2):(.02+sim.in.p*.24)*(k/.25);
+    putCue(sim.c,sim.in.dx,sim.in.dy,back);
+    if(sim.pre<=0){ev("cue",sim.in.p);sim.hideAt=now+260;}
+    return;
+  }
+  if(sim.hideAt&&now>sim.hideAt){cue.visible=false;sim.hideAt=0;}
+  sim.acc+=Math.min(.05,dt);var n0=s.t;
+  while(sim.acc>=P.DT&&!s.done){sim.acc-=P.DT;P.step(s);}
+  for(i=0;i<16;i++){
+    if(s.on[i]){spin(i,s,s.t-n0);if(balls[i].position.x!==s.x[i]||balls[i].position.z!==-s.y[i])put(i,s.x[i],s.y[i]);}
+  }
+  while(s.fell&&s.fell.length){e=s.fell.shift();if(potFx.material.map){potFx.material.color.set(CUES[shot.cue].aura||BALLS[shot.ball].trail||"#fff");potT=.6;potFx.visible=true;potFx.position.set(P.POCK[e[1]][0],.055,-P.POCK[e[1]][1]);}fall.push({i:e[0],k:e[1],t:0,x:s.x[e[0]],y:s.y[e[0]]});}
+  var mx=[0,0,0];s.hits.forEach(function(h){mx[h[0]]=Math.max(mx[h[0]],h[1]);});s.hits.length=0;
+  if(mx[0]>.12)ev("ball",Math.min(1,mx[0]/4));if(mx[1]>.25)ev("rail",Math.min(1,mx[1]/4));if(mx[2])ev("pot",1);
+  var tc=BALLS[shot.ball].trail;
+  if(tc&&s.on[0]&&Math.hypot(s.vx[0],s.vy[0])>.25){sim.tr=(sim.tr||0)+dt;if(sim.tr>.016){sim.tr=0;var t=trail[trailN++%trail.length];t.userData.a=.42;t.material.color.set(tc);t.position.set(s.x[0],.006,-s.y[0]);t.visible=true;}}
+  if(s.done&&!fall.length){if(!sim.end)sim.end=now;if(now-sim.end>250){var cb=sim.cb,res=P.result(s);sim=null;cue.visible=false;if(cb)cb(res);}}
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.min(.1,(now-lastT)/1000)||0,i;lastT=now;
+  if(sim){stepSim(now,dt);dirty=true;}
+  for(i=fall.length-1;i>=0;i--){var f=fall[i],p=P.POCK[f.k];f.t+=dt;var k=Math.min(1,f.t/.16);put(f.i,f.x+(p[0]-f.x)*k,f.y+(p[1]-f.y)*k,-.0001-f.t*f.t*4);if(f.t>.28){hide(f.i);fall.splice(i,1);}}
+  for(i=0;i<trail.length;i++){var t=trail[i];if(t.visible){t.userData.a-=dt*.9;if(t.userData.a<=0)t.visible=false;else t.material.opacity=t.userData.a;dirty=true;}}
+  if(potT>0){potT-=dt;var pk=Math.max(0,potT/.6);potFx.scale.setScalar(.14+.16*(1-pk));potFx.material.opacity=.4*pk;if(potT<=0)potFx.visible=false;dirty=true;}
+  moveCam(dt);
+  if(dirty){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
+}
+var PV={
+  frames:0,onEvent:null,BALLS:BALLS,CUES:CUES,TABLES:TABLES,COL:COL,
+  color:function(i){return ballColor(BALLS[look.ball],i);},
+  init:function(el){
+    cv=el;
+    return import("three").then(function(m){
+      T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
+      build();layout();
+      cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",function(){pt={on:false};});
+      window.addEventListener("resize",layout);requestAnimationFrame(frame);
+    });
+  },
+  ready:function(){return !!ren;},
+  setPad:function(t,b,s){if(pad.top===t&&pad.bot===b&&pad.side===s)return;pad={top:t,bot:b,side:s};if(ren)aimCam(false);},
+  setMode:function(m){mode=m;aimCam(false);},mode:function(){return mode;},
+  setBalls:function(b){if(ren&&!sim)setBalls(b);},
+  /* 조준 켜기. o: {b 공 자리, hand 0/1/2, legal 맞혀도 되는 공} */
+  aimOn:function(o){
+    aim.on=true;aim.b=o.b;aim.hand=o.hand;aim.legal=o.legal;aim.p=0;pt={on:false};
+    if(aim.hand){var c=aim.b[0],f=c&&P.canPlace(aim.b,c[0],c[1],aim.hand===2)?c:P.freeSpot(aim.b);aim.ox=f[0];aim.oy=f[1];}
+    /* 처음 방향: 칠 수 있는 공 중 가장 가까운 것 */
+    var p=cuePos(),bd=99,t=null;o.legal.forEach(function(k){var b=o.b[k];if(b){var d=Math.hypot(b[0]-p[0],b[1]-p[1]);if(d<bd){bd=d;t=b;}}});
+    if(t)setDir(t[0]-p[0],t[1]-p[1]);paintAim();aimCam();
+  },
+  aimOff:function(){if(!aim.on)return;aim.on=false;pt={on:false};paintAim();aimCam();},
+  setPower:function(p){aim.p=p;if(aim.on)paintAim();},
+  turn:function(a){if(aim.on&&!sim)turn(a);},
+  setDir:function(x,y){if(aim.on&&!sim)setDir(x,y);},
+  /* 지금 겨눈 값 */
+  input:function(p,a,b){var o={dx:aim.dx,dy:aim.dy,p:p,a:a,b:b};if(aim.hand){o.cx=aim.ox;o.cy=aim.oy;}return P.clampIn(o);},
+  busy:function(){return !!sim;},
+  play:function(bef,in_,pre,cb){
+    if(!ren){cb();return;}
+    aim.on=false;pt={on:false};fall=[];setBalls(bef);sim={s:P.make(bef,in_),in:in_,acc:0,pre:pre,pre0:pre,c:bef[0].slice(),cb:cb};
+    paintAim();aimCam();dirty=true;
+  },
+  files:function(){return Object.keys(got).filter(has);},
+  stop:function(){sim=null;fall=[];if(ren){cue.visible=false;paintAim();}},
+  /* l: 내가 보는 공·당구대 */
+  setLook:function(l){
+    var n={ball:BALLS[l&&l.ball]?l.ball:"classic",table:TABLES[l&&l.table]?l.table:"classic"},b=n.ball!==look.ball,t=n.table!==look.table;
+    look.ball=n.ball;look.table=n.table;if(ren){if(b)paintBalls();if(t)paintTable();}
+  },
+  /* 치는 사람의 큐와 꼬리 */
+  setShooter:function(l){shot.ball=BALLS[l&&l.ball]?l.ball:"classic";var c=CUES[l&&l.cue]?l.cue:"classic";if(c!==shot.cue){shot.cue=c;if(ren)paintCue();}},
+  state:function(){return {on:aim.on,hand:aim.hand,dx:aim.dx,dy:aim.dy,busy:!!sim,mode:mode,ox:aim.ox,oy:aim.oy,look:look,shot:shot};},
+  /* 검사용: 당구대 자리 → 화면 자리 */
+  screen:function(x,y){applyCam();var v=new T.Vector3(x,R,-y).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
+};
+window.PV=PV;
+})();
