@@ -45,5 +45,6 @@ window.G3SND.tracks.darts={bpm:116,len:64,vol:0.5,ev:ev};
 (function(){
 var S=window.G3SND,A="../assets/darts/";
 if(S.tracks.darts) S.tracks.darts.file=A+"bgm/pub.mp3";
+["folk","late"].forEach(function(k){S.tracks["darts_"+k]=Object.assign({},S.tracks.darts,{file:A+"bgm/pub_"+k+".mp3"});});
 S.loadSfx(A+"sfx/",["aim","bull","bust","click","fin","good","miss","over","stick","throw","wire"]);
 })();

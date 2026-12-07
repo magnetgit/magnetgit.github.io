@@ -1,5 +1,9 @@
 /* 점수 글꼴 (니트로5 제작, Oswald 기반, OFL-1.1: assets/darts/font/score-classic.OFL.txt) */
 @font-face{font-family:"Darts Score";src:url("../assets/darts/font/score-classic.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Darts Score chalk";src:url("../assets/darts/font/score-chalk.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Darts Score led";src:url("../assets/darts/font/score-led.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Darts Score neon";src:url("../assets/darts/font/score-neon.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Darts Score gold";src:url("../assets/darts/font/score-gold.woff2") format("woff2");font-display:swap}
 :root{--score-font:"Darts Score","IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #play{position:fixed;inset:0;pointer-events:none}
@@ -28,3 +32,23 @@
 #fTimer.low span{background:#ff7b6e}
 @media (min-width:700px){.chips{grid-template-columns:repeat(8,1fr);max-width:900px;margin-left:auto;margin-right:auto}#toast{top:110px}}
 @media (max-height:520px){.chip{height:36px}.chip .s{font-size:13px}#toast{top:96px;font-size:22px}#fDarts i{height:28px}}
+
+/* 꾸미기 둘러보기 */
+#look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look[hidden]{display:none}
+#look>*{pointer-events:auto}
+.lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0b1016e6,#0b101600)}
+.lkTop b{font-size:16px}.lkTop .dim{flex:1;font-size:11px;min-width:0}
+.lkSheet{background:#131a22;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.lkTabs{display:flex;gap:6px}
+.lkTabs button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px}
+.lkTabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.lkList{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lkList button{flex:0 0 auto;width:92px;padding:6px;border-radius:12px;border:2px solid var(--line);background:#0c1117;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lkList button.on{border-color:var(--acc)}
+.lkList img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.lkList .gl{height:64px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.lkList small{opacity:.65;font-size:10px}
+.lkFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lkDemo{font-family:var(--score-font);font-size:22px;font-weight:700;color:var(--acc)}
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}

@@ -11,7 +11,7 @@ var anims=[];
 var aim={on:false,active:false,x:0,y:0,t0:0,touch:false,cb:null,ring:null,range:null,dot:null};
 var WOB=13;
 var MODE="flick",FL={v0:1.8,ky:90,kx:150};  /* v0: 알맞은 빠르기(1초에 화면 높이의 몇 배), ky·kx: 어긋남 크기(mm) */
-var env=null,A="../assets/darts/",dartTpl=null,fxTex={};
+var gltf=null,env=null,A="../assets/darts/",dartTpl=null,fxTex={};
 var SKIN={board:{dark:"#1c1a17",light:"#ead9b4",a:"#c5342c",b:"#1f7d49",wire:"#c9ccd1",num:"#f3efe6",rim:"#15130f"},
           dart:{barrel:"#b8923f",tip:"#cfd3d8"}};
 
@@ -148,7 +148,7 @@ function loadAssets(){
   tl.load(A+"board/classic.webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;DV._face.material.map=t;DV._face.material.needsUpdate=true;DV.assets.board=true;dirty=true;});
   ["hit","bull"].forEach(function(k){tl.load(A+"fx/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;fxTex[k]=t;});});
   import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
-    var gl=new m.GLTFLoader();
+    var gl=new m.GLTFLoader();gltf=gl;
     gl.load(A+"dart/classic.glb",function(g){dartTpl=g.scene;DV.assets.dart=true;},undefined,function(){});
     gl.load(A+"room/pub.glb",function(g){
       var b=new T.Box3().setFromObject(g.scene);DV.assets.roomBox=[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].map(function(v){return Math.round(v*1000)/1000;});
@@ -331,6 +331,9 @@ var DV={
   /* 내가 던진 다트는 방장 답을 기다리지 않고 바로 날립니다 */
   addOwn:function(owner,d){if(!ren)return;pendOwner=null;if(owner!==shownOwner){clearAll();shownOwner=owner;}addDart(d,true);},
   reset:function(){if(!ren)return;pendOwner=null;clearAll();shownOwner=null;aim.set=false;},
+  /* 꾸미기 파일 바꿔 끼우기 (둘러보기·장착). 끝나면 cb() */
+  setBoard:function(k,cb){new T.TextureLoader().load(A+"board/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;var o=DV._face.material.map;DV._face.material.map=t;DV._face.material.needsUpdate=true;if(o)o.dispose();DV.assets.boardKey=k;dirty=true;if(cb)cb();});},
+  setDart:function(k,cb){if(!gltf)return;gltf.load(A+"dart/"+k+".glb",function(g){dartTpl=g.scene;DV.assets.dartKey=k;if(cb)cb();},undefined,function(){});},
   mode:function(){return MODE;},flick:function(){return FL;},marked:function(){return aim.set?{x:aim.x,y:aim.y}:null;},last:null,
   aiming:function(){return aim.active;},
   /* 꾸미기 바꿔 끼우기: {board:{...}, dart:{...}} 중 준 것만 */

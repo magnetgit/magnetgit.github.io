@@ -153,7 +153,7 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
 function myPi(){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===me)return i;return -1;}
 function paint(){
   if(!G){show("home");if(window.DV)DV.setAim(false);return;}
@@ -406,6 +406,34 @@ on("bCopy","click",function(){
 on("hChips","click",function(e){var b=e.target.closest("[data-pi]");if(b){viewPi=+b.dataset.pi;paint();}});
 on("fTurn","click",function(e){if(e.target.id==="bMine"){viewPi=myPi();paint();}});
 on("bRec","click",recOpen);
+/* ── 꾸미기 둘러보기 (보기 전용. 고른 것은 새로 고칠 때까지만 유지. 장착 화면을 만들 때 "가진 것만" 검사를 붙여야 함) ── */
+var LOOK={tab:"board",sel:{board:"classic",dart:"classic",font:"classic",bgm:"pub"},n:0,
+  items:{board:[["classic","기본 과녁"],["vintage","옛날 선술집"],["wood","원목"],["ice","얼음"],["night","밤하늘"],["neon","네온"],["gold","금박"],["aurora","오로라"]],
+    dart:[["classic","기본 다트"],["brass","놋쇠"],["feather","깃털"],["ember","불씨"],["bolt","번개"],["crystal","수정"],["gold_star","금별"],["comet","혜성"]],
+    font:[["classic","기본"],["chalk","분필 손글씨"],["led","전광판"],["neon","네온 줄무늬"],["gold","금빛 굵은 글씨"]],
+    bgm:[["pub","선술집"],["pub_folk","선술집 포크"],["pub_late","늦은 밤 재즈"]]}};
+function lookThrow(){LOOK.n++;DV.sync("look:"+LOOK.n,[[0,103],[-9,98],[62,-38]].map(function(p,i){return {key:"look:"+LOOK.n+":"+i,x:p[0],y:p[1],color:COLORS[i%8]};}));SND.sfx("throw");}
+function lookPaint(){
+  Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===LOOK.tab);});
+  var t=LOOK.tab;
+  $("lkList").innerHTML=LOOK.items[t].map(function(it){
+    var pic=t==="board"?'<img loading="lazy" src="../assets/darts/board/'+it[0]+'.webp" alt="">':t==="font"?'<span class="gl" style="font-family:\'Darts Score'+(it[0]==="classic"?"":" "+it[0])+'\'">180</span>':'<span class="gl">'+(t==="dart"?"🎯":"🎵")+'</span>';
+    return '<button data-k="'+it[0]+'" class="'+(LOOK.sel[t]===it[0]?"on":"")+'">'+pic+'<span>'+it[1]+'</span>'+(it[0]==="classic"||it[0]==="pub"?"<small>기본</small>":"")+'</button>';
+  }).join("");
+}
+function lookPick(k){
+  var t=LOOK.tab;LOOK.sel[t]=k;lookPaint();
+  if(t==="board")DV.setBoard(k);
+  else if(t==="dart")DV.setDart(k,lookThrow);
+  else if(t==="font")document.documentElement.style.setProperty("--score-font",'"Darts Score'+(k==="classic"?"":" "+k)+'","IBM Plex Mono",ui-monospace,Consolas,monospace');
+  else{BGM=k==="pub"?"darts":"darts_"+k.slice(4);SND.play(BGM);}
+}
+var BGM="darts";
+on("bLook","click",function(){if(locked())return;show("look");lookPaint();DV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight);lookThrow();});
+on("lkBack","click",function(){DV.reset();show("home");fitPad();});
+on("lkThrow","click",lookThrow);
+$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){LOOK.tab=b.dataset.t;lookPaint();}});
+$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b)lookPick(b.dataset.k);});
 on("mBody","click",function(e){
   var b=e.target.closest("[data-tab],[data-per]");if(!b)return;
   if(b.dataset.tab)recTab=b.dataset.tab;else recPer=b.dataset.per;recOpen();
