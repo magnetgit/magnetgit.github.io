@@ -105,7 +105,7 @@ function buildHole(){
   var py=C.h(C.pin.x,C.pin.z),gr=C.grad(C.pin.x,C.pin.z),nv=new T.Vector3(-gr[0],1,-gr[1]).normalize();
   cup=new T.Group();
   var c1=new T.Mesh(new T.CircleGeometry(.15,28),bas({color:"#f4f4ee",polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})),c2=new T.Mesh(new T.CircleGeometry(.125,28),bas({color:"#14180f",polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));
-  c1.renderOrder=1;c2.renderOrder=2;cup.add(c1,c2);cup.position.set(C.pin.x,py+.012,C.pin.z);cup.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),nv);hole.add(cup);
+  c1.renderOrder=1;c2.renderOrder=2;cup.add(c1,c2);cup.position.set(C.pin.x,py+.012,C.pin.z);if(GV.big)cup.scale.setScalar(P.BCUP/.125);cup.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),nv);hole.add(cup);
   flag=new T.Group();var pole=new T.Mesh(new T.CylinderGeometry(.018,.018,2.4,8),lam({color:"#fafafa"}));pole.position.y=1.2;
   var fs=new T.Shape();fs.moveTo(0,0);fs.lineTo(.75,-.24);fs.lineTo(0,-.5);var fl=new T.Mesh(new T.ShapeGeometry(fs),bas({color:"#e8402f",side:T.DoubleSide}));fl.position.y=2.38;
   flag.add(pole,fl);flag.position.set(C.pin.x,py,C.pin.z);flag.rotation.y=-Math.atan2(wind[1],wind[0]);hole.add(flag);
@@ -145,7 +145,7 @@ function drawTrail(b){
   pa.needsUpdate=ca.needsUpdate=ua.needsUpdate=true;
 }
 function placeBall(b){
-  var d=Math.hypot(cam.position.x-b.x,cam.position.y-b.y,cam.position.z-b.z),k=Math.max(1,d*.075);
+  var d=Math.hypot(cam.position.x-b.x,cam.position.y-b.y,cam.position.z-b.z),k=Math.max(GV.big?4:1,d*.075);
   b.m.position.set(b.x,b.y+.045*k,b.z);b.m.scale.setScalar(k);
   var h=C?C.h(b.x,b.z):0;b.sh.position.set(b.x,Math.max(h,0)+.015,b.z);b.sh.scale.setScalar(k);
   b.ring.position.set(b.x,Math.max(h,0)+.02,b.z);b.ring.scale.setScalar(k);
@@ -180,7 +180,7 @@ function stepFx(dt){
 }
 /* ── 채 ── */
 function buildClub(k,putt){
-  var id=k+(putt?1:0);if(club&&club.userData.id===id)return;
+  var id=k+(putt?1:0)+(GV.big?"b":"");if(club&&club.userData.id===id)return;
   if(club)wipe(club);
   var d=CLUBS[k]||CLUBS.classic,g=new T.Group(),pv=new T.Group();g.userData={id:id,pv:pv};
   var L=1.02,lean=.36,sh=new T.Mesh(new T.CylinderGeometry(.009,.011,L,8),new T.MeshStandardMaterial({color:d.sh,metalness:.5,roughness:.35})),gr=new T.Mesh(new T.CylinderGeometry(.02,.016,.3,8),lam({color:d.gr})),hd=new T.Mesh(putt?new T.BoxGeometry(.14,.04,.035):new T.SphereGeometry(.07,14,10),new T.MeshStandardMaterial({color:d.hd,metalness:.45,roughness:.35}));
@@ -188,7 +188,7 @@ function buildClub(k,putt){
   if(!putt)hd.scale.set(1.15,.62,.8);
   var arm=new T.Group();arm.rotation.z=lean;sh.position.y=-L/2;gr.position.y=-.12;hd.position.set(.03,-L,0);arm.add(sh,gr,hd);pv.add(arm);
   /* 손잡이는 공의 왼쪽 위, 머리는 공 바로 뒤 */
-  pv.position.set(-Math.sin(lean)*L-.03,Math.cos(lean)*L+.05,.13);g.add(pv);scene.add(g);club=g;
+  pv.position.set(-Math.sin(lean)*L-.03,Math.cos(lean)*L+.05,GV.big?.28:.13);g.add(pv);scene.add(g);club=g;
 }
 /* ── 카메라 ── */
 function ballAng(i){var b=balls[i];return i===GV.me&&aim.on?aim.ang:P.angTo(b,C.pin);}
@@ -240,7 +240,7 @@ function guide(){
 }
 /* ── 조작: 옆으로 끌면 방향, 아래로 당겼다 놓으면 침. 놓는 순간 바늘이 가운데면 똑바로 ── */
 function down(e){
-  if(!aim.on||aim.pid!=null||!balls[GV.me]||balls[GV.me].sim) return;
+  if(!aim.on||aim.pid!=null||!balls[GV.me]||balls[GV.me].sim||balls[GV.me].ext) return;
   aim.pid=e.pointerId;aim.x0=e.clientX;aim.y0=e.clientY;aim.mode="";aim.lx=e.clientX;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   e.preventDefault();
@@ -271,17 +271,27 @@ function stepBall(b,i,dt){
   if(b.sim){
     var S=b.sim,s=S.s,n;
     S.acc+=dt*S.rate;
-    while(S.acc>=P.DT&&!s.done){S.acc-=P.DT;P.step(s);}
+    var gp=s.grp;
+    while(S.acc>=P.DT&&!(gp?gp.done:s.done)){S.acc-=P.DT;if(gp)P.stepBump(s);else P.step(s);}
+    if(gp)gp.bodies.forEach(function(t,n){
+      if(!n)return;var q=balls[t.pi];if(!q||q.sim)return;
+      if(!q.ext){q.ext=S;q.tr=[];q.fade=0;}
+      q.x=t.x;q.y=Math.max(t.y,0);q.z=t.z;if(t.done&&t.res.st==="hole")q.hide=true;
+      if(!t.done){q.tt=(q.tt||0)+dt;if(q.tt>.03){q.tt=0;q.tr.push(new T.Vector3(q.x,q.y+.1,q.z));if(q.tr.length>TN)q.tr.shift();}}
+      while(t.ev.length){var e2=t.ev.shift();if(EVC[e2])puff(q.x,q.y,q.z,EVC[e2][0],EVC[e2][1],EVC[e2][2],EVC[e2][3]);ev(e2,i);}
+    });
     b.x=s.x;b.y=Math.max(s.y,s.C.h(s.x,s.z)<0?0:-99);b.z=s.z;
     var sp=Math.hypot(s.vx,s.vz)*dt*S.rate;b.m.rotation.x-=Math.min(.9,sp/.1);
     while(s.ev.length){n=s.ev.shift();if(EVC[n])puff(b.x,b.y,b.z,EVC[n][0],EVC[n][1],EVC[n][2],EVC[n][3]);
       if(i===vp){if(n==="splash")fx("fx/splash-4.webp",b.x,1,b.z,3.4,.8,.8,4);else if(n==="sand")fx("fx/sand-4.webp",b.x,b.y+.5,b.z,2,.7,.75,4);else if(n==="hole")fx("fx/cup.webp",b.x,b.y+.15,b.z,.7,1.2,.6,1,.5);}ev(n,i);}
     S.tt+=dt;if(S.tt>.03){S.tt=0;b.tr.push(new T.Vector3(b.x,b.y+.05,b.z));if(b.tr.length>TN)b.tr.shift();}
-    if(s.done){
+    if(s.done&&!S.hid&&(S.res.st==="hole"||S.res.st==="water")){S.hid=true;b.hide=true;}
+    if(gp?gp.done:s.done){
       if(!S.end){S.end=performance.now();if(S.res.st==="hole"||S.res.st==="water")b.hide=true;}
-      if(performance.now()-S.end>(S.res.st==="ok"?450:1000)){b.sim=null;b.x=S.res.x;b.z=S.res.z;b.y=C.h(b.x,b.z);b.hide=S.res.st==="hole";if(S.cb)S.cb();guide();}
+      if(performance.now()-S.end>(S.res.st==="ok"?450:1000)){b.sim=null;b.x=S.res.x;b.z=S.res.z;b.y=C.h(b.x,b.z);b.hide=S.res.st==="hole";balls.forEach(function(q){if(q.ext===S)q.ext=null;});if(S.cb)S.cb();guide();}
     }
     GV.mapDirty=true;dirty=true;
+  }else if(b.ext){dirty=true;
   }else if(b.tr.length){b.fade+=dt/1.6;if(b.fade>=1){b.tr=[];}dirty=true;}
 }
 function drawMap(){
@@ -345,10 +355,10 @@ var GV={
   ready:function(){return !!ren;},
   setHole:function(c,w){
     if(!ren) return;
-    var k=c.i+":"+c.pin.x+":"+w;if(k===key)return;key=k;
+    var k=c.i+":"+c.pin.x+":"+w+":"+!!GV.big;if(k===key)return;key=k;
     C=c;wind=w;buildHole();snap=true;aim.mode="";aim.pid=null;pull(false);
     if(mapEl){var r=(c.x1-c.x0)/(c.z1-c.z0);mapEl.height=420;mapEl.width=Math.round(420*r);GV.mapDirty=true;}
-    balls.forEach(function(b){b.sim=null;b.tr=[];b.hide=false;});guide();dirty=true;
+    balls.forEach(function(b){b.sim=b.ext=null;b.tr=[];b.hide=false;});guide();dirty=true;
   },
   /* list: [{x,z,color,look,hide}] — 날고 있지 않은 공만 제자리에 둡니다 */
   setBalls:function(list,me){
@@ -357,19 +367,19 @@ var GV={
     while(balls.length<list.length)balls.push(mkBall());
     for(var i=0;i<balls.length;i++){
       var b=balls[i],q=list[i];b.on=!!q;
-      if(!q){b.sim=null;b.hide=true;continue;}
+      if(!q){b.sim=b.ext=null;b.hide=true;continue;}
       b.col=q.color;dress(b,q.look,q.color);
-      if(!b.sim){var ch=b.x!==q.x||b.z!==q.z||b.hide!==!!q.hide;b.x=q.x;b.z=q.z;b.y=C.h(q.x,q.z);b.hide=!!q.hide;if(ch){dirty=true;GV.mapDirty=true;}}
+      if(!b.sim&&!b.ext){var ch=b.x!==q.x||b.z!==q.z||b.hide!==!!q.hide;b.x=q.x;b.z=q.z;b.y=C.h(q.x,q.z);b.hide=!!q.hide;if(ch){dirty=true;GV.mapDirty=true;}}
     }
   },
   view:function(i){if(vp===i)return;vp=i;snap=true;dirty=true;guide();},
-  flying:function(i){return !!(balls[i]&&balls[i].sim);},
-  stop:function(){balls.forEach(function(b){b.sim=null;b.tr=[];});},
+  flying:function(i){return !!(balls[i]&&(balls[i].sim||balls[i].ext));},
+  stop:function(){balls.forEach(function(b){b.sim=b.ext=null;b.tr=[];});},
   /* 공 하나를 날립니다. res: 정해진 결과(여기에 맞춰 끝남) */
-  fly:function(i,from,in_,w,res,cb){
+  fly:function(i,from,in_,w,res,cb,rest){
     var b=balls[i];if(!ren||!b){if(cb)cb();return;}
     b.x=from.x;b.z=from.z;b.hide=false;b.tr=[];b.fade=0;
-    var s=P.start(C,from,in_,w);b.sim={s:s,acc:0,tt:0,rate:s.putt?1:GV.RATE,res:res,cb:cb};
+    var s=rest?P.startBump(C,from,in_,w,rest):P.start(C,from,in_,w);b.ext=null;b.sim={s:s,acc:0,tt:0,rate:s.putt?1:GV.RATE,res:res,cb:cb};
     if(i===vp){buildClub(b.club||"classic",s.putt);club.position.set(b.x,C.h(b.x,b.z),b.z);club.rotation.y=-in_.a;club.visible=true;swing=performance.now();GV.sw0=-in_.p*(s.putt?.55:2.1);}
     if(i===vp)puff(b.x,C.h(b.x,b.z),b.z,CLUBS[b.club||"classic"].fx,s.putt?5:10,s.putt?.35:1.1,s.putt?.12:.3);
     ev(s.putt?"putt":"shot",i);dirty=true;
@@ -379,7 +389,7 @@ var GV={
   cheer:function(ace){if(!C)return;var y=C.h(C.pin.x,C.pin.z);if(ace)fx("fx/ace.webp",C.pin.x,y+1.1,C.pin.z,1.6,2.4,.7,1,.2);fx("fx/confetti.webp",C.pin.x,y+1.2,C.pin.z,2.2,2.6,.75,1,.35);},
   RATE:1.5,
   /* 이 입력이 화면에서 몇 ms 걸리나 */
-  dur:function(s){return Math.round(s.t/(s.putt?1:GV.RATE)*1000)+(s.res.st==="ok"?450:1000);},
+  dur:function(s){return Math.round((s.grp?s.grp.t:s.t)/(s.putt?1:GV.RATE)*1000)+(s.res.st==="ok"?450:1000);},
   setAim:function(on,cb){on=!!on;aim.cb=cb||null;if(on!==aim.on){aim.on=on;if(!on){aim.pid=null;aim.mode="";aim.p=0;pull(false);}guide();dirty=true;}},
   setShot:function(ang,c){aim.ang=ang;aim.club=c;guide();dirty=true;},
   setClub:function(c){aim.club=c;guide();},

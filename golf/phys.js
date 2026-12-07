@@ -92,13 +92,45 @@ function step(s){
   s.vx+=(sx-mu*s.vx/sp)*DT;s.vz+=(sz-mu*s.vz/sp)*DT;
   var ox=s.x,oz=s.z;s.x+=s.vx*DT;s.z+=s.vz*DT;s.y=C.h(s.x,s.z);
   var bx=s.x-ox,bz=s.z-oz,q=bx*bx+bz*bz,pt=q?((C.pin.x-ox)*bx+(C.pin.z-oz)*bz)/q:0;pt=pt<0?0:pt>1?1:pt;
-  if(Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<CUP){
-    if(sp<2.3){s.x=C.pin.x;s.z=C.pin.z;s.ev.push("hole");fin(s,"hole");return;}
+  if(Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<(s.cup||CUP)){
+    if(sp<(s.cup?3.2:2.3)){s.x=C.pin.x;s.z=C.pin.z;s.ev.push("hole");fin(s,"hole");return;}
     if(!s.lip){s.lip=true;s.vx*=.6;s.vz*=.6;s.ev.push("lip");}
   }
 }
 function C0(C,s){var g=C.grad(s.x,s.z);return s.vx*g[0]+s.vz*g[1]+.01;}   /* 땅 쪽으로 움직일 때만 부딪힘 */
 function run(C,from,in_,wind){var s=start(C,from,in_,wind);while(!s.done)step(s);return s;}
+/* ── 공 날리기 모드: 멈춰 있는 남의 공(rest=[{pi,x,z}])에 부딪치면 그 공이 날아갑니다. 공과 홀컵이 큽니다 ── */
+var BALLR=.42,BCUP=.3;
+function startBump(C,from,in_,wind,rest){
+  var s=start(C,from,in_,wind);s.cup=BCUP;
+  s.grp={bodies:[s],rest:rest.map(function(r){return {pi:r.pi,x:r.x,z:r.z};}),done:false,t:0};
+  return s;
+}
+function knock(b,r,g){
+  var C=b.C,dx=r.x-b.x,dz=r.z-b.z,d=Math.hypot(dx,dz);
+  if(d<1e-4){dx=b.vx;dz=b.vz;d=Math.hypot(dx,dz)||1;}
+  var nx=dx/d,nz=dz/d,vn=b.vx*nx+b.vz*nz;
+  if(vn<.05) return false;
+  var sp=Math.max(1.8,Math.min(24,vn*1.5)),t=start(C,r,{c:PUTT,a:0,p:.1,k:0},[b.wx,b.wz]);
+  t.cup=BCUP;t.pi=r.pi;t.putt=false;t.vx=nx*sp;t.vz=nz*sp;t.a=Math.atan2(nx,-nz);
+  if(sp>3){t.air=true;t.y+=.05;t.vy=Math.min(8,sp*.32);}
+  b.vx-=nx*vn*.9;b.vz-=nz*vn*.9;if(b.air)b.vy=Math.abs(b.vy)*.2;
+  b.ev.push("clack");g.bodies.push(t);return true;
+}
+function stepBump(s){
+  var g=s.grp,i,j,live=false;if(g.done) return;
+  g.t+=DT;
+  for(i=0;i<g.bodies.length;i++){
+    var b=g.bodies[i];if(b.done)continue;
+    step(b);if(b.done)continue;live=true;
+    for(j=g.rest.length-1;j>=0;j--){var r=g.rest[j];if(Math.hypot(b.x-r.x,b.z-r.z)<BALLR&&Math.abs(b.y-b.C.h(r.x,r.z))<.6&&knock(b,r,g))g.rest.splice(j,1);}
+  }
+  if(!live){
+    g.done=true;
+    s.hits=g.bodies.slice(1).map(function(t){return {pi:t.pi,st:t.res.st,x:t.res.x,z:t.res.z};});
+  }
+}
+function runBump(C,from,in_,wind,rest){var s=startBump(C,from,in_,wind,rest);while(!s.grp.done)stepBump(s);return s;}
 /* 세기 100% 로 쳤을 때 평지 거리(멈춘 곳까지, 대략). 채 고르기에 씁니다 */
 var DIST=[208,186,166,146,118,87,53,18];
 function maxDist(c,sf){return c>=PUTT?CLUBS[c].r:DIST[c]*lieMul(sf,c);}
@@ -141,7 +173,7 @@ function think(b,r){
   var f=b.best.in;b.in=clampIn({c:f.c,a:f.a+gauss(r)*ea,p:f.p*(1+gauss(r)*ep),k:0});
   return true;
 }
-var API={CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,target:target,angTo:angTo,botStart:botStart,think:think,lieMul:lieMul};
+var API={CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 root.GPHYS=API;
 })(typeof window!=="undefined"?window:globalThis);
