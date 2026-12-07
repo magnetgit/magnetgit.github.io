@@ -1657,6 +1657,23 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 .a-quest .qnote{margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.fz-nova i,.fz-blackhole i,.fz-bigbang i,.fz-chart i,.fz-forest i,.ttl.ts-rdslay,.ttl.ts-rdslay::before,.ttl.ts-rdslay::after,.nk-ember,.nk-ember::before,.nk-ember::after{animation:none!important}.fz-nova .sk,.fz-bigbang .sk,.fz-bigbang .pt,.fz-blackhole .in{display:none}}
 /*RW2-CSS-END*/
+/*NK2-BEGIN*/
+/* 닉네임 효과 리메이크 1 (2026-12-07): 색 띠 + 그림 문자로 서로 비슷하던 다섯 개에 각자 다른 움직임 */
+.nk-sakura{animation:none}
+.nk-sakura::after{position:relative;animation:nkPetal 3.2s ease-in-out infinite}
+@keyframes nkPetal{0%{top:-.45em;left:0;opacity:0}15%{opacity:1}70%{opacity:1}100%{top:.4em;left:.3em;opacity:0}}
+.nk-ocean{background-image:linear-gradient(180deg,#7fdcff 0%,#38b6e8 35%,#1f6fb8 62%,#0d4f8a 100%);background-size:100% 220%;animation:nkTide 3.4s ease-in-out infinite}
+@keyframes nkTide{0%,100%{background-position:0 15%}50%{background-position:0 85%}}
+.nk-ocean::after{position:relative;animation:nkRock 2.4s ease-in-out infinite}
+@keyframes nkRock{0%,100%{top:.08em}50%{top:-.12em}}
+.nk-pumpkin{animation:nkCandle 2.8s steps(1) infinite}
+@keyframes nkCandle{0%,100%{text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}18%{text-shadow:0 0 2px rgba(255,140,30,.3),0 1px 0 #3b0d55}24%{text-shadow:0 0 9px rgba(255,170,40,.85),0 1px 0 #3b0d55}55%{text-shadow:0 0 4px rgba(255,140,30,.45),0 1px 0 #3b0d55}61%{text-shadow:0 0 8px rgba(255,160,40,.75),0 1px 0 #3b0d55}}
+.nk-xmas::after{animation:nkLights 1.6s steps(1) infinite}
+@keyframes nkLights{0%,100%{opacity:1}50%{opacity:.55}}
+.nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
+@keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
+@media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
+/*NK2-END*/
 /*RG-CSS-BEGIN*/
 /* 요트 로그라이크 (혼자 하는 항해 모드) */
 .a-rogue{grid-area:rogue;background:linear-gradient(160deg,color-mix(in srgb,#2f7fb8 10%,var(--panel)),var(--panel) 70%)}
@@ -1961,6 +1978,11 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 .rg-wf input{flex:1;min-width:0;font:inherit;background:var(--k);color:var(--s4);border:0;border-radius:0;box-shadow:inset 0 0 0 2px var(--n2);padding:4px 6px}
 .rg-wf .rg-b{margin:0 0 4px;min-height:24px;padding:2px 8px}
 .rg-watch.fold #rgWMsgs,.rg-watch.fold .rg-wf{display:none}
+/* playing with someone watching: only this small button, inside the relic panel, so nothing of the game is covered */
+#rgSide{position:relative}
+.rg-wchip{position:absolute;right:6px;bottom:4px;margin:0!important;min-height:22px;padding:1px 7px;white-space:nowrap}
+.rg-wchip.new{color:var(--g3)}
+#rgSide.haschip .rg-info{padding-right:74px}
 /* ---------- 전투 무대 (stage.js): 배경 + 내 배 + 괴물이 한 화면에, 카메라는 .rg-cam 을 움직인다 ---------- */
 .rg-goal{padding:0!important;gap:0}
 .rg-goal>p{padding:4px 8px}
@@ -1968,8 +1990,8 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 .rg-cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 #rgBg{position:absolute;left:0;top:0}
 .rg-ship,.rg-stage .rg-mon{position:absolute;bottom:2px;width:auto;height:auto;display:block}
-.rg-ship{left:max(3%,calc(50% - 330px))}
-.rg-stage .rg-mon{right:max(3%,calc(50% - 330px));bottom:0}
+.rg-ship{left:max(3%,calc(50% - 270px))}
+.rg-stage .rg-mon{right:max(3%,calc(50% - 270px));bottom:0}
 .rg-stage .rg-mon.boss{bottom:-6px}
 .rg-ship img,.rg-stage .rg-mon img{display:block}
 .rg-ship img{animation:rgBob 1.8s steps(4) infinite}
@@ -2028,4 +2050,9 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
   .rg-card .rg-slot.shp{width:100px;height:92px}.rg-card .rg-slot.shp img{width:96px!important;height:88px!important}
 }
 @media (prefers-reduced-motion:reduce){.rg-ship img,.rg-stage .rg-mon img,.rg-wv{animation:none}}
+
+.rg-harbor{height:112px;flex:none;background:var(--k) center/760px 112px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 2px var(--k)}
+.rg-nextbox img{vertical-align:middle}
+
+@media (max-width:860px){#rogue .rg-goal:has(.rg-storm:not([hidden]))~.rg-arena .pboard.rgb .tray{height:128px!important}}
 /*RG-CSS-END*/
