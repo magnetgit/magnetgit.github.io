@@ -190,14 +190,14 @@ function mkTex(star){
 }
 function fxSprite(def,op){
   if(!glowTex){glowTex=mkTex(false);starTex=mkTex(true);}
-  var sp=new T.Sprite(new T.SpriteMaterial({map:def.star&&Math.random()<0.6?starTex:glowTex,color:def.col[(Math.random()*def.col.length)|0],transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));
+  var sp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:def.col[(Math.random()*def.col.length)|0],transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));
   sp.userData.shared=true;sp.renderOrder=7;return sp;
 }
 function puff(def,x,y,z,spd,big,al){
   if(parts.length>260) return;
   var sp=fxSprite(def,1),a=Math.random()*6.283,r=(spd||def.jit)*(0.3+Math.random());
   sp.position.set(x,y,z);scene.add(sp);
-  parts.push({sp:sp,t0:performance.now(),life:def.life*(0.6+Math.random()*0.8),vx:Math.cos(a)*r,vy:Math.sin(a)*r+def.up,vz:(Math.random()-0.3)*0.03,s:def.size*(big||1)*(0.6+Math.random()*0.8),tw:def.star?2+Math.random()*3:0,al:al||1});
+  parts.push({sp:sp,t0:performance.now(),life:def.life*(0.6+Math.random()*0.8),vx:Math.cos(a)*r,vy:Math.sin(a)*r+def.up,vz:(Math.random()-0.3)*0.03,s:def.size*(big||1)*(0.6+Math.random()*0.8),tw:0,al:(al||1)*0.7});  /* 깜빡임 없음 */
 }
 function zap(def,x,y,z){
   var pts=[],n=5,a=Math.random()*6.283,len=0.03+Math.random()*0.05,px=x,py=y;
@@ -212,7 +212,7 @@ function addAura(m){
   var sp=fxSprite({col:[def.col[0]],star:false},0.6);sp.position.set(0,0,0.035);m.add(sp);
   m.userData.aura=true;auras.push({m:m,sp:sp,def:def,acc:0,ph:Math.random()*6});
 }
-function burst(m,d){var def=FXDEF[m.userData.fx];if(!def)return;for(var i=0;i<16;i++)puff(def,d.x/1000,d.y/1000,FACE+0.012,0.16,1.2);if(def.zap)for(i=0;i<4;i++)zap(def,d.x/1000,d.y/1000,FACE+0.01);}
+function burst(m,d){return; /* 사용자 요청(12-07): 꽂히는 순간 튀는 빛도 없앰 */var def=FXDEF[m.userData.fx];if(!def)return;for(var i=0;i<16;i++)puff(def,d.x/1000,d.y/1000,FACE+0.012,0.16,1.2);if(def.zap)for(i=0;i<4;i++)zap(def,d.x/1000,d.y/1000,FACE+0.01);}
 function stepParts(now){
   var dt=Math.min(0.05,(now-(fxLast||now))/1000);fxLast=now;
   for(var i=parts.length-1;i>=0;i--){var p=parts[i],t=(now-p.t0)/p.life;
