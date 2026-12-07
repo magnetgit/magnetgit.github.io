@@ -1118,7 +1118,7 @@ html.fast .cup.pour{animation-duration:.4s}
 body.chatlg #chatWhere{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .cbub.lg b::before{content:"라운지 ";font-weight:700;opacity:.7;font-size:.85em}
 body.chatmini #chatBar{width:auto;left:auto;right:10px;transform:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-body.chatmini #chatBar>:not(#chatWhere){display:none}
+body.chatmini #chatBar>:not(#chatWhere):not(.stkbtn){display:none}   /* folded: the switch and the 😊 stay */
 body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:var(--line2)}
 body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 #chatWhere{position:relative}
@@ -1369,6 +1369,23 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 }
 @media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
 @media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
+/* phones, in a room: the top row never pushes the page wider than the screen (a wider page could be pinched out, and the
+   scene behind stopped short of the right edge). The logo gives its place to the code and people chips, the icons sit tighter,
+   and if a big system font still does not fit, the icon group drops to a second row instead of sticking out. */
+@media (max-width:520px){
+  header{flex-wrap:wrap}
+  .soundbar{max-width:100%;min-width:0}
+  header:has(#codeChip:not([hidden])) .brand{display:none}
+  header:has(#codeChip:not([hidden])) .soundbar{margin-left:auto}
+  html.scenic header{padding:8px}
+}
+@media (max-width:440px){header:has(#codeChip:not([hidden])){gap:5px}html.scenic header:has(#codeChip:not([hidden])){padding:8px 6px}header:has(#codeChip:not([hidden])) .vol{width:26px}}
+@media (min-width:401px) and (max-width:440px){
+  .soundbar{gap:2px;padding-right:6px}.soundbar .vbtn{padding:6px 5px}.vol{width:34px}.sound{padding:8px 7px}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+}
+@media (max-width:383px){header:has(#codeChip:not([hidden])) .soundbar{gap:0;padding-right:4px}header:has(#codeChip:not([hidden])) .soundbar .vbtn{padding:6px 4px}}
+@media (max-width:400px){header:has(#codeChip:not([hidden])) .sound{padding:8px 5px}header:has(#codeChip:not([hidden])) #peopleBtn,header:has(#codeChip:not([hidden])) #codeChip{padding:6px 7px}}
 /* board header: one row (the profile window's .phead rule above must not stack it) */
 .pboard .phead{flex-direction:row;gap:8px}
 /* ---- phones: my dice and the score table on one screen ----
@@ -1690,6 +1707,8 @@ img.rgpx{display:inline-block;vertical-align:middle;flex:none;-webkit-user-drag:
 /* HUD */
 .rg-hud{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
 .rg-hud .rg-b{margin-block:2px 6px}
+#rgChat{display:none;font-size:15px;line-height:1}
+@media (max-width:860px){#rgChat{display:inline-flex}body.rgpx:not(.chatmini) #rgChat{outline:2px solid var(--accent,#c33f2b);outline-offset:-2px}}
 .rg-st{display:flex;align-items:center;gap:6px;min-width:0}
 .rg-st .who{color:var(--s4);white-space:nowrap}.rg-st .who b{font-size:32px;line-height:32px;vertical-align:-4px;margin-left:4px}
 .rg-gold{display:inline-flex;align-items:center;gap:4px;color:var(--g3);white-space:nowrap;font-size:32px;line-height:32px}
@@ -1907,7 +1926,7 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 /* phones: the whole play screen in one view, no scrolling (small numbers in the top rows, the turn line laid over the tray, three short rows... of boxes) */
 @media (max-width:860px){
   body.rgpx #app{padding-block:2px 4px;gap:2px}
-  body.rgpx #chatBar{display:none!important}   /* the floating chat button sat on the last row of boxes; the chat is back when the run is left */
+  body.rgpx.chatmini #chatBar{display:none!important}   /* folded, the floating chat button sat on the last row of boxes: on phones the 💬 in the top row opens the bar instead */
   .rg-p{padding:4px 6px;margin-bottom:5px}
   .rg-hud{gap:2px 6px}.rg-hud .rg-b{min-height:28px;padding:4px;margin-block:2px 5px}
   .rg-st .who b{font-size:16px;line-height:20px;vertical-align:0}
@@ -1942,6 +1961,76 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 .rg-wf input{flex:1;min-width:0;font:inherit;background:var(--k);color:var(--s4);border:0;border-radius:0;box-shadow:inset 0 0 0 2px var(--n2);padding:4px 6px}
 .rg-wf .rg-b{margin:0 0 4px;min-height:24px;padding:2px 8px}
 .rg-watch.fold #rgWMsgs,.rg-watch.fold .rg-wf{display:none}
+/* ---------- 전투 무대 (stage.js): 배경 + 내 배 + 괴물이 한 화면에, 카메라는 .rg-cam 을 움직인다 ---------- */
+.rg-goal{padding:0!important;gap:0}
+.rg-goal>p{padding:4px 8px}
+.rg-stage{position:relative;height:176px;overflow:hidden;background:var(--k);--w1:#1b2a44;--w2:#27466b;--w3:#4fa3a5}
+.rg-cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#rgBg{position:absolute;left:0;top:0}
+.rg-ship,.rg-stage .rg-mon{position:absolute;bottom:2px;width:auto;height:auto;display:block}
+.rg-ship{left:max(3%,calc(50% - 270px))}
+.rg-stage .rg-mon{right:max(3%,calc(50% - 270px));bottom:0}
+.rg-stage .rg-mon.boss{bottom:-6px}
+.rg-ship img,.rg-stage .rg-mon img{display:block}
+.rg-ship img{animation:rgBob 1.8s steps(4) infinite}
+.rg-stage .rg-mon img{animation:rgBob 1.4s steps(4) infinite reverse}
+@keyframes rgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.rg-wv{position:absolute;left:-64px;right:0;bottom:0;height:12px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--w3) 0 8px,transparent 8px 32px) 0 0/64px 2px repeat-x,repeating-linear-gradient(90deg,var(--w2) 0 12px,transparent 12px 32px) 14px 6px/64px 2px repeat-x,var(--w1);opacity:.9;animation:rgWave 2.4s steps(8) infinite}
+.rg-wv.b{bottom:18px;height:2px;opacity:.6;background:repeating-linear-gradient(90deg,var(--w3) 0 6px,transparent 6px 32px);animation-duration:3.6s;animation-direction:reverse}
+@keyframes rgWave{to{transform:translateX(64px)}}
+.rg-stage[data-bg=storm] .rg-wv{height:16px;animation-duration:1.4s}
+.rg-plate{position:absolute;top:4px;z-index:3;padding:2px 6px 4px;background:rgba(15,22,38,.78);box-shadow:0 0 0 2px var(--k),inset 0 0 0 2px var(--n2);color:var(--s4);display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.rg-plate{transition:opacity .2s}.rg-stage.zoom .rg-plate{opacity:.22}#rogue .rg-plate .rg-turns{color:var(--s3)}.rg-plate.me{left:4px}.rg-plate.mo{right:4px;width:min(46%,260px)}
+.rg-plate .rg-goalrow{align-items:center;flex-wrap:nowrap;gap:6px}#rogue .rg-plate .rg-goalrow b{font-size:16px;line-height:20px}
+.rg-plate .rg-turns{align-self:flex-start}
+.rg-stage .rg-mon.ko img{transform:translateY(34%) rotate(-14deg);animation:none}
+.rg-stage .rg-mon.hit{animation:rgHit2 .5s steps(8)}
+@keyframes rgHit2{0%{transform:translateX(0);filter:brightness(4)}15%{transform:translateX(10px);filter:brightness(4)}30%{transform:translateX(-6px);filter:brightness(2)}50%{transform:translateX(5px);filter:none}70%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+.rg-stage .rg-mon.lunge{animation:rgLunge .58s steps(8)}
+@keyframes rgLunge{0%{transform:translate(0,0)}25%{transform:translate(10px,-4px)}55%{transform:translate(-26px,2px)}100%{transform:translate(0,0)}}
+.rg-stage .rg-mon.sink{animation:rgSink .9s steps(10) forwards}
+@keyframes rgSink{0%{transform:translateY(0)}20%{transform:translateY(-8px) rotate(-6deg)}100%{transform:translateY(70%) rotate(-20deg);opacity:.2}}
+.rg-stage .rg-mon.enter{animation:rgEnter .7s steps(8)}
+@keyframes rgEnter{0%{transform:translateY(100%)}60%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+.rg-ship.fire{animation:rgFire .34s steps(6)}
+@keyframes rgFire{0%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-3deg)}100%{transform:translateX(0)}}
+.rg-ship.rock{animation:rgRock .7s steps(10)}
+@keyframes rgRock{0%{transform:rotate(0);filter:brightness(3)}15%{transform:translateX(-6px) rotate(-9deg);filter:brightness(2)}40%{transform:translateX(3px) rotate(6deg);filter:none}65%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.rg-ship.sunk{animation:rgSunk 1.3s steps(12) forwards;transform-origin:30% 100%}
+@keyframes rgSunk{0%{transform:rotate(0);filter:brightness(3)}20%{transform:rotate(-10deg);filter:none}100%{transform:translateY(46%) rotate(-32deg)}}
+.rg-stage.shake{animation:rgShake .42s steps(8)}
+@keyframes rgShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
+.rg-f{position:absolute;pointer-events:none;z-index:2;font-style:normal}
+.rg-f.ball{width:8px;height:8px;background:#0f1626;box-shadow:0 0 0 2px #6f6a78,inset 2px 2px 0 #b9b3a6}
+.rg-f.flash{width:16px;height:16px;background:radial-gradient(circle,#fffaf0 0 30%,#f4cf4a 31% 60%,#e0533d 61% 75%,transparent 76%);animation:rgBoom .22s steps(4) forwards}
+.rg-f.boom{width:40px;height:40px;background:radial-gradient(circle,#fffaf0 0 22%,#f4cf4a 23% 44%,#e0533d 45% 62%,#5a1626 63% 70%,transparent 71%);animation:rgBoom .46s steps(6) forwards}
+.rg-f.boom.big{width:56px;height:56px;margin:-8px}
+@keyframes rgBoom{0%{transform:scale(.3);opacity:1}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.rg-f.splash{width:48px;height:32px;background:radial-gradient(circle at 20% 80%,#fffaf0 0 4px,transparent 5px),radial-gradient(circle at 50% 40%,#9fd6c2 0 5px,transparent 6px),radial-gradient(circle at 80% 70%,#fffaf0 0 4px,transparent 5px),radial-gradient(circle at 35% 20%,#fffaf0 0 3px,transparent 4px),radial-gradient(circle at 68% 15%,#9fd6c2 0 3px,transparent 4px);animation:rgSplash .6s steps(6) forwards}
+@keyframes rgSplash{0%{transform:translateY(14px) scale(.6);opacity:1}50%{transform:translateY(-8px) scale(1.1);opacity:1}100%{transform:translateY(6px) scale(1.2);opacity:0}}
+.rg-f.bub{width:10px;height:10px;border-radius:50%;background:#4fa3a5;box-shadow:0 0 0 2px #0f1626,inset 2px 2px 0 #9fd6c2}
+.rg-f.zap{width:20px;height:12px;background:#f4cf4a;clip-path:polygon(0 40%,35% 0,45% 40%,100% 10%,60% 100%,50% 55%,10% 100%);filter:drop-shadow(0 0 0 #fffaf0)}
+.rg-f.spk{width:12px;height:6px;background:#fffaf0;clip-path:polygon(0 50%,100% 0,100% 100%);box-shadow:0 0 0 2px #0f1626}
+.rg-f.bite{width:24px;height:20px;background:radial-gradient(circle at 100% 50%,transparent 0 9px,#fffaf0 10px 12px,#9fd6c2 13px 15px,transparent 16px)}
+.rg-f.slam{width:28px;height:70px;background:linear-gradient(90deg,#7a1c2c 0 30%,#b83040 30% 70%,#e8685a 70%);box-shadow:0 0 0 2px #0f1626;transform-origin:50% 100%;animation:rgSlam .52s steps(8) forwards}
+@keyframes rgSlam{0%{transform:translateY(80px) rotate(0)}40%{transform:translateY(0) rotate(0)}70%{transform:translateY(10px) rotate(-38deg)}100%{transform:translateY(80px) rotate(-38deg)}}
+.rg-f.dmg{z-index:4;width:76px;text-align:center;font-size:16px;line-height:16px;color:var(--s4);white-space:nowrap;text-shadow:2px 0 0 #7a1010,-2px 0 0 #7a1010,0 2px 0 #7a1010,0 -2px 0 #7a1010;animation:rgDmg 1.1s steps(10) forwards}
+.rg-f.dmg.big{font-size:32px;line-height:32px;color:var(--g3);margin-top:-10px}
+.rg-f.dmg.turn{color:var(--c4);text-shadow:2px 0 0 var(--k),-2px 0 0 var(--k),0 2px 0 var(--k),0 -2px 0 var(--k)}
+@keyframes rgDmg{0%{transform:translateY(10px);opacity:0}15%{transform:translateY(-10px);opacity:1}30%{transform:translateY(-4px)}75%{transform:translateY(-8px);opacity:1}100%{transform:translateY(-18px);opacity:0}}
+.rg-card .rg-slot.shp{width:100px;height:92px;background:var(--n1)}.rg-card:has(.shp){grid-template-columns:100px minmax(0,1fr)}
+@media (max-width:860px){
+  .rg-stage{height:128px}
+  .pboard.rgb .tray{height:152px!important}
+  .rg-goal>p{padding:1px 6px}
+  .rg-plate{top:2px;padding:0 4px 2px}.rg-plate.me{left:2px}.rg-plate.mo{right:2px;width:50%}
+  .rg-card .rg-slot.shp{width:100px;height:92px}.rg-card .rg-slot.shp img{width:96px!important;height:88px!important}
+}
+@media (prefers-reduced-motion:reduce){.rg-ship img,.rg-stage .rg-mon img,.rg-wv{animation:none}}
+
+.rg-harbor{height:112px;flex:none;background:var(--k) center/760px 112px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 2px var(--k)}
+.rg-nextbox img{vertical-align:middle}
 /*RG-CSS-END*/
 /* 주사위 원정대 (raid-src/raid.css). 도트 모양은 요트 로그라이크의 규칙을 그대로 따른다: 2px 단위, 번지는 그림자·둥근 모서리 없음, 24색. */
 body.rdpx{--k:#0f1626;--n1:#1b2a44;--n2:#27466b;--n3:#2f6f8f;--t4:#4fa3a5;--t5:#9fd6c2;--w1:#2b1a1a;--w2:#4a2c22;--w3:#7a4a2a;--w4:#b0733a;--w5:#d9a05a;
@@ -2162,7 +2251,7 @@ button.rd-a.zero,.rd-a.see.zero{background:var(--n1);box-shadow:0 -2px 0 0 var(-
   .rd-intent{padding:2px 6px}
   .rd-intent p.rd-next{display:none}
   .rd-party{grid-template-columns:1fr 1fr;gap:2px 6px}
-  .rd-m img{width:24px!important;height:30px!important}
+  .rd-m img{width:20px!important;height:27px!important}
   .rd-m>div{white-space:nowrap;text-overflow:ellipsis}
   .rd-opts .rg-b{min-height:24px;padding:2px 6px;margin-block:2px 5px}
   body.rdpx .pboard.rgb.big .tray{height:150px}
@@ -2237,4 +2326,136 @@ body.rdpx .sitem,body.rdpx .sitem .pv,body.rdpx .tierb,body.rdpx .hotb{border-ra
 .rd-hp{display:block;position:relative;width:74px;height:14px;margin:2px 0 3px 2px;background:var(--k);box-shadow:0 0 0 2px var(--n3)}.rd-hp i{position:absolute;left:0;top:0;bottom:0;background:var(--gr2,#4caf50)}.rd-hp.low i{background:var(--r2,#e2553d)}.rd-hp em{position:relative;display:block;text-align:center;font-style:normal;font-size:14px;line-height:14px;color:#fff}
 @media (max-width:860px){.rd-hp{display:inline;width:auto;height:auto;margin:0 4px 0 0;background:none;box-shadow:none;vertical-align:baseline}.rd-hp i{display:none}.rd-hp em{display:inline;font-size:inherit;line-height:inherit;color:var(--gr2)}.rd-hp.low em{color:var(--c4)}}
 @media (max-width:860px){body.rdpx:has(.arena[data-n="many"]) .rd-say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* ---------- 2026-12-05 the battle screen as JRPG windows (looks only: no rule, no wording changed) ----------
+   a window = dark outline, a light 2px frame, a dark hairline inside it, navy fill with a lighter band on top and a darker one at the foot */
+#raid .rg-p,#raid .rd-intent,body.rdpx .sheetwrap{
+  background:linear-gradient(180deg,var(--n2) 0 8px,var(--n1) 8px calc(100% - 8px),var(--k) calc(100% - 8px)) var(--n1);
+  box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 0 0 2px var(--s2),inset 0 0 0 4px var(--k)}
+#raid .rg-p,body.rdpx .sheetwrap{padding:8px}
+#raid .rd-intent{padding:6px 10px;margin:2px 2px 6px}
+#raid .rd-ih b{color:var(--g3)}
+#raid .rd-intent p.rd-next{color:var(--s2)}
+body.rdpx .sheetwrap>h3{color:var(--g3)}
+/* the scene sits in its own light frame inside the window */
+#raid .rd-scenewrap{margin:2px;box-shadow:0 0 0 2px var(--s2),0 0 0 4px var(--k)}
+/* gauges: a light frame outside, ten notches over the fill */
+#raid .rd-bar{position:relative;height:12px;margin:4px 4px 2px;background:var(--k);box-shadow:0 0 0 2px var(--s2),0 0 0 4px var(--k)}
+#raid .rd-bar::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--k) calc(10% - 2px) 10%)}
+#raid .rd-barrow{padding:0 4px}
+#rdBossName{color:var(--c4)}
+#raid .rd-barrow span:first-child{color:var(--s3)}
+#raid .rd-hp{box-shadow:0 0 0 2px var(--s2),0 0 0 4px var(--k);margin:4px 0 5px 4px}
+/* the action list: menu rows; the ones I can pick are raised, and a gold cursor points at the one under the pointer */
+.rd-a{background:var(--k);box-shadow:0 0 0 2px var(--n2)}
+button.rd-a{background:var(--n2);box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--n3),inset 0 -2px 0 0 var(--n1)}
+button.rd-a.go{position:relative}
+@media (min-width:861px){
+  button.rd-a.go{padding-left:14px}
+  button.rd-a.go:not(.zero):hover,button.rd-a.go:focus-visible{background:var(--n3);box-shadow:0 -2px 0 0 var(--g3),-2px 0 0 0 var(--g3),2px 0 0 0 var(--g3),0 2px 0 0 var(--g3),0 6px 0 0 var(--k),inset 0 2px 0 0 var(--t4),inset 0 -2px 0 0 var(--n2)}
+  button.rd-a.go:hover::before,button.rd-a.go:focus-visible::before{content:"";position:absolute;left:4px;top:50%;margin-top:-1px;width:2px;height:2px;background:var(--g3);
+    box-shadow:0 2px 0 var(--g3),0 4px 0 var(--g3),0 -2px 0 var(--g3),0 -4px 0 var(--g3),2px 0 0 var(--g3),2px 2px 0 var(--g3),2px -2px 0 var(--g3),4px 0 0 var(--g3)}
+}
+@media (max-width:860px){
+  /* a phone keeps every size it had: a thin frame only, no extra padding */
+  #raid .rg-p,#raid .rd-intent,body.rdpx .sheetwrap{background:linear-gradient(180deg,var(--n2) 0 4px,var(--n1) 4px) var(--n1);
+    box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 0 0 2px var(--s1)}
+  #raid .rg-p{padding:4px 6px}body.rdpx .sheetwrap{padding:4px}
+  #raid .rd-intent{padding:2px 6px;margin:0}
+  #raid .rd-scenewrap{margin:0;box-shadow:0 0 0 2px var(--k)}
+  #raid .rd-bar{height:8px;margin:2px 2px 0;box-shadow:0 0 0 2px var(--s1)}
+  #raid .rd-barrow{padding:0}
+  #raid .rd-hp{box-shadow:none;margin:0 4px 0 0}
+}
+/* the hand's name over the knight when its dice turn into the blow */
+.rd-fl.n{color:var(--g3);font-size:16px;line-height:20px}
+/* a pale bar lingers where the health was, then follows it down */
+#raid .rd-bar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--lag,0%);background:var(--s4);transition:width .5s steps(6) .4s}
+#raid .rd-bar i{position:relative}
+@media (prefers-reduced-motion:reduce){#raid .rd-bar::before{display:none}}
+/* ---------- 2026-12-07 the PC screen (1041px and wider): a wide stage with the enemy's plate and the turn window laid on it; below, actions | my dice | the party ---------- */
+@media (min-width:1041px) and (min-height:521px){
+  #raid{grid-template-columns:minmax(0,1fr);position:relative}
+  #raid .rd-top{grid-row:auto;position:relative}
+  #rdScene{aspect-ratio:642/222}
+  #raid .rd-bars{position:absolute;top:20px;right:20px;width:330px;padding:8px 8px 10px;gap:2px;background:linear-gradient(180deg,var(--n2) 0 8px,var(--n1) 8px) var(--n1);
+    box-shadow:0 0 0 2px var(--k),inset 0 0 0 2px var(--s2),inset 0 0 0 4px var(--k)}
+  #raid .rd-intent{position:absolute;z-index:2;top:20px;left:20px;width:min(500px,42%);min-height:0;margin:0;
+    box-shadow:0 0 0 2px var(--k),inset 0 0 0 2px var(--g3),inset 0 0 0 4px var(--k)}
+  body.rdpx.rdwide .arena,body.rdpx.rdwide .arena[data-k],body.rdpx.rdwide .arena[data-k][data-n]{grid-template-columns:minmax(0,1fr) 560px minmax(0,1fr);grid-template-areas:"S M P" "L L L" "R R R";align-items:start;gap:4px}
+  body.rdwide #rdParty{grid-area:P;grid-template-columns:minmax(0,1fr);align-self:start}
+  body.rdwide #rdParty{padding:8px;background:linear-gradient(180deg,var(--n2) 0 8px,var(--n1) 8px calc(100% - 8px),var(--k) calc(100% - 8px)) var(--n1);
+    box-shadow:0 -2px 0 0 var(--k),-2px 0 0 0 var(--k),2px 0 0 0 var(--k),0 2px 0 0 var(--k),0 6px 0 0 #080c16,inset 0 0 0 2px var(--s2),inset 0 0 0 4px var(--k)}
+  body.rdwide #rdParty .rd-m{padding:2px 0}
+  body.rdwide .arena .sheetwrap{align-self:start}
+  body.rdwide .bcol:not(:empty){display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px;min-width:0}
+  body.rdpx.rdwide .bcol .pboard.rgb{width:200px;flex:none;margin:2px}
+  body.rdcut #raid .rd-intent,body.rdcut #raid .rd-bars{visibility:hidden}
+  .rd-fl.cut{font-size:64px;line-height:64px}
+}
+.rd-fl.cut{animation-duration:.5s}
+/* ---------- 2026-12-07 phones, each kind its own screen ---------- */
+/* a small phone (short screen): everything from the scene to the last action in one screen */
+@media (max-width:860px) and (max-height:700px) and (orientation:portrait){
+  .rd-scenewrap #rdScene{margin-top:-15%}
+  #raid .rd-intent p.rd-say{display:none}
+  #raid .rg-p{margin-bottom:3px}
+  body.rdpx .pboard.rgb.big .tray{height:116px!important}
+  body.rdpx .pboard.rgb.big{--d:32px}
+  body.rdpx .pboard.rgb.big .controls .btn.rollb{font-size:16px;line-height:20px;padding:4px 20px}
+  body.rdpx .pboard.rgb.big{padding-block:4px;gap:2px}
+  .rd-a{min-height:26px;margin:2px 2px 4px}
+  .rd-a span{min-height:0}
+}
+/* a large phone or a folded-open one, held upright: the whole sky, faces and health bars in the party list, taller actions, a taller tray */
+@media (min-width:430px) and (max-width:860px) and (min-height:701px) and (orientation:portrait){
+  .rd-scenewrap #rdScene{margin-top:0}
+  .rd-m img{display:block;width:20px!important;height:27px!important}
+  .rd-hp{display:block;position:relative;width:64px;height:12px;margin:3px 0 3px 2px;background:var(--k);box-shadow:0 0 0 2px var(--s1);vertical-align:baseline}
+  .rd-hp i{display:block}.rd-hp em{display:block;font-size:12px;line-height:12px;color:#fff}.rd-hp.low em{color:#fff}
+  .rd-party{gap:4px 6px}
+  .rd-a{min-height:44px;padding:3px 6px}
+  body.rdpx .pboard.rgb.big .tray{height:176px!important}
+  #raid .rd-intent{padding:4px 8px}
+  #raid .rd-intent p.rd-next{display:block}
+}
+/* a tablet held upright: six actions in a row */
+@media (min-width:600px) and (max-width:860px) and (orientation:portrait){
+  .rd-acts{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* a phone on its side: the scene on the left, my dice and my actions on the right */
+@media (orientation:landscape) and (max-height:520px){
+  body.rdpx #app:has(#game:not([hidden]))>header,body.rdpx #app:has(#game:not([hidden])) #updBar{display:none}
+  body.rdpx #app:has(#game:not([hidden])){padding-block:2px 52px;gap:2px}
+  body.rdpx #game:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 4px;align-items:start}
+  body.rdpx #game>.banner{grid-column:1/-1;padding:2px 6px;margin-bottom:4px}
+  body.rdpx #game>.banner .btn{margin:2px 2px 6px;padding:2px 8px}
+  #raid{grid-template-columns:minmax(0,1fr);gap:2px;margin-bottom:2px}
+  #raid .rd-top{grid-row:auto;gap:2px}
+  #raid .rg-p{padding:4px 6px;margin-bottom:5px}
+  #raid .rd-intent{min-height:0;padding:2px 6px;margin:0}
+  #raid .rd-intent p.rd-next,#raid .rd-intent p.rd-say{display:none}
+  .rd-bars{flex-direction:row;gap:8px}.rd-bars>div{flex:1;min-width:0}
+  #raid .rd-bar{height:8px;margin:2px 2px 0}
+  .rd-barrow{line-height:16px;padding:0}.rd-barrow span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rd-party{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}
+  .rd-m img,.rd-m small,.rd-m .lg{display:none}.rd-m>div{line-height:16px;white-space:nowrap;text-overflow:ellipsis}
+  .rd-hp{display:inline;width:auto;height:auto;margin:0 4px 0 0;background:none;box-shadow:none}.rd-hp i{display:none}.rd-hp em{display:inline;font-size:inherit;line-height:inherit;color:var(--gr2)}
+  body.rdpx .arena,body.rdpx .arena[data-k],body.rdpx .arena[data-k][data-n]{grid-template-columns:minmax(0,1fr);grid-template-areas:"M" "S" "L" "R";gap:2px;margin-top:0}
+  body.rdpx .pboard.rgb.big .tray{height:124px!important}
+  body.rdpx .pboard.rgb.big{--d:32px}
+  body.rdpx .pboard.rgb.big .pfoot{display:none}
+  body.rdpx .pboard.rgb.big{padding-block:4px;gap:2px;margin-bottom:5px}
+  body.rdpx .pboard.rgb.big .controls .btn.rollb{font-size:16px;line-height:20px;padding:4px 20px}
+  body.rdpx .sheetwrap{padding:4px}body.rdpx .arena>.center>h3{display:none}
+  .rd-acts{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+  .rd-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "v";min-height:32px;line-height:16px;padding:1px 4px;margin:2px 2px 5px}
+  .rd-a small{display:none}.rd-a span{text-align:left;line-height:16px;min-height:16px}
+  .rd-a b i.f{display:none}.rd-a b i.s{display:inline}
+  .rd-fl{font-size:16px;line-height:20px}.rd-fl.big{font-size:32px;line-height:32px}
+}
+/* 2026-12-07 the other members' boards: only the five boxes (no cup, no tray); what they rolled is in the party list as five small dice */
+body.rdpx .pboard.rgb:not(.big) .tray{display:none}
+body.rdpx .pboard.rgb:not(.big){padding:4px 6px;gap:2px}
+.rd-d{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;font-style:normal;font-size:16px;background:var(--s4);color:var(--k);box-shadow:0 0 0 2px var(--k),inset 0 -2px 0 0 var(--s2);margin:0 3px 0 2px;vertical-align:1px}
 
