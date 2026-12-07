@@ -219,7 +219,7 @@ function paintRoom(){
   Array.prototype.forEach.call($("oBump").children,function(b){b.classList.toggle("on",(b.dataset.v==="1")===!!G.opts.bump);});
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
   var hs=K.COURSES[G.opts.course],ps=0;hs.forEach(function(i){ps+=K.H[i].par;});
-  $("oDesc").textContent=CN[G.opts.course]+" · 기준 "+ps+"타. 모두가 같은 홀을 동시에 칩니다. 가장 적게 친 사람이 이깁니다."+(G.opts.bump?" 공 날리기: 공과 홀이 커지고, 멈춰 있는 남의 공을 맞히면 날려 버립니다. 맞은 사람은 벌타가 없고, 순위·업적 기록은 남지 않습니다.":"");
+  $("oDesc").textContent=CN[G.opts.course]+" · 기준 "+ps+"타. 모두가 같은 홀을 동시에 칩니다. 가장 적게 친 사람이 이깁니다."+(G.opts.bump?" 공 날리기: 공과 홀이 커지고, 멈춰 있는 남의 공을 맞히면 날려 버립니다. 물이나 코스 밖으로 날아간 공의 주인은 벌타 1을 받습니다. 순위·업적 기록은 남지 않습니다.":"");
   $("rInfo").textContent=host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
@@ -246,7 +246,8 @@ function sync(){
     if(L&&L.knock&&L.sn===p.sn&&L.h===g.h&&!d.landed){
       var by=disp[L.by];if(by&&by.sn<L.bysn&&g.P[L.by].sn===L.bysn) return;
       disp[i]=snapOf(p);if(i===mine)readyKey="";
-      if(i===vp||L.by===vp){toast(i===mine?g.P[L.by].name+"에게 맞았어요!"+(p.done?" 그런데 홀인!":""):g.P[i].name+"의 공을 날렸어요!",i===mine&&!p.done?"bad":"good");}
+      var pn=L.st==="water"?" 물에 빠져 벌타 1":L.st==="ob"?" 코스 밖, 벌타 1":"";
+      if(i===vp||L.by===vp){toast(i===mine?g.P[L.by].name+"에게 맞았어요!"+pn:g.P[i].name+"의 공을 날렸어요!"+pn,i===mine?"bad":"good");}
       return;
     }
     if(!d.landed&&L&&!L.skip&&L.sn===p.sn&&L.h===g.h){launch(i,L);return;}

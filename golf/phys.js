@@ -32,7 +32,7 @@ function start(C,from,in_,wind){
 function fin(s,st){
   s.done=true;var o={st:st,x:s.x,z:s.z};
   if(st==="hole"){o.x=s.C.pin.x;o.z=s.C.pin.z;}
-  else if(st==="ob"){o.x=s.from.x;o.z=s.from.z;}
+  else if(st==="ob"){var q0=s.hit?s.safe:s.from;o.x=q0.x;o.z=q0.z;}
   else if(st==="water"){
     /* 마지막으로 지나온 땅에서 친 쪽으로 2m 물러선 곳 */
     var dx=s.from.x-s.safe.x,dz=s.from.z-s.safe.z,d=Math.hypot(dx,dz)||1,q=Math.min(2,d);o.x=s.safe.x+dx/d*q;o.z=s.safe.z+dz/d*q;
@@ -92,7 +92,7 @@ function step(s){
   s.vx+=(sx-mu*s.vx/sp)*DT;s.vz+=(sz-mu*s.vz/sp)*DT;
   var ox=s.x,oz=s.z;s.x+=s.vx*DT;s.z+=s.vz*DT;s.y=C.h(s.x,s.z);
   var bx=s.x-ox,bz=s.z-oz,q=bx*bx+bz*bz,pt=q?((C.pin.x-ox)*bx+(C.pin.z-oz)*bz)/q:0;pt=pt<0?0:pt>1?1:pt;
-  if(Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<(s.cup||CUP)){
+  if(!s.hit&&Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<(s.cup||CUP)){
     if(sp<(s.cup?3.2:2.3)){s.x=C.pin.x;s.z=C.pin.z;s.ev.push("hole");fin(s,"hole");return;}
     if(!s.lip){s.lip=true;s.vx*=.6;s.vz*=.6;s.ev.push("lip");}
   }
@@ -112,7 +112,8 @@ function knock(b,r,g){
   var nx=dx/d,nz=dz/d,vn=b.vx*nx+b.vz*nz;
   if(vn<.05) return false;
   var sp=Math.max(1.8,Math.min(24,vn*1.5)),t=start(C,r,{c:PUTT,a:0,p:.1,k:0},[b.wx,b.wz]);
-  t.cup=BCUP;t.pi=r.pi;t.putt=false;t.vx=nx*sp;t.vz=nz*sp;t.a=Math.atan2(nx,-nz);
+  t.hit=true;t.pi=r.pi;   /* 맞아서 날아가는 공은 홀에 안 들어갑니다 */
+  t.putt=false;t.vx=nx*sp;t.vz=nz*sp;t.a=Math.atan2(nx,-nz);
   if(sp>3){t.air=true;t.y+=.05;t.vy=Math.min(8,sp*.32);}
   b.vx-=nx*vn*.9;b.vz-=nz*vn*.9;if(b.air)b.vy=Math.abs(b.vy)*.2;
   b.ev.push("clack");g.bodies.push(t);return true;
