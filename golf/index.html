@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>골프 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css">
+<link rel="stylesheet" href="../g3kit/chat.css">
+<link rel="stylesheet" href="golf.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="pinTag" hidden></div>
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <h1>골프 <span class="tag">시험판</span></h1>
+    <p class="sub">모두가 같은 홀을 동시에 칩니다. 옆으로 끌어 방향을 잡고, 아래로 당겼다 놓으면 공이 날아갑니다. 당긴 길이가 세기이고, 놓는 순간 바늘이 가운데면 똑바로 갑니다. 바람도 보고 치세요.</p>
+    <button id="bSnd0" class="btn sm ghost"></button>
+    <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+    <button id="bLook" class="btn sm ghost">꾸미기</button>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>코스</h2>
+      <div class="seg" id="oMode"><button data-v="meadow">초원 3홀</button><button data-v="coast">바닷가 3홀</button><button data-v="autumn">단풍 3홀</button><button data-v="all">9홀</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">점수표</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <canvas id="map"></canvas>
+  <div id="wind"><svg id="wArr" viewBox="0 0 24 24"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="currentColor"/></svg><span id="wTxt"></span><span id="hLie"></span></div>
+  <div id="gauge" hidden><div id="gBar"><i id="gFill"></i></div><div id="gNeed"><i></i><b id="gPin"></b></div><span id="gTxt"></span></div>
+  <div id="toast"></div>
+  <footer id="foot">
+    <div id="clubs" hidden><button id="cPrev" class="btn sm" aria-label="더 멀리 가는 채">◀</button><span id="cName"></span><button id="cNext" class="btn sm" aria-label="더 짧은 채">▶</button></div>
+    <div id="fTurn"></div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="trail">궤적</button><button data-t="club">채</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><button id="lkThrow" class="btn sm ghost">쳐 보기</button><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="course.js"></script>
+<script src="engine.js"></script>
+<script src="phys.js"></script>
+<script src="../g3kit/net.js"></script>
+<script src="../g3kit/pvgate.js"></script>
+<script src="../g3kit/snd.js"></script>
+<script src="bgm.js"></script>
+<script src="../g3kit/stickers.js"></script>
+<script src="../g3kit/chat.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
