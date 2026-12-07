@@ -3378,7 +3378,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",dice:"eq_dice",felt:"eq_felt",theme:"eq_theme",bgm:"eq_bgm"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);if(pt.g3_games)rows.push(["다트 대전",n(pt.g3_games)+"판",n(pt.g3_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)+n(pt.g3_bot_pts)]);if(pt.rg_pts)rows.push(["요트 로그라이크","",pt.rg_pts]);if(pt.q_pts)rows.push(["퀘스트","",pt.q_pts]);if(pt.rk_pts)rows.push(["순위 보상","",pt.rk_pts]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -3717,6 +3717,22 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"0.14.3",time:"22:11",date:"2026.12.07",items:[
+    "누가 회복을 쓰면 서 있는 기사 모두에게 초록빛이 올라와요.",
+    "누가 방어를 쓰면 원정대 앞에 빛의 벽이 서요.",
+    "성배 사제의 장화가 색 띠가 아니라 장화 모양으로 보여요.",
+    "망토 어깨 장식을 줄여서 목도리를 덜 가려요.",
+    "겉모습만 바뀌고 싸움 숫자는 그대로예요.",
+  ]},
+  {ver:"0.14.2",time:"21:56",date:"2026.12.07",items:[
+    "달릴 때 망토가 네모난 깃발처럼 보이던 것을 고쳤어요. 끝으로 갈수록 가늘어지고 물결쳐요.",
+    "쌍검 기사도 옷 색을 입히면 윗옷까지 물들어요.",
+    "휴대폰 대기실에서 옷·신발·망토 줄을 옆으로 밀어서 골라요. 고른 것이 먼저 보여요.",
+  ]},
+  {ver:"0.14.1",time:"21:45",date:"2026.12.07",items:[
+    "망토가 더 크고 넓어졌어요. 어깨에 망토 깃과 금색 고리가 생겨서 어느 기사가 걸쳐도 잘 보여요.",
+    "성배 사제가 장화를 신으면 긴 옷자락 아래로 장화가 보여요.",
+  ]},
   {ver:"0.14",time:"21:39",date:"2026.12.07",items:[
     "상점 '원정대' 칸에 치장 15종이 생겼어요. 옷 색 5종, 장화 4종, 망토 6종이에요.",
     "대기실에서 '옷', '신발', '망토'를 모자처럼 고를 수 있어요. 같이 하는 사람 화면에도 보여요.",
@@ -8782,7 +8798,8 @@ function raidLobby(){
       return`<button type="button" class="rg-b rd-hat${me.h===k?" on":""}${ok?"":" lock"}" ${H.shop&&!ok?`data-hshop="${H.shop}"`:`data-hh="${k}"`}${seated()&&(ok||H.shop)?"":" disabled"}>${rdImg(RDPX.hero2(rdGear,!ok,cur<0?0:cur,k,""),1)}<span><b>${H.n}</b>${H.need?`<small>${ok?"얻은 모습":H.d+" 뒤"}</small>`:H.shop?`<small>${ok?"산 모자":"상점"+(pr?" · "+pr+"P":"")}</small>`:""}</span></button>`}).join("")+`</div>`
     +RD_SLOTN.map(([s,t])=>`<div class="rd-lookrow"><span class="rd-lk">${t}</span>`+RD_SLOT[s].map((H,k)=>{const ok=rdSlotOk(s,k),pr=H.shop?rdHatPrice(H.shop):0,lk={h:0,o:0,b:0,k:0};lk[s]=k;
       return`<button type="button" class="rg-b rd-hat${(me[s]|0)===k?" on":""}${ok?"":" lock"}" ${H.shop&&!ok?`data-hshop="${H.shop}"`:`data-hs="${s}${k}"`}${seated()&&(ok||H.shop)?"":" disabled"}>${rdImg(RDPX.hero2(rdGear,!ok,cur<0?0:cur,rdLH(lk),""),1)}<span><b>${H.n}</b>${H.shop?`<small>${ok?"산 것":"상점"+(pr?" · "+pr+"P":"")}</small>`:""}</span></button>`}).join("")+`</div>`).join("")
-    +`<p class="rd-note">색을 '자동'으로 두면 자리마다 다른 색이 돼요. 장면에서 머리 위 깃발, 목도리, 이름 앞 점이 이 색이에요. 모습은 싸움에 영향을 주지 않아요.</p>`)}
+    +`<p class="rd-note">색을 '자동'으로 두면 자리마다 다른 색이 돼요. 장면에서 머리 위 깃발, 목도리, 이름 앞 점이 이 색이에요. 모습은 싸움에 영향을 주지 않아요.</p>`);
+   try{$("rdLookPick").querySelectorAll(".rd-lookrow").forEach(r=>{const o=r.querySelector(".on");if(o&&r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,o.offsetLeft-56)})}catch(e){}}   // phone: a row is swiped sideways; keep the chosen one in sight
   raidRewards();
   rdSet($("rdGearList"),"원정대: "+G.players.map(p=>esc(p.cid===myCid?myName:p.name)+" ("+RD_GEAR[rdGearOf(p.cid)].n+")").join(" · "));
 }
@@ -8996,12 +9013,16 @@ function rdScene(){
       jx=dg?-Math.round(8*dg):!away&&!isAct&&foe&&foe.hit&&foe.q>=480&&foe.q<700?-Math.round(2*(1-(foe.q-480)/220)):0;
     const hx=4+i*gap+(p.cid===actor?(actP?Math.round(actP*Math.max(16,bx0-actGap-(4+i*gap))):actDx):0)+partyDx+jx,hy0=gy-35+(i%2?3:0),hy=hy0-(p.cid===actor&&(actDx>6||actP>.3)?1:0)+(p.cid===actor?actDy:0)+jy-Math.round(3*dg);if(p.cid===actor){fxX=hx;fxY=hy}
     const him=(partyFlash&&!soft?RDPX.white(hs,"H"+g+(away?"d":"")+lk.c+"_"+rdLH(lk)+rl+"p"+ps+(hs.fr||"")):hs);if(away||ps||stop||jy||hs.fr)x.drawImage(him,Rn(hx*Z)-(hs.ox|0),Rn(hy*Z));else idle(him,hx,hy,[0,0,1,1,1,1,0,0][hp8%8],soft?0:[0,0,0,0,0,1,1,1,0,0,0,0,0,-1,-1,0][hp8%16]);
+    if(link&&!soft&&link.a.h>0&&link.q>=200&&link.q<660&&rdUp(R,p.cid)){const t=(link.q-200)/460;x.globalAlpha=t<.75?1:Math.max(0,(1-t)*4);   // looks only: a healing light rises over every knight still standing
+      for(let s=0;s<5;s++){const tt=(t*1.6+s*.23)%1;x.fillStyle=s%2?"#b6f0a0":"#5fc35a";fr(hx+4+((s*7+i*3)%18),hy+32-tt*32,s%2?1:2,s%2?1:2)}x.fillStyle="#b6f0a0";fr(hx+19,hy-3-t*5,1,5);fr(hx+17,hy-1-t*5,5,1);x.globalAlpha=1}
     // a pennant in the member's colour above the head (mine has a white tip); gold box with a tick = decided this turn
     const C=RD_COLS[lk.c]||RD_COLS[0];if(p.cid===myCid){x.fillStyle=RGPX.pal["0"];fr(hx+9,hy-6,5,4);x.fillStyle=RGPX.pal.q;fr(hx+10,hy-5,3,1);fr(hx+11,hy-4,1,1)}   // a small white mark above my own knight (the colour is on the cape, plume and scarf now)
     if(R.hp&&R.hm&&R.hm[p.cid]){const w=16,hpv=Math.max(0,R.hp[p.cid]|0),f=Math.round(w*hpv/R.hm[p.cid]);x.fillStyle=RGPX.pal["0"];fr(hx+3,hy+36.5,w+2,3);x.fillStyle=hpv*3<=R.hm[p.cid]?"#e2553d":"#5fc35a";if(f>0)fr(hx+4,hy+37.2,f,1.6)}
     if(aimNow&&aimNow.includes(p.cid)&&rdUp(R,p.cid)&&Math.floor(now/300)%2){x.fillStyle="#e2553d";fr(hx+16,hy-6,5,1);fr(hx+17,hy-5,3,1);fr(hx+18,hy-4,1,1)}
     if(R.ph==="pl"&&rdPicked(b,R.t)){x.fillStyle=RGPX.pal.h;fr(hx,hy-7,5,5);x.fillStyle=RGPX.pal["0"];fr(hx+1,hy-5,1,2);fr(hx+2,hy-4,1,1);fr(hx+3,hy-6,1,2)}
   });
+  if(link&&!camp&&!soft&&link.a.b>0&&link.q>=200&&link.q<660){const t=(link.q-200)/460,gx=pR+partyDx+25+Math.min(1,t*3)*4;x.globalAlpha=(t<.7?1:Math.max(0,(1-t)/.3))*.85;   // looks only: a wall of light stands up in front of the party when someone guards
+    for(let s=0;s<18;s++){const cx=gx-Math.pow((s-8.5)/8.5,2)*6;x.fillStyle=s%3===Math.floor(now/90)%3?RGPX.pal.q:"#8fd0ff";fr(cx,gy-36+s*2.1,2,2)}x.globalAlpha=1}
   if(fx&&!camp)try{rdAtkFx(x,fr,fx,fxX,fxY,bx,by,bs.width/Z,bs.height/Z,gy)}catch(e){}
   if(link&&!camp)try{rdLinkFx(x,fr,link,fxX,fxY,W,H,soft)}catch(e){}
   {const cut=!!(link&&!camp&&!soft&&RD_BIG[link.a.c]&&link.a.k!=="miss"&&link.q<330);if(cut)try{rdCutIn(x,link,R)}catch(e){}if(cv.__cut!==cut){cv.__cut=cut;document.body.classList.toggle("rdcut",cut)}}   // the windows laid on the stage step aside for the cut-in
@@ -9541,7 +9562,7 @@ const RD_ART_SRC={
 const RD_ART_HEAD={sword:[10,1],bow:[17,2],hammer:[29,1],herb:[11,2],shield:[13,2],dual:[22,2],chalice:[8,2],powder:[12,2],drum:[11,2],"bow_after":[17,2],"bow_back":[19,4],"bow_cheer":[17,2],"bow_dodge":[19,2],"bow_guard":[17,2],"bow_hit":[22,2],"bow_idle2":[17,2],"bow_walk1":[23,2],"bow_walk2":[22,2],"chalice_after":[20,2],"chalice_back":[23,3],"chalice_cheer":[14,3],"chalice_dodge":[26,2],"chalice_guard":[17,2],"chalice_hit":[16,6],"chalice_idle2":[12,2],"chalice_walk1":[21,2],"chalice_walk2":[24,2],"drum_after":[29,3],"drum_back":[17,12],"drum_cheer":[16,3],"drum_dodge":[19,2],"drum_guard":[16,2],"drum_hit":[23,3],"drum_idle2":[16,2],"drum_walk1":[26,3],"drum_walk2":[22,2],"dual_after":[28,3],"dual_back":[25,2],"dual_cheer":[18,3],"dual_dodge":[24,2],"dual_guard":[19,2],"dual_hit":[32,4],"dual_idle2":[22,2],"dual_walk1":[27,2],"dual_walk2":[26,2],"hammer_after":[28,1],"hammer_back":[28,3],"hammer_cheer":[17,4],"hammer_dodge":[35,1],"hammer_guard":[18,4],"hammer_hit":[36,1],"hammer_idle2":[28,1],"hammer_walk1":[28,1],"hammer_walk2":[30,1],"herb_after":[27,0],"herb_back":[21,0],"herb_cheer":[13,2],"herb_dodge":[17,0],"herb_guard":[15,2],"herb_hit":[26,3],"herb_idle2":[13,3],"herb_walk1":[22,2],"herb_walk2":[20,3],"powder_after":[30,3],"powder_back":[28,2],"powder_cheer":[16,3],"powder_dodge":[28,2],"powder_guard":[21,2],"powder_hit":[21,2],"powder_idle2":[15,2],"powder_walk1":[26,2],"powder_walk2":[25,2],"shield_after":[30,2],"shield_back":[23,2],"shield_cheer":[17,3],"shield_dodge":[27,2],"shield_guard":[15,5],"shield_hit":[37,6],"shield_idle2":[14,2],"shield_walk1":[25,2],"shield_walk2":[25,2],"sword_after":[31,1],"sword_back":[23,1],"sword_cheer":[16,1],"sword_dodge":[24,1],"sword_guard":[19,1],"sword_hit":[32,1],"sword_idle2":[14,1],"sword_walk1":[26,2],"sword_walk2":[22,2]};   // middle of the head, top of the head (found again in every pose picture)
 const RD_ART_AX={"sword":10,"bow":18,"hammer":30,"herb":14,"shield":12,"dual":21,"chalice":8,"powder":12,"drum":13,"boar1":24,"boar2":32,"boar3":36,"drake1":22,"drake2":37,"drake3":48,"boar1_atk":22,"boar1_back":24,"boar1_down":19,"boar1_hurt":22,"boar1_idle2":24,"boar1_walk1":33,"boar1_walk2":22,"boar2_atk":29,"boar2_back":31,"boar2_down":26,"boar2_hurt":29,"boar2_idle2":30,"boar2_walk1":41,"boar2_walk2":30,"boar3_atk":39,"boar3_back":33,"boar3_down":44,"boar3_hurt":31,"boar3_idle2":30,"boar3_walk1":39,"boar3_walk2":36,"bow_after":14,"bow_back":18,"bow_cheer":18,"bow_dodge":20,"bow_down":34,"bow_guard":16,"bow_hit":22,"bow_idle2":14,"bow_walk1":20,"bow_walk2":19,"chalice_after":18,"chalice_back":16,"chalice_cheer":11,"chalice_dodge":20,"chalice_down":30,"chalice_guard":14,"chalice_hit":16,"chalice_idle2":14,"chalice_walk1":19,"chalice_walk2":24,"drake1_atk":22,"drake1_back":24,"drake1_down":22,"drake1_hurt":22,"drake1_idle2":20,"drake1_walk1":25,"drake1_walk2":24,"drake2_atk":40,"drake2_back":37,"drake2_down":44,"drake2_hurt":36,"drake2_idle2":35,"drake2_walk1":39,"drake2_walk2":38,"drake3_atk":52,"drake3_back":40,"drake3_down":58,"drake3_hurt":36,"drake3_idle2":39,"drake3_walk1":50,"drake3_walk2":48,"drum_after":19,"drum_back":16,"drum_cheer":17,"drum_dodge":20,"drum_down":28,"drum_guard":15,"drum_hit":18,"drum_idle2":14,"drum_walk1":21,"drum_walk2":20,"dual_after":18,"dual_back":21,"dual_cheer":9,"dual_dodge":20,"dual_down":28,"dual_guard":18,"dual_hit":24,"dual_idle2":19,"dual_walk1":22,"dual_walk2":22,"hammer_after":18,"hammer_back":29,"hammer_cheer":10,"hammer_dodge":31,"hammer_down":35,"hammer_guard":20,"hammer_hit":30,"hammer_idle2":26,"hammer_walk1":25,"hammer_walk2":30,"herb_after":18,"herb_back":22,"herb_cheer":10,"herb_dodge":18,"herb_down":32,"herb_guard":16,"herb_hit":21,"herb_idle2":12,"herb_walk1":19,"herb_walk2":18,"powder_after":18,"powder_back":22,"powder_cheer":16,"powder_dodge":19,"powder_down":32,"powder_guard":14,"powder_hit":19,"powder_idle2":13,"powder_walk1":19,"powder_walk2":18,"shield_after":19,"shield_back":20,"shield_cheer":16,"shield_dodge":19,"shield_down":28,"shield_guard":18,"shield_hit":28,"shield_idle2":12,"shield_walk1":19,"shield_walk2":19,"sword_after":18,"sword_back":22,"sword_cheer":5,"sword_dodge":20,"sword_down":32,"sword_guard":18,"sword_hit":23,"sword_idle2":12,"sword_walk1":20,"sword_walk2":19};   // where each picture stands on the ground (the pose pictures are laid feet on feet over the standing one)
 const RD_ART_IDLE2={sword:1,bow:1,shield:1,powder:1,hammer:1,herb:1,dual:1,chalice:1,drum:1};   // a second standing picture that still holds the same gear
-const RD_ART_DYE={sword:{c:0,d:1,e:2},bow:{n:0,o:1,p:2},hammer:{n:0,o:1,p:2,b:0,c:1,d:2},herb:{n:0,o:1,p:2,q:2},shield:{j:0,k:1,l:2},dual:{b:0,c:1,d:2},chalice:{"1":0,n:1,o:2},powder:{n:0,o:1,p:2,q:2},drum:{n:0,o:1,p:2,q:2}};   // which colours of each knight are the clothes (dark, middle, light)
+const RD_ART_DYE={sword:{c:0,d:1,e:2},bow:{n:0,o:1,p:2},hammer:{n:0,o:1,p:2,b:0,c:1,d:2},herb:{n:0,o:1,p:2,q:2},shield:{j:0,k:1,l:2},dual:{b:0,c:1,d:2,n:0,o:1,p:2},chalice:{"1":0,n:1,o:2},powder:{n:0,o:1,p:2,q:2},drum:{n:0,o:1,p:2,q:2}};   // which colours of each knight are the clothes (dark, middle, light)
 let rdArtK=null;const rdArtKeys=()=>{if(!rdArtK){rdArtK={};for(const k in RGPX.pal){const c=rdArtRgb(RGPX.pal[k]);rdArtK[(c[0]<<16)|(c[1]<<8)|c[2]]=k}}return rdArtK};
 const RDART={im:{},n:0},rdHero2Old=RDPX.hero2,rdBossOld=RDPX.boss;
 const rdArtCv=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
@@ -9560,23 +9581,35 @@ RDPX.hero2=function(gear,dim,col,hat,rel,pose){   // pose: 0 standing, 1 gatheri
   const hd0=RD_ART_HEAD[fr?gear+"_"+fr:gear]||null,oR=lo?RD_OUT[lo].r:null,bR=lb?RD_BOOT[lb].r:null,OS=RD_ART_DYE[gear]||{};
   if(col>0||oR||bR){   // one pass over the dots: the scarf (drawn red) takes the member's colour; a bought dye recolours the clothes, bought boots the boots
     const d=x.getImageData(0,0,W,H),q=d.data,K=rdArtKeys(),rgb=k=>rdArtRgb(P[k]),D=col>0?rgb(RD_COLS[col][0]):null,M=col>0?rgb(RD_COLS[col][1]):null,O=rgb("0"),axF=RD_ART_AX[fr?gear+"_"+fr:gear]|0,DD=D?D.map((v,i)=>Math.round(v*.55+O[i]*.45)):null;
+    const seeds=[];   // the priest's long robe hides the feet: with bought boots on, the robe is drawn shorter around the shoe tips so the boots show
+    if(bR&&gear==="chalice"&&fr!=="down")for(let Y=Math.max(0,y0+a.height-9);Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4;if(!q[i+3])continue;const k=K[(q[i]<<16)|(q[i+1]<<8)|q[i+2]];if(k==="a"||k==="b")seeds.push(X,Y)}
+    const nearSeed=(X,Y)=>{for(let j=0;j<seeds.length;j+=2)if(Math.abs(seeds[j]-X)<=3&&Y-seeds[j+1]>=-5&&Y-seeds[j+1]<=1)return true;return false};
     for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4;if(!q[i+3])continue;const k=K[(q[i]<<16)|(q[i+1]<<8)|q[i+2]];if(!k)continue;
       const ix=X-ox-x0,iy=Y-y0,boot=fr!=="down"&&iy>=a.height-11,head=!!hd0&&Math.abs(ix-hd0[0])<=8&&iy<hd0[1]+13,neck=!!hd0&&Math.abs(ix-hd0[0])<=7&&iy<hd0[1]+17,
         trunk=!hd0||Math.abs(ix-(hd0[0]+axF)/2)<=9;let t=null;   // trunk: the column between the head and the feet (keeps the dye off a big weapon held out to the side)
       if(boot){if(bR&&"abc".indexOf(k)>=0)t=rgb(bR["abc".indexOf(k)])}
-      else if(oR&&OS[k]!==undefined&&!(gear==="shield"?neck:gear==="chalice"?false:head)&&(gear!=="hammer"||trunk||"nop".indexOf(k)>=0))t=rgb(oR[OS[k]]);
+      else if(oR&&OS[k]!==undefined&&!(gear==="shield"?neck:gear==="chalice"?false:head)&&(gear!=="hammer"||trunk||"nop".indexOf(k)>=0)&&(gear!=="dual"||"bcd".indexOf(k)>=0||(Math.abs(ix-(hd0?(hd0[0]+axF)/2:ix))<=5&&iy<a.height-22)))t=rgb(oR[OS[k]]);
       if(!t&&oR&&gear==="shield"&&!fr&&!boot&&ix<12&&iy>=16&&iy<45&&"bcd".indexOf(k)>=0)t=rgb(oR["bcd".indexOf(k)]);   // the standing shield knight's coat is drawn mottled with brown
       if(!t&&col>0&&(k==="j"||k==="k"||k==="l"))t=k==="j"?DD:k==="k"?D:M;
       if(t){q[i]=t[0];q[i+1]=t[1];q[i+2]=t[2]}}
+    if(seeds.length){   // a boot for each shoe tip: a shaft with a cuff, and a dark seam where the robe ends
+      const ux=[];for(let j=0;j<seeds.length;j+=2)if(ux.indexOf(seeds[j])<0)ux.push(seeds[j]);ux.sort((m,n)=>m-n);const cl=[];for(const X of ux){const c=cl[cl.length-1];if(c&&X-c[1]<=2)c[1]=X;else cl.push([X,X])}
+      const put=(X,Y,t)=>{if(X<0||Y<0||X>=W||Y>=H)return;const i=(Y*W+X)*4;if(!q[i+3])return;q[i]=t[0];q[i+1]=t[1];q[i+2]=t[2]},B=[rgb(bR[0]),rgb(bR[1]),rgb(bR[2])];
+      for(const c of cl){let yb=0;for(let j=0;j<seeds.length;j+=2)if(seeds[j]>=c[0]&&seeds[j]<=c[1])yb=Math.max(yb,seeds[j+1]);const a1=c[1],a0=Math.min(c[0],a1-4),s1=Math.max(a0+3,a1-2);
+        for(let X=a0;X<=a1;X++)for(let Y=yb-2;Y<=yb;Y++)put(X,Y,Y===yb?B[0]:B[1]);
+        for(let X=a0;X<=s1;X++){for(let Y=yb-6;Y<yb-2;Y++)put(X,Y,Y===yb-6?B[2]:X===a0?B[0]:B[1]);put(X,yb-7,O)}
+        put(a0-1,yb,O);put(a1,yb-2,B[2])}}
     x.putImageData(d,0,0)}
   if(lkp&&hd0&&fr!=="down"){   // a bought cape: drawn behind the body, hanging from the neck; it streams back when the knight runs or strikes
     const R=RD_CAPE[lkp].r,cv=rdArtCv(W,H),y=cv.getContext("2d"),nx=ox+x0+hd0[0]-3,ny=y0+hd0[1]+12,fly=/^(walk|hit|after|dodge)/.test(fr),seg=[];
-    if(fly)for(let c=0;c<16;c++)seg.push([nx-c,ny+Math.round(c*.55),1,5+Math.round(c*.3)]);else for(let r=0;r<25;r++)seg.push([nx-4-Math.round(r*.3),ny+r,6+Math.round(r*.22),1]);
+    if(fly)for(let c=0;c<24;c++){const w=Math.sin(c*.55)*1.6,hh=Math.max(2,Math.round(8+Math.min(c,9)*.45-Math.max(0,c-15)*1.1));seg.push([nx-c,ny+Math.round(c*.32+w),1,hh])}else for(let r=0;r<30;r++)seg.push([nx-7-Math.round(r*.42)+(r>25?r-25:0),ny+r,10+Math.round(r*.38)-(r>25?r-25:0),1]);
     y.fillStyle=P["0"];for(const s of seg)y.fillRect(s[0]-1,s[1]-1,s[2]+2,s[3]+2);
     y.fillStyle=P[R[1]];for(const s of seg)y.fillRect(s[0],s[1],s[2],s[3]);
     y.fillStyle=P[R[0]];for(const s of seg)if(fly)y.fillRect(s[0],s[1]+s[3]-2,1,2);else y.fillRect(s[0],s[1],2,1);
     y.fillStyle=P[R[2]];for(const s of seg)if(fly)y.fillRect(s[0],s[1],1,1);else y.fillRect(s[0]+s[2]-2,s[1],1,1);
-    x.globalCompositeOperation="destination-over";x.drawImage(cv,0,0);x.globalCompositeOperation="source-over"}
+    x.globalCompositeOperation="destination-over";x.drawImage(cv,0,0);x.globalCompositeOperation="source-over";
+    x.fillStyle=P["0"];x.fillRect(nx-4,ny+1,6,4);x.fillStyle=P[R[1]];x.fillRect(nx-3,ny+2,4,2);x.fillStyle=P[R[2]];x.fillRect(nx-3,ny+2,4,1);   // a narrow strap over the shoulder (it used to be a wide piece that hid the scarf)
+    x.fillStyle=P.h;x.fillRect(nx,ny+2,2,2);x.fillStyle=P.i;x.fillRect(nx,ny+2,1,1)}   // its clasp
   const hd=RD_ART_HEAD[fr?gear+"_"+fr:gear]||(fr?null:[Math.round(a.width/2),2]),dx=hd?ox+x0+hd[0]-17:0,dy=hd?y0+hd[1]-8:0;
   const lay=(c1,c0,rows)=>{const w=c1.width,h=Math.min(c1.height,rows),p1=c1.getContext("2d").getImageData(0,0,w,h).data,p0=c0.getContext("2d").getImageData(0,0,w,h).data,o=x.getImageData(0,0,W,H),q=o.data;
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;if(!p1[k+3]||(p0[k+3]&&p1[k]===p0[k]&&p1[k+1]===p0[k+1]&&p1[k+2]===p0[k+2]))continue;const X=i+dx,Y=j+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const t=(Y*W+X)*4;q[t]=p1[k];q[t+1]=p1[k+1];q[t+2]=p1[k+2];q[t+3]=255}
@@ -10315,7 +10348,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="rd-2026-12-07k";
+const APP_VER="rd-2026-12-07o";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
