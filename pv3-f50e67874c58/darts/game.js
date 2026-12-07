@@ -15,6 +15,7 @@ function myName(){return clean($("nick").value);}
 function say(t){var m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){m.hidden=true;},2600);}
 
 /* ───── 방장 쪽 규칙 ───── */
+var aimTk="";
 var botAt={},absent={},lastSkip={};
 function stamp(G,now){
   var g=G.g; G.dl=G.dl||{}; G.tk=G.tk||{};
@@ -209,11 +210,13 @@ function paintPlay(){
   /* 내 다트가 방장 판에 들어갔는지 */
   if(ack){var m=turnDartsAt(mine,ack.t);if(m>ack.i||G.gid!==ack.gid)ack=null;}
   var can=G.phase==="play"&&mine>=0&&viewPi===mine&&D.turnOf(g,mine)>=0&&!ack;
-  if(window.DV) DV.setAim(can,COLORS[mine%8],onThrow);
+  /* 차례가 넘어가면(시간 초과 포함) 겨누던 것을 버립니다 */
+  var tk=G.gid+":"+(mine>=0?D.turnOf(g,mine):-1);
+  if(window.DV){if(tk!==aimTk){aimTk=tk;DV.cancelAim();}DV.setAim(can,COLORS[mine%8],onThrow);}
   /* 아래 줄 */
   var ft=$("fTurn"),me_t=mine>=0?D.turnOf(g,mine):-1;
   if(viewPi!==mine) ft.innerHTML='<span>'+esc(g.P[viewPi].name)+'의 과녁을 구경하는 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 과녁으로</button>':'');
-  else if(me_t>=0) ft.textContent="차례 "+(me_t+1)+"/"+g.cap+" · "+(DV.mode&&DV.mode()==="hold"?"과녁을 누른 채 겨누고, 손을 떼면 던집니다":(DV.marked()?"위로 튕겨서 던지세요 (눌러서 노릴 곳 바꾸기)":"과녁에서 노릴 곳을 눌러 찍으세요"));
+  else if(me_t>=0) ft.textContent="차례 "+(me_t+1)+"/"+g.cap+" · "+(DV.mode&&DV.mode()==="hold"?"과녁을 누른 채 겨누고, 손을 떼면 던집니다":(DV.locked()?"바늘이 가운데 올 때 화면을 누르세요":"과녁을 누른 채 겨누고, 손을 떼세요"));
   else ft.textContent=G.phase==="over"?"판이 끝났습니다":"다 던졌습니다. 다른 사람을 기다리는 중 (위 칸을 누르면 구경)";
   var sl=$("fDarts").children,sum=0;
   for(var i=0;i<3;i++){var d=td.d[i];sl[i].textContent=d?d.l:"·";sl[i].className=d?"":"e";if(d)sum+=d.p;}
@@ -243,7 +246,7 @@ function onThrow(x,y){
   ack={t:t,i:i,gid:G.gid,at:Date.now()};
   DV.setAim(false);
   DV.addOwn(mine+":"+t+":"+G.gid,{key:mine+":"+t+":"+i+":"+G.gid,x:x,y:y,color:COLORS[mine%8]});
-  var L=DV.last,pwt="";if(L&&DV.mode()!=="hold"){DV.last=null;pwt=" · 세기 "+Math.round(L.pw*100)+"%";}
+  var L=DV.last,pwt="";if(L&&DV.mode()!=="hold"){DV.last=null;pwt=L.k===0?" · 정확!":L.k>0?" · 조금 셌어요":" · 조금 약했어요";if(Math.abs(L.k)>0.4)pwt=pwt.replace("조금","많이");}
   toast((h.p?h.l+" · "+h.p+"점":h.l)+pwt,h.p>=50?"good":"");SND.sfx("throw");
   room.act({t:"throw",x:x,y:y});
 }
@@ -558,11 +561,22 @@ $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+
 function fitPad(){if(!window.DV)return;var h=$("hud").getBoundingClientRect().height||110,f=$("foot").getBoundingClientRect().height||110;DV.setPad(Math.max(96,h+34),Math.max(96,f+8));}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+/* 힘 게이지: 점수 칸 줄 자리에 잠깐 나옵니다(과녁을 가리지 않음). 이때는 아래 띠를 눌러도 던져집니다 */
+var gOn=false;
+DV.onGauge=function(on,k){
+  if(on!==gOn){gOn=on;$("foot").classList.toggle("gauge",on);}
+  if(on) $("gNeedle").style.left=(50+k*50)+"%";
+};
 DV.onLand=landSound;DV.onAim=function(){SND.sfx("aim");if(G&&G.phase==="play")paint();};setBgm(store("g3d-bgm")||"pub",false);SND.play(BGM);sndLabel();
-DV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+var viewReady=DV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return viewPi;},srv:function(){return sv;},me:me};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+/* ?look=1: 다른 게임의 상점에서 건너온 사람에게 꾸미기를 바로 열어 줍니다 */
+if(Q.has("look")&&!h0){
+  history.replaceState(null,"",location.pathname);
+  Promise.all([viewReady,N.account().then(null,function(){})]).then(function(){if(!G&&!$("home").hidden)setTimeout(lookOpen,0);});
+}
 })();
