@@ -172,11 +172,11 @@ function stepFx(now){
    up: 알갱이가 떠오르는(+)·가라앉는(-) 빠르기 m/s, jit: 흩어짐, life: 남는 시간 ms, size: 크기 m,
    tail: 날아갈 때 한 장면에 뿌리는 수, rate: 꽂힌 뒤 1초에 뿌리는 수, zap: 번개 줄기, star: 별 모양 */
 var FXDEF={
-  ember:{col:["#ff7a1a","#ffc24a","#ff3d00"],up:0.13,jit:0.03,life:650,size:0.020,tail:5,rate:22,aura:0.085,flick:14},
-  bolt:{col:["#9fd4ff","#ffffff","#5aa0ff"],up:0,jit:0.09,life:260,size:0.014,tail:4,rate:14,aura:0.075,flick:40,zap:true},
-  crystal:{col:["#bfeaff","#ffffff","#7fd0ff"],up:-0.05,jit:0.02,life:900,size:0.013,tail:5,rate:14,aura:0.080,flick:3,star:true},
-  gold_star:{col:["#ffd65a","#fff3b0","#ffb02e"],up:0.015,jit:0.03,life:800,size:0.020,tail:4,rate:12,aura:0.080,flick:5,star:true},
-  comet:{col:["#8fb8ff","#ffffff","#c59bff"],up:0.02,jit:0.012,life:1100,size:0.024,tail:5,rate:16,aura:0.100,flick:2}
+  ember:{col:["#ff7a1a","#ffc24a","#ff3d00"],up:0.13,jit:0.03,life:650,size:0.020,tail:5,rate:10,aura:0.068,flick:3},
+  bolt:{col:["#9fd4ff","#ffffff","#5aa0ff"],up:0,jit:0.09,life:260,size:0.014,tail:4,rate:6,aura:0.060,flick:5,zap:true},
+  crystal:{col:["#bfeaff","#ffffff","#7fd0ff"],up:-0.05,jit:0.02,life:900,size:0.013,tail:5,rate:7,aura:0.064,flick:1.2,star:true},
+  gold_star:{col:["#ffd65a","#fff3b0","#ffb02e"],up:0.015,jit:0.03,life:800,size:0.020,tail:4,rate:6,aura:0.064,flick:1.8,star:true},
+  comet:{col:["#8fb8ff","#ffffff","#c59bff"],up:0.02,jit:0.012,life:1100,size:0.024,tail:5,rate:8,aura:0.080,flick:0.8}
 };
 var parts=[],auras=[],zaps=[],glowTex=null,starTex=null,fxLast=0;
 function mkTex(star){
@@ -193,11 +193,11 @@ function fxSprite(def,op){
   var sp=new T.Sprite(new T.SpriteMaterial({map:def.star&&Math.random()<0.6?starTex:glowTex,color:def.col[(Math.random()*def.col.length)|0],transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));
   sp.userData.shared=true;sp.renderOrder=7;return sp;
 }
-function puff(def,x,y,z,spd,big){
+function puff(def,x,y,z,spd,big,al){
   if(parts.length>260) return;
   var sp=fxSprite(def,1),a=Math.random()*6.283,r=(spd||def.jit)*(0.3+Math.random());
   sp.position.set(x,y,z);scene.add(sp);
-  parts.push({sp:sp,t0:performance.now(),life:def.life*(0.6+Math.random()*0.8),vx:Math.cos(a)*r,vy:Math.sin(a)*r+def.up,vz:(Math.random()-0.3)*0.03,s:def.size*(big||1)*(0.6+Math.random()*0.8),tw:def.star?6+Math.random()*10:0});
+  parts.push({sp:sp,t0:performance.now(),life:def.life*(0.6+Math.random()*0.8),vx:Math.cos(a)*r,vy:Math.sin(a)*r+def.up,vz:(Math.random()-0.3)*0.03,s:def.size*(big||1)*(0.6+Math.random()*0.8),tw:def.star?2+Math.random()*3:0,al:al||1});
 }
 function zap(def,x,y,z){
   var pts=[],n=5,a=Math.random()*6.283,len=0.03+Math.random()*0.05,px=x,py=y;
@@ -217,16 +217,16 @@ function stepParts(now){
   for(var i=parts.length-1;i>=0;i--){var p=parts[i],t=(now-p.t0)/p.life;
     if(t>=1){scene.remove(p.sp);p.sp.material.dispose();parts.splice(i,1);continue;}
     p.sp.position.x+=p.vx*dt;p.sp.position.y+=p.vy*dt;p.sp.position.z+=p.vz*dt;p.vx*=0.94;p.vy=p.vy*0.97;
-    var s=p.s*(1-0.55*t);p.sp.scale.set(s,s,1);p.sp.material.opacity=(1-t)*(p.tw?0.55+0.45*Math.sin(now/1000*p.tw+i):1);}
+    var s=p.s*(1-0.55*t);p.sp.scale.set(s,s,1);p.sp.material.opacity=p.al*(1-t)*(p.tw?0.55+0.45*Math.sin(now/1000*p.tw+i):1);}
   for(i=zaps.length-1;i>=0;i--){var z=zaps[i],u=(now-z.t0)/z.life;
     if(u>=1){scene.remove(z.l);z.l.geometry.dispose();z.l.material.dispose();zaps.splice(i,1);continue;}
     z.l.material.opacity=1-u;}
   for(i=0;i<auras.length;i++){var a=auras[i],d=a.def,k=now/1000;
-    var w=0.72+0.2*Math.sin(k*d.flick+a.ph)+0.08*Math.sin(k*d.flick*2.7+a.ph*2)+(d.zap&&Math.random()<0.12?0.5:0);
-    var sc=d.aura*w/a.m.scale.x;a.sp.scale.set(sc,sc,1);a.sp.material.opacity=Math.min(1,0.45+0.4*w);
+    var w=0.8+0.1*Math.sin(k*d.flick+a.ph)+0.04*Math.sin(k*d.flick*2.7+a.ph*2);
+    var sc=d.aura*w/a.m.scale.x;a.sp.scale.set(sc,sc,1);a.sp.material.opacity=0.22+0.25*w;
     a.acc+=d.rate*dt;
-    while(a.acc>=1){a.acc-=1;v3.set((Math.random()-0.5)*0.004,(Math.random()-0.5)*0.004,0.008+Math.random()*0.085);a.m.localToWorld(v3);puff(d,v3.x,v3.y,v3.z);
-      if(d.zap&&Math.random()<0.22)zap(d,v3.x,v3.y,v3.z);}}
+    while(a.acc>=1){a.acc-=1;v3.set((Math.random()-0.5)*0.004,(Math.random()-0.5)*0.004,0.008+Math.random()*0.085);a.m.localToWorld(v3);puff(d,v3.x,v3.y,v3.z,0,1,0.6);
+      if(d.zap&&Math.random()<0.08)zap(d,v3.x,v3.y,v3.z);}}
 }
 /* ── 과녁 효과: 과녁 위에 얇은 빛 막을 한 장 덧씌워 컨셉마다 다르게 움직입니다(셰이더) ── */
 var BFX={neon:1,ice:2,night:3,gold:4,aurora:5,vintage:6},bfx=null;
