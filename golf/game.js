@@ -246,7 +246,7 @@ function sync(){
     if(L&&L.knock&&L.sn===p.sn&&L.h===g.h&&!d.landed){
       var by=disp[L.by];if(by&&by.sn<L.bysn&&g.P[L.by].sn===L.bysn) return;
       disp[i]=snapOf(p);if(i===mine)readyKey="";
-      var pn=L.st==="water"?" 물에 빠져 벌타 1":L.st==="ob"?" 코스 밖, 벌타 1":"";
+      var pn=L.st==="water"?" 물에 빠져 벌타 1":L.st==="ob"?" 코스 밖, 벌타 1":L.st==="hole"?" 그런데 홀인!":"";
       if(i===vp||L.by===vp){toast(i===mine?g.P[L.by].name+"에게 맞았어요!"+pn:g.P[i].name+"의 공을 날렸어요!"+pn,i===mine?"bad":"good");}
       return;
     }

@@ -24,11 +24,12 @@ function shot(g,pi,in_,res,dur,hits){
   var pen=res.st==="water"||res.st==="ob"?1:0;
   p.sn++;p.last={sn:p.sn,h:g.h,in:in_,fx:p.x,fz:p.z,x:res.x,z:res.z,st:res.st,dur:dur||0};
   p.n+=1+pen;p.x=res.x;p.z=res.z;
-  /* 공 날리기: 맞은 공은 날아간 자리에서 다시 칩니다. 물이나 코스 밖으로 날아가면 공 주인이 벌타 1. 그 사이 이미 친 공, 아직 티에 있는 공은 그대로 */
+  /* 공 날리기: 맞은 공은 날아간 자리에서 다시 칩니다. 물이나 코스 밖으로 날아가면 공 주인이 벌타 1, 홀에 들어가면 그대로 홀인. 그 사이 이미 친 공, 아직 티에 있는 공은 그대로 */
   (hits||[]).forEach(function(t){
     var q=g.P[t.pi];if(!q||q===p||q.done||q.n<1||t.sn!==q.sn||!isFinite(t.x)||!isFinite(t.z))return;
     q.sn++;q.x=t.x;q.z=t.z;q.last={sn:q.sn,h:g.h,knock:true,by:pi,bysn:p.sn,st:t.st,x:t.x,z:t.z,dur:dur||0};p.kn=(p.kn||0)+1;
-    if(t.st==="water"||t.st==="ob"){q.n++;if(q.n>=cap(g))end(g,q,cap(g));}
+    if(t.st==="hole")end(g,q,q.n);
+    else if(t.st==="water"||t.st==="ob"){q.n++;if(q.n>=cap(g))end(g,q,cap(g));}
   });
   if(res.st==="hole") end(g,p,p.n);
   else if(p.n>=cap(g)) end(g,p,cap(g));
