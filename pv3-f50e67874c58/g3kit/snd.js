@@ -128,7 +128,9 @@ document.addEventListener("visibilitychange",function(){
 /* 첫 손짓 뒤에야 소리가 납니다(브라우저 규칙) */
 function unlock(){if(ensure()&&AC.state==="suspended")AC.resume();for(var k in FILES)decode(FILES[k]);if(want&&!cur)play(want);}
 window.addEventListener("pointerdown",unlock,{passive:true});window.addEventListener("keydown",unlock);
-window.G3SND={sfx:sfx,play:play,stop:function(){want=null;stop();},setMode:setMode,mode:function(){return mode;},
+/* 게임마다 자기 효과음을 코드로 더합니다: def("이름", function(k){ k.tone(...); k.noise(...); }) */
+function def(name,f){SFX[name]=function(t){f({t:t,out:sfxG,hz:hz,tone:function(a,b,c,d,e,g,h){tone(sfxG,a,b,c,d,e,g,h);},noise:function(a,b,c,d,e,g,h,i){noise(sfxG,a,b,c,d,e,g,h,i);}});};}
+window.G3SND={sfx:sfx,def:def,play:play,stop:function(){want=null;stop();},setMode:setMode,mode:function(){return mode;},
   label:function(){return ["소리 켬","효과음만","소리 끔"][mode];},tracks:tracks,loadSfx:loadSfx,
   files:function(){var o={};for(var k in FILES)o[k]=FILES[k].buf?"ok":FILES[k].bad?"bad":FILES[k].ab?"got":"wait";return o;},
   /* 검사용: 한 곡의 음 개수와 가장 많이 겹치는 순간의 크기 합(대략) */
