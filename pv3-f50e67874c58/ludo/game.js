@@ -4,7 +4,7 @@
 var D=window.LUDO,N=window.G3NET,Q=N.Q,me=N.cid(),LV=window.LV;
 var COLORS=LV.COL;
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울"];
-var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={classic:"말 4개"};
+var LVN={1:"쉬움",2:"보통",3:"어려움"}, BLOCKN=["건너뛰기 가능","내 말은 못 건너뜀","모든 말 못 건너뜀"],STARTN={auto:"저절로 나오기",three:"6 나올 때까지 3번",one:"6 나올 때까지 1번"},ENDN={f:"1등 나오면 끝",a:"모두 골인할 때까지"};
 var TURN_MS=+Q.get("turn")||20000, BOT_MS=Q.has("bot")?+Q.get("bot"):650, NODB=Q.has("nodb"), MAXP=4;
 var acct=null,room=null,G=null,padFor=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,SND=window.G3SND;
 /* 화면에 어디까지 보여 줬나: vg = 판 번호, vn = 마지막으로 보여 준 일의 번호 */
@@ -41,6 +41,9 @@ function reduce(G,from,a){
       G.players=G.players.filter(function(p){return p.id!==from;}); return true;
     case "opts":
       if(!host||G.phase!=="lobby") return false;
+      if(BLOCKN[a.block]) G.opts.block=a.block;
+      if(STARTN.hasOwnProperty(a.start)) G.opts.start=a.start;
+      if(ENDN.hasOwnProperty(a.end)) G.opts.end=a.end;
       if(typeof a.pub==="boolean") G.pub=a.pub;
       return true;
     case "bot+":
@@ -56,7 +59,7 @@ function reduce(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||G.players.length<2) return false;
       G.gid=String(Math.floor(Date.now()/100));
-      G.g=D.newGame(G.players,{mode:G.opts.mode,first:+G.gid%G.players.length});
+      G.g=D.newGame(G.players,{block:G.opts.block,start:G.opts.start,end:G.opts.end,first:+G.gid%G.players.length});
       G.srv=a.srv?1:0; G.phase="play"; away={}; absent={}; stamp(G,Date.now()); return true;
     case "srvoff":                              /* 서버 주사위가 안 되면 방장 기기 주사위로 이어 감(기록은 안 남음) */
       if(G.phase!=="play"||!G.srv||a.gid!==G.gid) return false;
@@ -113,7 +116,7 @@ function play(seat,what,k,byHost){
   },function(){hostBusy=false;if(room===rm&&G&&G.gid===gid){sent=null;rm.act({t:"srvoff",gid:gid});}});
 }
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"classic"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{block:0,start:"auto",end:"f"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
@@ -170,7 +173,7 @@ function startWatch(){
   watch=N.watchRooms("ludo",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방 · '+esc(MODEN[r.mode]||"")+'</span><span>'+(+r.n||0)+'/4 '+(r.st?"관전":"들어가기")+'</span></button>';}).join("");
+    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방 · '+(BLOCKN[r.block]||BLOCKN[0])+'</span><span>'+(+r.n||0)+'/4 '+(r.st?"관전":"들어가기")+'</span></button>';}).join("");
   });
 }
 
@@ -179,7 +182,7 @@ function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=
 function myPi(){if(!G||!G.g)return -1;return seatOf(G,me);}
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
-  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.mode,st:G.phase==="lobby"?0:1}:null);
+  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,block:G.opts.block,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg){vg=null;sent=null;LV.demo();}return;}
   show("play");paintPlay();
 }
@@ -198,8 +201,11 @@ function paintRoom(){
   }).join("");
   $("rHost").hidden=!host;
   $("bBot").disabled=n>=MAXP;
+  Array.prototype.forEach.call($("oBlock").children,function(b){b.classList.toggle("on",+b.dataset.v===G.opts.block);});
+  Array.prototype.forEach.call($("oStart").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.start);});
+  Array.prototype.forEach.call($("oEnd").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.end);});
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  $("oDesc").textContent="한 사람당 말 네 개. 먼저 다 넣으면 이깁니다.";
+  $("oDesc").textContent=["앞에 있는 말을 건너뛸 수 있어요.","같은 색인 내 말은 건너뛸 수 없고, 상대 말은 건너뛸 수 있어요.","내 말도 상대 말도 건너뛸 수 없어요. 상대 말이 있는 칸에 딱 멈춰 잡는 건 돼요."][G.opts.block]+" "+{auto:"나와 있는 내 말이 없으면 차례에 하나가 저절로 나와요.",three:"모두 집에서 시작하고, 나와 있는 내 말이 없으면 6이 나올 때까지 세 번 굴려요.",one:"모두 집에서 시작하고, 나와 있는 내 말이 없어도 한 번만 굴려요. 오래 걸릴 수 있어요."}[G.opts.start]+" "+{f:"1등이 나오면 끝나고, 나머지는 들어간 말이 많은 순서예요(같으면 같은 등수).",a:"등수가 모두 정해질 때까지 계속해요."}[G.opts.end];
   $("rInfo").textContent=n<2?"두 명부터 시작할 수 있습니다.":host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;$("bStart").disabled=n<2;
 }
@@ -226,14 +232,16 @@ function after(e){
   var mine=myPi();
   if(e.t==="roll"){
     if(e.d===6) SND.sfx("lsix");
-    if(e.x==="none") toast(e.d===6?"움직일 말이 없어요 · 6이라서 한 번 더":e.d+" · 움직일 말이 없어요","");
+    if(e.x==="try") toast(e.d+" · 6이 나와야 해요 ("+(e.n+1)+"/3번째 굴리기)","");
+    else if(e.x==="none") toast(e.d===6?"움직일 말이 없어요 · 6이라서 한 번 더":e.d+" · 움직일 말이 없어요","");
   }else if(e.h.length){
     var lost=e.h.some(function(h){return h[0]===mine;});
     toast(e.s===mine?(e.x==="again"?"잡았다! 6이라서 한 번 더":"잡았다!"):lost?nm(e.s)+"에게 잡혔어요":nm(e.s)+" → "+nm(e.h[0][0])+" 잡음",e.s===mine?"good":lost?"bad":"");
     if(e.s===mine) SND.sfx("good");
-  }else if(e.b>=40&&e.a<40&&e.x!=="win") toast(e.s===mine?(e.x==="again"?"도착! 6이라서 한 번 더":"도착!"):nm(e.s)+"의 말이 도착했어요",e.s===mine?"good":"");
+  }else if(e.x==="fin"){toast(e.s===mine?e.n+"등으로 골인!":nm(e.s)+" "+e.n+"등 골인",e.s===mine?"good":"");SND.sfx("fin");}
+  else if(e.b>=40&&e.a<40&&e.x!=="win") toast(e.s===mine?(e.x==="again"?"도착! 6이라서 한 번 더":"도착!"):nm(e.s)+"의 말이 도착했어요",e.s===mine?"good":"");
   else if(e.x==="again"&&e.s===mine) toast("6이라서 한 번 더!","good");
-  else if(e.auto&&e.s===mine) toast("길에 말이 없어서 하나가 나왔어요","");
+  else if(e.auto&&e.s===mine) toast("나와 있는 말이 없어서 하나가 나왔어요","");
 }
 function act(what,k){
   if(!G||G.phase!=="play"||sent) return;
@@ -251,11 +259,11 @@ function paintPlay(){
   if(caught&&turnKey!==key){turnKey=key;turnAt=Date.now();if(g.turn===mine&&!g.die&&!g.over)SND.sfx("turn");}
   var ne=g.ev.filter(function(x){return x.i===vn+1;})[0],seat=caught||!ne?g.turn:ne.s;
   LV.turn(g.over?-1:seat);
-  $("hMode").textContent="루도 · 말 "+g.k+"개";
+  $("hMode").textContent=BLOCKN[g.block]+" · "+ENDN[g.end];
   var aw=G.away||[],vpos=LV.ready()&&vg===G.gid?LV.state().pos:g.pos;
   $("hChips").innerHTML=g.P.map(function(p,i){
     var dots="",hn=(vpos[i]||[]).filter(function(x){return x>=40;}).length;for(var k=0;k<g.k;k++)dots+='<i class="'+(k<hn?"in":"")+'"></i>';
-    return '<div class="chip'+(i===mine?" me":"")+(i===seat&&!g.over?" view":"")+'" style="--c:'+COLORS[p.c]+'"><span class="n">'+esc(p.name)+(aw.indexOf(i)>=0?" (자동)":"")+'</span><span class="pips">'+dots+'</span></div>';
+    return '<div class="chip'+(i===mine?" me":"")+(i===seat&&!g.over?" view":"")+'" style="--c:'+COLORS[p.c]+'"><span class="n">'+esc(p.name)+(g.fin.indexOf(i)>=0?" · "+(g.fin.indexOf(i)+1)+"등":aw.indexOf(i)>=0?" (자동)":"")+'</span><span class="pips">'+dots+'</span></div>';
   }).join("");
   var my=caught&&G.phase==="play"&&g.turn===mine&&!sent,h,btn=false;
   if(my&&!g.die){LV.canRoll(doRoll);h="내 차례예요";btn=true;}
@@ -411,6 +419,9 @@ window.addEventListener("keydown",function(e){if(e.code==="Space"&&!/INPUT|TEXTA
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
+on("oBlock","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",block:+b.dataset.v});});
+on("oStart","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",start:b.dataset.v});});
+on("oEnd","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",end:b.dataset.v});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;
@@ -419,7 +430,7 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bRule","click",function(){
   sheetOpen=false;$("mTitle").textContent="루도 규칙";
-  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말 네 개를 한 바퀴 돌린 뒤, 내 색 <b>도착 칸 네 개</b>에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나오면 꺼낼 수 있어요. 길에 내 말이 하나도 없으면 차례가 올 때 <b>하나가 저절로 나옵니다</b>.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 또 6이 나오면 계속 굴려요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>. 출발 칸도 마찬가지고, 집에서 나오면서도 잡아요. 도착 칸에 들어간 말만 안전해요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>도착 칸을 <b>넘는 수</b>로는 갈 수 없어요.</li><li>한 사람이 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
+  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말 네 개를 한 바퀴 돌린 뒤, 내 색 <b>도착 칸 네 개</b>에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나오면 꺼낼 수 있어요. </li><li>대기실에서 룰을 고를 수 있어요. <b>건너뛰기</b>(앞에 있는 말을 건너뛸 수 있는지)와 <b>말 꺼내기</b>(나와 있는 내 말이 하나도 없을 때 저절로 나올지, 6을 노려 굴릴지)예요.</li><li>도착 칸에 들어갔어도 <b>아직 끝까지 못 간 말</b>은 나와 있는 말로 쳐요. 그때는 6이 나와야만 새 말을 꺼낼 수 있어요.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 또 6이 나오면 계속 굴려요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>. 출발 칸도 마찬가지고, 집에서 나오면서도 잡아요. 도착 칸에 들어간 말만 안전해요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>도착 칸을 <b>넘는 수</b>로는 갈 수 없어요.</li><li>판이 끝나는 조건도 고를 수 있어요. <b>1등이 나오면 끝</b>(나머지는 들어간 말이 많은 순서, 같으면 같은 등수) 또는 <b>모두 골인할 때까지</b>(한 명만 남으면 꼴찌가 정해져 끝나요).</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 });
 /* ── 꾸미기: 장착 화면 + 사람마다 자기 꾸미기 보이기 ──
@@ -553,7 +564,7 @@ function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,wide=inne
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad().then(function(){if($("look").hidden)myBoard();});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("ludo");sndLabel();
-LV.init($("cv")).then(function(){fitPad();myBoard();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+LV.init($("cv")).then(function(){fitPad();myBoard();paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vg:vg,vn:vn,sent:sent};},srv:function(){return sv;},me:me,roll:doRoll,move:doMove};
