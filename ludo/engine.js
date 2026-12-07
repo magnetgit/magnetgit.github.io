@@ -2,18 +2,19 @@
    한 바퀴 40칸, 색마다 도착 칸 4개. 말 자리 pos: -1 = 집, 0~39 = 바깥 길(자기 출발 칸부터 센 거리), 40~43 = 도착 칸.
    규칙(사용자가 정함): 말 4개. 6 이면 집에서 나올 수 있고 한 번 더(몇 번이든). 상대 말이 있는 칸에 멈추면 어디서든 잡음(출발 칸 포함, 나오면서도).
    잡거나 도착해도 덤은 없음. 자기 말끼리는 한 칸에 겹칠 수 없어, 앞에 있는 말을 먼저 옮겨야 함. 도착 칸을 넘는 수로는 못 감.
-   바깥 길에 자기 말이 하나도 없으면(시작할 때, 다 잡혔을 때) 차례가 올 때 말 하나가 저절로 나옴.
+   나와 있는 자기 말이 하나도 없으면(시작할 때, 다 잡혔을 때) 차례가 올 때 말 하나가 저절로 나옴.
+   도착 칸에 들어갔어도 아직 끝까지 못 간 말은 나와 있는 말로 침 → 그때는 6 으로만 꺼냄.
    고르는 룰 두 가지: block(건너뛰기) 0 = 건너뛸 수 있음, 1 = 내 말은 못 건너뜀, 2 = 어떤 말도 못 건너뜀(그 칸에 멈춰 잡는 것은 됨).
      start(길에 내 말이 없을 때) auto = 저절로 나옴, three = 6 이 나올 때까지 세 번 굴림, one = 한 번만 굴림. auto 가 아니면 모두 집에서 시작.
-   말 넷이 모두 도착 칸에 들어가면 판이 끝나고, 나머지는 나아간 거리로 등수. */
+     end(끝나는 조건) f = 1등이 나오면 끝(나머지는 들어간 말이 많은 순, 같으면 같은 등수), a = 모두 골인할 때까지(한 명만 남으면 꼴찌가 정해져 끝). */
 (function(root){
 "use strict";
 var LAP=40,LAST=43;
 function abs(c,r){return (c*10+r)%LAP;}
 var START={auto:1,three:1,one:1};
 function newGame(players,o){
-  var n=players.length,cs=n===2?[0,2]:[0,1,2,3],start=o&&START[o.start]?o.start:"auto",block=o&&(o.block===1||o.block===2)?o.block:0;
-  return {mode:start+"-"+block,block:block,start:start,tries:0,k:4,P:players.map(function(p,i){return {id:p.id,name:p.name,bot:p.bot||0,c:cs[i]};}),
+  var n=players.length,cs=n===2?[0,2]:[0,1,2,3],start=o&&START[o.start]?o.start:"auto",block=o&&(o.block===1||o.block===2)?o.block:0,end=o&&o.end==="a"?"a":"f";
+  return {mode:start+"-"+block+"-"+end,end:end,fin:[],block:block,start:start,tries:0,k:4,P:players.map(function(p,i){return {id:p.id,name:p.name,bot:p.bot||0,c:cs[i]};}),
     pos:players.map(function(){return [start==="auto"?0:-1,-1,-1,-1];}),
     st:players.map(function(){return {cap:0,lost:0,six:0};}),turn:o&&o.first||0,die:0,seq:0,over:false,en:0,ev:[]};
 }
@@ -49,12 +50,14 @@ function put(g,t,to,auto){
   return e;
 }
 /* 굴리기 직전: 바깥 길에 말이 없으면 하나가 저절로 나옴 */
-function bare(g){var ps=g.pos[g.turn];return ps.indexOf(-1)>=0&&!ps.some(function(p){return p>=0&&p<LAP;});}
+/* 끝까지 간 말: 도착 칸에 있고, 그 안쪽 칸이 모두 내 말로 차 있음 */
+function settled(ps,p){if(p<LAP)return false;for(var r=p+1;r<=LAST;r++)if(ps.indexOf(r)<0)return false;return true;}
+function bare(g){var ps=g.pos[g.turn];return ps.indexOf(-1)>=0&&!ps.some(function(p){return p>=0&&!settled(ps,p);});}
 function enter(g){
   var ps=g.pos[g.turn];
   g.tries=0;if(g.start==="auto"&&bare(g)) put(g,ps.indexOf(-1),0,true);
 }
-function next(g){g.turn=(g.turn+1)%g.P.length;g.die=0;enter(g);}
+function next(g){do g.turn=(g.turn+1)%g.P.length; while(g.fin.indexOf(g.turn)>=0);g.die=0;enter(g);}
 function again(g){g.die=0;enter(g);}
 function roll(g,d){
   if(g.over||g.die||!(d>=1&&d<=6)||d!==Math.floor(d)) return false;
@@ -67,7 +70,12 @@ function roll(g,d){
 function move(g,t){
   if(g.over||legal(g).indexOf(t)<0) return false;
   var d=g.die,e=put(g,t,dest(g.pos[g.turn][t],d));
-  if(g.pos[g.turn].every(function(p){return p>=LAP;})){g.over=true;g.die=0;e.x="win";return true;}
+  if(g.pos[g.turn].every(function(p){return p>=LAP;})){
+    g.fin.push(g.turn);
+    if(g.end==="f"||g.fin.length>=g.P.length-1){g.over=true;g.die=0;e.x="win";}
+    else{e.x="fin";e.n=g.fin.length;next(g);}
+    return true;
+  }
   if(d===6){e.x="again";again(g);}else next(g);
   return true;
 }
@@ -75,8 +83,8 @@ function dist(g,s){return g.pos[s].reduce(function(a,p){return a+p+1;},0);}   /*
 function homeN(g,s){return g.pos[s].filter(function(p){return p>=LAP;}).length;}
 function ranking(g){
   var a=g.P.map(function(p,s){return {s:s,score:dist(g,s),home:homeN(g,s)};});
-  a.forEach(function(x){x.rank=1+a.filter(function(y){return y.score>x.score;}).length;});
-  return a.sort(function(x,y){return x.rank-y.rank||x.s-y.s;});
+  a.forEach(function(x){var i=g.fin.indexOf(x.s);x.rank=i>=0?i+1:1+a.filter(function(y){return y.home>x.home;}).length;});
+  return a.sort(function(x,y){return x.rank-y.rank||y.score-x.score||x.s-y.s;});
 }
 /* 잡힐 위험: 1~6 칸 뒤의 상대 말, 상대 출발 칸에 서 있는데 그 상대가 나올 말이 있는 경우 */
 function danger(g,s,r){
@@ -85,7 +93,7 @@ function danger(g,s,r){
   g.pos.forEach(function(ps,q){
     if(q===s) return;
     ps.forEach(function(p){if(p<0||p>=LAP)return;var gap=(a-abs(g.P[q].c,p)+LAP)%LAP;if(gap>=1&&gap<=6&&p+gap<LAP)n++;});
-    if(abs(g.P[q].c,0)===a&&ps.indexOf(-1)>=0) n+=ps.some(function(p){return p>=0&&p<LAP;})||g.start!=="auto"?1:5;
+    if(abs(g.P[q].c,0)===a&&ps.indexOf(-1)>=0) n+=ps.some(function(p){return p>=0&&!settled(ps,p);})||g.start!=="auto"?1:5;
   });
   return n;
 }
