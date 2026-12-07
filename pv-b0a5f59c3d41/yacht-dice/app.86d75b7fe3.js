@@ -3703,6 +3703,19 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"2.96",time:"11:22",date:"2026.12.07",items:[
+    "닉네임·칭호 고급화 1차: 글자 테두리를 또렷하게 하고 금속·에나멜 느낌의 마감을 넣었어요. 골드 닉네임은 닦은 금속처럼, 네온은 진짜 네온사인처럼 가끔 깜빡여요.",
+    "칭호마다 움직임을 따로 넣었어요. 새벽반: 해가 떠오름 / 행운의 주사위: 클로버가 빙글 / 스트레이트 장인: 주사위 눈이 차례로 켜짐 / 라스트 카드 장인: 하트가 두근 / 빅뱅: 한 점에서 빛이 퍼짐. 여러 칭호에 똑같이 쓰이던 '지나가는 빛띠'는 골드 등급과 보석 칭호에만 남겼어요.",
+    "혼자 하는 로그라이크: 구르는 중에 잠깐 보이던 주사위 그림이 '눈이 이상한 4'처럼 보이던 것을 뺐어요. 휴대폰에서 주사위가 파란 판 밖 나무 위에 걸쳐 멈추던 것도 고쳤어요.",
+    "주사위 눈이 나오는 것과 게임 규칙은 그대로예요.",
+  ]},
+  {ver:"2.95",time:"11:05",date:"2026.12.07",items:[
+    "주사위 효과 다시 만들기 2차: 별 주사위는 별똥별이 주사위로 떨어지고, 빅뱅 주사위는 한 점에서 소용돌이 은하가 풀려 나가요. 전에는 별·초신성·빅뱅이 모두 퍼지는 고리였어요.",
+    "닉네임 효과 다섯 개에 각자 다른 움직임을 넣었어요. 벚꽃: 꽃잎이 떨어짐 / 바다: 물빛이 위아래로 차오르고 파도가 출렁임 / 호박: 촛불처럼 깜빡임 / 크리스마스: 전구가 깜빡임 / 노을: 해가 지듯 색이 천천히 바뀜",
+    "혼자 하는 로그라이크: 누가 구경하고 있을 때 뜨던 '관전 N명' 띠가 족보 맨 아래 줄(휴대폰)과 굴리기 버튼(PC)을 가리던 것을 고쳤어요. 이제 유물 칸 안의 작은 '관전 N' 버튼으로 나오고, 누르면 채팅이 열려요. 채팅이 와도 창이 저절로 열려 화면을 가리지 않아요.",
+    "혼자 하는 로그라이크: 휴대폰에서 폭풍 단계 때 화면이 아래로 조금 넘치던 것을 고쳤어요.",
+    "주사위 눈이 나오는 것과 게임 규칙은 그대로예요.",
+  ]},
   {ver:"2.94",time:"10:44",date:"2026.12.07",items:[
     "주사위 효과를 주사위마다 다르게 다시 만들었어요 (1차, 7종). 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였어요.",
     "루비: 깎은 보석 면과 붉은 빛줄기 / 에메랄드: 수정 기둥이 솟아남 / 사파이어: 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦",
@@ -9300,7 +9313,7 @@ function rgRender(){
   if(inf&&inf[0]==="d"){const t=R.dice[+inf.slice(1)],d=t&&rgBy(RGD.dice,t);if(d)it=`<span class="n">${esc(d.n)}</span> ${esc(d.d)}`}
   else if(inf){const x=rgHas(R,inf),r=x&&rgBy(RGD.relics,inf);if(r)it=`<span class="n r${r.r}">${esc(r.n)}</span> ${esc(r.d)}${inf==="pearl"?` (지금 +${pearl.k||0})`:""}`}
   s+=`<p class="rg-info">${it||(R.relics.length||sp.length?`<span class="dm">눌러서 효과 보기 · </span>`:"")+`${esc((rgBy(RGD.ships,R.ship)||{n:""}).n)} · 유물 ${R.relics.length}/${slots} · 총점 <span class="gd">${rgN(R.total)}</span>`}</p>`;
-  if(s!==RG.side){RG.side=s;$("rgSide").innerHTML=s}
+  if(s!==RG.side){RG.side=s;$("rgSide").innerHTML=s;if(typeof rgwChip==="function")rgwChip()}
   if(ph==="clear")rgClearUI();else if(ph==="shop")rgShopUI();else if(ph==="over")rgOverUI();
 }
 function rgClearUI(){
@@ -9369,6 +9382,7 @@ function rgTrayDraw(now){
   const R=RG.run,b=R.st.b,a=v.anim,g=cupGeom(u.Wu,u.Hu),w=Math.floor(u.W/2),h=Math.floor(u.H/2),k=u.d/2,n=rgDieSz(u.d);
   const X=x=>(x/u.Wu+.5)*w,Y=z=>(z/u.Hu+.5)*h;
   const G={w,h,fx0:Math.round(X(g.xL)),fx1:Math.round(X(g.xR)),fy0:Math.round(Y(-g.zH)),fy1:Math.round(Y(g.zH)),cx:Math.round(X(g.cx)),cw:Math.max(16,Math.round(2*g.R*k*.8)&~1)};
+  G.fx0=Math.max(G.cx+(G.cw>>1)+3,Math.min(G.fx0,Math.floor(.51*w-n/2)-2));G.fx1=Math.min(w-2,Math.max(G.fx1,Math.ceil(.89*w+n/2)+2));   // the felt covers every resting spot (positions(): 51..89% across); on a narrow phone a die used to rest half on the wood
   if(!v.pxc){v.pxc=document.createElement("canvas");v.pxc.className="rgtray rgpx";v.tray.prepend(v.pxc)}
   const cv=v.pxc;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.style.width=w*2+"px";cv.style.height=h*2+"px"}
   const x=cv.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(rgTrayBg(G),0,0);
@@ -9382,7 +9396,7 @@ function rgTrayDraw(now){
     f.forEach((p,i)=>{
       if(p[7]===0)return;const q=f2[i],di=idx[i];
       const moving=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])>.04||Math.abs(p[3]*q[3]+p[4]*q[4]+p[5]*q[5]+p[6]*q[6])<.9992;
-      dice.push({i:di,x:X(p[0]),y:Y(p[2]),lift:Math.max(0,p[1]-.5)*k*.7,face:moving?-(1+((Math.floor(now/90)+i)%3)):b.dice[di]});
+      dice.push({i:di,x:X(p[0]),y:Y(p[2]),lift:Math.max(0,p[1]-.5)*k*.7,face:moving?-(1+((Math.floor(now/90)+i)%2)):b.dice[di]});
     });
   }
   else if(b.rolls>0&&!b.rolling){
@@ -9390,7 +9404,7 @@ function rgTrayDraw(now){
     if(L&&t>=1)RGT.land=null;
     for(let i=0;i<5;i++){
       if(b.held[i])continue;const tx=pos[i].x/100*w,ty=pos[i].y/100*h;
-      if(L&&L.mask[i]&&t<1){const e=1-Math.pow(1-t,3);more=true;lying=t<.7;dice.push({i,x:mouthX+(tx-mouthX)*e,y:h/2+(ty-h/2)*e,lift:Math.sin(Math.PI*t)*n*.5,face:t<.85?-(1+((Math.floor(now/90)+i)%3)):b.dice[i]})}
+      if(L&&L.mask[i]&&t<1){const e=1-Math.pow(1-t,3);more=true;lying=t<.7;dice.push({i,x:mouthX+(tx-mouthX)*e,y:h/2+(ty-h/2)*e,lift:Math.sin(Math.PI*t)*n*.5,face:t<.85?-(1+((Math.floor(now/90)+i)%2)):b.dice[i]})}
       else dice.push({i,x:tx,y:ty,lift:0,face:b.dice[i]});
     }
   }
@@ -9705,7 +9719,7 @@ function rgwSayIn(p,me){
   if(!me&&isUUID(p.uid)&&typeof opsBlocked==="function"&&opsBlocked(p.uid))return;
   const b=maskBad(p.b.replace(/\s+/g," ").trim().slice(0,100));if(!b)return;
   RGW.msgs.push({n:maskBad(String(p.n||"손님").slice(0,12)),b,me:!!me});if(RGW.msgs.length>40)RGW.msgs.shift();
-  if(!me)RGW.open=true;
+  if(!me){if(RG.watch)RGW.open=true;else if(!RGW.open)RGW.unread=(RGW.unread||0)+1}   // the player's own screen is never covered by an arriving message: the small button shows a mark instead
   rgwUI();
 }
 function rgwSay(){
@@ -9717,10 +9731,17 @@ function rgwSay(){
   try{RGW.ch.send({type:"broadcast",event:"say",payload:p})}catch(e){}
   rgwSayIn(p,true);
 }
+function rgwChip(n){
+  const side=$("rgSide");if(!side)return;if(n===undefined)n=RGW.chipN===undefined?-1:RGW.chipN;RGW.chipN=n;
+  let b=$("rgWChip");if(n<0){if(b)b.remove();side.classList.remove("haschip");return}
+  if(!b||b.parentNode!==side){if(b)b.remove();b=document.createElement("button");b.id="rgWChip";b.type="button";b.className="rg-b rg-wchip";b.onclick=()=>{RGW.open=true;rgwUI()};side.appendChild(b)}
+  const u=RGW.unread||0,t="관전 "+n+(u?" ●":"");if(b.textContent!==t)b.textContent=t;b.classList.toggle("new",!!u);b.setAttribute("aria-label","관전 "+n+"명"+(u?", 새 채팅 "+u+"개":"")+" · 눌러서 채팅 열기");side.classList.add("haschip");
+}
 function rgwUI(){
   const el=$("rgWatch");if(!el)return;
   const w=RG.watch,n=RGW.viewers.length,show=!!(RGW.ch&&(w?w.got:n||RGW.msgs.length));
-  el.hidden=!show;if(!show)return;
+  if(RGW.open)RGW.unread=0;
+  el.hidden=!show||(!w&&!RGW.open);rgwChip(show&&!w&&!RGW.open?n:-1);if(el.hidden)return;   // playing: folded = only a small button beside the relics (the bar used to cover the score sheet / the roll button)
   $("rgWTitle").textContent=w?`${w.name}의 항해 구경 중 · 관전 ${n}명`:`관전 ${n}명${n?" · "+RGW.viewers.slice(0,3).join(", ")+(n>3?" 외":""):""}`;
   $("rgWQuit").hidden=!w;el.classList.toggle("fold",!RGW.open);$("rgWFold").textContent=RGW.open?"접기":"채팅";
   const on=!!(ACC.uid&&!BAN.info);$("rgWInput").disabled=!on;$("rgWInput").placeholder=on?"채팅 (Enter로 보내기)":"로그인하면 채팅할 수 있어요";
@@ -10473,7 +10494,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-07b";
+const APP_VER="2026-12-07d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;

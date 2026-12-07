@@ -2971,6 +2971,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.65",time:"11:22",date:"2026.12.07",items:[
+    "닉네임·칭호 고급화 1차: 글자 테두리를 또렷하게 하고 금속·에나멜 느낌의 마감을 넣었어요. 칭호마다 움직임도 따로 넣었어요 (새벽반: 해가 떠오름, 라스트 카드 장인: 하트가 두근 등).",
+  ]},
+  {ver:"1.64",time:"11:05",date:"2026.12.07",items:[
+    "닉네임 효과 다섯 개에 각자 다른 움직임을 넣었어요. 벚꽃: 꽃잎이 떨어짐 / 바다: 물빛이 위아래로 차오르고 파도가 출렁임 / 호박: 촛불처럼 깜빡임 / 크리스마스: 전구가 깜빡임 / 노을: 해가 지듯 색이 천천히 바뀜",
+  ]},
   {ver:"1.63",time:"21:51",date:"2026.12.04",items:[
     "휴대폰에서 방에 들어가면 화면이 옆으로 넓어져서, 화면을 축소하면 배경이 오른쪽에서 잘려 보이던 문제를 고쳤어요. 방 안에서는 위쪽 줄의 로고가 숨고 아이콘 간격이 조금 좁아져요.",
   ]},
@@ -6616,6 +6622,25 @@ if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="fu
       return fxGo()}
     return base(L,fx,x,y,s)}}
 }
+/* ===== 주사위 효과 리메이크 2 (2026-12-07): 별·초신성·빅뱅이 모두 "퍼지는 고리"였다. 별 = 별똥별이 주사위로 떨어짐, 빅뱅 = 한 점에서 소용돌이 은하가 풀려 나감, 초신성 = 충격파 고리(그대로) ===== */
+if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"&&SKIN.stars){
+  SKIN.stars.land="mshower";if(SKIN.bigbang)SKIN.bigbang.land="bang2";
+  {const base=fxDraw;fxDraw=function(x,p){if(p.k!=="mstreak")return base(x,p);
+    const f=p.t/p.life,l=p.len*(1-f*.3),n=Math.hypot(p.vx,p.vy)||1,ux=p.vx/n,uy=p.vy/n;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=f<.8?1:1-(f-.8)/.2;
+    const g=x.createLinearGradient(p.x,p.y,p.x-ux*l,p.y-uy*l);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(160,150,255,0)");x.strokeStyle=g;x.lineWidth=p.w;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-ux*l,p.y-uy*l);x.stroke();x.restore()}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land;
+    if(ld==="mshower"){
+      for(let i=0;i<5;i++){const life=fxR(.22,.5),ox=-fxR(1.1,1.9)*s+fxR(-.3,.3)*s,oy=-fxR(1.3,2.1)*s,tx=x+fxR(-.3,.3)*s,ty=y+fxR(-.3,.3)*s;
+        fxAdd(L,{k:"mstreak",x:tx+ox,y:ty+oy,vx:-ox/life,vy:-oy/life,life,len:fxR(.7,1.2)*s,w:Math.max(1,fxR(1.4,2.4)*k)})}
+      for(let i=0;i<7;i++){const a=fxR(0,6.283);fxSpawn(L,"star",x+Math.cos(a)*s*.35,y+Math.sin(a)*s*.35,Math.cos(a)*400,Math.sin(a)*400,s,sk.col)}
+      return fxGo()}
+    if(ld==="bang2"){const dir=Math.random()<.5?1:-1;
+      fxAdd(L,{k:"flash",x,y,vx:0,vy:0,life:.22,sz:.9*s});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.8,sz:.15*s,grow:1.5*s,w:2.2});
+      for(let arm=0;arm<2;arm++)for(let i=0;i<14;i++){const t=i/14,a=arm*Math.PI+t*3.6*dir+fxR(-.12,.12),sp=(70+t*230)*k;   // two arms: the further along the arm, the faster outward, with a sideways push so the arms wind
+        fxAdd(L,{k:"bbmat",x:x+Math.cos(a)*s*.15,y:y+Math.sin(a)*s*.15,vx:Math.cos(a)*sp-Math.sin(a)*dir*90*k,vy:Math.sin(a)*sp+Math.cos(a)*dir*90*k,dr:2.1,life:fxR(.8,1.3),sz:fxR(1,2.1)*k,rot:fxR(0,6.283),vr:fxR(-2,2)})}
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -7374,7 +7399,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-04w";
+const APP_VER="oc-2026-12-07b";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
