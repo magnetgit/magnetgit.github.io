@@ -168,11 +168,71 @@ function stepFx(now){
     if(t>=1){scene.remove(f.sp);f.sp.material.dispose();fxs.splice(i,1);continue;}
     var s=f.size*(f.s0+(f.s1-f.s0)*t);f.sp.scale.set(s,s,1);f.sp.material.opacity=t<f.hold?1:1-(t-f.hold)/(1-f.hold);}
 }
+/* ── 다트 효과: 날아가는 궤적 + 꽂힌 뒤 일렁임. 전부 코드로 만든 빛 알갱이입니다 ──
+   up: 알갱이가 떠오르는(+)·가라앉는(-) 빠르기 m/s, jit: 흩어짐, life: 남는 시간 ms, size: 크기 m,
+   tail: 날아갈 때 한 장면에 뿌리는 수, rate: 꽂힌 뒤 1초에 뿌리는 수, zap: 번개 줄기, star: 별 모양 */
+var FXDEF={
+  ember:{col:["#ff7a1a","#ffc24a","#ff3d00"],up:0.13,jit:0.03,life:650,size:0.020,tail:5,rate:22,aura:0.085,flick:14},
+  bolt:{col:["#9fd4ff","#ffffff","#5aa0ff"],up:0,jit:0.09,life:260,size:0.014,tail:4,rate:14,aura:0.075,flick:40,zap:true},
+  crystal:{col:["#bfeaff","#ffffff","#7fd0ff"],up:-0.05,jit:0.02,life:900,size:0.013,tail:5,rate:14,aura:0.080,flick:3,star:true},
+  gold_star:{col:["#ffd65a","#fff3b0","#ffb02e"],up:0.015,jit:0.03,life:800,size:0.020,tail:4,rate:12,aura:0.080,flick:5,star:true},
+  comet:{col:["#8fb8ff","#ffffff","#c59bff"],up:0.02,jit:0.012,life:1100,size:0.024,tail:5,rate:16,aura:0.100,flick:2}
+};
+var parts=[],auras=[],zaps=[],glowTex=null,starTex=null,fxLast=0;
+function mkTex(star){
+  var c=canvas(64,64),x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(star?0.12:0.25,"rgba(255,255,255,"+(star?0.5:0.55)+")");g.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=g;x.fillRect(0,0,64,64);
+  if(star){x.globalCompositeOperation="lighter";x.strokeStyle="rgba(255,255,255,.95)";x.lineWidth=2.4;x.lineCap="round";
+    x.beginPath();x.moveTo(32,3);x.lineTo(32,61);x.moveTo(3,32);x.lineTo(61,32);x.stroke();
+    x.lineWidth=1.2;x.beginPath();x.moveTo(17,17);x.lineTo(47,47);x.moveTo(47,17);x.lineTo(17,47);x.stroke();}
+  var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
+}
+function fxSprite(def,op){
+  if(!glowTex){glowTex=mkTex(false);starTex=mkTex(true);}
+  var sp=new T.Sprite(new T.SpriteMaterial({map:def.star&&Math.random()<0.6?starTex:glowTex,color:def.col[(Math.random()*def.col.length)|0],transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));
+  sp.userData.shared=true;sp.renderOrder=7;return sp;
+}
+function puff(def,x,y,z,spd,big){
+  if(parts.length>260) return;
+  var sp=fxSprite(def,1),a=Math.random()*6.283,r=(spd||def.jit)*(0.3+Math.random());
+  sp.position.set(x,y,z);scene.add(sp);
+  parts.push({sp:sp,t0:performance.now(),life:def.life*(0.6+Math.random()*0.8),vx:Math.cos(a)*r,vy:Math.sin(a)*r+def.up,vz:(Math.random()-0.3)*0.03,s:def.size*(big||1)*(0.6+Math.random()*0.8),tw:def.star?6+Math.random()*10:0});
+}
+function zap(def,x,y,z){
+  var pts=[],n=5,a=Math.random()*6.283,len=0.03+Math.random()*0.05,px=x,py=y;
+  for(var i=0;i<=n;i++){pts.push(new T.Vector3(px,py,z));px+=Math.cos(a)*len/n+(Math.random()-0.5)*0.016;py+=Math.sin(a)*len/n+(Math.random()-0.5)*0.016;}
+  var l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:def.col[(Math.random()*2)|0],transparent:true,opacity:1,blending:T.AdditiveBlending,depthWrite:false}));
+  l.renderOrder=8;scene.add(l);zaps.push({l:l,t0:performance.now(),life:90+Math.random()*90});
+}
+/* 꽂힌 다트에 일렁이는 빛을 답니다 */
+function addAura(m){
+  var def=FXDEF[m.userData.fx];if(!def||m.userData.aura) return;
+  var sp=fxSprite({col:[def.col[0]],star:false},0.6);sp.position.set(0,0,0.035);m.add(sp);
+  m.userData.aura=true;auras.push({m:m,sp:sp,def:def,acc:0,ph:Math.random()*6});
+}
+function burst(m,d){var def=FXDEF[m.userData.fx];if(!def)return;for(var i=0;i<16;i++)puff(def,d.x/1000,d.y/1000,FACE+0.012,0.16,1.2);if(def.zap)for(i=0;i<4;i++)zap(def,d.x/1000,d.y/1000,FACE+0.01);}
+function stepParts(now){
+  var dt=Math.min(0.05,(now-(fxLast||now))/1000);fxLast=now;
+  for(var i=parts.length-1;i>=0;i--){var p=parts[i],t=(now-p.t0)/p.life;
+    if(t>=1){scene.remove(p.sp);p.sp.material.dispose();parts.splice(i,1);continue;}
+    p.sp.position.x+=p.vx*dt;p.sp.position.y+=p.vy*dt;p.sp.position.z+=p.vz*dt;p.vx*=0.94;p.vy=p.vy*0.97;
+    var s=p.s*(1-0.55*t);p.sp.scale.set(s,s,1);p.sp.material.opacity=(1-t)*(p.tw?0.55+0.45*Math.sin(now/1000*p.tw+i):1);}
+  for(i=zaps.length-1;i>=0;i--){var z=zaps[i],u=(now-z.t0)/z.life;
+    if(u>=1){scene.remove(z.l);z.l.geometry.dispose();z.l.material.dispose();zaps.splice(i,1);continue;}
+    z.l.material.opacity=1-u;}
+  for(i=0;i<auras.length;i++){var a=auras[i],d=a.def,k=now/1000;
+    var w=0.72+0.2*Math.sin(k*d.flick+a.ph)+0.08*Math.sin(k*d.flick*2.7+a.ph*2)+(d.zap&&Math.random()<0.12?0.5:0);
+    var sc=d.aura*w/a.m.scale.x;a.sp.scale.set(sc,sc,1);a.sp.material.opacity=Math.min(1,0.45+0.4*w);
+    a.acc+=d.rate*dt;
+    while(a.acc>=1){a.acc-=1;v3.set((Math.random()-0.5)*0.004,(Math.random()-0.5)*0.004,0.008+Math.random()*0.085);a.m.localToWorld(v3);puff(d,v3.x,v3.y,v3.z);
+      if(d.zap&&Math.random()<0.22)zap(d,v3.x,v3.y,v3.z);}}
+}
 function dartMesh(color){
   if(dartTpl){
     var w=new T.Group(),c=dartTpl.clone(true);
     c.traverse(function(o){if(o.isMesh){o.userData.shared=true;if(o.material&&o.material.name==="tint"){o.material=o.material.clone();o.material.color.set(color);o.material.side=T.DoubleSide;o.material.alphaTest=0.5;}}});
-    c.position.z=-0.006;w.add(c);w.scale.setScalar(1.6);return w;
+    c.position.z=-0.006;w.add(c);w.scale.setScalar(1.6);w.userData.fx=DV.assets.dartKey||"";return w;
   }
   var g=new T.Group(),steel=new T.MeshStandardMaterial({color:SKIN.dart.tip,metalness:.9,roughness:.25}),
       brass=new T.MeshStandardMaterial({color:SKIN.dart.barrel,metalness:.8,roughness:.35}),
@@ -270,17 +330,20 @@ function addDart(d,animate){
   if(animate){
     var a={m:m,d:d,t0:performance.now(),dur:300,sx:cam.position.x*0.75+d.x/1000*0.25,sy:cam.position.y-0.08,sz:cam.position.z-0.3};
     a.ry0=Math.atan2(a.sx-d.x/1000,a.sz);anims.push(a);stepAnim(a,a.t0);
-  }else place(m,d);
+  }else{place(m,d);addAura(m);}
   dirty=true;
 }
 function stepAnim(a,now){
   var t=Math.min(1,(now-a.t0)/a.dur),e=t*t*(3-2*t),d=a.d;
   a.m.position.set(a.sx+(d.x/1000-a.sx)*e,a.sy+(d.y/1000-a.sy)*e+0.035*Math.sin(Math.PI*t),a.sz+(zOf(d.x,d.y)-a.sz)*t);
   a.m.rotation.set(-0.22+(d.rx+0.22)*e,a.ry0+(d.ry-a.ry0)*e,0);
-  if(t>=1){place(a.m,d);var rr=Math.sqrt(d.x*d.x+d.y*d.y);if(rr<=170)flash(rr<=15.9?"bull":"hit",d);if(DV.onLand)DV.onLand(d);return true;}
+  var fd=FXDEF[a.m.userData.fx];
+  /* 카메라 바로 앞에서는 알갱이가 화면을 덮으므로, 과녁에 가까워진 뒤부터 뿌립니다 */
+  if(fd&&t>0.45){var q=a.m.position,o=a.lp||q.clone();for(var k=0;k<fd.tail;k++){var f=Math.random();puff(fd,o.x+(q.x-o.x)*f,o.y+(q.y-o.y)*f,o.z+(q.z-o.z)*f+0.03,0.01,0.5+0.9*t);}a.lp=q.clone();}
+  if(t>=1){place(a.m,d);burst(a.m,d);addAura(a.m);var rr=Math.sqrt(d.x*d.x+d.y*d.y);if(rr<=170)flash(rr<=15.9?"bull":"hit",d);if(DV.onLand)DV.onLand(d);return true;}
   return false;
 }
-function clearAll(){shown.forEach(function(m){scene.remove(m);m.traverse(function(o){if(o.userData.shared){if(o.material&&o.material.name==="tint")o.material.dispose();return;}if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});shown.clear();anims.length=0;dirty=true;}
+function clearAll(){shown.forEach(function(m){scene.remove(m);m.traverse(function(o){if(o.userData.shared){if(o.material&&o.material.name==="tint")o.material.dispose();return;}if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});shown.clear();anims.length=0;auras.forEach(function(a){a.sp.material.dispose();});auras.length=0;parts.forEach(function(p){scene.remove(p.sp);p.sp.material.dispose();});parts.length=0;dirty=true;}
 function applySync(owner,darts){
   if(owner!==shownOwner){clearAll();shownOwner=owner;}
   for(var i=0;i<darts.length;i++) addDart(darts[i],true);
@@ -290,6 +353,7 @@ function frame(now){
   if(pendOwner!==null&&now>=clearAt){var o=pendOwner,d=pendDarts;pendOwner=null;pendDarts=null;applySync(o,d);}
   if(anims.length){for(var i=anims.length-1;i>=0;i--)if(stepAnim(anims[i],now))anims.splice(i,1);dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
+  if(parts.length||auras.length||zaps.length){stepParts(now);dirty=true;}else fxLast=0;
   var on=aim.on&&(MODE==="hold"?aim.active:aim.set),rg=on&&MODE==="hold";
   if(on){
     var p=MODE==="hold"?aimPoint():{x:aim.x,y:aim.y};
@@ -345,5 +409,6 @@ var DV={
   toScreen:function(x,y){var r=cv.getBoundingClientRect(),p=project(x,y);return {x:r.left+p.x,y:r.top+p.y};},
   wobble:function(){return WOB;}
 };
+DV._fx=function(){var ws=new T.Vector3(),wp=new T.Vector3();return {parts:parts.length,big:parts.map(function(p){return +p.sp.scale.x.toFixed(3);}).sort().slice(-3),near:parts.map(function(p){return +p.sp.position.z.toFixed(2);}).sort().slice(-3),auras:auras.map(function(a){a.sp.getWorldScale(ws);a.sp.getWorldPosition(wp);return [+ws.x.toFixed(3),+wp.z.toFixed(3),+a.sp.material.opacity.toFixed(2)];}),cam:[+cam.position.z.toFixed(2)]};};
 window.DV=DV;
 })();
