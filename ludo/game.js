@@ -224,9 +224,8 @@ function nm(s){return G.g.P[s].name;}
 function after(e){
   var mine=myPi();
   if(e.t==="roll"){
-    if(e.d===6&&e.x!=="three") SND.sfx("lsix");
-    if(e.x==="three"){toast("6이 세 번! 차례가 넘어가요","bad");SND.sfx("bust");}
-    else if(e.x==="none") toast(e.d+" · 움직일 말이 없어요","");
+    if(e.d===6) SND.sfx("lsix");
+    if(e.x==="none") toast(e.d===6?"움직일 말이 없어요 · 6이라서 한 번 더":e.d+" · 움직일 말이 없어요","");
   }else if(e.h.length){
     var lost=e.h.some(function(h){return h[0]===mine;});
     toast(e.s===mine?(e.x==="again"?"잡았다! 6이라서 한 번 더":"잡았다!"):lost?nm(e.s)+"에게 잡혔어요":nm(e.s)+" → "+nm(e.h[0][0])+" 잡음",e.s===mine?"good":lost?"bad":"");
@@ -418,7 +417,7 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bRule","click",function(){
   sheetOpen=false;$("mTitle").textContent="루도 규칙";
-  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말을 한 바퀴 돌린 뒤 가운데에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나와야 나옵니다. 첫 말은 나온 채로 시작해요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>.</li><li><b>출발 칸에서도 잡혀요.</b> 집에서 나올 때 내 출발 칸에 상대 말이 있으면 그 말도 잡아요. 색칠된 마지막 길에 들어간 말만 안전해요.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 6이 세 번 이어지면 차례가 넘어가요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>가운데에는 <b>딱 맞는 수</b>로만 들어갑니다.</li><li>한 사람이 말을 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
+  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말을 한 바퀴 돌린 뒤 가운데에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나와야 나옵니다. 첫 말은 나온 채로 시작해요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>.</li><li><b>출발 칸에서도 잡혀요.</b> 집에서 나올 때 내 출발 칸에 상대 말이 있으면 그 말도 잡아요. 색칠된 마지막 길에 들어간 말만 안전해요.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 또 6이 나오면 계속 굴려요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>가운데에는 <b>딱 맞는 수</b>로만 들어갑니다.</li><li>한 사람이 말을 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 });
 /* ── 꾸미기: 장착 화면 + 사람마다 자기 꾸미기 보이기 ──
