@@ -1657,6 +1657,57 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 .a-quest .qnote{margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.fz-nova i,.fz-blackhole i,.fz-bigbang i,.fz-chart i,.fz-forest i,.ttl.ts-rdslay,.ttl.ts-rdslay::before,.ttl.ts-rdslay::after,.nk-ember,.nk-ember::before,.nk-ember::after{animation:none!important}.fz-nova .sk,.fz-bigbang .sk,.fz-bigbang .pt,.fz-blackhole .in{display:none}}
 /*RW2-CSS-END*/
+/*NK2-BEGIN*/
+/* 닉네임 효과 리메이크 1 (2026-12-07): 색 띠 + 그림 문자로 서로 비슷하던 다섯 개에 각자 다른 움직임 */
+.nk-sakura{animation:none}
+.nk-sakura::after{position:relative;animation:nkPetal 3.2s ease-in-out infinite}
+@keyframes nkPetal{0%{top:-.45em;left:0;opacity:0}15%{opacity:1}70%{opacity:1}100%{top:.4em;left:.3em;opacity:0}}
+.nk-ocean{background-image:linear-gradient(180deg,#7fdcff 0%,#38b6e8 35%,#1f6fb8 62%,#0d4f8a 100%);background-size:100% 220%;animation:nkTide 3.4s ease-in-out infinite}
+@keyframes nkTide{0%,100%{background-position:0 15%}50%{background-position:0 85%}}
+.nk-ocean::after{position:relative;animation:nkRock 2.4s ease-in-out infinite}
+@keyframes nkRock{0%,100%{top:.08em}50%{top:-.12em}}
+.nk-pumpkin{animation:nkCandle 2.8s steps(1) infinite}
+@keyframes nkCandle{0%,100%{text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}18%{text-shadow:0 0 2px rgba(255,140,30,.3),0 1px 0 #3b0d55}24%{text-shadow:0 0 9px rgba(255,170,40,.85),0 1px 0 #3b0d55}55%{text-shadow:0 0 4px rgba(255,140,30,.45),0 1px 0 #3b0d55}61%{text-shadow:0 0 8px rgba(255,160,40,.75),0 1px 0 #3b0d55}}
+.nk-xmas::after{animation:nkLights 1.6s steps(1) infinite}
+@keyframes nkLights{0%,100%{opacity:1}50%{opacity:.55}}
+.nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
+@keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
+@media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
+/* ===== 닉네임·칭호 고급화 1 (2026-12-07): 또렷한 테두리와 금속·에나멜 마감, 칭호끼리 겹치던 "빛띠"는 골드 등급과 보석에만 남김 ===== */
+.nk-gold{background-image:linear-gradient(180deg,#fff3b8 0%,#f0c74e 38%,#b07a14 52%,#e9c35a 68%,#fff0a8 100%);filter:drop-shadow(0 1px 0 #6b4a08) drop-shadow(0 0 .6px #6b4a08)}
+.nk-neon{text-shadow:0 0 1px #fff,0 0 4px rgba(20,220,255,.95),0 0 11px rgba(20,220,255,.5);animation:nkNeon 5s steps(1) infinite}
+@keyframes nkNeon{0%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+.nk-rainbow{filter:drop-shadow(0 1px 0 rgba(0,0,0,.28))}
+.nk-ice{filter:drop-shadow(0 1px 0 rgba(20,90,150,.55)) drop-shadow(0 0 3px rgba(120,210,255,.45))}
+.nk-toxic{text-shadow:0 0 5px rgba(120,255,60,.8),0 1px 0 #17480a,0 0 1px #17480a}
+.nk-thunder{-webkit-text-stroke:.4px #6a4a00}
+.ttl{letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.1),0 1px 1.5px rgba(0,0,0,.2)}
+.ttl.t-silver:not([class*="ts-"]){color:#2f3a44;border-color:#8fa1af;background:linear-gradient(180deg,#fff 0%,#e3eaef 48%,#c3ced7 52%,#dfe7ec 100%);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ttl.t-gold:not([class*="ts-"]){color:#3d2900;border-color:#a87a16;text-shadow:0 1px 0 rgba(255,246,200,.8);background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%),linear-gradient(180deg,#fff6cf 0%,#f0cb62 48%,#d49f2a 52%,#f2d47c 100%);background-size:260% 100%,100% 100%}
+.ttl.ts-dawn,.ttl.ts-lucky,.ttl.ts-sakura,.ttl.ts-straight,.ttl.ts-lastcard,.ttl.ts-hunter,.ttl.ts-yacht,.ttl.ts-comeback,.ttl.ts-jewel,.ttl.ts-rdhunt{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.28)}
+.ttl.ts-dawn{--tpr:11px;text-shadow:0 1px 1px rgba(20,20,60,.5)}
+.ttl.ts-dawn::after{content:"";position:absolute;right:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 35%,#ffd27a 75%);box-shadow:0 0 5px #ffc56b;animation:ttSun 5s ease-in-out infinite alternate}
+@keyframes ttSun{from{transform:translateY(7px);opacity:.35}to{transform:translateY(-1px);opacity:1}}
+.ttl.ts-lucky::before{animation:ttClover 5s ease-in-out infinite}
+@keyframes ttClover{0%,70%{rotate:0deg}100%{rotate:360deg}}
+.ttl.ts-straight::after{content:"";position:absolute;left:7px;top:50%;translate:0 -50%;width:6px;height:6px;border-radius:1px;background:#ffd24a;box-shadow:0 0 3px #ffb300;animation:ttStep 2.4s steps(5,end) infinite}
+@keyframes ttStep{from{left:7px}to{left:43.25px}}
+.ttl.ts-lastcard::after{animation:ttBeat 1.3s ease-in-out infinite}
+@keyframes ttBeat{0%,30%,60%,100%{scale:1}15%,45%{scale:1.3}}
+.ttl.ts-hunter{text-shadow:0 1px 0 #10180a}
+.ttl.ts-legend{background:radial-gradient(rgba(255,255,255,.09) .6px,transparent .9px) 0 0/3px 3px,radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);animation:ttHaloG 2s ease-in-out infinite alternate}
+.ttl.ts-cardking{background:repeating-linear-gradient(135deg,rgba(255,214,130,.07) 0 1px,transparent 1px 6px),linear-gradient(135deg,#120606,#5a0f14 55%,#120606);animation:ttHaloR 2s ease-in-out infinite alternate}
+.ttl.ts-lvbh::after{background:none;animation:none}
+.ttl.ts-lvbb::after{background:radial-gradient(circle at 9px 50%,transparent 0 30%,rgba(255,255,255,.7) 34% 38%,transparent 42%) 9px 50%/0 0 no-repeat;animation:ttBang 2.6s ease-out infinite}
+@keyframes ttBang{0%{background-size:0 0;background-position:9px 50%;opacity:1}100%{background-size:400% 1200%;background-position:3% 50%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.nk-neon,.ttl.ts-dawn::after,.ttl.ts-lucky::before,.ttl.ts-straight::after,.ttl.ts-lastcard::after,.ttl.ts-lvbb::after{animation:none}}
+/* 닉네임 고급화 2: 불·용암은 번지는 빛 때문에 밝은 바탕에서 글자가 흐렸다 → 어두운 가는 테두리를 먼저 깔고 그 위에 빛 */
+@keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 1px 0 #8a1f00) drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 1px 0 #8a1f00) drop-shadow(0 -2px 6px rgba(255,150,30,.9))}}
+.nk-lava{filter:drop-shadow(0 1px 0 #5a0c00) drop-shadow(0 0 .6px #5a0c00) drop-shadow(0 0 4px rgba(255,90,20,.7))}
+.nk-sunset{filter:drop-shadow(0 1px 0 rgba(90,30,70,.45))}
+.nk-sakura{filter:drop-shadow(0 1px 0 rgba(150,30,80,.4))}
+.nk-ocean{filter:drop-shadow(0 1px 0 rgba(5,40,80,.45))}
+/*NK2-END*/
 /*RG-CSS-BEGIN*/
 /* 요트 로그라이크 (혼자 하는 항해 모드) */
 .a-rogue{grid-area:rogue;background:linear-gradient(160deg,color-mix(in srgb,#2f7fb8 10%,var(--panel)),var(--panel) 70%)}
@@ -1961,6 +2012,11 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 .rg-wf input{flex:1;min-width:0;font:inherit;background:var(--k);color:var(--s4);border:0;border-radius:0;box-shadow:inset 0 0 0 2px var(--n2);padding:4px 6px}
 .rg-wf .rg-b{margin:0 0 4px;min-height:24px;padding:2px 8px}
 .rg-watch.fold #rgWMsgs,.rg-watch.fold .rg-wf{display:none}
+/* playing with someone watching: only this small button, inside the relic panel, so nothing of the game is covered */
+#rgSide{position:relative}
+.rg-wchip{position:absolute;right:6px;bottom:4px;margin:0!important;min-height:22px;padding:1px 7px;white-space:nowrap}
+.rg-wchip.new{color:var(--g3)}
+#rgSide.haschip .rg-info{padding-right:74px}
 /* ---------- 전투 무대 (stage.js): 배경 + 내 배 + 괴물이 한 화면에, 카메라는 .rg-cam 을 움직인다 ---------- */
 .rg-goal{padding:0!important;gap:0}
 .rg-goal>p{padding:4px 8px}
@@ -2031,6 +2087,8 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
 
 .rg-harbor{height:112px;flex:none;background:var(--k) center/760px 112px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 2px var(--k)}
 .rg-nextbox img{vertical-align:middle}
+
+@media (max-width:860px){#rogue .rg-goal:has(.rg-storm:not([hidden]))~.rg-arena .pboard.rgb .tray{height:128px!important}}
 /*RG-CSS-END*/
 /* 주사위 원정대 (raid-src/raid.css). 도트 모양은 요트 로그라이크의 규칙을 그대로 따른다: 2px 단위, 번지는 그림자·둥근 모서리 없음, 24색. */
 body.rdpx{--k:#0f1626;--n1:#1b2a44;--n2:#27466b;--n3:#2f6f8f;--t4:#4fa3a5;--t5:#9fd6c2;--w1:#2b1a1a;--w2:#4a2c22;--w3:#7a4a2a;--w4:#b0733a;--w5:#d9a05a;
@@ -2308,9 +2366,9 @@ body.rdpx .sitem,body.rdpx .sitem .pv,body.rdpx .tierb,body.rdpx .hotb{border-ra
 /* a phone: the two switches sit small on the scene's sky, so the party list keeps the screen for six members too */
 @media (max-width:860px){
   #raid{position:relative}
-  #raid .rd-opts{position:absolute;top:8px;left:10px;z-index:3;margin:0;display:flex;gap:6px}
+  #raid .rd-opts{position:absolute;top:5px;right:7px;left:auto;z-index:3;margin:0;display:flex;gap:4px}   /* top right, on the sky above the enemy: on the left they sat on the knights' heads */
   #raid .rd-opts .lg{display:none}
-  #raid .rd-opts .rg-b{min-height:20px;padding:0 5px;margin:0;line-height:20px;opacity:.9}
+  #raid .rd-opts .rg-b{min-height:16px;padding:0 4px;margin:0;line-height:16px;font-size:10px;opacity:.8}
 }
 /* the road: an enemy's first words, what the camp gave us, the camp's three choices */
 .rd-intent p.rd-say{color:var(--g3)}
@@ -2458,4 +2516,125 @@ button.rd-a.go{position:relative}
 body.rdpx .pboard.rgb:not(.big) .tray{display:none}
 body.rdpx .pboard.rgb:not(.big){padding:4px 6px;gap:2px}
 .rd-d{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;font-style:normal;font-size:16px;background:var(--s4);color:var(--k);box-shadow:0 0 0 2px var(--k),inset 0 -2px 0 0 var(--s2);margin:0 3px 0 2px;vertical-align:1px}
+/* ---------- 2026-12-07 one screen, no scrolling. The other members' boards are gone from the page: their five boxes are in the party window ---------- */
+body.rdpx .arena .bcol{display:none!important}
+.rd-d.e{background:var(--k);box-shadow:0 0 0 2px var(--n3)}
+@media (min-width:1041px) and (min-height:521px){
+  body.rdpx #app:has(#game:not([hidden])) #updBar{display:none}
+  body.rdpx #app:has(#game:not([hidden])){padding-bottom:64px}
+  #raid{margin-bottom:2px}
+  #raid .rd-scenewrap{height:clamp(200px,calc(100vh - 606px),444px)}
+  #raid .rd-scenewrap #rdScene{width:100%;height:100%;aspect-ratio:auto}
+  body.rdpx.rdwide .arena,body.rdpx.rdwide .arena[data-k],body.rdpx.rdwide .arena[data-k][data-n]{grid-template-columns:minmax(0,1fr) 400px minmax(0,1fr);grid-template-areas:"S M P";margin-top:0}
+  body.rdpx.rdwide #colM .pboard.rgb.big{max-width:none;margin:2px 2px 6px;padding:6px 8px;gap:4px}
+  body.rdpx.rdwide .pboard.rgb.big .tray{height:150px!important;aspect-ratio:auto}
+  body.rdpx.rdwide .pboard.rgb.big .pfoot{display:none}
+  body.rdpx.rdwide .pboard.rgb.big .controls .btn.rollb{font-size:16px;line-height:20px;padding:8px 28px}
+  body.rdwide .rd-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.rdwide .rd-a{min-height:40px}
+  body.rdpx.rdwide .sheetwrap>h3 small{display:none}
+  body.rdwide #rdParty{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+}
+@media (min-width:1041px) and (min-height:521px) and (max-height:859px){
+  body.rdpx #app:has(#game:not([hidden]))>header{display:none}
+  #raid .rd-scenewrap{height:clamp(200px,calc(100vh - 512px),444px)}
+}
+/* a small phone: the chat bar sits under the page instead of over the last row of actions */
+@media (max-width:860px) and (max-height:700px) and (orientation:portrait){
+  body.rdpx #app:has(#game:not([hidden])){padding-block:2px 4px}
+  body.rdpx #chatBar{position:static;transform:none;width:auto;margin:2px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  body.rdpx #app:has(#game:not([hidden])){padding-block:2px 4px}
+  body.rdpx #chatBar{position:static;transform:none;width:auto;margin:2px}
+}
+/* my dice board, compact: the tray keeps its shape (dice are cut off when it is too flat); the five boxes and the roll button share one row */
+@media (min-width:1041px) and (min-height:521px){
+  body.rdpx.rdwide .pboard.rgb.big{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h h" "t t" "s c";align-items:center;--d:40px}
+  body.rdpx.rdwide .pboard.rgb.big .phead{grid-area:h}
+  body.rdpx.rdwide .pboard.rgb.big .tray{grid-area:t;height:176px!important;--td:40px}
+  body.rdpx.rdwide .pboard.rgb.big .slots{grid-area:s;justify-content:flex-start;gap:4px}
+  body.rdpx.rdwide .pboard.rgb.big .controls{grid-area:c;justify-content:center}
+  body.rdpx.rdwide .pboard.rgb.big .rnote{display:none}
+}
+@media (min-width:1041px) and (min-height:521px) and (max-height:1000px){
+  #raid .rd-intent p.rd-say,#raid .rd-intent p.rd-next{display:none}
+}
+@media (min-width:1041px) and (min-height:521px){
+  body.rdwide .rd-a b i.f{display:none}body.rdwide .rd-a b i.s{display:inline}
+}
+@media (max-width:860px) and (max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){
+  body.rdpx .pboard.rgb.big{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h h" "t t" "s c";align-items:center;--d:30px}
+  body.rdpx .pboard.rgb.big .phead{grid-area:h}
+  body.rdpx .pboard.rgb.big .tray{grid-area:t;height:146px!important;--td:32px}
+  body.rdpx .pboard.rgb.big .slots{grid-area:s;justify-content:flex-start;gap:3px}
+  body.rdpx .pboard.rgb.big .controls{grid-area:c;justify-content:center}
+  body.rdpx .pboard.rgb.big .rnote{display:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  body.rdpx .pboard.rgb.big .tray{height:158px!important}
+}
+
+/* engravings at the camp: three across on a phone too, so the camp stays on one screen */
+@media (max-width:860px){.rd-camp.rd-eng{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.rd-camp.rd-eng .rg-b.rd-cp{margin:2px 0 6px;padding:2px 4px}.rd-camp.rd-eng .rg-b.rd-cp small{font-size:14px;line-height:15px}}
+
+/* ---- the camp ---- my six faces with their marks */
+.rd-dice6{margin:4px 0 0}
+.rd-faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:4px 0}
+.rd-face{display:grid;justify-items:center;gap:3px;padding:6px 2px 4px;background:var(--n1);box-shadow:0 0 0 2px var(--k)}
+.rd-face .rd-pd{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:54px;height:54px;padding:6px;gap:2px;background:#efe6cf;box-shadow:0 0 0 2px #0f1626,inset -4px -4px 0 0 #b9b3a6,inset 2px 2px 0 0 #fffaf0}
+.rd-face .rd-pd i{display:block;background:none;box-shadow:none}.rd-face .rd-pd i.p{background:#0f1626}
+.rd-face .mk{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:20px}
+.rd-face .mk i{font-style:normal;padding:0 5px;line-height:18px;color:#0f1626;box-shadow:0 0 0 2px #0f1626}
+.rd-face .mk .k-f{background:#e0533d;color:#fffaf0}.rd-face .mk .k-g{background:#4fa3a5}.rd-face .mk .k-h{background:#59b86a}
+.rd-face .mk i.new{display:none;background:#f4cf4a;color:#0f1626}
+.rd-face .mk i.new.on{display:inline;animation:rdMk .8s steps(2) infinite}
+.rd-face small{font-size:14px;line-height:15px;color:var(--s2);text-align:center}
+.rd-face.hit{box-shadow:0 0 0 2px var(--s2)}
+.rd-face.on{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k);background:var(--g1)}.rd-face.on small{color:var(--s4)}
+.rd-ex{color:var(--s3);margin:2px 0 0}.rd-ex b{color:var(--g3)}
+@keyframes rdMk{50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.rd-face .mk i.new.on{animation:none}}
+#rdIntent:has(.rd-eng [data-fc="0"]:hover) .rd-face[data-f="0"]{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k)}#rdIntent:has(.rd-eng [data-fc="0"]:hover) .rd-face[data-f="0"] .mk i.new{display:inline}
+#rdIntent:has(.rd-eng [data-fc="1"]:hover) .rd-face[data-f="1"]{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k)}#rdIntent:has(.rd-eng [data-fc="1"]:hover) .rd-face[data-f="1"] .mk i.new{display:inline}
+#rdIntent:has(.rd-eng [data-fc="2"]:hover) .rd-face[data-f="2"]{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k)}#rdIntent:has(.rd-eng [data-fc="2"]:hover) .rd-face[data-f="2"] .mk i.new{display:inline}
+#rdIntent:has(.rd-eng [data-fc="3"]:hover) .rd-face[data-f="3"]{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k)}#rdIntent:has(.rd-eng [data-fc="3"]:hover) .rd-face[data-f="3"] .mk i.new{display:inline}
+#rdIntent:has(.rd-eng [data-fc="4"]:hover) .rd-face[data-f="4"]{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k)}#rdIntent:has(.rd-eng [data-fc="4"]:hover) .rd-face[data-f="4"] .mk i.new{display:inline}
+#rdIntent:has(.rd-eng [data-fc="5"]:hover) .rd-face[data-f="5"]{box-shadow:0 0 0 2px var(--g3),0 0 0 4px var(--k)}#rdIntent:has(.rd-eng [data-fc="5"]:hover) .rd-face[data-f="5"] .mk i.new{display:inline}
+/* a phone: the faces stay small under the offers; the long greeting steps aside */
+@media (max-width:860px){#raid #rdIntent:has(.rd-eng)>.rd-say{display:none}#raid #rdIntent:has(.rd-eng) .rd-ch small{display:none}
+  .rd-faces{gap:2px}.rd-face{padding:3px 0 2px}.rd-face .rd-pd{width:30px;height:30px;padding:3px;gap:1px;box-shadow:0 0 0 2px #0f1626}.rd-face small{display:none}.rd-face .mk i{padding:0 2px;font-size:13px;line-height:15px}.rd-ex{font-size:14px;line-height:16px}}
+/* PC: the camp is a screen of its own. A low stage with the fire, then the three picks side by side, my dice under them, the party at the bottom. */
+@media (min-width:1041px) and (min-height:521px){
+  body.rdcamp #raid .rd-scenewrap{height:clamp(120px,calc(100vh - 800px),260px)}
+  body.rdcamp #raid .rd-intent{position:static;width:auto;max-width:none;margin:8px 2px 6px;padding:8px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+  body.rdcamp #raid .rd-intent>*{grid-column:1/-1}
+  body.rdcamp #raid .rd-intent>.rd-say{display:none}
+  body.rdcamp #raid .rd-intent>.rd-ch{grid-column:auto;grid-row:3;margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.rdcamp #raid .rd-intent>.rd-camp{grid-column:auto;grid-row:4;grid-template-columns:minmax(0,1fr);gap:0;align-content:start;margin:2px 0}
+  body.rdcamp #raid .rd-intent .rg-b.rd-cp{padding:2px 10px;margin:0 0 8px}
+  body.rdcamp #raid .rd-intent>.rd-dice6{grid-row:5}
+  body.rdcamp #raid .rd-intent>.rd-next{grid-row:6;margin:2px 0 0;display:block}
+  body.rdcamp .rd-face .rd-pd{width:64px;height:64px;padding:8px}
+  body.rdcamp .arena{display:block}
+  body.rdcamp .arena>*:not(#rdParty){display:none!important}
+  body.rdcamp #rdParty{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  body.rdcamp #raid .rd-bars{display:none}
+}
+
+/* a phone at the camp: a screen of its own too. The board and the action list step aside, every group is three across, the six faces sit under them. */
+@media (max-width:860px){
+  body.rdcamp.rdpx .arena{display:none!important}
+  body.rdcamp #raid .rd-scenewrap{max-height:84px;overflow:hidden}
+  body.rdcamp #raid .rd-scenewrap canvas{margin-top:-30px}
+  body.rdcamp #raid .rd-camp{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:1px 0}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp{margin:1px 0 5px;padding:1px 4px;grid-template-areas:"n" "d" "c";grid-template-columns:minmax(0,1fr);min-height:0}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp b{font-size:15px;line-height:17px}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp small{font-size:13px;line-height:14px}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp i{font-size:13px;line-height:13px}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp i:empty{display:none}
+  body.rdcamp #raid .rd-ch{margin:1px 0 0;line-height:18px}
+  body.rdcamp #raid .rd-dice6{margin:0}
+  body.rdcamp #raid .rd-ex{display:none}
+}
 

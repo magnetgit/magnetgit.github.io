@@ -1713,9 +1713,8 @@ function d3PreUse(a){
 // Roll dice idx of board b in view v in 3D. Returns {dur} or null (then the 2D animation is used).
 function d3Roll(v,b,idx){
   if(!d3on()||!v.el.isConnected)return null;
-  const W=v.tray.clientWidth,H=v.tray.clientHeight;
-  if(!v.probe){v.probe=document.createElement("div");v.probe.style.cssText="position:absolute;left:0;top:0;width:var(--td);height:0;visibility:hidden;pointer-events:none";v.tray.appendChild(v.probe)}
-  const d=v.probe.offsetWidth;if(W<60||H<40||d<8)return null;
+  const {W,H,d}=traySize(v);   // the remembered size (kept fresh by the resize watcher): measuring here forced a layout in the middle of the landing frame
+  if(W<60||H<40||d<8)return null;
   const Wu=W/d,Hu=H/d;
   const live=v.anim&&v.anim.live&&v.anim.bodies.length===idx.length?v.anim:null;
   // (if, against all odds, a die would stay in the cup, pour fresh dice onto the felt instead)
@@ -1765,7 +1764,9 @@ function d3Roll(v,b,idx){
   v.anim=a;D3.anims.add(a);d3Draw(a,a.start);
   if(!D3.loop){D3.loop=true;requestAnimationFrame(d3Loop)}
   // a clack for every real hit (die on die, floor or wall)
-  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;clack(t0+h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300)}}
+  if(ready()){const t0=S.ctx.currentTime,vol=isMine(v.cid)?1:.4;let lt=-1;const L=[];for(const h of sim.hits){if(h.t-lt<.04||h.t/a.rate<off/1000)continue;lt=h.t;L.push([h.t/a.rate-off/1000,Math.min(.6,h.s/16)*vol,2200+Math.random()*1300])}
+    // the sounds are still placed on the audio clock at the exact moment of each hit; they are just prepared a third of a second ahead, a few at a time, instead of all at once in the landing frame
+    L.sort((x,y)=>x[0]-y[0]);let k=0;const pump=()=>{if(a.done||!ready())return;const el=S.ctx.currentTime-t0;while(k<L.length&&L[k][0]<el+.35){clack(t0+L[k][0],L[k][1],L[k][2]);k++}if(k<L.length)setTimeout(pump,110)};pump()}
   return {dur:a.dur-off,rest:Math.max(0,rk*1000/60/a.rate-off)};
 }
 // Resting dice stay 3D: the last physics frame (or, for dice that did not just roll, a flat pose)
@@ -1863,6 +1864,8 @@ function syncTray(v,b,act,away){
   let trect=null;const TR=()=>trect||(trect=v.tray.getBoundingClientRect());
   const can=act&&b&&!rolling&&b.rolls>0&&b.rolls<3;
   let maxDur=0;const fly2d=[];
+  // asking a die for its running animations forces a style pass. Inside the loop below that came after each die had just been moved, so a landing paid for it five times (70-130 ms on a slow phone, the freeze at the start of a throw). Ask all five once, before anything is moved.
+  const preAn=landed&&sim3?v.dieEls.map(e=>e.isConnected?e.getAnimations():[]):null;
   for(let i=0;i<5;i++){
     const el=v.dieEls[i];
     el.classList.toggle("can",!!can);el.disabled=!can;
@@ -1879,7 +1882,7 @@ function syncTray(v,b,act,away){
     if(el.parentNode!==v.tray)v.tray.appendChild(el);
     el.style.left=p.x+"%";el.style.top=p.y+"%";el.style.setProperty("--r",p.r+"deg");
     el.style.visibility=v.anim&&v.anim.hide.has(i)?"hidden":"";
-    if(landed&&b.mask[i]&&sim3){el.getAnimations().forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
+    if(landed&&b.mask[i]&&sim3){preAn[i].forEach(a=>a.cancel());face(el,b.dice[i]);maxDur=Math.max(maxDur,sim3.dur)}
     else if(landed&&b.mask[i]){
       const dur=reduced?220:Math.round((780+i*70)/(v.cid===myCid&&opsFast()?1.8:1));maxDur=Math.max(maxDur,dur);
       const dx=(0.14-p.x/100)*TR().width,dy=(0.5-p.y/100)*TR().height;
@@ -3714,6 +3717,24 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"0.9.1",time:"13:17",date:"2026.12.07",items:[
+    "휴대폰에서도 야영지와 쉼터가 한 화면에 들어와요. 고를 것 세 묶음이 세 칸씩 나란히 있고, 그 아래에 내 주사위 여섯 면이 나와요.",
+  ]},
+  {ver:"0.9",time:"12:24",date:"2026.12.07",items:[
+    "주사위 각인이 생겼어요. 야영지와 쉼터에서 내 주사위 한 면에 불, 방패, 약초 가운데 하나를 새겨요.",
+    "새긴 면의 숫자 칸을 쓰면 그 눈 주사위 하나마다 효과가 붙어요. 불은 공격 +3, 방패는 방어 +4, 약초는 회복 +3이에요. 같은 면에 겹쳐 새길 수 있어요.",
+    "야영지에서 고르는 것이 셋이 됐어요. 함께 하나, 내 강화 하나, 각인 하나예요.",
+    "PC에서는 야영지와 쉼터가 따로 된 화면으로 나와요. 내 주사위 여섯 면이 크게 보이고, 각인을 고르면 어느 면이 어떻게 바뀌는지 바로 보여요.",
+    "각인만큼 적이 조금 세졌어요. 야영지 뒤에 만나는 적은 체력이 6% 많고, 둘째 지역 적은 22% 많아요(전에는 15%).",
+  ]},
+  {ver:"0.8",time:"11:12",date:"2026.12.07",items:[
+    "화면을 내리지 않아도 돼요. 무대, 주사위 판, 행동 목록이 PC와 휴대폰 모두 한 화면에 들어와요.",
+    "주사위 판이 납작해졌어요. 고정 칸 다섯 개와 흔들기 버튼이 한 줄에 있어요.",
+    "다른 대원의 주사위 판이 없어지고, 원정대 창에 대원마다 주사위 다섯 칸이 나와요.",
+    "PC에서 행동 목록이 세 줄로 줄었어요.",
+    "휴대폰에서 음악, 번쩍임 버튼이 기사를 가리지 않게 오른쪽 위로 옮기고 작게 했어요.",
+    "싸움의 규칙과 숫자는 그대로예요.",
+  ]},
   {ver:"0.7",time:"10:36",date:"2026.12.07",items:[
     "PC 화면을 새로 짰어요. 무대가 화면 폭 전체로 넓어지고 적이 두 배로 커졌어요. 그 아래에 행동 목록, 내 주사위, 원정대 창이 나란히 있어요.",
     "휴대폰은 종류마다 화면이 달라요. 작은 폰, 보통 폰, 큰 폰, 태블릿, 가로로 든 폰에 맞춰 무대와 주사위 판, 행동 목록 크기를 따로 맞췄어요.",
@@ -6283,6 +6304,7 @@ SCENES.bigbang={
   init(w,h){const u=this.u=uOf(h);this.sp=Math.max(w,h)/9;
     this.L=stLayer(w,h,c=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a2203");g.addColorStop(.45,"#1f0d03");g.addColorStop(1,"#070302");c.fillStyle=g;c.fillRect(0,0,w,h);
       c.globalAlpha=.45;c.drawImage(bbMottle(w,h,71,["255,190,90","255,140,50","230,100,40","255,225,160"],26),0,0);c.globalAlpha=1;
+      c.globalAlpha=.26;c.drawImage(bbMottle(w,h,93,["200,110,255","110,170,255","255,120,190"],16),0,0);c.globalAlpha=1;   // cooler clouds in the warm glow: depth, so the scene is not one flat brown
       {const g2=c.createRadialGradient(w*.12,h*.1,0,w*.12,h*.1,Math.max(w,h)*.9);g2.addColorStop(0,"rgba(255,214,140,.34)");g2.addColorStop(.4,"rgba(255,150,60,.10)");g2.addColorStop(1,"rgba(255,120,40,0)");c.fillStyle=g2;c.fillRect(0,0,w,h)}
       const R=stRand(72);for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,235,190,${R(.12,.7)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}});
     this.gal=[40,26,50,16].map(hh=>bbGal(Math.round(96*u),hh))},
@@ -6296,8 +6318,8 @@ SCENES.bigbang={
     for(let j=-ny;j<=ny;j++){const a=(j&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(0,cy+j*sp);c.lineTo(w,cy+j*sp);c.stroke()}
     // galaxies ride on the grid and drift apart with it
     for(let k=-nx;k<=nx;k++)for(let j=-ny;j<=ny;j++){if(!k&&!j)continue;let a=k,b=j;while(!(a&1)&&!(b&1)){a>>=1;b>>=1}const hv=bbHash(a,b);if(hv>.5)continue;
-      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.6+bbHash(a+3,b+3)*.8);
-      c.globalAlpha=al*(.75+.25*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
+      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.95+bbHash(a+3,b+3)*1.0);
+      c.globalAlpha=al*(.88+.12*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
     c.globalAlpha=1;c.restore()}};
 // ----- 이름 등록 -----
 Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"voyage"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"blackflag"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"horizon"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"genesis"}});
@@ -7252,6 +7274,27 @@ if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="fu
       return fxGo()}
     return base(L,fx,x,y,s)}}
 }
+/* ===== 주사위 효과 리메이크 2 (2026-12-07): 별·초신성·빅뱅이 모두 "퍼지는 고리"였다. 별 = 별똥별이 주사위로 떨어짐, 빅뱅 = 한 점에서 소용돌이 은하가 풀려 나감, 초신성 = 충격파 고리(그대로) ===== */
+if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"&&SKIN.stars){
+  SKIN.stars.land="mshower";if(SKIN.bigbang)SKIN.bigbang.land="bang2";
+  {const base=fxDraw;fxDraw=function(x,p){if(p.k!=="mstreak")return base(x,p);
+    const f=p.t/p.life,l=p.len*(1-f*.3),n=Math.hypot(p.vx,p.vy)||1,ux=p.vx/n,uy=p.vy/n;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=f<.8?1:1-(f-.8)/.2;
+    const g=x.createLinearGradient(p.x,p.y,p.x-ux*l,p.y-uy*l);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(160,150,255,0)");x.strokeStyle=g;x.lineWidth=p.w;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-ux*l,p.y-uy*l);x.stroke();x.restore()}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land;
+    if(ld==="mshower"){
+      for(let i=0;i<5;i++){const life=fxR(.22,.5),ox=-fxR(1.1,1.9)*s+fxR(-.3,.3)*s,oy=-fxR(1.3,2.1)*s,tx=x+fxR(-.3,.3)*s,ty=y+fxR(-.3,.3)*s;
+        fxAdd(L,{k:"mstreak",x:tx+ox,y:ty+oy,vx:-ox/life,vy:-oy/life,life,len:fxR(.7,1.2)*s,w:Math.max(1,fxR(1.4,2.4)*k)})}
+      for(let i=0;i<7;i++){const a=fxR(0,6.283);fxSpawn(L,"star",x+Math.cos(a)*s*.35,y+Math.sin(a)*s*.35,Math.cos(a)*400,Math.sin(a)*400,s,sk.col)}
+      return fxGo()}
+    if(ld==="bang2"){const dir=Math.random()<.5?1:-1;
+      fxAdd(L,{k:"flash",x,y,vx:0,vy:0,life:.22,sz:.9*s});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.8,sz:.15*s,grow:1.5*s,w:2.2});
+      for(let arm=0;arm<2;arm++)for(let i=0;i<14;i++){const t=i/14,a=arm*Math.PI+t*3.6*dir+fxR(-.12,.12),sp=(70+t*230)*k;   // two arms: the further along the arm, the faster outward, with a sideways push so the arms wind
+        fxAdd(L,{k:"bbmat",x:x+Math.cos(a)*s*.15,y:y+Math.sin(a)*s*.15,vx:Math.cos(a)*sp-Math.sin(a)*dir*90*k,vy:Math.sin(a)*sp+Math.cos(a)*dir*90*k,dr:2.1,life:fxR(.8,1.3),sz:fxR(1,2.1)*k,rot:fxR(0,6.283),vr:fxR(-2,2)})}
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
+/* 용의 화산 테마는 이 파일에서 뒤늦게 등록된다. 페이지가 열릴 때의 첫 적용(applySiteTheme)은 그보다 앞이라, 화산을 쓰는 사람은 새로 열 때마다 기본 화면이 먼저 보였다(로그인 정보가 올 때까지, 로그인 안 했으면 계속). 등록 뒤에 한 번 더 적용한다. */
+try{if(store.get("yd-site-mine")==="volcano"&&ST.key!=="volcano")applySiteTheme("volcano")}catch(e){}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -8206,13 +8249,33 @@ const RD_CAMP={short:{n:"지름길",d:"다음 적 체력 15% 줄이기"},trap:{n
   horn:{n:"뿔피리",d:"남은 원정 동안 되받아치기가 두 배"},map:{n:"낡은 지도",d:"다음 지역의 적 모두 체력 10% 줄이기"}};
 /* the regions, in order: after a region's boss the party rests (full health, a relic) and goes on to the next one with new boards and 12 new turns */
 const RD_CHAIN=["boar","drake"];
-const RD_DEEP=.15;   // a region reached by going on is tougher: its enemies have this much more health per region crossed
+const RD_DEEP=.22;   // a region reached by going on is tougher: its enemies have this much more health per region crossed
 const rdNextB=b=>{const i=RD_CHAIN.indexOf(b);return i>=0&&i<RD_CHAIN.length-1?RD_CHAIN[i+1]:""};
 const rdRel=(R,cid)=>{const a=((R&&R.rl&&R.rl[cid])||[]).filter(k=>k!=="crit");if(R&&R.ctr)a.push("horn");if(R&&R.cuta)a.push("map");return[...new Set(a)].sort().join(",")};   // upgrades and relics seen on the body
 const rdCtr=R=>(R&&R.ctr)||RD_CTR;
-const rdMo=(R,cid)=>{const m=(R&&R.md&&R.md[cid])||{};return{sh:(R&&R.sh&&R.sh[cid])|0,bl:m.bl|0,he:m.he|0}};   // what one member's relics add to an action
+const rdMo=(R,cid)=>{const m=(R&&R.md&&R.md[cid])||{};return{sh:(R&&R.sh&&R.sh[cid])|0,bl:m.bl|0,he:m.he|0,en:(R&&R.en&&R.en[cid])||null}};   // what one member's relics add to an action
 const RD_SELF={whet:{n:"숫돌",d:"남은 원정 동안 내 숫자 칸(1~6) 공격 +2"},crit:{n:"급소",d:"다음 적 첫 턴에 내 피해 1.5배"},band:{n:"붕대",d:"내 체력 +15"},
   grip:{n:"방패 끈",d:"남은 원정 동안 내 방어 +8"},charm:{n:"회복 부적",d:"남은 원정 동안 내 회복 +8"},heart:{n:"용사의 심장",d:"내 최대 체력과 체력 +12"}};
+/* engravings: at every camp each member cuts one mark into one face of their own dice. A number box then gives, for every die showing that face, the mark's bonus. Marks pile up. */
+const RD_ENG={f:{n:"불",t:"공격",v:3},g:{n:"방패",t:"방어",v:4},h:{n:"약초",t:"회복",v:3}};
+const RD_ENG_HP=1.06;   // enemies met after a camp are this much tougher, to pay for the engravings
+const rdEngOk=k=>typeof k==="string"&&k.length===2&&!!RD_ENG[k[0]]&&k[1]>="0"&&k[1]<="5";
+const rdEngTxt=k=>`${+k[1]+1}의 면 · ${RD_ENG[k[0]].n}`,rdEngD=k=>`${+k[1]+1} 칸: 그 눈 하나당 ${RD_ENG[k[0]].t} +${RD_ENG[k[0]].v}`;
+const RD_PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+/* my six faces with their marks; an offer shows on its face as a mark to come (lit when chosen, or while the pointer is on the offer) */
+function rdDiceHtml(R,cid,offers,chosen){
+  const en=(R.en&&R.en[cid])||{};let h=`<div class="rd-dice6"><p class="rd-ch">내 주사위 <small>여섯 면 · 새긴 면의 숫자 칸을 쓸 때 그 눈 하나마다 효과가 붙어요</small></p><div class="rd-faces">`;
+  for(let f=0;f<6;f++){const e=en[f]||{},hit=(offers||[]).filter(k=>+k[1]===f),on=chosen&&+chosen[1]===f;
+    const tot={f:e.f|0,g:e.g|0,h:e.h|0};if(on)tot[chosen[0]]++;
+    const sum=["f","g","h"].filter(k=>tot[k]).map(k=>RD_ENG[k].t+" +"+tot[k]*RD_ENG[k].v).join(" · ");
+    h+=`<div class="rd-face${on?" on":""}${hit.length?" hit":""}" data-f="${f}"><div class="rd-pd">${[0,1,2,3,4,5,6,7,8].map(i=>`<i${RD_PIP[f+1].includes(i)?' class="p"':""}></i>`).join("")}</div><div class="mk">`
+      +["f","g","h"].filter(k=>e[k]).map(k=>`<i class="k-${k}">${RD_ENG[k].n}${e[k]>1?"×"+e[k]:""}</i>`).join("")
+      +hit.map(k=>`<i class="k-${k[0]} new${chosen===k?" on":""}">＋${RD_ENG[k[0]].n}</i>`).join("")
+      +`</div><small>${sum?"눈 하나당 "+sum:"각인 없음"}</small></div>`}
+  if(chosen){const f=+chosen[1],v=f+1,e=en[f]||{},t={f:e.f|0,g:e.g|0,h:e.h|0},b=x=>["f","g","h"].filter(k=>x[k]).map(k=>RD_ENG[k].t+" +"+2*x[k]*RD_ENG[k].v).join(" · ")||"덧붙는 것 없음",t2=Object.assign({},t);t2[chosen[0]]++;
+    h+=`</div><p class="rd-ex">예: ${v}이(가) 두 개 나온 채 ${v} 칸을 쓰면 · 지금 ${b(t)} → 새긴 뒤 <b>${b(t2)}</b></p></div>`}
+  else h+=`</div><p class="rd-ex">각인을 고르면 그 면이 어떻게 바뀌는지 여기에 나와요.</p></div>`;
+  return h}
 const RD_CTR=.5;   // a knight whose own guard covers the whole blow gives this share of it back
 const rdUp=(R,cid)=>!R||!R.hp||(R.hp[cid]|0)>0;   // still standing?
 function rdSum(R){let a=0,b=0;for(const c in R.hp){a+=Math.max(0,R.hp[c]);b+=R.hm[c]}R.th=a;R.tm=b}
@@ -8223,9 +8286,10 @@ function rdCampOpen(R){
   // a camp gives back half of what was lost (the fallen get up with half their health); the rest after a boss gives back everything
   for(const c in R.hp)R.hp[c]=rest?R.hm[c]:R.hp[c]<=0?Math.ceil(R.hm[c]/2):R.hp[c]+Math.floor((R.hm[c]-R.hp[c])/2);
   rdSum(R);
-  R.camp={i:R.ei|0,o:rest?["horn","map","feast"]:["short","trap","feast"],s:own,rest:rest?1:0};R.nx="";R.ph="camp";
+  const eg=[];while(eg.length<3){const k="fgh"[Math.floor(Math.random()*3)]+Math.floor(Math.random()*6);if(!eg.includes(k))eg.push(k)}
+  R.camp={i:R.ei|0,o:rest?["horn","map","feast"]:["short","trap","feast"],s:own,e:eg,rest:rest?1:0};R.nx="";R.ph="camp";
 }
-function rdCampDone(R,key,selfs){   // key: the party's pick; selfs: cid -> each member's own pick
+function rdCampDone(R,key,selfs,engs){   // key: the party's pick; selfs: cid -> each member's own pick
   const rest=!!(R.camp&&R.camp.rest),nb=rest?rdNextB(R.b):"";
   for(const c in R.hp)if(R.hp[c]<=0)R.hp[c]=Math.ceil(R.hm[c]/2);   // (a state made without rdCampOpen: nobody stays down)
   if(key==="short")R.cut=.85;else if(key==="trap")R.trap=true;else if(key==="feast")for(const c in R.hp){R.hm[c]+=10;R.hp[c]+=10}
@@ -8234,12 +8298,13 @@ function rdCampDone(R,key,selfs){   // key: the party's pick; selfs: cid -> each
   for(const c in (selfs||{})){const k=selfs[c];if(!(c in R.gear))continue;const m=R.md[c]||(R.md[c]={});if(RD_SELF[k]){R.rl=R.rl||{};(R.rl[c]=R.rl[c]||[]).push(k)}
     if(k==="whet")R.sh[c]=(R.sh[c]|0)+2;else if(k==="crit")R.cr[c]=1;else if(k==="band")R.hp[c]=Math.min(R.hm[c],R.hp[c]+15);
     else if(k==="grip")m.bl=(m.bl|0)+8;else if(k==="charm")m.he=(m.he|0)+8;else if(k==="heart"){R.hm[c]+=12;R.hp[c]+=12}}
+  R.en=R.en||{};for(const c in (engs||{})){const k=engs[c];if(!(c in R.gear)||!rdEngOk(k)||(R.camp&&R.camp.e&&!R.camp.e.includes(k)))continue;const e=R.en[c]||(R.en[c]={}),q=e[k[1]]||(e[k[1]]={});q[k[0]]=(q[k[0]]|0)+1}
   rdSum(R);
   R.cl=(Array.isArray(R.cl)?R.cl:[]).concat(RD_CAMP[key]?key:"");
   // the next enemy: what spilled over the last one counts for half
   if(nb){R.done=(Array.isArray(R.done)?R.done:[]).concat(R.b);R.b0=Object.assign({},R.by);R.b=nb;R.leg=(R.leg|0)+1;R.ei=0;R.t=0;R.over=0;R.last=null}   // the next region
   else R.ei=(R.ei|0)+1;
-  R.st=0;const E=rdFoe(R),full=Math.round(E.hp*R.n*(R.cut||1)*(R.cuta||1)*(1+RD_DEEP*(R.leg|0)));R.bm=full;R.bh=Math.max(1,full-Math.floor((R.over|0)/2));R.cut=1;R.over=0;R.camp=null;R.ph="pl";
+  R.st=0;const E=rdFoe(R),full=Math.round(RD_ENG_HP*E.hp*R.n*(R.cut||1)*(R.cuta||1)*(1+RD_DEEP*(R.leg|0)));R.bm=full;R.bh=Math.max(1,full-Math.floor((R.over|0)/2));R.cut=1;R.over=0;R.camp=null;R.ph="pl";
 }
 function rdCampTally(R,votes,host){   // votes: cid -> key
   const cnt={};let top=0;for(const c in votes){const k=votes[c];if(R.camp.o.includes(k)){cnt[k]=(cnt[k]||0)+1;top=Math.max(top,cnt[k])}}
@@ -8250,7 +8315,7 @@ const rdGearOk=g=>typeof g==="string"&&!!RD_GEAR[g];
 function rdAct(c,pts,gear,mo){   // mo: rdMo() of the member (or just the whetstone's number)
   const a={dmg:0,blk:0,heal:0,stun:false,k:"miss"},m=mo&&typeof mo==="object"?mo:{sh:mo|0};
   if(!pts)return a;
-  if(c<6){a.dmg=pts+(gear==="sword"?3:gear==="dual"?4:0)+(m.sh|0);a.k="atk"}
+  if(c<6){a.dmg=pts+(gear==="sword"?3:gear==="dual"?4:0)+(m.sh|0);a.k="atk";const e=m.en&&m.en[c];if(e){const n=Math.round(pts/(c+1));a.dmg+=n*RD_ENG.f.v*(e.f|0);a.blk+=n*RD_ENG.g.v*(e.g|0);a.heal+=n*RD_ENG.h.v*(e.h|0)}}
   else if(c===6){if(gear==="powder"){a.dmg=Math.round(pts*1.5);a.k="atk"}else{a.heal=gear==="herb"?Math.round(pts*1.5):gear==="dual"?Math.round(pts/2):pts;a.k="heal"}}
   else if(c===7){a.dmg=pts*(gear==="hammer"?3:2);a.k="atk"}
   else if(c===8){if(gear==="chalice"){a.heal=30;a.k="heal"}else{a.blk=gear==="shield"?40:gear==="dual"?10:25;a.k="blk"}}
@@ -8350,7 +8415,9 @@ function rdSim(b,gears,games,camp){   // camp: undefined = bots choose by the st
       rdStep(R,cids.map(c=>({cid:c})),picks);
       if(R.ph==="rv"&&(R.nx==="camp"||R.nx==="rest")){rdCampOpen(R);const low=R.th<R.tm*.5,o=camp&&typeof camp==="object"?camp:{},leg=R.leg|0;
         const key=camp==="none"?"":o.k||(R.camp.rest?"map":low?"feast":"short"),sf={},want=(low?["band","heart"]:[]).concat(["whet","crit","heart","grip","charm","band"]);
-        if(camp!=="none")for(const c of cids)sf[c]=o.s==null?want.find(x=>R.camp.s.includes(x)):o.s;rdCampDone(R,key,sf);
+        if(camp!=="none")for(const c of cids)sf[c]=o.s==null?want.find(x=>R.camp.s.includes(x)):o.s;
+        const eg={};if(camp!=="none"&&o.e!=="")for(const c of cids){const lo=R.hp[c]<R.hm[c]*.6,w=k=>k[0]==="f"?3:k[0]==="g"?2.4:lo?3:1.8;eg[c]=R.camp.e.slice().sort((a,b)=>w(b)-w(a))[0]}
+        rdCampDone(R,key,sf,eg);
         if((R.leg|0)!==leg)cids.forEach(c=>used[c]=new Set())}
       else if(R.ph==="rv")R.ph="pl";
     }
@@ -8406,9 +8473,10 @@ function rdPicked(b,t){return !!(b&&Array.isArray(b.rd)&&b.rd.indexOf(t)>=0)}
 // camp picks ride on each member's own board (b.cv = {i: which camp, k: the party vote, s: the own pick}), like the turn a box was used
 function rdCampVotes(R){const v={};if(!R||!R.camp)return v;for(const p of G.players){const b=boardOf(p.cid),c=b&&b.cv;if(c&&c.i===R.camp.i&&R.camp.o.includes(c.k))v[p.cid]=c.k}return v}
 function rdCampSelfs(R){const v={};if(!R||!R.camp)return v;for(const p of G.players){const b=boardOf(p.cid),c=b&&b.cv;if(c&&c.i===R.camp.i&&RD_SELF[c.s])v[p.cid]=c.s}return v}
+function rdCampEngs(R){const v={};if(!R||!R.camp||!R.camp.e)return v;for(const p of G.players){const b=boardOf(p.cid),c=b&&b.cv;if(c&&c.i===R.camp.i&&R.camp.e.includes(c.e))v[p.cid]=c.e}return v}
 function rdCampVote(k,own){
-  if(!G||!G.raid||G.phase!=="play"||G.raid.ph!=="camp"||!G.raid.camp||!seated()||!(own?RD_SELF[k]:G.raid.camp.o.includes(k)))return;
-  const b0=boardOf(myCid);if(!b0)return;const b=clone(b0),i=G.raid.camp.i,o=b.cv&&b.cv.i===i?b.cv:{};b.cv={i,k:own?o.k||"":k,s:own?k:o.s||""};setBoard(myCid,b);try{rgSfx("pick")}catch(e){}
+  if(!G||!G.raid||G.phase!=="play"||G.raid.ph!=="camp"||!G.raid.camp||!seated()||!(own===2?(G.raid.camp.e||[]).includes(k):own?RD_SELF[k]:G.raid.camp.o.includes(k)))return;
+  const b0=boardOf(myCid);if(!b0)return;const b=clone(b0),i=G.raid.camp.i,o=b.cv&&b.cv.i===i?b.cv:{};b.cv={i,k:own?o.k||"":k,s:own===1?k:o.s||"",e:own===2?k:o.e||""};setBoard(myCid,b);try{rgSfx("pick")}catch(e){}
 }
 function raidStamp(b,c){if(!G||!G.raid)return;b.rd=Array.isArray(b.rd)?b.rd.slice(0,12):[];for(let i=0;i<12;i++)if(b.rd[i]===undefined)b.rd[i]=null;b.rd[c]=G.raid.t}
 function rdSee(){if(!G||!G.raid)return 0;const k=G.gid+":"+G.raid.t+":"+G.raid.ph;if(rdSeen.k!==k)rdSeen={k,at:Date.now()};return Date.now()-rdSeen.at}
@@ -8426,8 +8494,8 @@ function raidTick(){
   if(mode!=="online"||dutyCid()!==myCid)return;
   if(R.ph==="rv"){if(age>=rdRvMs(R)){const ng=clone(G);if(ng.raid.nx==="camp"||ng.raid.nx==="rest")rdCampOpen(ng.raid);else ng.raid.ph="pl";commitG(ng)}return}
   if(R.ph==="camp"&&R.camp){
-    const here=G.players.filter(p=>!isAway(p.cid)),votes=rdCampVotes(R),selfs=rdCampSelfs(R);
-    if((here.length&&here.every(p=>votes[p.cid]&&selfs[p.cid]))||age>=RD_CAMP_MS+1500){const ng=clone(G),leg=R.leg|0;rdCampDone(ng.raid,rdCampTally(R,votes,ownerCid()),selfs);if((ng.raid.leg|0)!==leg)ng.gid=rid();   // a new region is a new game for the boards (12 new boxes) and for the dice referee
+    const here=G.players.filter(p=>!isAway(p.cid)),votes=rdCampVotes(R),selfs=rdCampSelfs(R),engs=rdCampEngs(R);
+    if((here.length&&here.every(p=>votes[p.cid]&&selfs[p.cid]&&(!R.camp.e||engs[p.cid])))||age>=RD_CAMP_MS+1500){const ng=clone(G),leg=R.leg|0;rdCampDone(ng.raid,rdCampTally(R,votes,ownerCid()),selfs,engs);if((ng.raid.leg|0)!==leg)ng.gid=rid();   // a new region is a new game for the boards (12 new boxes) and for the dice referee
       commitG(ng)}
     return;
   }
@@ -8659,7 +8727,7 @@ document.addEventListener("click",e=>{
   const hs=e.target.closest("[data-hshop]");
   if(hs&&!hs.disabled){SHOP.kind="rhat";openShop();return}
   const cp=e.target.closest("[data-camp]");
-  if(cp&&!cp.disabled){rdCampVote(cp.dataset.camp,cp.dataset.own==="1");return}
+  if(cp&&!cp.disabled){rdCampVote(cp.dataset.camp,cp.dataset.own==="2"?2:cp.dataset.own==="1"?1:0);return}
   const lh=e.target.closest("[data-hh]");
   if(lh&&!lh.disabled&&rdHatOk(+lh.dataset.hh)){rdLook.h=+lh.dataset.hh;rdLookSave();try{rgSfx("pick")}catch(_){}render();return}
   if(e.target.closest("#rdMusBtn")){rdMus=!rdMus;store.set("rd-mus",rdMus?"on":"off");unlock();rdMusSync();if(typeof bgmRefresh==="function")bgmRefresh();toast(rdMus?"원정 음악을 켰어요."+(S.on?"":" (소리가 꺼져 있어요)"):"원정 음악을 껐어요.");render()}
@@ -8750,7 +8818,8 @@ function rdFoeFx(x,fr,f,bx,by,bw,bh,gy,pl,pr){
 // which screen this is: a wide PC stage or the phone's; the party window sits beside my dice on a PC, under the scene on a phone
 const rdWideMq=matchMedia("(min-width:1041px) and (min-height:521px)");
 function rdFit(cv){
-  const wide=rdWideMq.matches,w=wide?642:384,h=wide?222:150;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.__bt=cv.__tt=null}
+  const wide=rdWideMq.matches,wr=cv.parentNode,w=wide?642:384;let h=wide?222:150;if(wide&&wr&&wr.clientWidth>0&&wr.clientHeight>0)h=Math.max(150,Math.min(222,2*Math.round(321*wr.clientHeight/wr.clientWidth)));   // a PC's stage is as tall as the screen leaves room for
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.__bt=cv.__tt=null}
   const pt=$("rdParty"),ar=document.querySelector(".arena"),rd=$("raid");if(pt&&ar&&rd){const want=wide?ar:rd;if(pt.parentNode!==want)want.appendChild(pt)}
   if(document.body.classList.contains("rdwide")!==wide)document.body.classList.toggle("rdwide",wide);
 }
@@ -8856,11 +8925,11 @@ function rdScene(){
   if(cv.__tt!==tt){cv.__tt=tt;$("rdTeamHp").textContent=tt;$("rdTeamBar").style.width=100*thS/R.tm+"%";$("rdTeamBar").parentNode.style.setProperty("--lag",100*thS/R.tm+"%")}
   // the result lines appear as each part is replayed
   if(L){const ps=document.querySelectorAll("#rdIntent p[data-at]");for(const el of ps){const on=!play||u>=+el.dataset.at;if(el.__on!==on){el.__on=on;el.classList.toggle("wait",!on)}}}
-  document.body.classList.toggle("rdplay",play&&u<rdAnim.end);
+  document.body.classList.toggle("rdplay",play&&u<rdAnim.end);{const cm=!!(G&&G.raid&&G.phase==="play"&&G.raid.ph==="camp");if(document.body.classList.contains("rdcamp")!==cm)document.body.classList.toggle("rdcamp",cm)}
 }
 // the enemies on the way: the boss's picture, smaller (and tinted)
 function rdFoePx(R,face){
-  const E=rdFoe(R),cv=$("rdScene"),Z=1.5*(cv&&cv.width>500?2:1);return RDPX.boss(R.b,face,+(Z*E.sz).toFixed(3),Math.max(0,Math.min(2,R.ei|0)));   // each stage has its own look now (no tint)
+  const E=rdFoe(R),cv=$("rdScene"),Z=1.5*(cv&&cv.width>500?(cv.height>=204?2:1.5):1);return RDPX.boss(R.b,face,+(Z*E.sz).toFixed(3),Math.max(0,Math.min(2,R.ei|0)));   // each stage has its own look now (no tint)
   const src=null;   // drawn at its own size, not shrunk from the boss's picture
   const id="f"+R.b+(R.ei|0)+face;if(RDPX._c[id])return RDPX._c[id];
   const c=document.createElement("canvas");c.width=src.width;c.height=src.height;const x=c.getContext("2d");x.drawImage(src,0,0);
@@ -8870,7 +8939,7 @@ function rdFoePx(R,face){
 function rdPlayLoop(){
   if(rdAnim.raf)return;
   rdAnim.raf=requestAnimationFrame(function rdFr(t){
-    rdAnim.raf=0;if(!G||!G.raid||!mode){document.body.classList.remove("rdplay");return}
+    rdAnim.raf=0;if(!G||!G.raid||!mode){document.body.classList.remove("rdplay");document.body.classList.remove("rdcamp");return}
     if(t-rdAnim.last>=30){rdAnim.last=t;try{rdScene()}catch(e){}}
     if(Date.now()<rdAnim.until)rdAnim.raf=requestAnimationFrame(rdFr);else{try{rdScene();render()}catch(e){}}
   });
@@ -8901,11 +8970,12 @@ function raidRender(){
   const eff=[];if(rdShOf(R,myCid))eff.push("내 숫돌: 숫자 칸 +"+rdShOf(R,myCid));if(R.cr&&R.cr[myCid]&&!(R.st|0))eff.push("내 급소: 이번 턴 피해 1.5배");if(R.trap&&!(R.st|0))eff.push("덫: 이번 턴 적 공격 막음");{const m=rdMo(R,myCid);if(m.bl)eff.push("내 방어 +"+m.bl);if(m.he)eff.push("내 회복 +"+m.he)}if(R.ctr)eff.push("뿔피리: 되받아치기 두 배");
   let h="";
   if(G.phase==="play"&&R.ph==="camp"&&R.camp){
-    const votes=rdCampVotes(R),selfs=rdCampSelfs(R),mine=votes[myCid],own=selfs[myCid],cnt={},dis=seated()?"":" disabled";for(const c in votes)cnt[votes[c]]=(cnt[votes[c]]||0)+1;
-    h=`<p class="rd-say">${R.camp.rest?"쉼터에 닿았어요. 모두 체력을 다 채웠어요. 유물을 챙기고 다음 지역으로 가요. 12턴과 칸 12개를 새로 받아요.":"야영지에서 숨을 돌려요. 잃은 체력의 절반을 되찾았어요."}</p><div class="rd-ih"><b>${R.camp.rest?"쉼터":"야영지"} · 함께 하나, 각자 하나</b><span class="sp"></span><span id="rdClock" class="rd-clock"></span></div><p class="rd-ch">함께 고르기 <small>가장 많이 고른 것, 같으면 방장이 고른 것</small></p><div class="rd-camp">`
+    const votes=rdCampVotes(R),selfs=rdCampSelfs(R),engs=rdCampEngs(R),myE=engs[myCid],cnt={},mine=votes[myCid],own=selfs[myCid],dis=seated()?"":" disabled";for(const c in votes)cnt[votes[c]]=(cnt[votes[c]]||0)+1;
+    h=`<p class="rd-say">${R.camp.rest?"쉼터에 닿았어요. 모두 체력을 다 채웠어요. 유물을 챙기고 다음 지역으로 가요. 12턴과 칸 12개를 새로 받아요.":"야영지에서 숨을 돌려요. 잃은 체력의 절반을 되찾았어요."}</p><div class="rd-ih"><b>${R.camp.rest?"쉼터":"야영지"} · 함께 하나, 강화 하나, 각인 하나</b><span class="sp"></span><span id="rdClock" class="rd-clock"></span></div><p class="rd-ch">함께 고르기 <small>가장 많이 고른 것, 같으면 방장이 고른 것</small></p><div class="rd-camp">`
       +R.camp.o.map(k=>`<button type="button" class="rg-b rd-cp${mine===k?" on":""}" data-camp="${k}"${dis}><b>${RD_CAMP[k].n}</b><small>${RD_CAMP[k].d}</small><i>${cnt[k]?cnt[k]+"명":""}</i></button>`).join("")
       +`</div><p class="rd-ch">내 강화 <small>나만 받는 것</small></p><div class="rd-camp">`
       +(R.camp.s||Object.keys(RD_SELF)).map(k=>`<button type="button" class="rg-b rd-cp${own===k?" on":""}" data-camp="${k}" data-own="1"${dis}><b>${RD_SELF[k].n}</b><small>${RD_SELF[k].d}</small><i></i></button>`).join("")
+      +(R.camp.e?`</div><p class="rd-ch">주사위 각인 <small>내 주사위 한 면에 새겨요. 겹칠 수 있어요</small></p><div class="rd-camp rd-eng">`+R.camp.e.map(k=>`<button type="button" class="rg-b rd-cp${myE===k?" on":""}" data-camp="${k}" data-own="2" data-fc="${k[1]}"${dis}><b>${rdEngTxt(k)}</b><small>${rdEngD(k)}</small><i>${(()=>{const e=R.en&&R.en[myCid]&&R.en[myCid][k[1]];return e&&e[k[0]]?"지금 "+e[k[0]]+"개":""})()}</i></button>`).join("")+`</div>`+rdDiceHtml(R,myCid,R.camp.e,myE)+`<div hidden>`:"")
       +`</div><p class="rd-next">${R.camp.rest&&rdNextB(R.b)?"다음 지역: "+esc(RD_BOSS[rdNextB(R.b)].n)+"의 땅 · 첫 적 "+esc(RD_ROUTE[rdNextB(R.b)][0].n):"다음 적: "+esc((RD_ROUTE[R.b]||RD_ROUTE.boar)[Math.min(2,(R.ei|0)+1)].n)}</p>`;
   }
   else if(G.phase==="play"&&R.ph==="pl")h=(!(R.st|0)?`<p class="rd-say">${esc(E.say)}</p>`:"")+(eff.length?`<p class="rd-eff">${eff.join(" · ")}</p>`:"")+`<div class="rd-ih"><b>${R.t+1}턴 · ${it[1]}</b><span class="sp"></span><span id="rdClock" class="rd-clock"></span></div><p>${(t=>{const i=t.indexOf(". ");return i<0?t:t.slice(0,i+1)+`<span class="rd-x"> ${t.slice(i+2)}</span>`})(rdIntentTxt(it,R.trap&&!(R.st|0),aim,aim.aim?aim.aim.map(c=>esc((G.players.find(p=>p.cid===c)||{}).name||"")).join(", "):"",rdCtr(R)))}</p>${nx?`<p class="rd-next">다음 턴: ${nx[1]}</p>`:`<p class="rd-next">마지막 턴이에요!</p>`}`;
@@ -8917,10 +8987,10 @@ function raidRender(){
     else if(down&&G.phase==="play"&&R.ph!=="camp")st=`<span class="bad">쓰러짐</span>`;
     else if(G.phase!=="play")st=`준 피해 ${R.by[p.cid]||0}`;
     else if(rdPicked(b,R.t)){const c=b.rd.indexOf(R.t);st=`<span class="ok"><span class="lg">결정: </span>${RD_KO[c]}<span class="lg"> · ${rdActTxt(rdAct(c,b.scores[c],g,rdMo(R,p.cid)))}</span></span>`}
-    else if(R.ph==="camp"&&R.camp){const v=rdCampVotes(R)[p.cid],o=rdCampSelfs(R)[p.cid];st=v||o?`<span class="ok">${v?RD_CAMP[v].n:"…"} · ${o?RD_SELF[o].n:"…"}</span>`:"고르는 중"}
+    else if(R.ph==="camp"&&R.camp){const v=rdCampVotes(R)[p.cid],o=rdCampSelfs(R)[p.cid],eg=rdCampEngs(R)[p.cid];st=v||o||eg?`<span class="ok">${v?RD_CAMP[v].n:"…"} · ${o?RD_SELF[o].n:"…"} · ${eg?rdEngTxt(eg):"…"}</span>`:"고르는 중"}
     else if(R.ph!=="pl")st="…";
     else if(b&&b.rolls>0)st=`<span class="lg">굴리는 중 </span>${b.rolls}/3 · <span class="dc">${b.dice.map(v=>`<i class="rd-d">${v}</i>`).join("")}</span>`;
-    else st=b&&b.rolling?"흔드는 중":"아직 안 굴림";
+    else st=(b&&b.rolling?"흔드는 중":"아직 안 굴림")+` <span class="dc">${'<i class="rd-d e"></i>'.repeat(5)}</span>`;
     if(aimOn&&aim.aim&&aim.aim.includes(p.cid)&&!away&&!down)st=`<span class="bad">노림 -${aim.each}</span> `+st;
     const lk=rdLookIn(R,p.cid,G.players.indexOf(p));
     const hp=R.hp?Math.max(0,R.hp[p.cid]|0):0,hm=R.hm?R.hm[p.cid]|0:0;
@@ -8929,7 +8999,8 @@ function raidRender(){
   rdScene();
   if(G.phase==="play"){
     const mine=seated()?boardOf(myCid):null;
-    $("statusMain").textContent=!seated()?"관전 중 · 채팅은 함께 할 수 있어요":R.ph==="camp"?(R.camp&&R.camp.rest?"쉼터":"야영지")+" · 함께 하나, 각자 하나":R.ph!=="pl"?"결과를 보는 중":!rdUp(R,myCid)?"쓰러졌어요 · 다음 쉼터에서 다시 일어나요":rdPicked(mine,R.t)?"결정했어요 · 다른 대원을 기다리는 중":`원정 ${R.t+1}턴 / 12 · 굴리고 칸 하나를 골라요`;
+    {const cm=R.ph==="camp"&&G.phase==="play";if(document.body.classList.contains("rdcamp")!==cm)document.body.classList.toggle("rdcamp",cm)}
+    $("statusMain").textContent=!seated()?"관전 중 · 채팅은 함께 할 수 있어요":R.ph==="camp"?(R.camp&&R.camp.rest?"쉼터":"야영지")+" · 함께 하나, 강화 하나, 각인 하나":R.ph!=="pl"?"결과를 보는 중":!rdUp(R,myCid)?"쓰러졌어요 · 다음 쉼터에서 다시 일어나요":rdPicked(mine,R.t)?"결정했어요 · 다른 대원을 기다리는 중":`원정 ${R.t+1}턴 / 12 · 굴리고 칸 하나를 골라요`;
   }
   rdActsRender();
   rdBoards();
@@ -9937,7 +10008,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="rd-2026-12-07a";
+const APP_VER="rd-2026-12-07d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
