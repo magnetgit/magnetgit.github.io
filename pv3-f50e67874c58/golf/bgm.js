@@ -14,6 +14,7 @@ S.tracks.golf={bpm:92,len:64,vol:.42,ev:ev,file:/[?&]noassets/.test(location.sea
 if(!S.def) return;
 S.def("gshot",function(k){k.noise(k.t,"bandpass",900,3200,1,.12,.3,.02);k.tone(k.t+.04,"triangle",1500,500,.06,.35);k.noise(k.t+.04,"highpass",3000,0,.7,.04,.3);});
 S.def("gace",function(k){[72,76,79,84,88].forEach(function(m,i){k.tone(k.t+i*.09,"triangle",k.hz(m),0,.5,.16);});});
+S.def("gclack",function(k){k.tone(k.t,"triangle",1250,700,.07,.4);k.tone(k.t,"sine",320,140,.14,.35);k.noise(k.t,"highpass",2600,0,.7,.04,.25);});
 S.def("gputt",function(k){k.tone(k.t,"triangle",900,620,.06,.25);});
 S.def("gland",function(k){k.tone(k.t,"sine",170,80,.1,.25);k.noise(k.t,"lowpass",600,200,.8,.08,.16);});
 S.def("gsand",function(k){k.noise(k.t,"bandpass",1400,500,.6,.28,.32,.01);});

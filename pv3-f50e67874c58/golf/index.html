@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,noai,noimageai">
 <title>골프 · 게임 라운지</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../g3kit/kit.css?v=1208-0007">
-<link rel="stylesheet" href="../g3kit/chat.css?v=1208-0007">
-<link rel="stylesheet" href="golf.css?v=1208-0007">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1208-0101">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1208-0101">
+<link rel="stylesheet" href="golf.css?v=1208-0101">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -17,7 +17,7 @@
 <section id="home" class="scr">
   <div class="panel">
     <a class="back" href="../">← 게임 라운지</a>
-    <h1>골프 <span class="tag">시험판</span></h1>
+    <h1>골프</h1>
     <p class="sub">모두가 같은 홀을 동시에 칩니다. 옆으로 끌어 방향을 잡고, 아래로 당겼다 놓으면 공이 날아갑니다. 당긴 길이가 세기이고, 놓는 순간 바늘이 가운데면 똑바로 갑니다. 바람도 보고 치세요.</p>
     <button id="bSnd0" class="btn sm ghost"></button>
     <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
@@ -38,6 +38,8 @@
     <div id="rPlayers" class="plist"></div>
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>놀이 방식</h2>
+      <div class="seg" id="oBump"><button data-v="0">일반 골프</button><button data-v="1">공 날리기</button></div>
       <h2>코스</h2>
       <div class="seg" id="oMode"><button data-v="meadow">초원 3홀</button><button data-v="coast">바닷가 3홀</button><button data-v="autumn">단풍 3홀</button><button data-v="all">9홀</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
@@ -83,17 +85,17 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1208-0007";</script>
-<script src="course.js?v=1208-0007"></script>
-<script src="engine.js?v=1208-0007"></script>
-<script src="phys.js?v=1208-0007"></script>
-<script src="../g3kit/net.js?v=1208-0007"></script>
-<script src="../g3kit/pvgate.js?v=1208-0007"></script>
-<script src="../g3kit/snd.js?v=1208-0007"></script>
-<script src="bgm.js?v=1208-0007"></script>
-<script src="../g3kit/stickers.js?v=1208-0007"></script>
-<script src="../g3kit/chat.js?v=1208-0007"></script>
-<script src="view.js?v=1208-0007"></script>
-<script src="game.js?v=1208-0007"></script>
+<script>window.G3PREVIEW="1208-0101";</script>
+<script src="course.js?v=1208-0101"></script>
+<script src="engine.js?v=1208-0101"></script>
+<script src="phys.js?v=1208-0101"></script>
+<script src="../g3kit/net.js?v=1208-0101"></script>
+<script src="../g3kit/pvgate.js?v=1208-0101"></script>
+<script src="../g3kit/snd.js?v=1208-0101"></script>
+<script src="bgm.js?v=1208-0101"></script>
+<script src="../g3kit/stickers.js?v=1208-0101"></script>
+<script src="../g3kit/chat.js?v=1208-0101"></script>
+<script src="view.js?v=1208-0101"></script>
+<script src="game.js?v=1208-0101"></script>
 </body>
 </html>

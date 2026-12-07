@@ -18,12 +18,18 @@ function settle(g){
 }
 function end(g,p,v){p.done=true;p.card.push(Math.min(v,cap(g)));settle(g);}
 /* 한 번 침. res={st:ok|hole|water|ob,x,z} */
-function shot(g,pi,in_,res,dur){
+function shot(g,pi,in_,res,dur,hits){
   var p=g.P[pi]; if(!p||p.done||g.over||g.wait) return false;
   if(!res||["ok","hole","water","ob"].indexOf(res.st)<0||!isFinite(res.x)||!isFinite(res.z)) return false;
   var pen=res.st==="water"||res.st==="ob"?1:0;
   p.sn++;p.last={sn:p.sn,h:g.h,in:in_,fx:p.x,fz:p.z,x:res.x,z:res.z,st:res.st,dur:dur||0};
   p.n+=1+pen;p.x=res.x;p.z=res.z;
+  /* 공 날리기: 맞은 공은 벌타 없이 옮겨집니다. 그 사이 이미 친 공, 아직 티에 있는 공은 그대로. 날아가서 홀에 들어가면 그대로 끝 */
+  (hits||[]).forEach(function(t){
+    var q=g.P[t.pi];if(!q||q===p||q.done||q.n<1||t.sn!==q.sn||!isFinite(t.x)||!isFinite(t.z))return;
+    q.sn++;q.x=t.x;q.z=t.z;q.last={sn:q.sn,h:g.h,knock:true,by:pi,bysn:p.sn,st:t.st,x:t.x,z:t.z,dur:dur||0};p.kn=(p.kn||0)+1;
+    if(t.st==="hole")end(g,q,q.n);
+  });
   if(res.st==="hole") end(g,p,p.n);
   else if(p.n>=cap(g)) end(g,p,cap(g));
   return true;
