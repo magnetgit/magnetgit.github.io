@@ -10,7 +10,7 @@ var shown=new Map(), shownOwner=null, clearAt=0, pendOwner=null, pendDarts=null;
 var anims=[];
 var aim={on:false,active:false,x:0,y:0,t0:0,touch:false,cb:null,ring:null,range:null,dot:null};
 var WOB=13;
-var MODE="flick",FL={v0:1.8,ky:90,kx:150};  /* v0: 알맞은 빠르기(1초에 화면 높이의 몇 배), ky·kx: 어긋남 크기(mm) */
+var NOFX=false,MODE="flick",FL={v0:1.8,ky:90,kx:150};  /* v0: 알맞은 빠르기(1초에 화면 높이의 몇 배), ky·kx: 어긋남 크기(mm) */
 var gltf=null,env=null,A="../assets/darts/",dartTpl=null,fxTex={};
 var SKIN={board:{dark:"#1c1a17",light:"#ead9b4",a:"#c5342c",b:"#1f7d49",wire:"#c9ccd1",num:"#f3efe6",rim:"#15130f"},
           dart:{barrel:"#b8923f",tip:"#cfd3d8"}};
@@ -228,6 +228,50 @@ function stepParts(now){
     while(a.acc>=1){a.acc-=1;v3.set((Math.random()-0.5)*0.004,(Math.random()-0.5)*0.004,0.008+Math.random()*0.085);a.m.localToWorld(v3);puff(d,v3.x,v3.y,v3.z);
       if(d.zap&&Math.random()<0.22)zap(d,v3.x,v3.y,v3.z);}}
 }
+/* ── 과녁 효과: 과녁 위에 얇은 빛 막을 한 장 덧씌워 컨셉마다 다르게 움직입니다(셰이더) ── */
+var BFX={neon:1,ice:2,night:3,gold:4,aurora:5,vintage:6},bfx=null;
+function mkBoardFx(){
+  var fs=[
+  "uniform float t;uniform int mode;varying vec2 p;",
+  "float h21(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}",
+  "float ring(float r,float c,float w){float d=(r-c)/w;return exp(-d*d);}",
+  /* 반짝이: 칸마다 하나씩, 제각각 깜빡임 */
+  "float spark(vec2 q,float n,float dens,float sp){vec2 g=floor(q*n),f=fract(q*n)-.5;float h=h21(g);if(h<1.-dens)return 0.;",
+  " vec2 o=(vec2(h21(g+1.7),h21(g+9.3))-.5)*.6;float d=length(f-o);float tw=.5+.5*sin(t*sp*(1.+h*3.)+h*50.);",
+  " float c=smoothstep(.16,0.,d)+.6*smoothstep(.45,0.,abs(f.x-o.x)*8.+abs(f.y-o.y))+.6*smoothstep(.45,0.,abs(f.y-o.y)*8.+abs(f.x-o.x));return c*tw*tw;}",
+  "void main(){float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);vec3 c=vec3(0.);",
+  " if(mode==1){",                                   /* 네온: 고리를 따라 빛이 돌고, 가운데에서 물결이 퍼짐 */
+  "  float o=ring(r,.736,.03),i=ring(r,.457,.03),b=ring(r,0.,.09),e=ring(r,.99,.02);",
+  "  c+=vec3(.1,1.,.95)*o*(.35+.65*pow(.5+.5*sin(a*2.-t*2.2),3.));",
+  "  c+=vec3(1.,.2,.8)*i*(.35+.65*pow(.5+.5*sin(a*2.+t*2.8),3.));",
+  "  c+=vec3(1.,.3,.7)*b*(.6+.4*sin(t*4.))+vec3(.1,.9,1.)*e*(.5+.5*sin(t*1.5));",
+  "  c+=vec3(.2,.6,1.)*.22*pow(.5+.5*sin(r*26.-t*3.2),8.)*(1.-r);",
+  " }else if(mode==2){",                             /* 얼음: 서리 반짝임 + 차가운 빛이 비스듬히 훑고 지나감 */
+  "  c+=vec3(.8,.95,1.)*spark(p,9.,.45,1.6)*1.1+vec3(.7,.9,1.)*spark(p+3.,17.,.3,2.4)*.7;",
+  "  float sw=p.x*.7+p.y*.7-mod(t*.45,3.6)+1.8;c+=vec3(.6,.85,1.)*.5*exp(-sw*sw*30.);",
+  "  c+=vec3(.5,.8,1.)*.16*ring(r,.99,.06)*(.6+.4*sin(t*1.3+a*3.));",
+  " }else if(mode==3){",                             /* 밤하늘: 별이 깜빡이고 별똥별이 지나감 */
+  "  c+=vec3(1.,.97,.85)*spark(p,11.,.4,1.2)+vec3(.75,.85,1.)*spark(p+5.,23.,.35,2.)*.7;",
+  "  float k=floor(t/3.4),u=fract(t/3.4)*2.6;vec2 s0=vec2(h21(vec2(k,1.))*1.6-.8,.95),dir=normalize(vec2(-.6-h21(vec2(k,2.))*.5,-1.));",
+  "  vec2 q=p-(s0+dir*u*1.3);float al=dot(q,dir),pe=abs(dot(q,vec2(-dir.y,dir.x)));",
+  "  c+=vec3(.9,.95,1.)*smoothstep(.012,0.,pe)*smoothstep(-.45,0.,al)*step(al,0.)*step(u,1.6)*1.5;",
+  " }else if(mode==4){",                             /* 금박: 금빛 윤기가 돌고 반짝이가 튐 */
+  "  float sh=pow(max(0.,cos(a-t*.7)),24.)+pow(max(0.,cos(a-t*.7+3.1416)),24.);c+=vec3(1.,.85,.4)*sh*.55*smoothstep(.05,.4,r);",
+  "  float sw=p.x*.8-p.y*.6-mod(t*.6,4.2)+2.1;c+=vec3(1.,.92,.6)*.6*exp(-sw*sw*40.);",
+  "  c+=vec3(1.,.9,.5)*spark(p,8.,.3,2.2)*.9+vec3(1.,.8,.3)*.25*ring(r,.99,.03)*(.6+.4*sin(t*2.));",
+  " }else if(mode==5){",                             /* 오로라: 빛의 띠가 물결치며 흐름 */
+  "  for(int n=0;n<3;n++){float fn=float(n);float y=p.y-(.5-fn*.45)-.16*sin(p.x*2.6+t*(.5+fn*.17)+fn*2.)-.07*sin(p.x*6.1-t*.8+fn);",
+  "   float band=exp(-y*y*26.)*(.55+.45*sin(p.x*9.+t*1.3+fn*3.));float curt=.6+.4*sin(p.x*30.+t*2.+fn);",
+  "   c+=mix(vec3(.15,1.,.55),vec3(.6,.3,1.),.5+.5*sin(t*.4+fn*2.1+p.x*1.5))*band*curt*.6;}",
+  "  c+=vec3(.9,1.,.95)*spark(p+2.,19.,.25,1.5)*.5;",
+  " }else if(mode==6){",                             /* 옛날 선술집: 촛불처럼 따뜻한 빛이 흔들림 */
+  "  float fl=.5+.25*sin(t*7.3)+.15*sin(t*13.1+1.)+.1*sin(t*23.7);vec2 q=p-vec2(-.35,.45);c+=vec3(1.,.6,.25)*.2*fl*exp(-dot(q,q)*1.6);",
+  " }",
+  " gl_FragColor=vec4(c,1.);}"].join("\n");
+  var m=new T.ShaderMaterial({uniforms:{t:{value:0},mode:{value:0}},vertexShader:"varying vec2 p;void main(){p=position.xy/0.2255;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:fs,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+  bfx=new T.Mesh(new T.CircleGeometry(0.2255,72),m);bfx.position.z=FACE+0.0004;bfx.visible=false;bfx.userData.t0=performance.now();scene.add(bfx);
+}
+function setBoardFx(k){if(!bfx)mkBoardFx();var md=NOFX?0:(BFX[k]||0);bfx.material.uniforms.mode.value=md;bfx.visible=md>0;dirty=true;}
 function dartMesh(color){
   if(dartTpl){
     var w=new T.Group(),c=dartTpl.clone(true);
@@ -353,6 +397,7 @@ function frame(now){
   if(pendOwner!==null&&now>=clearAt){var o=pendOwner,d=pendDarts;pendOwner=null;pendDarts=null;applySync(o,d);}
   if(anims.length){for(var i=anims.length-1;i>=0;i--)if(stepAnim(anims[i],now))anims.splice(i,1);dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
+  if(bfx&&bfx.visible){bfx.material.uniforms.t.value=(now-bfx.userData.t0)/1000;dirty=true;}
   if(parts.length||auras.length||zaps.length){stepParts(now);dirty=true;}else fxLast=0;
   var on=aim.on&&(MODE==="hold"?aim.active:aim.set),rg=on&&MODE==="hold";
   if(on){
@@ -373,7 +418,7 @@ var DV={
       ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,0,1),-FACE);v3=new T.Vector3();
       var qs=new URLSearchParams(location.search),w=+qs.get("wob");if(w>0)WOB=w;
-      if(qs.get("aim")==="hold")MODE="hold";
+      if(qs.get("aim")==="hold")MODE="hold";NOFX=qs.has("nofx");
       var fq=(qs.get("flick")||"").split(",").map(Number);if(fq[0]>0)FL.v0=fq[0];if(fq[1]>0)FL.ky=fq[1];if(fq[2]>0)FL.kx=fq[2];
       build();layout();if(!new URLSearchParams(location.search).has("noassets"))loadAssets();
       cv.addEventListener("pointerdown",onDown);cv.addEventListener("pointermove",onMove);
@@ -396,7 +441,7 @@ var DV={
   addOwn:function(owner,d){if(!ren)return;pendOwner=null;if(owner!==shownOwner){clearAll();shownOwner=owner;}addDart(d,true);},
   reset:function(){if(!ren)return;pendOwner=null;clearAll();shownOwner=null;aim.set=false;},
   /* 꾸미기 파일 바꿔 끼우기 (둘러보기·장착). 끝나면 cb() */
-  setBoard:function(k,cb){new T.TextureLoader().load(A+"board/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;var o=DV._face.material.map;DV._face.material.map=t;DV._face.material.needsUpdate=true;if(o)o.dispose();DV.assets.boardKey=k;dirty=true;if(cb)cb();});},
+  setBoard:function(k,cb){new T.TextureLoader().load(A+"board/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;var o=DV._face.material.map;DV._face.material.map=t;DV._face.material.needsUpdate=true;if(o)o.dispose();DV.assets.boardKey=k;setBoardFx(k);dirty=true;if(cb)cb();});},
   setDart:function(k,cb){if(!gltf)return;gltf.load(A+"dart/"+k+".glb",function(g){dartTpl=g.scene;DV.assets.dartKey=k;if(cb)cb();},undefined,function(){});},
   mode:function(){return MODE;},flick:function(){return FL;},marked:function(){return aim.set?{x:aim.x,y:aim.y}:null;},last:null,
   aiming:function(){return aim.active;},
