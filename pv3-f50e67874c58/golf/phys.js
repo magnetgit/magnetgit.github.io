@@ -92,7 +92,7 @@ function step(s){
   s.vx+=(sx-mu*s.vx/sp)*DT;s.vz+=(sz-mu*s.vz/sp)*DT;
   var ox=s.x,oz=s.z;s.x+=s.vx*DT;s.z+=s.vz*DT;s.y=C.h(s.x,s.z);
   var bx=s.x-ox,bz=s.z-oz,q=bx*bx+bz*bz,pt=q?((C.pin.x-ox)*bx+(C.pin.z-oz)*bz)/q:0;pt=pt<0?0:pt>1?1:pt;
-  if(!s.hit&&Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<(s.cup||CUP)){
+  if(Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<(s.cup||CUP)){
     if(sp<(s.cup?3.2:2.3)){s.x=C.pin.x;s.z=C.pin.z;s.ev.push("hole");fin(s,"hole");return;}
     if(!s.lip){s.lip=true;s.vx*=.6;s.vz*=.6;s.ev.push("lip");}
   }
@@ -112,8 +112,7 @@ function knock(b,r,g){
   var nx=dx/d,nz=dz/d,vn=b.vx*nx+b.vz*nz;
   if(vn<.05) return false;
   var sp=Math.max(1.8,Math.min(24,vn*1.5)),t=start(C,r,{c:PUTT,a:0,p:.1,k:0},[b.wx,b.wz]);
-  t.hit=true;t.pi=r.pi;   /* 맞아서 날아가는 공은 홀에 안 들어갑니다 */
-  t.putt=false;t.vx=nx*sp;t.vz=nz*sp;t.a=Math.atan2(nx,-nz);
+  t.hit=true;t.cup=BCUP;t.pi=r.pi;t.putt=false;t.vx=nx*sp;t.vz=nz*sp;t.a=Math.atan2(nx,-nz);
   if(sp>3){t.air=true;t.y+=.05;t.vy=Math.min(8,sp*.32);}
   b.vx-=nx*vn*.9;b.vz-=nz*vn*.9;if(b.air)b.vy=Math.abs(b.vy)*.2;
   b.ev.push("clack");g.bodies.push(t);return true;
