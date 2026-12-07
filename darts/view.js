@@ -10,7 +10,11 @@ var shown=new Map(), shownOwner=null, clearAt=0, pendOwner=null, pendDarts=null;
 var anims=[];
 var aim={on:false,active:false,x:0,y:0,t0:0,touch:false,cb:null,ring:null,range:null,dot:null};
 var WOB=13;
-var NOFX=false,MODE="flick",FL={v0:1.8,ky:90,kx:150};  /* v0: 알맞은 빠르기(1초에 화면 높이의 몇 배), ky·kx: 어긋남 크기(mm) */
+var NOFX=false,MODE="gauge";
+/* 조준·게이지 숫자. 과녁 mm 와 초로만 정해서 휴대폰과 PC 가 똑같습니다(화면 크기·손가락 빠르기와 무관).
+   a0→a1: 누른 순간과 오래 누른 뒤의 흔들림 폭(mm), tau: 줄어드는 빠르기(초)
+   w: 바늘 빠르기(rad/초), dead: 한가운데로 쳐 주는 폭, err: 바늘이 끝일 때 어긋남(mm), fan: 위아래에서 옆으로 벌어지는 각도(rad) */
+var TH={a0:48,a1:22,tau:0.8,w:4.6,dead:0.05,err:150,fan:1.2};
 var gltf=null,env=null,A="../assets/darts/",dartTpl=null,fxTex={};
 var SKIN={board:{dark:"#1c1a17",light:"#ead9b4",a:"#c5342c",b:"#1f7d49",wire:"#c9ccd1",num:"#f3efe6",rim:"#15130f"},
           dart:{barrel:"#b8923f",tip:"#cfd3d8"}};
@@ -311,56 +315,52 @@ function toBoard(cx,cy){
   var p=ray.ray.intersectPlane(plane,v3);
   return p?{x:p.x*1000,y:p.y*1000}:{x:9999,y:9999};
 }
-function wob(t){
-  return {x:WOB*(0.62*Math.sin(t*5.3)+0.38*Math.sin(t*8.9+1.3)), y:WOB*(0.62*Math.sin(t*4.1+0.7)+0.38*Math.sin(t*9.7))};
+function wob(t,a){
+  return {x:a*(0.62*Math.sin(t*5.3)+0.38*Math.sin(t*8.9+1.3)), y:a*(0.62*Math.sin(t*4.1+0.7)+0.38*Math.sin(t*9.7))};
 }
-function aimPoint(){var w=wob((performance.now()-aim.t0)/1000);return {x:aim.x+w.x,y:aim.y+w.y};}
-function setAimFrom(e){var p=toBoard(e.clientX,e.clientY-(aim.touch?64:0));aim.x=p.x;aim.y=p.y;}
-/* 조작 두 가지. flick(기본): 먼저 눌러서 노릴 곳을 찍고, 그다음 위로 튕겨서 던집니다.
-   튕기는 빠르기 = 높낮이(알맞으면 찍은 곳, 약하면 아래, 세면 위), 튕기는 방향 = 좌우.
-   hold(검사용 ?aim=hold): 누른 채 겨누고 떼면 던지는 옛 방식 */
-function clampN(v,a,b){return v<a?a:v>b?b:v;}
-function setMark(cx,cy,off){var p=toBoard(cx,cy-(off?64:0));var r=Math.sqrt(p.x*p.x+p.y*p.y);if(r>260){p.x*=260/r;p.y*=260/r;}aim.x=p.x;aim.y=p.y;aim.set=true;}
+function amp(now){return MODE==="hold"?WOB:TH.a1+(TH.a0-TH.a1)*Math.exp(-(now-aim.t0)/1000/TH.tau);}
+function aimPoint(now){var w=wob((now-aim.t0)/1000+(aim.ph||0),amp(now));return {x:aim.x+w.x,y:aim.y+w.y};}
+function setAimFrom(e){
+  var p=toBoard(e.clientX,e.clientY-(aim.touch?64:0)),r=Math.sqrt(p.x*p.x+p.y*p.y);
+  if(MODE!=="hold"&&r>260){p.x*=260/r;p.y*=260/r;}
+  aim.x=p.x;aim.y=p.y;
+}
+/* 조작(휴대폰·PC 똑같음): ① 누른 채 겨눔(누르고 있을수록 흔들림이 줄어듦) → 떼면 겨눈 곳이 정해짐
+   ② 힘 게이지의 바늘이 가운데 올 때 화면을 한 번 더 누르면 던짐. 약하면 아래쪽, 세면 위쪽으로 어긋납니다.
+   hold(검사용, 시험 방에서만 ?aim=hold): 누른 채 겨누고 떼면 바로 던지는 옛 방식 */
+/* 누른 시각은 화면이 그려진 때가 아니라 실제 입력 시각으로 봅니다(기기 빠르기 차이를 줄임) */
+function evT(e){var n=performance.now(),t=e.timeStamp;return t>n-100&&t<=n?t:n;}
+function needle(now){return -Math.cos((now-aim.gt)/1000*TH.w);}
+function gauge(on,k){if(DV.onGauge)DV.onGauge(on,k);}
+function cancelAim(){aim.active=false;if(aim.lock){aim.lock=null;gauge(false,0);}dirty=true;}
+function fire(x,y){if(aim.cb)aim.cb(Math.round(x*10)/10,Math.round(y*10)/10);}
 function onDown(e){
   if(!aim.on||aim.active) return;
-  aim.touch=e.pointerType==="touch";aim.active=true;aim.pid=e.pointerId;aim.t0=performance.now();
-  if(MODE==="hold") setAimFrom(e);
-  else{
-    aim.fresh=!aim.set;aim.g0={x:e.clientX,y:e.clientY};aim.sm=[{t:aim.t0,x:e.clientX,y:e.clientY}];
-    if(aim.fresh){setMark(e.clientX,e.clientY,false);if(DV.onAim)DV.onAim();}
+  if(e.pointerType==="mouse"&&e.button) return;
+  e.preventDefault();
+  var now=evT(e);
+  if(aim.lock){
+    if(now-aim.gt<220) return;                 /* 떼자마자 두 번 눌린 것은 무시 */
+    var k=needle(now),q=Math.abs(k)<=TH.dead?0:(k>0?1:-1)*(Math.abs(k)-TH.dead)/(1-TH.dead),l=aim.lock;
+    var d=(Math.random()*2-1)*TH.fan;
+    cancelAim();DV.last={k:q};fire(l.x+Math.sin(d)*q*TH.err,l.y+Math.cos(d)*q*TH.err);
+    return;
   }
+  aim.touch=e.pointerType==="touch";aim.active=true;aim.pid=e.pointerId;aim.t0=now;aim.ph=MODE==="hold"?0:Math.random()*60;
+  setAimFrom(e);
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  e.preventDefault();dirty=true;if(MODE==="hold"&&DV.onAim)DV.onAim();
+  dirty=true;if(DV.onAim)DV.onAim();
 }
 function onMove(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
-  if(MODE==="hold"){setAimFrom(e);dirty=true;return;}
-  var now=performance.now();aim.sm.push({t:now,x:e.clientX,y:e.clientY});
-  while(aim.sm.length>2&&now-aim.sm[0].t>140)aim.sm.shift();
-  if(aim.fresh){var far=Math.abs(e.clientX-aim.g0.x)+Math.abs(e.clientY-aim.g0.y)>10;if(far){setMark(e.clientX,e.clientY,aim.touch);dirty=true;}}
+  setAimFrom(e);dirty=true;
 }
 function onUp(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
-  if(MODE==="hold"){
-    setAimFrom(e);var p=aimPoint();aim.active=false;dirty=true;
-    if(aim.cb) aim.cb(Math.round(p.x*10)/10,Math.round(p.y*10)/10);
-    return;
-  }
-  aim.active=false;dirty=true;
-  if(aim.fresh) return;                     /* 처음 누른 것은 노릴 곳 찍기 */
-  var now=performance.now();aim.sm.push({t:now,x:e.clientX,y:e.clientY});
-  while(aim.sm.length>2&&now-aim.sm[0].t>140)aim.sm.shift();
-  var a=aim.sm[0],b=aim.sm[aim.sm.length-1],dt=Math.max(8,b.t-a.t),up=a.y-b.y,dx=b.x-a.x;
-  var rise=aim.g0.y-e.clientY,move=Math.abs(e.clientX-aim.g0.x)+Math.abs(rise);
-  if(rise>=Math.max(32,H*0.045)&&up>0&&up/dt>=0.22){
-    var pw=(up/dt)/H*1000/FL.v0,side=dx/Math.max(1,up);
-    var x=aim.x+clampN(side*FL.kx,-220,220),y=aim.y+clampN((pw-1)*FL.ky,-240,240);
-    DV.last={pw:pw,side:side};
-    if(aim.cb) aim.cb(Math.round(x*10)/10,Math.round(y*10)/10);
-    return;
-  }
-  /* 튕긴 게 아니면 노릴 곳을 옮깁니다 */
-  setMark(e.clientX,e.clientY,aim.touch&&move>10);if(DV.onAim)DV.onAim();
+  setAimFrom(e);var now=evT(e),p=aimPoint(now);aim.active=false;dirty=true;
+  if(MODE==="hold"){fire(p.x,p.y);return;}
+  if(now-aim.t0<120) return;                   /* 톡 건드린 것은 조준으로 안 침 */
+  aim.lock=p;aim.gt=now;gauge(true,-1);if(DV.onAim)DV.onAim();
 }
 function onCancel(e){if(aim.active&&e.pointerId===aim.pid){aim.active=false;dirty=true;}}
 
@@ -399,12 +399,12 @@ function frame(now){
   if(fxs.length){stepFx(now);dirty=true;}
   if(bfx&&bfx.visible){bfx.material.uniforms.t.value=(now-bfx.userData.t0)/1000;dirty=true;}
   if(parts.length||auras.length||zaps.length){stepParts(now);dirty=true;}else fxLast=0;
-  var on=aim.on&&(MODE==="hold"?aim.active:aim.set),rg=on&&MODE==="hold";
+  var rg=aim.on&&aim.active,on=rg||!!(aim.on&&aim.lock);
   if(on){
-    var p=MODE==="hold"?aimPoint():{x:aim.x,y:aim.y};
+    var p=rg?aimPoint(now):aim.lock;
     aim.ring.position.set(p.x/1000,p.y/1000,FACE+0.003);aim.dot.position.copy(aim.ring.position);
-    if(rg){aim.range.position.set(aim.x/1000,aim.y/1000,FACE+0.002);aim.range.scale.setScalar(WOB);}
-    if(MODE==="hold")dirty=true;
+    if(rg){aim.range.position.set(aim.x/1000,aim.y/1000,FACE+0.002);aim.range.scale.setScalar(amp(now));dirty=true;}
+    else gauge(true,needle(now));
   }
   if(aim.ring.visible!==on||aim.range.visible!==rg){aim.ring.visible=aim.dot.visible=on;aim.range.visible=rg;dirty=true;}
   if(dirty){dirty=false;ren.render(scene,cam);DV.frames++;}
@@ -418,8 +418,7 @@ var DV={
       ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,0,1),-FACE);v3=new T.Vector3();
       var qs=new URLSearchParams(location.search),w=+qs.get("wob");if(w>0)WOB=w;
-      if(qs.get("aim")==="hold")MODE="hold";NOFX=qs.has("nofx");
-      var fq=(qs.get("flick")||"").split(",").map(Number);if(fq[0]>0)FL.v0=fq[0];if(fq[1]>0)FL.ky=fq[1];if(fq[2]>0)FL.kx=fq[2];
+      if(qs.get("aim")==="hold"&&(qs.has("nodb")||qs.has("hubns")))MODE="hold";NOFX=qs.has("nofx");
       build();layout();if(!new URLSearchParams(location.search).has("noassets"))loadAssets();
       cv.addEventListener("pointerdown",onDown);cv.addEventListener("pointermove",onMove);
       cv.addEventListener("pointerup",onUp);cv.addEventListener("pointercancel",onCancel);
@@ -429,7 +428,7 @@ var DV={
   },
   setPad:function(top,bot){pad.top=top;pad.bot=bot;if(ren)layout();},
   /* 내 차례에만 조준 켜기. cb(x,y) 는 놓는 순간 한 번 */
-  setAim:function(on,color,cb){aim.on=!!on;aim.cb=cb||null;if(!on)aim.active=false;if(color&&aim.ring){aim.ring.material.color.set(color);}dirty=true;},
+  setAim:function(on,color,cb){aim.on=!!on;aim.cb=cb||null;if(!on)cancelAim();if(color&&aim.ring){aim.ring.material.color.set(color);}dirty=true;},
   /* 지금 보여 줄 차례(owner)와 그 차례의 다트 [{key,x,y,color}]. 새 차례가 비어 있으면 앞 차례 다트를 잠깐 더 보여 줍니다 */
   sync:function(owner,darts){
     if(!ren) return;
@@ -439,11 +438,11 @@ var DV={
   },
   /* 내가 던진 다트는 방장 답을 기다리지 않고 바로 날립니다 */
   addOwn:function(owner,d){if(!ren)return;pendOwner=null;if(owner!==shownOwner){clearAll();shownOwner=owner;}addDart(d,true);},
-  reset:function(){if(!ren)return;pendOwner=null;clearAll();shownOwner=null;aim.set=false;},
+  reset:function(){if(!ren)return;pendOwner=null;clearAll();shownOwner=null;cancelAim();},
   /* 꾸미기 파일 바꿔 끼우기 (둘러보기·장착). 끝나면 cb() */
   setBoard:function(k,cb){new T.TextureLoader().load(A+"board/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;var o=DV._face.material.map;DV._face.material.map=t;DV._face.material.needsUpdate=true;if(o)o.dispose();DV.assets.boardKey=k;setBoardFx(k);dirty=true;if(cb)cb();});},
   setDart:function(k,cb){if(!gltf)return;gltf.load(A+"dart/"+k+".glb",function(g){dartTpl=g.scene;DV.assets.dartKey=k;if(cb)cb();},undefined,function(){});},
-  mode:function(){return MODE;},flick:function(){return FL;},marked:function(){return aim.set?{x:aim.x,y:aim.y}:null;},last:null,
+  mode:function(){return MODE;},th:TH,cancelAim:cancelAim,locked:function(){return aim.lock||null;},onGauge:null,last:null,
   aiming:function(){return aim.active;},
   /* 꾸미기 바꿔 끼우기: {board:{...}, dart:{...}} 중 준 것만 */
   setSkin:function(s){
