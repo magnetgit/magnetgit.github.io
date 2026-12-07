@@ -211,7 +211,7 @@ function paintPlay(){
   /* 아래 줄 */
   var ft=$("fTurn"),me_t=mine>=0?D.turnOf(g,mine):-1;
   if(viewPi!==mine) ft.innerHTML='<span>'+esc(g.P[viewPi].name)+'의 과녁을 구경하는 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 과녁으로</button>':'');
-  else if(me_t>=0) ft.textContent="차례 "+(me_t+1)+"/"+g.cap+" · 과녁을 누른 채 겨누고, 손을 떼면 던집니다";
+  else if(me_t>=0) ft.textContent="차례 "+(me_t+1)+"/"+g.cap+" · "+(DV.mode&&DV.mode()==="hold"?"과녁을 누른 채 겨누고, 손을 떼면 던집니다":(DV.marked()?"위로 튕겨서 던지세요 (눌러서 노릴 곳 바꾸기)":"과녁에서 노릴 곳을 눌러 찍으세요"));
   else ft.textContent=G.phase==="over"?"판이 끝났습니다":"다 던졌습니다. 다른 사람을 기다리는 중 (위 칸을 누르면 구경)";
   var sl=$("fDarts").children,sum=0;
   for(var i=0;i<3;i++){var d=td.d[i];sl[i].textContent=d?d.l:"·";sl[i].className=d?"":"e";if(d)sum+=d.p;}
@@ -241,7 +241,8 @@ function onThrow(x,y){
   ack={t:t,i:i,gid:G.gid,at:Date.now()};
   DV.setAim(false);
   DV.addOwn(mine+":"+t+":"+G.gid,{key:mine+":"+t+":"+i+":"+G.gid,x:x,y:y,color:COLORS[mine%8]});
-  toast(h.p?h.l+" · "+h.p+"점":h.l,h.p>=50?"good":"");SND.sfx("throw");
+  var L=DV.last,pwt="";if(L&&DV.mode()!=="hold"){DV.last=null;pwt=" · 세기 "+Math.round(L.pw*100)+"%";}
+  toast((h.p?h.l+" · "+h.p+"점":h.l)+pwt,h.p>=50?"good":"");SND.sfx("throw");
   room.act({t:"throw",x:x,y:y});
 }
 function sheetHTML(){
@@ -433,7 +434,7 @@ $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+
 function fitPad(){if(!window.DV)return;var h=$("hud").getBoundingClientRect().height||110,f=$("foot").getBoundingClientRect().height||110;DV.setPad(Math.max(96,h+34),Math.max(96,f+8));}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
-DV.onLand=landSound;DV.onAim=function(){SND.sfx("aim");};SND.play("darts");sndLabel();
+DV.onLand=landSound;DV.onAim=function(){SND.sfx("aim");if(G&&G.phase==="play")paint();};SND.play("darts");sndLabel();
 DV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});

@@ -10,6 +10,7 @@ var shown=new Map(), shownOwner=null, clearAt=0, pendOwner=null, pendDarts=null;
 var anims=[];
 var aim={on:false,active:false,x:0,y:0,t0:0,touch:false,cb:null,ring:null,range:null,dot:null};
 var WOB=13;
+var MODE="flick",FL={v0:1.8,ky:90,kx:150};  /* v0: 알맞은 빠르기(1초에 화면 높이의 몇 배), ky·kx: 어긋남 크기(mm) */
 var env=null,A="../assets/darts/",dartTpl=null,fxTex={};
 var SKIN={board:{dark:"#1c1a17",light:"#ead9b4",a:"#c5342c",b:"#1f7d49",wire:"#c9ccd1",num:"#f3efe6",rim:"#15130f"},
           dart:{barrel:"#b8923f",tip:"#cfd3d8"}};
@@ -211,17 +212,51 @@ function wob(t){
 }
 function aimPoint(){var w=wob((performance.now()-aim.t0)/1000);return {x:aim.x+w.x,y:aim.y+w.y};}
 function setAimFrom(e){var p=toBoard(e.clientX,e.clientY-(aim.touch?64:0));aim.x=p.x;aim.y=p.y;}
+/* 조작 두 가지. flick(기본): 먼저 눌러서 노릴 곳을 찍고, 그다음 위로 튕겨서 던집니다.
+   튕기는 빠르기 = 높낮이(알맞으면 찍은 곳, 약하면 아래, 세면 위), 튕기는 방향 = 좌우.
+   hold(검사용 ?aim=hold): 누른 채 겨누고 떼면 던지는 옛 방식 */
+function clampN(v,a,b){return v<a?a:v>b?b:v;}
+function setMark(cx,cy,off){var p=toBoard(cx,cy-(off?64:0));var r=Math.sqrt(p.x*p.x+p.y*p.y);if(r>260){p.x*=260/r;p.y*=260/r;}aim.x=p.x;aim.y=p.y;aim.set=true;}
 function onDown(e){
   if(!aim.on||aim.active) return;
-  aim.touch=e.pointerType==="touch";aim.active=true;aim.pid=e.pointerId;aim.t0=performance.now();setAimFrom(e);
+  aim.touch=e.pointerType==="touch";aim.active=true;aim.pid=e.pointerId;aim.t0=performance.now();
+  if(MODE==="hold") setAimFrom(e);
+  else{
+    aim.fresh=!aim.set;aim.g0={x:e.clientX,y:e.clientY};aim.sm=[{t:aim.t0,x:e.clientX,y:e.clientY}];
+    if(aim.fresh){setMark(e.clientX,e.clientY,false);if(DV.onAim)DV.onAim();}
+  }
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  e.preventDefault();dirty=true;if(DV.onAim)DV.onAim();
+  e.preventDefault();dirty=true;if(MODE==="hold"&&DV.onAim)DV.onAim();
 }
-function onMove(e){if(aim.active&&e.pointerId===aim.pid){setAimFrom(e);dirty=true;}}
+function onMove(e){
+  if(!aim.active||e.pointerId!==aim.pid) return;
+  if(MODE==="hold"){setAimFrom(e);dirty=true;return;}
+  var now=performance.now();aim.sm.push({t:now,x:e.clientX,y:e.clientY});
+  while(aim.sm.length>2&&now-aim.sm[0].t>140)aim.sm.shift();
+  if(aim.fresh){var far=Math.abs(e.clientX-aim.g0.x)+Math.abs(e.clientY-aim.g0.y)>10;if(far){setMark(e.clientX,e.clientY,aim.touch);dirty=true;}}
+}
 function onUp(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
-  setAimFrom(e);var p=aimPoint();aim.active=false;dirty=true;
-  if(aim.cb) aim.cb(Math.round(p.x*10)/10,Math.round(p.y*10)/10);
+  if(MODE==="hold"){
+    setAimFrom(e);var p=aimPoint();aim.active=false;dirty=true;
+    if(aim.cb) aim.cb(Math.round(p.x*10)/10,Math.round(p.y*10)/10);
+    return;
+  }
+  aim.active=false;dirty=true;
+  if(aim.fresh) return;                     /* 처음 누른 것은 노릴 곳 찍기 */
+  var now=performance.now();aim.sm.push({t:now,x:e.clientX,y:e.clientY});
+  while(aim.sm.length>2&&now-aim.sm[0].t>140)aim.sm.shift();
+  var a=aim.sm[0],b=aim.sm[aim.sm.length-1],dt=Math.max(8,b.t-a.t),up=a.y-b.y,dx=b.x-a.x;
+  var rise=aim.g0.y-e.clientY,move=Math.abs(e.clientX-aim.g0.x)+Math.abs(rise);
+  if(rise>=Math.max(32,H*0.045)&&up>0&&up/dt>=0.22){
+    var pw=(up/dt)/H*1000/FL.v0,side=dx/Math.max(1,up);
+    var x=aim.x+clampN(side*FL.kx,-220,220),y=aim.y+clampN((pw-1)*FL.ky,-240,240);
+    DV.last={pw:pw,side:side};
+    if(aim.cb) aim.cb(Math.round(x*10)/10,Math.round(y*10)/10);
+    return;
+  }
+  /* 튕긴 게 아니면 노릴 곳을 옮깁니다 */
+  setMark(e.clientX,e.clientY,aim.touch&&move>10);if(DV.onAim)DV.onAim();
 }
 function onCancel(e){if(aim.active&&e.pointerId===aim.pid){aim.active=false;dirty=true;}}
 
@@ -255,14 +290,14 @@ function frame(now){
   if(pendOwner!==null&&now>=clearAt){var o=pendOwner,d=pendDarts;pendOwner=null;pendDarts=null;applySync(o,d);}
   if(anims.length){for(var i=anims.length-1;i>=0;i--)if(stepAnim(anims[i],now))anims.splice(i,1);dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
-  var on=aim.on&&aim.active;
+  var on=aim.on&&(MODE==="hold"?aim.active:aim.set),rg=on&&MODE==="hold";
   if(on){
-    var p=aimPoint();
+    var p=MODE==="hold"?aimPoint():{x:aim.x,y:aim.y};
     aim.ring.position.set(p.x/1000,p.y/1000,FACE+0.003);aim.dot.position.copy(aim.ring.position);
-    aim.range.position.set(aim.x/1000,aim.y/1000,FACE+0.002);aim.range.scale.setScalar(WOB);
-    dirty=true;
+    if(rg){aim.range.position.set(aim.x/1000,aim.y/1000,FACE+0.002);aim.range.scale.setScalar(WOB);}
+    if(MODE==="hold")dirty=true;
   }
-  if(aim.ring.visible!==on){aim.ring.visible=aim.dot.visible=aim.range.visible=on;dirty=true;}
+  if(aim.ring.visible!==on||aim.range.visible!==rg){aim.ring.visible=aim.dot.visible=on;aim.range.visible=rg;dirty=true;}
   if(dirty){dirty=false;ren.render(scene,cam);DV.frames++;}
 }
 var DV={
@@ -273,7 +308,9 @@ var DV={
       T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
       ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,0,1),-FACE);v3=new T.Vector3();
-      var w=+new URLSearchParams(location.search).get("wob");if(w>0)WOB=w;
+      var qs=new URLSearchParams(location.search),w=+qs.get("wob");if(w>0)WOB=w;
+      if(qs.get("aim")==="hold")MODE="hold";
+      var fq=(qs.get("flick")||"").split(",").map(Number);if(fq[0]>0)FL.v0=fq[0];if(fq[1]>0)FL.ky=fq[1];if(fq[2]>0)FL.kx=fq[2];
       build();layout();if(!new URLSearchParams(location.search).has("noassets"))loadAssets();
       cv.addEventListener("pointerdown",onDown);cv.addEventListener("pointermove",onMove);
       cv.addEventListener("pointerup",onUp);cv.addEventListener("pointercancel",onCancel);
@@ -293,7 +330,8 @@ var DV={
   },
   /* 내가 던진 다트는 방장 답을 기다리지 않고 바로 날립니다 */
   addOwn:function(owner,d){if(!ren)return;pendOwner=null;if(owner!==shownOwner){clearAll();shownOwner=owner;}addDart(d,true);},
-  reset:function(){if(!ren)return;pendOwner=null;clearAll();shownOwner=null;},
+  reset:function(){if(!ren)return;pendOwner=null;clearAll();shownOwner=null;aim.set=false;},
+  mode:function(){return MODE;},flick:function(){return FL;},marked:function(){return aim.set?{x:aim.x,y:aim.y}:null;},last:null,
   aiming:function(){return aim.active;},
   /* 꾸미기 바꿔 끼우기: {board:{...}, dart:{...}} 중 준 것만 */
   setSkin:function(s){
