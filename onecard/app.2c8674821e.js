@@ -1608,7 +1608,7 @@ function renderGame(){
     const p=G.players.find(x=>x.cid===c)||{name:"?"},n=st.counts[c]||0,lk=looksOf(c),out=st.out&&st.out[c],away=mode==="online"&&!isBot(c)&&!pr.has(c);
     const fan=Array.from({length:Math.min(n,10)},(_,i)=>backHTML(lk.back,"mini")).join("");
     const tags=(c===cur&&!over?'<span class="tag turn">차례</span>':"")+(st.called&&st.called[c]?'<span class="tag lc">라스트 카드</span>':"")+(out?'<span class="tag bad">파산</span>':"")+(away?'<span class="tag bad">연결 끊김</span>':"")+(c===ownerCid()&&mode==="online"?'<span class="tag host">방장</span>':"");
-    return`<div class="opp${c===cur&&!over?" turn":""}${out?" out":""}" data-cid="${esc(c)}"><div class="fan" data-n="${n}">${fan}</div><div class="onm"><b data-pcid="${esc(c)}">${nickHTML(p.name,isBot(c)?null:lookOfCid(c))}</b>${lvOfCidHTML(c)}${isBot(c)?"":medalOfCid(c)}</div><div class="otg"><span class="cnt">${n}장</span>${tags}</div></div>`;
+    return`<div class="opp${c===cur&&!over?" turn":""}${out?" out":""}" data-cid="${esc(c)}"><div class="fan" data-n="${n}">${fan}</div><div class="onm"><b data-pcid="${esc(c)}">${nickHTML(p.name,isBot(c)?null:lookOfCid(c))}</b>${isBot(c)?"":medalOfCid(c)}</div><div class="otg"><span class="cnt">${n}장</span>${tags}</div></div>`;
   }).join(""));
   // centre: draw pile and the card on top
   setHTML($("deckPile"),backHTML(null,"pile")+`<span class="dn">${st.deckN}장</span>`);
@@ -2640,7 +2640,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",cback:"eq_cback",cface:"eq_cface",theme:"eq_theme",bgm:"eq_bgm"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);if(pt.g3_games)rows.push(["다트 대전",n(pt.g3_games)+"판",n(pt.g3_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)+n(pt.g3_bot_pts)]);if(pt.rg_pts)rows.push(["요트 로그라이크","",pt.rg_pts]);if(pt.q_pts)rows.push(["퀘스트","",pt.q_pts]);if(pt.rk_pts)rows.push(["순위 보상","",pt.rk_pts]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -2971,6 +2971,18 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.70",time:"22:11",date:"2026.12.07",items:[
+    "상점의 '지금까지 받은 포인트' 내역에 빠져 있던 줄을 넣었어요: 다트 대전, 요트 로그라이크, 퀘스트, 순위 보상. 봇전 줄에는 다트 봇전도 더해져요.",
+    "내 포인트 합계와 받는 방법은 그대로예요. 보여 주는 내역만 맞췄어요.",
+  ]},
+  {ver:"1.69",time:"20:14",date:"2026.12.07",items:[
+    "대전 화면 위쪽 상대 칸에서 이름 옆 레벨 표시가 두 번 나오던 것을 고쳤어요. 이제 한 번만 보여요.",
+    "게임 규칙과 점수는 그대로예요.",
+  ]},
+  {ver:"1.68",time:"12:50",date:"2026.12.07",items:[
+    "'용의 화산' 테마를 쓰는 분이 페이지를 새로 열면 잠깐(로그인하지 않았으면 계속) 기본 화면으로 보이던 것을 고쳤어요. 이제 열자마자 화산 배경이 나와요.",
+    "'빅뱅' 테마 배경을 조금 다듬었어요. 은하가 더 크고 또렷하게 보이고, 따뜻한 빛 속에 푸르고 보랏빛 구름이 살짝 섞여요.",
+  ]},
   {ver:"1.67",time:"12:08",date:"2026.12.07",items:[
     "카드 앞면 고급화 1차: J·Q·K에 겹테두리 판과 직접 그린 문양을 넣었어요 (J 백합, Q 관, K 왕관). A는 무늬 둘레에 장식 고리가 생겼어요. 모든 카드 앞면 꾸미기에 같이 적용돼요.",
     "숫자와 무늬는 그대로 양쪽 모서리에서 읽을 수 있고, 게임 규칙은 그대로예요.",
@@ -5686,6 +5698,7 @@ SCENES.bigbang={
   init(w,h){const u=this.u=uOf(h);this.sp=Math.max(w,h)/9;
     this.L=stLayer(w,h,c=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a2203");g.addColorStop(.45,"#1f0d03");g.addColorStop(1,"#070302");c.fillStyle=g;c.fillRect(0,0,w,h);
       c.globalAlpha=.45;c.drawImage(bbMottle(w,h,71,["255,190,90","255,140,50","230,100,40","255,225,160"],26),0,0);c.globalAlpha=1;
+      c.globalAlpha=.26;c.drawImage(bbMottle(w,h,93,["200,110,255","110,170,255","255,120,190"],16),0,0);c.globalAlpha=1;   // cooler clouds in the warm glow: depth, so the scene is not one flat brown
       {const g2=c.createRadialGradient(w*.12,h*.1,0,w*.12,h*.1,Math.max(w,h)*.9);g2.addColorStop(0,"rgba(255,214,140,.34)");g2.addColorStop(.4,"rgba(255,150,60,.10)");g2.addColorStop(1,"rgba(255,120,40,0)");c.fillStyle=g2;c.fillRect(0,0,w,h)}
       const R=stRand(72);for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,235,190,${R(.12,.7)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}});
     this.gal=[40,26,50,16].map(hh=>bbGal(Math.round(96*u),hh))},
@@ -5699,8 +5712,8 @@ SCENES.bigbang={
     for(let j=-ny;j<=ny;j++){const a=(j&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(0,cy+j*sp);c.lineTo(w,cy+j*sp);c.stroke()}
     // galaxies ride on the grid and drift apart with it
     for(let k=-nx;k<=nx;k++)for(let j=-ny;j<=ny;j++){if(!k&&!j)continue;let a=k,b=j;while(!(a&1)&&!(b&1)){a>>=1;b>>=1}const hv=bbHash(a,b);if(hv>.5)continue;
-      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.6+bbHash(a+3,b+3)*.8);
-      c.globalAlpha=al*(.75+.25*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
+      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.95+bbHash(a+3,b+3)*1.0);
+      c.globalAlpha=al*(.88+.12*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
     c.globalAlpha=1;c.restore()}};
 // ----- 이름 등록 -----
 Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"voyage"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"blackflag"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"horizon"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"genesis"}});
@@ -6649,6 +6662,8 @@ if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="objec
       return fxGo()}
     return base(L,fx,x,y,s)}}
 }
+/* 용의 화산 테마는 이 파일에서 뒤늦게 등록된다. 페이지가 열릴 때의 첫 적용(applySiteTheme)은 그보다 앞이라, 화산을 쓰는 사람은 새로 열 때마다 기본 화면이 먼저 보였다(로그인 정보가 올 때까지, 로그인 안 했으면 계속). 등록 뒤에 한 번 더 적용한다. */
+try{if(store.get("yd-site-mine")==="volcano"&&ST.key!=="volcano")applySiteTheme("volcano")}catch(e){}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -7407,7 +7422,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-07d";
+const APP_VER="oc-2026-12-07g";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
