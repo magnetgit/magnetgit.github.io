@@ -1,4 +1,5 @@
-/* 새 3D 게임 5종이 함께 쓰는 소리 부품. 음원 파일 없이 전부 코드로 만든 소리와 직접 지은 가락입니다.
+/* 새 3D 게임 5종이 함께 쓰는 소리 부품. 음원 파일(니트로5에서 만든 것)이 있으면 그것을 틀고,
+   없거나 못 받으면 코드로 만든 소리와 가락으로 대신합니다.
    소리 설정(g3-snd): 0 = 모두 켬, 1 = 효과음만, 2 = 모두 끔 */
 (function(){
 "use strict";
@@ -46,9 +47,28 @@ var SFX={
   low:function(t){tone(sfxG,t,"square",hz(69),0,0.06,0.05);},
   over:function(t){[[60,0],[64,0.14],[67,0.28],[72,0.42],[76,0.62],[79,0.62],[84,0.62]].forEach(function(n){tone(sfxG,t+n[1],"triangle",hz(n[0]),0,n[1]>0.5?0.9:0.3,0.14);});}
 };
+/* 음원 파일: 미리 받아 두고(바이트), 소리 장치가 켜진 뒤에 풉니다 */
+var FILES={};
+function grab(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.arrayBuffer();});}
+function decode(f){
+  if(f.buf||f.busy||!f.ab||!AC) return;
+  f.busy=true;var ab=f.ab;f.ab=null;
+  AC.decodeAudioData(ab,function(b){f.buf=b;f.busy=false;if(f.then){var t=f.then;f.then=null;t();}},function(){f.bad=true;f.busy=false;if(f.then){var t=f.then;f.then=null;t();}});
+}
+function addFile(key,url){
+  var f=FILES[key]={url:url,ab:null,buf:null,bad:false,busy:false,then:null};
+  grab(url).then(function(ab){f.ab=ab;if(AC)decode(f);},function(){f.bad=true;});
+  return f;
+}
+/* 효과음 파일 묶음: loadSfx("../assets/darts/sfx/", ["throw","stick",…]) */
+function loadSfx(base,names){names.forEach(function(n){addFile("sfx:"+n,base+n+".mp3");});}
 function sfx(name){
-  if(mode>=2||!SFX[name]||!ensure()) return;
+  if(mode>=2||!ensure()) return;
   if(AC.state==="suspended") AC.resume();
+  var f=FILES["sfx:"+name];
+  if(f&&f.buf){try{var s=AC.createBufferSource();s.buffer=f.buf;s.connect(sfxG);s.start(AC.currentTime+0.005);}catch(e){}return;}
+  if(f&&f.ab) decode(f);
+  if(!SFX[name]) return;
   try{SFX[name](AC.currentTime+0.005);}catch(e){}
 }
 /* 배경음 악기 */
@@ -71,14 +91,25 @@ function play(name){
   if(cur&&cur.name===name) return;
   if(!ensure()) return;
   stop();
-  var tr=tracks[name],beat=60/tr.bpm;
+  var tr=tracks[name];
+  if(tr.file){                                   /* 음원 파일 곡: 이음매 없이 되풀이 */
+    var f=FILES["bgm:"+name]||addFile("bgm:"+name,tr.file);
+    if(f.buf){
+      var src=AC.createBufferSource();src.buffer=f.buf;src.loop=true;src.connect(bgmG);
+      bgmG.gain.setValueAtTime(tr.vol||0.5,AC.currentTime);src.start(AC.currentTime+0.05);
+      cur={name:name,src:src};return;
+    }
+    if(!f.bad){f.then=function(){if(want===name&&!cur)play(name);};decode(f);return;}
+    if(!tr.ev) return;                            /* 파일을 못 받았고 대신할 가락도 없음 */
+  }
+  var beat=60/tr.bpm;
   var ev=tr.ev.slice().sort(function(a,b){return a[0]-b[0];});
   cur={name:name,ev:ev,i:0,t0:AC.currentTime+0.12,beat:beat,len:tr.len};
   bgmG.gain.setValueAtTime(tr.vol||0.5,AC.currentTime);
   timer=setInterval(pump,90);pump();
 }
 function pump(){
-  if(!cur||!AC||AC.state!=="running") return;
+  if(!cur||cur.src||!AC||AC.state!=="running") return;
   var until=AC.currentTime+0.3,c=cur;
   for(var guard=0;guard<400;guard++){
     var e=c.ev[c.i],t=c.t0+e[0]*c.beat;
@@ -87,18 +118,19 @@ function pump(){
     c.i++; if(c.i>=c.ev.length){c.i=0;c.t0+=c.len*c.beat;}
   }
 }
-function stop(){if(timer){clearInterval(timer);timer=0;}cur=null;}
+function stop(){if(timer){clearInterval(timer);timer=0;}if(cur&&cur.src){try{cur.src.stop();}catch(e){}}cur=null;}
 function setMode(m){mode=m%3;try{localStorage.setItem("g3-snd",String(mode));}catch(e){}if(mode>=1)stop();else if(want)play(want);}
 document.addEventListener("visibilitychange",function(){
   if(!AC) return;
   if(document.hidden){AC.suspend();}
-  else{AC.resume().then(function(){if(cur){cur.t0=AC.currentTime+0.1-(cur.ev[cur.i][0])*cur.beat;}});}
+  else{AC.resume().then(function(){if(cur&&!cur.src){cur.t0=AC.currentTime+0.1-(cur.ev[cur.i][0])*cur.beat;}});}
 });
 /* 첫 손짓 뒤에야 소리가 납니다(브라우저 규칙) */
-function unlock(){if(ensure()&&AC.state==="suspended")AC.resume();if(want&&!cur)play(want);}
+function unlock(){if(ensure()&&AC.state==="suspended")AC.resume();for(var k in FILES)decode(FILES[k]);if(want&&!cur)play(want);}
 window.addEventListener("pointerdown",unlock,{passive:true});window.addEventListener("keydown",unlock);
 window.G3SND={sfx:sfx,play:play,stop:function(){want=null;stop();},setMode:setMode,mode:function(){return mode;},
-  label:function(){return ["소리 켬","효과음만","소리 끔"][mode];},tracks:tracks,
+  label:function(){return ["소리 켬","효과음만","소리 끔"][mode];},tracks:tracks,loadSfx:loadSfx,
+  files:function(){var o={};for(var k in FILES)o[k]=FILES[k].buf?"ok":FILES[k].bad?"bad":FILES[k].ab?"got":"wait";return o;},
   /* 검사용: 한 곡의 음 개수와 가장 많이 겹치는 순간의 크기 합(대략) */
   stats:function(name){var tr=tracks[name];if(!tr)return null;var by={};tr.ev.forEach(function(e){by[e[1]]=(by[e[1]]||0)+1;});
     var bad=tr.ev.filter(function(e){return !INS[e[1]]||e[0]<0||e[0]>=tr.len||(e[2]!=null&&(e[2]<24||e[2]>100));}).length;

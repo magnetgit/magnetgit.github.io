@@ -41,3 +41,9 @@ for(var pass=0;pass<2;pass++)for(var b=0;b<8;b++){
 }
 window.G3SND.tracks.darts={bpm:116,len:64,vol:0.5,ev:ev};
 })();
+/* 니트로5에서 만든 음원(assets/darts, 출처.md 참고). 못 받으면 위의 가락과 코드 소리로 대신합니다 */
+(function(){
+var S=window.G3SND,A="../assets/darts/";
+if(S.tracks.darts) S.tracks.darts.file=A+"bgm/pub.mp3";
+S.loadSfx(A+"sfx/",["aim","bull","bust","click","fin","good","miss","over","stick","throw","wire"]);
+})();

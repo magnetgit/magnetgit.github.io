@@ -10,6 +10,7 @@ var shown=new Map(), shownOwner=null, clearAt=0, pendOwner=null, pendDarts=null;
 var anims=[];
 var aim={on:false,active:false,x:0,y:0,t0:0,touch:false,cb:null,ring:null,range:null,dot:null};
 var WOB=13;
+var env=null,A="../assets/darts/",dartTpl=null,fxTex={};
 var SKIN={board:{dark:"#1c1a17",light:"#ead9b4",a:"#c5342c",b:"#1f7d49",wire:"#c9ccd1",num:"#f3efe6",rim:"#15130f"},
           dart:{barrel:"#b8923f",tip:"#cfd3d8"}};
 
@@ -91,6 +92,8 @@ function build(){
   var dl=new T.DirectionalLight(0xfff6ea,0.75);dl.position.set(-0.6,1.0,1.6);scene.add(dl);
   var lamp=new T.PointLight(0xffd29a,0.9,3,1.4);lamp.position.set(0,0.5,0.5);scene.add(lamp);
   var std=function(o){return new T.MeshStandardMaterial(o);};
+  /* 임시 선술집(코드로 만든 것). pub.glb 를 받으면 이 묶음을 숨깁니다 */
+  var root=scene;env=new T.Group();root.add(env);scene=env;
   /* 벽: 위는 칠한 벽, 아래는 나무 판 */
   var wall=new T.Mesh(new T.PlaneGeometry(7,5),std({map:plasterTexture(),roughness:1}));wall.position.set(0,0.6,-0.06);scene.add(wall);
   var wain=new T.Mesh(new T.PlaneGeometry(7,1.6),std({map:woodTexture(true),roughness:.8}));wain.position.set(0,-1.4,-0.055);scene.add(wain);
@@ -106,9 +109,11 @@ function build(){
     box(0.31,0.64,0.018,wood,s*0.155,0,0,piv);
     var ch=new T.Mesh(new T.PlaneGeometry(0.26,0.58),std({map:chalkTexture(i?77:31),roughness:1}));ch.position.set(s*0.155,0,0.0095);piv.add(ch);
   });
+  scene=root;
   /* 과녁 */
   var body=new T.Mesh(new T.CylinderGeometry(0.2255,0.2255,0.024,72).rotateX(Math.PI/2),std({color:"#0f0e0c",roughness:.9}));scene.add(body);
   DV._face=new T.Mesh(new T.CircleGeometry(0.2255,72),std({map:boardTexture(),roughness:.95}));DV._face.position.z=FACE-0.0006;scene.add(DV._face);
+  scene=env;
   /* 과녁 위 놋쇠 등 */
   var brass=std({color:"#b08a45",metalness:.8,roughness:.35});
   var tube=new T.Mesh(new T.CylinderGeometry(0.014,0.014,0.4,14).rotateZ(Math.PI/2),brass);tube.position.set(0,0.43,0.17);scene.add(tube);
@@ -131,11 +136,43 @@ function build(){
     var bt=new T.Mesh(new T.CylinderGeometry(0.026,0.03,hgt,12),bm);bt.position.set(1.38+i*0.125,(r?-0.265:0.115)+hgt/2,0.02);scene.add(bt);
     var nk=new T.Mesh(new T.CylinderGeometry(0.009,0.012,0.06,8),bm);nk.position.set(bt.position.x,bt.position.y+hgt/2+0.03,0.02);scene.add(nk);
   }
+  scene=root;
   /* 조준 표시 */
   var mk=function(r0,r1,op){var m=new T.Mesh(new T.RingGeometry(r0,r1,40),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:op,depthTest:false}));m.renderOrder=5;m.visible=false;scene.add(m);return m;};
   aim.ring=mk(0.0075,0.0095,0.95);aim.dot=mk(0,0.0018,1);aim.range=mk(0.0001,0.001,0.16);
 }
+/* 니트로5에서 만든 그림·모델 끼우기. 하나라도 못 받으면 그 부분만 임시 모양 그대로 둡니다 */
+function loadAssets(){
+  var tl=new T.TextureLoader();
+  tl.load(A+"board/classic.webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;DV._face.material.map=t;DV._face.material.needsUpdate=true;DV.assets.board=true;dirty=true;});
+  ["hit","bull"].forEach(function(k){tl.load(A+"fx/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;fxTex[k]=t;});});
+  import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
+    var gl=new m.GLTFLoader();
+    gl.load(A+"dart/classic.glb",function(g){dartTpl=g.scene;DV.assets.dart=true;},undefined,function(){});
+    gl.load(A+"room/pub.glb",function(g){
+      var b=new T.Box3().setFromObject(g.scene);DV.assets.roomBox=[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].map(function(v){return Math.round(v*1000)/1000;});
+      g.scene.position.z=-0.012-Math.min(0,b.max.z>0.5?0:0);scene.add(g.scene);env.visible=false;DV.assets.room=true;dirty=true;
+    },undefined,function(){});
+  },function(){});
+}
+function flash(kind,d){
+  var t=fxTex[kind];if(!t)return;
+  var sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false,blending:T.AdditiveBlending}));
+  sp.position.set(d.x/1000,d.y/1000,FACE+0.004);sp.renderOrder=6;scene.add(sp);
+  fxs.push({sp:sp,t0:performance.now(),dur:kind==="bull"?600:300,s0:kind==="bull"?0.4:0.6,s1:kind==="bull"?1.4:1.2,size:kind==="bull"?0.16:0.07,hold:kind==="bull"?0.17:0});
+}
+var fxs=[];
+function stepFx(now){
+  for(var i=fxs.length-1;i>=0;i--){var f=fxs[i],t=(now-f.t0)/f.dur;
+    if(t>=1){scene.remove(f.sp);f.sp.material.dispose();fxs.splice(i,1);continue;}
+    var s=f.size*(f.s0+(f.s1-f.s0)*t);f.sp.scale.set(s,s,1);f.sp.material.opacity=t<f.hold?1:1-(t-f.hold)/(1-f.hold);}
+}
 function dartMesh(color){
+  if(dartTpl){
+    var w=new T.Group(),c=dartTpl.clone(true);
+    c.traverse(function(o){if(o.isMesh){o.userData.shared=true;if(o.material&&o.material.name==="tint"){o.material=o.material.clone();o.material.color.set(color);o.material.side=T.DoubleSide;o.material.alphaTest=0.5;}}});
+    c.position.z=-0.006;w.add(c);w.scale.setScalar(1.6);return w;
+  }
   var g=new T.Group(),steel=new T.MeshStandardMaterial({color:SKIN.dart.tip,metalness:.9,roughness:.25}),
       brass=new T.MeshStandardMaterial({color:SKIN.dart.barrel,metalness:.8,roughness:.35}),
       col=new T.MeshStandardMaterial({color:color,roughness:.6,side:T.DoubleSide});
@@ -205,10 +242,10 @@ function stepAnim(a,now){
   var t=Math.min(1,(now-a.t0)/a.dur),e=t*t*(3-2*t),d=a.d;
   a.m.position.set(a.sx+(d.x/1000-a.sx)*e,a.sy+(d.y/1000-a.sy)*e+0.035*Math.sin(Math.PI*t),a.sz+(zOf(d.x,d.y)-a.sz)*t);
   a.m.rotation.set(-0.22+(d.rx+0.22)*e,a.ry0+(d.ry-a.ry0)*e,0);
-  if(t>=1){place(a.m,d);if(DV.onLand)DV.onLand(d);return true;}
+  if(t>=1){place(a.m,d);var rr=Math.sqrt(d.x*d.x+d.y*d.y);if(rr<=170)flash(rr<=15.9?"bull":"hit",d);if(DV.onLand)DV.onLand(d);return true;}
   return false;
 }
-function clearAll(){shown.forEach(function(m){scene.remove(m);m.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});shown.clear();anims.length=0;dirty=true;}
+function clearAll(){shown.forEach(function(m){scene.remove(m);m.traverse(function(o){if(o.userData.shared){if(o.material&&o.material.name==="tint")o.material.dispose();return;}if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});shown.clear();anims.length=0;dirty=true;}
 function applySync(owner,darts){
   if(owner!==shownOwner){clearAll();shownOwner=owner;}
   for(var i=0;i<darts.length;i++) addDart(darts[i],true);
@@ -217,6 +254,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if(pendOwner!==null&&now>=clearAt){var o=pendOwner,d=pendDarts;pendOwner=null;pendDarts=null;applySync(o,d);}
   if(anims.length){for(var i=anims.length-1;i>=0;i--)if(stepAnim(anims[i],now))anims.splice(i,1);dirty=true;}
+  if(fxs.length){stepFx(now);dirty=true;}
   var on=aim.on&&aim.active;
   if(on){
     var p=aimPoint();
@@ -228,15 +266,15 @@ function frame(now){
   if(dirty){dirty=false;ren.render(scene,cam);DV.frames++;}
 }
 var DV={
-  frames:0,onLand:null,onAim:null,_face:null,
+  frames:0,onLand:null,onAim:null,_face:null,assets:{},
   init:function(canvasEl){
     cv=canvasEl;
-    return import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js").then(function(m){
+    return import("three").then(function(m){
       T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
       ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,0,1),-FACE);v3=new T.Vector3();
       var w=+new URLSearchParams(location.search).get("wob");if(w>0)WOB=w;
-      build();layout();
+      build();layout();if(!new URLSearchParams(location.search).has("noassets"))loadAssets();
       cv.addEventListener("pointerdown",onDown);cv.addEventListener("pointermove",onMove);
       cv.addEventListener("pointerup",onUp);cv.addEventListener("pointercancel",onCancel);
       window.addEventListener("resize",layout);
