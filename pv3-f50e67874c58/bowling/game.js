@@ -233,8 +233,8 @@ function startBall(ci,idx,before,aft,in_,pi,own){
 function after(){
   var r=D.replay(trunc(G.g.cards[vc],vn)),L=r[r.length-1];if(!L)return;
   var run=0;for(var i=r.length-1;i>=0&&r[i].strike;i--)run++;
-  if(L.strike){toast(run===2?"더블!":run===3?"터키!":run>3?run+"연속 스트라이크!":"스트라이크!","good");SND.sfx(run>2?"fin":"bull");}
-  else if(L.spare){toast("스페어!","good");SND.sfx("good");}
+  if(L.strike){toast(run===2?"더블!":run===3?"터키!":run>3?run+"연속 스트라이크!":"스트라이크!","good");SND.sfx("strike");}
+  else if(L.spare){toast("스페어!","good");SND.sfx("spare");}
   else if(L.k===0) toast("0핀","bad");
   else toast(L.k+"핀"+(L.ball===0&&D.isSplit(G.g.cards[vc].masks[vn-1])?" · 스플릿":""),"");
 }
@@ -488,6 +488,7 @@ function shopState(t,k){
 function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin},COLORS[1]);}
 function lookThrow(){if(BV.busy())return;var in_={x:.06,ang:0,spd:7.4,spin:0};BV.play(in_,1023,null,function(){if(!$("look").hidden)BV.ready2(1023);});}
 function swatch(t,k){
+  if(!(t==="ball"&&k==="classic"))return "url(../assets/bowling/"+t+"/"+k+".webp) "+(t==="ball"?"20% 70%/300%":t==="lane"?"50% 60%/180%":"50% 35%/220%");
   var a=t==="ball"?BV.BALLS[k]:t==="lane"?BV.LANES[k]:BV.PINS[k];
   if(t==="ball")return "radial-gradient(circle at 35% 30%,#fff8,transparent 40%),linear-gradient(135deg,"+(a.base||COLORS[1])+" 45%,"+a.swirl[0]+" 55%,"+(a.swirl[1]||a.base)+")";
   if(t==="lane")return "repeating-linear-gradient(90deg,rgb("+a.a+") 0 6px,"+a.line+"66 6px 7px)";

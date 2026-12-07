@@ -4,7 +4,7 @@
 var D=window.LUDO,N=window.G3NET,Q=N.Q,me=N.cid(),LV=window.LV;
 var COLORS=LV.COL;
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울"];
-var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={quick:"빠른 판",classic:"기본 판"};
+var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={classic:"말 4개"};
 var TURN_MS=+Q.get("turn")||20000, BOT_MS=Q.has("bot")?+Q.get("bot"):650, NODB=Q.has("nodb"), MAXP=4;
 var acct=null,room=null,G=null,padFor=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,SND=window.G3SND;
 /* 화면에 어디까지 보여 줬나: vg = 판 번호, vn = 마지막으로 보여 준 일의 번호 */
@@ -40,7 +40,6 @@ function reduce(G,from,a){
       G.players=G.players.filter(function(p){return p.id!==from;}); return true;
     case "opts":
       if(!host||G.phase!=="lobby") return false;
-      if(MODEN[a.mode]) G.opts.mode=a.mode;
       if(typeof a.pub==="boolean") G.pub=a.pub;
       return true;
     case "bot+":
@@ -113,7 +112,7 @@ function play(seat,what,k,byHost){
   },function(){hostBusy=false;if(room===rm&&G&&G.gid===gid){sent=null;rm.act({t:"srvoff",gid:gid});}});
 }
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"quick"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"classic"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
@@ -198,9 +197,8 @@ function paintRoom(){
   }).join("");
   $("rHost").hidden=!host;
   $("bBot").disabled=n>=MAXP;
-  Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  $("oDesc").textContent=G.opts.mode==="quick"?"빠른 판: 말 두 개를 먼저 다 넣으면 이깁니다.":"기본 판: 말 네 개를 먼저 다 넣으면 이깁니다. 사람이 많으면 꽤 오래 걸려요.";
+  $("oDesc").textContent="한 사람당 말 네 개. 먼저 다 넣으면 이깁니다.";
   $("rInfo").textContent=n<2?"두 명부터 시작할 수 있습니다.":host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;$("bStart").disabled=n<2;
 }
@@ -226,13 +224,14 @@ function nm(s){return G.g.P[s].name;}
 function after(e){
   var mine=myPi();
   if(e.t==="roll"){
-    if(e.x==="three"){toast("6이 세 번! 차례가 넘어가요","bad");SND.sfx("bust");}
-    else if(e.x==="none") toast(e.d+" · 움직일 말이 없어요","");
+    if(e.d===6) SND.sfx("lsix");
+    if(e.x==="none") toast(e.d===6?"움직일 말이 없어요 · 6이라서 한 번 더":e.d+" · 움직일 말이 없어요","");
   }else if(e.h.length){
     var lost=e.h.some(function(h){return h[0]===mine;});
-    toast(e.s===mine?"잡았다! 한 번 더":lost?nm(e.s)+"에게 잡혔어요":nm(e.s)+" → "+nm(e.h[0][0])+" 잡음",e.s===mine?"good":lost?"bad":"");
+    toast(e.s===mine?(e.x==="again"?"잡았다! 6이라서 한 번 더":"잡았다!"):lost?nm(e.s)+"에게 잡혔어요":nm(e.s)+" → "+nm(e.h[0][0])+" 잡음",e.s===mine?"good":lost?"bad":"");
     if(e.s===mine) SND.sfx("good");
-  }else if(e.b===56&&e.x!=="win") toast(e.s===mine?"도착! 한 번 더":nm(e.s)+"의 말이 도착했어요",e.s===mine?"good":"");
+  }else if(e.b===56&&e.x!=="win") toast(e.s===mine?(e.x==="again"?"도착! 6이라서 한 번 더":"도착!"):nm(e.s)+"의 말이 도착했어요",e.s===mine?"good":"");
+  else if(e.x==="again"&&e.s===mine) toast("6이라서 한 번 더!","good");
 }
 function act(what,k){
   if(!G||G.phase!=="play"||sent) return;
@@ -250,7 +249,7 @@ function paintPlay(){
   if(caught&&turnKey!==key){turnKey=key;turnAt=Date.now();if(g.turn===mine&&!g.die&&!g.over)SND.sfx("turn");}
   var ne=g.ev.filter(function(x){return x.i===vn+1;})[0],seat=caught||!ne?g.turn:ne.s;
   LV.turn(g.over?-1:seat);
-  $("hMode").textContent=MODEN[g.mode]+" · 말 "+g.k+"개";
+  $("hMode").textContent="루도 · 말 "+g.k+"개";
   var aw=G.away||[],vpos=LV.ready()&&vg===G.gid?LV.state().pos:g.pos;
   $("hChips").innerHTML=g.P.map(function(p,i){
     var dots="",hn=(vpos[i]||[]).filter(function(x){return x===56;}).length;for(var k=0;k<g.k;k++)dots+='<i class="'+(k<hn?"in":"")+'"></i>';
@@ -260,9 +259,9 @@ function paintPlay(){
   if(my&&!g.die){LV.canRoll(doRoll);h="내 차례예요";btn=true;}
   else LV.canRoll(null);
   if(my&&g.die){
-    var L=D.legal(g),one=L.every(function(k){return g.pos[mine][k]===g.pos[mine][L[0]];});
+    var L=D.legal(g),hot=L.filter(function(k){var p=g.pos[mine][k];return D.hits(g,mine,p<0?0:p+g.die).length;}),one=L.every(function(k){return g.pos[mine][k]===g.pos[mine][L[0]];});
     if(one){doMoveSoon(L[0],key);h="말이 움직입니다";}
-    else{var st=LV.state().pick;if(!st||st.join()!==L.join())LV.pick(mine,L,doMove);h=g.die+" · 움직일 말을 누르세요";}
+    else{var st=LV.state().pick;if(!st||st.join()!==L.join())LV.pick(mine,L,doMove,hot);h=hot.length?g.die+" · 빨간 테두리 말로 잡을 수 있어요":g.die+" · 움직일 말을 누르세요";}
   }else if(!LV.busy()) LV.pick(null);
   if(!h) h=g.over&&caught?"판이 끝났습니다":seat!==mine?esc(nm(seat))+"의 차례"+(mine<0?" (구경 중)":""):"&nbsp;";
   var ft=$("fTurn");if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
@@ -395,7 +394,7 @@ function recOpen(){
 }
 
 /* ───── 소리 ───── */
-LV.onEvent=function(n){SND.sfx({roll:"lroll",die:"ldie",step:"lstep",hit:"lhit",goal:"good"}[n]);};
+LV.onEvent=function(n){SND.sfx({roll:"lroll",die:"ldie",step:"lstep",hit:"lhit",goal:"lhome"}[n]);};
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
@@ -410,7 +409,6 @@ window.addEventListener("keydown",function(e){if(e.code==="Space"&&!/INPUT|TEXTA
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
-on("oMode","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",mode:b.dataset.v});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;
@@ -419,7 +417,7 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bRule","click",function(){
   sheetOpen=false;$("mTitle").textContent="루도 규칙";
-  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말을 한 바퀴 돌린 뒤 가운데에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나와야 나옵니다. 첫 말은 나온 채로 시작해요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>.</li><li>색칠된 <b>출발 칸</b>과 <b>별 칸</b>에서는 잡히지 않아요.</li><li><b>6이 나오거나, 잡거나, 말이 도착하면 한 번 더</b> 굴립니다. 6이 세 번 이어지면 차례가 넘어가요.</li><li>가운데에는 <b>딱 맞는 수</b>로만 들어갑니다.</li><li>한 사람이 말을 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
+  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말을 한 바퀴 돌린 뒤 가운데에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나와야 나옵니다. 첫 말은 나온 채로 시작해요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>.</li><li><b>출발 칸에서도 잡혀요.</b> 집에서 나올 때 내 출발 칸에 상대 말이 있으면 그 말도 잡아요. 색칠된 마지막 길에 들어간 말만 안전해요.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 또 6이 나오면 계속 굴려요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>가운데에는 <b>딱 맞는 수</b>로만 들어갑니다.</li><li>한 사람이 말을 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 });
 /* ── 꾸미기: 장착 화면 + 사람마다 자기 꾸미기 보이기 ──

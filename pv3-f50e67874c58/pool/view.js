@@ -1,11 +1,11 @@
 /* 포켓볼 3D 화면. 상태를 받아 그리기만 합니다(규칙 판단 없음). 공의 움직임은 phys.js.
-   모델·무늬는 전부 코드로 직접 만든 임시 도형입니다. 물리 (x,y) → 3D (x, 높이, -y) */
+   무늬는 ../assets/pool 의 그림을 쓰고, 못 받으면 코드로 만든 무늬로 대신합니다(?noassets 로 확인). 물리 (x,y) → 3D (x, 높이, -y) */
 (function(){
 "use strict";
 var T=null,P=window.PPHYS,R=P.R,ren,scene,cam,cv,W=1,H=1,dirty=true,lastT=0;
 var pad={top:90,bot:110,side:64},mode="top",camPos=null,camAt=null,wantPos=null,wantAt=null;
 var balls=[],q=[],tex_=[],cue,cueMat,aura,tMats={},guide={},rings=[],trail=[],trailN=0,bed;
-var sim=null,fall=[];
+var sim=null,fall=[],potFx=null,potT=0;
 var aim={on:false,hand:0,b:null,dx:1,dy:0,p:0,legal:[],ox:0,oy:0};
 var look={ball:"classic",cue:"classic",table:"classic"},shot={ball:"classic",cue:"classic"};
 var COL=["#f4f1e6","#f0c02c","#2456b8","#d2312c","#5c3a92","#ee7b22","#1f8a4c","#8c2230","#1d1d20"];
@@ -38,6 +38,16 @@ var TABLES={
 };
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
+/* 그림 파일: 한 번 받은 것은 계속 씁니다. 다 받으면 cb(무늬) */
+var AB="../assets/pool/",got={},NOA=/[?&]noassets/.test(location.search);
+function pic(n,cb,rep){
+  if(NOA) return;
+  var g=got[n];
+  if(!g){g=got[n]={t:null,w:[]};new T.TextureLoader().load(AB+n+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);}t.userData={keep:true};g.t=t;g.w.forEach(function(f){f(t);});g.w=[];dirty=true;},undefined,function(){got[n]=null;});}
+  if(g.t) cb(g.t); else g.w.push(cb);
+}
+function setMap(m,t){if(m.map===t)return;if(m.map&&!(m.map.userData&&m.map.userData.keep))m.map.dispose();m.map=t;m.needsUpdate=true;dirty=true;}
+function has(n){return !!(got[n]&&got[n].t);}
 function rng(s){return function(){s=(s*9301+49297)%233280;return s/233280;};}
 function std(o){return new T.MeshStandardMaterial(o);}
 function bas(o){return new T.MeshBasicMaterial(o);}
@@ -123,21 +133,26 @@ function build(){
   /* 꼬리 */
   var dt=dotTex();
   for(i=0;i<36;i++){var t=new T.Mesh(new T.PlaneGeometry(R*1.7,R*1.7),bas({map:dt,transparent:true,depthWrite:false,opacity:0}));t.rotation.x=-Math.PI/2;t.visible=false;t.userData.a=0;scene.add(t);trail.push(t);}
+  /* 공이 들어갈 때 구멍에서 은은하게 퍼지는 고리(번쩍이지 않게) */
+  potFx=new T.Mesh(new T.PlaneGeometry(1,1),bas({transparent:true,opacity:0,depthWrite:false}));potFx.rotation.x=-Math.PI/2;potFx.visible=false;scene.add(potFx);pic("fx/pot",function(t){setMap(potFx.material,t);});
   camPos=new T.Vector3(0,3,1);camAt=new T.Vector3();wantPos=camPos.clone();wantAt=new T.Vector3();
   paintBalls();paintTable();paintCue();
 }
 function paintBalls(){
   var d=BALLS[look.ball];
-  for(var i=0;i<16;i++){var m=balls[i].material;if(m.map)m.map.dispose();m.map=ballTex(i,look.ball);m.metalness=d.metal||.02;m.needsUpdate=true;}
+  var k=look.ball;
+  balls.forEach(function(b,i){var m=b.material,n="ball/"+k+"/"+i;m.metalness=d.metal?.15:.02;if(!has(n))setMap(m,ballTex(i,k));pic(n,function(t){if(look.ball===k)setMap(m,t);});});
   dirty=true;
 }
 function paintTable(){
-  var d=TABLES[look.table],m=tMats.cloth;if(m.map)m.map.dispose();m.map=clothTex(look.table);m.needsUpdate=true;
+  var d=TABLES[look.table],m=tMats.cloth,k=look.table;if(!has("cloth/"+k))setMap(m,clothTex(k));pic("cloth/"+k,function(t){if(look.table===k)setMap(m,t);});
   tMats.rail.color.set(d.cloth).multiplyScalar(.8);tMats.wood.color.set(d.wood);tMats.wood.metalness=d.metal||0;tMats.mark.color.set(d.mark);dirty=true;
+  setMap(tMats.wood,null);pic("wood/"+k,function(t){if(look.table===k){setMap(tMats.wood,t);tMats.wood.color.setScalar(k==="gold"?1:1.7);tMats.wood.metalness=k==="gold"?.2:0;}},2);
 }
 function paintCue(){
   var d=CUES[shot.cue];cueMat.shaft.color.set(d.shaft);cueMat.butt.color.set(d.butt);cueMat.ring.color.set(d.ring);
   cueMat.butt.metalness=cueMat.shaft.metalness=d.metal||0;aura.visible=!!d.aura;if(d.aura)cueMat.aura.color.set(d.aura);dirty=true;
+  var k=shot.cue;["shaft","butt"].forEach(function(n){var m=cueMat[n];setMap(m,null);pic("cue/"+k+"-"+n,function(t){if(shot.cue===k){setMap(m,t);m.color.set("#fff");m.metalness=d.metal?.2:0;}});});
 }
 function put(i,x,y,h){var m=balls[i],s=m.userData.sh;m.visible=s.visible=true;m.position.set(x,R+(h||0),-y);s.position.set(x+.004,.002+i*.00001,-y+.004);if(h)s.visible=false;dirty=true;}
 function hide(i){balls[i].visible=balls[i].userData.sh.visible=false;dirty=true;}
@@ -270,7 +285,7 @@ function stepSim(now,dt){
   for(i=0;i<16;i++){
     if(s.on[i]){spin(i,s,s.t-n0);if(balls[i].position.x!==s.x[i]||balls[i].position.z!==-s.y[i])put(i,s.x[i],s.y[i]);}
   }
-  while(s.fell&&s.fell.length){e=s.fell.shift();fall.push({i:e[0],k:e[1],t:0,x:s.x[e[0]],y:s.y[e[0]]});}
+  while(s.fell&&s.fell.length){e=s.fell.shift();if(potFx.material.map){potT=.6;potFx.visible=true;potFx.position.set(P.POCK[e[1]][0],.055,-P.POCK[e[1]][1]);}fall.push({i:e[0],k:e[1],t:0,x:s.x[e[0]],y:s.y[e[0]]});}
   var mx=[0,0,0];s.hits.forEach(function(h){mx[h[0]]=Math.max(mx[h[0]],h[1]);});s.hits.length=0;
   if(mx[0]>.12)ev("ball",Math.min(1,mx[0]/4));if(mx[1]>.25)ev("rail",Math.min(1,mx[1]/4));if(mx[2])ev("pot",1);
   var tc=BALLS[shot.ball].trail;
@@ -283,6 +298,7 @@ function frame(now){
   if(sim){stepSim(now,dt);dirty=true;}
   for(i=fall.length-1;i>=0;i--){var f=fall[i],p=P.POCK[f.k];f.t+=dt;var k=Math.min(1,f.t/.16);put(f.i,f.x+(p[0]-f.x)*k,f.y+(p[1]-f.y)*k,-.0001-f.t*f.t*4);if(f.t>.28){hide(f.i);fall.splice(i,1);}}
   for(i=0;i<trail.length;i++){var t=trail[i];if(t.visible){t.userData.a-=dt*.9;if(t.userData.a<=0)t.visible=false;else t.material.opacity=t.userData.a;dirty=true;}}
+  if(potT>0){potT-=dt;var pk=Math.max(0,potT/.6);potFx.scale.setScalar(.14+.16*(1-pk));potFx.material.opacity=.4*pk;if(potT<=0)potFx.visible=false;dirty=true;}
   moveCam(dt);
   if(dirty){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
 }
@@ -322,6 +338,7 @@ var PV={
     aim.on=false;pt={on:false};fall=[];setBalls(bef);sim={s:P.make(bef,in_),in:in_,acc:0,pre:pre,pre0:pre,c:bef[0].slice(),cb:cb};
     paintAim();aimCam();dirty=true;
   },
+  files:function(){return Object.keys(got).filter(has);},
   stop:function(){sim=null;fall=[];if(ren){cue.visible=false;paintAim();}},
   /* l: 내가 보는 공·당구대 */
   setLook:function(l){
