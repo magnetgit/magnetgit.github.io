@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>루도 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1208-0252">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1208-0252">
+<link rel="stylesheet" href="ludo.css?v=1208-0252">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <h1>루도</h1>
+    <p class="sub">거실 탁자에 둘러앉아 즐기는 말판 놀이. 주사위를 굴려 내 말을 한 바퀴 돌리고, 상대 말은 잡고, 가운데로 먼저 다 들어가면 이깁니다. 2~4명.</p>
+    <button id="bSnd0" class="btn sm ghost"></button>
+    <button id="bRule" class="btn sm ghost">규칙 보기</button>
+    <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+    <button id="bLook" class="btn sm ghost">꾸미기</button>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>건너뛰기</h2>
+      <div class="seg" id="oBlock"><button data-v="0">가능</button><button data-v="1">내 말은 못 함</button><button data-v="2">모두 못 함</button></div>
+      <h2>나와 있는 내 말이 없을 때</h2>
+      <div class="seg" id="oStart"><button data-v="auto">저절로 나옴</button><button data-v="three">3번 굴리기</button><button data-v="one">1번 굴리기</button></div>
+      <h2>끝나는 조건</h2>
+      <div class="seg" id="oEnd"><button data-v="f">1등 나오면 끝</button><button data-v="a">모두 골인할 때까지</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">점수표</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="toast"></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <button id="bRoll" class="btn pri">주사위 굴리기</button>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="board">말판</button><button data-t="token">말</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">말판은 내 화면에만, 말은 모두에게 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="engine.js?v=1208-0252"></script>
+<script src="../g3kit/net.js?v=1208-0252"></script>
+<script src="../g3kit/pvgate.js?v=1208-0252"></script>
+<script src="../g3kit/snd.js?v=1208-0252"></script>
+<script src="bgm.js?v=1208-0252"></script>
+<script src="../g3kit/stickers.js?v=1208-0252"></script>
+<script src="../g3kit/chat.js?v=1208-0252"></script>
+<script src="view.js?v=1208-0252"></script>
+<script src="game.js?v=1208-0252"></script>
+</body>
+</html>
