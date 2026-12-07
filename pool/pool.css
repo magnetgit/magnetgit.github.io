@@ -63,3 +63,6 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
   #hud .chips{flex:1 1 200px;margin:0;grid-template-columns:repeat(4,1fr);max-width:none}#hud .hballs{margin:0;gap:3px}#hud .hballs .b{width:18px;height:18px;font-size:9px}
   .chip{height:36px;padding:2px 6px}.chip .n{line-height:1.1}.chips.two .s{min-height:0}.chips.two .b{width:14px;height:14px;font-size:8px}
 }
+#party{position:fixed;left:50%;top:0;width:min(520px,100vw);height:min(520px,100vw);margin-left:calc(min(520px,100vw)/-2);z-index:35;pointer-events:none;background:url(../assets/pool/fx/confetti.webp) center/contain no-repeat;animation:party 3.5s ease-out forwards}
+@keyframes party{0%{transform:translateY(-60%);opacity:0}20%{opacity:.9}70%{opacity:.8}100%{transform:translateY(60%);opacity:0}}
+@media (prefers-reduced-motion:reduce){#party{display:none}}

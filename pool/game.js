@@ -207,7 +207,7 @@ function advance(){
     if(ack&&ack.n===g.n&&g.last&&g.last.pi===mine){ack=null;shown=g.n;after();}        /* 내 기기에서 이미 보여 준 샷 */
     else if(g.n===shown+1&&g.last){
       var gid=G.gid,n=g.n;ack=null;aimKey="";PV.setPower(0);PV.setShooter(lookOf(g.last.pi));
-      PV.play(g.last.bef,g.last.in,.75,function(){if(!G||!G.g||G.gid!==gid)return;shown=n;after();paint();});return;
+      brkNext=!!g.last.brk;PV.play(g.last.bef,g.last.in,.75,function(){if(!G||!G.g||G.gid!==gid)return;shown=n;after();paint();});return;
     }else{shown=g.n;ack=null;}
   }
   if(ack) return;                                                      /* 보낸 샷을 방장이 받기를 기다림 */
@@ -250,9 +250,11 @@ function paintPlay(){
   if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
   fitPad();
   srvSync();
-  if(G.phase==="over"&&overFor!==G.gid&&caught){overFor=G.gid;PV.aimOff();openSheet(true);SND.sfx("over");srvPractice();}
+  if(G.phase==="over"&&overFor!==G.gid&&caught){overFor=G.gid;PV.aimOff();openSheet(true);SND.sfx("over");if(g.win>=0&&g.win===D.sideOf(g,mine))party();srvPractice();}
   else if(sheetOpen&&caught) openSheet(G.phase==="over");
 }
+/* 이겼을 때 색종이가 한 번 천천히 내려옴 */
+function party(){if(Q.has("noassets"))return;var d=document.createElement("div");d.id="party";document.body.appendChild(d);setTimeout(function(){d.remove();},3600);}
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1700);}
 function doShot(p){
   if(!G||G.phase!=="play"||ack||PV.busy()||shown!==G.g.n) return;
@@ -261,7 +263,7 @@ function doShot(p){
   if(g.hand&&q.cx!=null) bef[0]=[q.cx,q.cy];
   var gid=G.gid;ack={n:g.n+1,gid:gid,at:Date.now(),a:{t:"shot",n:g.n,ev:g.ev,in:q},tries:1};
   PV.setPower(0);aimKey="";$("spin").hidden=true;
-  PV.play(bef,q,.09,function(){if(!G||!G.g||G.gid!==gid)return;if(ack)ack.at=Date.now();paint();});
+  brkNext=!!g.brk;PV.play(bef,q,.09,function(){if(!G||!G.g||G.gid!==gid)return;if(ack)ack.at=Date.now();paint();});
   room.act(ack.a);paint();
 }
 function sheetHTML(){
@@ -374,7 +376,8 @@ function recOpen(){
 }
 
 /* ───── 소리 ───── */
-PV.onEvent=function(n,v){if(n==="cue")SND.sfx("pcue");else if(n==="ball")SND.sfx(v>.35?"pball":"pball2");else if(n==="rail")SND.sfx("prail");else if(n==="pot")SND.sfx("ppot");};
+var brkNext=false;
+PV.onEvent=function(n,v){if(n==="cue")SND.sfx("pcue");else if(n==="ball")SND.sfx(brkNext&&v>.35?(brkNext=false,"pbreak"):v>.35?"pball":"pball2");else if(n==="rail")SND.sfx("prail");else if(n==="pot")SND.sfx("ppot");};
 /* ───── 치는 막대 · 당점 · 미세 조준 ───── */
 (function(){
   var el=$("pw"),bar=$("pwIn"),act=null,p=0;
