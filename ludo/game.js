@@ -22,8 +22,9 @@ var absent={},away={},hostBusy=false;
 function dice(){try{var b=new Uint32Array(1);do{crypto.getRandomValues(b);}while(b[0]>=4294967292);return b[0]%6+1;}catch(e){return 1+Math.floor(Math.random()*6);}}
 /* 방금 일이 화면에 다 나오는 데 걸리는 시간(대략) */
 function stamp(G,now){
-  var e=G.g.ev[G.g.ev.length-1],ms=0;
-  if(e) ms=e.t==="roll"?1100+(e.x?700:0):(e.a<0?400:(e.b-e.a)*160)+(e.h.length?700:0)+150;
+  var ms=0,n0=G.sn&&G.sn[0]===G.gid?G.sn[1]:0;
+  G.g.ev.forEach(function(e){if(e.i>n0)ms+=e.t==="roll"?1100+(e.x?700:0):(e.a<0?400:(e.b-e.a)*160)+(e.h.length?700:0)+150;});
+  G.sn=[G.gid,G.g.en];
   G.next=now+ms*LV.speed;G.dl=G.next+TURN_MS;
   if(G.g.over) G.phase="over";
 }
@@ -230,8 +231,9 @@ function after(e){
     var lost=e.h.some(function(h){return h[0]===mine;});
     toast(e.s===mine?(e.x==="again"?"잡았다! 6이라서 한 번 더":"잡았다!"):lost?nm(e.s)+"에게 잡혔어요":nm(e.s)+" → "+nm(e.h[0][0])+" 잡음",e.s===mine?"good":lost?"bad":"");
     if(e.s===mine) SND.sfx("good");
-  }else if(e.b===56&&e.x!=="win") toast(e.s===mine?(e.x==="again"?"도착! 6이라서 한 번 더":"도착!"):nm(e.s)+"의 말이 도착했어요",e.s===mine?"good":"");
+  }else if(e.b>=40&&e.a<40&&e.x!=="win") toast(e.s===mine?(e.x==="again"?"도착! 6이라서 한 번 더":"도착!"):nm(e.s)+"의 말이 도착했어요",e.s===mine?"good":"");
   else if(e.x==="again"&&e.s===mine) toast("6이라서 한 번 더!","good");
+  else if(e.auto&&e.s===mine) toast("길에 말이 없어서 하나가 나왔어요","");
 }
 function act(what,k){
   if(!G||G.phase!=="play"||sent) return;
@@ -252,14 +254,14 @@ function paintPlay(){
   $("hMode").textContent="루도 · 말 "+g.k+"개";
   var aw=G.away||[],vpos=LV.ready()&&vg===G.gid?LV.state().pos:g.pos;
   $("hChips").innerHTML=g.P.map(function(p,i){
-    var dots="",hn=(vpos[i]||[]).filter(function(x){return x===56;}).length;for(var k=0;k<g.k;k++)dots+='<i class="'+(k<hn?"in":"")+'"></i>';
+    var dots="",hn=(vpos[i]||[]).filter(function(x){return x>=40;}).length;for(var k=0;k<g.k;k++)dots+='<i class="'+(k<hn?"in":"")+'"></i>';
     return '<div class="chip'+(i===mine?" me":"")+(i===seat&&!g.over?" view":"")+'" style="--c:'+COLORS[p.c]+'"><span class="n">'+esc(p.name)+(aw.indexOf(i)>=0?" (자동)":"")+'</span><span class="pips">'+dots+'</span></div>';
   }).join("");
   var my=caught&&G.phase==="play"&&g.turn===mine&&!sent,h,btn=false;
   if(my&&!g.die){LV.canRoll(doRoll);h="내 차례예요";btn=true;}
   else LV.canRoll(null);
   if(my&&g.die){
-    var L=D.legal(g),hot=L.filter(function(k){var p=g.pos[mine][k];return D.hits(g,mine,p<0?0:p+g.die).length;}),one=L.every(function(k){return g.pos[mine][k]===g.pos[mine][L[0]];});
+    var L=D.legal(g),hot=L.filter(function(k){var p=g.pos[mine][k];return D.hits(g,mine,D.dest(p,g.die)).length;}),one=L.every(function(k){return g.pos[mine][k]===g.pos[mine][L[0]];});
     if(one){doMoveSoon(L[0],key);h="말이 움직입니다";}
     else{var st=LV.state().pick;if(!st||st.join()!==L.join())LV.pick(mine,L,doMove,hot);h=hot.length?g.die+" · 빨간 테두리 말로 잡을 수 있어요":g.die+" · 움직일 말을 누르세요";}
   }else if(!LV.busy()) LV.pick(null);
@@ -306,7 +308,7 @@ function hostStart(){
   var rm=room;
   if(!SRV||G.solo||users()<2){rm.act({t:"start"});return;}
   $("bStart").disabled=true;
-  Promise.race([rpc("g3l_ready",{}),wait(2500)]).then(null,function(){return false;}).then(function(ok){if(room===rm)rm.act({t:"start",srv:ok===true});});
+  Promise.race([rpc("g3l_ready40",{}),wait(2500)]).then(null,function(){return false;}).then(function(ok){if(room===rm)rm.act({t:"start",srv:ok===true});});
 }
 function srvOpen(){
   if(!G.srv) return;
@@ -417,7 +419,7 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bRule","click",function(){
   sheetOpen=false;$("mTitle").textContent="루도 규칙";
-  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말을 한 바퀴 돌린 뒤 가운데에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나와야 나옵니다. 첫 말은 나온 채로 시작해요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>.</li><li><b>출발 칸에서도 잡혀요.</b> 집에서 나올 때 내 출발 칸에 상대 말이 있으면 그 말도 잡아요. 색칠된 마지막 길에 들어간 말만 안전해요.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 또 6이 나오면 계속 굴려요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>가운데에는 <b>딱 맞는 수</b>로만 들어갑니다.</li><li>한 사람이 말을 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
+  $("mBody").innerHTML='<ul class="how"><li>주사위를 굴려 말 네 개를 한 바퀴 돌린 뒤, 내 색 <b>도착 칸 네 개</b>에 먼저 다 넣으면 이깁니다.</li><li>집에 있는 말은 <b>6</b>이 나오면 꺼낼 수 있어요. 길에 내 말이 하나도 없으면 차례가 올 때 <b>하나가 저절로 나옵니다</b>.</li><li><b>6이 나오면 한 번 더</b> 굴립니다. 또 6이 나오면 계속 굴려요.</li><li>상대 말이 있는 칸에 멈추면 그 말을 <b>집으로 돌려보냅니다</b>. 출발 칸도 마찬가지고, 집에서 나오면서도 잡아요. 도착 칸에 들어간 말만 안전해요.</li><li>내 말끼리는 <b>한 칸에 겹칠 수 없어요</b>. 그럴 때는 앞에 있는 말을 먼저 옮겨야 해요.</li><li>도착 칸을 <b>넘는 수</b>로는 갈 수 없어요.</li><li>한 사람이 다 넣으면 판이 끝나고, 나머지는 말들이 나아간 칸 수로 등수를 매겨요.</li><li>차례마다 20초가 있고, 시간이 지나면 자동으로 둡니다.</li></ul>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 });
 /* ── 꾸미기: 장착 화면 + 사람마다 자기 꾸미기 보이기 ──
@@ -474,7 +476,7 @@ function shopState(t,k){
 function myBoard(){LV.setBoard(SHOP.eq.board);}
 function lookNow(){
   LV.setBoard(SHOP.sel.board);
-  var t=SHOP.sel.token;if(LV.setup([0,1,2,3].map(function(c){return {c:c,look:t};}),4,0))LV.snap([[4,22,-1,-1],[10,-1,-1,-1],[17,30,-1,-1],[8,52,-1,-1]]);
+  var t=SHOP.sel.token;if(LV.setup([0,1,2,3].map(function(c){return {c:c,look:t};}),4,0))LV.snap([[4,17,-1,-1],[8,-1,-1,-1],[13,23,-1,-1],[6,41,-1,-1]]);
 }
 function swatch(t,k){
   if(t==="board"){var a=LV.BOARDS[k];return "conic-gradient("+COLORS[1]+" 0 25%,"+COLORS[2]+" 0 50%,"+COLORS[3]+" 0 75%,"+COLORS[0]+" 0) center/44% 44% no-repeat,"+a.bg;}

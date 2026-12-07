@@ -17,17 +17,13 @@ var TOKENS={
   classic:{rough:.42,metal:0},wood:{rough:.85,metal:0,ring:"#8a5a34"},candy:{rough:.25,metal:0,ring:"#ffffff",twist:true},
   glass:{rough:.06,metal:0,op:.72},steel:{rough:.28,metal:.22,ring:"#cfd6dd"},gold:{rough:.35,metal:.15,ring:"#ffd766",crown:true}
 };
-/* ── 칸 자리 (15×15, x 오른쪽, y 아래) ── */
-var Q0=[[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]],TRACK=[];
-function turnCell(p,n){for(var i=0;i<n;i++)p=[14-p[1],p[0]];return p;}
+/* ── 칸 자리 (11×11, x 오른쪽, y 아래). 한 칸의 크기 C, 말판 전체는 15 ── */
+var C=15/11,Q0=[[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]],TRACK=[],YARD=[1.45,8.55];
+function turnCell(p,n){for(var i=0;i<n;i++)p=[10-p[1],p[0]];return p;}
 for(var qi=0;qi<4;qi++)Q0.forEach(function(p){TRACK.push(turnCell(p,qi));});
-function cell(c,r){
-  if(r<=50) return TRACK[(c*13+r)%52];
-  return turnCell([7,13-(r-51)],c);
-}
-function xz(p){return [p[0]-7,p[1]-7];}
-function baseSpot(c,k,n){var o=n===2?[[-1,0],[1,0]]:[[-1,-1],[1,-1],[-1,1],[1,1]];return turnCell([2.5+o[k][0]*1.02,11.5+o[k][1]*1.02],c);}
-function goalSpot(c,k,n){return turnCell([7+(k-(n-1)/2)*.48,8.12],c);}
+function cell(c,r){return r<40?TRACK[(c*10+r)%40]:turnCell([5,9-(r-40)],c);}
+function xz(p){return [(p[0]-5)*C,(p[1]-5)*C];}
+function baseSpot(c,k){var o=[[-1,-1],[1,-1],[-1,1],[1,1]][k];return turnCell([YARD[0]+o[0]*.68,YARD[1]+o[1]*.68],c);}
 
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
@@ -36,28 +32,35 @@ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 /* 자리 무늬: 동그라미, 세모, 네모, 마름모 (색을 구별하기 어려운 사람도 알 수 있게) */
 function sym(x,c,cx,cy,r){x.beginPath();if(c===0)x.arc(cx,cy,r*.85,0,7);else{var n=c===1?3:4,o=c===2?Math.PI/4:0;for(var i=0;i<n;i++){var a=-Math.PI/2+o+i*2*Math.PI/n;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}}x.closePath();}
 function boardTex(k){
-  var d=BOARDS[k]||BOARDS.classic,U=68,S=U*15,c=canvas(S,S),x=c.getContext("2d"),r=rng(7),i,q;
+  var d=BOARDS[k]||BOARDS.classic,U=110,S=U*11,c=canvas(S,S),x=c.getContext("2d"),r=rng(7),i,q;
   x.fillStyle=d.bg;x.fillRect(0,0,S,S);
-  x.strokeStyle=d.grain;for(i=0;i<70;i++){var y=r()*S;x.lineWidth=1+r()*3;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(S*.3,y+r()*30-15,S*.6,y+r()*30-15,S,y+r()*20-10);x.stroke();}
-  if(d.stars)for(i=0;i<260;i++){x.fillStyle="rgba(255,255,255,"+(.2+r()*.5)+")";x.beginPath();x.arc(r()*S,r()*S,.8+r()*1.8,0,7);x.fill();}
-  function sq(p,f){rr(x,p[0]*U+3,p[1]*U+3,U-6,U-6,15);x.fillStyle=f;x.fill();x.strokeStyle=d.ln;x.lineWidth=2.5;x.stroke();}
-  TRACK.forEach(function(p,a){
-    var s=a%13===0,q=Math.floor(a/13);sq(p,s?COL[q]:d.sq);
-    var cx=(p[0]+.5)*U,cy=(p[1]+.5)*U;
-    if(s){x.fillStyle="rgba(255,255,255,.85)";sym(x,q,cx,cy,U*.24);x.fill();}
-  });
+  x.strokeStyle=d.grain;for(i=0;i<80;i++){var y=r()*S;x.lineWidth=1+r()*4;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(S*.3,y+r()*36-18,S*.6,y+r()*36-18,S,y+r()*24-12);x.stroke();}
+  if(d.stars)for(i=0;i<300;i++){x.fillStyle="rgba(255,255,255,"+(.2+r()*.5)+")";x.beginPath();x.arc(r()*S,r()*S,1+r()*2,0,7);x.fill();}
+  function mid(p){return [(p[0]+.5)*U,(p[1]+.5)*U];}
+  function sq(p,f){rr(x,p[0]*U+7,p[1]*U+7,U-14,U-14,30);x.fillStyle=f;x.fill();x.strokeStyle=d.ln;x.lineWidth=4;x.stroke();}
+  /* 길을 잇는 리본 */
+  x.beginPath();TRACK.forEach(function(p,a){var m=mid(p);if(a)x.lineTo(m[0],m[1]);else x.moveTo(m[0],m[1]);});x.closePath();
+  x.lineJoin="round";x.strokeStyle=d.ln;x.globalAlpha=.55;x.lineWidth=U*.34;x.stroke();x.globalAlpha=1;
   for(q=0;q<4;q++){
-    for(i=0;i<5;i++) sq(cell(q,51+i),COL[q]);
-    /* 집: 둥근 마당 */
-    var b=turnCell([2.5,11.5],q),bx=(b[0]+.5)*U,by=(b[1]+.5)*U;
-    x.beginPath();x.arc(bx,by,U*2.72,0,7);x.fillStyle=COL[q];x.fill();x.lineWidth=5;x.strokeStyle=DARK[q];x.stroke();
-    x.beginPath();x.arc(bx,by,U*2.3,0,7);x.fillStyle=d.sq;x.fill();
-    x.globalAlpha=.16;x.fillStyle=COL[q];sym(x,q,bx,by,U*1.5);x.fill();x.globalAlpha=1;
-    /* 나가는 길 표시 */
-    var m=U*7.5;x.beginPath();x.moveTo(m,m);var e1=turnCell([6,9],q),e2=turnCell([9,9],q);
-    var A=[[6,9],[9,9]].map(function(p){var v=[p[0]-7.5,p[1]-7.5];for(var n=0;n<q;n++)v=[-v[1],v[0]];return [(v[0]+7.5)*U,(v[1]+7.5)*U];});
-    x.lineTo(A[0][0],A[0][1]);x.lineTo(A[1][0],A[1][1]);x.closePath();x.fillStyle=COL[q];x.fill();x.strokeStyle=d.sq;x.lineWidth=4;x.stroke();
+    /* 집: 둥근 마당과 말 자리 넷, 출발 칸으로 이어지는 길 */
+    var b=mid(turnCell(YARD,q)),s0=mid(cell(q,0));
+    x.strokeStyle=COL[q];x.lineWidth=U*.3;x.lineCap="round";x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(s0[0],s0[1]);x.stroke();
+    x.beginPath();x.arc(b[0],b[1],U*1.82,0,7);x.fillStyle=COL[q];x.fill();x.lineWidth=7;x.strokeStyle=DARK[q];x.stroke();
+    x.beginPath();x.arc(b[0],b[1],U*1.55,0,7);x.fillStyle=d.sq;x.fill();
+    x.globalAlpha=.16;x.fillStyle=COL[q];sym(x,q,b[0],b[1],U*1.1);x.fill();x.globalAlpha=1;
+    for(i=0;i<4;i++){var h=mid(baseSpot(q,i));x.beginPath();x.arc(h[0],h[1],U*.36,0,7);x.lineWidth=5;x.strokeStyle=COL[q];x.globalAlpha=.6;x.stroke();x.globalAlpha=1;}
   }
+  TRACK.forEach(function(p,a){
+    var s=a%10===0,g=a%10===9,q=Math.floor(a/10),m=mid(p);sq(p,s?COL[q]:d.sq);
+    if(s){x.fillStyle="rgba(255,255,255,.9)";sym(x,q,m[0],m[1],U*.24);x.fill();}
+    if(g){                                         /* 도착 길로 꺾어 드는 칸: 화살촉 */
+      q=(q+1)%4;x.save();x.translate(m[0],m[1]);x.rotate(q*Math.PI/2);x.fillStyle=COL[q];x.beginPath();x.moveTo(0,-U*.26);x.lineTo(U*.22,U*.16);x.lineTo(-U*.22,U*.16);x.closePath();x.fill();x.restore();
+    }
+  });
+  for(q=0;q<4;q++)for(i=0;i<4;i++){var g=cell(q,40+i),gm=mid(g);sq(g,COL[q]);x.beginPath();x.arc(gm[0],gm[1],U*.2,0,7);x.fillStyle="rgba(255,255,255,.35)";x.fill();}
+  /* 한가운데: 네 색 꽃잎 */
+  var o=S/2;for(q=0;q<4;q++){x.save();x.translate(o,o);x.rotate(q*Math.PI/2);x.beginPath();x.ellipse(0,U*.22,U*.17,U*.24,0,0,7);x.fillStyle=COL[q];x.fill();x.restore();}
+  x.beginPath();x.arc(o,o,U*.12,0,7);x.fillStyle=d.sq;x.fill();
   return tex(c);
 }
 function woodTex(){
@@ -128,23 +131,15 @@ function build(){
   var fr=new T.Mesh(new T.BoxGeometry(16.2,.56,16.2),frameMat);fr.position.y=-.31;fr.castShadow=fr.receiveShadow=true;world.add(fr);
   var bd=new T.Mesh(new T.PlaneGeometry(15,15),boardMat);bd.rotation.x=-Math.PI/2;bd.position.y=.005;bd.receiveShadow=true;world.add(bd);
   [[0,-7.8,16.2,.5],[0,7.8,16.2,.5],[-7.8,0,.5,15.2],[7.8,0,.5,15.2]].forEach(function(a){var m=new T.Mesh(new T.BoxGeometry(a[2],.24,a[3]),frameMat);m.position.set(a[0],.06,a[1]);m.castShadow=m.receiveShadow=true;world.add(m);});
-  baseGlow=new T.Mesh(new T.RingGeometry(2.35,2.68,48),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.85}));baseGlow.rotation.x=-Math.PI/2;baseGlow.position.y=.02;baseGlow.visible=false;world.add(baseGlow);
+  baseGlow=new T.Mesh(new T.RingGeometry(2.14,2.46,48),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.85}));baseGlow.rotation.x=-Math.PI/2;baseGlow.position.y=.02;baseGlow.visible=false;world.add(baseGlow);
   makeGeo();
   die=new T.Mesh(dieGeo(),FACE.map(function(n){return new T.MeshStandardMaterial({map:pipTex(n),roughness:.35});}));die.scale.setScalar(1.7);die.castShadow=true;scene.add(die);restDie(6);
-  for(var i=0;i<4;i++){var m=new T.Mesh(new T.RingGeometry(.42,.56,32),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.95,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;world.add(m);ring.push(m);}
+  for(var i=0;i<4;i++){var m=new T.Mesh(new T.RingGeometry(.54,.69,32),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.95,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;world.add(m);ring.push(m);}
   paintBoard();demo();if(AS)["home","capture"].forEach(function(k){FX[k]=new T.TextureLoader().load(AS+"fx/"+k+".webp",function(t){t.ready=true;});FX[k].colorSpace=T.SRGBColorSpace;});
 }
 function paintBoard(){var d=BOARDS[boardK];if(boardMat.map)boardMat.map.dispose();boardMat.map=boardTex(boardK);boardMat.needsUpdate=true;frameMat.color.set(d.fr);dirty=true;
-  /* 니트로5에서 만든 말판 그림. 못 받으면 위의 코드 그림 그대로 */
-  var k=boardK;if(AS)loadImg(k,function(im){if(k!==boardK)return;boardMat.map.dispose();boardMat.map=tex(noStars(im));boardMat.needsUpdate=true;dirty=true;});}
-var AS=/[?&]noassets/.test(location.search)?"":"../assets/ludo/",IMGS={},TT={},FX={};
-function loadImg(k,cb){var im=IMGS[k];if(im){if(im.ok)cb(im);else im.addEventListener("load",function(){cb(im);});return;}im=IMGS[k]=new Image();im.onload=function(){im.ok=true;cb(im);};im.onerror=function(){delete IMGS[k];};im.src=AS+"board/"+k+".webp";}
-/* 그림에 그려진 별 칸은 이제 특별한 칸이 아니라서, 바로 앞 빈 칸을 덮어 그림 */
-function noStars(im){
-  var U=102,c=canvas(U*15,U*15),x=c.getContext("2d"),u=im.width/15;x.drawImage(im,0,0,U*15,U*15);
-  for(var a=8;a<52;a+=13){var p=TRACK[a],q=TRACK[a-1];x.drawImage(im,q[0]*u,q[1]*u,u,u,p[0]*U,p[1]*U,U,U);}
-  return c;
 }
+var AS=/[?&]noassets/.test(location.search)?"":"../assets/ludo/",TT={},FX={};   /* 니트로5 그림. 말판 그림은 옛 15칸 배치라 안 씀 */
 function tokTex(k){
   if(!AS) return null;
   if(!TT[k]){TT[k]={t:null,w:[]};new T.TextureLoader().load(AS+"token/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;TT[k].t=t;TT[k].w.forEach(function(m){m.map=t;m.needsUpdate=true;});TT[k].w=[];dirty=true;},null,function(){});}
@@ -158,7 +153,7 @@ function fx(k,x,z,size){
   soft.push({t0:performance.now(),ms:900,m:m,size:size});dirty=true;
 }
 var soft=[];
-var DIE={x:0,y:.27,z:10.2},TS=1.28,rug;
+var DIE={x:0,y:.27,z:10.2},TS=1.5,rug;
 function restDie(n){die.position.set(DIE.x,DIE.y,DIE.z);var y=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.35);die.quaternion.copy(y.multiply(upQuat(n)));dirty=true;}
 function setup(list,k,r){
   tokens.forEach(function(a){a.forEach(function(t){world.remove(t);t.traverse(function(q){if(q.material)q.material.dispose();});});});
@@ -166,14 +161,13 @@ function setup(list,k,r){
   tokens=seats.map(function(s,si){var a=[];for(var i=0;i<k;i++){var t=makeToken(s.c,s.look);t.userData={s:si,k:i};world.add(t);a.push(t);}return a;});
   anims=[];pick=null;dirty=true;
 }
-function demo(){setup([{c:0},{c:1},{c:2},{c:3}],4,0);snap([[4,22,-1,-1],[10,-1,-1,-1],[17,30,-1,-1],[8,52,-1,-1]]);}
+function demo(){setup([{c:0},{c:1},{c:2},{c:3}],4,0);snap([[4,17,-1,-1],[8,-1,-1,-1],[13,23,-1,-1],[6,41,-1,-1]]);}
 /* 말 하나가 있을 자리. 같은 칸에 여럿이면 조금씩 비켜 섬 */
 function spot(s,k,ps){
   var c=seats[s].c,r=ps[s][k],n=ps[s].length,p,sc=1;
-  if(r<0){p=xz(baseSpot(c,k,n));return [p[0],p[1],1];}
-  if(r>=56){p=xz(goalSpot(c,k,n));return [p[0],p[1],.62];}
+  if(r<0){p=xz(baseSpot(c,k));return [p[0],p[1],1];}
   var me=cell(c,r),same=[];
-  ps.forEach(function(a,q){a.forEach(function(v,i){if(v>=0&&v<56){var d=cell(seats[q].c,v);if(d[0]===me[0]&&d[1]===me[1])same.push(q*10+i);}});});
+  ps.forEach(function(a,q){a.forEach(function(v,i){if(v>=0){var d=cell(seats[q].c,v);if(d[0]===me[0]&&d[1]===me[1])same.push(q*10+i);}});});
   p=xz(me);
   if(same.length>1){var i=same.indexOf(s*10+k),a=i/same.length*Math.PI*2+.6,R=.25;sc=same.length>3?.58:.72;return [p[0]+Math.cos(a)*R,p[1]+Math.sin(a)*R,sc];}
   return [p[0],p[1],1];
@@ -215,7 +209,7 @@ function moveTok(e,cb){
   }
   function arrive(){
     pos[e.s][e.k]=e.b;var n=e.h.length;
-    if(!n){snap(pos);if(e.b===56){ev("goal");fx("home",t.position.x,t.position.z,3.6);}cb();return;}
+    if(!n){snap(pos);if(e.b>=40&&e.a<40){ev("goal");fx("home",t.position.x,t.position.z,3.6);}cb();return;}
     ev("hit");fx("capture",t.position.x,t.position.z,2.8);
     e.h.forEach(function(h){
       var q=tokens[h[0]][h[1]],f=q.position.clone();pos[h[0]][h[1]]=-1;var to=spot(h[0],h[1],pos);
@@ -300,7 +294,7 @@ var LV={
     pick=list&&list.length?{s:s,list:list,cb:cb,hot:hot}:null;rings();
   },
   canRoll:function(f){if(!f&&canRoll&&ren&&!anims.length)die.position.y=DIE.y;canRoll=f||null;dirty=true;},
-  turn:function(s){if(!ren||s===turnSeat&&baseGlow.visible===(s>=0))return;turnSeat=s;baseGlow.visible=s>=0&&!!seats[s];if(baseGlow.visible){var p=xz(turnCell([2.5,11.5],seats[s].c));baseGlow.position.set(p[0],.02,p[1]);}dirty=true;},
+  turn:function(s){if(!ren||s===turnSeat&&baseGlow.visible===(s>=0))return;turnSeat=s;baseGlow.visible=s>=0&&!!seats[s];if(baseGlow.visible){var p=xz(turnCell(YARD,seats[s].c));baseGlow.position.set(p[0],.02,p[1]);}dirty=true;},
   setBoard:function(k){k=BOARDS[k]?k:"classic";if(k===boardK)return;boardK=k;if(ren)paintBoard();},
   at:function(s,k){return scr(tokens[s][k],.4);},dieAt:function(){return scr(die,0);},
   state:function(){return {pos:pos,busy:anims.length,pick:pick&&pick.list,canRoll:!!canRoll,board:boardK,seats:seats,rot:rot};}

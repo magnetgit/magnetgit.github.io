@@ -1,60 +1,78 @@
 /* 루도 규칙 두뇌. 화면·시간·통신을 모릅니다. 브라우저와 node 양쪽에서 돕니다.
-   말 자리 pos: -1 = 집, 0~50 = 바깥 길(자기 출발 칸부터 센 거리), 51~55 = 마지막 길, 56 = 도착.
-   규칙: 6 이 나와야 집에서 나옴(첫 말 하나는 나온 채 시작). 6 이면 한 번 더(잡거나 도착해도 덤은 없음). 자기 말끼리는 한 칸에 겹칠 수 없어, 앞에 있는 말을 먼저 옮겨야 함. 6 은 몇 번이 이어져도 계속 한 번 더.
-   어느 칸에서든 상대 말이 있는 칸에 멈추면 잡음(출발 칸도 마찬가지, 집에서 나오면서도 잡음). 바깥 길에 안전한 칸은 없음. 도착은 딱 맞는 수로만. 먼저 말을 다 넣은 사람이 나오면 판이 끝나고, 나머지는 나아간 거리로 등수. */
+   한 바퀴 40칸, 색마다 도착 칸 4개. 말 자리 pos: -1 = 집, 0~39 = 바깥 길(자기 출발 칸부터 센 거리), 40~43 = 도착 칸.
+   규칙(사용자가 정함): 말 4개. 6 이면 집에서 나올 수 있고 한 번 더(몇 번이든). 상대 말이 있는 칸에 멈추면 어디서든 잡음(출발 칸 포함, 나오면서도).
+   잡거나 도착해도 덤은 없음. 자기 말끼리는 한 칸에 겹칠 수 없어, 앞에 있는 말을 먼저 옮겨야 함. 도착 칸을 넘는 수로는 못 감.
+   바깥 길에 자기 말이 하나도 없으면(시작할 때, 다 잡혔을 때) 차례가 올 때 말 하나가 저절로 나옴.
+   말 넷이 모두 도착 칸에 들어가면 판이 끝나고, 나머지는 나아간 거리로 등수. */
 (function(root){
 "use strict";
-var END=56;
-function abs(c,r){return (c*13+r)%52;}
+var LAP=40,LAST=43;
+function abs(c,r){return (c*10+r)%LAP;}
 function newGame(players,o){
-  var k=o&&o.mode==="quick"?2:4,n=players.length,cs=n===2?[0,2]:[0,1,2,3];
-  return {mode:k===2?"quick":"classic",k:k,P:players.map(function(p,i){return {id:p.id,name:p.name,bot:p.bot||0,c:cs[i]};}),
-    pos:players.map(function(){var a=[0];while(a.length<k)a.push(-1);return a;}),
-    st:players.map(function(){return {cap:0,lost:0,six:0};}),turn:o&&o.first||0,die:0,six:0,seq:0,over:false,en:0,ev:[]};
+  var n=players.length,cs=n===2?[0,2]:[0,1,2,3];
+  return {mode:"classic",k:4,P:players.map(function(p,i){return {id:p.id,name:p.name,bot:p.bot||0,c:cs[i]};}),
+    pos:players.map(function(){return [0,-1,-1,-1];}),
+    st:players.map(function(){return {cap:0,lost:0,six:0};}),turn:o&&o.first||0,die:0,seq:0,over:false,en:0,ev:[]};
 }
-function can(p,d){return p<0?d===6:p<END&&p+d<=END;}
-function legal(g){var a=[];var ps=g.pos[g.turn];if(g.die)ps.forEach(function(p,i){var to=p<0?0:p+g.die;if(can(p,g.die)&&(to===END||ps.indexOf(to)<0))a.push(i);});return a;}
+function dest(p,d){return p<0?(d===6?0:-1):p+d>LAST?-1:p+d;}
+function legal(g){
+  var a=[],ps=g.pos[g.turn];
+  if(g.die) ps.forEach(function(p,i){var to=dest(p,g.die);if(to>=0&&ps.indexOf(to)<0)a.push(i);});
+  return a;
+}
 function log(g,e){e.i=++g.en;e.s=g.turn;g.ev.push(e);if(g.ev.length>16)g.ev.shift();return e;}
-function next(g){g.turn=(g.turn+1)%g.P.length;g.six=0;g.die=0;}
+/* 이 말을 옮기면 잡히는 말들 [[자리,말]] */
+function hits(g,s,to){
+  var out=[];if(to<0||to>=LAP) return out;
+  var a=abs(g.P[s].c,to);
+  g.pos.forEach(function(ps,q){if(q!==s)ps.forEach(function(p,i){if(p>=0&&p<LAP&&abs(g.P[q].c,p)===a)out.push([q,i]);});});
+  return out;
+}
+function put(g,t,to,auto){
+  var s=g.turn,from=g.pos[s][t],h=hits(g,s,to);
+  g.pos[s][t]=to;
+  h.forEach(function(x){g.pos[x[0]][x[1]]=-1;g.st[x[0]].lost++;g.st[s].cap++;});
+  var e=log(g,{t:"move",k:t,a:from,b:to,h:h});if(auto)e.auto=1;
+  return e;
+}
+/* 굴리기 직전: 바깥 길에 말이 없으면 하나가 저절로 나옴 */
+function enter(g){
+  var ps=g.pos[g.turn];
+  if(ps.indexOf(-1)>=0&&!ps.some(function(p){return p>=0&&p<LAP;})) put(g,ps.indexOf(-1),0,true);
+}
+function next(g){g.turn=(g.turn+1)%g.P.length;g.die=0;enter(g);}
+function again(g){g.die=0;enter(g);}
 function roll(g,d){
   if(g.over||g.die||!(d>=1&&d<=6)||d!==Math.floor(d)) return false;
   g.seq++;g.die=d;
   var e=log(g,{t:"roll",d:d});
-  if(d===6){g.six++;g.st[g.turn].six++;}else g.six=0;
-  if(!legal(g).length){e.x="none";if(d===6)g.die=0;else next(g);}
+  if(d===6) g.st[g.turn].six++;
+  if(!legal(g).length){e.x="none";if(d===6)again(g);else next(g);}
   return true;
-}
-/* 이 말을 옮기면 잡히는 말들 [[자리,말]] */
-function hits(g,s,to){
-  var out=[],c=g.P[s].c;
-  if(to<0||to>50) return out;
-  var a=abs(c,to);
-  g.pos.forEach(function(ps,q){if(q!==s)ps.forEach(function(p,i){if(p>=0&&p<=50&&abs(g.P[q].c,p)===a)out.push([q,i]);});});
-  return out;
 }
 function move(g,t){
   if(g.over||legal(g).indexOf(t)<0) return false;
-  var s=g.turn,d=g.die,from=g.pos[s][t],to=from<0?0:from+d,h=hits(g,s,to);
-  g.pos[s][t]=to;
-  h.forEach(function(x){g.pos[x[0]][x[1]]=-1;g.st[x[0]].lost++;g.st[s].cap++;});
-  var e=log(g,{t:"move",k:t,a:from,b:to,h:h});
-  if(g.pos[s].every(function(p){return p===END;})){g.over=true;g.die=0;e.x="win";return true;}
-  if(d===6){e.x="again";g.die=0;}
-  else next(g);
+  var d=g.die,e=put(g,t,dest(g.pos[g.turn][t],d));
+  if(g.pos[g.turn].every(function(p){return p>=LAP;})){g.over=true;g.die=0;e.x="win";return true;}
+  if(d===6){e.x="again";again(g);}else next(g);
   return true;
 }
-function dist(g,s){return g.pos[s].reduce(function(a,p){return a+(p<0?0:p+1);},0);}   /* 집 0, 출발 칸 1, 도착 57 */
-function homeN(g,s){return g.pos[s].filter(function(p){return p===END;}).length;}
+function dist(g,s){return g.pos[s].reduce(function(a,p){return a+p+1;},0);}   /* 집 0, 출발 칸 1 … 다 넣으면 170 */
+function homeN(g,s){return g.pos[s].filter(function(p){return p>=LAP;}).length;}
 function ranking(g){
   var a=g.P.map(function(p,s){return {s:s,score:dist(g,s),home:homeN(g,s)};});
   a.forEach(function(x){x.rank=1+a.filter(function(y){return y.score>x.score;}).length;});
   return a.sort(function(x,y){return x.rank-y.rank||x.s-y.s;});
 }
-/* 1~6 칸 뒤에 상대 말이 몇이나 있나(잡힐 위험) */
+/* 잡힐 위험: 1~6 칸 뒤의 상대 말, 상대 출발 칸에 서 있는데 그 상대가 나올 말이 있는 경우 */
 function danger(g,s,r){
-  if(r<0||r>50) return 0;
+  if(r<0||r>=LAP) return 0;
   var a=abs(g.P[s].c,r),n=0;
-  g.pos.forEach(function(ps,q){if(q!==s)ps.forEach(function(p){if(p<0||p>50)return;var gap=(a-abs(g.P[q].c,p)+52)%52;if(gap>=1&&gap<=6&&p+gap<=50)n++;});});
+  g.pos.forEach(function(ps,q){
+    if(q===s) return;
+    ps.forEach(function(p){if(p<0||p>=LAP)return;var gap=(a-abs(g.P[q].c,p)+LAP)%LAP;if(gap>=1&&gap<=6&&p+gap<LAP)n++;});
+    if(abs(g.P[q].c,0)===a&&ps.indexOf(-1)>=0) n+=ps.some(function(p){return p>=0&&p<LAP;})?1:5;
+  });
   return n;
 }
 /* 봇: 1 쉬움(대개 아무거나) 2 보통 3 어려움 */
@@ -62,24 +80,29 @@ function bot(g,lv,rnd){
   rnd=rnd||Math.random;var L=legal(g),s=g.turn,best=L[0],bv=-1e9;
   if(lv===1&&rnd()<.7) return L[Math.floor(rnd()*L.length)];
   L.forEach(function(t){
-    var p=g.pos[s][t],to=p<0?0:p+g.die,v=rnd()*(lv===3?.5:6);
+    var p=g.pos[s][t],to=dest(p,g.die),v=rnd()*(lv===3?.5:6);
     hits(g,s,to).forEach(function(h){v+=24+g.pos[h[0]][h[1]]*.8;});
-    if(p<0) v+=18; if(to===END) v+=22; else if(to>50&&p<=50) v+=14;
-    if(lv===3){v+=(danger(g,s,p)-danger(g,s,to))*(6+to*.45);}
+    if(p<0) v+=18; if(to>=LAP&&p<LAP) v+=22;
+    if(lv===3) v+=(danger(g,s,p)-danger(g,s,to))*(6+to*.45);
     v+=to*.12;
     if(v>bv){bv=v;best=t;}
   });
   return best;
 }
 function audit(g){
-  var bad=[];g.pos.forEach(function(ps,s){if(ps.length!==g.k)bad.push("말 수");ps.forEach(function(p,i){
-    if(p<-1||p>END)bad.push("자리 "+p);
-    if(p>=0&&p<=50)g.pos.forEach(function(qs,q){if(q>s)qs.forEach(function(r){if(r>=0&&r<=50&&abs(g.P[q].c,r)===abs(g.P[s].c,p))bad.push("겹침");});});
-  });});
-  g.pos.forEach(function(ps){ps.forEach(function(p,i){if(p>=0&&p<END&&ps.indexOf(p)!==i)bad.push("내 말 겹침");});});
+  var bad=[],on={};
+  g.pos.forEach(function(ps,s){
+    if(ps.length!==4)bad.push("말 수");
+    ps.forEach(function(p,i){
+      if(p<-1||p>LAST)bad.push("자리 "+p);
+      if(p>=0&&ps.indexOf(p)!==i)bad.push("내 말 겹침");
+      if(p>=0&&p<LAP){var a=abs(g.P[s].c,p);if(on[a])bad.push("겹침");on[a]=1;}
+    });
+  });
   if(g.die&&!legal(g).length)bad.push("못 움직이는데 기다림");
+  if(!g.over&&!g.die&&g.pos[g.turn].indexOf(-1)>=0&&!g.pos[g.turn].some(function(p){return p>=0&&p<LAP;}))bad.push("안 나옴");
   return bad;
 }
-var A={END:END,abs:abs,newGame:newGame,legal:legal,roll:roll,move:move,hits:hits,ranking:ranking,dist:dist,homeN:homeN,bot:bot,audit:audit};
+var A={LAP:LAP,LAST:LAST,abs:abs,dest:dest,newGame:newGame,legal:legal,roll:roll,move:move,hits:hits,ranking:ranking,dist:dist,homeN:homeN,bot:bot,audit:audit};
 if(typeof module!=="undefined"&&module.exports) module.exports=A; else root.LUDO=A;
 })(this);
