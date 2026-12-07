@@ -138,8 +138,11 @@ function build(){
   paintBoard();demo();if(AS)["home","capture"].forEach(function(k){FX[k]=new T.TextureLoader().load(AS+"fx/"+k+".webp",function(t){t.ready=true;});FX[k].colorSpace=T.SRGBColorSpace;});
 }
 function paintBoard(){var d=BOARDS[boardK];if(boardMat.map)boardMat.map.dispose();boardMat.map=boardTex(boardK);boardMat.needsUpdate=true;frameMat.color.set(d.fr);dirty=true;
+  /* 니트로5에서 만든 말판 그림(칸 배치가 boardTex 와 같음). 못 받으면 코드 그림 그대로 */
+  var k=boardK;if(AS)loadImg(k,function(im){if(k!==boardK)return;var c=canvas(1650,1650);c.getContext("2d").drawImage(im,0,0,1650,1650);boardMat.map.dispose();boardMat.map=tex(c);boardMat.needsUpdate=true;dirty=true;});
 }
-var AS=/[?&]noassets/.test(location.search)?"":"../assets/ludo/",TT={},FX={};   /* 니트로5 그림. 말판 그림은 옛 15칸 배치라 안 씀 */
+function loadImg(k,cb){var im=IMGS[k];if(im){if(im.ok)cb(im);else im.addEventListener("load",function(){cb(im);});return;}im=IMGS[k]=new Image();im.onload=function(){im.ok=true;cb(im);};im.onerror=function(){delete IMGS[k];};im.src=AS+"board/"+k+".webp";}
+var AS=/[?&]noassets/.test(location.search)?"":"../assets/ludo/",IMGS={},TT={},FX={};   /* 니트로5 그림 */
 function tokTex(k){
   if(!AS) return null;
   if(!TT[k]){TT[k]={t:null,w:[]};new T.TextureLoader().load(AS+"token/"+k+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;TT[k].t=t;TT[k].w.forEach(function(m){m.map=t;m.needsUpdate=true;});TT[k].w=[];dirty=true;},null,function(){});}
