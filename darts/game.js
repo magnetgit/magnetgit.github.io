@@ -559,10 +559,15 @@ function fitPad(){if(!window.DV)return;var h=$("hud").getBoundingClientRect().he
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 DV.onLand=landSound;DV.onAim=function(){SND.sfx("aim");if(G&&G.phase==="play")paint();};setBgm(store("g3d-bgm")||"pub",false);SND.play(BGM);sndLabel();
-DV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+var viewReady=DV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return viewPi;},srv:function(){return sv;},me:me};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+/* ?look=1: 다른 게임의 상점에서 건너온 사람에게 꾸미기를 바로 열어 줍니다 */
+if(Q.has("look")&&!h0){
+  history.replaceState(null,"",location.pathname);
+  Promise.all([viewReady,N.account().then(null,function(){})]).then(function(){if(!G&&!$("home").hidden)setTimeout(lookOpen,0);});
+}
 })();

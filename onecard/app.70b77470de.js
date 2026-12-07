@@ -1608,7 +1608,7 @@ function renderGame(){
     const p=G.players.find(x=>x.cid===c)||{name:"?"},n=st.counts[c]||0,lk=looksOf(c),out=st.out&&st.out[c],away=mode==="online"&&!isBot(c)&&!pr.has(c);
     const fan=Array.from({length:Math.min(n,10)},(_,i)=>backHTML(lk.back,"mini")).join("");
     const tags=(c===cur&&!over?'<span class="tag turn">차례</span>':"")+(st.called&&st.called[c]?'<span class="tag lc">라스트 카드</span>':"")+(out?'<span class="tag bad">파산</span>':"")+(away?'<span class="tag bad">연결 끊김</span>':"")+(c===ownerCid()&&mode==="online"?'<span class="tag host">방장</span>':"");
-    return`<div class="opp${c===cur&&!over?" turn":""}${out?" out":""}" data-cid="${esc(c)}"><div class="fan" data-n="${n}">${fan}</div><div class="onm"><b data-pcid="${esc(c)}">${nickHTML(p.name,isBot(c)?null:lookOfCid(c))}</b>${lvOfCidHTML(c)}${isBot(c)?"":medalOfCid(c)}</div><div class="otg"><span class="cnt">${n}장</span>${tags}</div></div>`;
+    return`<div class="opp${c===cur&&!over?" turn":""}${out?" out":""}" data-cid="${esc(c)}"><div class="fan" data-n="${n}">${fan}</div><div class="onm"><b data-pcid="${esc(c)}">${nickHTML(p.name,isBot(c)?null:lookOfCid(c))}</b>${isBot(c)?"":medalOfCid(c)}</div><div class="otg"><span class="cnt">${n}장</span>${tags}</div></div>`;
   }).join(""));
   // centre: draw pile and the card on top
   setHTML($("deckPile"),backHTML(null,"pile")+`<span class="dn">${st.deckN}장</span>`);
@@ -2640,7 +2640,7 @@ $("adminClose").onclick=()=>{$("admin").hidden=true};
 $("admin").addEventListener("click",e=>{if(e.target.id==="admin")$("admin").hidden=true});
 const SHOP={kind:"nick",items:null,owned:new Set(),eq:{},pts:null,busy:false};
 const SLOT_COL={nick:"eq_nick",title:"eq_title",cback:"eq_cback",cface:"eq_cface",theme:"eq_theme",bgm:"eq_bgm"};
-function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
+function ptsHTML(pt){if(!pt)return"<span>포인트를 불러오지 못했어요.</span>";const n=x=>x||0,rows=[["요트 대전",n(pt.games)+"판",n(pt.win_pts)],["원카드 대전",n(pt.oc_games)+"판",n(pt.oc_win_pts)]];if(pt.tg_games)rows.push(["블랙잭·홀덤 대전",n(pt.tg_games)+"판",n(pt.tg_win_pts)]);if(pt.g3_games)rows.push(["다트 대전",n(pt.g3_games)+"판",n(pt.g3_win_pts)]);rows.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)+n(pt.g3_bot_pts)]);if(pt.rg_pts)rows.push(["요트 로그라이크","",pt.rg_pts]);if(pt.q_pts)rows.push(["퀘스트","",pt.q_pts]);if(pt.rk_pts)rows.push(["순위 보상","",pt.rk_pts]);if(pt.ach_pts)rows.push(["업적","",pt.ach_pts]);if(pt.att_days){rows.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.level)rows.push(["레벨 "+pt.level+" 달성","",n(pt.lv_pts)])}if(pt.spent)rows.push(["상점에서 사용","",-pt.spent]);return`<span>내 포인트</span><b>${pt.balance}P</b><details class="how ptsd"><summary>포인트는 어떻게 모으나요?</summary><div class="ptsin"><h4>지금까지 받은 포인트</h4><ul class="ptsl">${rows.map(r=>`<li><span>${r[0]}${r[1]?` <small>${r[1]}</small>`:""}</span><b class="${r[2]<0?"neg":""}">${r[2]<0?"":"+"}${r[2]}P</b></li>`).join("")}</ul><h4>받는 방법</h4><ul class="ptsr"><li><b>온라인 대전</b>판마다 참가 3P · 1등 +15P · 2등 +7P(3명 이상) · 3등 +3P(4명 이상)</li><li><b>하루 첫 온라인 판</b>+10P</li><li><b>봇전 승리</b>쉬움 3P · 보통 5P · 어려움 8P (게임마다 하루 최대 40P)</li><li><b>업적</b>달성하면 보상을 받아요</li><li><b>출석</b>누적 3·7·15·30·50·100일에 보너스(30~800P), 그 뒤로 50일마다 400P</li><li><b>레벨</b>오를 때마다 20P, 5의 배수 레벨에서는 50P 더</li></ul><p class="ptsn">요트 다이스와 원카드가 같은 포인트예요.</p></div></details>`}
 async function openShop(){
   $("shop").hidden=false;$("shopPts").innerHTML='<span>포인트 불러오는 중…</span>';
   if(!ACC.sb||!ACC.uid){$("shopPts").innerHTML='<span>로그인하면 포인트를 모으고 꾸미기를 살 수 있어요.</span>';}
@@ -2971,6 +2971,18 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.71",time:"23:00",date:"2026.12.07",items:[
+    "꾸미기 상점 위쪽에 게임 이름이 생겼어요. 게임을 고르면 그 게임의 꾸미기만 모아서 보여요. 닉네임·칭호·테마·BGM은 '공통'에 있어요.",
+    "볼링·포켓볼·골프·루도는 개발 중이에요. 조금만 기다려 주세요.",
+  ]},
+  {ver:"1.70",time:"22:11",date:"2026.12.07",items:[
+    "상점의 '지금까지 받은 포인트' 내역에 빠져 있던 줄을 넣었어요: 다트 대전, 요트 로그라이크, 퀘스트, 순위 보상. 봇전 줄에는 다트 봇전도 더해져요.",
+    "내 포인트 합계와 받는 방법은 그대로예요. 보여 주는 내역만 맞췄어요.",
+  ]},
+  {ver:"1.69",time:"20:14",date:"2026.12.07",items:[
+    "대전 화면 위쪽 상대 칸에서 이름 옆 레벨 표시가 두 번 나오던 것을 고쳤어요. 이제 한 번만 보여요.",
+    "게임 규칙과 점수는 그대로예요.",
+  ]},
   {ver:"1.68",time:"12:50",date:"2026.12.07",items:[
     "'용의 화산' 테마를 쓰는 분이 페이지를 새로 열면 잠깐(로그인하지 않았으면 계속) 기본 화면으로 보이던 것을 고쳤어요. 이제 열자마자 화산 배경이 나와요.",
     "'빅뱅' 테마 배경을 조금 다듬었어요. 은하가 더 크고 또렷하게 보이고, 따뜻한 빛 속에 푸르고 보랏빛 구름이 살짝 섞여요.",
@@ -7407,6 +7419,46 @@ function opsRankClaim(){
 }
 setInterval(()=>{try{opsRankClaim()}catch(e){}},5000);
 try{if(window.__yd)window.__yd.rank={RKW,txt:opsRankTxt}}catch(e){}
+/* ----- shop by game: a row of game names above the kinds. Kinds another page sells are a link to that page's shop;
+   games that are not made yet only say so. To open a new game's shelf: give it kinds (or a url) in SHOP_GAMES. ----- */
+const SHOP_GAMES=[
+  {k:"all",n:"공통",kinds:["nick","title","theme","bgm"]},
+  {k:"yacht",n:"요트 다이스",kinds:["dice","felt"],url:"../yacht-dice/?shop=yacht"},
+  {k:"rogue",n:"요트 로그라이크",has:i=>!!(i.data&&+i.data.rg)},
+  {k:"raid",n:"주사위 원정대",has:i=>!!(i.data&&i.data.rd)},
+  {k:"onecard",n:"원카드",kinds:["cback","cface"],url:"../onecard/?shop=onecard"},
+  {k:"darts",n:"다트",kinds:["dboard","ddart","dfont"],url:"../darts/?look=1"},
+  {k:"bowling",n:"볼링",soon:1},{k:"pool",n:"포켓볼",soon:1},{k:"golf",n:"골프",soon:1},{k:"ludo",n:"루도",soon:1}];
+const SHOP_HERE=[...document.querySelectorAll("#shopTabs input")].map(i=>i.value);
+SHOP.game="all";
+{const st=document.createElement("style");st.textContent="#shopGames label{flex:0 1 auto;min-width:0}#shopGames span{padding:6px 11px;font-size:13.5px;border-radius:999px}#shopGames .soon:not(:checked)+span{opacity:.6;border-style:dashed}.shopmsg{padding:36px 12px;text-align:center;display:grid;gap:8px;justify-items:center}.shopmsg b{font-size:17px}.shopmsg p{margin:0}#shopBody .shopmore{margin:10px 0 0}";document.head.appendChild(st);
+ const d=document.createElement("div");d.className="vstyles";d.id="shopGames";d.setAttribute("role","radiogroup");d.setAttribute("aria-label","게임별 상점");
+ d.innerHTML=SHOP_GAMES.map(g=>`<label><input type="radio" name="shopgame" value="${g.k}"${g.soon?' class="soon"':""}${g.k==="all"?" checked":""}><span>${g.n}</span></label>`).join("");
+ $("shopTabs").before(d);
+ d.addEventListener("change",e=>{if(e.target.name==="shopgame")shopGame(e.target.value)})}
+const shopG=()=>SHOP_GAMES.find(g=>g.k===SHOP.game)||SHOP_GAMES[0];
+// the kinds this game sells, wherever they are sold
+function shopKinds(g){return g.soon?[]:g.kinds||[...new Set((SHOP.items||[]).filter(g.has).map(i=>i.kind))]}
+function shopTabsFix(){const ks=shopKinds(shopG()).filter(k=>SHOP_HERE.includes(k));if(ks.length&&!ks.includes(SHOP.kind))SHOP.kind=SHOP_HERE.find(k=>ks.includes(k));
+  $("shopTabs").style.display=ks.length?"":"none";
+  document.querySelectorAll("#shopTabs input").forEach(i=>{i.checked=i.value===SHOP.kind;i.closest("label").style.display=ks.includes(i.value)?"":"none"});return ks}
+function shopGame(k){SHOP.game=k;document.querySelectorAll("#shopGames input").forEach(i=>i.checked=i.value===k);if(SHOP.items||shopG().soon)renderShop();else shopTabsFix()}
+function shopLink(g){return`<a class="btn small" href="${g.url}"${mode?' target="_blank" rel="noopener"':""}>${g.n} 상점 열기</a>`}   // at a table: a new tab, so the game stays
+{const base=renderShop;
+  renderShop=function(){
+    const g=shopG(),ks=shopTabsFix(),body=$("shopBody");
+    if(g.soon){body.innerHTML=`<div class="shopmsg"><b>${g.n}</b><p>개발중... 기다려주세요</p></div>`;return}
+    if(!ks.length){body.innerHTML=g.url?`<div class="shopmsg"><b>${g.n}</b><p class="note">${g.n} 꾸미기는 ${g.n} 화면에서 사고 장착해요.</p>${shopLink(g)}</div>`:`<div class="shopmsg"><b>${g.n}</b><p class="note">이 화면에서 볼 수 있는 보상이 없어요.</p></div>`;return}
+    base.apply(this,arguments);
+    if(g.has){
+      const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind);
+      body.querySelectorAll(".sitem").forEach((el,i)=>{if(list[i]&&!g.has(list[i]))el.style.display="none"});
+      const far=SHOP_GAMES.filter(x=>x.url&&x.kinds.some(k=>shopKinds(g).includes(k)&&!SHOP_HERE.includes(k)));
+      if(far.length)body.insertAdjacentHTML("beforeend",`<p class="note shopmore">다른 게임에서 쓰는 보상도 있어요. ${far.map(shopLink).join(" ")}</p>`);
+    }}}
+// ?shop=<game>: another page's shop sent us here
+{const q=OPS_Q.get("shop");if(SHOP_GAMES.some(g=>g.k===q)&&!location.hash){try{const u=new URL(location.href);u.searchParams.delete("shop");history.replaceState(null,"",u)}catch(e){}
+  let n=0;const t=setInterval(()=>{if(ACC.ready||ACC.failed||++n>40){clearInterval(t);if(!mode){shopGame(q);openShop()}}},200)}}
 /*OPS-JS-END*/
 const h=(location.hash||"").replace("#","").toUpperCase();
 if(/^[A-Z0-9]{4}$/.test(h)){$("joinCode").value=h;$("homeMsg").textContent="초대받은 테이블 코드("+h+")가 입력됐어요. 닉네임을 적고 입장을 눌러 주세요.";if(!myName)setTimeout(()=>$("nick").focus(),0);opsFollowArrive(h)}
@@ -7414,7 +7466,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-07e";
+const APP_VER="oc-2026-12-07h";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
