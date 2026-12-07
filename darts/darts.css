@@ -27,6 +27,14 @@
 #fDarts i{font-style:normal;font-family:var(--score-font);font-size:14px;font-weight:700;min-width:64px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:rgba(16,22,30,.86)}
 #fDarts i.e{color:var(--dim);font-weight:400}
 #fDarts b{font-family:var(--score-font);font-size:18px;min-width:48px;text-align:right;color:var(--acc)}
+/* 힘 게이지 */
+#fGauge{display:none;gap:8px;align-items:center;width:min(380px,94vw);height:36px}
+#fGauge em{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap}
+#gBar{position:relative;flex:1;height:26px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(90deg,#7a3030,#8a6a2c 32%,#3f5a3c 46%,#3f5a3c 54%,#8a6a2c 68%,#7a3030)}
+#gBar u{position:absolute;left:47.5%;width:5%;top:0;bottom:0;background:#7fe08a;border-radius:3px}
+#gNeedle{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #000a}
+#foot.gauge{pointer-events:none}#foot.gauge #fDarts{display:none}#foot.gauge #fGauge{display:flex}
+#fDarts{min-height:36px}
 #fTimer{width:min(300px,80%);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 #fTimer span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left}
 #fTimer.low span{background:#ff7b6e}
