@@ -2971,6 +2971,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.64",time:"11:05",date:"2026.12.07",items:[
+    "닉네임 효과 다섯 개에 각자 다른 움직임을 넣었어요. 벚꽃: 꽃잎이 떨어짐 / 바다: 물빛이 위아래로 차오르고 파도가 출렁임 / 호박: 촛불처럼 깜빡임 / 크리스마스: 전구가 깜빡임 / 노을: 해가 지듯 색이 천천히 바뀜",
+  ]},
   {ver:"1.63",time:"21:51",date:"2026.12.04",items:[
     "휴대폰에서 방에 들어가면 화면이 옆으로 넓어져서, 화면을 축소하면 배경이 오른쪽에서 잘려 보이던 문제를 고쳤어요. 방 안에서는 위쪽 줄의 로고가 숨고 아이콘 간격이 조금 좁아져요.",
   ]},
@@ -6243,15 +6246,28 @@ if(typeof DTEX!=="undefined")Object.assign(DTEX,{   // 카드 게임 페이지�
     x.strokeStyle="rgba(255,250,215,.55)";x.lineWidth=N*.03;x.lineCap="round";x.beginPath();x.arc(c,c,N*.39,3.5,4.6);x.stroke();
     x.lineCap="butt";for(let k=0;k<9;k++){x.strokeStyle=`rgba(${r()<.5?"70,40,0":"255,250,220"},${.12+r()*.16})`;x.lineWidth=1+r()*1.4;const px=N*(.18+r()*.64),py=N*(.18+r()*.64),a=r()*3.14,l=N*(.04+r()*.1);x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}},
   // 용 비늘 (서버의 fx 이름은 예전 그대로 "tusk"): 검붉은 비늘이 기와처럼 겹치고, 비늘 틈으로 불빛이 샌다
-  tusk(x,v,N){const em=glowCanvas(N),g=em.getContext("2d"),r=sRand(v*53+19),w=N/4,h=w*.92,st=h*.6;
+  tusk(x,v,N){const em=glowCanvas(N),g=em.getContext("2d"),r=sRand(v*53+19),w=N/4,h=w*.96,st=h*.6;
+    const bc=document.createElement("canvas");bc.width=bc.height=N;const bq=bc.getContext("2d");bq.fillStyle="#000";bq.fillRect(0,0,N,N);em.__bump=bc;   // height map: each scale rises toward its tip
     const bg=x.createLinearGradient(0,0,N,N);bg.addColorStop(0,"#7a1612");bg.addColorStop(.55,"#3d090b");bg.addColorStop(1,"#170304");x.fillStyle=bg;x.fillRect(0,0,N,N);
     for(let row=Math.ceil(N/st)+1;row>=-1;row--){const y=row*st,off=(row&1)?w/2:0;   // from the bottom up: each row lies over the one below it
       for(let c=-1;c<=4;c++){const cx=c*w+off+w/2,t=r(),hot=r()<.22;
         const path=q=>{q.beginPath();q.moveTo(cx-w*.5,y);q.lineTo(cx+w*.5,y);q.bezierCurveTo(cx+w*.5,y+h*.62,cx+w*.2,y+h*.94,cx,y+h);q.bezierCurveTo(cx-w*.2,y+h*.94,cx-w*.5,y+h*.62,cx-w*.5,y)};
-        const q=x.createLinearGradient(cx-w*.4,y,cx+w*.35,y+h);q.addColorStop(0,`hsl(${4+t*9} 78% ${40+t*12}%)`);q.addColorStop(.6,`hsl(${358+t*6} 78% ${23+t*6}%)`);q.addColorStop(1,"hsl(355 72% 10%)");
-        path(x);x.fillStyle=q;x.fill();x.strokeStyle="rgba(8,0,0,.8)";x.lineWidth=N*.012;x.stroke();
-        x.strokeStyle="rgba(255,170,130,.45)";x.lineWidth=N*.012;x.beginPath();x.moveTo(cx-w*.3,y+h*.14);x.quadraticCurveTo(cx-w*.33,y+h*.5,cx-w*.12,y+h*.76);x.stroke();   // light caught on the left edge
-        x.strokeStyle="rgba(0,0,0,.28)";x.beginPath();x.moveTo(cx,y+h*.2);x.lineTo(cx,y+h*.92);x.stroke();                                              // the ridge down the middle
+        // the scale throws a shadow on the row under it
+        x.save();x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=N*.035;x.shadowOffsetX=N*.008;x.shadowOffsetY=N*.03;path(x);x.fillStyle="#2a0607";x.fill();x.restore();
+        // a domed body: lit from the upper left, falling to near black at the lower right edge
+        const q=x.createRadialGradient(cx-w*.16,y+h*.3,w*.03,cx,y+h*.42,w*.72);q.addColorStop(0,`hsl(${8+t*10} 86% ${58+t*10}%)`);q.addColorStop(.3,`hsl(${3+t*8} 82% ${40+t*8}%)`);q.addColorStop(.72,`hsl(${358+t*5} 80% ${20+t*5}%)`);q.addColorStop(1,"hsl(354 76% 7%)");
+        path(x);x.fillStyle=q;x.fill();
+        x.save();path(x);x.clip();
+        const sh=x.createLinearGradient(0,y,0,y+h*.4);sh.addColorStop(0,"rgba(0,0,0,.6)");sh.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=sh;x.fillRect(cx-w*.5,y,w,h*.4);   // tucked under the scale above
+        x.strokeStyle="rgba(0,0,0,.6)";x.lineWidth=N*.03;x.beginPath();x.moveTo(cx+w*.5,y+h*.1);x.bezierCurveTo(cx+w*.5,y+h*.62,cx+w*.2,y+h*.94,cx,y+h);x.stroke();                // the dark side of the rim
+        x.strokeStyle="rgba(255,196,150,.6)";x.lineWidth=N*.016;x.beginPath();x.moveTo(cx-w*.46,y+h*.3);x.bezierCurveTo(cx-w*.44,y+h*.64,cx-w*.2,y+h*.9,cx-w*.02,y+h*.97);x.stroke(); // the lit side of the rim
+        x.restore();
+        x.strokeStyle="rgba(255,205,170,.5)";x.lineWidth=N*.008;x.beginPath();x.moveTo(cx-w*.03,y+h*.3);x.lineTo(cx-w*.03,y+h*.88);x.stroke();                                         // the keel: a lit line with its shadow beside it
+        x.strokeStyle="rgba(0,0,0,.4)";x.lineWidth=N*.01;x.beginPath();x.moveTo(cx+w*.035,y+h*.3);x.lineTo(cx+w*.035,y+h*.9);x.stroke();
+        x.fillStyle="rgba(255,236,214,.55)";x.beginPath();x.ellipse(cx-w*.2,y+h*.36,w*.09,h*.05,-.6,0,7);x.fill();                                                                     // a glint
+        path(x);x.strokeStyle="rgba(6,0,0,.9)";x.lineWidth=N*.012;x.stroke();
+        const bh=bq.createLinearGradient(0,y,0,y+h);bh.addColorStop(0,"#3a3a3a");bh.addColorStop(.75,"#e8e8e8");bh.addColorStop(1,"#ffffff");path(bq);bq.fillStyle=bh;bq.fill();bq.strokeStyle="#000";bq.lineWidth=N*.014;bq.stroke();
+        bq.strokeStyle="rgba(255,255,255,.5)";bq.lineWidth=N*.012;bq.beginPath();bq.moveTo(cx,y+h*.3);bq.lineTo(cx,y+h*.9);bq.stroke();
         path(g);g.fillStyle="#000";g.fill();g.strokeStyle=hot?"rgba(255,170,60,.95)":"rgba(255,96,24,.5)";g.lineWidth=N*(hot?.016:.01);g.stroke()}}                 // glowing seams (the scale itself stays dark)
     return em}
 });
@@ -6261,8 +6277,10 @@ FLAT_TEX.bigbang="radial-gradient(circle at 46% 46%,rgba(255,255,255,.95) 0 9%,r
 {const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='none' stroke-linecap='round'><path d='M9 10L31 30M31 10L9 30' stroke='#5a3205' stroke-opacity='.5' stroke-width='4.6'/><path d='M9 10L31 30M31 10L9 30' stroke='#fff3c0' stroke-opacity='.75' stroke-width='3'/></g><g fill='#f2d47a' stroke='#5a3205' stroke-opacity='.6' stroke-width='.9'><circle cx='20' cy='18' r='8.2'/><rect x='15.6' y='22.5' width='8.8' height='6.4' rx='1.4'/></g><g fill='#4a2804' fill-opacity='.75'><ellipse cx='16.7' cy='18.6' rx='2.3' ry='2.6'/><ellipse cx='23.3' cy='18.6' rx='2.3' ry='2.6'/><path d='M20 21.2l-1.3 2.3h2.6z'/></g></svg>";
   FLAT_TEX.doubloon="url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29")+"') 50% 50%/74% 74% no-repeat,radial-gradient(circle at 50% 50%,transparent 0 58%,rgba(90,50,5,.5) 59% 62%,rgba(255,246,200,.6) 63% 65%,transparent 66%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(90,50,5,.35) 0 3deg,transparent 3deg 7deg),radial-gradient(circle at 50% 50%,transparent 45%,rgba(90,48,4,.4) 100%)"}
 // 용 비늘: 반달 모양 비늘을 두 줄 엇갈려 깔고, 비늘 끝에 불빛 한 줄
-{const sc="radial-gradient(ellipse 50% 100% at 50% 0,rgba(150,34,24,.0) 0 58%,rgba(8,0,0,.85) 62% 74%,rgba(255,120,36,.75) 78% 88%,transparent 92%)";
-  FLAT_TEX.tusk=sc+" 0 0/25% 23%,"+sc+" 16.67% 14.94%/25% 23%,radial-gradient(ellipse 60% 45% at 30% 25%,rgba(255,130,90,.28),transparent 70%)"}
+{const sc="radial-gradient(ellipse 50% 100% at 50% 0,rgba(0,0,0,.6) 0,rgba(0,0,0,.18) 30%,rgba(40,4,4,.0) 44%,rgba(20,0,0,.55) 60%,rgba(6,0,0,.92) 64% 74%,rgba(255,120,36,.8) 78% 87%,transparent 91%)",   // dark where it is tucked in, a dark rim, a line of fire at the tip
+    hl="radial-gradient(ellipse 17% 30% at 36% 50%,rgba(255,214,180,.85),rgba(255,120,80,.35) 55%,transparent 100%)",                                                                                                // the lit shoulder of each scale
+    lay=(gr,ox,oy)=>gr+" "+ox+" "+oy+"/25% 23%";
+  FLAT_TEX.tusk=[lay(hl,"0","0"),lay(hl,"16.67%","14.94%"),lay(sc,"0","0"),lay(sc,"16.67%","14.94%"),"radial-gradient(ellipse 60% 45% at 30% 25%,rgba(255,130,90,.3),transparent 70%)"].join(",")}
 // 서버에 들어 있는 색(예전 상아색)과 상관없이, 용 비늘은 여기 색으로 그린다
 const DICE_RECOL={tusk:{bg:["#7a1612","#3d090b","#170304"],pip:"#ffe2a0",red:"#ff9a2e"}};
 if(typeof diceCSS==="function"){const base=diceCSS;diceCSS=function(d){const c=d&&DICE_RECOL[d.fx];return base(c?Object.assign({},d,c):d)}}
@@ -6280,7 +6298,9 @@ if(typeof skinMat==="function"){const base=skinMat;
     if(fx==="blackhole")return new T3.MeshStandardMaterial({map:t,roughness:.35,metalness:.3,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.4});
     if(fx==="bigbang")return new T3.MeshStandardMaterial({map:t,roughness:.6,metalness:.05,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.05});
     if(fx==="doubloon")return new T3.MeshPhysicalMaterial({map:t,roughness:.26,metalness:.55,clearcoat:1,clearcoatRoughness:.15,emissive:0x2a1a00});
-    if(fx==="tusk")return new T3.MeshPhysicalMaterial({map:t,roughness:.4,metalness:.2,clearcoat:.75,clearcoatRoughness:.2,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.15});
+    if(fx==="tusk"){const m=new T3.MeshPhysicalMaterial({map:t,roughness:.36,metalness:.25,clearcoat:.8,clearcoatRoughness:.18,emissiveMap:em,emissive:0xffffff,emissiveIntensity:1.05});
+      try{const bc=em&&em.image&&em.image.__bump;if(bc){m.bumpMap=new T3.CanvasTexture(bc);m.bumpScale=typeof DSCALE_BUMP==="number"?DSCALE_BUMP:2.2}}catch(e){}   // real relief under the light
+      return m}
     return base(T3,fx,t,em)}}
 // ----- 주사위 전용 효과: 블랙홀(안으로), 빅뱅(밖으로). 초신성의 빛살·번개와 겹치지 않게 따로 그린다 -----
 if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof fxAuraTick==="function"){
@@ -6503,6 +6523,121 @@ setInterval(()=>{if(ACC.uid&&RW2.uid!==ACC.uid){RW2.uid=ACC.uid;setTimeout(rw2Cl
         const b=el.querySelector("button");if(b){if(ACC.uid){b.textContent="⚔ "+rw2Cond(k,+n||1);b.title="주사위 원정대에서 "+rw2Cond(k,+n||1)+" 성공"}else b.textContent="로그인하고 원정 가기"}});
     }catch(e){}}}
 try{if(window.__yd)window.__yd.rw2={claim:rw2Claim,get st(){return RW2.st},felt:f=>feltLayer(f),RAID:RW2_RAID,pv:it=>itemPreview(it),pvw:el=>fxPvWatch(el),lv:LV_REWARDS,rg:RW_ROGUE,th:SITE_TH,bg:BG_TR,shop:()=>SHOP,render:()=>renderShop(),scene:k=>SCENES[k]}}catch(e){}
+/* ===== 주사위 효과 리메이크 1 (2026-12-07): 서로 겹치던 효과를 주사위마다 다르게 (보이는 것만, 주사위 눈과는 무관) =====
+   루비 = 깎은 면과 붉은 빛줄기 / 에메랄드 = 수정 기둥이 자라남 / 사파이어 = 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦 / 골드 = 나부끼는 금박과 빛띠
+   민트 = 바람 소용돌이 / 진주 = 무지갯빛 방울과 구르는 진주 / 대리석 = 돌 조각과 금 간 자국. 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였고, 반짝임 꼬리를 8종이 같이 썼다. */
+if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"){
+  Object.assign(SKIN.ruby,{trail:["rfacet","rfacet","rglow"],land:"rcut"});
+  Object.assign(SKIN.emerald,{trail:["ecol","ecol","emote"],land:"egrow"});
+  Object.assign(SKIN.sapphire,{trail:["saster","sdrift"],land:"sstar"});
+  Object.assign(SKIN.gold,{trail:["gleaf","gleaf","gold"],land:"gfoil"});
+  Object.assign(SKIN.mint,{trail:["leaf","mswirl"],land:"mgust"});
+  Object.assign(SKIN.pearl,{trail:["pbub","pbub","pearl"],land:"pnacre"});
+  Object.assign(SKIN.marble,{trail:["mchip","dust"],land:"mcrack"});
+  if(SKIN.doubloon)SKIN.doubloon.trail=["coin","coin","gold"];
+  const fd=f=>f<.15?f/.15:1-(f-.15)/.85,TAU=6.283;
+  const RM_DRAW={
+    rfacet(x,p,f){const r=p.sz*(1.25-.5*f);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,p.sz*.28);x.strokeStyle="#ff3355";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(r,0);x.lineTo(0,r*1.4);x.lineTo(-r,0);x.closePath();x.fillStyle="rgba(255,90,110,.28)";x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.9)";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(-r,0);x.stroke()},
+    // a ray of light: a long thin wedge from r0 outward (ruby: still; sapphire: the whole star turns)
+    rray(x,p,f){const l=p.len*(.3+.7*Math.min(1,f*3));x.translate(p.x,p.y);x.rotate(p.a+p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=1-f;const g=x.createLinearGradient(p.r0,0,p.r0+l,0);g.addColorStop(0,p.c0);g.addColorStop(1,p.c1);x.fillStyle=g;x.beginPath();x.moveTo(p.r0,-p.w);x.lineTo(p.r0+l,0);x.lineTo(p.r0,p.w);x.fill()},
+    // the outline of a cut stone seen from above: girdle, table, and the edges between them
+    rgirdle(x,p,f){const r=p.sz*(.5+.9*f),P=(rr,i)=>[Math.cos(i/8*TAU)*rr,Math.sin(i/8*TAU)*rr];x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=1-f;x.strokeStyle="#ff5a6e";x.lineWidth=p.w;x.beginPath();
+      for(const k of[1,.55]){for(let i=0;i<8;i++){const[q,w]=P(r*k,i);i?x.lineTo(q,w):x.moveTo(q,w)}x.closePath()}
+      for(let i=0;i<8;i++){const a=P(r,i),b=P(r*.55,i);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()},
+    ecol(x,p,f){const a=fd(f),w=p.sz,h=p.sz*2.6;x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=a;x.fillStyle="#13a86a";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(w/2,-h/2+w*.6);x.lineTo(w/2,h/2);x.closePath();x.fill();
+      x.globalAlpha=a*.75;x.fillStyle="#b8ffe0";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(0,h/2);x.closePath();x.fill()},
+    // a crystal that shoots out of the ground and stays a moment
+    espike(x,p,f){const g=Math.min(1,f*4),l=p.len*(1-(1-g)*(1-g)),w=p.w;x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=f<.6?1:1-(f-.6)/.4;x.fillStyle="#0e8a58";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(l*.8,w);x.lineTo(0,w);x.closePath();x.fill();
+      x.fillStyle="#7df0bd";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(0,0);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.8)";x.fillRect(l*.15,-w*.7,l*.5,Math.max(1,w*.25))},
+    saster(x,p,f){const a=Math.sin(f*Math.PI),r=p.sz*(.6+.6*a);x.translate(p.x,p.y);x.rotate(p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=a;x.drawImage(fxSprite("rgba(90,150,255,.8)"),-r*.7,-r*.7,r*1.4,r*1.4);x.strokeStyle="#cfe2ff";x.lineWidth=Math.max(1,p.sz*.14);x.beginPath();
+      for(let i=0;i<3;i++){const an=i/3*Math.PI;x.moveTo(Math.cos(an)*r,Math.sin(an)*r);x.lineTo(-Math.cos(an)*r,-Math.sin(an)*r)}x.stroke()},
+    sring(x,p,f){x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI)*.8;x.strokeStyle="#6fa0ff";x.lineWidth=p.w;x.beginPath();x.arc(0,0,p.sz*(1.6-1.1*f),0,7);x.stroke()},
+    gleaf(x,p,f){const fl=Math.cos(p.ph+p.t*p.sp);x.translate(p.x,p.y);x.rotate(p.rot);x.scale(1,fl||.01);x.globalAlpha=fd(f);x.fillStyle=fl>0?"#ffe08a":"#c8912a";x.beginPath();x.moveTo(-p.sz,-p.sz*.5);x.lineTo(p.sz*.7,-p.sz*.8);x.lineTo(p.sz,p.sz*.4);x.lineTo(-p.sz*.6,p.sz*.7);x.closePath();x.fill();
+      if(fl>.8){x.fillStyle="rgba(255,255,255,.85)";x.fillRect(-p.sz*.5,-p.sz*.3,p.sz,p.sz*.25)}},
+    // a band of light sliding across the face of the die
+    gsweep(x,p,f){const s=p.sz,o=(f*2-1)*s*.9;x.translate(p.x,p.y);x.beginPath();x.rect(-s*.5,-s*.5,s,s);x.clip();x.rotate(-.6);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI);x.fillStyle="rgba(255,246,208,.9)";x.fillRect(o-s*.09,-s,s*.18,s*2);x.fillRect(o+s*.16,-s,s*.05,s*2)},
+    mswirl(x,p,f){const r=p.sz;x.translate(p.x,p.y);x.rotate(p.rot+f*2.5*p.dir);x.globalAlpha=Math.sin(f*Math.PI)*.85;x.strokeStyle="#bff5df";x.lineWidth=Math.max(1,p.sz*.16);x.lineCap="round";x.beginPath();
+      for(let i=0;i<=14;i++){const t=i/14,an=t*4.2*p.dir,rr=r*(1-t*.75),q=Math.cos(an)*rr,w=Math.sin(an)*rr;i?x.lineTo(q,w):x.moveTo(q,w)}x.stroke()},
+    pbub(x,p,f){const r=p.sz*(1+.3*f);x.translate(p.x,p.y);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,r*.22);x.strokeStyle="rgba(255,200,230,.95)";x.beginPath();x.arc(0,0,r,.3,3.4);x.stroke();x.strokeStyle="rgba(180,220,255,.95)";x.beginPath();x.arc(0,0,r,3.4,6.58);x.stroke();
+      x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(-r*.35,-r*.35,r*.22,0,7);x.fill()},
+    pring(x,p,f){const r=p.sz+p.grow*f,C=["rgba(255,205,232,1)","rgba(205,228,255,1)","rgba(255,250,225,1)"];x.translate(p.x,p.y);x.rotate(p.rot+f*1.5);x.globalAlpha=(1-f)*.9;x.lineWidth=p.w*(1-.5*f);
+      for(let i=0;i<6;i++){x.strokeStyle=C[i%3];x.beginPath();x.arc(0,0,r,i*1.047,i*1.047+1.06);x.stroke()}},
+    mchip(x,p,f){x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.lineTo(p.sz,p.sz*.3);x.closePath();x.fill();x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.stroke()},
+    // a crack running out from under the die: it opens fast and fades slowly
+    mcrk(x,p,f){const n=Math.max(1,Math.ceil(p.pts.length*Math.min(1,f*6)));x.translate(p.x,p.y);x.globalAlpha=(f<.5?1:1-(f-.5)/.5)*.85;x.lineJoin="round";
+      for(const[col,w,o]of[["rgba(255,255,255,.55)",Math.max(.6,p.w*.5),1],["rgba(62,58,52,1)",p.w,0]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(o,o);for(let i=0;i<n;i++)x.lineTo(p.pts[i][0]+o,p.pts[i][1]+o);x.stroke()}}
+  };
+  {const base=fxDraw;fxDraw=function(x,p){const d=RM_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
+  {const base=fxSpawn;fxSpawn=function(L,kind,x,y,vx,vy,s,col){const k=s/40,j=(a)=>fxR(-a,a)*s;
+    switch(kind){
+    case"rfacet":if(Math.random()<.35)return;return fxAdd(L,{k:"rfacet",x:x+j(.3),y:y+j(.3),vx:vx*.06,vy:vy*.06,dr:3,life:fxR(.35,.6),sz:fxR(2.4,4)*k,rot:fxR(-.5,.5),vr:fxR(-1.5,1.5)});
+    case"rglow":return fxAdd(L,{k:"dot",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-15,15)*k,vy:vy*.05+fxR(-15,15)*k,dr:2,life:fxR(.35,.7),sz:fxR(1,2)*k,col:"rgba(255,70,95,1)",glow:1});
+    case"ecol":if(Math.random()<.3)return;return fxAdd(L,{k:"ecol",x:x+j(.3),y:y+j(.3),vx:vx*.08+fxR(-25,25)*k,vy:vy*.08-fxR(10,50)*k,ay:210*k,dr:.8,life:fxR(.5,.85),sz:fxR(1.8,3)*k,rot:fxR(-.35,.35),vr:fxR(-1,1)});
+    case"emote":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:fxR(-12,12)*k,vy:-fxR(8,30)*k,dr:1.5,life:fxR(.5,.9),sz:fxR(.9,1.8)*k,col:"rgba(95,224,168,1)",glow:1});
+    case"saster":if(Math.random()<.45)return;return fxAdd(L,{k:"saster",x:x+j(.45),y:y+j(.45),vx:0,vy:0,life:fxR(.4,.75),sz:fxR(3.5,6)*k,rot:fxR(0,1),vr:fxR(-.6,.6)});
+    case"sdrift":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:vx*.04+fxR(-8,8)*k,vy:vy*.04+fxR(-8,8)*k,dr:2,life:fxR(.5,1),sz:fxR(.8,1.6)*k,col:"rgba(127,178,255,1)",glow:1});
+    case"gleaf":if(Math.random()<.3)return;return fxAdd(L,{k:"gleaf",x:x+j(.3),y:y+j(.3),vx:vx*.1+fxR(-35,35)*k,vy:vy*.1+fxR(-45,5)*k,ay:60*k,dr:1.4,life:fxR(.8,1.3),sz:fxR(2.2,3.8)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)});
+    case"mswirl":if(Math.random()<.6)return;return fxAdd(L,{k:"mswirl",x:x+j(.3),y:y+j(.3),vx:vx*.15,vy:vy*.15,dr:2,life:fxR(.45,.7),sz:fxR(6,10)*k,rot:fxR(0,TAU),dir:Math.random()<.5?1:-1});
+    case"pbub":if(Math.random()<.35)return;return fxAdd(L,{k:"pbub",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-10,10)*k,vy:-fxR(12,34)*k,dr:.9,life:fxR(.7,1.2),sz:fxR(2.4,4.6)*k,sw:fxR(0,TAU)});
+    case"mchip":if(Math.random()<.35)return;return fxAdd(L,{k:"mchip",x:x+j(.25),y:y+j(.25),vx:vx*.15+fxR(-60,60)*k,vy:vy*.15-fxR(20,90)*k,ay:420*k,dr:.5,life:fxR(.4,.7),sz:fxR(1.6,3)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])});
+    }
+    return base(L,kind,x,y,vx,vy,s,col)}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land,ring=(m,f)=>{for(let i=0;i<m;i++)f(i/m*TAU+fxR(-.15,.15),i)};
+    if(ld==="rcut"){
+      ring(8,(a,i)=>fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:i%2?.4:.6,a:i/8*TAU,r0:.42*s,len:(i%2?.55:1.05)*s,w:(i%2?1.6:2.6)*k,c0:"rgba(255,230,235,.95)",c1:"rgba(255,40,80,0)"}));
+      fxAdd(L,{k:"rgirdle",x,y,vx:0,vy:0,life:.6,sz:.75*s,w:Math.max(1,1.4*k),rot:fxR(0,.4)});
+      ring(6,a=>fxAdd(L,{k:"rfacet",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*120*k,vy:Math.sin(a)*120*k,dr:3,life:fxR(.45,.7),sz:fxR(2.6,4.2)*k,rot:a,vr:0}));
+      return fxGo()}
+    if(ld==="egrow"){
+      ring(7,a=>fxAdd(L,{k:"espike",x:x+Math.cos(a)*s*.32,y:y+Math.sin(a)*s*.32,vx:0,vy:0,life:fxR(.75,1.05),a,len:fxR(.45,.95)*s,w:fxR(2.2,3.6)*k}));
+      ring(6,a=>fxAdd(L,{k:"ecol",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*90*k,vy:Math.sin(a)*90*k-70*k,ay:300*k,dr:.8,life:fxR(.5,.8),sz:fxR(1.8,2.8)*k,rot:fxR(-.4,.4),vr:fxR(-2,2)}));
+      for(let i=0;i<5;i++)fxSpawn(L,"emote",x,y,0,0,s*1.6);
+      return fxGo()}
+    if(ld==="sstar"){const r=fxR(0,1),vr=Math.random()<.5?.9:-.9;
+      for(let i=0;i<6;i++)fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:.95,a:i/6*TAU,rot:r,vr,r0:.3*s,len:1.25*s,w:1.8*k,c0:"rgba(215,230,255,.95)",c1:"rgba(60,120,255,0)"});
+      fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.6,sz:s,w:Math.max(1,2*k)});fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.85,sz:s*.75,w:Math.max(1,1.4*k)});
+      ring(6,a=>fxAdd(L,{k:"saster",x:x+Math.cos(a)*s*fxR(.8,1.2),y:y+Math.sin(a)*s*fxR(.8,1.2),vx:0,vy:0,life:fxR(.5,.9),sz:fxR(3,5)*k,rot:fxR(0,1),vr:.5}));
+      return fxGo()}
+    if(ld==="gfoil"){
+      fxAdd(L,{k:"gsweep",x,y,vx:0,vy:0,life:.55,sz:s});
+      ring(10,a=>fxAdd(L,{k:"gleaf",x:x+Math.cos(a)*s*.3,y:y+Math.sin(a)*s*.3,vx:Math.cos(a)*fxR(60,130)*k,vy:Math.sin(a)*fxR(60,130)*k-60*k,ay:90*k,dr:1.8,life:fxR(.9,1.5),sz:fxR(2.4,4.2)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)}));
+      for(let i=0;i<6;i++)fxSpawn(L,"gold",x,y,fxR(-200,200),fxR(-200,200),s);
+      return fxGo()}
+    if(ld==="mgust"){const dir=Math.random()<.5?1:-1;
+      for(let i=0;i<3;i++)fxAdd(L,{k:"mswirl",x,y,vx:0,vy:0,life:.6+i*.12,sz:(.55+i*.3)*s,rot:i*2.1,dir});
+      ring(7,a=>fxAdd(L,{k:"leaf",x:x+Math.cos(a)*s*.45,y:y+Math.sin(a)*s*.45,vx:(-Math.sin(a)*dir*150+Math.cos(a)*40)*k,vy:(Math.cos(a)*dir*150+Math.sin(a)*40)*k,ay:20*k,dr:2,life:fxR(.8,1.2),sz:fxR(4,6)*k,rot:fxR(0,TAU),vr:fxR(-5,5),sw:fxR(0,TAU),col:fxPick(["#5fd39a","#8ff0c8","#bff5df"])}));
+      return fxGo()}
+    if(ld==="pnacre"){
+      fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:.7,sz:.4*s,grow:.9*s,w:Math.max(1.5,3*k),rot:fxR(0,TAU)});fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:1,sz:.3*s,grow:.55*s,w:Math.max(1,2*k),rot:fxR(0,TAU)});
+      ring(6,a=>fxAdd(L,{k:"pearl",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*150*k,vy:Math.sin(a)*150*k,dr:3.2,life:fxR(.8,1.2),sz:fxR(2.4,3.8)*k}));
+      for(let i=0;i<4;i++)fxSpawn(L,"pbub",x,y,0,0,s*1.4);
+      return fxGo()}
+    if(ld==="mcrack"){
+      ring(5,a=>{const pts=[];let r=.35*s,an=a;for(let i=0;i<6;i++){r+=fxR(.12,.24)*s;an+=fxR(-.35,.35);pts.push([Math.cos(an)*r,Math.sin(an)*r])}fxAdd(L,{k:"mcrk",x,y,vx:0,vy:0,life:fxR(1.1,1.5),pts,w:Math.max(1,1.6*k)})});
+      ring(8,a=>fxAdd(L,{k:"mchip",x:x+Math.cos(a)*s*.35,y:y+Math.sin(a)*s*.35,vx:Math.cos(a)*fxR(80,170)*k,vy:Math.sin(a)*fxR(80,170)*k-90*k,ay:460*k,dr:.5,life:fxR(.45,.75),sz:fxR(1.8,3.2)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])}));
+      for(let i=0;i<6;i++)fxSpawn(L,"dust",x,y,fxR(-150,150),fxR(-150,150),s);
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
+/* ===== 주사위 효과 리메이크 2 (2026-12-07): 별·초신성·빅뱅이 모두 "퍼지는 고리"였다. 별 = 별똥별이 주사위로 떨어짐, 빅뱅 = 한 점에서 소용돌이 은하가 풀려 나감, 초신성 = 충격파 고리(그대로) ===== */
+if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"&&SKIN.stars){
+  SKIN.stars.land="mshower";if(SKIN.bigbang)SKIN.bigbang.land="bang2";
+  {const base=fxDraw;fxDraw=function(x,p){if(p.k!=="mstreak")return base(x,p);
+    const f=p.t/p.life,l=p.len*(1-f*.3),n=Math.hypot(p.vx,p.vy)||1,ux=p.vx/n,uy=p.vy/n;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=f<.8?1:1-(f-.8)/.2;
+    const g=x.createLinearGradient(p.x,p.y,p.x-ux*l,p.y-uy*l);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(160,150,255,0)");x.strokeStyle=g;x.lineWidth=p.w;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-ux*l,p.y-uy*l);x.stroke();x.restore()}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land;
+    if(ld==="mshower"){
+      for(let i=0;i<5;i++){const life=fxR(.22,.5),ox=-fxR(1.1,1.9)*s+fxR(-.3,.3)*s,oy=-fxR(1.3,2.1)*s,tx=x+fxR(-.3,.3)*s,ty=y+fxR(-.3,.3)*s;
+        fxAdd(L,{k:"mstreak",x:tx+ox,y:ty+oy,vx:-ox/life,vy:-oy/life,life,len:fxR(.7,1.2)*s,w:Math.max(1,fxR(1.4,2.4)*k)})}
+      for(let i=0;i<7;i++){const a=fxR(0,6.283);fxSpawn(L,"star",x+Math.cos(a)*s*.35,y+Math.sin(a)*s*.35,Math.cos(a)*400,Math.sin(a)*400,s,sk.col)}
+      return fxGo()}
+    if(ld==="bang2"){const dir=Math.random()<.5?1:-1;
+      fxAdd(L,{k:"flash",x,y,vx:0,vy:0,life:.22,sz:.9*s});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.8,sz:.15*s,grow:1.5*s,w:2.2});
+      for(let arm=0;arm<2;arm++)for(let i=0;i<14;i++){const t=i/14,a=arm*Math.PI+t*3.6*dir+fxR(-.12,.12),sp=(70+t*230)*k;   // two arms: the further along the arm, the faster outward, with a sideways push so the arms wind
+        fxAdd(L,{k:"bbmat",x:x+Math.cos(a)*s*.15,y:y+Math.sin(a)*s*.15,vx:Math.cos(a)*sp-Math.sin(a)*dir*90*k,vy:Math.sin(a)*sp+Math.cos(a)*dir*90*k,dr:2.1,life:fxR(.8,1.3),sz:fxR(1,2.1)*k,rot:fxR(0,6.283),vr:fxR(-2,2)})}
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -7261,7 +7396,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-04w";
+const APP_VER="oc-2026-12-07a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;

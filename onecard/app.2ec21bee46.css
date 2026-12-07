@@ -857,7 +857,7 @@ html.fast .shout.in{animation-duration:.9s}
 body.chatlg #chatWhere{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .cbub.lg b::before{content:"라운지 ";font-weight:700;opacity:.7;font-size:.85em}
 body.chatmini #chatBar{width:auto;left:auto;right:10px;transform:none;padding:4px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-body.chatmini #chatBar>:not(#chatWhere){display:none}
+body.chatmini #chatBar>:not(#chatWhere):not(.stkbtn){display:none}   /* folded: the switch and the 😊 stay */
 body.chatmini #chatWhere{background:var(--panel);color:var(--ink);border-color:var(--line2)}
 body.chatmini #chatFeed{bottom:calc(54px + env(safe-area-inset-bottom,0px))}
 #chatWhere{position:relative}
@@ -1101,6 +1101,22 @@ html.pvlock #pvGate{display:grid;position:fixed;inset:0;z-index:34;place-items:c
 }
 @media (max-width:340px){.vol{display:none}}   /* the oldest small phones: the sound button alone fits */
 @media (max-width:370px){header{gap:5px}.soundbar{gap:0;padding-right:4px}.soundbar .vbtn{padding:6px 4px}.vol{width:30px}.sound{padding:8px 5px}#codeChip,#peopleBtn{padding:6px 7px}}
+/* phones,in a room: the top row never pushes the page wider than the screen (a wider page could be pinched out,and the
+   scene behind stopped short of the right edge). The logo gives its place to the code and people chips,the icons sit tighter,and if a big system font still does not fit,the icon group drops to a second row instead of sticking out. */
+@media (max-width:520px){
+  header{flex-wrap:wrap}
+  .soundbar{max-width:100%;min-width:0}
+  header:has(#codeChip:not([hidden])) .brand{display:none}
+  header:has(#codeChip:not([hidden])) .soundbar{margin-left:auto}
+  html.scenic header{padding:8px}
+}
+@media (max-width:440px){header:has(#codeChip:not([hidden])){gap:5px}html.scenic header:has(#codeChip:not([hidden])){padding:8px 6px}header:has(#codeChip:not([hidden])) .vol{width:26px}}
+@media (min-width:401px) and (max-width:440px){
+  .soundbar{gap:2px;padding-right:6px}.soundbar .vbtn{padding:6px 5px}.vol{width:34px}.sound{padding:8px 7px}
+  #codeChip{padding:6px 8px}#codeChip b{letter-spacing:.06em}
+}
+@media (max-width:383px){header:has(#codeChip:not([hidden])) .soundbar{gap:0;padding-right:4px}header:has(#codeChip:not([hidden])) .soundbar .vbtn{padding:6px 4px}}
+@media (max-width:400px){header:has(#codeChip:not([hidden])) .sound{padding:8px 5px}header:has(#codeChip:not([hidden])) #peopleBtn,header:has(#codeChip:not([hidden])) #codeChip{padding:6px 7px}}
 /* ---- phones: my dice and the score table on one screen ----
    Portrait: my board stays pinned at the top while the score table scrolls under it.
    Landscape: my board on the left,the score table (and the other boards) on the right.
@@ -1341,6 +1357,23 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 .a-quest .qnote{margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.fz-nova i,.fz-blackhole i,.fz-bigbang i,.fz-chart i,.fz-forest i,.ttl.ts-rdslay,.ttl.ts-rdslay::before,.ttl.ts-rdslay::after,.nk-ember,.nk-ember::before,.nk-ember::after{animation:none!important}.fz-nova .sk,.fz-bigbang .sk,.fz-bigbang .pt,.fz-blackhole .in{display:none}}
 /*RW2-CSS-END*/
+/*NK2-BEGIN*/
+/* 닉네임 효과 리메이크 1 (2026-12-07): 색 띠 + 그림 문자로 서로 비슷하던 다섯 개에 각자 다른 움직임 */
+.nk-sakura{animation:none}
+.nk-sakura::after{position:relative;animation:nkPetal 3.2s ease-in-out infinite}
+@keyframes nkPetal{0%{top:-.45em;left:0;opacity:0}15%{opacity:1}70%{opacity:1}100%{top:.4em;left:.3em;opacity:0}}
+.nk-ocean{background-image:linear-gradient(180deg,#7fdcff 0%,#38b6e8 35%,#1f6fb8 62%,#0d4f8a 100%);background-size:100% 220%;animation:nkTide 3.4s ease-in-out infinite}
+@keyframes nkTide{0%,100%{background-position:0 15%}50%{background-position:0 85%}}
+.nk-ocean::after{position:relative;animation:nkRock 2.4s ease-in-out infinite}
+@keyframes nkRock{0%,100%{top:.08em}50%{top:-.12em}}
+.nk-pumpkin{animation:nkCandle 2.8s steps(1) infinite}
+@keyframes nkCandle{0%,100%{text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}18%{text-shadow:0 0 2px rgba(255,140,30,.3),0 1px 0 #3b0d55}24%{text-shadow:0 0 9px rgba(255,170,40,.85),0 1px 0 #3b0d55}55%{text-shadow:0 0 4px rgba(255,140,30,.45),0 1px 0 #3b0d55}61%{text-shadow:0 0 8px rgba(255,160,40,.75),0 1px 0 #3b0d55}}
+.nk-xmas::after{animation:nkLights 1.6s steps(1) infinite}
+@keyframes nkLights{0%,100%{opacity:1}50%{opacity:.55}}
+.nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
+@keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
+@media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
+/*NK2-END*/
 /* ================= 원카드 ================= */
 :root{--cw:64px;--cf-bg:#fffdf8;--cf-ink:#1f2328;--cf-red:#c0392b;--cb-a:#9b2c2c;--cb-b:#5e1515;--cb-line:#f3d9c4}
 /* a playing card */
@@ -1487,6 +1520,8 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 #mine.myturn{box-shadow:0 0 0 2px #f2c94c,0 0 22px rgba(242,201,76,.35)}
 .mhead{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
 .mhead .sp{flex:1}
+/* narrow phones: with the '내 차례' tag the row was wider than the table and '라스트 카드' stuck out past the screen edge */
+@media (max-width:380px){.mhead{flex-wrap:wrap;row-gap:6px;gap:5px}.mhead #callBtn{margin-left:auto;padding:0 8px;font-size:13px;min-height:34px}#sortBtn{padding:4px 5px}}
 #myCount{font-family:var(--f-num);font-weight:700}
 .hand{display:flex;justify-content:safe center;padding:14px 4px 6px;min-height:calc(var(--cw)*1.4 + 20px);--cw:74px;overflow-x:auto;scrollbar-width:thin}
 .hand[data-n]{--ov:calc(var(--cw) * -0.18)}
@@ -1563,47 +1598,3 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 @media (prefers-reduced-motion:reduce){#game .ctable.hit{animation:none}}
 
 #suitPick,#rules{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-/* ---------- table games ---------- */
-.tgtable{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--felt) 88%,#fff 6%),var(--felt2));box-shadow:inset 0 0 0 6px var(--rim),inset 0 0 0 8px var(--rim2),var(--shadow-lg);color:#f4f1e6;--cw:clamp(40px,7.2vw,62px)}
-.tgtimer{height:5px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden}.tgtimer i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd36a,#ff8a4a);transition:width .25s linear}
-.dealer{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:calc(var(--cw)*1.4 + 44px)}
-.dealer .dlab{font-size:12px;letter-spacing:.2em;opacity:.8}.dcards,.scards{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4)}
-.dcards .card+.card,.scards .card+.card{margin-left:calc(var(--cw)*-.42)}
-.dtot{font-family:var(--f-num);font-size:17px;padding:1px 10px;border-radius:999px;background:rgba(0,0,0,.3)}
-.tgtable .evline{margin:0;text-align:center;min-height:1.5em;font-size:14px;opacity:.95}
-.seats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.seat{flex:1 1 170px;max-width:280px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:14px;background:rgba(0,0,0,.2);border:2px solid transparent;min-width:0}
-.seat.turn{border-color:#ffd36a;box-shadow:0 0 14px rgba(255,211,106,.45)}.seat.me{background:rgba(255,255,255,.1)}.seat.out{opacity:.5}
-.seat .snm{display:flex;align-items:center;gap:5px;max-width:100%;font-size:13.5px}.seat .snm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat .snm b .nk{color:#fff}
-.seat .schips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:12px}
-.seat .chip{border:0;background:rgba(0,0,0,.35);color:#ffe9a8;padding:1px 8px;font-family:var(--f-num);box-shadow:none}
-.seat .bet{padding:1px 8px;border-radius:999px;background:#ffd36a;color:#3a2a05;font-weight:700}.seat .bet.wait{background:rgba(255,255,255,.15);color:#fff;font-weight:400}
-.seat .stot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;min-height:24px;font-size:13px}
-.seat .stot b{font-family:var(--f-num);font-size:17px}.seat .stot small{opacity:.75;font-size:11px}
-.seat .res{padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.18);font-weight:700}.seat .res.win{background:#3fbf6f;color:#06260f}.seat .res.lose{background:#e5484d;color:#fff}
-.tgacts{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
-.tgacts .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.tgacts .acts .btn{min-width:92px}
-.betrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.betrow .lbl{font-size:13px;opacity:.85}
-#betBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.chipbtn{min-width:58px;border-radius:999px;font-family:var(--f-num)}
-.tgtable .note{color:#f4f1e6;opacity:.9;margin:0;text-align:center}
-#rank .sc{font-family:var(--f-num)}
-.rth{margin:14px 0 6px;font-size:14px}
-.rtwrap{overflow-x:auto;border:1px solid var(--line2);border-radius:12px}
-.rtable{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--f-num)}
-.rtable th,.rtable td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-.rtable thead th{background:var(--panel2);font-family:var(--f-body);max-width:90px;overflow:hidden;text-overflow:ellipsis}
-.rtable tbody th,.rtable tfoot th{font-family:var(--f-body);color:var(--muted);font-weight:700}
-.rtable td.up{color:#1f9e5a;font-weight:700}.rtable td.dn{color:#d0453a}.rtable td.z{color:var(--muted)}
-.rtable tfoot td,.rtable tfoot th{background:var(--panel2);border-bottom:0}.rtable tfoot tr:first-child td,.rtable tfoot tr:first-child th{border-top:2px solid var(--line2)}
-@media (max-width:640px){
-  .tgtable{padding:10px;gap:8px;--cw:clamp(34px,10.5vw,48px)}
-  .seats{gap:6px}.seat{flex:1 1 44%;max-width:none;padding:7px 4px}
-  .tgacts .acts .btn{min-width:0;flex:1}
-}
-
-/* the end window holds the round table too: it scrolls inside itself and stays clear of the chat bar */
-#over{align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;overflow:hidden}
-#over>.panel,#over>div{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow:auto;margin:0 auto}
-
