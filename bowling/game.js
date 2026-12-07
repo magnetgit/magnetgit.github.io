@@ -437,9 +437,10 @@ on("bRec","click",recOpen);
    목록의 순서·이름은 CAT, 값·얻는 방법·가졌는지는 서버(items, owned)에서 읽습니다. 서버에 없는 것은 "준비 중". */
 var CAT={ball:{kind:"bball",list:[["classic","기본 공"],["marble","대리석"],["candy","사탕"],["forest","숲"],["ember","불씨"],["galaxy","은하수"],["gold","황금"]]},
   lane:{kind:"blane",list:[["classic","기본 레인"],["walnut","호두나무"],["mint","민트"],["night","밤하늘"],["gold","황금"]]},
-  pin:{kind:"bpin",list:[["classic","기본 핀"],["mint","민트 띠"],["candy","사탕 띠"],["night","밤하늘"],["gold","황금"]]}};
-var ACHN={bw_turkey:"업적 ‘터키!’",bw_200:"업적 ‘이백 점’"};
-var SLOT={bball:"ball",blane:"lane",bpin:"pin"},BASEL={ball:"classic",lane:"classic",pin:"classic"};
+  pin:{kind:"bpin",list:[["classic","기본 핀"],["mint","민트 띠"],["candy","사탕 띠"],["night","밤하늘"],["gold","황금"]]},
+  fx:{kind:"bfx",list:[["classic","기본 터짐"],["petal","꽃잎"],["bubble","비눗방울"],["snow","눈송이"],["star","별무리"],["gold","금가루"]]}};
+var ACHN={bw_turkey:"업적 ‘터키!’",bw_200:"업적 ‘이백 점’",bw_clean:"업적 ‘빈틈없는 열 칸’"};
+var SLOT={bball:"ball",blane:"lane",bpin:"pin",bfx:"fx"},BASEL={ball:"classic",lane:"classic",pin:"classic",fx:"classic"};
 function known(tab,k){return CAT[tab].list.some(function(x){return x[0]===k;});}
 var LK={},SHOP={tab:"ball",sel:{},by:{},owned:{},eq:Object.assign({},BASEL),bal:null,busy:false,arm:null};
 function rowsToLooks(rows){(rows||[]).forEach(function(r){var t=SLOT[r.slot],k=r.data&&r.data.k;if(!t||!known(t,k))return;(LK[r.user_id]=LK[r.user_id]||{})[t]=k;});}
@@ -463,7 +464,7 @@ function myLookLoad(){
 function shopLoad(){
   if(NODB) return Promise.resolve();
   return N.sb().then(function(c){
-    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["bball","blane","bpin"])];
+    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["bball","blane","bpin","bfx"])];
     if(acct) jobs.push(rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{}).then(null,function(){});})
       .then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;}),myLookLoad()]);}));
     return Promise.all(jobs);
@@ -485,9 +486,13 @@ function shopState(t,k){
   if(d.lv) return {st:"rew",txt:"레벨 "+d.lv+" 보상",it:it};
   return {st:"buy",txt:it.price+"P",it:it};
 }
-function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin},COLORS[1]);}
-function lookThrow(){if(BV.busy())return;var in_={x:.06,ang:0,spd:7.4,spin:0};BV.play(in_,1023,null,function(){if(!$("look").hidden)BV.ready2(1023);});}
+function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin,fx:SHOP.sel.fx},COLORS[1]);}
+/* 굴려 보기에서는 이펙트가 보이도록 스트라이크가 나는 자리에서 굴립니다 */
+var skX=null;
+function strikeX(){if(skX!=null)return skX;for(var x=.08;x<.13;x+=.01)if(PH.run({x:x,ang:0,spd:7.5,spin:0},1023).up===0)return skX=x;return skX=.1;}
+function lookThrow(){if(BV.busy())return;var in_={x:strikeX(),ang:0,spd:7.5,spin:0};BV.play(in_,1023,null,function(){if(!$("look").hidden)BV.ready2(1023);});}
 function swatch(t,k){
+  if(t==="fx"){var f=BV.FXS[k];return f?"radial-gradient(circle at 30% 35%,"+f.col[0]+" 0 14%,transparent 15%),radial-gradient(circle at 68% 30%,"+f.col[1]+" 0 12%,transparent 13%),radial-gradient(circle at 55% 70%,"+(f.col[2]||f.col[0])+" 0 16%,transparent 17%),#1d1838":"url(../assets/bowling/fx/strike.webp) 50%/100%,#1d1838";}
   if(!(t==="ball"&&k==="classic"))return "url(../assets/bowling/"+t+"/"+k+".webp) "+(t==="ball"?"20% 70%/300%":t==="lane"?"50% 60%/180%":"50% 35%/220%");
   var a=t==="ball"?BV.BALLS[k]:t==="lane"?BV.LANES[k]:BV.PINS[k];
   if(t==="ball")return "radial-gradient(circle at 35% 30%,#fff8,transparent 40%),linear-gradient(135deg,"+(a.base||COLORS[1])+" 45%,"+a.swirl[0]+" 55%,"+(a.swirl[1]||a.base)+")";
@@ -566,11 +571,13 @@ function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRe
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("bowling");sndLabel();
-BV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+var viewReady=BV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vc:vc,vn:vn,ack:ack,local:local};},srv:function(){return sv;},me:me,stats:stats};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+/* ?look=1: 다른 게임의 상점에서 건너온 사람에게 꾸미기를 바로 열어 줍니다 */
+if(Q.has("look")&&!h0) Promise.all([viewReady,N.account().then(null,function(){})]).then(function(){if(!G&&!$("home").hidden)setTimeout(lookOpen,0);});
 })();
