@@ -1,0 +1,40 @@
+/* 채팅 부품 모양. 휴대폰: 아래에서 올라오는 창, 넓은 화면: 오른쪽 아래 상자 */
+#g3cBtn{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;appearance:none;border:1px solid var(--line);background:rgba(16,22,30,.92);color:var(--ink);border-radius:999px;padding:0 16px;height:44px;font:700 14px var(--f);cursor:pointer}
+body.playing #g3cBtn{bottom:calc(128px + env(safe-area-inset-bottom))}
+#g3cBtn.on{visibility:hidden}
+#g3cBadge{position:absolute;right:-4px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font:700 12px var(--f);display:flex;align-items:center;justify-content:center;padding:0 5px}
+#g3cFloat{position:fixed;left:10px;right:100px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:19;display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+body.playing #g3cFloat{bottom:calc(132px + env(safe-area-inset-bottom))}
+.g3c-bub{max-width:100%;background:rgba(10,14,19,.86);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.35;transition:opacity .4s;word-break:break-word}
+.g3c-bub.out{opacity:0}
+.g3c-bub b{color:var(--acc);font-weight:700;margin-right:4px}
+#g3cPanel{position:fixed;left:0;right:0;bottom:0;z-index:25;height:min(62vh,480px);background:#131a22;border-top:1px solid var(--line);border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
+.g3c-head{display:flex;gap:6px;align-items:center}
+.g3c-tabs{flex:1;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.g3c-tabs button{flex:1;appearance:none;border:0;background:transparent;color:var(--ink);font:700 13px var(--f);min-height:38px;cursor:pointer}
+.g3c-tabs button.on{background:var(--acc);color:var(--acc-ink)}
+.g3c-tabs button:disabled{opacity:.4;cursor:default}
+.g3c-sm{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:600 12px var(--f);min-height:38px;padding:0 10px;cursor:pointer;white-space:nowrap}
+#g3cList{flex:1;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:4px 2px;-webkit-overflow-scrolling:touch}
+.g3c-ln{font-size:14px;line-height:1.4;word-break:break-word}
+.g3c-ln b{color:var(--dim);font-weight:700;margin-right:6px}
+.g3c-ln.mine b{color:var(--acc)}
+.g3c-dim{color:var(--dim);font-size:13px;margin:auto;text-align:center}
+#g3cLogin{color:var(--acc);font-size:13px;text-align:center;padding:4px}
+.g3c-row{display:flex;gap:6px}
+.g3c-row input{flex:1;min-width:0}
+.g3c-row button{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;font:700 14px var(--f);cursor:pointer}
+.g3c-row button:disabled,.g3c-row input:disabled{opacity:.45}
+@media (min-width:700px){#g3cPanel{left:auto;right:10px;bottom:10px;width:380px;border:1px solid var(--line);border-radius:16px}}
+/* 이모티콘 (라운지와 같은 모양) */
+#g3cPop.stkpop{position:absolute;left:8px;right:8px;bottom:62px;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:min(300px,46vh);overflow:auto;padding:8px;background:#1a232d;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.stkpop button{all:unset;cursor:pointer;border-radius:10px;padding:2px;display:grid;place-items:center}
+.stkpop button:hover,.stkpop button:focus-visible{background:rgba(242,182,60,.18)}
+.stkpop button.lock{opacity:.35}
+.stkpop .stkw{width:100%}.stkpop .stkw svg.stk{width:78%}
+.stkw{display:inline-flex;flex-direction:column;align-items:center;gap:0;vertical-align:top}
+.stkw .stkb{position:relative;display:inline-block;max-width:150px;padding:4px 10px;border:2px solid #5b3d2a;border-radius:14px;background:#fff;color:#3d2616;font-size:13px;font-weight:800;line-height:1.3;text-align:center;word-break:keep-all}
+.stkw .stkb::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff;border-right:2px solid #5b3d2a;border-bottom:2px solid #5b3d2a;transform:translateX(-50%) rotate(45deg)}
+.stkw svg.stk{width:92px;height:auto;display:block;margin-top:4px}
+.stkpop .stkb{font-size:11.5px;padding:3px 7px}
+.g3c-bub .stkw svg.stk,.g3c-ln .stkw svg.stk{width:70px}

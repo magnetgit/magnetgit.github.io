@@ -1,0 +1,195 @@
+/* 새 3D 게임 5종이 함께 쓰는 방·연결 부품.
+   - 방장 기기가 판(G)을 가지고, 바뀔 때마다 모두에게 통째로 보냅니다. 다른 사람은 행동만 방장에게 보냅니다.
+   - 연결 방법 두 가지: "rt" = Supabase 실시간 채널(실제), "bc" = 같은 브라우저 탭끼리(자동 검사용, 서버 안 씀).
+   - 로그인은 라운지와 같은 저장 자리(yd-auth)를 읽기만 합니다. 로그인·가입·별명 바꾸기는 여기서 하지 않습니다.
+   - 비밀 키는 없습니다(공개용 키만). ?nodb 주소에서는 서버에 전혀 붙지 않습니다. */
+(function(){
+"use strict";
+var Q=new URLSearchParams(location.search);
+var SB_URL="https://wpitelbsqzbatoxhdwlp.supabase.co", SB_KEY="sb_publishable_xERLsODPJjOYXWD27oMFoQ_7jyRiGxX";
+var PV=String(window.G3PREVIEW||"");   /* 숨은 미리보기 빌드 표시. 미리보기는 방 목록도 따로 씁니다 */
+var NS=(Q.get("hubns")||(PV?"pv":"live")).replace(/[^a-zA-Z0-9]/g,"").slice(0,16)||"live";
+var MODE=Q.get("net")==="bc"?"bc":"rt";
+
+function cid(){
+  var c=Q.get("cid");
+  if(c) return c.replace(/[^a-zA-Z0-9_]/g,"").slice(0,24);
+  try{c=localStorage.getItem("yd-cid");if(c&&/^[a-z0-9]{8,40}$/.test(c))return c;}catch(e){}   /* 라운지와 같은 기기 번호(읽기만) */
+  try{c=localStorage.getItem("g3-cid");if(!c){c="g"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem("g3-cid",c);}}
+  catch(e){c="g"+Math.random().toString(36).slice(2,12);}
+  return c;
+}
+var CODE_CH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   /* 0·1·O·I 없음 */
+function newCode(){var s="";for(var i=0;i<5;i++)s+=CODE_CH[Math.floor(Math.random()*CODE_CH.length)];return s;}
+
+var sbP=null;
+function sb(){
+  if(!sbP) sbP=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm").then(function(m){
+    return m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"yd-auth"}});
+  });
+  return sbP;
+}
+/* 로그인한 계정 읽기. 손님이면 null. {uid,name,level} */
+var accP=null;
+function account(){
+  if(accP) return accP;
+  if(Q.has("nodb")) return accP=Promise.resolve(null);
+  return accP=sb().then(function(c){
+    return c.auth.getSession().then(function(r){
+      var u=r&&r.data&&r.data.session&&r.data.session.user;
+      if(!u||u.is_anonymous) return null;
+      var a={uid:u.id,name:"",level:0};
+      return Promise.all([
+        c.rpc("profile_of",{uid:u.id}).then(function(x){if(x.data&&x.data.name)a.name=String(x.data.name).slice(0,12);},function(){}),
+        c.rpc("my_level").then(function(x){if(x.data&&x.data.level)a.level=+x.data.level||0;},function(){})
+      ]).then(function(){return a.name?a:null;});
+    });
+  }).catch(function(){return null;});
+}
+/* 연결 하나. h: {onMsg(p), onPresence({cid:meta}), onReady(), onFail(why)} */
+function openRT(chan,me,meta,h,track){
+  var ch=null,client=null,closed=false,cur=meta,failT=0;
+  sb().then(function(c){
+    if(closed) return; client=c;
+    ch=c.channel(chan,{config:{broadcast:{self:false},presence:{key:me}}});
+    ch.on("broadcast",{event:"m"},function(e){if(!closed&&h.onMsg)h.onMsg(e.payload);});
+    ch.on("presence",{event:"sync"},function(){
+      if(closed||!h.onPresence) return;
+      var st=ch.presenceState(),out={};
+      for(var k in st) if(st[k]&&st[k][0]) out[k]=st[k][0];
+      h.onPresence(out);
+    });
+    /* 연결이 잠깐 실패해도 도구가 스스로 다시 붙습니다. 12초 안에 못 붙을 때만 실패로 알립니다 */
+    ch.subscribe(function(s){
+      if(closed) return;
+      if(window.G3NET&&G3NET.log) G3NET.log.push(chan.slice(-12)+" "+s);
+      if(s==="SUBSCRIBED"){clearTimeout(failT);failT=0;if(track)ch.track(cur);if(h.onReady)h.onReady();}
+      else if((s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED")&&!failT){failT=setTimeout(function(){if(!closed&&h.onFail)h.onFail(s);},12000);}
+    });
+  }).catch(function(){if(h.onFail)h.onFail("LOAD");});
+  return {
+    send:function(p){if(ch)ch.send({type:"broadcast",event:"m",payload:p});},
+    setMeta:function(m){cur=m;if(ch&&track)ch.track(m);},
+    close:function(){closed=true;clearTimeout(failT);try{if(ch){if(track)ch.untrack();ch.unsubscribe();}}catch(e){}}
+  };
+}
+function openBC(chan,me,meta,h,track){
+  var bc=new BroadcastChannel(chan),seen={},cur=meta,closed=false;
+  function beat(){if(track)bc.postMessage({__p:1,cid:me,meta:cur});}
+  function emit(){
+    if(!h.onPresence) return;
+    var out={},now=Date.now();
+    for(var k in seen) if(now-seen[k].t<2500) out[k]=seen[k].meta; else delete seen[k];
+    if(track) out[me]=cur;
+    h.onPresence(out);
+  }
+  bc.onmessage=function(e){
+    var d=e.data; if(closed||!d) return;
+    if(d.__p){var isNew=!seen[d.cid];seen[d.cid]={t:Date.now(),meta:d.meta};if(isNew){beat();}emit();}
+    else if(d.__bye){delete seen[d.cid];emit();}
+    else if(h.onMsg) h.onMsg(d);
+  };
+  var iv=setInterval(function(){beat();emit();},700);
+  setTimeout(function(){if(closed)return;beat();emit();if(h.onReady)h.onReady();},60);
+  return {
+    send:function(p){bc.postMessage(p);},
+    setMeta:function(m){cur=m;beat();},
+    close:function(){closed=true;clearInterval(iv);try{bc.postMessage({__bye:1,cid:me});bc.close();}catch(e){}}
+  };
+}
+function open(chan,me,meta,h,track){return (MODE==="bc"?openBC:openRT)(chan,me,meta,h,track!==false);}
+function chanName(game,what){return "g3-"+NS+"-"+game+"-"+what;}
+
+/* 방. o: {game, cid, name, reduce(G,from,act)→false 면 무시, tick(G,ctx)→true 면 바뀜, onState(G,room), onError(msg), onPeers(present)} */
+function Room(o){
+  var self=this; this.o=o; this.G=null; this.present={}; this.solo=false; this.tr=null; this.lob=null;
+  this.hostGone=0; this.helloN=0; this.closed=false; this.code=null;
+  this.iv=setInterval(function(){self._tick();},300);
+}
+Room.prototype.isHost=function(){return !!this.G&&this.G.host===this.o.cid;};
+Room.prototype._meta=function(){return {name:this.o.name};};
+Room.prototype._open=function(code){
+  var self=this,o=this.o; this.code=code;
+  this.tr=open(chanName(o.game,code),o.cid,this._meta(),{
+    onMsg:function(p){self._msg(p);},
+    onPresence:function(st){self.present=st;if(o.onPeers)o.onPeers(st);},
+    onReady:function(){self.ready=true;if(self.G&&self.isHost())self._publish();else self._hello();},
+    onFail:function(w){if(o.onError)o.onError(w==="LOAD"?"연결 도구를 받지 못했습니다. 인터넷을 확인해 주세요.":"방 연결이 끊겼습니다.");}
+  },true);
+};
+Room.prototype.solo_=function(G){this.solo=true;this.G=G;this.G.host=this.o.cid;this.G.v=1;this.present={};this.present[this.o.cid]=this._meta();this._emit();};
+Room.prototype.create=function(G,code){this.G=G;G.host=this.o.cid;G.code=code;G.v=1;this._open(code);this._emit();};
+Room.prototype.join=function(code){this._open(code);};
+Room.prototype._hello=function(){
+  var self=this; if(this.closed||this.G) return;
+  if(this.helloN++>=12){if(this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
+  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name});
+  setTimeout(function(){self._hello();},1200);
+};
+Room.prototype._msg=function(p){
+  if(!p||this.closed) return;
+  if(p.t==="G"&&p.G){
+    var g=p.G;
+    if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
+  }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
+  else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
+  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name})!==false) this.G.v++; this._publish(); } }
+};
+Room.prototype._apply=function(from,a){
+  if(!this.G) return;
+  if(this.o.reduce(this.G,from,a)===false) return;
+  this.G.v++; this._publish();
+};
+Room.prototype.act=function(a){
+  if(!this.G) return;
+  if(this.isHost()) this._apply(this.o.cid,a);
+  else if(this.tr) this.tr.send({t:"act",from:this.o.cid,a:a});
+};
+/* 방 사람 모두에게 그대로 보내기(채팅 등, 판에 넣지 않는 것) */
+Room.prototype.send=function(p){if(this.tr&&this.ready)this.tr.send(p);};
+Room.prototype._publish=function(){
+  this.lastPub=Date.now();
+  if(this.tr&&this.ready) this.tr.send({t:"G",G:this.G});
+  this._emit();
+};
+Room.prototype._emit=function(){ if(this.o.onState) this.o.onState(this.G,this); };
+Room.prototype._tick=function(){
+  if(this.closed||!this.G) return;
+  var now=Date.now(),G=this.G,me=this.o.cid;
+  if(this.isHost()){
+    if(this.o.tick&&this.o.tick(G,{present:this.present,now:now,solo:this.solo})){G.v++;this._publish();}
+    else if(!this.solo&&now-(this.lastPub||0)>8000) this._publish();   /* 놓친 사람을 위한 다시 보내기 */
+  }else if(!this.solo){
+    /* 방장이 사라지면 자리 순서가 가장 앞인 사람이 이어받습니다 */
+    if(this.present[G.host]){this.hostGone=0;return;}
+    if(!this.hostGone){this.hostGone=now;return;}
+    if(now-this.hostGone<7000) return;
+    var next=null;
+    for(var i=0;i<G.players.length;i++){var p=G.players[i];if(!p.bot&&this.present[p.id]){next=p.id;break;}}
+    if(next===me){G.host=me;G.v++;this.hostGone=0;this._publish();}
+  }
+};
+Room.prototype.leave=function(){
+  if(this.closed) return; this.closed=true; clearInterval(this.iv);
+  if(this.tr){ if(this.G&&!this.isHost()) this.tr.send({t:"act",from:this.o.cid,a:{t:"leave"}}); var tr=this.tr; setTimeout(function(){tr.close();},80); }
+  if(this.lob){this.lob.close();this.lob=null;}
+};
+/* 공개방 알리기 (방장만). info 가 null 이면 내림 */
+Room.prototype.advertise=function(info){
+  if(this.solo) return;
+  var s=info?JSON.stringify(info):"";
+  if(s===this._adv) return; this._adv=s;
+  if(!info){if(this.lob){this.lob.close();this.lob=null;}return;}
+  if(this.lob) this.lob.setMeta(info);
+  else this.lob=open(chanName(this.o.game,"lobby"),this.o.cid,info,{},true);
+};
+/* 공개방 목록 보기. cb([{code,name,n,max,mode}]) */
+function watchRooms(game,me,cb){
+  /* 보기만 하는 사람도 자기 자리를 알려야 목록을 받습니다(코드 없는 빈 정보) */
+  return open(chanName(game,"lobby"),me+"-w",{w:1},{onPresence:function(st){
+    var a=[];for(var k in st) if(st[k]&&st[k].code) a.push(st[k]);
+    cb(a);
+  }},true);
+}
+window.G3NET={log:[],sb:sb,account:account,Room:Room,watchRooms:watchRooms,cid:cid,newCode:newCode,NS:NS,PV:PV,MODE:MODE,Q:Q};
+})();
