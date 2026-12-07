@@ -1357,6 +1357,57 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 .a-quest .qnote{margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){.fz-nova i,.fz-blackhole i,.fz-bigbang i,.fz-chart i,.fz-forest i,.ttl.ts-rdslay,.ttl.ts-rdslay::before,.ttl.ts-rdslay::after,.nk-ember,.nk-ember::before,.nk-ember::after{animation:none!important}.fz-nova .sk,.fz-bigbang .sk,.fz-bigbang .pt,.fz-blackhole .in{display:none}}
 /*RW2-CSS-END*/
+/*NK2-BEGIN*/
+/* 닉네임 효과 리메이크 1 (2026-12-07): 색 띠 + 그림 문자로 서로 비슷하던 다섯 개에 각자 다른 움직임 */
+.nk-sakura{animation:none}
+.nk-sakura::after{position:relative;animation:nkPetal 3.2s ease-in-out infinite}
+@keyframes nkPetal{0%{top:-.45em;left:0;opacity:0}15%{opacity:1}70%{opacity:1}100%{top:.4em;left:.3em;opacity:0}}
+.nk-ocean{background-image:linear-gradient(180deg,#7fdcff 0%,#38b6e8 35%,#1f6fb8 62%,#0d4f8a 100%);background-size:100% 220%;animation:nkTide 3.4s ease-in-out infinite}
+@keyframes nkTide{0%,100%{background-position:0 15%}50%{background-position:0 85%}}
+.nk-ocean::after{position:relative;animation:nkRock 2.4s ease-in-out infinite}
+@keyframes nkRock{0%,100%{top:.08em}50%{top:-.12em}}
+.nk-pumpkin{animation:nkCandle 2.8s steps(1) infinite}
+@keyframes nkCandle{0%,100%{text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}18%{text-shadow:0 0 2px rgba(255,140,30,.3),0 1px 0 #3b0d55}24%{text-shadow:0 0 9px rgba(255,170,40,.85),0 1px 0 #3b0d55}55%{text-shadow:0 0 4px rgba(255,140,30,.45),0 1px 0 #3b0d55}61%{text-shadow:0 0 8px rgba(255,160,40,.75),0 1px 0 #3b0d55}}
+.nk-xmas::after{animation:nkLights 1.6s steps(1) infinite}
+@keyframes nkLights{0%,100%{opacity:1}50%{opacity:.55}}
+.nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
+@keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
+@media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
+/* ===== 닉네임·칭호 고급화 1 (2026-12-07): 또렷한 테두리와 금속·에나멜 마감,칭호끼리 겹치던 "빛띠"는 골드 등급과 보석에만 남김 ===== */
+.nk-gold{background-image:linear-gradient(180deg,#fff3b8 0%,#f0c74e 38%,#b07a14 52%,#e9c35a 68%,#fff0a8 100%);filter:drop-shadow(0 1px 0 #6b4a08) drop-shadow(0 0 .6px #6b4a08)}
+.nk-neon{text-shadow:0 0 1px #fff,0 0 4px rgba(20,220,255,.95),0 0 11px rgba(20,220,255,.5);animation:nkNeon 5s steps(1) infinite}
+@keyframes nkNeon{0%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+.nk-rainbow{filter:drop-shadow(0 1px 0 rgba(0,0,0,.28))}
+.nk-ice{filter:drop-shadow(0 1px 0 rgba(20,90,150,.55)) drop-shadow(0 0 3px rgba(120,210,255,.45))}
+.nk-toxic{text-shadow:0 0 5px rgba(120,255,60,.8),0 1px 0 #17480a,0 0 1px #17480a}
+.nk-thunder{-webkit-text-stroke:.4px #6a4a00}
+.ttl{letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.1),0 1px 1.5px rgba(0,0,0,.2)}
+.ttl.t-silver:not([class*="ts-"]){color:#2f3a44;border-color:#8fa1af;background:linear-gradient(180deg,#fff 0%,#e3eaef 48%,#c3ced7 52%,#dfe7ec 100%);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ttl.t-gold:not([class*="ts-"]){color:#3d2900;border-color:#a87a16;text-shadow:0 1px 0 rgba(255,246,200,.8);background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%),linear-gradient(180deg,#fff6cf 0%,#f0cb62 48%,#d49f2a 52%,#f2d47c 100%);background-size:260% 100%,100% 100%}
+.ttl.ts-dawn,.ttl.ts-lucky,.ttl.ts-sakura,.ttl.ts-straight,.ttl.ts-lastcard,.ttl.ts-hunter,.ttl.ts-yacht,.ttl.ts-comeback,.ttl.ts-jewel,.ttl.ts-rdhunt{box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.28)}
+.ttl.ts-dawn{--tpr:11px;text-shadow:0 1px 1px rgba(20,20,60,.5)}
+.ttl.ts-dawn::after{content:"";position:absolute;right:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 35%,#ffd27a 75%);box-shadow:0 0 5px #ffc56b;animation:ttSun 5s ease-in-out infinite alternate}
+@keyframes ttSun{from{transform:translateY(7px);opacity:.35}to{transform:translateY(-1px);opacity:1}}
+.ttl.ts-lucky::before{animation:ttClover 5s ease-in-out infinite}
+@keyframes ttClover{0%,70%{rotate:0deg}100%{rotate:360deg}}
+.ttl.ts-straight::after{content:"";position:absolute;left:7px;top:50%;translate:0 -50%;width:6px;height:6px;border-radius:1px;background:#ffd24a;box-shadow:0 0 3px #ffb300;animation:ttStep 2.4s steps(5,end) infinite}
+@keyframes ttStep{from{left:7px}to{left:43.25px}}
+.ttl.ts-lastcard::after{animation:ttBeat 1.3s ease-in-out infinite}
+@keyframes ttBeat{0%,30%,60%,100%{scale:1}15%,45%{scale:1.3}}
+.ttl.ts-hunter{text-shadow:0 1px 0 #10180a}
+.ttl.ts-legend{background:radial-gradient(rgba(255,255,255,.09) .6px,transparent .9px) 0 0/3px 3px,radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);animation:ttHaloG 2s ease-in-out infinite alternate}
+.ttl.ts-cardking{background:repeating-linear-gradient(135deg,rgba(255,214,130,.07) 0 1px,transparent 1px 6px),linear-gradient(135deg,#120606,#5a0f14 55%,#120606);animation:ttHaloR 2s ease-in-out infinite alternate}
+.ttl.ts-lvbh::after{background:none;animation:none}
+.ttl.ts-lvbb::after{background:radial-gradient(circle at 9px 50%,transparent 0 30%,rgba(255,255,255,.7) 34% 38%,transparent 42%) 9px 50%/0 0 no-repeat;animation:ttBang 2.6s ease-out infinite}
+@keyframes ttBang{0%{background-size:0 0;background-position:9px 50%;opacity:1}100%{background-size:400% 1200%;background-position:3% 50%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.nk-neon,.ttl.ts-dawn::after,.ttl.ts-lucky::before,.ttl.ts-straight::after,.ttl.ts-lastcard::after,.ttl.ts-lvbb::after{animation:none}}
+/* 닉네임 고급화 2: 불·용암은 번지는 빛 때문에 밝은 바탕에서 글자가 흐렸다 → 어두운 가는 테두리를 먼저 깔고 그 위에 빛 */
+@keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 1px 0 #8a1f00) drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 1px 0 #8a1f00) drop-shadow(0 -2px 6px rgba(255,150,30,.9))}}
+.nk-lava{filter:drop-shadow(0 1px 0 #5a0c00) drop-shadow(0 0 .6px #5a0c00) drop-shadow(0 0 4px rgba(255,90,20,.7))}
+.nk-sunset{filter:drop-shadow(0 1px 0 rgba(90,30,70,.45))}
+.nk-sakura{filter:drop-shadow(0 1px 0 rgba(150,30,80,.4))}
+.nk-ocean{filter:drop-shadow(0 1px 0 rgba(5,40,80,.45))}
+/*NK2-END*/
 /* ================= 원카드 ================= */
 :root{--cw:64px;--cf-bg:#fffdf8;--cf-ink:#1f2328;--cf-red:#c0392b;--cb-a:#9b2c2c;--cb-b:#5e1515;--cb-line:#f3d9c4}
 /* a playing card */
@@ -1579,6 +1630,27 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 #game .ctable.hit{animation:tblHit .44s ease-out}
 @keyframes tblHit{0%{translate:0 0}20%{translate:-5px 2px}40%{translate:4px -2px}60%{translate:-3px 1px}80%{translate:2px 0}100%{translate:0 0}}
 @media (prefers-reduced-motion:reduce){#game .ctable.hit{animation:none}}
+/* ===== 카드 뒷면 고급화 1 (2026-12-07): 밋밋하던 기본 3종·데코·문장·은하수를 다시 그림 (색은 물건 데이터 그대로) ===== */
+/* 기본 3종: 안쪽 겹테두리 + 가운데 마름모 장식 = 진짜 카드 뒷면처럼 */
+.card.back.pat-diamond .bp,.card.back.pat-check .bp,.card.back.pat-dots .bp{outline:1px solid color-mix(in srgb,var(--cb-line) 50%,transparent);outline-offset:-4px}
+.card.back.pat-diamond .bp::before,.card.back.pat-check .bp::before,.card.back.pat-dots .bp::before{content:"";position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border-radius:8%;
+  background:radial-gradient(circle,var(--cb-line) 0 12%,transparent 13% 30%,color-mix(in srgb,var(--cb-line) 70%,transparent) 31% 36%,transparent 37%),linear-gradient(135deg,var(--cb-a),var(--cb-b));
+  border:1.5px solid var(--cb-line);box-shadow:0 0 0 2.5px var(--cb-b),0 0 0 3.5px color-mix(in srgb,var(--cb-line) 65%,transparent)}
+.card.back.pat-check .bp::before{border-radius:50%;transform:translate(-50%,-50%)}
+.card.back.pat-dots .bp::before{border-radius:50%;transform:translate(-50%,-50%);width:30%}
+/* 데코: 가운데에서 퍼지는 햇살 무늬 + 겹고리 */
+.card.back.pat-deco .bp{outline:1px solid color-mix(in srgb,var(--cb-line) 55%,transparent);outline-offset:-4px;
+  background:radial-gradient(circle at 50% 50%,var(--cb-b) 0 17%,var(--cb-line) 17.5% 19.5%,var(--cb-b) 20% 24%,color-mix(in srgb,var(--cb-line) 70%,transparent) 24.5% 25.5%,transparent 26%),repeating-conic-gradient(from 0deg at 50% 50%,color-mix(in srgb,var(--cb-line) 55%,transparent) 0 1.4deg,transparent 1.4deg 10deg)}
+.card.back.pat-deco .bp::before{content:"";position:absolute;left:50%;top:50%;width:14%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);background:var(--cb-line);box-shadow:0 0 6px color-mix(in srgb,var(--cb-line) 70%,transparent)}
+/* 문장: 글자 왕관 대신 직접 그린 왕관 + 방패 */
+.card.back.pat-crest .bp{outline:1px solid color-mix(in srgb,var(--cb-line) 50%,transparent);outline-offset:-4px}
+.card.back.pat-crest .bp::before{content:"";font-size:0;display:block;background:var(--cb-line);filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 124'%3E%3Cpath fill-rule='evenodd' d='M22 36L28 12l13 15L50 6l9 21 13-15 6 24zM22 40h56v6H22zM22 52h56v28c0 18-14 30-28 38-14-8-28-20-28-38zM28 58v22c0 14 11 24 22 31 11-7 22-17 22-31V58zM50 66l11 16-11 16-11-16z'/%3E%3Ccircle cx='28' cy='10' r='4'/%3E%3Ccircle cx='50' cy='5' r='4'/%3E%3Ccircle cx='72' cy='10' r='4'/%3E%3C/svg%3E") center/56% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 124'%3E%3Cpath fill-rule='evenodd' d='M22 36L28 12l13 15L50 6l9 21 13-15 6 24zM22 40h56v6H22zM22 52h56v28c0 18-14 30-28 38-14-8-28-20-28-38zM28 58v22c0 14 11 24 22 31 11-7 22-17 22-31V58zM50 66l11 16-11 16-11-16z'/%3E%3Ccircle cx='28' cy='10' r='4'/%3E%3Ccircle cx='50' cy='5' r='4'/%3E%3Ccircle cx='72' cy='10' r='4'/%3E%3C/svg%3E") center/56% no-repeat}
+/* 은하수: 비스듬한 은하 띠 + 잔별 */
+.card.back.pat-stars .bp::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle,#fff 0 .6px,transparent 1px) 3px 5px/13px 17px,radial-gradient(circle,rgba(220,200,255,.9) 0 .5px,transparent .9px) 9px 11px/19px 23px,
+   linear-gradient(118deg,transparent 28%,rgba(170,130,255,.30) 42%,rgba(255,255,255,.22) 50%,rgba(110,160,255,.28) 58%,transparent 72%)}
 
 #suitPick,#rules{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:16px;background:rgba(8,14,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 /* ---------- table games ---------- */
@@ -1624,4 +1696,21 @@ html[data-site="volcano"]{--accent:#ff6a2b;--accent2:#c23a12;--accent-ink:#fffff
 /* the end window holds the round table too: it scrolls inside itself and stays clear of the chat bar */
 #over{align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;overflow:hidden}
 #over>.panel,#over>div{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow:auto;margin:0 auto}
+
+.thmid{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
+.board{display:flex;gap:6px;justify-content:center}
+.card.slot{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.potline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.pot{font-family:var(--f-num);font-weight:700;padding:3px 14px;border-radius:999px;background:#ffd36a;color:#3a2a05}
+.blinds{font-size:12px;opacity:.85}
+.scards.sm{--cw:clamp(26px,4.4vw,38px);min-height:calc(var(--cw)*1.4)}.scards.sm .card+.card{margin-left:calc(var(--cw)*-.3)}
+.seat.won{border-color:#3fbf6f;box-shadow:0 0 14px rgba(63,191,111,.5)}
+.tag.dl{background:#fff;color:#222;font-weight:800;border-radius:50%;min-width:20px;text-align:center;padding:0 5px}
+.myhand{display:flex;align-items:center;gap:12px;justify-content:center}.myhand .scards{--cw:clamp(48px,9vw,70px);min-height:calc(var(--cw)*1.4)}.myhand .scards .card+.card{margin-left:6px}
+.myinfo{display:flex;flex-direction:column;gap:2px;font-size:13px}.myinfo b{font-size:16px;color:#ffe9a8}
+.raiserow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
+.raiserow input[type=range]{width:min(240px,50vw)}.raiserow b{font-family:var(--f-num);min-width:70px;text-align:center}
+#raiseQuick{display:flex;gap:4px;flex-wrap:wrap}
+@media (max-width:640px){.board{gap:3px}.tgtable.th{--cw:clamp(34px,13vw,52px)}.scards.sm{--cw:clamp(22px,6.2vw,30px)}}
+.myinfo #glossBtn{align-self:flex-start;padding:3px 10px;font-size:12px;margin-top:2px}
 
