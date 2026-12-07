@@ -570,5 +570,6 @@ window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vc:vc,vn:vn,ack:ack,local:local};},srv:function(){return sv;},me:me,stats:stats};
 var h0=location.hash.replace("#","");
-if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
+else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
 })();
