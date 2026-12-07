@@ -52,3 +52,6 @@
 .lkFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #lkDemo{font-family:var(--score-font);font-size:22px;font-weight:700;color:var(--acc)}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+.lkBtns{display:flex;gap:6px}.lkBtns .btn{width:auto;white-space:nowrap}
+.lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}.lkList button.s-none{opacity:.55}
+#lkBal{font-size:12px}

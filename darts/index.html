@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex,noai,noimageai">
 <title>다트 · 게임 라운지</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../g3kit/kit.css?v=1207-2139">
-<link rel="stylesheet" href="../g3kit/chat.css?v=1207-2139">
-<link rel="stylesheet" href="darts.css?v=1207-2139">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1207-2208">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1207-2208">
+<link rel="stylesheet" href="darts.css?v=1207-2208">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -20,7 +20,7 @@
     <p class="sub">모두가 각자 자기 과녁에 동시에 던집니다. 과녁에서 노릴 곳을 눌러 찍고, 위로 튕기면 날아갑니다. 튕기는 세기가 높낮이, 방향이 좌우를 정합니다.</p>
     <button id="bSnd0" class="btn sm ghost"></button>
     <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
-    <button id="bLook" class="btn sm ghost">꾸미기 둘러보기</button>
+    <button id="bLook" class="btn sm ghost">꾸미기</button>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
@@ -69,11 +69,11 @@
 </section>
 
 <section id="look" hidden>
-  <div class="lkTop"><b>꾸미기 둘러보기</b><span class="dim">보기 전용 · 값과 얻는 방법은 아직 안 정해짐</span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
     <div id="lkTabs" class="lkTabs"><button data-t="board">과녁</button><button data-t="dart">다트</button><button data-t="font">점수 글꼴</button><button data-t="bgm">배경음</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span id="lkDemo">180 · T20 · 501</span><button id="lkThrow" class="btn sm">던져 보기</button></div>
+    <div class="lkFoot"><span id="lkDemo">180 · T20 · 501</span><span class="lkBtns"><button id="lkThrow" class="btn sm ghost">던져 보기</button><button id="lkAct" class="btn sm pri" hidden></button></span></div>
   </div>
 </section>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
@@ -81,14 +81,14 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="engine.js?v=1207-2139"></script>
-<script src="../g3kit/net.js?v=1207-2139"></script>
-<script src="../g3kit/pvgate.js?v=1207-2139"></script>
-<script src="../g3kit/snd.js?v=1207-2139"></script>
-<script src="bgm.js?v=1207-2139"></script>
-<script src="../g3kit/stickers.js?v=1207-2139"></script>
-<script src="../g3kit/chat.js?v=1207-2139"></script>
-<script src="view.js?v=1207-2139"></script>
-<script src="game.js?v=1207-2139"></script>
+<script src="engine.js?v=1207-2208"></script>
+<script src="../g3kit/net.js?v=1207-2208"></script>
+<script src="../g3kit/pvgate.js?v=1207-2208"></script>
+<script src="../g3kit/snd.js?v=1207-2208"></script>
+<script src="bgm.js?v=1207-2208"></script>
+<script src="../g3kit/stickers.js?v=1207-2208"></script>
+<script src="../g3kit/chat.js?v=1207-2208"></script>
+<script src="view.js?v=1207-2208"></script>
+<script src="game.js?v=1207-2208"></script>
 </body>
 </html>
