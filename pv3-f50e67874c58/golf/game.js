@@ -243,7 +243,7 @@ function after(i,L){
   var g=G.g,p=g.P[i],C=holeOf(g,g.h);
   if(p.done){
     var n=p.card[g.h],df=n-D.par(g),t=L.st==="hole"?D.term(n,D.par(g)):"여기까지 ("+n+"타)";
-    toast(t,L.st==="hole"&&df<=0?"good":"bad");if(L.st==="hole")SND.sfx(df<0?"fin":"good");return;
+    toast(t,L.st==="hole"&&df<=0?"good":"bad");if(L.st==="hole"){SND.sfx(n===1?"gace":df<0?"fin":"good");if(df<=-2)GV.cheer(n===1);}return;
   }
   if(L.st==="water"){toast("물에 빠짐 · 벌타 1","bad");return;}
   if(L.st==="ob"){toast("코스 밖 · 벌타 1","bad");SND.sfx("bust");return;}
@@ -528,7 +528,7 @@ function shopState(t,k){
   return {st:"buy",txt:it.price+"P",it:it};
 }
 function lookBall(){GV.setBalls([{x:0,z:0,color:COLORS[1],look:SHOP.sel}],0);}
-function lookNow(){if(GV.flying(0))return;lookBall();GV.setShot(0,4);GV.setAim(true);}
+function lookNow(){GV.close=SHOP.tab;if(GV.flying(0))return;lookBall();GV.setShot(0,4);GV.setAim(true);}
 function lookThrow(){
   if(GV.flying(0))return;lookBall();
   var C=K.make(0,0),in_=PH.clampIn({c:4,a:0,p:.8,k:0}),s=PH.run(C,{x:0,z:0},in_,[0,0]);
@@ -536,9 +536,9 @@ function lookThrow(){
 }
 function swatch(t,k){
   var a;
-  if(t==="ball"){a=GV.BALLS[k];return "radial-gradient(circle at 35% 30%,#fff9,transparent 45%),linear-gradient(135deg,"+a.a+" 45%,"+(a.b||"#dfe5ea")+" 45% 60%,"+a.a+" 60%)";}
-  if(t==="trail"){a=GV.TRAILS[k];return "linear-gradient(90deg,"+(a.length>1?a.join(","):a[0]+"22,"+a[0])+")";}
-  a=GV.CLUBS[k];return "linear-gradient(135deg,"+a.gr+" 25%,"+a.sh+" 25% 65%,"+a.hd+" 65%)";
+  if(t==="ball"){a=GV.BALLS[k];return "radial-gradient(circle at 35% 30%,#fff9,transparent 45%),url(../assets/golf/ball/"+k+".webp) center/200% 100%,linear-gradient(135deg,"+a.a+" 45%,"+(a.b||"#dfe5ea")+" 45% 60%,"+a.a+" 60%)";}
+  if(t==="trail"){a=GV.TRAILS[k];return "url(../assets/golf/trail/"+k+".webp) center/100% 45% no-repeat,linear-gradient(90deg,"+(a.length>1?a.join(","):a[0]+"22,"+a[0])+")";}
+  a=GV.CLUBS[k];return "linear-gradient(135deg,"+a.gr+" 25%,transparent 25%),url(../assets/golf/club/"+k+"-head.webp) center/cover,linear-gradient(135deg,"+a.gr+" 25%,"+a.sh+" 25% 65%,"+a.hd+" 65%)";
 }
 function lookPaint(){
   Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===SHOP.tab);});
@@ -575,12 +575,12 @@ function lookOpen(){
   show("look");lookPaint();idle();lookNow();GV.setPad(Math.round($("look").querySelector(".lkSheet").offsetHeight*.8));
   shopLoad().then(function(){if(!$("look").hidden)lookPaint();});
 }
-function lookClose(){GV.setPad(0);show("home");idle();}
+function lookClose(){GV.close="";GV.setPad(0);show("home");idle();}
 on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
 on("lkThrow","click",lookThrow);
 on("lkAct","click",lookAct);
-$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
+$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookNow();lookPaint();}});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b)lookPick(b.dataset.k);});
 on("mBody","click",function(e){
   var b=e.target.closest("[data-tab],[data-per]");if(!b)return;
@@ -617,6 +617,7 @@ $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+
 function fitHud(){var h=$("hud").getBoundingClientRect().height;if(h)$("map").style.top=$("wind").style.top=Math.round(h+6)+"px";}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
 GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitHud,50);});
