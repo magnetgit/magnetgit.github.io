@@ -2084,6 +2084,25 @@ body.rgpx #rgRanks .rtab td.nm,body.rgpx #rgRanks .rtab td.nm *{font-family:var(
   .rg-card .rg-slot.shp{width:100px;height:92px}.rg-card .rg-slot.shp img{width:96px!important;height:88px!important}
 }
 @media (prefers-reduced-motion:reduce){.rg-ship img,.rg-stage .rg-mon img,.rg-wv{animation:none}}
+/* ---------- 무대의 날씨 (wx.js): 폭풍 종류마다 배와 바다가 다르게 움직인다. 보이는 것만 ---------- */
+.rg-wxc{position:absolute;left:0;top:0;pointer-events:none}
+.rg-stage[data-wx] .rg-ship img{transform-origin:50% 88%}
+.rg-stage[data-wx=wave] .rg-wv{display:none}
+.rg-stage[data-wx=wave] .rg-ship img{animation:rgPitch 1.7s steps(10) infinite}
+.rg-stage[data-wx=wave] .rg-mon:not(.ko) img{animation:rgBobBig 1.5s steps(8) infinite reverse}
+@keyframes rgPitch{0%,100%{transform:translateY(3px) rotate(-8deg)}25%{transform:translateY(-5px) rotate(-2deg)}50%{transform:translateY(-10px) rotate(7deg)}75%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes rgBobBig{0%,100%{transform:translateY(2px)}50%{transform:translateY(-8px)}}
+.rg-stage[data-wx=head] .rg-ship img{animation:rgLean .9s steps(6) infinite}
+.rg-stage[data-wx=head] .rg-wv{animation-duration:.9s}
+@keyframes rgLean{0%,100%{transform:translateX(-1px) rotate(-5deg)}50%{transform:translate(-3px,-3px) rotate(-8deg)}}
+.rg-stage[data-wx=whirl] .rg-ship img{animation:rgSway 2.6s steps(12) infinite}
+@keyframes rgSway{0%,100%{transform:translateX(-3px) rotate(-6deg)}50%{transform:translate(3px,-4px) rotate(6deg)}}
+.rg-stage[data-wx=fog] .rg-ship img{animation-duration:2.8s}
+.rg-stage[data-wx=fog] .rg-wv{height:12px;animation-duration:3.2s}
+.rg-stage[data-wx=calm] .rg-ship img,.rg-stage[data-wx=calm] .rg-mon:not(.ko) img{animation:rgStill 5s steps(2) infinite}
+.rg-stage[data-wx=calm] .rg-wv{height:8px;animation-duration:9s;opacity:.6}
+@keyframes rgStill{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.rg-stage[data-wx] .rg-ship img,.rg-stage[data-wx] .rg-mon img,.rg-stage[data-wx] .rg-wv{animation:none}.rg-stage[data-wx=wave] .rg-wv{display:block}}
 
 .rg-harbor{height:112px;flex:none;background:var(--k) center/760px 112px no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 2px var(--k)}
 .rg-nextbox img{vertical-align:middle}
@@ -2621,4 +2640,23 @@ body.rdpx .arena .bcol{display:none!important}
   body.rdcamp #rdParty{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
   body.rdcamp #raid .rd-bars{display:none}
 }
+
+/* a phone at the camp: a screen of its own too. The board and the action list step aside, every group is three across, the six faces sit under them. */
+@media (max-width:860px){
+  body.rdcamp.rdpx .arena{display:none!important}
+  body.rdcamp #raid .rd-scenewrap{max-height:84px;overflow:hidden}
+  body.rdcamp #raid .rd-scenewrap canvas{margin-top:-30px}
+  body.rdcamp #raid .rd-camp{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:1px 0}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp{margin:1px 0 5px;padding:1px 4px;grid-template-areas:"n" "d" "c";grid-template-columns:minmax(0,1fr);min-height:0}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp b{font-size:15px;line-height:17px}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp small{font-size:13px;line-height:14px}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp i{font-size:13px;line-height:13px}
+  body.rdcamp #raid .rd-camp .rg-b.rd-cp i:empty{display:none}
+  body.rdcamp #raid .rd-ch{margin:1px 0 0;line-height:18px}
+  body.rdcamp #raid .rd-dice6{margin:0}
+  body.rdcamp #raid .rd-ex{display:none}
+}
+
+/* phone: each row of looks (head, clothes, boots, cape) stays one line and is swiped sideways, so the waiting room does not grow long */
+@media (max-width:600px){.rd-lookrow{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:8px}.rd-lookrow>*{flex:0 0 auto}.rd-lookrow .rd-lk{position:sticky;left:0;z-index:1;background:var(--n1,#1b2a44);padding-right:4px}}
 

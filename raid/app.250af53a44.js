@@ -3427,9 +3427,9 @@ function renderShop(){
   rdHatsSync();loadHot();
   const list=(SHOP.items||[]).filter(i=>i.kind===SHOP.kind),bal=SHOP.pts?SHOP.pts.balance:0,eq=SHOP.kind==="rhat"?rdHatEq():SHOP.eq[SLOT_COL[SHOP.kind]];
   $("shopBody").innerHTML=`<div class="sgrid">${list.map(it=>{
-    const own=SHOP.owned.has(it.id),on=eq===it.id,lvq=it.data&&+it.data.lv||0,rgq=it.data&&+it.data.rg||0;
+    const own=SHOP.owned.has(it.id),on=SHOP.kind==="rhat"?rdEqHas(it.id):eq===it.id,lvq=it.data&&+it.data.lv||0,rgq=it.data&&+it.data.rg||0;
     const btn=!ACC.uid?`<button class="btn ghost small" type="button" data-a="login">${rgq?"로그인하고 항해하기":lvq?"로그인하고 레벨 올리기":"로그인하고 사기"}</button>`
-      :on?`<button class="btn ghost small" type="button" data-eq="">해제</button>`
+      :on?`<button class="btn ghost small" type="button" data-eq="${SHOP.kind==="rhat"?"-"+it.id:""}">해제</button>`
       :own?`<button class="btn small" type="button" data-eq="${it.id}">장착</button>`
       :rgq?`<button class="btn ghost small" type="button" disabled title="요트 로그라이크에서 한 항해에 스테이지 ${rgq}개 통과">⚓ ${rgq}스테이지 돌파</button>`
       :lvq?`<button class="btn ghost small" type="button" disabled>레벨 ${lvq} 달성 시 획득</button>`
@@ -3717,6 +3717,21 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"0.14.2",time:"21:56",date:"2026.12.07",items:[
+    "달릴 때 망토가 네모난 깃발처럼 보이던 것을 고쳤어요. 끝으로 갈수록 가늘어지고 물결쳐요.",
+    "쌍검 기사도 옷 색을 입히면 윗옷까지 물들어요.",
+    "휴대폰 대기실에서 옷·신발·망토 줄을 옆으로 밀어서 골라요. 고른 것이 먼저 보여요.",
+  ]},
+  {ver:"0.14.1",time:"21:45",date:"2026.12.07",items:[
+    "망토가 더 크고 넓어졌어요. 어깨에 망토 깃과 금색 고리가 생겨서 어느 기사가 걸쳐도 잘 보여요.",
+    "성배 사제가 장화를 신으면 긴 옷자락 아래로 장화가 보여요.",
+  ]},
+  {ver:"0.14",time:"21:39",date:"2026.12.07",items:[
+    "상점 '원정대' 칸에 치장 15종이 생겼어요. 옷 색 5종, 장화 4종, 망토 6종이에요.",
+    "대기실에서 '옷', '신발', '망토'를 모자처럼 고를 수 있어요. 같이 하는 사람 화면에도 보여요.",
+    "망토는 달리거나 칠 때 뒤로 날려요.",
+    "겉모습만 바뀌고 싸움에는 영향이 없어요.",
+  ]},
   {ver:"0.13.2",time:"21:04",date:"2026.12.07",items:[
     "기사가 맞을 때 방향이 제각각이던 것을 고쳤어요. 이제 모두 적을 바라본 채, 막는 자세 그대로 뒤로 젖혀져요.",
     "적의 공격을 피할 때 기사가 뒤로 폴짝 물러났다가 돌아와요.",
@@ -8086,6 +8101,12 @@ const RGM={style:"auto",key:"",tr:null,timer:0,next:0,step:0,out:null,bus:null,h
     harbor:{n:"항구 장터",bpm:100,spb:8,div:2,style:"harbor",duty:.5,lv:.08,
       ch:["F","Dm","Bb","C","F","Dm",["Gm","C"],"F"],
       lead:["a5:1 c6:1 f6:2 c6:1 a5:1 c6:2","f5:1 a5:1 d6:2 a5:2 f5:2","d5:1 f5:1 a#5:2 d6:2 a#5:2","c6:2 e6:1 g6:1 e6:2 c6:2","a5:1 c6:1 f6:2 a6:2 f6:2","d6:2 f6:1 d6:1 a5:2 d6:2","a#5:1 d6:1 g6:2 e6:1 g6:1 c6:2","f6:4 c6:2 f5:2"]},
+    mist:{n:"안개 속",bpm:60,spb:6,div:3,style:"lull",duty:.5,lv:.078,
+      ch:["Dm","Bb","Gm","A","Dm","F","Gm","A"],
+      lead:["d5:3 f5:3","d5:2 f5:1 a#5:3","a#5:3 g5:3","e5:3 c#5:3","a5:3 f5:2 d5:1","c6:3 a5:3","a#5:2 g5:1 d5:3","e5:5 -:1"]},
+    still:{n:"바람 한 점 없이",bpm:66,spb:8,div:2,style:"arp",duty:.5,lv:.078,
+      ch:["Am","Em","F","C","Am","Em","F","E"],
+      lead:["a5:4 e5:4","g5:4 b5:3 -:1","a5:4 c6:4","g5:6 -:2","e6:4 c6:4","b5:4 g5:3 -:1","a5:2 c6:2 f5:4","g#5:6 -:2"]},
     storm:{n:"폭풍 속으로",bpm:160,spb:16,div:4,style:"storm",duty:.25,lv:.105,
       ch:["Cm","Cm","Ab","G","Cm","Eb",["Ab","G"],"Cm"],
       lead:["c5:2 d#5:2 g5:4 c5:2 d#5:2 g5:4","c6:2 a#5:2 g5:4 d#5:2 f5:2 g5:4","g#5:2 c6:2 d#6:4 c6:2 g#5:2 d#5:4","g5:2 b5:2 d6:4 b5:2 g5:2 d6:4",
@@ -8479,7 +8500,14 @@ let rdSeen={k:"",at:0};
 const RD_COLS=[["k","l","빨강"],["g","h","금색"],["r","s","풀색"],["3","4","청록"],["2","3","파랑"],["l","m","살구"],["o","q","하양"],["c","d","갈색"]];
 const RD_HATS=[{n:"기본"},{n:"깃털"},{n:"두건"},{n:"멧돼지 투구",need:"boar",d:"멧돼지 토벌 1번"},{n:"용뿔 투구",need:"drake",d:"붉은 용 토벌 1번"},
   {n:"꽃 화관",shop:"rh_flower"},{n:"뿔 투구",shop:"rh_horn"},{n:"마법사 모자",shop:"rh_wizard"},{n:"해적 모자",shop:"rh_pirate"},{n:"왕관",shop:"rh_crown"}];
-let rdLook={c:-1,h:0};try{const o=JSON.parse(store.get("rd-look")||"null");if(o&&isInt(o.c,-1,RD_COLS.length-1)&&isInt(o.h,0,RD_HATS.length-1))rdLook={c:o.c,h:o.h}}catch(e){}
+// more looks from the shop (all items of kind "rhat": rh_o_* dyes for the clothes, rh_b_* boots, rh_k_* capes). Colours only: nothing in the fight changes.
+const RD_OUT=[{n:"기본"},{n:"남색 옷",shop:"rh_o_navy",r:["1","2","3"]},{n:"숲색 옷",shop:"rh_o_forest",r:["1","r","s"]},{n:"눈빛 옷",shop:"rh_o_snow",r:["o","p","q"]},{n:"밤빛 옷",shop:"rh_o_night",r:["0","1","2"]},{n:"황금 옷",shop:"rh_o_gold",r:["f","g","h"]}];
+const RD_BOOT=[{n:"기본"},{n:"검은 장화",shop:"rh_b_black",r:["0","1","n"]},{n:"흰 장화",shop:"rh_b_white",r:["n","o","q"]},{n:"붉은 장화",shop:"rh_b_red",r:["j","k","l"]},{n:"황금 장화",shop:"rh_b_gold",r:["f","g","h"]}];
+const RD_CAPE=[{n:"없음"},{n:"붉은 망토",shop:"rh_k_red",r:["j","k","l"]},{n:"푸른 망토",shop:"rh_k_blue",r:["2","3","4"]},{n:"풀빛 망토",shop:"rh_k_green",r:["1","r","s"]},{n:"흰 망토",shop:"rh_k_white",r:["n","p","q"]},{n:"밤빛 망토",shop:"rh_k_night",r:["0","1","2"]},{n:"황금 망토",shop:"rh_k_gold",r:["f","g","h"]}];
+const RD_SLOT={o:RD_OUT,b:RD_BOOT,k:RD_CAPE},RD_SLOTN=[["o","옷"],["b","신발"],["k","망토"]];
+const rdLH=lk=>(lk.h|0)+100*(lk.o|0)+10000*(lk.b|0)+1000000*(lk.k|0);   // the hat and the three looks in one number (what RDPX.hero2 takes as its 'hat')
+function rdSlotOk(s,i){const a=RD_SLOT[s],H=a&&a[i];return !!H&&(!H.shop||(rdHats.own.has(H.shop)&&!!rdHats.uid&&(!ACC.ready||rdHats.uid===ACC.uid)))}
+let rdLook={c:-1,h:0,o:0,b:0,k:0};try{const o=JSON.parse(store.get("rd-look")||"null");if(o&&isInt(o.c,-1,RD_COLS.length-1)&&isInt(o.h,0,RD_HATS.length-1)){rdLook={c:o.c,h:o.h,o:0,b:0,k:0};for(const s of "obk")if(isInt(o[s],0,RD_SLOT[s].length-1))rdLook[s]=o[s]}}catch(e){}
 /* hats from the shop (items of kind "rhat"): bought with points like every other look; which one is worn is kept on this device with the rest of the look */
 const rdHats={own:new Set(),uid:"",busy:false};
 try{const a=JSON.parse(store.get("rd-hats")||"null");if(a&&a.u&&Array.isArray(a.h)){rdHats.own=new Set(a.h.filter(x=>typeof x==="string"));rdHats.uid=a.u}}catch(e){}
@@ -8495,23 +8523,28 @@ async function rdHatsLoad(){
 }
 function rdHatsSync(){try{if(ACC.uid&&SHOP.items&&SHOP.owned){rdHats.got=ACC.uid;if(rdHatsSet([...SHOP.owned],ACC.uid))raidHello()}}catch(e){}}
 function rdHatEq(){const H=RD_HATS[rdLook.h];return H&&H.shop&&rdHatOk(rdLook.h)?H.shop:null}
-function rdHatEquip(id){const k=id?RD_HATS.findIndex(H=>H.shop===id):0;if(k<0||!rdHatOk(k))return;rdLook.h=k;rdLookSave();toast(id?"원정대에서 이 모자를 써요.":"모자를 벗었어요.");try{render()}catch(e){}}
-function rdHatPv(it){const k=RD_HATS.findIndex(H=>H.shop===it.id);return`<div class="pv rd-hatpv">${k<0?"":rdImg(RDPX.hero2(rdGear,false,rdLook.c<0?0:rdLook.c,k,""),2)}</div>`}
+function rdEqHas(id){if(rdHatEq()===id)return true;for(const s of "obk"){const H=RD_SLOT[s][rdLook[s]];if(H&&H.shop===id&&rdSlotOk(s,rdLook[s]))return true}return false}
+function rdHatEquip(id){const off=typeof id==="string"&&id[0]==="-";if(off)id=id.slice(1);
+  for(const s of "obk"){const k=RD_SLOT[s].findIndex(H=>H.shop===id);if(k>0){if(!rdSlotOk(s,k))return;rdLook[s]=off?0:k;rdLookSave();toast(off?"벗었어요.":"원정대에서 이 모습으로 나가요.");try{render()}catch(e){}return}}
+  if(off)id="";const k=id?RD_HATS.findIndex(H=>H.shop===id):0;if(k<0||!rdHatOk(k))return;rdLook.h=k;rdLookSave();toast(id?"원정대에서 이 모자를 써요.":"모자를 벗었어요.");try{render()}catch(e){}}
+function rdHatPv(it){const h=RD_HATS.findIndex(H=>H.shop===it.id),lk={h:h<0?0:h,o:0,b:0,k:0};let hit=h>=0;for(const s of "obk"){const k=RD_SLOT[s].findIndex(H=>H.shop===it.id);if(k>0){lk[s]=k;hit=true}}
+  return`<div class="pv rd-hatpv">${hit?rdImg(RDPX.hero2(rdGear,false,rdLook.c<0?0:rdLook.c,rdLH(lk),""),2):""}</div>`}
 function rdHatPrice(id){try{const it=(SHOP.items||[]).find(i=>i.id===id);return it?it.price:0}catch(e){return 0}}
 function rdHatOk(h){const H=RD_HATS[h];if(!H)return false;if(H.shop)return rdHats.own.has(H.shop)&&!!rdHats.uid&&(!ACC.ready||rdHats.uid===ACC.uid);if(!H.need)return true;try{return rw2Have(RW2.st,H.need)>=1}catch(e){return false}}
 function rdLookSave(){store.set("rd-look",JSON.stringify(rdLook));raidHello()}
-function rdLookOk(o){return !!o&&isInt(o.c,-1,RD_COLS.length-1)&&isInt(o.h,0,RD_HATS.length-1)}
-function rdLookOf(cid){if(cid===myCid)return{c:rdLook.c,h:rdHatOk(rdLook.h)?rdLook.h:0};const p=peerByCid(cid),o=p&&p.presence&&p.presence.look;return rdLookOk(o)?{c:o.c,h:o.h}:{c:-1,h:0}}
+function rdLookOk(o){return !!o&&isInt(o.c,-1,RD_COLS.length-1)&&isInt(o.h,0,RD_HATS.length-1)&&["o","b","k"].every(s=>o[s]===undefined||isInt(o[s],0,RD_SLOT[s].length-1))}
+function rdLookOf(cid){if(cid===myCid)return{c:rdLook.c,h:rdHatOk(rdLook.h)?rdLook.h:0,o:rdSlotOk("o",rdLook.o)?rdLook.o:0,b:rdSlotOk("b",rdLook.b)?rdLook.b:0,k:rdSlotOk("k",rdLook.k)?rdLook.k:0};
+  const p=peerByCid(cid),o=p&&p.presence&&p.presence.look;return rdLookOk(o)?{c:o.c,h:o.h,o:o.o|0,b:o.b|0,k:o.k|0}:{c:-1,h:0}}
 // the look used in a fight: fixed when it starts (R.look); "by seat" becomes a colour nobody at the table picked, as far as there are colours
 function rdLookIn(R,cid,i){
   const o=R&&R.look&&rdLookOk(R.look[cid])?R.look[cid]:{c:-1,h:0};if(o.c>=0)return o;
   const ids=G&&G.players?G.players.map(p=>p.cid):[cid],taken=new Set(ids.map(c=>R&&R.look&&rdLookOk(R.look[c])?R.look[c].c:-1).filter(c=>c>=0));
   const free=RD_COLS.map((_,k)=>k).filter(k=>!taken.has(k)),seat=ids.filter(c=>!(R&&R.look&&rdLookOk(R.look[c])&&R.look[c].c>=0)).indexOf(cid);
-  return{c:free.length?free[Math.max(0,seat)%free.length]:Math.max(0,i)%RD_COLS.length,h:o.h};
+  return Object.assign({},o,{c:free.length?free[Math.max(0,seat)%free.length]:Math.max(0,i)%RD_COLS.length});
 }
 function rdDot(R,cid){const i=G.players.findIndex(p=>p.cid===cid),lk=rdLookIn(R,cid,i),C=RD_COLS[lk.c]||RD_COLS[0];return`<i class="rd-dot" style="background:${RGPX.pal[C[1]]};box-shadow:inset 0 -2px 0 0 ${RGPX.pal[C[0]]}"></i>`}
 function rdGearOf(cid){if(cid===myCid)return rdGear;const p=peerByCid(cid),g=p&&p.presence&&p.presence.gear;return rdGearOk(g)?g:"sword"}
-function raidHello(){if(T)T.presence({gear:rdGear,look:{c:rdLook.c,h:rdHatOk(rdLook.h)?rdLook.h:0}}).catch(()=>{})}
+function raidHello(){if(T)T.presence({gear:rdGear,look:rdLookOf(myCid)}).catch(()=>{})}
 function raidInit(players){const gear={},look={};for(const p of players){gear[p.cid]=rdGearOf(p.cid);look[p.cid]=rdLookOf(p.cid)}const R=rdNew(G&&RD_BOSS[G.rb]?G.rb:"boar",players.map(p=>p.cid),gear);R.look=look;return R}
 function rdPicked(b,t){return !!(b&&Array.isArray(b.rd)&&b.rd.indexOf(t)>=0)}
 // camp picks ride on each member's own board (b.cv = {i: which camp, k: the party vote, s: the own pick}), like the turn a box was used
@@ -8756,7 +8789,10 @@ function raidLobby(){
     +RD_COLS.map((C,k)=>`<button type="button" class="rg-b rd-sw${cur===k?" on":""}" data-hc="${k}" title="${C[2]}" aria-label="${C[2]}"${seated()?"":" disabled"}><i style="background:${RGPX.pal[C[1]]};box-shadow:inset 0 -4px 0 0 ${RGPX.pal[C[0]]}"></i></button>`).join("")+`</div>`
     +`<div class="rd-lookrow"><span class="rd-lk">머리</span>`+RD_HATS.map((H,k)=>{const ok=rdHatOk(k),pr=H.shop?rdHatPrice(H.shop):0;
       return`<button type="button" class="rg-b rd-hat${me.h===k?" on":""}${ok?"":" lock"}" ${H.shop&&!ok?`data-hshop="${H.shop}"`:`data-hh="${k}"`}${seated()&&(ok||H.shop)?"":" disabled"}>${rdImg(RDPX.hero2(rdGear,!ok,cur<0?0:cur,k,""),1)}<span><b>${H.n}</b>${H.need?`<small>${ok?"얻은 모습":H.d+" 뒤"}</small>`:H.shop?`<small>${ok?"산 모자":"상점"+(pr?" · "+pr+"P":"")}</small>`:""}</span></button>`}).join("")+`</div>`
-    +`<p class="rd-note">색을 '자동'으로 두면 자리마다 다른 색이 돼요. 장면에서 머리 위 깃발, 목도리, 이름 앞 점이 이 색이에요. 모습은 싸움에 영향을 주지 않아요.</p>`)}
+    +RD_SLOTN.map(([s,t])=>`<div class="rd-lookrow"><span class="rd-lk">${t}</span>`+RD_SLOT[s].map((H,k)=>{const ok=rdSlotOk(s,k),pr=H.shop?rdHatPrice(H.shop):0,lk={h:0,o:0,b:0,k:0};lk[s]=k;
+      return`<button type="button" class="rg-b rd-hat${(me[s]|0)===k?" on":""}${ok?"":" lock"}" ${H.shop&&!ok?`data-hshop="${H.shop}"`:`data-hs="${s}${k}"`}${seated()&&(ok||H.shop)?"":" disabled"}>${rdImg(RDPX.hero2(rdGear,!ok,cur<0?0:cur,rdLH(lk),""),1)}<span><b>${H.n}</b>${H.shop?`<small>${ok?"산 것":"상점"+(pr?" · "+pr+"P":"")}</small>`:""}</span></button>`}).join("")+`</div>`).join("")
+    +`<p class="rd-note">색을 '자동'으로 두면 자리마다 다른 색이 돼요. 장면에서 머리 위 깃발, 목도리, 이름 앞 점이 이 색이에요. 모습은 싸움에 영향을 주지 않아요.</p>`);
+   try{$("rdLookPick").querySelectorAll(".rd-lookrow").forEach(r=>{const o=r.querySelector(".on");if(o&&r.scrollWidth>r.clientWidth)r.scrollLeft=Math.max(0,o.offsetLeft-56)})}catch(e){}}   // phone: a row is swiped sideways; keep the chosen one in sight
   raidRewards();
   rdSet($("rdGearList"),"원정대: "+G.players.map(p=>esc(p.cid===myCid?myName:p.name)+" ("+RD_GEAR[rdGearOf(p.cid)].n+")").join(" · "));
 }
@@ -8772,6 +8808,8 @@ document.addEventListener("click",e=>{
   if(hs&&!hs.disabled){SHOP.kind="rhat";openShop();return}
   const cp=e.target.closest("[data-camp]");
   if(cp&&!cp.disabled){rdCampVote(cp.dataset.camp,cp.dataset.own==="2"?2:cp.dataset.own==="1"?1:0);return}
+  const ls=e.target.closest("[data-hs]");
+  if(ls&&!ls.disabled){const s=ls.dataset.hs[0],k=+ls.dataset.hs.slice(1);if(RD_SLOT[s]&&rdSlotOk(s,k)){rdLook[s]=k;rdLookSave();try{rgSfx("pick")}catch(_){}render()}return}
   const lh=e.target.closest("[data-hh]");
   if(lh&&!lh.disabled&&rdHatOk(+lh.dataset.hh)){rdLook.h=+lh.dataset.hh;rdLookSave();try{rgSfx("pick")}catch(_){}render();return}
   if(e.target.closest("#rdMusBtn")){rdMus=!rdMus;store.set("rd-mus",rdMus?"on":"off");unlock();rdMusSync();if(typeof bgmRefresh==="function")bgmRefresh();toast(rdMus?"원정 음악을 켰어요."+(S.on?"":" (소리가 꺼져 있어요)"):"원정 음악을 껐어요.");render()}
@@ -8876,7 +8914,7 @@ function rdCutIn(x,lk,R){
   x.globalAlpha=.4*t;x.fillStyle=P["0"];x.fillRect(0,0,cw,ch);x.globalAlpha=1;
   x.save();x.translate(off,0);x.beginPath();x.moveTo(0,y0+sl);x.lineTo(cw,y0);x.lineTo(cw,y0+bh);x.lineTo(0,y0+bh+sl);x.closePath();x.clip();
   x.fillStyle=P["1"];x.fillRect(0,0,cw,ch);x.fillStyle=P["2"];for(let k=0;k<26;k++)x.fillRect(((k*53+q*2)%(cw+40))-40,y0+((k*29)%(bh+sl)),30,2);
-  const look=rdLookIn(R,a.cid,i),hs=RDPX.hero2(R.gear[a.cid]||"sword",false,look.c,look.h,rdRel(R,a.cid),1),sh=Math.round(hs.height*.6),sc=Math.max(1,Math.floor((bh+sl)/sh));
+  const look=rdLookIn(R,a.cid,i),hs=RDPX.hero2(R.gear[a.cid]||"sword",false,look.c,rdLH(look),rdRel(R,a.cid),1),sh=Math.round(hs.height*.6),sc=Math.max(1,Math.floor((bh+sl)/sh));
   x.drawImage(hs,0,0,hs.width,sh,Math.round(cw*.04),y0+sl+bh-sh*sc,hs.width*sc,sh*sc);
   const b=boardOf(a.cid),dv=b&&Array.isArray(b.dice)&&b.dice.length===5&&b.dice.every(v=>v>=1&&v<=6)?b.dice:null,ds=Math.max(12,Math.round(bh*.26)),u=Math.max(2,Math.round(ds/7));
   if(dv)for(let k=0;k<5;k++){const dx=Math.round(cw*.97)-(5-k)*(ds+u*2),dy=y0+bh-ds-u*2-Math.round(sl*(1-dx/cw)*.2),v=dv[k],pp=(a2,b2)=>x.fillRect(dx+Math.round(ds*a2)-u,dy+Math.round(ds*b2)-u,u*2,u*2);
@@ -8962,12 +9000,12 @@ function rdScene(){
       else if(foe)pf=foe.q<260?"":foe.q<480?"guard":foe.q<760?(foe.hit?"hurt":g==="shield"||g==="hammer"?"guard":"dodge"):"";
       else if(fell)pf=soft||Math.floor(now/320+i)%2?"cheer":"";
       else if(!play&&!soft&&RD_ART_IDLE2[g]&&(ph+i*5)%18>=14)pf="idle2"}
-    const hs=RDPX.hero2(g,away,lk.c,lk.h,rl,pf||ps);
+    const hs=RDPX.hero2(g,away,lk.c,rdLH(lk),rl,pf||ps);
     const hp8=ph+i*3,jy=away?0:isAct?(actP>.05&&actP<.95&&!soft?-Math.round(Math.abs(Math.sin(runQ/38))*2):0):fell&&!soft?-Math.round(Math.abs(Math.sin(now/140+i*1.3))*4):cheer?-Math.round(2*Math.sin(cheer*Math.PI)):0,
       dg=pf==="dodge"&&foe&&!soft?Math.sin(Math.max(0,Math.min(1,(foe.q-480)/280))*Math.PI):0,   // a dodge is a hop back, away from the enemy
       jx=dg?-Math.round(8*dg):!away&&!isAct&&foe&&foe.hit&&foe.q>=480&&foe.q<700?-Math.round(2*(1-(foe.q-480)/220)):0;
     const hx=4+i*gap+(p.cid===actor?(actP?Math.round(actP*Math.max(16,bx0-actGap-(4+i*gap))):actDx):0)+partyDx+jx,hy0=gy-35+(i%2?3:0),hy=hy0-(p.cid===actor&&(actDx>6||actP>.3)?1:0)+(p.cid===actor?actDy:0)+jy-Math.round(3*dg);if(p.cid===actor){fxX=hx;fxY=hy}
-    const him=(partyFlash&&!soft?RDPX.white(hs,"H"+g+(away?"d":"")+lk.c+"_"+lk.h+rl+"p"+ps+(hs.fr||"")):hs);if(away||ps||stop||jy||hs.fr)x.drawImage(him,Rn(hx*Z)-(hs.ox|0),Rn(hy*Z));else idle(him,hx,hy,[0,0,1,1,1,1,0,0][hp8%8],soft?0:[0,0,0,0,0,1,1,1,0,0,0,0,0,-1,-1,0][hp8%16]);
+    const him=(partyFlash&&!soft?RDPX.white(hs,"H"+g+(away?"d":"")+lk.c+"_"+rdLH(lk)+rl+"p"+ps+(hs.fr||"")):hs);if(away||ps||stop||jy||hs.fr)x.drawImage(him,Rn(hx*Z)-(hs.ox|0),Rn(hy*Z));else idle(him,hx,hy,[0,0,1,1,1,1,0,0][hp8%8],soft?0:[0,0,0,0,0,1,1,1,0,0,0,0,0,-1,-1,0][hp8%16]);
     // a pennant in the member's colour above the head (mine has a white tip); gold box with a tick = decided this turn
     const C=RD_COLS[lk.c]||RD_COLS[0];if(p.cid===myCid){x.fillStyle=RGPX.pal["0"];fr(hx+9,hy-6,5,4);x.fillStyle=RGPX.pal.q;fr(hx+10,hy-5,3,1);fr(hx+11,hy-4,1,1)}   // a small white mark above my own knight (the colour is on the cape, plume and scarf now)
     if(R.hp&&R.hm&&R.hm[p.cid]){const w=16,hpv=Math.max(0,R.hp[p.cid]|0),f=Math.round(w*hpv/R.hm[p.cid]);x.fillStyle=RGPX.pal["0"];fr(hx+3,hy+36.5,w+2,3);x.fillStyle=hpv*3<=R.hm[p.cid]?"#e2553d":"#5fc35a";if(f>0)fr(hx+4,hy+37.2,f,1.6)}
@@ -9024,7 +9062,7 @@ function raidRender(){
   // the pictures a reveal needs (the enemy's four faces, everyone's flash frame) are made ahead, while the turn is being played, not in the middle of the replay
   {const wk=G.gid+":"+(R.ei|0)+":"+G.players.map(p=>rdRel(R,p.cid)+(rdUp(R,p.cid)&&!isAway(p.cid)?"":"d")).join("|");if(rdWarm!==wk&&G.phase==="play"&&R.ph!=="rv"){rdWarm=wk;setTimeout(()=>{try{
     const jobs=[];for(let f=0;f<4;f++)jobs.push(()=>{const bs=rdFoePx(R,f);if(f<3)RDPX.white(bs,"b"+R.b+(R.ei|0)+f)});
-    G.players.forEach((p,i)=>{const lk=rdLookIn(R,p.cid,i),g=R.gear[p.cid]||"sword",rl=rdRel(R,p.cid);for(const aw of[false,true])jobs.push(()=>{const hs=RDPX.hero2(g,aw,lk.c,lk.h,rl);RDPX.white(hs,"H"+g+(aw?"d":"")+lk.c+"_"+lk.h+rl+"p0")});jobs.push(()=>RDPX.hero2(g,false,lk.c,lk.h,rl,1));jobs.push(()=>RDPX.hero2(g,false,lk.c,lk.h,rl,2))});
+    G.players.forEach((p,i)=>{const lk=rdLookIn(R,p.cid,i),g=R.gear[p.cid]||"sword",rl=rdRel(R,p.cid);for(const aw of[false,true])jobs.push(()=>{const hs=RDPX.hero2(g,aw,lk.c,rdLH(lk),rl);RDPX.white(hs,"H"+g+(aw?"d":"")+lk.c+"_"+rdLH(lk)+rl+"p0")});jobs.push(()=>RDPX.hero2(g,false,lk.c,rdLH(lk),rl,1));jobs.push(()=>RDPX.hero2(g,false,lk.c,rdLH(lk),rl,2))});
     (function go(){const j=jobs.shift();if(!j)return;try{j()}catch(e){}setTimeout(go,12)})()}catch(e){}},60)}}
   $("rdBossName").textContent=((R.leg|0)||rdNextB(R.b)?((R.leg|0)+1)+"지역 ":"")+((R.ei|0)+1)+"/3 "+E.n;
   if(rdClr()&&seated()){const d=rdDropRoll();if(d.got&&rdDropSeen!==G.gid){rdDropSeen=G.gid;toast("새 장비를 얻었어요: "+RD_GEAR[d.got].n+". 다음 원정부터 대기실에서 고를 수 있어요.")}rdReport()}
@@ -9056,7 +9094,7 @@ function raidRender(){
     if(aimOn&&aim.aim&&aim.aim.includes(p.cid)&&!away&&!down)st=`<span class="bad">노림 -${aim.each}</span> `+st;
     const lk=rdLookIn(R,p.cid,G.players.indexOf(p));
     const hp=R.hp?Math.max(0,R.hp[p.cid]|0):0,hm=R.hm?R.hm[p.cid]|0:0;
-    return`<div class="rd-m${away||down?" away":""}${p.cid===myCid?" me":""}">${rdImg(RDPX.hero2(g,away||down,lk.c,lk.h,rdRel(R,p.cid)),1)}<div>${rdDot(R,p.cid)}<b>${esc(p.name)}</b> <small>${RD_GEAR[g].n}</small><br>${hm?`<span class="rd-hp${hp*3<=hm?" low":""}"><i style="width:${Math.round(100*hp/hm)}%"></i><em>${hp}/${hm}</em></span>`:""} ${st}</div></div>`}).join("")
+    return`<div class="rd-m${away||down?" away":""}${p.cid===myCid?" me":""}">${rdImg(RDPX.hero2(g,away||down,lk.c,rdLH(lk),rdRel(R,p.cid)),1)}<div>${rdDot(R,p.cid)}<b>${esc(p.name)}</b> <small>${RD_GEAR[g].n}</small><br>${hm?`<span class="rd-hp${hp*3<=hm?" low":""}"><i style="width:${Math.round(100*hp/hm)}%"></i><em>${hp}/${hm}</em></span>`:""} ${st}</div></div>`}).join("")
     +`<div class="rd-opts"><button id="rdMusBtn" type="button" class="rg-b rd-mus${rdMus?"":" off"}" aria-pressed="${rdMus}" title="원정 음악 켜고 끄기">음악<span class="lg"> ${rdMus?"켜짐":"꺼짐"}</span></button><button id="rdFxBtn" type="button" class="rg-b rd-mus${rdFx?"":" off"}" aria-pressed="${rdFx}" title="맞을 때 번쩍임과 흔들림">번쩍임<span class="lg"> ${rdFx?"켜짐":"약하게"}</span></button></div>`);
   rdScene();
   if(G.phase==="play"){
@@ -9513,23 +9551,47 @@ const RD_ART_SRC={
 const RD_ART_HEAD={sword:[10,1],bow:[17,2],hammer:[29,1],herb:[11,2],shield:[13,2],dual:[22,2],chalice:[8,2],powder:[12,2],drum:[11,2],"bow_after":[17,2],"bow_back":[19,4],"bow_cheer":[17,2],"bow_dodge":[19,2],"bow_guard":[17,2],"bow_hit":[22,2],"bow_idle2":[17,2],"bow_walk1":[23,2],"bow_walk2":[22,2],"chalice_after":[20,2],"chalice_back":[23,3],"chalice_cheer":[14,3],"chalice_dodge":[26,2],"chalice_guard":[17,2],"chalice_hit":[16,6],"chalice_idle2":[12,2],"chalice_walk1":[21,2],"chalice_walk2":[24,2],"drum_after":[29,3],"drum_back":[17,12],"drum_cheer":[16,3],"drum_dodge":[19,2],"drum_guard":[16,2],"drum_hit":[23,3],"drum_idle2":[16,2],"drum_walk1":[26,3],"drum_walk2":[22,2],"dual_after":[28,3],"dual_back":[25,2],"dual_cheer":[18,3],"dual_dodge":[24,2],"dual_guard":[19,2],"dual_hit":[32,4],"dual_idle2":[22,2],"dual_walk1":[27,2],"dual_walk2":[26,2],"hammer_after":[28,1],"hammer_back":[28,3],"hammer_cheer":[17,4],"hammer_dodge":[35,1],"hammer_guard":[18,4],"hammer_hit":[36,1],"hammer_idle2":[28,1],"hammer_walk1":[28,1],"hammer_walk2":[30,1],"herb_after":[27,0],"herb_back":[21,0],"herb_cheer":[13,2],"herb_dodge":[17,0],"herb_guard":[15,2],"herb_hit":[26,3],"herb_idle2":[13,3],"herb_walk1":[22,2],"herb_walk2":[20,3],"powder_after":[30,3],"powder_back":[28,2],"powder_cheer":[16,3],"powder_dodge":[28,2],"powder_guard":[21,2],"powder_hit":[21,2],"powder_idle2":[15,2],"powder_walk1":[26,2],"powder_walk2":[25,2],"shield_after":[30,2],"shield_back":[23,2],"shield_cheer":[17,3],"shield_dodge":[27,2],"shield_guard":[15,5],"shield_hit":[37,6],"shield_idle2":[14,2],"shield_walk1":[25,2],"shield_walk2":[25,2],"sword_after":[31,1],"sword_back":[23,1],"sword_cheer":[16,1],"sword_dodge":[24,1],"sword_guard":[19,1],"sword_hit":[32,1],"sword_idle2":[14,1],"sword_walk1":[26,2],"sword_walk2":[22,2]};   // middle of the head, top of the head (found again in every pose picture)
 const RD_ART_AX={"sword":10,"bow":18,"hammer":30,"herb":14,"shield":12,"dual":21,"chalice":8,"powder":12,"drum":13,"boar1":24,"boar2":32,"boar3":36,"drake1":22,"drake2":37,"drake3":48,"boar1_atk":22,"boar1_back":24,"boar1_down":19,"boar1_hurt":22,"boar1_idle2":24,"boar1_walk1":33,"boar1_walk2":22,"boar2_atk":29,"boar2_back":31,"boar2_down":26,"boar2_hurt":29,"boar2_idle2":30,"boar2_walk1":41,"boar2_walk2":30,"boar3_atk":39,"boar3_back":33,"boar3_down":44,"boar3_hurt":31,"boar3_idle2":30,"boar3_walk1":39,"boar3_walk2":36,"bow_after":14,"bow_back":18,"bow_cheer":18,"bow_dodge":20,"bow_down":34,"bow_guard":16,"bow_hit":22,"bow_idle2":14,"bow_walk1":20,"bow_walk2":19,"chalice_after":18,"chalice_back":16,"chalice_cheer":11,"chalice_dodge":20,"chalice_down":30,"chalice_guard":14,"chalice_hit":16,"chalice_idle2":14,"chalice_walk1":19,"chalice_walk2":24,"drake1_atk":22,"drake1_back":24,"drake1_down":22,"drake1_hurt":22,"drake1_idle2":20,"drake1_walk1":25,"drake1_walk2":24,"drake2_atk":40,"drake2_back":37,"drake2_down":44,"drake2_hurt":36,"drake2_idle2":35,"drake2_walk1":39,"drake2_walk2":38,"drake3_atk":52,"drake3_back":40,"drake3_down":58,"drake3_hurt":36,"drake3_idle2":39,"drake3_walk1":50,"drake3_walk2":48,"drum_after":19,"drum_back":16,"drum_cheer":17,"drum_dodge":20,"drum_down":28,"drum_guard":15,"drum_hit":18,"drum_idle2":14,"drum_walk1":21,"drum_walk2":20,"dual_after":18,"dual_back":21,"dual_cheer":9,"dual_dodge":20,"dual_down":28,"dual_guard":18,"dual_hit":24,"dual_idle2":19,"dual_walk1":22,"dual_walk2":22,"hammer_after":18,"hammer_back":29,"hammer_cheer":10,"hammer_dodge":31,"hammer_down":35,"hammer_guard":20,"hammer_hit":30,"hammer_idle2":26,"hammer_walk1":25,"hammer_walk2":30,"herb_after":18,"herb_back":22,"herb_cheer":10,"herb_dodge":18,"herb_down":32,"herb_guard":16,"herb_hit":21,"herb_idle2":12,"herb_walk1":19,"herb_walk2":18,"powder_after":18,"powder_back":22,"powder_cheer":16,"powder_dodge":19,"powder_down":32,"powder_guard":14,"powder_hit":19,"powder_idle2":13,"powder_walk1":19,"powder_walk2":18,"shield_after":19,"shield_back":20,"shield_cheer":16,"shield_dodge":19,"shield_down":28,"shield_guard":18,"shield_hit":28,"shield_idle2":12,"shield_walk1":19,"shield_walk2":19,"sword_after":18,"sword_back":22,"sword_cheer":5,"sword_dodge":20,"sword_down":32,"sword_guard":18,"sword_hit":23,"sword_idle2":12,"sword_walk1":20,"sword_walk2":19};   // where each picture stands on the ground (the pose pictures are laid feet on feet over the standing one)
 const RD_ART_IDLE2={sword:1,bow:1,shield:1,powder:1,hammer:1,herb:1,dual:1,chalice:1,drum:1};   // a second standing picture that still holds the same gear
+const RD_ART_DYE={sword:{c:0,d:1,e:2},bow:{n:0,o:1,p:2},hammer:{n:0,o:1,p:2,b:0,c:1,d:2},herb:{n:0,o:1,p:2,q:2},shield:{j:0,k:1,l:2},dual:{b:0,c:1,d:2,n:0,o:1,p:2},chalice:{"1":0,n:1,o:2},powder:{n:0,o:1,p:2,q:2},drum:{n:0,o:1,p:2,q:2}};   // which colours of each knight are the clothes (dark, middle, light)
+let rdArtK=null;const rdArtKeys=()=>{if(!rdArtK){rdArtK={};for(const k in RGPX.pal){const c=rdArtRgb(RGPX.pal[k]);rdArtK[(c[0]<<16)|(c[1]<<8)|c[2]]=k}}return rdArtK};
 const RDART={im:{},n:0},rdHero2Old=RDPX.hero2,rdBossOld=RDPX.boss;
 const rdArtCv=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 const rdArtRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 RDPX.hero2=function(gear,dim,col,hat,rel,pose){   // pose: 0 standing, 1 gathering (a crouch), 2 the blow (a lean forward); or the name of a whole-body pose picture (walk1, hit, guard …)
+  let lo=0,lb=0,lkp=0;if(hat>=100){lkp=Math.floor(hat/1000000);lb=Math.floor(hat/10000)%100;lo=Math.floor(hat/100)%100;hat=hat%100}   // the looks from the shop ride in the hat number (rdLH)
+  lo=RD_OUT[lo]&&RD_OUT[lo].r?lo:0;lb=RD_BOOT[lb]&&RD_BOOT[lb].r?lb:0;lkp=RD_CAPE[lkp]&&RD_CAPE[lkp].r?lkp:0;
   let fr=typeof pose==="string"?pose:"",lean=0;
   if(fr==="hurt"&&gear!=="boss"){lean=1;fr=RDART.im[gear+"_guard"]?"guard":""}   // struck: the bracing picture thrown back from the feet up, still facing the enemy (the drawn 'hurt' pictures faced every which way)
   if(fr&&!RDART.im[gear+"_"+fr]){pose=fr==="back"||fr==="guard"?1:fr==="hit"?2:0;fr=""}
   const st=RDART.im[gear];if(!st)return rdHero2Old.call(this,gear,dim,col,hat,rel,fr?0:pose);
   const a=fr?RDART.im[gear+"_"+fr]:st;pose=fr?0:pose===1||pose===2?pose:0;col=isInt(col,0,RD_COLS.length-1)?col:-1;hat=isInt(hat,0,RD_HATS.length-1)?hat:0;rel=typeof rel==="string"?rel:"";
-  const id="A"+gear+(dim?"d":"")+"c"+col+"t"+hat+"r"+rel+"p"+pose+fr+(lean?"L":"");if(this._c[id])return this._c[id];
+  const id="A"+gear+(dim?"d":"")+"c"+col+"t"+hat+"r"+rel+"p"+pose+fr+(lean?"L":"")+"o"+lo+"b"+lb+"k"+lkp;if(this._c[id])return this._c[id];
   const P=RGPX.pal,PAD=8,H=Math.max(st.height+PAD,a.height),x0=fr?PAD+(RD_ART_AX[gear]|0)-(RD_ART_AX[gear+"_"+fr]|0):PAD,ox=Math.max(0,-x0),y0=H-a.height,W=ox+Math.max(st.width+PAD*2,x0+a.width+2),
     b=rdArtCv(W,H),x=b.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(a,ox+x0,y0);
-  if(col>0){   // the scarf (drawn red) takes the member's colour
-    const d=x.getImageData(0,0,W,H),q=d.data,D=rdArtRgb(P[RD_COLS[col][0]]),M=rdArtRgb(P[RD_COLS[col][1]]),O=rdArtRgb(P["0"]),DD=D.map((v,i)=>Math.round(v*.55+O[i]*.45)),
-      map=[[rdArtRgb(P.j),DD],[rdArtRgb(P.k),D],[rdArtRgb(P.l),M]];
-    for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;for(const[f,t]of map)if(q[i]===f[0]&&q[i+1]===f[1]&&q[i+2]===f[2]){q[i]=t[0];q[i+1]=t[1];q[i+2]=t[2];break}}
+  const hd0=RD_ART_HEAD[fr?gear+"_"+fr:gear]||null,oR=lo?RD_OUT[lo].r:null,bR=lb?RD_BOOT[lb].r:null,OS=RD_ART_DYE[gear]||{};
+  if(col>0||oR||bR){   // one pass over the dots: the scarf (drawn red) takes the member's colour; a bought dye recolours the clothes, bought boots the boots
+    const d=x.getImageData(0,0,W,H),q=d.data,K=rdArtKeys(),rgb=k=>rdArtRgb(P[k]),D=col>0?rgb(RD_COLS[col][0]):null,M=col>0?rgb(RD_COLS[col][1]):null,O=rgb("0"),axF=RD_ART_AX[fr?gear+"_"+fr:gear]|0,DD=D?D.map((v,i)=>Math.round(v*.55+O[i]*.45)):null;
+    const seeds=[];   // the priest's long robe hides the feet: with bought boots on, the robe is drawn shorter around the shoe tips so the boots show
+    if(bR&&gear==="chalice"&&fr!=="down")for(let Y=Math.max(0,y0+a.height-9);Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4;if(!q[i+3])continue;const k=K[(q[i]<<16)|(q[i+1]<<8)|q[i+2]];if(k==="a"||k==="b")seeds.push(X,Y)}
+    const nearSeed=(X,Y)=>{for(let j=0;j<seeds.length;j+=2)if(Math.abs(seeds[j]-X)<=3&&Y-seeds[j+1]>=-5&&Y-seeds[j+1]<=1)return true;return false};
+    for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4;if(!q[i+3])continue;const k=K[(q[i]<<16)|(q[i+1]<<8)|q[i+2]];if(!k)continue;
+      const ix=X-ox-x0,iy=Y-y0,boot=fr!=="down"&&iy>=a.height-11,head=!!hd0&&Math.abs(ix-hd0[0])<=8&&iy<hd0[1]+13,neck=!!hd0&&Math.abs(ix-hd0[0])<=7&&iy<hd0[1]+17,
+        trunk=!hd0||Math.abs(ix-(hd0[0]+axF)/2)<=9;let t=null;   // trunk: the column between the head and the feet (keeps the dye off a big weapon held out to the side)
+      if(boot){if(bR&&"abc".indexOf(k)>=0)t=rgb(bR["abc".indexOf(k)]);else if(seeds.length&&k!=="0"&&nearSeed(X,Y))t=rgb(bR[k==="n"?1:2])}
+      else if(oR&&OS[k]!==undefined&&!(gear==="shield"?neck:gear==="chalice"?false:head)&&(gear!=="hammer"||trunk||"nop".indexOf(k)>=0)&&(gear!=="dual"||"bcd".indexOf(k)>=0||(Math.abs(ix-(hd0?(hd0[0]+axF)/2:ix))<=5&&iy<a.height-22)))t=rgb(oR[OS[k]]);
+      if(!t&&oR&&gear==="shield"&&!fr&&!boot&&ix<12&&iy>=16&&iy<45&&"bcd".indexOf(k)>=0)t=rgb(oR["bcd".indexOf(k)]);   // the standing shield knight's coat is drawn mottled with brown
+      if(!t&&col>0&&(k==="j"||k==="k"||k==="l"))t=k==="j"?DD:k==="k"?D:M;
+      if(t){q[i]=t[0];q[i+1]=t[1];q[i+2]=t[2]}}
     x.putImageData(d,0,0)}
+  if(lkp&&hd0&&fr!=="down"){   // a bought cape: drawn behind the body, hanging from the neck; it streams back when the knight runs or strikes
+    const R=RD_CAPE[lkp].r,cv=rdArtCv(W,H),y=cv.getContext("2d"),nx=ox+x0+hd0[0]-3,ny=y0+hd0[1]+12,fly=/^(walk|hit|after|dodge)/.test(fr),seg=[];
+    if(fly)for(let c=0;c<24;c++){const w=Math.sin(c*.55)*1.6,hh=Math.max(2,Math.round(8+Math.min(c,9)*.45-Math.max(0,c-15)*1.1));seg.push([nx-c,ny+Math.round(c*.32+w),1,hh])}else for(let r=0;r<30;r++)seg.push([nx-7-Math.round(r*.42)+(r>25?r-25:0),ny+r,10+Math.round(r*.38)-(r>25?r-25:0),1]);
+    y.fillStyle=P["0"];for(const s of seg)y.fillRect(s[0]-1,s[1]-1,s[2]+2,s[3]+2);
+    y.fillStyle=P[R[1]];for(const s of seg)y.fillRect(s[0],s[1],s[2],s[3]);
+    y.fillStyle=P[R[0]];for(const s of seg)if(fly)y.fillRect(s[0],s[1]+s[3]-2,1,2);else y.fillRect(s[0],s[1],2,1);
+    y.fillStyle=P[R[2]];for(const s of seg)if(fly)y.fillRect(s[0],s[1],1,1);else y.fillRect(s[0]+s[2]-2,s[1],1,1);
+    x.globalCompositeOperation="destination-over";x.drawImage(cv,0,0);x.globalCompositeOperation="source-over";
+    x.fillStyle=P["0"];x.fillRect(nx-3,ny+1,8,5);x.fillStyle=P[R[1]];x.fillRect(nx-2,ny+2,6,3);x.fillStyle=P[R[2]];x.fillRect(nx-2,ny+2,6,1);x.fillStyle=P[R[0]];x.fillRect(nx-2,ny+4,2,1);   // the shoulder piece, over the body
+    x.fillStyle=P.h;x.fillRect(nx+3,ny+3,2,2);x.fillStyle=P.i;x.fillRect(nx+3,ny+3,1,1)}   // its clasp
   const hd=RD_ART_HEAD[fr?gear+"_"+fr:gear]||(fr?null:[Math.round(a.width/2),2]),dx=hd?ox+x0+hd[0]-17:0,dy=hd?y0+hd[1]-8:0;
   const lay=(c1,c0,rows)=>{const w=c1.width,h=Math.min(c1.height,rows),p1=c1.getContext("2d").getImageData(0,0,w,h).data,p0=c0.getContext("2d").getImageData(0,0,w,h).data,o=x.getImageData(0,0,W,H),q=o.data;
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4;if(!p1[k+3]||(p0[k+3]&&p1[k]===p0[k]&&p1[k+1]===p0[k+1]&&p1[k+2]===p0[k+2]))continue;const X=i+dx,Y=j+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const t=(Y*W+X)*4;q[t]=p1[k];q[t+1]=p1[k+1];q[t+2]=p1[k+2];q[t+3]=255}
@@ -10268,7 +10330,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="rd-2026-12-07j";
+const APP_VER="rd-2026-12-07n";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
