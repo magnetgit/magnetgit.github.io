@@ -2971,6 +2971,17 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"1.67",time:"12:08",date:"2026.12.07",items:[
+    "카드 앞면 고급화 1차: J·Q·K에 겹테두리 판과 직접 그린 문양을 넣었어요 (J 백합, Q 관, K 왕관). A는 무늬 둘레에 장식 고리가 생겼어요. 모든 카드 앞면 꾸미기에 같이 적용돼요.",
+    "숫자와 무늬는 그대로 양쪽 모서리에서 읽을 수 있고, 게임 규칙은 그대로예요.",
+  ]},
+  {ver:"1.66",time:"11:39",date:"2026.12.07",items:[
+    "카드 뒷면 고급화 1차 (7종): 기본 무늬 3종(다이아·체크·도트)에 겹테두리와 가운데 장식을 넣었어요. 데코는 햇살 무늬, 문장 2종은 직접 그린 왕관과 방패, 은하수는 비스듬한 은하 띠와 잔별로 다시 그렸어요. 색은 그대로예요.",
+    "닉네임 고급화 2차: 불·용암·노을·벚꽃·바다 닉네임 글자가 밝은 화면에서도 또렷하게 보여요.",
+  ]},
+  {ver:"1.65",time:"11:22",date:"2026.12.07",items:[
+    "닉네임·칭호 고급화 1차: 글자 테두리를 또렷하게 하고 금속·에나멜 느낌의 마감을 넣었어요. 칭호마다 움직임도 따로 넣었어요 (새벽반: 해가 떠오름, 라스트 카드 장인: 하트가 두근 등).",
+  ]},
   {ver:"1.64",time:"11:05",date:"2026.12.07",items:[
     "닉네임 효과 다섯 개에 각자 다른 움직임을 넣었어요. 벚꽃: 꽃잎이 떨어짐 / 바다: 물빛이 위아래로 차오르고 파도가 출렁임 / 호박: 촛불처럼 깜빡임 / 크리스마스: 전구가 깜빡임 / 노을: 해가 지듯 색이 천천히 바뀜",
   ]},
@@ -7396,7 +7407,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="oc-2026-12-07a";
+const APP_VER="oc-2026-12-07d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
