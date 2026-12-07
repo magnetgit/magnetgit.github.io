@@ -123,7 +123,7 @@ Room.prototype.join=function(code){this._open(code);};
 Room.prototype._hello=function(){
   var self=this; if(this.closed||this.G) return;
   if(this.helloN++>=12){if(this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
-  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name});
+  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null});
   setTimeout(function(){self._hello();},1200);
 };
 Room.prototype._msg=function(p){
@@ -133,7 +133,7 @@ Room.prototype._msg=function(p){
     if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
   }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
   else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
-  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name})!==false) this.G.v++; this._publish(); } }
+  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u})!==false) this.G.v++; this._publish(); } }
 };
 Room.prototype._apply=function(from,a){
   if(!this.G) return;
