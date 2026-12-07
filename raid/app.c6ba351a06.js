@@ -3714,6 +3714,30 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"0.9",time:"12:24",date:"2026.12.07",items:[
+    "주사위 각인이 생겼어요. 야영지와 쉼터에서 내 주사위 한 면에 불, 방패, 약초 가운데 하나를 새겨요.",
+    "새긴 면의 숫자 칸을 쓰면 그 눈 주사위 하나마다 효과가 붙어요. 불은 공격 +3, 방패는 방어 +4, 약초는 회복 +3이에요. 같은 면에 겹쳐 새길 수 있어요.",
+    "야영지에서 고르는 것이 셋이 됐어요. 함께 하나, 내 강화 하나, 각인 하나예요.",
+    "PC에서는 야영지와 쉼터가 따로 된 화면으로 나와요. 내 주사위 여섯 면이 크게 보이고, 각인을 고르면 어느 면이 어떻게 바뀌는지 바로 보여요.",
+    "각인만큼 적이 조금 세졌어요. 야영지 뒤에 만나는 적은 체력이 6% 많고, 둘째 지역 적은 22% 많아요(전에는 15%).",
+  ]},
+  {ver:"0.8",time:"11:12",date:"2026.12.07",items:[
+    "화면을 내리지 않아도 돼요. 무대, 주사위 판, 행동 목록이 PC와 휴대폰 모두 한 화면에 들어와요.",
+    "주사위 판이 납작해졌어요. 고정 칸 다섯 개와 흔들기 버튼이 한 줄에 있어요.",
+    "다른 대원의 주사위 판이 없어지고, 원정대 창에 대원마다 주사위 다섯 칸이 나와요.",
+    "PC에서 행동 목록이 세 줄로 줄었어요.",
+    "휴대폰에서 음악, 번쩍임 버튼이 기사를 가리지 않게 오른쪽 위로 옮기고 작게 했어요.",
+    "싸움의 규칙과 숫자는 그대로예요.",
+  ]},
+  {ver:"0.7",time:"10:36",date:"2026.12.07",items:[
+    "PC 화면을 새로 짰어요. 무대가 화면 폭 전체로 넓어지고 적이 두 배로 커졌어요. 그 아래에 행동 목록, 내 주사위, 원정대 창이 나란히 있어요.",
+    "휴대폰은 종류마다 화면이 달라요. 작은 폰, 보통 폰, 큰 폰, 태블릿, 가로로 든 폰에 맞춰 무대와 주사위 판, 행동 목록 크기를 따로 맞췄어요.",
+    "포카드, 스트레이트, 요트 같은 큰 족보가 나오면 얼굴과 주사위가 지나가는 컷인이 나와요.",
+    "적의 공격이 달라졌어요. 달려와서 치고 돌아가고, 무거운 돌진은 무대를 가로질러요. 용은 불줄기를 뿜어요. 막으면 섬광이 나요.",
+    "다른 대원의 주사위 판은 다섯 칸만 보여요. 무엇을 굴렸는지는 원정대 창에 작은 주사위로 나와요.",
+    "체력이 깎이면 밝은 막대가 잠깐 남았다가 따라 줄어들어요. 기사가 달릴 때 발밑에 먼지가 나요.",
+    "싸움의 규칙과 숫자는 그대로예요. 보이는 모습만 바뀌었어요.",
+  ]},
   {ver:"0.6",time:"03:54",date:"2026.12.05",items:[
     "기사들이 초보 모험가 차림으로 바뀌었어요. 목도리가 내 색이고, 장비마다 든 무기가 달라요.",
     "장비마다 공격하는 모습이 달라요. 검과 쌍검은 달려가 베고, 망치는 뛰어올라 내려찍고, 방패는 들이받아요. 활은 화살이 날아가 꽂히고, 약초·성배·화약통·북은 저마다의 효과가 나와요.",
@@ -6274,6 +6298,7 @@ SCENES.bigbang={
   init(w,h){const u=this.u=uOf(h);this.sp=Math.max(w,h)/9;
     this.L=stLayer(w,h,c=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#4a2203");g.addColorStop(.45,"#1f0d03");g.addColorStop(1,"#070302");c.fillStyle=g;c.fillRect(0,0,w,h);
       c.globalAlpha=.45;c.drawImage(bbMottle(w,h,71,["255,190,90","255,140,50","230,100,40","255,225,160"],26),0,0);c.globalAlpha=1;
+      c.globalAlpha=.26;c.drawImage(bbMottle(w,h,93,["200,110,255","110,170,255","255,120,190"],16),0,0);c.globalAlpha=1;   // cooler clouds in the warm glow: depth, so the scene is not one flat brown
       {const g2=c.createRadialGradient(w*.12,h*.1,0,w*.12,h*.1,Math.max(w,h)*.9);g2.addColorStop(0,"rgba(255,214,140,.34)");g2.addColorStop(.4,"rgba(255,150,60,.10)");g2.addColorStop(1,"rgba(255,120,40,0)");c.fillStyle=g2;c.fillRect(0,0,w,h)}
       const R=stRand(72);for(let i=0;i<Math.round(520*area(w,h));i++){c.fillStyle=`rgba(255,235,190,${R(.12,.7)})`;const s=R(.5,1.3);c.fillRect(R(0,w),R(0,h),s,s)}});
     this.gal=[40,26,50,16].map(hh=>bbGal(Math.round(96*u),hh))},
@@ -6287,8 +6312,8 @@ SCENES.bigbang={
     for(let j=-ny;j<=ny;j++){const a=(j&1?f:1)*.34;c.strokeStyle=`rgba(255,205,120,${a})`;c.beginPath();c.moveTo(0,cy+j*sp);c.lineTo(w,cy+j*sp);c.stroke()}
     // galaxies ride on the grid and drift apart with it
     for(let k=-nx;k<=nx;k++)for(let j=-ny;j<=ny;j++){if(!k&&!j)continue;let a=k,b=j;while(!(a&1)&&!(b&1)){a>>=1;b>>=1}const hv=bbHash(a,b);if(hv>.5)continue;
-      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.6+bbHash(a+3,b+3)*.8);
-      c.globalAlpha=al*(.75+.25*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
+      const al=((k&1)||(j&1))?f:1,x=cx+(k+(bbHash(a+7,b)-.5)*.5)*sp,y=cy+(j+(bbHash(a,b+7)-.5)*.5)*sp,im=this.gal[Math.floor(hv*13.3)%4],S=im.width/ST.dpr*(.95+bbHash(a+3,b+3)*1.0);
+      c.globalAlpha=al*(.88+.12*Math.sin(t*1.3+hv*40));c.save();c.translate(x,y);c.rotate(hv*20+t*.05);c.drawImage(im,-S/2,-S/2,S,S);c.restore()}
     c.globalAlpha=1;c.restore()}};
 // ----- 이름 등록 -----
 Object.assign(SITE_TH,{galleon:{n:"대항해 범선",scene:"galleon",bgm:"voyage"},pirate:{n:"검은 해적선",scene:"pirate",bgm:"blackflag"},blackhole:{n:"블랙홀",scene:"blackhole",bgm:"horizon"},bigbang:{n:"빅뱅",scene:"bigbang",bgm:"genesis"}});
@@ -7147,6 +7172,123 @@ setInterval(()=>{if(ACC.uid&&RW2.uid!==ACC.uid){RW2.uid=ACC.uid;setTimeout(rw2Cl
         const b=el.querySelector("button");if(b){if(ACC.uid){b.textContent="⚔ "+rw2Cond(k,+n||1);b.title="주사위 원정대에서 "+rw2Cond(k,+n||1)+" 성공"}else b.textContent="로그인하고 원정 가기"}});
     }catch(e){}}}
 try{if(window.__yd)window.__yd.rw2={claim:rw2Claim,get st(){return RW2.st},felt:f=>feltLayer(f),RAID:RW2_RAID,pv:it=>itemPreview(it),pvw:el=>fxPvWatch(el),lv:LV_REWARDS,rg:RW_ROGUE,th:SITE_TH,bg:BG_TR,shop:()=>SHOP,render:()=>renderShop(),scene:k=>SCENES[k]}}catch(e){}
+/* ===== 주사위 효과 리메이크 1 (2026-12-07): 서로 겹치던 효과를 주사위마다 다르게 (보이는 것만, 주사위 눈과는 무관) =====
+   루비 = 깎은 면과 붉은 빛줄기 / 에메랄드 = 수정 기둥이 자라남 / 사파이어 = 여섯 갈래 별빛이 돌고 푸른 고리가 조여 듦 / 골드 = 나부끼는 금박과 빛띠
+   민트 = 바람 소용돌이 / 진주 = 무지갯빛 방울과 구르는 진주 / 대리석 = 돌 조각과 금 간 자국. 전에는 루비·에메랄드·사파이어가 색만 다른 같은 효과였고, 반짝임 꼬리를 8종이 같이 썼다. */
+if(typeof fxDraw==="function"&&typeof fxSpawn==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"){
+  Object.assign(SKIN.ruby,{trail:["rfacet","rfacet","rglow"],land:"rcut"});
+  Object.assign(SKIN.emerald,{trail:["ecol","ecol","emote"],land:"egrow"});
+  Object.assign(SKIN.sapphire,{trail:["saster","sdrift"],land:"sstar"});
+  Object.assign(SKIN.gold,{trail:["gleaf","gleaf","gold"],land:"gfoil"});
+  Object.assign(SKIN.mint,{trail:["leaf","mswirl"],land:"mgust"});
+  Object.assign(SKIN.pearl,{trail:["pbub","pbub","pearl"],land:"pnacre"});
+  Object.assign(SKIN.marble,{trail:["mchip","dust"],land:"mcrack"});
+  if(SKIN.doubloon)SKIN.doubloon.trail=["coin","coin","gold"];
+  const fd=f=>f<.15?f/.15:1-(f-.15)/.85,TAU=6.283;
+  const RM_DRAW={
+    rfacet(x,p,f){const r=p.sz*(1.25-.5*f);x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,p.sz*.28);x.strokeStyle="#ff3355";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(r,0);x.lineTo(0,r*1.4);x.lineTo(-r,0);x.closePath();x.fillStyle="rgba(255,90,110,.28)";x.fill();x.stroke();x.strokeStyle="rgba(255,255,255,.9)";x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(-r,0);x.stroke()},
+    // a ray of light: a long thin wedge from r0 outward (ruby: still; sapphire: the whole star turns)
+    rray(x,p,f){const l=p.len*(.3+.7*Math.min(1,f*3));x.translate(p.x,p.y);x.rotate(p.a+p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=1-f;const g=x.createLinearGradient(p.r0,0,p.r0+l,0);g.addColorStop(0,p.c0);g.addColorStop(1,p.c1);x.fillStyle=g;x.beginPath();x.moveTo(p.r0,-p.w);x.lineTo(p.r0+l,0);x.lineTo(p.r0,p.w);x.fill()},
+    // the outline of a cut stone seen from above: girdle, table, and the edges between them
+    rgirdle(x,p,f){const r=p.sz*(.5+.9*f),P=(rr,i)=>[Math.cos(i/8*TAU)*rr,Math.sin(i/8*TAU)*rr];x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=1-f;x.strokeStyle="#ff5a6e";x.lineWidth=p.w;x.beginPath();
+      for(const k of[1,.55]){for(let i=0;i<8;i++){const[q,w]=P(r*k,i);i?x.lineTo(q,w):x.moveTo(q,w)}x.closePath()}
+      for(let i=0;i<8;i++){const a=P(r,i),b=P(r*.55,i);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke()},
+    ecol(x,p,f){const a=fd(f),w=p.sz,h=p.sz*2.6;x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=a;x.fillStyle="#13a86a";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(w/2,-h/2+w*.6);x.lineTo(w/2,h/2);x.closePath();x.fill();
+      x.globalAlpha=a*.75;x.fillStyle="#b8ffe0";x.beginPath();x.moveTo(-w/2,h/2);x.lineTo(-w/2,-h/2+w*.6);x.lineTo(0,-h/2);x.lineTo(0,h/2);x.closePath();x.fill()},
+    // a crystal that shoots out of the ground and stays a moment
+    espike(x,p,f){const g=Math.min(1,f*4),l=p.len*(1-(1-g)*(1-g)),w=p.w;x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=f<.6?1:1-(f-.6)/.4;x.fillStyle="#0e8a58";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(l*.8,w);x.lineTo(0,w);x.closePath();x.fill();
+      x.fillStyle="#7df0bd";x.beginPath();x.moveTo(0,-w);x.lineTo(l*.8,-w);x.lineTo(l,0);x.lineTo(0,0);x.closePath();x.fill();x.fillStyle="rgba(255,255,255,.8)";x.fillRect(l*.15,-w*.7,l*.5,Math.max(1,w*.25))},
+    saster(x,p,f){const a=Math.sin(f*Math.PI),r=p.sz*(.6+.6*a);x.translate(p.x,p.y);x.rotate(p.rot);x.globalCompositeOperation="lighter";x.globalAlpha=a;x.drawImage(fxSprite("rgba(90,150,255,.8)"),-r*.7,-r*.7,r*1.4,r*1.4);x.strokeStyle="#cfe2ff";x.lineWidth=Math.max(1,p.sz*.14);x.beginPath();
+      for(let i=0;i<3;i++){const an=i/3*Math.PI;x.moveTo(Math.cos(an)*r,Math.sin(an)*r);x.lineTo(-Math.cos(an)*r,-Math.sin(an)*r)}x.stroke()},
+    sring(x,p,f){x.translate(p.x,p.y);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI)*.8;x.strokeStyle="#6fa0ff";x.lineWidth=p.w;x.beginPath();x.arc(0,0,p.sz*(1.6-1.1*f),0,7);x.stroke()},
+    gleaf(x,p,f){const fl=Math.cos(p.ph+p.t*p.sp);x.translate(p.x,p.y);x.rotate(p.rot);x.scale(1,fl||.01);x.globalAlpha=fd(f);x.fillStyle=fl>0?"#ffe08a":"#c8912a";x.beginPath();x.moveTo(-p.sz,-p.sz*.5);x.lineTo(p.sz*.7,-p.sz*.8);x.lineTo(p.sz,p.sz*.4);x.lineTo(-p.sz*.6,p.sz*.7);x.closePath();x.fill();
+      if(fl>.8){x.fillStyle="rgba(255,255,255,.85)";x.fillRect(-p.sz*.5,-p.sz*.3,p.sz,p.sz*.25)}},
+    // a band of light sliding across the face of the die
+    gsweep(x,p,f){const s=p.sz,o=(f*2-1)*s*.9;x.translate(p.x,p.y);x.beginPath();x.rect(-s*.5,-s*.5,s,s);x.clip();x.rotate(-.6);x.globalCompositeOperation="lighter";x.globalAlpha=Math.sin(f*Math.PI);x.fillStyle="rgba(255,246,208,.9)";x.fillRect(o-s*.09,-s,s*.18,s*2);x.fillRect(o+s*.16,-s,s*.05,s*2)},
+    mswirl(x,p,f){const r=p.sz;x.translate(p.x,p.y);x.rotate(p.rot+f*2.5*p.dir);x.globalAlpha=Math.sin(f*Math.PI)*.85;x.strokeStyle="#bff5df";x.lineWidth=Math.max(1,p.sz*.16);x.lineCap="round";x.beginPath();
+      for(let i=0;i<=14;i++){const t=i/14,an=t*4.2*p.dir,rr=r*(1-t*.75),q=Math.cos(an)*rr,w=Math.sin(an)*rr;i?x.lineTo(q,w):x.moveTo(q,w)}x.stroke()},
+    pbub(x,p,f){const r=p.sz*(1+.3*f);x.translate(p.x,p.y);x.globalAlpha=fd(f);x.lineWidth=Math.max(1,r*.22);x.strokeStyle="rgba(255,200,230,.95)";x.beginPath();x.arc(0,0,r,.3,3.4);x.stroke();x.strokeStyle="rgba(180,220,255,.95)";x.beginPath();x.arc(0,0,r,3.4,6.58);x.stroke();
+      x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(-r*.35,-r*.35,r*.22,0,7);x.fill()},
+    pring(x,p,f){const r=p.sz+p.grow*f,C=["rgba(255,205,232,1)","rgba(205,228,255,1)","rgba(255,250,225,1)"];x.translate(p.x,p.y);x.rotate(p.rot+f*1.5);x.globalAlpha=(1-f)*.9;x.lineWidth=p.w*(1-.5*f);
+      for(let i=0;i<6;i++){x.strokeStyle=C[i%3];x.beginPath();x.arc(0,0,r,i*1.047,i*1.047+1.06);x.stroke()}},
+    mchip(x,p,f){x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=fd(f);x.fillStyle=p.col;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.lineTo(p.sz,p.sz*.3);x.closePath();x.fill();x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.moveTo(-p.sz,p.sz*.5);x.lineTo(-p.sz*.2,-p.sz*.8);x.stroke()},
+    // a crack running out from under the die: it opens fast and fades slowly
+    mcrk(x,p,f){const n=Math.max(1,Math.ceil(p.pts.length*Math.min(1,f*6)));x.translate(p.x,p.y);x.globalAlpha=(f<.5?1:1-(f-.5)/.5)*.85;x.lineJoin="round";
+      for(const[col,w,o]of[["rgba(255,255,255,.55)",Math.max(.6,p.w*.5),1],["rgba(62,58,52,1)",p.w,0]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(o,o);for(let i=0;i<n;i++)x.lineTo(p.pts[i][0]+o,p.pts[i][1]+o);x.stroke()}}
+  };
+  {const base=fxDraw;fxDraw=function(x,p){const d=RM_DRAW[p.k];if(!d)return base(x,p);x.save();try{d(x,p,p.t/p.life)}finally{x.restore()}}}
+  {const base=fxSpawn;fxSpawn=function(L,kind,x,y,vx,vy,s,col){const k=s/40,j=(a)=>fxR(-a,a)*s;
+    switch(kind){
+    case"rfacet":if(Math.random()<.35)return;return fxAdd(L,{k:"rfacet",x:x+j(.3),y:y+j(.3),vx:vx*.06,vy:vy*.06,dr:3,life:fxR(.35,.6),sz:fxR(2.4,4)*k,rot:fxR(-.5,.5),vr:fxR(-1.5,1.5)});
+    case"rglow":return fxAdd(L,{k:"dot",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-15,15)*k,vy:vy*.05+fxR(-15,15)*k,dr:2,life:fxR(.35,.7),sz:fxR(1,2)*k,col:"rgba(255,70,95,1)",glow:1});
+    case"ecol":if(Math.random()<.3)return;return fxAdd(L,{k:"ecol",x:x+j(.3),y:y+j(.3),vx:vx*.08+fxR(-25,25)*k,vy:vy*.08-fxR(10,50)*k,ay:210*k,dr:.8,life:fxR(.5,.85),sz:fxR(1.8,3)*k,rot:fxR(-.35,.35),vr:fxR(-1,1)});
+    case"emote":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:fxR(-12,12)*k,vy:-fxR(8,30)*k,dr:1.5,life:fxR(.5,.9),sz:fxR(.9,1.8)*k,col:"rgba(95,224,168,1)",glow:1});
+    case"saster":if(Math.random()<.45)return;return fxAdd(L,{k:"saster",x:x+j(.45),y:y+j(.45),vx:0,vy:0,life:fxR(.4,.75),sz:fxR(3.5,6)*k,rot:fxR(0,1),vr:fxR(-.6,.6)});
+    case"sdrift":return fxAdd(L,{k:"dot",x:x+j(.35),y:y+j(.35),vx:vx*.04+fxR(-8,8)*k,vy:vy*.04+fxR(-8,8)*k,dr:2,life:fxR(.5,1),sz:fxR(.8,1.6)*k,col:"rgba(127,178,255,1)",glow:1});
+    case"gleaf":if(Math.random()<.3)return;return fxAdd(L,{k:"gleaf",x:x+j(.3),y:y+j(.3),vx:vx*.1+fxR(-35,35)*k,vy:vy*.1+fxR(-45,5)*k,ay:60*k,dr:1.4,life:fxR(.8,1.3),sz:fxR(2.2,3.8)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)});
+    case"mswirl":if(Math.random()<.6)return;return fxAdd(L,{k:"mswirl",x:x+j(.3),y:y+j(.3),vx:vx*.15,vy:vy*.15,dr:2,life:fxR(.45,.7),sz:fxR(6,10)*k,rot:fxR(0,TAU),dir:Math.random()<.5?1:-1});
+    case"pbub":if(Math.random()<.35)return;return fxAdd(L,{k:"pbub",x:x+j(.3),y:y+j(.3),vx:vx*.05+fxR(-10,10)*k,vy:-fxR(12,34)*k,dr:.9,life:fxR(.7,1.2),sz:fxR(2.4,4.6)*k,sw:fxR(0,TAU)});
+    case"mchip":if(Math.random()<.35)return;return fxAdd(L,{k:"mchip",x:x+j(.25),y:y+j(.25),vx:vx*.15+fxR(-60,60)*k,vy:vy*.15-fxR(20,90)*k,ay:420*k,dr:.5,life:fxR(.4,.7),sz:fxR(1.6,3)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])});
+    }
+    return base(L,kind,x,y,vx,vy,s,col)}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land,ring=(m,f)=>{for(let i=0;i<m;i++)f(i/m*TAU+fxR(-.15,.15),i)};
+    if(ld==="rcut"){
+      ring(8,(a,i)=>fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:i%2?.4:.6,a:i/8*TAU,r0:.42*s,len:(i%2?.55:1.05)*s,w:(i%2?1.6:2.6)*k,c0:"rgba(255,230,235,.95)",c1:"rgba(255,40,80,0)"}));
+      fxAdd(L,{k:"rgirdle",x,y,vx:0,vy:0,life:.6,sz:.75*s,w:Math.max(1,1.4*k),rot:fxR(0,.4)});
+      ring(6,a=>fxAdd(L,{k:"rfacet",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*120*k,vy:Math.sin(a)*120*k,dr:3,life:fxR(.45,.7),sz:fxR(2.6,4.2)*k,rot:a,vr:0}));
+      return fxGo()}
+    if(ld==="egrow"){
+      ring(7,a=>fxAdd(L,{k:"espike",x:x+Math.cos(a)*s*.32,y:y+Math.sin(a)*s*.32,vx:0,vy:0,life:fxR(.75,1.05),a,len:fxR(.45,.95)*s,w:fxR(2.2,3.6)*k}));
+      ring(6,a=>fxAdd(L,{k:"ecol",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*90*k,vy:Math.sin(a)*90*k-70*k,ay:300*k,dr:.8,life:fxR(.5,.8),sz:fxR(1.8,2.8)*k,rot:fxR(-.4,.4),vr:fxR(-2,2)}));
+      for(let i=0;i<5;i++)fxSpawn(L,"emote",x,y,0,0,s*1.6);
+      return fxGo()}
+    if(ld==="sstar"){const r=fxR(0,1),vr=Math.random()<.5?.9:-.9;
+      for(let i=0;i<6;i++)fxAdd(L,{k:"rray",x,y,vx:0,vy:0,life:.95,a:i/6*TAU,rot:r,vr,r0:.3*s,len:1.25*s,w:1.8*k,c0:"rgba(215,230,255,.95)",c1:"rgba(60,120,255,0)"});
+      fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.6,sz:s,w:Math.max(1,2*k)});fxAdd(L,{k:"sring",x,y,vx:0,vy:0,life:.85,sz:s*.75,w:Math.max(1,1.4*k)});
+      ring(6,a=>fxAdd(L,{k:"saster",x:x+Math.cos(a)*s*fxR(.8,1.2),y:y+Math.sin(a)*s*fxR(.8,1.2),vx:0,vy:0,life:fxR(.5,.9),sz:fxR(3,5)*k,rot:fxR(0,1),vr:.5}));
+      return fxGo()}
+    if(ld==="gfoil"){
+      fxAdd(L,{k:"gsweep",x,y,vx:0,vy:0,life:.55,sz:s});
+      ring(10,a=>fxAdd(L,{k:"gleaf",x:x+Math.cos(a)*s*.3,y:y+Math.sin(a)*s*.3,vx:Math.cos(a)*fxR(60,130)*k,vy:Math.sin(a)*fxR(60,130)*k-60*k,ay:90*k,dr:1.8,life:fxR(.9,1.5),sz:fxR(2.4,4.2)*k,rot:fxR(0,TAU),vr:fxR(-3,3),sw:fxR(0,TAU),sp:fxR(7,13),ph:fxR(0,TAU)}));
+      for(let i=0;i<6;i++)fxSpawn(L,"gold",x,y,fxR(-200,200),fxR(-200,200),s);
+      return fxGo()}
+    if(ld==="mgust"){const dir=Math.random()<.5?1:-1;
+      for(let i=0;i<3;i++)fxAdd(L,{k:"mswirl",x,y,vx:0,vy:0,life:.6+i*.12,sz:(.55+i*.3)*s,rot:i*2.1,dir});
+      ring(7,a=>fxAdd(L,{k:"leaf",x:x+Math.cos(a)*s*.45,y:y+Math.sin(a)*s*.45,vx:(-Math.sin(a)*dir*150+Math.cos(a)*40)*k,vy:(Math.cos(a)*dir*150+Math.sin(a)*40)*k,ay:20*k,dr:2,life:fxR(.8,1.2),sz:fxR(4,6)*k,rot:fxR(0,TAU),vr:fxR(-5,5),sw:fxR(0,TAU),col:fxPick(["#5fd39a","#8ff0c8","#bff5df"])}));
+      return fxGo()}
+    if(ld==="pnacre"){
+      fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:.7,sz:.4*s,grow:.9*s,w:Math.max(1.5,3*k),rot:fxR(0,TAU)});fxAdd(L,{k:"pring",x,y,vx:0,vy:0,life:1,sz:.3*s,grow:.55*s,w:Math.max(1,2*k),rot:fxR(0,TAU)});
+      ring(6,a=>fxAdd(L,{k:"pearl",x:x+Math.cos(a)*s*.4,y:y+Math.sin(a)*s*.4,vx:Math.cos(a)*150*k,vy:Math.sin(a)*150*k,dr:3.2,life:fxR(.8,1.2),sz:fxR(2.4,3.8)*k}));
+      for(let i=0;i<4;i++)fxSpawn(L,"pbub",x,y,0,0,s*1.4);
+      return fxGo()}
+    if(ld==="mcrack"){
+      ring(5,a=>{const pts=[];let r=.35*s,an=a;for(let i=0;i<6;i++){r+=fxR(.12,.24)*s;an+=fxR(-.35,.35);pts.push([Math.cos(an)*r,Math.sin(an)*r])}fxAdd(L,{k:"mcrk",x,y,vx:0,vy:0,life:fxR(1.1,1.5),pts,w:Math.max(1,1.6*k)})});
+      ring(8,a=>fxAdd(L,{k:"mchip",x:x+Math.cos(a)*s*.35,y:y+Math.sin(a)*s*.35,vx:Math.cos(a)*fxR(80,170)*k,vy:Math.sin(a)*fxR(80,170)*k-90*k,ay:460*k,dr:.5,life:fxR(.45,.75),sz:fxR(1.8,3.2)*k,rot:fxR(0,TAU),vr:fxR(-12,12),col:fxPick(["#d8d3c8","#bdb7ab","#8f8a80"])}));
+      for(let i=0;i<6;i++)fxSpawn(L,"dust",x,y,fxR(-150,150),fxR(-150,150),s);
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
+/* ===== 주사위 효과 리메이크 2 (2026-12-07): 별·초신성·빅뱅이 모두 "퍼지는 고리"였다. 별 = 별똥별이 주사위로 떨어짐, 빅뱅 = 한 점에서 소용돌이 은하가 풀려 나감, 초신성 = 충격파 고리(그대로) ===== */
+if(typeof fxDraw==="function"&&typeof fxBurst==="function"&&typeof SKIN==="object"&&SKIN.stars){
+  SKIN.stars.land="mshower";if(SKIN.bigbang)SKIN.bigbang.land="bang2";
+  {const base=fxDraw;fxDraw=function(x,p){if(p.k!=="mstreak")return base(x,p);
+    const f=p.t/p.life,l=p.len*(1-f*.3),n=Math.hypot(p.vx,p.vy)||1,ux=p.vx/n,uy=p.vy/n;x.save();x.globalCompositeOperation="lighter";x.globalAlpha=f<.8?1:1-(f-.8)/.2;
+    const g=x.createLinearGradient(p.x,p.y,p.x-ux*l,p.y-uy*l);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(1,"rgba(160,150,255,0)");x.strokeStyle=g;x.lineWidth=p.w;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-ux*l,p.y-uy*l);x.stroke();x.restore()}}
+  {const base=fxBurst;fxBurst=function(L,fx,x,y,s){const sk=SKIN[fx],k=s/40,ld=sk&&sk.land;
+    if(ld==="mshower"){
+      for(let i=0;i<5;i++){const life=fxR(.22,.5),ox=-fxR(1.1,1.9)*s+fxR(-.3,.3)*s,oy=-fxR(1.3,2.1)*s,tx=x+fxR(-.3,.3)*s,ty=y+fxR(-.3,.3)*s;
+        fxAdd(L,{k:"mstreak",x:tx+ox,y:ty+oy,vx:-ox/life,vy:-oy/life,life,len:fxR(.7,1.2)*s,w:Math.max(1,fxR(1.4,2.4)*k)})}
+      for(let i=0;i<7;i++){const a=fxR(0,6.283);fxSpawn(L,"star",x+Math.cos(a)*s*.35,y+Math.sin(a)*s*.35,Math.cos(a)*400,Math.sin(a)*400,s,sk.col)}
+      return fxGo()}
+    if(ld==="bang2"){const dir=Math.random()<.5?1:-1;
+      fxAdd(L,{k:"flash",x,y,vx:0,vy:0,life:.22,sz:.9*s});fxAdd(L,{k:"bbwave",x,y,vx:0,vy:0,life:.8,sz:.15*s,grow:1.5*s,w:2.2});
+      for(let arm=0;arm<2;arm++)for(let i=0;i<14;i++){const t=i/14,a=arm*Math.PI+t*3.6*dir+fxR(-.12,.12),sp=(70+t*230)*k;   // two arms: the further along the arm, the faster outward, with a sideways push so the arms wind
+        fxAdd(L,{k:"bbmat",x:x+Math.cos(a)*s*.15,y:y+Math.sin(a)*s*.15,vx:Math.cos(a)*sp-Math.sin(a)*dir*90*k,vy:Math.sin(a)*sp+Math.cos(a)*dir*90*k,dr:2.1,life:fxR(.8,1.3),sz:fxR(1,2.1)*k,rot:fxR(0,6.283),vr:fxR(-2,2)})}
+      return fxGo()}
+    return base(L,fx,x,y,s)}}
+}
+/* 용의 화산 테마는 이 파일에서 뒤늦게 등록된다. 페이지가 열릴 때의 첫 적용(applySiteTheme)은 그보다 앞이라, 화산을 쓰는 사람은 새로 열 때마다 기본 화면이 먼저 보였다(로그인 정보가 올 때까지, 로그인 안 했으면 계속). 등록 뒤에 한 번 더 적용한다. */
+try{if(store.get("yd-site-mine")==="volcano"&&ST.key!=="volcano")applySiteTheme("volcano")}catch(e){}
 /* ---------- 일일·주간 퀘스트 (rw2-src/quest.js) ----------
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
@@ -7814,12 +7956,14 @@ mute:`
       rc(1,0,14,16,O);rc(0,1,16,14,O);
       rc(1,1,14,14,L);rc(13,2,1,12,M);rc(2,13,12,1,M);rc(14,2,1,13,S);rc(2,14,13,1,S);
     }
+    if(type==="heavy"){const e=big?2:1,q=n-1-e;for(const[a,b]of[[e,e],[q,e],[e,q],[q,q]])rc(a,b,1,1,"#f4cf4a")}   // iron with brass rivets
+    if(type==="coin"){rc(n-(big?5:4),big?2:1,2,1,"#fffaf0");rc(n-(big?3:2),big?3:2,1,2,"#fffaf0")}                            // a glint on the gold
     const X=n===24?[4,10,16]:n===20?[3,8,13]:[3,7,11],at={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[face]||[];
     at.forEach(([i,j])=>pip(X[i],X[j]));
     return this._c[id]=c;
   },
-  dieCol:{heavy:["#d9a05a","#b0733a","#7a4a2a","#fffaf0"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
-          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#b9b3a6","#6f6a78","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
+  dieCol:{heavy:["#b9b3a6","#6f6a78","#3d3a4a","#f4cf4a"],odd:["#f59a6a","#e0533d","#a52a35","#fffaf0"],even:["#9fd6c2","#4fa3a5","#2f6f8f","#0f1626"],
+          high:["#59b86a","#1f6b4a","#1f6b4a","#fffaf0"],low:["#5f86ad","#3b5a80","#1b2a44","#fffaf0"],coin:["#f4cf4a","#d29a1e","#8a5a12","#fffaf0"]},
   /* the leather dice cup, w dots wide (drawn by rule so it fits any tray). lying: on its side, mouth to the right */
   cup(w,lying){
     w=Math.max(16,w&~1);const id="cup"+w+(lying?"L":"");if(this._c[id])return this._c[id];
@@ -8021,6 +8165,9 @@ function rgSfx(k,a){
       rgmHit(c,o,t+.3,"t",.12);rgmHit(c,o,t+.6,"t",.14);break;
     case"over":[[0,69,.22],[.24,65,.22],[.48,62,.22],[.72,57,.7]].forEach(([d,m,l])=>{rgmTone(c,o,t+d,m,l,.11,{duty:.25,vib:1});rgmTone(c,o,t+d,m-12,l,.08,{})});break;
     case"storm":rgmTone(c,o,t,38,.9,.12,{slide:-5});rgmHit(c,o,t,"k",.2);rgmHit(c,o,t+.02,"t",.13);[60,63,66].forEach(m=>rgmTone(c,o,t+.1,m,.7,.045,{duty:.5,dec:1}));rgmHit(c,o,t+.45,"k",.17);break;
+    case"cannon":rgmHit(c,o,t,"k",.22);rgmTone(c,o,t,45,.12,.1,{duty:.5,slide:-12});break;
+    case"boom":rgmHit(c,o,t,"k",a>1?.26:.2);rgmHit(c,o,t+.02,"t",.14);rgmTone(c,o,t,40,.3,.1,{slide:-9});break;
+    case"splash":rgmHit(c,o,t,"t",.12);rgmTone(c,o,t,52,.18,.07,{duty:.5,slide:-6});break;
     case"sail":n(0,67,.08);n(.09,72,.08);n(.18,76,.22);break;
   }
 }
@@ -8096,13 +8243,33 @@ const RD_CAMP={short:{n:"지름길",d:"다음 적 체력 15% 줄이기"},trap:{n
   horn:{n:"뿔피리",d:"남은 원정 동안 되받아치기가 두 배"},map:{n:"낡은 지도",d:"다음 지역의 적 모두 체력 10% 줄이기"}};
 /* the regions, in order: after a region's boss the party rests (full health, a relic) and goes on to the next one with new boards and 12 new turns */
 const RD_CHAIN=["boar","drake"];
-const RD_DEEP=.15;   // a region reached by going on is tougher: its enemies have this much more health per region crossed
+const RD_DEEP=.22;   // a region reached by going on is tougher: its enemies have this much more health per region crossed
 const rdNextB=b=>{const i=RD_CHAIN.indexOf(b);return i>=0&&i<RD_CHAIN.length-1?RD_CHAIN[i+1]:""};
 const rdRel=(R,cid)=>{const a=((R&&R.rl&&R.rl[cid])||[]).filter(k=>k!=="crit");if(R&&R.ctr)a.push("horn");if(R&&R.cuta)a.push("map");return[...new Set(a)].sort().join(",")};   // upgrades and relics seen on the body
 const rdCtr=R=>(R&&R.ctr)||RD_CTR;
-const rdMo=(R,cid)=>{const m=(R&&R.md&&R.md[cid])||{};return{sh:(R&&R.sh&&R.sh[cid])|0,bl:m.bl|0,he:m.he|0}};   // what one member's relics add to an action
+const rdMo=(R,cid)=>{const m=(R&&R.md&&R.md[cid])||{};return{sh:(R&&R.sh&&R.sh[cid])|0,bl:m.bl|0,he:m.he|0,en:(R&&R.en&&R.en[cid])||null}};   // what one member's relics add to an action
 const RD_SELF={whet:{n:"숫돌",d:"남은 원정 동안 내 숫자 칸(1~6) 공격 +2"},crit:{n:"급소",d:"다음 적 첫 턴에 내 피해 1.5배"},band:{n:"붕대",d:"내 체력 +15"},
   grip:{n:"방패 끈",d:"남은 원정 동안 내 방어 +8"},charm:{n:"회복 부적",d:"남은 원정 동안 내 회복 +8"},heart:{n:"용사의 심장",d:"내 최대 체력과 체력 +12"}};
+/* engravings: at every camp each member cuts one mark into one face of their own dice. A number box then gives, for every die showing that face, the mark's bonus. Marks pile up. */
+const RD_ENG={f:{n:"불",t:"공격",v:3},g:{n:"방패",t:"방어",v:4},h:{n:"약초",t:"회복",v:3}};
+const RD_ENG_HP=1.06;   // enemies met after a camp are this much tougher, to pay for the engravings
+const rdEngOk=k=>typeof k==="string"&&k.length===2&&!!RD_ENG[k[0]]&&k[1]>="0"&&k[1]<="5";
+const rdEngTxt=k=>`${+k[1]+1}의 면 · ${RD_ENG[k[0]].n}`,rdEngD=k=>`${+k[1]+1} 칸: 그 눈 하나당 ${RD_ENG[k[0]].t} +${RD_ENG[k[0]].v}`;
+const RD_PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+/* my six faces with their marks; an offer shows on its face as a mark to come (lit when chosen, or while the pointer is on the offer) */
+function rdDiceHtml(R,cid,offers,chosen){
+  const en=(R.en&&R.en[cid])||{};let h=`<div class="rd-dice6"><p class="rd-ch">내 주사위 <small>여섯 면 · 새긴 면의 숫자 칸을 쓸 때 그 눈 하나마다 효과가 붙어요</small></p><div class="rd-faces">`;
+  for(let f=0;f<6;f++){const e=en[f]||{},hit=(offers||[]).filter(k=>+k[1]===f),on=chosen&&+chosen[1]===f;
+    const tot={f:e.f|0,g:e.g|0,h:e.h|0};if(on)tot[chosen[0]]++;
+    const sum=["f","g","h"].filter(k=>tot[k]).map(k=>RD_ENG[k].t+" +"+tot[k]*RD_ENG[k].v).join(" · ");
+    h+=`<div class="rd-face${on?" on":""}${hit.length?" hit":""}" data-f="${f}"><div class="rd-pd">${[0,1,2,3,4,5,6,7,8].map(i=>`<i${RD_PIP[f+1].includes(i)?' class="p"':""}></i>`).join("")}</div><div class="mk">`
+      +["f","g","h"].filter(k=>e[k]).map(k=>`<i class="k-${k}">${RD_ENG[k].n}${e[k]>1?"×"+e[k]:""}</i>`).join("")
+      +hit.map(k=>`<i class="k-${k[0]} new${chosen===k?" on":""}">＋${RD_ENG[k[0]].n}</i>`).join("")
+      +`</div><small>${sum?"눈 하나당 "+sum:"각인 없음"}</small></div>`}
+  if(chosen){const f=+chosen[1],v=f+1,e=en[f]||{},t={f:e.f|0,g:e.g|0,h:e.h|0},b=x=>["f","g","h"].filter(k=>x[k]).map(k=>RD_ENG[k].t+" +"+2*x[k]*RD_ENG[k].v).join(" · ")||"덧붙는 것 없음",t2=Object.assign({},t);t2[chosen[0]]++;
+    h+=`</div><p class="rd-ex">예: ${v}이(가) 두 개 나온 채 ${v} 칸을 쓰면 · 지금 ${b(t)} → 새긴 뒤 <b>${b(t2)}</b></p></div>`}
+  else h+=`</div><p class="rd-ex">각인을 고르면 그 면이 어떻게 바뀌는지 여기에 나와요.</p></div>`;
+  return h}
 const RD_CTR=.5;   // a knight whose own guard covers the whole blow gives this share of it back
 const rdUp=(R,cid)=>!R||!R.hp||(R.hp[cid]|0)>0;   // still standing?
 function rdSum(R){let a=0,b=0;for(const c in R.hp){a+=Math.max(0,R.hp[c]);b+=R.hm[c]}R.th=a;R.tm=b}
@@ -8113,9 +8280,10 @@ function rdCampOpen(R){
   // a camp gives back half of what was lost (the fallen get up with half their health); the rest after a boss gives back everything
   for(const c in R.hp)R.hp[c]=rest?R.hm[c]:R.hp[c]<=0?Math.ceil(R.hm[c]/2):R.hp[c]+Math.floor((R.hm[c]-R.hp[c])/2);
   rdSum(R);
-  R.camp={i:R.ei|0,o:rest?["horn","map","feast"]:["short","trap","feast"],s:own,rest:rest?1:0};R.nx="";R.ph="camp";
+  const eg=[];while(eg.length<3){const k="fgh"[Math.floor(Math.random()*3)]+Math.floor(Math.random()*6);if(!eg.includes(k))eg.push(k)}
+  R.camp={i:R.ei|0,o:rest?["horn","map","feast"]:["short","trap","feast"],s:own,e:eg,rest:rest?1:0};R.nx="";R.ph="camp";
 }
-function rdCampDone(R,key,selfs){   // key: the party's pick; selfs: cid -> each member's own pick
+function rdCampDone(R,key,selfs,engs){   // key: the party's pick; selfs: cid -> each member's own pick
   const rest=!!(R.camp&&R.camp.rest),nb=rest?rdNextB(R.b):"";
   for(const c in R.hp)if(R.hp[c]<=0)R.hp[c]=Math.ceil(R.hm[c]/2);   // (a state made without rdCampOpen: nobody stays down)
   if(key==="short")R.cut=.85;else if(key==="trap")R.trap=true;else if(key==="feast")for(const c in R.hp){R.hm[c]+=10;R.hp[c]+=10}
@@ -8124,12 +8292,13 @@ function rdCampDone(R,key,selfs){   // key: the party's pick; selfs: cid -> each
   for(const c in (selfs||{})){const k=selfs[c];if(!(c in R.gear))continue;const m=R.md[c]||(R.md[c]={});if(RD_SELF[k]){R.rl=R.rl||{};(R.rl[c]=R.rl[c]||[]).push(k)}
     if(k==="whet")R.sh[c]=(R.sh[c]|0)+2;else if(k==="crit")R.cr[c]=1;else if(k==="band")R.hp[c]=Math.min(R.hm[c],R.hp[c]+15);
     else if(k==="grip")m.bl=(m.bl|0)+8;else if(k==="charm")m.he=(m.he|0)+8;else if(k==="heart"){R.hm[c]+=12;R.hp[c]+=12}}
+  R.en=R.en||{};for(const c in (engs||{})){const k=engs[c];if(!(c in R.gear)||!rdEngOk(k)||(R.camp&&R.camp.e&&!R.camp.e.includes(k)))continue;const e=R.en[c]||(R.en[c]={}),q=e[k[1]]||(e[k[1]]={});q[k[0]]=(q[k[0]]|0)+1}
   rdSum(R);
   R.cl=(Array.isArray(R.cl)?R.cl:[]).concat(RD_CAMP[key]?key:"");
   // the next enemy: what spilled over the last one counts for half
   if(nb){R.done=(Array.isArray(R.done)?R.done:[]).concat(R.b);R.b0=Object.assign({},R.by);R.b=nb;R.leg=(R.leg|0)+1;R.ei=0;R.t=0;R.over=0;R.last=null}   // the next region
   else R.ei=(R.ei|0)+1;
-  R.st=0;const E=rdFoe(R),full=Math.round(E.hp*R.n*(R.cut||1)*(R.cuta||1)*(1+RD_DEEP*(R.leg|0)));R.bm=full;R.bh=Math.max(1,full-Math.floor((R.over|0)/2));R.cut=1;R.over=0;R.camp=null;R.ph="pl";
+  R.st=0;const E=rdFoe(R),full=Math.round(RD_ENG_HP*E.hp*R.n*(R.cut||1)*(R.cuta||1)*(1+RD_DEEP*(R.leg|0)));R.bm=full;R.bh=Math.max(1,full-Math.floor((R.over|0)/2));R.cut=1;R.over=0;R.camp=null;R.ph="pl";
 }
 function rdCampTally(R,votes,host){   // votes: cid -> key
   const cnt={};let top=0;for(const c in votes){const k=votes[c];if(R.camp.o.includes(k)){cnt[k]=(cnt[k]||0)+1;top=Math.max(top,cnt[k])}}
@@ -8140,7 +8309,7 @@ const rdGearOk=g=>typeof g==="string"&&!!RD_GEAR[g];
 function rdAct(c,pts,gear,mo){   // mo: rdMo() of the member (or just the whetstone's number)
   const a={dmg:0,blk:0,heal:0,stun:false,k:"miss"},m=mo&&typeof mo==="object"?mo:{sh:mo|0};
   if(!pts)return a;
-  if(c<6){a.dmg=pts+(gear==="sword"?3:gear==="dual"?4:0)+(m.sh|0);a.k="atk"}
+  if(c<6){a.dmg=pts+(gear==="sword"?3:gear==="dual"?4:0)+(m.sh|0);a.k="atk";const e=m.en&&m.en[c];if(e){const n=Math.round(pts/(c+1));a.dmg+=n*RD_ENG.f.v*(e.f|0);a.blk+=n*RD_ENG.g.v*(e.g|0);a.heal+=n*RD_ENG.h.v*(e.h|0)}}
   else if(c===6){if(gear==="powder"){a.dmg=Math.round(pts*1.5);a.k="atk"}else{a.heal=gear==="herb"?Math.round(pts*1.5):gear==="dual"?Math.round(pts/2):pts;a.k="heal"}}
   else if(c===7){a.dmg=pts*(gear==="hammer"?3:2);a.k="atk"}
   else if(c===8){if(gear==="chalice"){a.heal=30;a.k="heal"}else{a.blk=gear==="shield"?40:gear==="dual"?10:25;a.k="blk"}}
@@ -8240,7 +8409,9 @@ function rdSim(b,gears,games,camp){   // camp: undefined = bots choose by the st
       rdStep(R,cids.map(c=>({cid:c})),picks);
       if(R.ph==="rv"&&(R.nx==="camp"||R.nx==="rest")){rdCampOpen(R);const low=R.th<R.tm*.5,o=camp&&typeof camp==="object"?camp:{},leg=R.leg|0;
         const key=camp==="none"?"":o.k||(R.camp.rest?"map":low?"feast":"short"),sf={},want=(low?["band","heart"]:[]).concat(["whet","crit","heart","grip","charm","band"]);
-        if(camp!=="none")for(const c of cids)sf[c]=o.s==null?want.find(x=>R.camp.s.includes(x)):o.s;rdCampDone(R,key,sf);
+        if(camp!=="none")for(const c of cids)sf[c]=o.s==null?want.find(x=>R.camp.s.includes(x)):o.s;
+        const eg={};if(camp!=="none"&&o.e!=="")for(const c of cids){const lo=R.hp[c]<R.hm[c]*.6,w=k=>k[0]==="f"?3:k[0]==="g"?2.4:lo?3:1.8;eg[c]=R.camp.e.slice().sort((a,b)=>w(b)-w(a))[0]}
+        rdCampDone(R,key,sf,eg);
         if((R.leg|0)!==leg)cids.forEach(c=>used[c]=new Set())}
       else if(R.ph==="rv")R.ph="pl";
     }
@@ -8296,9 +8467,10 @@ function rdPicked(b,t){return !!(b&&Array.isArray(b.rd)&&b.rd.indexOf(t)>=0)}
 // camp picks ride on each member's own board (b.cv = {i: which camp, k: the party vote, s: the own pick}), like the turn a box was used
 function rdCampVotes(R){const v={};if(!R||!R.camp)return v;for(const p of G.players){const b=boardOf(p.cid),c=b&&b.cv;if(c&&c.i===R.camp.i&&R.camp.o.includes(c.k))v[p.cid]=c.k}return v}
 function rdCampSelfs(R){const v={};if(!R||!R.camp)return v;for(const p of G.players){const b=boardOf(p.cid),c=b&&b.cv;if(c&&c.i===R.camp.i&&RD_SELF[c.s])v[p.cid]=c.s}return v}
+function rdCampEngs(R){const v={};if(!R||!R.camp||!R.camp.e)return v;for(const p of G.players){const b=boardOf(p.cid),c=b&&b.cv;if(c&&c.i===R.camp.i&&R.camp.e.includes(c.e))v[p.cid]=c.e}return v}
 function rdCampVote(k,own){
-  if(!G||!G.raid||G.phase!=="play"||G.raid.ph!=="camp"||!G.raid.camp||!seated()||!(own?RD_SELF[k]:G.raid.camp.o.includes(k)))return;
-  const b0=boardOf(myCid);if(!b0)return;const b=clone(b0),i=G.raid.camp.i,o=b.cv&&b.cv.i===i?b.cv:{};b.cv={i,k:own?o.k||"":k,s:own?k:o.s||""};setBoard(myCid,b);try{rgSfx("pick")}catch(e){}
+  if(!G||!G.raid||G.phase!=="play"||G.raid.ph!=="camp"||!G.raid.camp||!seated()||!(own===2?(G.raid.camp.e||[]).includes(k):own?RD_SELF[k]:G.raid.camp.o.includes(k)))return;
+  const b0=boardOf(myCid);if(!b0)return;const b=clone(b0),i=G.raid.camp.i,o=b.cv&&b.cv.i===i?b.cv:{};b.cv={i,k:own?o.k||"":k,s:own===1?k:o.s||"",e:own===2?k:o.e||""};setBoard(myCid,b);try{rgSfx("pick")}catch(e){}
 }
 function raidStamp(b,c){if(!G||!G.raid)return;b.rd=Array.isArray(b.rd)?b.rd.slice(0,12):[];for(let i=0;i<12;i++)if(b.rd[i]===undefined)b.rd[i]=null;b.rd[c]=G.raid.t}
 function rdSee(){if(!G||!G.raid)return 0;const k=G.gid+":"+G.raid.t+":"+G.raid.ph;if(rdSeen.k!==k)rdSeen={k,at:Date.now()};return Date.now()-rdSeen.at}
@@ -8316,8 +8488,8 @@ function raidTick(){
   if(mode!=="online"||dutyCid()!==myCid)return;
   if(R.ph==="rv"){if(age>=rdRvMs(R)){const ng=clone(G);if(ng.raid.nx==="camp"||ng.raid.nx==="rest")rdCampOpen(ng.raid);else ng.raid.ph="pl";commitG(ng)}return}
   if(R.ph==="camp"&&R.camp){
-    const here=G.players.filter(p=>!isAway(p.cid)),votes=rdCampVotes(R),selfs=rdCampSelfs(R);
-    if((here.length&&here.every(p=>votes[p.cid]&&selfs[p.cid]))||age>=RD_CAMP_MS+1500){const ng=clone(G),leg=R.leg|0;rdCampDone(ng.raid,rdCampTally(R,votes,ownerCid()),selfs);if((ng.raid.leg|0)!==leg)ng.gid=rid();   // a new region is a new game for the boards (12 new boxes) and for the dice referee
+    const here=G.players.filter(p=>!isAway(p.cid)),votes=rdCampVotes(R),selfs=rdCampSelfs(R),engs=rdCampEngs(R);
+    if((here.length&&here.every(p=>votes[p.cid]&&selfs[p.cid]&&(!R.camp.e||engs[p.cid])))||age>=RD_CAMP_MS+1500){const ng=clone(G),leg=R.leg|0;rdCampDone(ng.raid,rdCampTally(R,votes,ownerCid()),selfs,engs);if((ng.raid.leg|0)!==leg)ng.gid=rid();   // a new region is a new game for the boards (12 new boxes) and for the dice referee
       commitG(ng)}
     return;
   }
@@ -8549,7 +8721,7 @@ document.addEventListener("click",e=>{
   const hs=e.target.closest("[data-hshop]");
   if(hs&&!hs.disabled){SHOP.kind="rhat";openShop();return}
   const cp=e.target.closest("[data-camp]");
-  if(cp&&!cp.disabled){rdCampVote(cp.dataset.camp,cp.dataset.own==="1");return}
+  if(cp&&!cp.disabled){rdCampVote(cp.dataset.camp,cp.dataset.own==="2"?2:cp.dataset.own==="1"?1:0);return}
   const lh=e.target.closest("[data-hh]");
   if(lh&&!lh.disabled&&rdHatOk(+lh.dataset.hh)){rdLook.h=+lh.dataset.hh;rdLookSave();try{rgSfx("pick")}catch(_){}render();return}
   if(e.target.closest("#rdMusBtn")){rdMus=!rdMus;store.set("rd-mus",rdMus?"on":"off");unlock();rdMusSync();if(typeof bgmRefresh==="function")bgmRefresh();toast(rdMus?"원정 음악을 켰어요."+(S.on?"":" (소리가 꺼져 있어요)"):"원정 음악을 껐어요.");render()}
@@ -8619,9 +8791,54 @@ function rdAtkFx(x,fr,f,hx,hy,bx,by,bw,bh,gy){
     burst(cx,cy,(q-300)/260,P.h,P.l,8,12)}
 }
 // the dice become the blow: five dice rise from the tray's side into the knight, a gold ring, and the hand's name over the head
+// the enemy's own attack: pawing dust or gathering embers, then a charge's speed lines / a stream of fire / claw marks, and a flash where it is blocked
+function rdFoeFx(x,fr,f,bx,by,bw,bh,gy,pl,pr){
+  const P=RGPX.pal,q=f.q,cl=v=>Math.max(0,Math.min(1,v)),dot=(a,b,k,w)=>{x.fillStyle=k;fr(a,b,w||1,w||1)},mx=bx+2,my=by+bh*.34,pc=(pl+pr)/2,py=gy-18;
+  if(q<400){const t=q/400;
+    if(f.dr&&f.hv){for(let i=0;i<7;i++){const a=i*.9+q/90,r=(1-t)*12+2;dot(mx+Math.cos(a)*r,my+Math.sin(a)*r,i%2?P.l:P.h,2)}dot(mx-1-t,my-1-t,P.i,2+Math.round(t*2))}
+    else{for(let i=0;i<3;i++){const tt=(t*2+i*.33)%1;dot(bx+bw*.8+tt*8,gy-1-tt*5,P.e,3-Math.round(tt*2))}
+      if(f.hv&&Math.floor(q/70)%2){x.fillStyle=P.l;fr(bx+bw*.3,by-8,2,4);fr(bx+bw*.3,by-3,2,2)}}}
+  if(f.hv&&f.dr&&q>=400&&q<860){const t=cl((q-400)/90),e=cl((q-740)/120);
+    for(let s=0;s<=40;s++){const u=s/40;if(u>t||u<e)continue;const X=mx+(pl+6-mx)*u,Y=my+(py+6-my)*u+Math.sin(u*9+q/55)*2,w=2+u*6;
+      dot(X-w/2,Y-w/2,P.l,w);if(w>3)dot(X-w/2+1,Y-w/2+1,P.h,w-2);if(w>5&&(s+Math.floor(q/40))%2)dot(X-1,Y-1,P.i,2)}
+    if(q>=480)for(let i=0;i<5;i++)dot(pl+((i*13+q/9)%Math.max(8,pr-pl)),py+8-((q/7+i*9)%20),i%2?P.h:P.l,2)}
+  if(f.hv&&!f.dr&&q>=400&&q<640)for(let i=0;i<4;i++){x.fillStyle=P.q;fr(bx+bw+3+i*6,by+bh*.25+i*bh*.17,12,1.5)}
+  if(!(f.hv&&f.dr)&&q>=470&&q<720){const t=cl((q-470)/110),n=Math.round(t*10);
+    for(let k=0;k<3;k++)for(let j=0;j<n;j++){dot(pr-2+k*4-j*1.2,py-8+k*2+j*1.7,P.q,2);if(j>1&&j<n-1)dot(pr-1+k*4-j*1.2,py-8+k*2+j*1.7,f.dr?P.h:P.l,1)}}
+  if(q>=480&&q<760){const t=(q-480)/280;
+    if(f.hit){for(let i=0;i<8;i++){const a=i/8*6.283+.3,r=4+t*14;dot(pc+Math.cos(a)*r,py+Math.sin(a)*r*.7,i%2?P.l:P.q,t<.5?3:2)}}
+    else for(let i=-7;i<=7;i++){const a=i/7*1.2;dot(pr+6+Math.cos(a)*5-t*2,py+Math.sin(a)*17,i%2?P["4"]:P.q,t<.5?3:2)}}
+}
+// which screen this is: a wide PC stage or the phone's; the party window sits beside my dice on a PC, under the scene on a phone
+const rdWideMq=matchMedia("(min-width:1041px) and (min-height:521px)");
+function rdFit(cv){
+  const wide=rdWideMq.matches,wr=cv.parentNode,w=wide?642:384;let h=wide?222:150;if(wide&&wr&&wr.clientWidth>0&&wr.clientHeight>0)h=Math.max(150,Math.min(222,2*Math.round(321*wr.clientHeight/wr.clientWidth)));   // a PC's stage is as tall as the screen leaves room for
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;cv.__bt=cv.__tt=null}
+  const pt=$("rdParty"),ar=document.querySelector(".arena"),rd=$("raid");if(pt&&ar&&rd){const want=wide?ar:rd;if(pt.parentNode!==want)want.appendChild(pt)}
+  if(document.body.classList.contains("rdwide")!==wide)document.body.classList.toggle("rdwide",wide);
+}
+function rdGap(n){const c=$("rdScene");return c&&c.width>500?(n>4?27:n>2?31:35):(n>4?19:n>2?23:26)}
+// the big hands get a cut-in: the stage dims, a slanted band slides across with the knight's face and the dice, and the hand's name in large letters
+const RD_BIG={7:1,9:1,10:1,11:1};
+function rdCutIn(x,lk,R){
+  const q=lk.q;if(q>=330)return;const P=RGPX.pal,a=lk.a,i=G.players.findIndex(p=>p.cid===a.cid);if(i<0)return;
+  const t=q<70?q/70:q<250?1:1-(q-250)/80,cw=x.canvas.width,ch=x.canvas.height,bh=Math.round(ch*.42),y0=Math.round(ch*.1),sl=Math.round(ch*.1),off=Math.round((1-t)*cw)*(q<70?-1:1);
+  x.globalAlpha=.4*t;x.fillStyle=P["0"];x.fillRect(0,0,cw,ch);x.globalAlpha=1;
+  x.save();x.translate(off,0);x.beginPath();x.moveTo(0,y0+sl);x.lineTo(cw,y0);x.lineTo(cw,y0+bh);x.lineTo(0,y0+bh+sl);x.closePath();x.clip();
+  x.fillStyle=P["1"];x.fillRect(0,0,cw,ch);x.fillStyle=P["2"];for(let k=0;k<26;k++)x.fillRect(((k*53+q*2)%(cw+40))-40,y0+((k*29)%(bh+sl)),30,2);
+  const look=rdLookIn(R,a.cid,i),hs=RDPX.hero2(R.gear[a.cid]||"sword",false,look.c,look.h,rdRel(R,a.cid),1),sh=Math.round(hs.height*.6),sc=Math.max(1,Math.floor((bh+sl)/sh));
+  x.drawImage(hs,0,0,hs.width,sh,Math.round(cw*.04),y0+sl+bh-sh*sc,hs.width*sc,sh*sc);
+  const b=boardOf(a.cid),dv=b&&Array.isArray(b.dice)&&b.dice.length===5&&b.dice.every(v=>v>=1&&v<=6)?b.dice:null,ds=Math.max(12,Math.round(bh*.26)),u=Math.max(2,Math.round(ds/7));
+  if(dv)for(let k=0;k<5;k++){const dx=Math.round(cw*.97)-(5-k)*(ds+u*2),dy=y0+bh-ds-u*2-Math.round(sl*(1-dx/cw)*.2),v=dv[k],pp=(a2,b2)=>x.fillRect(dx+Math.round(ds*a2)-u,dy+Math.round(ds*b2)-u,u*2,u*2);
+    x.fillStyle=P["0"];x.fillRect(dx-u,dy-u,ds+u*2,ds+u*3);x.fillStyle=P.q;x.fillRect(dx,dy,ds,ds);x.fillStyle=P.p;x.fillRect(dx,dy+ds-u,ds,u);x.fillStyle=P["0"];
+    if(v%2)pp(.5,.46);if(v>1){pp(.25,.22);pp(.75,.7)}if(v>3){pp(.75,.22);pp(.25,.7)}if(v===6){pp(.25,.46);pp(.75,.46)}}
+  x.restore();
+  x.fillStyle=P.h;for(let px=0;px<cw;px+=3){const yy=y0+sl-Math.round(sl*px/cw);x.fillRect(px+off,yy-3,3,3);x.fillRect(px+off,yy+bh,3,3)}
+  rdOnce(lk.e,"cut",()=>rdFloat(RD_KO[a.c]+"!",52,30,"y big cut"));
+}
 function rdLinkFx(x,fr,lk,hx,hy,W,H,soft){
   const P=RGPX.pal,q=lk.q,a=lk.a,tx=hx+12,ty=hy+12,b=boardOf(a.cid),dv=b&&Array.isArray(b.dice)&&b.dice.length===5&&b.dice.every(v=>v>=1&&v<=6)?b.dice:null;
-  if(typeof a.c==="number"&&RD_KO[a.c])rdOnce(lk.e,"nm",()=>rdFloat(RD_KO[a.c]+(a.k==="miss"?"…":"!"),Math.max(8,Math.min(92,tx/W*100)),Math.max(10,(hy-9)/H*100),"n"));
+  if(typeof a.c==="number"&&RD_KO[a.c]&&!(RD_BIG[a.c]&&a.k!=="miss"&&!soft))rdOnce(lk.e,"nm",()=>rdFloat(RD_KO[a.c]+(a.k==="miss"?"…":"!"),Math.max(8,Math.min(92,tx/W*100)),Math.max(10,(hy-9)/H*100),"n"));
   if(soft||q>=330)return;
   if(q<230)for(let i=0;i<5;i++){const t=Math.max(0,Math.min(1,(q-i*18)/150));if(t<=0||t>=1)continue;const e=1-(1-t)*(1-t),sx=W*.5-20+i*10,sy=H+2,dx=sx+(tx-sx)*e-3,dy=sy+(ty-sy)*e-Math.sin(t*3.14)*10-3,v=dv?dv[i]:0;
     x.fillStyle=P["0"];fr(dx-1,dy-1,8,8);x.fillStyle=P.q;fr(dx,dy,6,6);x.fillStyle=P.p;fr(dx,dy+5,6,1);x.fillStyle=P["0"];
@@ -8629,12 +8846,12 @@ function rdLinkFx(x,fr,lk,hx,hy,W,H,soft){
   if(q>=150){const t=(q-150)/180,r=3+t*13;x.fillStyle=t<.5?P.i:P.h;const n=Math.ceil(r*5);for(let i=0;i<n;i++){const an=i/n*6.283;fr(tx+Math.cos(an)*r,ty+Math.sin(an)*r*.8,t<.5?2:1,t<.5?2:1)}}
 }
 function rdScene(){
-  const cv=$("rdScene");if(!cv||!G||!G.raid)return;const R=G.raid,B=RD_BOSS[R.b]||RD_BOSS.boar,x=cv.getContext("2d"),W=256,H=100,gy=H-14,Z=cv.width/W,Rn=Math.round;
+  const cv=$("rdScene");if(!cv||!G||!G.raid)return;const R=G.raid,B=RD_BOSS[R.b]||RD_BOSS.boar,Z=1.5,Rn=Math.round;rdFit(cv);const x=cv.getContext("2d"),W=cv.width/Z,H=cv.height/Z,gy=H-14;
   const fr=(a,b,w,h)=>{const x0=Rn(a*Z),y0=Rn(b*Z);x.fillRect(x0,y0,Math.max(1,Rn((a+w)*Z)-x0),Math.max(1,Rn((b+h)*Z)-y0))},di=(im,a,b)=>x.drawImage(im,Rn(a*Z),Rn(b*Z));   // numbers are in the old 256×100 grid; dots land on whole pixels of the finer one
   const breath=(im,a,b,cut,on,d)=>{const X=Rn(a*Z),Y=Rn(b*Z);if(!on){x.drawImage(im,X,Y);return}const c=Math.round(im.height*cut);x.drawImage(im,0,c,im.width,im.height-c,X,Y+c,im.width,im.height-c);x.drawImage(im,0,0,im.width,c,X,Y+d,im.width,c)};
   x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.clearRect(0,0,cv.width,cv.height);x.drawImage(RDPX.bg(B.bg,W,H,Z),0,0);
   const now=Date.now(),L=R.last,play=!!L&&(R.ph==="rv"||R.ph==="end")&&rdAnim.k===G.gid+":"+L.t&&now<rdAnim.until,u=play?now-rdAnim.t0:0,soft=rdSoft();
-  let bossDx=0,bossFlash=false,partyDx=0,partyFlash=false,actor=null,actDx=0,actDy=0,actP=0,actGap=22,actPose=0,fx=null,fxX=0,fxY=0,link=null,stunned=false,hurt=false,fell=false,stop=false;
+  let bossDx=0,bossFlash=false,partyDx=0,partyFlash=false,actor=null,actDx=0,actDy=0,actP=0,actGap=22,actPose=0,fx=null,fxX=0,fxY=0,link=null,foe=null,foeP=0,stunned=false,hurt=false,fell=false,stop=false;
   let bhS=R.bh,thS=R.th;
   if(play){
     bhS=typeof L.bh0==="number"?L.bh0:R.bh;thS=typeof L.th0==="number"?L.th0:R.th;let ai=0;
@@ -8654,7 +8871,10 @@ function rdScene(){
         if(R.bh<=0){fell=true;bhS=0;rdOnce(e,"ko",()=>rdFloat(L.ko&&L.ei<2?"쓰러뜨렸어요!":"토벌!",70,26,"y big"))}
         else if(bo.stun){stunned=q<RD_T.boss;rdOnce(e,"st",()=>rdFloat("기절해서 못 움직여요",62,22,"y"))}
         else if(bo.atk>0){
-          if(q<400)bossDx=Math.round(q/400*4);else if(q<560)bossDx=-14;else if(q<900)bossDx=Math.round(-14*(1-(q-560)/340));
+          const hv=bo.atk>=12,dr=R.b==="drake";foe={q,hv,dr,hit:L.hit>0};
+          if(hv&&!dr){bossDx=q<400?Math.round(q/400*6):0;foeP=q<400?0:q<480?(q-400)/80:q<620?1:q<960?1-(q-620)/340:0}   // a heavy charge runs the whole field
+          else if(hv){bossDx=q<400?Math.round(q/400*3):q<860?-2:0}                                                    // fire: it stays where it is
+          else{bossDx=q<400?Math.round(q/400*4):0;foeP=q<400?0:q<480?(q-400)/80:q<560?1:q<900?1-(q-560)/340:0}                         // a light blow: it runs in, strikes, and goes back
           if(q>=480){rdOnce(e,"hit",()=>rdBossFx(L,bo));if(L.hit>0){if(q<580){partyFlash=true;stop=true}if(q<820)partyDx=-Math.round(4*(1-(q-480)/340))}}
         }else rdOnce(e,"rest",()=>rdFloat(bo.f==="immune"?"하늘에 있어요":bo.f==="half"?"웅크렸어요":"쉬는 중",76,24,"m"));
         if(q>=480&&R.bh>0)thS=R.th;
@@ -8666,19 +8886,19 @@ function rdScene(){
   const camp=R.ph==="camp"&&!play;
   const face=(play?fell:R.bh<=0)?3:hurt||stunned?2:bhS<R.bm*.34?1:0,bs=rdFoePx(R,face);
   const it=rdIt(R),up=R.ph==="pl"&&it[3]==="immune"?-8:0;
-  const bx=W-bs.width/Z-8+bossDx,by=gy-bs.height/Z+3+up,bBr=R.bh>0&&rdBob&&!stop&&!stunned;
+  const nP=G.players.length,gapP=rdGap(nP),pR=4+(nP-1)*gapP+24,bx0=W-bs.width/Z-8,bx=bx0+bossDx-Math.round(foeP*Math.max(14,bx0-pR-2)),by=gy-bs.height/Z+3+up,bBr=R.bh>0&&rdBob&&!stop&&!stunned;
   {const bw=bs.width/Z;x.globalAlpha=.32;x.fillStyle=RGPX.pal["0"];if(!camp){fr(bx+bw*.12,gy+1.5,bw*.76,2.5);fr(bx+bw*.2,gy+.8,bw*.6,4)}
-    G.players.forEach((p,i)=>{const sx=4+i*(G.players.length>4?19:G.players.length>2?23:26)+partyDx;fr(sx+5,gy+2+(i%2?3:0),17,2);fr(sx+7,gy+1.4+(i%2?3:0),13,3.2)});x.globalAlpha=1}
+    G.players.forEach((p,i)=>{const sx=4+i*(rdGap(G.players.length))+partyDx;fr(sx+5,gy+2+(i%2?3:0),17,2);fr(sx+7,gy+1.4+(i%2?3:0),13,3.2)});x.globalAlpha=1}
   if(camp){   // the camp: a fire where the enemy stood
     const fx=W-70,fy=gy,P=RGPX.pal,fl=rdBob?1:0;x.fillStyle=P.b;fr(fx-9,fy-2,18,3);x.fillStyle=P.a;fr(fx-11,fy,22,2);x.fillStyle=P.c;fr(fx-7,fy-3,5,1);fr(fx+2,fy-3,5,1);
     x.fillStyle=P.k;fr(fx-5,fy-9-fl,10,7+fl);x.fillStyle=P.l;fr(fx-3,fy-12-fl,6,8+fl);x.fillStyle=P.h;fr(fx-2,fy-9,4,6);x.fillStyle=P.i;fr(fx-1,fy-6,2,3);
     x.fillStyle=P.l;fr(fx-7+fl*3,fy-16,1,1);fr(fx+5-fl*2,fy-19,1,1);
   }else breath(bossFlash&&!soft?RDPX.white(bs,"b"+R.b+(R.ei|0)+face):bs,bx,by,.6,bBr,Math.max(1,Rn(Z)));
   if(stunned&&!camp){x.fillStyle=RGPX.pal.h;const k=Math.floor(now/160)%3;for(let s=0;s<3;s++)fr(bx+10+((s+k)%3)*7,by-5+(s%2)*2,2,2)}
-  const n=G.players.length,gap=n>4?19:n>2?23:26,aimNow=G.phase==="play"&&R.ph==="pl"&&!play&&!(R.trap&&!(R.st|0))?rdAim(R,G.players,rdIt(R)).aim:null;
+  const n=G.players.length,gap=rdGap(n),aimNow=G.phase==="play"&&R.ph==="pl"&&!play&&!(R.trap&&!(R.st|0))?rdAim(R,G.players,rdIt(R)).aim:null;
   G.players.forEach((p,i)=>{
     const b=boardOf(p.cid),lk=rdLookIn(R,p.cid,i),g=R.gear[p.cid]||"sword",away=isAway(p.cid)||!rdUp(R,p.cid),rl=rdRel(R,p.cid),ps=p.cid===actor?actPose:0,hs=RDPX.hero2(g,away,lk.c,lk.h,rl,ps);
-    const hx=4+i*gap+(p.cid===actor?(actP?Math.round(actP*Math.max(16,bx-bossDx-actGap-(4+i*gap))):actDx):0)+partyDx,hy=gy-35+(i%2?3:0)-(p.cid===actor&&(actDx>6||actP>.3)?1:0)+(p.cid===actor?actDy:0);if(p.cid===actor){fxX=hx;fxY=hy}
+    const hx=4+i*gap+(p.cid===actor?(actP?Math.round(actP*Math.max(16,bx0-actGap-(4+i*gap))):actDx):0)+partyDx,hy=gy-35+(i%2?3:0)-(p.cid===actor&&(actDx>6||actP>.3)?1:0)+(p.cid===actor?actDy:0);if(p.cid===actor){fxX=hx;fxY=hy}
     const him=(partyFlash&&!soft?RDPX.white(hs,"H"+g+(away?"d":"")+lk.c+"_"+lk.h+rl+"p"+ps):hs);breath(him,hx,hy,.63,!away&&!ps&&!stop&&!!(rdBob^(i&1)),1);
     // a pennant in the member's colour above the head (mine has a white tip); gold box with a tick = decided this turn
     const C=RD_COLS[lk.c]||RD_COLS[0];if(p.cid===myCid){x.fillStyle=RGPX.pal["0"];fr(hx+9,hy-6,5,4);x.fillStyle=RGPX.pal.q;fr(hx+10,hy-5,3,1);fr(hx+11,hy-4,1,1)}   // a small white mark above my own knight (the colour is on the cape, plume and scarf now)
@@ -8688,19 +8908,22 @@ function rdScene(){
   });
   if(fx&&!camp)try{rdAtkFx(x,fr,fx,fxX,fxY,bx,by,bs.width/Z,bs.height/Z,gy)}catch(e){}
   if(link&&!camp)try{rdLinkFx(x,fr,link,fxX,fxY,W,H,soft)}catch(e){}
+  {const cut=!!(link&&!camp&&!soft&&RD_BIG[link.a.c]&&link.a.k!=="miss"&&link.q<330);if(cut)try{rdCutIn(x,link,R)}catch(e){}if(cv.__cut!==cut){cv.__cut=cut;document.body.classList.toggle("rdcut",cut)}}   // the windows laid on the stage step aside for the cut-in
+  if(actP>.05&&actP<.97&&!camp){x.globalAlpha=.75;x.fillStyle=RGPX.pal.e;for(let i=0;i<3;i++)fr(fxX+2-i*5,gy+2-i-(rdBob?1:0),3-i*.6,3-i*.6);x.globalAlpha=1}   // dust under a knight who runs in
+  if(foe&&!camp)try{rdFoeFx(x,fr,foe,bx,by,bs.width/Z,bs.height/Z,gy,4+partyDx,pR+partyDx)}catch(e){}
   const sh=(bossFlash||partyFlash)&&!soft?(Math.floor(now/40)%2?2:-2):0;
   if(cv.__sh!==sh){cv.__sh=sh;cv.style.transform=sh?"translate("+sh+"px,"+(-sh/2)+"px)":""}
   // the bars follow the replay: the boss's bar drops hit by hit, ours when the boss lands its blow
   const bt=bhS+" / "+R.bm,tt=thS+" / "+R.tm;
-  if(cv.__bt!==bt){cv.__bt=bt;$("rdBossHp").textContent=bt;$("rdBossBar").style.width=100*bhS/R.bm+"%"}
-  if(cv.__tt!==tt){cv.__tt=tt;$("rdTeamHp").textContent=tt;$("rdTeamBar").style.width=100*thS/R.tm+"%"}
+  if(cv.__bt!==bt){cv.__bt=bt;$("rdBossHp").textContent=bt;$("rdBossBar").style.width=100*bhS/R.bm+"%";$("rdBossBar").parentNode.style.setProperty("--lag",100*bhS/R.bm+"%")}
+  if(cv.__tt!==tt){cv.__tt=tt;$("rdTeamHp").textContent=tt;$("rdTeamBar").style.width=100*thS/R.tm+"%";$("rdTeamBar").parentNode.style.setProperty("--lag",100*thS/R.tm+"%")}
   // the result lines appear as each part is replayed
   if(L){const ps=document.querySelectorAll("#rdIntent p[data-at]");for(const el of ps){const on=!play||u>=+el.dataset.at;if(el.__on!==on){el.__on=on;el.classList.toggle("wait",!on)}}}
-  document.body.classList.toggle("rdplay",play&&u<rdAnim.end);
+  document.body.classList.toggle("rdplay",play&&u<rdAnim.end);{const cm=!!(G&&G.raid&&G.phase==="play"&&G.raid.ph==="camp");if(document.body.classList.contains("rdcamp")!==cm)document.body.classList.toggle("rdcamp",cm)}
 }
 // the enemies on the way: the boss's picture, smaller (and tinted)
 function rdFoePx(R,face){
-  const E=rdFoe(R),cv=$("rdScene"),Z=cv?cv.width/256:1.5;return RDPX.boss(R.b,face,+(Z*E.sz).toFixed(3),Math.max(0,Math.min(2,R.ei|0)));   // each stage has its own look now (no tint)
+  const E=rdFoe(R),cv=$("rdScene"),Z=1.5*(cv&&cv.width>500?(cv.height>=204?2:1.5):1);return RDPX.boss(R.b,face,+(Z*E.sz).toFixed(3),Math.max(0,Math.min(2,R.ei|0)));   // each stage has its own look now (no tint)
   const src=null;   // drawn at its own size, not shrunk from the boss's picture
   const id="f"+R.b+(R.ei|0)+face;if(RDPX._c[id])return RDPX._c[id];
   const c=document.createElement("canvas");c.width=src.width;c.height=src.height;const x=c.getContext("2d");x.drawImage(src,0,0);
@@ -8710,7 +8933,7 @@ function rdFoePx(R,face){
 function rdPlayLoop(){
   if(rdAnim.raf)return;
   rdAnim.raf=requestAnimationFrame(function rdFr(t){
-    rdAnim.raf=0;if(!G||!G.raid||!mode){document.body.classList.remove("rdplay");return}
+    rdAnim.raf=0;if(!G||!G.raid||!mode){document.body.classList.remove("rdplay");document.body.classList.remove("rdcamp");return}
     if(t-rdAnim.last>=30){rdAnim.last=t;try{rdScene()}catch(e){}}
     if(Date.now()<rdAnim.until)rdAnim.raf=requestAnimationFrame(rdFr);else{try{rdScene();render()}catch(e){}}
   });
@@ -8741,11 +8964,12 @@ function raidRender(){
   const eff=[];if(rdShOf(R,myCid))eff.push("내 숫돌: 숫자 칸 +"+rdShOf(R,myCid));if(R.cr&&R.cr[myCid]&&!(R.st|0))eff.push("내 급소: 이번 턴 피해 1.5배");if(R.trap&&!(R.st|0))eff.push("덫: 이번 턴 적 공격 막음");{const m=rdMo(R,myCid);if(m.bl)eff.push("내 방어 +"+m.bl);if(m.he)eff.push("내 회복 +"+m.he)}if(R.ctr)eff.push("뿔피리: 되받아치기 두 배");
   let h="";
   if(G.phase==="play"&&R.ph==="camp"&&R.camp){
-    const votes=rdCampVotes(R),selfs=rdCampSelfs(R),mine=votes[myCid],own=selfs[myCid],cnt={},dis=seated()?"":" disabled";for(const c in votes)cnt[votes[c]]=(cnt[votes[c]]||0)+1;
-    h=`<p class="rd-say">${R.camp.rest?"쉼터에 닿았어요. 모두 체력을 다 채웠어요. 유물을 챙기고 다음 지역으로 가요. 12턴과 칸 12개를 새로 받아요.":"야영지에서 숨을 돌려요. 잃은 체력의 절반을 되찾았어요."}</p><div class="rd-ih"><b>${R.camp.rest?"쉼터":"야영지"} · 함께 하나, 각자 하나</b><span class="sp"></span><span id="rdClock" class="rd-clock"></span></div><p class="rd-ch">함께 고르기 <small>가장 많이 고른 것, 같으면 방장이 고른 것</small></p><div class="rd-camp">`
+    const votes=rdCampVotes(R),selfs=rdCampSelfs(R),engs=rdCampEngs(R),myE=engs[myCid],cnt={},mine=votes[myCid],own=selfs[myCid],dis=seated()?"":" disabled";for(const c in votes)cnt[votes[c]]=(cnt[votes[c]]||0)+1;
+    h=`<p class="rd-say">${R.camp.rest?"쉼터에 닿았어요. 모두 체력을 다 채웠어요. 유물을 챙기고 다음 지역으로 가요. 12턴과 칸 12개를 새로 받아요.":"야영지에서 숨을 돌려요. 잃은 체력의 절반을 되찾았어요."}</p><div class="rd-ih"><b>${R.camp.rest?"쉼터":"야영지"} · 함께 하나, 강화 하나, 각인 하나</b><span class="sp"></span><span id="rdClock" class="rd-clock"></span></div><p class="rd-ch">함께 고르기 <small>가장 많이 고른 것, 같으면 방장이 고른 것</small></p><div class="rd-camp">`
       +R.camp.o.map(k=>`<button type="button" class="rg-b rd-cp${mine===k?" on":""}" data-camp="${k}"${dis}><b>${RD_CAMP[k].n}</b><small>${RD_CAMP[k].d}</small><i>${cnt[k]?cnt[k]+"명":""}</i></button>`).join("")
       +`</div><p class="rd-ch">내 강화 <small>나만 받는 것</small></p><div class="rd-camp">`
       +(R.camp.s||Object.keys(RD_SELF)).map(k=>`<button type="button" class="rg-b rd-cp${own===k?" on":""}" data-camp="${k}" data-own="1"${dis}><b>${RD_SELF[k].n}</b><small>${RD_SELF[k].d}</small><i></i></button>`).join("")
+      +(R.camp.e?`</div><p class="rd-ch">주사위 각인 <small>내 주사위 한 면에 새겨요. 겹칠 수 있어요</small></p><div class="rd-camp rd-eng">`+R.camp.e.map(k=>`<button type="button" class="rg-b rd-cp${myE===k?" on":""}" data-camp="${k}" data-own="2" data-fc="${k[1]}"${dis}><b>${rdEngTxt(k)}</b><small>${rdEngD(k)}</small><i>${(()=>{const e=R.en&&R.en[myCid]&&R.en[myCid][k[1]];return e&&e[k[0]]?"지금 "+e[k[0]]+"개":""})()}</i></button>`).join("")+`</div>`+rdDiceHtml(R,myCid,R.camp.e,myE)+`<div hidden>`:"")
       +`</div><p class="rd-next">${R.camp.rest&&rdNextB(R.b)?"다음 지역: "+esc(RD_BOSS[rdNextB(R.b)].n)+"의 땅 · 첫 적 "+esc(RD_ROUTE[rdNextB(R.b)][0].n):"다음 적: "+esc((RD_ROUTE[R.b]||RD_ROUTE.boar)[Math.min(2,(R.ei|0)+1)].n)}</p>`;
   }
   else if(G.phase==="play"&&R.ph==="pl")h=(!(R.st|0)?`<p class="rd-say">${esc(E.say)}</p>`:"")+(eff.length?`<p class="rd-eff">${eff.join(" · ")}</p>`:"")+`<div class="rd-ih"><b>${R.t+1}턴 · ${it[1]}</b><span class="sp"></span><span id="rdClock" class="rd-clock"></span></div><p>${(t=>{const i=t.indexOf(". ");return i<0?t:t.slice(0,i+1)+`<span class="rd-x"> ${t.slice(i+2)}</span>`})(rdIntentTxt(it,R.trap&&!(R.st|0),aim,aim.aim?aim.aim.map(c=>esc((G.players.find(p=>p.cid===c)||{}).name||"")).join(", "):"",rdCtr(R)))}</p>${nx?`<p class="rd-next">다음 턴: ${nx[1]}</p>`:`<p class="rd-next">마지막 턴이에요!</p>`}`;
@@ -8757,10 +8981,10 @@ function raidRender(){
     else if(down&&G.phase==="play"&&R.ph!=="camp")st=`<span class="bad">쓰러짐</span>`;
     else if(G.phase!=="play")st=`준 피해 ${R.by[p.cid]||0}`;
     else if(rdPicked(b,R.t)){const c=b.rd.indexOf(R.t);st=`<span class="ok"><span class="lg">결정: </span>${RD_KO[c]}<span class="lg"> · ${rdActTxt(rdAct(c,b.scores[c],g,rdMo(R,p.cid)))}</span></span>`}
-    else if(R.ph==="camp"&&R.camp){const v=rdCampVotes(R)[p.cid],o=rdCampSelfs(R)[p.cid];st=v||o?`<span class="ok">${v?RD_CAMP[v].n:"…"} · ${o?RD_SELF[o].n:"…"}</span>`:"고르는 중"}
+    else if(R.ph==="camp"&&R.camp){const v=rdCampVotes(R)[p.cid],o=rdCampSelfs(R)[p.cid],eg=rdCampEngs(R)[p.cid];st=v||o||eg?`<span class="ok">${v?RD_CAMP[v].n:"…"} · ${o?RD_SELF[o].n:"…"} · ${eg?rdEngTxt(eg):"…"}</span>`:"고르는 중"}
     else if(R.ph!=="pl")st="…";
-    else if(b&&b.rolls>0)st=`<span class="lg">굴리는 중 </span>${b.rolls}/3 · <span class="dc">${b.dice.join(" ")}</span>`;
-    else st=b&&b.rolling?"흔드는 중":"아직 안 굴림";
+    else if(b&&b.rolls>0)st=`<span class="lg">굴리는 중 </span>${b.rolls}/3 · <span class="dc">${b.dice.map(v=>`<i class="rd-d">${v}</i>`).join("")}</span>`;
+    else st=(b&&b.rolling?"흔드는 중":"아직 안 굴림")+` <span class="dc">${'<i class="rd-d e"></i>'.repeat(5)}</span>`;
     if(aimOn&&aim.aim&&aim.aim.includes(p.cid)&&!away&&!down)st=`<span class="bad">노림 -${aim.each}</span> `+st;
     const lk=rdLookIn(R,p.cid,G.players.indexOf(p));
     const hp=R.hp?Math.max(0,R.hp[p.cid]|0):0,hm=R.hm?R.hm[p.cid]|0:0;
@@ -8769,7 +8993,8 @@ function raidRender(){
   rdScene();
   if(G.phase==="play"){
     const mine=seated()?boardOf(myCid):null;
-    $("statusMain").textContent=!seated()?"관전 중 · 채팅은 함께 할 수 있어요":R.ph==="camp"?(R.camp&&R.camp.rest?"쉼터":"야영지")+" · 함께 하나, 각자 하나":R.ph!=="pl"?"결과를 보는 중":!rdUp(R,myCid)?"쓰러졌어요 · 다음 쉼터에서 다시 일어나요":rdPicked(mine,R.t)?"결정했어요 · 다른 대원을 기다리는 중":`원정 ${R.t+1}턴 / 12 · 굴리고 칸 하나를 골라요`;
+    {const cm=R.ph==="camp"&&G.phase==="play";if(document.body.classList.contains("rdcamp")!==cm)document.body.classList.toggle("rdcamp",cm)}
+    $("statusMain").textContent=!seated()?"관전 중 · 채팅은 함께 할 수 있어요":R.ph==="camp"?(R.camp&&R.camp.rest?"쉼터":"야영지")+" · 함께 하나, 강화 하나, 각인 하나":R.ph!=="pl"?"결과를 보는 중":!rdUp(R,myCid)?"쓰러졌어요 · 다음 쉼터에서 다시 일어나요":rdPicked(mine,R.t)?"결정했어요 · 다른 대원을 기다리는 중":`원정 ${R.t+1}턴 / 12 · 굴리고 칸 하나를 골라요`;
   }
   rdActsRender();
   rdBoards();
@@ -9777,7 +10002,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="rd-2026-12-05a";
+const APP_VER="rd-2026-12-07c";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
