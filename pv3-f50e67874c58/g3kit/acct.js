@@ -21,7 +21,7 @@ function paint(){
   if(NODB){box.innerHTML='<span class="g3aWho dim">서버를 쓰지 않는 시험 주소예요.</span>';return;}
   var h;
   if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span></div><div class="g3aBtns"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="rank">순위</button></div>';
-  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aLink" data-a="use">통계</button><a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
+  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aLink" data-a="use">통계</button><button class="g3aLink" data-a="wrap">결산</button><a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
     '<div class="g3aBtns g3aB4"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="rank">순위</button></div>';
   if(box._h!==h){box._h=h;box.innerHTML=h;}
 }
@@ -35,6 +35,7 @@ function click(e){
   else if(a==="fr") openFriends();
   else if(a==="rank") openRank();
   else if(a==="use") openUse();
+  else if(a==="wrap") openWrapEarly();
 }
 /* ── 팝업 틀 ── */
 function pop(title,body){
@@ -432,6 +433,12 @@ function nickEdit(b){
 
 /* ── 관리자: 이용 통계(최근 14일, 모든 게임). admin_usage2 는 관리자만 읽을 수 있음 ── */
 var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",blackjack:"블랙잭",holdem:"홀덤"};
+/* 관리자: 연말 결산을 기간(12/20~1/15) 전에도 지금 데이터로 열어 봄. 첫 화면이 아니면 첫 화면 ?wrap=연도 로 이동 */
+function openWrapEarly(){
+  var d=new Date(),yr=d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
+  if(window.G3WRAP){window.G3WRAP.open(yr);return;}
+  var m=location.pathname.match(/^\/pv3-[^\/]+\//);location.href=(m?m[0]+"lounge/":"/")+"?wrap="+yr;
+}
 function openUse(){
   var b=pop("이용 통계 (최근 14일)",note("숫자를 모으는 중…"));
   rpc("admin_usage2",{days:14}).then(function(L){
