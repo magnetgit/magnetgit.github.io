@@ -1,0 +1,24 @@
+/* 계정 줄(acct.js) */
+.g3aBar{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.g3aTop{display:flex;align-items:center;gap:8px;min-height:24px}
+.g3aWho{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g3aLv{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#3a4a5c;color:#dfe8f2}
+.g3aLinks{display:flex;gap:10px;font-size:12px}.g3aLinks a,.g3aLink{color:var(--dim);background:none;border:0;padding:0;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.g3aBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g3aBtns .btn{padding:7px 4px;white-space:nowrap}
+.g3aDot{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:var(--acc-ink);font-size:11px;margin-left:2px}
+#g3a{position:fixed;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(6,9,13,.72)}
+#g3a[hidden]{display:none}
+.g3aPop{max-height:92vh}.g3aHead{display:flex;align-items:center;gap:8px}.g3aHead h1{flex:1}
+.g3aBody{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.g3aBody a{color:var(--acc)}
+.g3aQh{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.g3aQ{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.g3aQ li{display:grid;grid-template-columns:1fr auto;gap:4px 8px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
+.g3aQ li.got{opacity:.6}.g3aQ li.done{border:1px solid var(--acc)}
+.g3aQ .qn small{display:block;color:var(--dim);font-size:12px}.g3aQ .qn a{font-size:12px;margin-left:6px}
+.g3aQ .qr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px}
+.g3aQ .qb{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.g3aQ .qb i{display:block;height:100%;background:var(--acc)}
+.g3aStat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g3aStat div{background:rgba(255,255,255,.05);border-radius:10px;padding:10px;text-align:center}
+.g3aStat b{display:block;font-size:18px;font-family:var(--score-font)}.g3aStat span{font-size:12px;color:var(--dim)}
+.g3aDet summary{cursor:pointer;color:var(--dim);font-size:13px;padding:4px 0}
+.g3aTitles,.g3aTabs{display:flex;flex-wrap:wrap;gap:6px}
