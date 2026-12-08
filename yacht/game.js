@@ -487,10 +487,27 @@ var LK={},SHOP={tab:"dice",items:null,owned:{},eq:{dice:null,felt:null},sel:{dic
 function lookOf(s){
   if(!G||!G.g||!G.g.P[s]) return myLook();
   var id=G.g.P[s].id,u=null;G.players.forEach(function(p){if(p.id===id)u=p.u;});
-  if(id===me&&acct) u=acct.uid;
+  if(id===me) return myLook();
   var l=u&&LK[u];return l?{dice:l.dice||null,felt:l.felt||null}:{dice:null,felt:null};
 }
-function myLook(){var l=acct&&LK[acct.uid];return l?{dice:l.dice||null,felt:l.felt||null}:{dice:null,felt:null};}
+function myLook(){var l=acct&&LK[acct.uid],o=l?{dice:l.dice||null,felt:l.felt||null}:{dice:null,felt:null};if(!o.felt&&SITE.felt)o.felt=SITE.felt;return o;}
+/* 라운지에서 고른 사이트 테마(배경 장면·색)와 배경 음악: profiles.eq_theme / eq_bgm 그대로 */
+var SITE={theme:"",bgm:"",felt:null};
+function siteApply(){
+  var info=window.YTHEME&&SITE.theme?window.YTHEME.info(SITE.theme):null;
+  var scene=window.YTHEME?window.YTHEME.apply(info?SITE.theme:""):false;
+  YV.setBackdrop(scene);
+  SITE.felt=info&&info.felt?{a:info.felt[0],b:info.felt[1]}:null;
+  var B=window.YBGM,k=SITE.bgm&&B&&B.has(SITE.bgm)?SITE.bgm:info&&info.bgm&&B&&B.has(info.bgm)?info.bgm:"";
+  SND.play(k?"lg_"+k:"yacht");
+  if(!G&&$("look").hidden)YV.setLook(myLook());
+}
+function siteLoad(){
+  if(Q.has("debug")&&(Q.has("site")||Q.has("bgm"))){SITE.theme=Q.get("site")||"";SITE.bgm=Q.get("bgm")||"";siteApply();return;}
+  if(NODB||!acct)return;
+  N.sb().then(function(c){return c.from("profiles").select("eq_theme,eq_bgm").eq("id",acct.uid).single();}).then(function(r){var d=r&&r.data;if(!d)return;
+    SITE.theme=d.eq_theme?String(d.eq_theme).replace(/^th_/,""):"";SITE.bgm=d.eq_bgm?String(d.eq_bgm).replace(/^bg_/,""):"";siteApply();},function(){});
+}
 function fetchLooks(){
   if(NODB||!G) return;
   var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0)ids.push(p.u);});
@@ -665,9 +682,9 @@ function fitPad(){
 }
 window.G3CHAT.init({cid:me,name:myName,say:say});
 if(window.G3ACCT) window.G3ACCT.init({game:"yacht",mount:$("acctBar"),nick:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;myLookLoad().then(function(){if(!G&&$("look").hidden)YV.setLook(myLook());});shopLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){if(!a)return;acct=a;siteLoad();myLookLoad().then(function(){if(!G&&$("look").hidden)YV.setLook(myLook());});shopLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("yacht");sndLabel();
-YV.init($("cv")).then(function(){fitPad();YV.setLook(myLook());paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+YV.init($("cv")).then(function(){fitPad();if(Q.has("debug")&&(Q.has("site")||Q.has("bgm")))siteLoad();YV.setLook(myLook());paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {seat:viewSeat,shown:shown,yv:YV.state()};},me:me,sent:function(){return sent;},roll:rollNow,hold:toggleHold,score:scoreNow,seat:myPi};
