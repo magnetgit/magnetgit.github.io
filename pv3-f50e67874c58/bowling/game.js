@@ -98,9 +98,11 @@ function tick(G,ctx){
     if(p.bot){
       if(!BV.ready()) continue;
       var b=botAt[ci],key=G.gid+":"+c.rolls.length;
-      if(!b||b.key!==key){var up=D.state(c).up,in_=PH.botInput(up,p.bot,Math.random),s=PH.make(up);PH.throwBall(s,in_);
-        botAt[ci]={key:key,up:up,in:in_,s:s,at:now+(c.rolls.length?BOT_MS:BOT_MS*.4)+Math.random()*BOT_MS*.3};continue;}
-      if(now>=b.at&&b.s.phase==="done"){if(doRoll(G,ci,b.in,PH.standing(b.s)&b.up))ch=true;}
+      if(!b||b.key!==key){var up=D.state(c).up,in_=PH.botInput(up,p.bot,Math.random);
+        var nb=botAt[ci]={key:key,up:up,in:in_,res:null,at:now+(c.rolls.length?BOT_MS:BOT_MS*.4)+Math.random()*BOT_MS*.3};
+        /* 봇의 공은 화면과 따로(워커에서) 계산합니다 */
+        (function(nb){PH.ask(nb.in,nb.up,false).then(function(r){nb.res=r.up;});})(nb);continue;}
+      if(now>=b.at&&b.res!=null){if(doRoll(G,ci,b.in,b.res&b.up))ch=true;}
     }else{
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
@@ -111,12 +113,6 @@ function tick(G,ctx){
   if(ch) stamp(G,now);
   return ch;
 }
-/* 봇의 공은 조금씩 나눠 계산합니다(한꺼번에 하면 화면이 끊깁니다) */
-setInterval(function(){
-  if(!room||!room.isHost()||!G||G.phase!=="play") return;
-  var t0=performance.now(),k,b;
-  for(k in botAt){b=botAt[k];while(b.s&&b.s.phase!=="done"){PH.step(b.s);if(performance.now()-t0>4)return;}}
-},25);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
 /* 공 무게: 사람마다 두 개를 골라 두고(대기실), 던질 때마다 둘 중 하나를 씁니다. 이 기기에 기억 */
 var WT=PH.WT,WNOTE={1:"아주 가벼움",2:"가벼움",3:"보통",4:"무거움",5:"아주 무거움"};
