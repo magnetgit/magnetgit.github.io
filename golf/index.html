@@ -41,6 +41,8 @@
     <div id="rPlayers" class="plist"></div>
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>놀이 방식</h2>
+      <div class="seg" id="oBump"><button data-v="0">일반 골프</button><button data-v="1">공 날리기</button></div>
       <h2>코스</h2>
       <div class="seg" id="oMode"><button data-v="meadow">초원 3홀</button><button data-v="coast">바닷가 3홀</button><button data-v="autumn">단풍 3홀</button><button data-v="all">9홀</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
@@ -87,19 +89,19 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="course.js?v=1208-0055"></script>
-<script src="engine.js?v=1208-0055"></script>
-<script src="phys.js?v=1208-0055"></script>
+<script src="course.js?v=1209-bump"></script>
+<script src="engine.js?v=1209-bump"></script>
+<script src="phys.js?v=1209-bump"></script>
 <script src="../g3kit/net.js?v=1208-watch-live2"></script>
 <script src="../g3kit/pvgate.js?v=1208-0055"></script>
 <script src="../g3kit/nick.js?v=1208-fr-live"></script>
 <script src="../g3kit/snd.js?v=1208-0055"></script>
-<script src="bgm.js?v=1208-0055"></script>
+<script src="bgm.js?v=1209-bump"></script>
 <script src="../g3kit/stickers.js?v=1208-0055"></script>
 <script src="../g3kit/deco.js?v=1208-nm-live"></script>
 <script src="../g3kit/chat.js?v=1208-deco-live"></script>
-<script src="view.js?v=1208-0055"></script>
-<script src="game.js?v=1208-watch-live2"></script>
+<script src="view.js?v=1209-bump"></script>
+<script src="game.js?v=1209-bump"></script>
 <script src="../g3kit/acct.js?v=1208-rgw-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"golf",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
