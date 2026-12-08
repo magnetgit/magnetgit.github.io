@@ -188,7 +188,7 @@ var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1};
 var LATE={yacht:1};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임(새 점수판으로 1라운드부터) */
 var MAXG={ludo:4};
 var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/old.html",blackjack:"/blackjack/",holdem:"/holdem/"};
-var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],seen:{},first:true,last:"",open:false};
+var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],all:[],seen:{},first:true,last:"",open:false,ls:[],tm:0};
 try{FR.away=localStorage.getItem("yd-away")==="1";}catch(e){}
 var HNS=N.NS==="live"?"":N.NS;   /* 옛 라운지의 방 목록 구분과 같은 값(본 서버 "", 미리보기 "pv") */
 function dn(n,u){return window.G3DECO&&isU(u)?window.G3DECO.nameHTML(n,u):esc(n);}   /* 칭호·닉네임 효과 */
@@ -221,27 +221,55 @@ function where(){
 }
 function myInfo(){var w=where();return {name:String(acc.name||"").slice(0,12),uid:acc.uid,where:w.where,g:w.g,away:FR.away,rc:"",ns:HNS,at:Date.now(),v3:1,r3:w.r3,j3:w.j3,w3:w.w3,s3:w.s3};}
 function lcTrack(){
-  if(!FR.ch||!FR.ready) return;var i=myInfo(),k=JSON.stringify([i.name,i.where,i.away,i.r3,i.j3,i.w3]);if(k===FR.last) return;FR.last=k;
+  if(!FR.ch||!FR.ready||!acc) return;var i=myInfo(),k=JSON.stringify([i.name,i.where,i.away,i.r3,i.j3,i.w3]);if(k===FR.last) return;FR.last=k;
   Promise.resolve(FR.ch.track(i)).then(function(r){if(r!=="ok"&&FR.last===k)FR.last="";},function(){if(FR.last===k)FR.last="";});
 }
-function lcStart(){
-  if(!frOk()||FR.ch) return;
+/* "lounge" 채널에 들어가기. 로그인하면 내 위치도 알리고(lcTrack), 손님은 듣기만 합니다(첫 화면 카드의 "게임 중" 표시용). */
+function lcJoin(){
+  if(NODB||N.MODE!=="rt"||FR.ch) return;
+  FR.ch=true;
   N.sb().then(function(c){
     FR.ch=c.channel("lounge",{config:{presence:{key:N.cid()}}});
     FR.ch.on("presence",{event:"sync"},function(){
-      var st=FR.ch.presenceState(),a=[];
-      for(var k in st){var x=st[k]&&st[k][st[k].length-1];if(x&&isU(x.uid))a.push({cid:k,uid:x.uid,name:String(x.name||"?").slice(0,12),where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,ns:typeof x.ns==="string"?x.ns:"",v3:x.v3===1,
-        rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)?x.rc:"",r3:typeof x.r3==="string"&&/^[A-Z0-9]{5}$/.test(x.r3)?x.r3:"",j3:x.j3===1,w3:x.w3===1,s3:typeof x.s3==="string"?x.s3.slice(0,6):""});}
-      FR.people=a;if(FR.open)frRender();
+      var st=FR.ch.presenceState(),a=[],b=[];
+      for(var k in st){var x=st[k]&&st[k][st[k].length-1];if(!x)continue;
+        var p={cid:k,uid:isU(x.uid)?x.uid:null,name:String(x.name||"?").slice(0,12),where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,ns:typeof x.ns==="string"?x.ns:"",v3:x.v3===1,
+        rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)?x.rc:"",r3:typeof x.r3==="string"&&/^[A-Z0-9]{5}$/.test(x.r3)?x.r3:"",j3:x.j3===1,w3:x.w3===1,s3:typeof x.s3==="string"?x.s3.slice(0,6):""};
+        b.push(p);if(p.uid)a.push(p);}
+      FR.people=a;FR.all=b;if(FR.open)frRender();lsEmit();
     });
     FR.ch.on("broadcast",{event:"freq"},function(m){frOnSay("freq",m&&m.payload);});
     FR.ch.on("broadcast",{event:"fok"},function(m){frOnSay("fok",m&&m.payload);});
     FR.ch.subscribe(function(s){if(s==="SUBSCRIBED"){FR.ready=true;FR.last="";lcTrack();}});
-  });
+  },function(){FR.ch=null;});
+}
+function lcStart(){
+  if(!frOk()||FR.tm) return;FR.tm=1;
+  lcJoin();FR.last="";lcTrack();
   setInterval(lcTrack,1000);
   setInterval(function(){if(!document.hidden&&Date.now()-FR.loaded>30000)frLoad();},10000);
   setInterval(function(){if(FR.open)frRender();},5000);
 }
+/* ── 지금 게임 중인 사람 수(첫 화면 게임 카드용). 친구가 아니어도, 손님이어도(옛 화면은 손님도 알림) 셉니다.
+   카드 키: yacht·onecard·darts·bowling·golf·pool·ludo, 그리고 rogue(요트 로그라이크 혼자)·raid(주사위 원정대).
+   play = 판을 하는 중(혼자·봇전 포함), wait = 방에서 시작을 기다리는 중. 같은 사람(계정, 없으면 기기)은 한 번만. ── */
+function liveOf(x){
+  var w=x.where||"",k,st=null;
+  if(/로그라이크/.test(w)) return {k:"rogue",st:/(하는|플레이) 중$/.test(w)?"play":null};
+  if(x.g==="raid") k="raid";else if(G3G[x.g]) k=x.g;else return null;
+  if(x.v3) st=x.s3==="play"||x.s3==="solo"?"play":x.s3==="lobby"?"wait":x.s3==="priv"?(/게임 중$/.test(w)?"play":/기다리는 중$/.test(w)?"wait":null):null;
+  else st=/(하는 중|게임 중|봇전 중)$/.test(w)?"play":null;
+  return st?{k:k,st:st}:null;
+}
+function liveCount(){
+  var r={},seen={};
+  FR.all.forEach(function(x){var v=liveOf(x);if(!v)return;
+    var id=v.k+"|"+(x.uid||x.cid),c=r[v.k]||(r[v.k]={play:0,wait:0,names:[]});
+    if(seen[id]){if(seen[id]==="wait"&&v.st==="play"){seen[id]="play";c.wait--;c.play++;}return;}
+    seen[id]=v.st;c[v.st]++;if(x.uid&&c.names.indexOf(x.name)<0)c.names.push(x.name);});
+  return r;
+}
+function lsEmit(){if(!FR.ls.length)return;var r=liveCount();FR.ls.forEach(function(f){try{f(r);}catch(e){}});}
 function frSay(ev,to){try{if(FR.ch)FR.ch.send({type:"broadcast",event:ev,payload:{to:to,from:acc.uid,name:acc.name||""}});}catch(e){}}
 function frOnSay(ev,p){
   if(!p||!acc||p.to!==acc.uid||!isU(p.from)) return;
@@ -457,7 +485,9 @@ window.G3ACCT={
     if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();useStart();
     /* 친구 목록의 난입하기로 왔으면 주소의 표시(fj)는 지움(게임은 이미 읽었음) */
     if(N.Q.has("fj")){var q=new URLSearchParams(location.search);q.delete("fj");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}},
-  quest:openQuest,my:openMy,friends:openFriends,_fr:FR,rank:openRank,login:openLogin,refresh:load
+  quest:openQuest,my:openMy,friends:openFriends,_fr:FR,
+  /* 첫 화면 카드: f(r) 를 접속 상태가 바뀔 때마다 부름. r = {yacht:{play,wait,names},...} */
+  onLive:function(f){FR.ls.push(f);lcJoin();f(liveCount());},rank:openRank,login:openLogin,refresh:load
 };
 window.addEventListener("g3deco",function(){if(box){box._h="";paint();}if(FR.open)frRender();if(RK.re)RK.re();});
 })();
