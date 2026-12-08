@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-1000">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1208-why">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1208-use">
+<link rel="stylesheet" href="../g3kit/wrap.css?v=1208-use">
 <link rel="stylesheet" href="lounge.css?v=1208-1000">
 <meta name="description" content="친구들과 가입 없이 바로 하는 요트 다이스, 원카드, 다트, 주사위 원정대">
 <script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -261,7 +262,8 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
 <script src="../g3kit/stickers.js?v=1208-1000"></script>
 <script src="../g3kit/chat.js?v=1208-1000"></script>
 <script src="../g3kit/deco.js?v=1208-nm"></script>
-<script src="../g3kit/acct.js?v=1208-s3"></script>
+<script src="../g3kit/acct.js?v=1208-use2"></script>
+<script src="../g3kit/wrap.js?v=1208-use"></script>
 <script>/* 게임 고르는 첫 화면에도 게임 안과 같은 계정 줄과 채팅 */
 (function(){
 var N=window.G3NET,me=N.cid(),name="손님";try{name=localStorage.getItem("g3-name")||name;}catch(e){}
@@ -270,6 +272,7 @@ window.G3CHAT.init({cid:me,name:function(){return name;},say:say});
 N.account().then(function(a){if(a)name=a.name;});
 var mount=document.getElementById("acctMount");
 window.G3ACCT.init({game:"lounge",mount:mount,nick:function(){return name;},say:say});
+if(window.G3WRAP) window.G3WRAP.init({mount:mount});
 })();</script>
 <div id="lgMsg" hidden></div>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
