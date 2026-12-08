@@ -21,7 +21,7 @@ table.sheet thead th .nk::before,table.sheet thead th .nk::after{display:none}
 .ttl.t-gold{color:#4a3200;border-color:#c79a2a;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%),linear-gradient(180deg,#fff1b8,#e2b443);background-size:260% 100%,100% 100%;animation:sweep 2.8s linear infinite}
 /* legend: flowing rainbow with a glow */
 .ttl.t-legend{color:#fff;border:0;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.35);background:linear-gradient(90deg,#6d28d9,#db2777,#f59e0b,#10b981,#6d28d9);background-size:300% 100%;animation:nkflow 4s linear infinite;box-shadow:0 0 10px rgba(219,39,119,.55)}
-stars twinkling on both sides */
+/* stars twinkling on both sides */
 .ttl.t-god{position:relative;color:#ffe08a;font-weight:800;letter-spacing:.02em;padding:0 17px;border:0;text-shadow:0 0 6px rgba(255,214,110,.8);
   background:linear-gradient(110deg,transparent 30%,rgba(255,226,140,.45) 46%,transparent 62%),linear-gradient(180deg,#2a1d06,#050402);background-size:260% 100%,100% 100%;
   animation:sweep 2.4s linear infinite,godGlow 1.8s ease-in-out infinite alternate}
@@ -33,10 +33,10 @@ stars twinkling on both sides */
 .sitem .pv .ttl[class*="ts-"]{padding-left:calc(10px + var(--tpl,0px));padding-right:calc(10px + var(--tpr,0px))}
 /* 새벽반: night sky turning to sunrise */
 .ttl.ts-dawn{color:#fff;border:0;background:linear-gradient(90deg,#27325e,#6a4c93 45%,#f08a5d 85%,#ffc56b)}
-a clover */
+/* a clover */
 .ttl.ts-lucky{color:#1f6b35;border-color:#5cbf74;background:linear-gradient(180deg,#f1fff4,#d3f5dc);--tpl:12px}
 .ttl.ts-lucky::before{content:"✤";position:absolute;left:6px;top:50%;translate:0 -52%;color:#2e9a4c;font-size:.95em}
-petals drifting through */
+/* petals drifting through */
 .ttl.ts-sakura{color:#8a1f4b;border-color:#f39ab8;background:radial-gradient(circle at 12% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 88% 70%,#fff 0 1.5px,transparent 2px),linear-gradient(90deg,#ffe6ef,#ffc4d8 50%,#ffe6ef)}
 .ttl.ts-sakura::before,.ttl.ts-sakura::after{content:"";position:absolute;top:-6px;width:5px;height:4px;border-radius:60% 40% 60% 40%;background:#ff8fb6;animation:ttPetal 3.2s linear infinite}
 .ttl.ts-sakura::before{left:22%}
@@ -51,44 +51,44 @@ petals drifting through */
 /* 봇 사냥꾼: hunter green with a sight that sweeps */
 .ttl.ts-hunter{color:#d7ff8a;border:1px solid #5d7a2c;background:repeating-linear-gradient(135deg,#2c3a1c 0 6px,#34451f 6px 12px);--tpl:12px}
 .ttl.ts-hunter::before{content:"◎";position:absolute;left:5px;color:#ff5a4a;animation:ttAim 2.4s ease-in-out infinite}
-a light swell */
+/* a light swell */
 .ttl.ts-yacht{color:#ffd36a;border:1px solid #c9a043;background:linear-gradient(180deg,#1d4a7a,#0f2a4d);--tpl:13px}
 .ttl.ts-yacht::before{content:"⚓";position:absolute;left:5px;animation:ttBob 2.6s ease-in-out infinite}
-an upward arrow */
+/* an upward arrow */
 .ttl.ts-comeback{color:#fff;border:0;text-shadow:0 1px 2px rgba(120,20,0,.6);background:linear-gradient(0deg,#c2185b,#ff5a1f 45%,#ffb340);background-size:100% 200%;animation:ttRise 1.4s ease-in-out infinite alternate;--tpl:12px}
 .ttl.ts-comeback::before{content:"⤴";position:absolute;left:5px;font-weight:900}
-light moving over its facets */
+/* light moving over its facets */
 .ttl.ts-jewel{color:#fff;border:1px solid #9be7ff;text-shadow:0 1px 2px rgba(0,30,60,.6);background:conic-gradient(from 30deg at 30% 50%,#0e7490,#22d3ee,#6d28d9,#0e7490,#14b8a6,#0e7490);--tpr:11px}
 .ttl.ts-jewel::after{content:"◆";position:absolute;right:5px;color:#e0fbff;animation:twinkle 1.6s ease-in-out infinite}
 .ttl.ts-jewel::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);transform:translateX(-120%);animation:dxSweep 3s ease-in-out infinite}
-a die */
+/* a die */
 .ttl.ts-legend{color:#ffe7a3;font-weight:800;border:2px solid #b8862b;outline:1px solid #5a3a12;background:radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);--tpl:15px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ttl.ts-legend::before{content:"";position:absolute;left:6px;top:50%;margin-top:-5.5px;width:11px;height:11px;border-radius:3px;background:radial-gradient(circle,#1c2422 0 1.2px,transparent 1.5px) 0 0/50% 50%,#fbf8f1;box-shadow:0 1px 2px rgba(0,0,0,.5);animation:ttRoll 3s ease-in-out infinite}
-the four suits going by */
+/* the four suits going by */
 .ttl.ts-cardking{color:#ffd36a;font-weight:800;border:1px solid #d4a63a;background:linear-gradient(135deg,#120606,#5a0f14 55%,#120606);--tpl:15px;--tpr:15px;text-shadow:0 0 6px rgba(255,200,90,.5)}
 .ttl.ts-cardking::before{content:"♛";position:absolute;left:6px;color:#ffd36a}
 .ttl.ts-cardking::after{content:"♠";position:absolute;right:6px;animation:ttSuits 2.4s steps(1) infinite}
-glitching */
+/* glitching */
 .ttl.ts-cyber{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-weight:800;letter-spacing:.06em;color:#e9ffff;border:0;border-radius:0;--tpl:5px;--tpr:5px;
   background:linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6) border-box;border:1.5px solid transparent;
   clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);text-shadow:-1px 0 #ff2bd6,1px 0 #39f3ff;animation:ttGlitch 3.6s steps(1) infinite}
 .ttl.ts-cyber::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(57,243,255,.12) 0 1px,transparent 1px 3px);pointer-events:none}
 .ttl.ts-cyber::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;color:#39f3ff;clip-path:inset(0 0 100% 0);animation:ttSlice 3.6s steps(1) infinite}
-the richer its effect ---------- */
+/* the richer its effect ---------- */
 /* gold titles (150~160P): a soft golden rim light */
 .ttl.ts-yacht,.ttl.ts-comeback,.ttl.ts-jewel{box-shadow:0 0 0 1px rgba(255,224,140,.4),0 0 7px rgba(255,200,90,.45)}
-a breathing halo */
+/* a breathing halo */
 .ttl.ts-legend,.ttl.ts-cardking{font-size:12px;line-height:1.6}
 .ttl.ts-legend{background:linear-gradient(110deg,transparent 38%,rgba(255,240,180,.6) 50%,transparent 62%) 140% 0/260% 100% no-repeat,radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);animation:sweep 3.2s linear infinite,ttHaloG 2s ease-in-out infinite alternate}
 .ttl.ts-cardking{background:linear-gradient(110deg,transparent 38%,rgba(255,214,130,.55) 50%,transparent 62%) 140% 0/260% 100% no-repeat,linear-gradient(135deg,#120606,#5a0f14 55%,#120606);animation:sweep 3.2s linear infinite,ttHaloR 2s ease-in-out infinite alternate}
 /* god titles (450~500P): the largest and the liveliest */
 .ttl.t-god{font-size:12.5px;line-height:1.7}
-glitch slices and a blinking cursor */
+/* glitch slices and a blinking cursor */
 .ttl.ts-cyber{clip-path:none;border:2px solid transparent;--tpl:7px;--tpr:17px;
   background:linear-gradient(100deg,transparent 42%,rgba(120,250,255,.6) 50%,transparent 58%) 140% 0/260% 100% no-repeat,repeating-linear-gradient(0deg,rgba(57,243,255,.14) 0 1px,transparent 1px 3px) padding-box,linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6,#fff36b,#39f3ff) border-box;
   animation:ttGlitch 3.6s steps(1) infinite,ttScan 2.6s linear infinite,ttNeon 1.5s ease-in-out infinite alternate}
 .ttl.ts-cyber::before{content:"▮";inset:auto;right:6px;top:50%;margin-top:-.78em;background:none;color:#fff36b;text-shadow:0 0 6px #fff36b;animation:ttBlink 1s steps(1) infinite}
-at most a slow drift */
+/* at most a slow drift */
 .nk-sunset{background:linear-gradient(90deg,#ff7a59,#ffb04f 50%,#c2478f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nk-ice{background:linear-gradient(100deg,#4aa8e8,#bfeeff 35%,#4aa8e8 55%,#9fe2ff 80%,#4aa8e8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 5s linear infinite;filter:drop-shadow(0 0 3px rgba(120,210,255,.55))}
 .nk-ice::after{content:"❄";display:inline-block;font-size:.7em;margin-left:.2em;-webkit-text-fill-color:#6cc6f5;animation:nkSpin 7s linear infinite}
@@ -99,7 +99,7 @@ at most a slow drift */
 .nk-toxic::after{content:"☣";font-size:.8em;margin-left:.15em;color:#8fe83a}
 .nk-thunder{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8),1px 1px 0 #6a4a00;animation:nkBolt 3.2s steps(1) infinite}
 .nk-thunder::after{content:"⚡";font-size:.8em;margin-left:.1em}
-and a moving ornament */
+/* and a moving ornament */
 .nk-lava{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(90deg,#ffd24a,#ff7a1a,#c21807,#ff9d2e,#ffd24a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 3.5s linear infinite;filter:drop-shadow(0 0 4px rgba(255,90,20,.8))}
 .nk-lava::before{content:"";position:absolute;inset:-5px -9px;z-index:-1;border-radius:999px;background:radial-gradient(60% 75% at 50% 62%,rgba(255,80,10,.5),transparent 75%);animation:nkPulse 1.5s ease-in-out infinite alternate}
 .nk-lava::after{content:"•";position:absolute;right:-.28em;bottom:.2em;font-size:.7em;-webkit-text-fill-color:#ffb347;text-shadow:0 0 5px #ff6a1a;animation:nkEmber 1.7s ease-out infinite}
@@ -111,11 +111,11 @@ and a moving ornament */
 .nk-royal::before{content:"♛";display:inline-block;margin-right:.18em;font-size:.82em;-webkit-text-fill-color:#f2c744;text-shadow:0 0 6px rgba(255,205,90,.9);animation:nkBob 2.2s ease-in-out infinite}
 .nk-royal::after{content:"✦";position:absolute;right:-.6em;top:-.42em;font-size:.55em;-webkit-text-fill-color:#fff6c8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.nk-ice,.nk-candy,.nk-toxic,.nk-thunder,.nk-lava,.nk-holo,.nk-royal,.nk-lava::before,.nk-lava::after,.nk-holo::after,.ttl.ts-cyber,.ttl.ts-legend,.ttl.ts-cardking{animation:none}}
-and leave air around them in the chats */
+/* and leave air around them in the chats */
 .plink:has(.nk[class*="nk-"]){overflow:visible;vertical-align:baseline}
 .nk-aurora,.nk-lava,.nk-royal{margin:0 .55em 0 .2em}
 .nk-holo{margin:0 .3em}
-never sold) ---------- */
+/* never sold) ---------- */
 /* Lv 5 title 별지기 */
 .ttl.ts-lvstar{color:#eaf2ff;border:1px solid #9fc0ff;--tpl:13px;text-shadow:0 0 6px rgba(160,200,255,.8);box-shadow:0 0 0 1px rgba(160,200,255,.3),0 0 8px rgba(120,170,255,.5);
   background:radial-gradient(circle at 18% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 46% 78%,#cfe0ff 0 .7px,transparent 1.3px),radial-gradient(circle at 72% 24%,#fff 0 .9px,transparent 1.5px),radial-gradient(circle at 90% 70%,#fff 0 .7px,transparent 1.3px),linear-gradient(135deg,#0c1638,#27407f 55%,#0c1638)}
@@ -132,7 +132,7 @@ never sold) ---------- */
 @media (prefers-reduced-motion:reduce){.nk-rainbow,.nk-aurora,.nk-aurora::before,.nk-aurora::after,.ttl.t-gold,.ttl.t-legend,.ttl.t-god,.ttl.t-god::before,.ttl.t-god::after{animation:none}}
 .sitem .pv .ttl{margin:0;font-size:13px;padding:2px 10px}
 .pid .ttl{margin-left:0}
-숨겨진 탭). 모양은 그대로 */
+/* 숨겨진 탭). 모양은 그대로 */
 :is(.nk,.ttl).fxoff,:is(.nk,.ttl).fxoff::before,:is(.nk,.ttl).fxoff::after,html.fxhide :is(.nk,.ttl),html.fxhide :is(.nk,.ttl)::before,html.fxhide :is(.nk,.ttl)::after{animation-play-state:paused!important}
 /* themed nicknames (shop) */
 .nk-sakura{background:linear-gradient(90deg,#ff7aa8,#ffb3cf,#e0457b,#ff9cc0,#ff7aa8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 5s linear infinite}
@@ -173,12 +173,12 @@ never sold) ---------- */
 /* 원정대 칭호 2개 */
 .ttl.ts-rdhunt{color:#f3e6c8;border:1px solid #7a4a2a;background:linear-gradient(180deg,#4a2c22,#2b1a1a);--tpl:15px;box-shadow:inset 0 1px 0 rgba(217,160,90,.35)}
 .ttl.ts-rdhunt::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:9px;margin-top:-5px;border-radius:0 100% 0 100%;background:linear-gradient(160deg,#fffaf0,#d9c79a);box-shadow:0 0 0 .5px #4a2c22}
-위로 일렁이는 불꽃(::after). 시안: 보상-미리보기/용테마시안 */
+/* 위로 일렁이는 불꽃(::after). 시안: 보상-미리보기/용테마시안 */
 .ttl.ts-rdslay{overflow:visible;--tpl:12px;--tpr:2px;margin-left:21px;margin-right:17px;line-height:1.86;font-weight:800;color:#fff0c2;border:1px solid #e8b04a;text-shadow:0 1px 0 #2a0406,0 0 3px #2a0406,0 0 5px #2a0406;--sc:radial-gradient(circle at 50% -1px,transparent 0 3.3px,rgba(20,2,4,.75) 3.5px 4.1px,transparent 4.3px);--hl:radial-gradient(circle at 50% 0,rgba(255,170,110,.5) 0 1.4px,transparent 3px);--tu:conic-gradient(from -24deg at 50% 100%,#fffaf0 0 48deg,transparent 48deg);--td:conic-gradient(from 156deg at 50% 0,#fffaf0 0 48deg,transparent 48deg);background:radial-gradient(ellipse 1.1px 3.9px at 10px 50%,#120300 0 96%,transparent 100%),radial-gradient(circle 5.2px at 10px 50%,#fff29a 0 20%,#ffb21f 50%,#c2410c 78%,#2a0406 88%,transparent 100%),var(--tu) 20px 0/5px 3.4px repeat-x,var(--td) 22.5px 100%/5px 3.4px repeat-x,var(--sc) 0 0/8px 5px,var(--sc) 4px 2.5px/8px 5px,var(--hl) 0 0/8px 5px,var(--hl) 4px 2.5px/8px 5px,linear-gradient(180deg,#c9301f,#8a1414 55%,#4a090c);box-shadow:0 0 0 1px rgba(60,10,6,.9),0 0 8px rgba(255,90,30,.5),inset 0 1px 0 rgba(255,220,150,.45)}
 .ttl.ts-rdslay::before{content:"";position:absolute;left:-17px;right:-17px;top:-8px;bottom:-3px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9462a'/%3E%3Cstop offset='1' stop-color='%235a0c10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 15L20 2 2 1c4 3 5 6 4 9 4-1 6 1 5 5 4-2 6 0 6 4 3-2 6-1 7 2 1-3 2-4 4-4z' fill='url(%23g)' stroke='%232a0406' stroke-width='1'/%3E%3Cpath d='M20 2L6 10M20 2L11 15M20 2L17 19M20 2L24 21' stroke='%23ffcf7a' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M28 15L20 2 2 1' stroke='%23ffcf7a' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/18px 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9462a'/%3E%3Cstop offset='1' stop-color='%235a0c10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(28 0) scale(-1 1)'%3E%3Cpath d='M28 15L20 2 2 1c4 3 5 6 4 9 4-1 6 1 5 5 4-2 6 0 6 4 3-2 6-1 7 2 1-3 2-4 4-4z' fill='url(%23g)' stroke='%232a0406' stroke-width='1'/%3E%3Cpath d='M20 2L6 10M20 2L11 15M20 2L17 19M20 2L24 21' stroke='%23ffcf7a' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M28 15L20 2 2 1' stroke='%23ffcf7a' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 100% 0/18px 100% no-repeat;filter:drop-shadow(0 0 2px rgba(255,90,20,.6));animation:rw2Flap 2.6s ease-in-out infinite}
 .ttl.ts-rdslay::after{content:"";position:absolute;left:7px;right:7px;bottom:100%;margin-bottom:-2px;height:10px;pointer-events:none;background:radial-gradient(ellipse 2.4px 8px at 50% 100%,#fff6c8 0 16%,#ffc23a 40%,#ff5a1f 66%,transparent 74%) 0 100%/6px 100% repeat-x,radial-gradient(ellipse 3.2px 10px at 50% 100%,#ffd36a 0 12%,#ff7a1a 44%,#c2260c 68%,transparent 76%) 3px 100%/10px 100% repeat-x;filter:blur(.35px) drop-shadow(0 0 2px rgba(255,120,20,.9));animation:rw2Fire .5s ease-in-out infinite alternate}
 .sitem .pv .ttl.ts-rdslay{margin:0 18px}
-위는 검붉게 식음). 글자 뒤로 불꽃 혀가 오르고(::before) 불티 하나가 날린다(::after). 시안: 보상-미리보기/용테마시안 */
+/* 위는 검붉게 식음). 글자 뒤로 불꽃 혀가 오르고(::before) 불티 하나가 날린다(::after). 시안: 보상-미리보기/용테마시안 */
 .nk-ember{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;margin:0 .5em 0 .2em;font-weight:800;color:transparent;background-image:linear-gradient(0deg,#fff6c8 0,#ffd36a 22%,#ff7a1a 48%,#d9261c 72%,#5a0c10 100%);background-size:100% 150%;-webkit-background-clip:text;background-clip:text;animation:rw2Burn 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 1px #5a0c10) drop-shadow(0 -1px 4px rgba(255,110,20,.85))}
 .nk-ember::before{content:"";position:absolute;left:0;right:0;bottom:.5em;height:1.05em;z-index:-1;pointer-events:none;background:radial-gradient(ellipse .16em .7em at 50% 100%,#ffd36a 0 18%,#ff6a1a 52%,transparent 72%) 0 100%/.44em 100% repeat-x,radial-gradient(ellipse .2em .95em at 50% 100%,#ff9a2b 0 14%,#c2260c 56%,transparent 74%) .22em 100%/.7em 100% repeat-x;filter:blur(.6px);opacity:.9;transform-origin:50% 100%;animation:rw2Lick .6s ease-in-out infinite alternate}
 .nk-ember::after{content:"";position:absolute;right:.1em;bottom:.55em;width:.15em;height:.15em;border-radius:50%;background:#ffd36a;box-shadow:0 0 5px 1px #ff7a1a;opacity:0;--sx:4px;pointer-events:none;animation:rw2Rise 2.2s ease-out infinite}
@@ -194,7 +194,7 @@ never sold) ---------- */
 .nk-xmas::after{animation:nkLights 1.6s steps(1) infinite}
 .nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
-칭호끼리 겹치던 "빛띠"는 골드 등급과 보석에만 남김 ===== */
+/* 칭호끼리 겹치던 "빛띠"는 골드 등급과 보석에만 남김 ===== */
 .nk-gold{background-image:linear-gradient(180deg,#fff3b8 0%,#f0c74e 38%,#b07a14 52%,#e9c35a 68%,#fff0a8 100%);filter:drop-shadow(0 1px 0 #6b4a08) drop-shadow(0 0 .6px #6b4a08)}
 .nk-neon{text-shadow:0 0 1px #fff,0 0 4px rgba(20,220,255,.95),0 0 11px rgba(20,220,255,.5);animation:nkNeon 5s steps(1) infinite}
 .nk-rainbow{filter:drop-shadow(0 1px 0 rgba(0,0,0,.28))}
