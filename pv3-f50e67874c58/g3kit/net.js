@@ -138,7 +138,9 @@ Room.prototype._msg=function(p){
     if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
   }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
   else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
-  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); } }
+  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); }
+    /* 방장이 새로고침해서 판을 잃고 다시 들어오면, 남은 사람이 가진 판을 돌려줍니다(방장은 그대로 이어서 진행) */
+    else if(this.G&&p.from===this.G.host&&this.tr&&this.ready) this.tr.send({t:"G",G:this.G}); }
 };
 Room.prototype._apply=function(from,a){
   if(!this.G) return;
