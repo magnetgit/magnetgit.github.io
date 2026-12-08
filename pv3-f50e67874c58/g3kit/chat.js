@@ -65,7 +65,9 @@ var warmed=false;
 function warm(){if(warmed||!ttsOK)return;warmed=true;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);}catch(e){}}
 
 /* ───── 줄 받기·그리기 ───── */
-function lineHTML(m){return '<div class="g3c-ln'+(m.mine?" mine":"")+'"><b>'+esc(mask(m.name))+'</b><span>'+window.msgHTML(mask(m.x))+'</span></div>';}
+/* 이름: 칭호·닉네임 효과(G3DECO)가 있으면 입힘 */
+function who(m){return window.G3DECO?window.G3DECO.nameHTML(mask(m.name),m.uid):esc(mask(m.name));}
+function lineHTML(m){return '<div class="g3c-ln'+(m.mine?" mine":"")+'"><b>'+who(m)+'</b><span>'+window.msgHTML(mask(m.x))+'</span></div>';}
 function paintList(){
   var box=el("g3cList"),a=lines[tab];
   if(tab==="room"&&!room){box.innerHTML='<p class="g3c-dim">방에 들어가면 방 사람들과 이야기할 수 있어요.</p>';return;}
@@ -87,7 +89,7 @@ function paintTabs(){
 }
 function badge(){var b=el("g3cBadge");b.hidden=!unread;b.textContent=unread>9?"9+":String(unread);}
 function float(m){
-  var box=el("g3cFloat"),d=document.createElement("div");d.className="g3c-bub";d.innerHTML='<b>'+esc(mask(m.name))+'</b> '+window.msgHTML(mask(m.x));
+  var box=el("g3cFloat"),d=document.createElement("div");d.className="g3c-bub";d.innerHTML='<b>'+who(m)+'</b> '+window.msgHTML(mask(m.x));
   box.appendChild(d);while(box.children.length>3)box.removeChild(box.firstChild);
   setTimeout(function(){d.classList.add("out");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},400);},6000);
 }
@@ -200,4 +202,5 @@ window.G3CHAT={
   account:function(){return acc;},
   state:function(){return {tab:tab,open:open,unread:unread,room:lines.room.length,lg:lines.lg.length,acc:!!acc};}
 };
+window.addEventListener("g3deco",function(){try{if(open)paintList();}catch(e){}});
 })();
