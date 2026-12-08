@@ -120,11 +120,23 @@ Room.prototype._open=function(code){
 };
 Room.prototype.solo_=function(G){this.solo=true;this.G=G;this.G.host=this.o.cid;this.G.v=1;this.present={};this.present[this.o.cid]=this._meta();this._emit();};
 Room.prototype.create=function(G,code){this.G=G;G.host=this.o.cid;G.code=code;G.v=1;this._open(code);this._emit();};
-Room.prototype.join=function(code){this._open(code);};
+/* 들어가기. 관전으로 들어가려면(방 목록의 "관전", 친구 목록의 "관전하기") 먼저 G3NET.wantWatch=1 을 두거나 주소에 ?w=1 을 붙입니다.
+   관전자는 자리에 앉지 않고 판만 받습니다(대기실이어도). 주소의 w=1 은 한 번 쓰고 지웁니다. */
+Room.prototype.join=function(code){
+  var w=Q.get("w")==="1";
+  if(w){try{var q=new URLSearchParams(location.search);q.delete("w");Q.delete("w");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);}catch(e){}}
+  this.watchOnly=!!(this.o.watch||w||(window.G3NET&&window.G3NET.wantWatch));
+  if(window.G3NET) window.G3NET.wantWatch=0;
+  this._open(code);
+};
+Room.prototype._inG=function(){var G=this.G,me=this.o.cid;return !!(G&&G.players&&G.players.some(function(p){return p&&p.id===me;}));};
+/* 들어가겠다는 인사. 방 상태(G)를 먼저 받았더라도 내가 아직 사람 목록에 없고 대기실이면(또는 난입이면) 계속 다시 보냅니다.
+   (예전에는 G 를 받는 순간 멈춰서, 첫 인사가 사라지면 대기실에서 관전자로 남는 문제가 있었음) */
 Room.prototype._hello=function(){
-  var self=this; if(this.closed||this.G) return;
-  if(this.helloN++>=12){if(this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
-  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0});
+  var self=this; if(this.closed) return;
+  if(this.G&&(this.watchOnly||this._inG()||(this.G.phase!=="lobby"&&!this.o.late))) return;
+  if(this.helloN++>=12){if(!this.G&&this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
+  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0,w:this.watchOnly?1:0});
   setTimeout(function(){self._hello();},1200);
 };
 Room.prototype._msg=function(p){
@@ -134,7 +146,9 @@ Room.prototype._msg=function(p){
     if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
   }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
   else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
-  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); } }
+  else if(p.t==="hello"){ if(this.isHost()){ if(p.w===1){this._publish();return;} if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); }
+    /* 방장이 새로고침해서 판을 잃고 다시 들어오면, 남은 사람이 가진 판을 돌려줍니다(방장은 그대로 이어서 진행) */
+    else if(this.G&&p.from===this.G.host&&this.tr&&this.ready) this.tr.send({t:"G",G:this.G}); }
 };
 Room.prototype._apply=function(from,a){
   if(!this.G) return;
@@ -153,7 +167,22 @@ Room.prototype._publish=function(){
   if(this.tr&&this.ready) this.tr.send({t:"G",G:this.G});
   this._emit();
 };
-Room.prototype._emit=function(){ if(this.o.onState) this.o.onState(this.G,this); };
+Room.prototype._emit=function(){ if(this.o.onState) this.o.onState(this.G,this); this._watchBar(); };
+/* 관전 중 표시. 자리에 없는 사람에게 위쪽에 작은 띠를 보여 주고, 대기실이면 "같이 하기"로 자리에 앉을 수 있게 합니다 */
+Room.prototype.sit=function(){this.watchOnly=false;this.helloN=0;this._hello();};
+Room.prototype._watchBar=function(){
+  var G=this.G,el=document.getElementById("g3watch"),on=!!(G&&!this.closed&&!this.solo&&!G.solo&&G.players&&!this._inG()),self=this;
+  if(!on){if(el)el.hidden=true;return;}
+  if(!el){
+    var st=document.createElement("style");
+    st.textContent="#g3watch{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2147482000;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:5px 6px 5px 12px;border-radius:999px;background:rgba(20,26,24,.9);color:#f3efe6;font:600 13px/1.2 'IBM Plex Sans KR',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:auto}#g3watch[hidden]{display:none}#g3watch button{font:inherit;border:0;border-radius:999px;padding:5px 11px;background:#f2b63c;color:#2a1d00;cursor:pointer}";
+    document.head.appendChild(st);
+    el=document.createElement("div");el.id="g3watch";el.setAttribute("role","status");el.innerHTML='<span>관전 중</span><button type="button">같이 하기</button>';
+    el.querySelector("button").onclick=function(){var r=window.G3NET&&window.G3NET.cur;if(r&&r.sit)r.sit();this.hidden=true;};
+    document.body.appendChild(el);
+  }
+  el.hidden=false;var b=el.querySelector("button");b.hidden=G.phase!=="lobby";
+};
 Room.prototype._tick=function(){
   if(this.closed||!this.G) return;
   var now=Date.now(),G=this.G,me=this.o.cid;
@@ -172,6 +201,7 @@ Room.prototype._tick=function(){
 };
 Room.prototype.leave=function(){
   if(this.closed) return; this.closed=true; clearInterval(this.iv);
+  var wb=document.getElementById("g3watch");if(wb)wb.hidden=true;
   if(window.G3NET&&window.G3NET.cur===this) window.G3NET.cur=null;
   if(this.tr){ if(this.G&&!this.isHost()) this.tr.send({t:"act",from:this.o.cid,a:{t:"leave"}}); var tr=this.tr; setTimeout(function(){tr.close();},80); }
   if(this.lob){this.lob.close();this.lob=null;}
