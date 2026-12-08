@@ -108,7 +108,7 @@ function tick(G,ctx){
     p=g.P[i];if(p.done)continue;
     if(p.bot){
       var b=botAt[i],key=G.gid+":"+g.h+":"+p.sn;
-      if(!b||b.key!==key){botAt[i]={key:key,b:PH.botStart(C,p,wd,p.bot),at:Math.max(now,G.bz[i]||0)+BOT_MS*(.6+Math.random()*.8)};continue;}
+      if(!b||b.key!==key){botAt[i]={key:key,b:askBot(PH.botStart(C,p,wd,p.bot),g.h),at:Math.max(now,G.bz[i]||0)+BOT_MS*(.6+Math.random()*.8)};continue;}
       if(now>=b.at&&b.b.in){var o=G.opts.bump?restOf(g,i):null,bi=o?botMean(C,p,b.b.in,o):b.b.in,s=o?PH.runBump(C,p,bi,wd,o):PH.run(C,p,bi,wd);if(doShot(G,i,bi,s.res,GV.dur(s),o&&tagHits(s.hits,o),o))ch=true;}
     }else{
       var here=ctx.solo||ctx.present[p.id];
@@ -128,10 +128,25 @@ function botMean(C,p,in_,o){
   if(!t||C.surf(p.x,p.z)!==K.GREEN) return in_;
   return PH.clampIn({c:PH.PUTT,a:PH.angTo(p,t)+(Math.random()-.5)*.03,p:Math.min(.9,(m*1.6+3)/30),k:0});
 }
+/* 봇의 생각은 화면과 따로(워커에서) 계산하고, 안 되면 아래에서 조금씩 나눠 계산합니다 */
+var prepFor="",wk=null,wkJobs={},wkN=0;
+try{
+  var ps=document.querySelector('script[src^="phys.js"]');
+  wk=new Worker("bot.js"+(ps&&ps.getAttribute("src").indexOf("?")>0?ps.getAttribute("src").slice(ps.getAttribute("src").indexOf("?")):""));
+  wk.onmessage=function(e){var b=wkJobs[e.data.id];delete wkJobs[e.data.id];if(b){b.wk=false;b.in=e.data.in||null;}};
+  wk.onerror=function(){wk=null;for(var k in wkJobs)wkJobs[k].wk=false;wkJobs={};};
+}catch(e){wk=null;}
+function askBot(b,h){
+  if(!wk) return b;
+  var id=++wkN,o=G.g.holes[h];b.wk=true;wkJobs[id]=b;
+  wk.postMessage({id:id,i:o.i,pin:o.pin,x:b.p.x,z:b.p.z,w:b.w,lv:b.lv});
+  setTimeout(function(){if(wkJobs[id]){delete wkJobs[id];b.wk=false;}},4000);
+  return b;
+}
 /* 봇의 생각은 조금씩 나눠 계산합니다(한꺼번에 하면 화면이 끊깁니다) */
 setInterval(function(){
   if(!room||!room.isHost()||!G||G.phase!=="play") return;
-  var t0=performance.now();for(var k in botAt)while(!PH.think(botAt[k].b,Math.random))if(performance.now()-t0>5)return;
+  var t0=performance.now();for(var k in botAt){if(botAt[k].b.wk)continue;while(!PH.think(botAt[k].b,Math.random))if(performance.now()-t0>3)return;}
 },30);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
 function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{course:"meadow"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
@@ -285,10 +300,12 @@ function paintPlay(){
   sync();
   var C=holeOf(g,dh),m=mine>=0?disp[mine]:null,caught=m&&m.sn===g.P[mine].sn&&!GV.flying(mine);
   $("hMode").innerHTML='<b>'+(dh+1)+'</b>/'+g.holes.length+'홀'+(G.opts.bump?' · 공 날리기':'')+' · 파 <b>'+g.holes[dh].par+'</b> · '+esc(C.name);
-  $("hChips").innerHTML=g.P.map(function(p,i){
+  var hc=g.P.map(function(p,i){
     var q=disp[i];
     return '<button class="chip'+(i===mine?" me":"")+(i===vp?" view":"")+(q.done?" done":"")+'" data-ci="'+i+'" style="--c:'+COLORS[i%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+D.relTxt(D.rel(g,q))+'<small>'+(q.done?"홀 끝":q.n+"타")+'</small></span></button>';
   }).join("");
+  if($("hChips")._h!==hc)$("hChips").innerHTML=$("hChips")._h=hc;
+  if(g.wait&&dh===g.h&&!anyFly()&&g.P.every(function(p,i){return disp[i].sn===p.sn;})&&prepFor!==G.gid+g.h){prepFor=G.gid+g.h;var pg=G.g,ph=g.h+1;setTimeout(function(){if(G&&G.g&&G.g.wait&&G.g.h===ph-1)GV.prep(holeOf(G.g,ph),G.g.holes[ph].wind);},1900);}
   var can=G.phase==="play"&&!g.wait&&mine>=0&&vp===mine&&caught&&!ack&&!m.done&&!m.landed&&dh===g.h;
   if(can){
     var rk=G.gid+":"+g.h+":"+m.sn;
@@ -470,13 +487,15 @@ GV.onEvent=function(n,i){
   if(i!==vp&&G)return;
   if(n==="bounce")SND.sfx("gland");else if(n==="sand")SND.sfx("gsand");else if(n==="splash")SND.sfx("gwater");else if(n==="tree")SND.sfx("gtree");else if(n==="hole")SND.sfx("gcup");else if(n==="pole"||n==="lip")SND.sfx("gpole");
 };
+var needW=0;
 GV.onPull=function(on,p,k){
-  var g=$("gauge");g.hidden=!on;if(!on)return;
-  $("gFill").style.height=Math.round(p*100)+"%";
+  var g=$("gauge");if(g.hidden===on){g.hidden=!on;needW=0;}if(!on)return;
+  $("gFill").style.transform="scaleY("+p.toFixed(3)+")";
   var c=GV.state().club,txt=Math.round(p*100)+"%",m=G&&G.g&&disp[myPi()];
   if(m)txt+=" · "+(c>=PH.PUTT?(PH.CLUBS[c].r*p).toFixed(1):Math.round(PH.maxDist(c,holeOf(G.g,dh).surf(m.x,m.z))*p))+"m";
-  $("gTxt").textContent=p<.06?"취소":txt;
-  $("gPin").style.left=(50+k*46)+"%";g.classList.toggle("ok",Math.abs(k)<.07);
+  if(p<.06)txt="취소";if($("gTxt")._t!==txt)$("gTxt").textContent=$("gTxt")._t=txt;
+  if(!needW)needW=$("gNeed").clientWidth||240;
+  $("gPin").style.transform="translateX("+(k*.46*needW).toFixed(1)+"px)";g.classList.toggle("ok",Math.abs(k)<.07);
 };
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
@@ -643,7 +662,7 @@ setInterval(function(){
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
   $("wTxt").textContent=sp<.3?"바람 없음":"바람 "+sp.toFixed(1);
   var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
-  el.style.visibility=go?"visible":"hidden";
+  var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}
 },200);
 
@@ -654,7 +673,7 @@ window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
-GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();setTimeout(GV.warm,400);if(GV.noaccel){var gl=document.createElement("p");gl.className="dim";gl.style.color="#f2b63c";gl.textContent="이 브라우저는 그래픽 가속이 꺼져 있어 버벅일 수 있어요. 브라우저 설정의 '시스템'에서 '그래픽 가속 사용'을 켜고 다시 시작해 주세요.";$("bSolo").parentNode.insertBefore(gl,$("bSolo"));}},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitHud,50);});
 new MutationObserver(fitHud).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vp:vp,dh:dh,ack:ack,disp:disp};},srv:function(){return sv;},me:me,swing:onSwing};
