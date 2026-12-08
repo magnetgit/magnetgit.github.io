@@ -123,7 +123,7 @@ function build(){
   scene=new T.Scene();scene.background=new T.Color("#21170f");
   cam=new T.PerspectiveCamera(30,1,1,120);
   scene.add(new T.HemisphereLight(0xfff2de,0x3a2a1e,1.2));
-  var l=new T.DirectionalLight(0xffe8c8,2.2);l.position.set(-5,15,7);l.castShadow=true;l.shadow.mapSize.set(1024,1024);
+  var l=new T.DirectionalLight(0xffe8c8,2.2);l.position.set(-5,15,7);l.castShadow=true;l.shadow.mapSize.setScalar(G3GPU.shadow(1024));
   var s=l.shadow.camera;s.left=-10;s.right=10;s.top=9;s.bottom=-9;s.far=40;l.shadow.bias=-.0008;l.shadow.normalBias=.03;scene.add(l);
   floorM=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({map:woodTex(),roughness:.7}));floorM.rotation.x=-Math.PI/2;floorM.position.y=-.5;floorM.receiveShadow=true;scene.add(floorM);
   /* 주사위 판: 나무 테 + 펠트 */
@@ -375,7 +375,7 @@ function fit(){
   var off=((top+bot)/2-(mx+mn)/2)/2*H;
   cam.setViewOffset(W,H,Math.round(pad.right/2),Math.round(off),W,H);cam.updateProjectionMatrix();dirty=true;
 }
-function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);fit();}
+function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);fit();}
 function scr(o,y){var v=new T.Vector3();o.getWorldPosition(v);v.y+=y||0;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
 function cupScr(){var p=cupPose||K.REST,l=new T.Vector3(0,K.CUPH*.5,0).applyQuaternion(poseQ(p)),v=new T.Vector3(p.x+l.x,p.y+l.y+Y0,p.z+l.z).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
 function tap(e){
@@ -404,7 +404,7 @@ function frame(now){
     if(hits&&now-rattleT>110){rattleT=now;ev("rattle");}
   }else if(mode==="throw"&&play) playFrame(now);
   if(FELT&&FELT.anim&&!document.hidden&&FELT.tick(now/1000))dirty=true;
-  if(dirty){dirty=false;ren.render(scene,cam);YV.frames++;}
+  if(dirty&&G3GPU.go(now)){dirty=false;ren.render(scene,cam);YV.frames++;}
 }
 function copy(st){var c=JSON.parse(JSON.stringify(st));c.sh=c.sh?1:0;return c;}
 var YV={
@@ -414,8 +414,8 @@ var YV={
     return Promise.all([import("three"),import("cannon-es")]).then(function(m){
       T=m[0];C=m[1];YV.T=T;PH=K.make(C);world=PH.World();YV.C=C;YV.PH=PH;
       AX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(function(a){return new T.Vector3(a[0],a[1],a[2]);});
-      ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
-      ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+      ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"}));ren.outputColorSpace=T.SRGBColorSpace;
+      ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;G3GPU.tune(ren,T);
       fxw=document.createElement("div");fxw.id="fxw";fxw.style.cssText="position:fixed;inset:0;pointer-events:none;overflow:hidden";cv.parentNode.insertBefore(fxw,cv.nextSibling);
       build();layout();if(BACKDROP)YV.setBackdrop(true);cv.addEventListener("pointerdown",tap);window.addEventListener("resize",layout);requestAnimationFrame(frame);
       if(YV.onReady)YV.onReady();
