@@ -105,6 +105,7 @@ function Room(o){
   var self=this; this.o=o; this.G=null; this.present={}; this.solo=false; this.tr=null; this.lob=null;
   this.hostGone=0; this.helloN=0; this.closed=false; this.code=null;
   this.iv=setInterval(function(){self._tick();},300);
+  if(window.G3NET) window.G3NET.cur=this;   /* 지금 있는 방(친구 목록의 접속 상태·난입하기가 읽음) */
 }
 Room.prototype.isHost=function(){return !!this.G&&this.G.host===this.o.cid;};
 Room.prototype._meta=function(){return {name:this.o.name};};
@@ -123,7 +124,7 @@ Room.prototype.join=function(code){this._open(code);};
 Room.prototype._hello=function(){
   var self=this; if(this.closed||this.G) return;
   if(this.helloN++>=12){if(this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
-  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null});
+  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0});
   setTimeout(function(){self._hello();},1200);
 };
 Room.prototype._msg=function(p){
@@ -133,7 +134,7 @@ Room.prototype._msg=function(p){
     if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
   }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
   else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
-  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u})!==false) this.G.v++; this._publish(); } }
+  else if(p.t==="hello"){ if(this.isHost()){ if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); } }
 };
 Room.prototype._apply=function(from,a){
   if(!this.G) return;
@@ -171,6 +172,7 @@ Room.prototype._tick=function(){
 };
 Room.prototype.leave=function(){
   if(this.closed) return; this.closed=true; clearInterval(this.iv);
+  if(window.G3NET&&window.G3NET.cur===this) window.G3NET.cur=null;
   if(this.tr){ if(this.G&&!this.isHost()) this.tr.send({t:"act",from:this.o.cid,a:{t:"leave"}}); var tr=this.tr; setTimeout(function(){tr.close();},80); }
   if(this.lob){this.lob.close();this.lob=null;}
 };
@@ -191,5 +193,5 @@ function watchRooms(game,me,cb){
     cb(a);
   }},true);
 }
-window.G3NET={log:[],sb:sb,account:account,Room:Room,watchRooms:watchRooms,cid:cid,newCode:newCode,NS:NS,PV:PV,MODE:MODE,Q:Q};
+window.G3NET={cur:null,log:[],sb:sb,account:account,Room:Room,watchRooms:watchRooms,cid:cid,newCode:newCode,NS:NS,PV:PV,MODE:MODE,Q:Q};
 })();

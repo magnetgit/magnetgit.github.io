@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../g3kit/kit.css?v=1208-back">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-0941">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-deco">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1208-acct">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1208-fr">
 <link rel="stylesheet" href="pool.css?v=1208-0941">
 </head>
 <body>
@@ -93,9 +93,9 @@
 <script src="phys.js?v=1208-0941"></script>
 <script src="engine.js?v=1208-0941"></script>
 <script src="bot.js?v=1208-0941"></script>
-<script src="../g3kit/net.js?v=1208-0941"></script>
+<script src="../g3kit/net.js?v=1208-fr"></script>
 <script src="../g3kit/pvgate.js?v=1208-0941"></script>
-<script src="../g3kit/nick.js?v=1208-1010"></script>
+<script src="../g3kit/nick.js?v=1208-fr"></script>
 <script src="../g3kit/snd.js?v=1208-0941"></script>
 <script src="bgm.js?v=1208-0941"></script>
 <script src="../g3kit/stickers.js?v=1208-0941"></script>
@@ -105,7 +105,7 @@
 <script src="cue.js?v=1208-0941"></script>
 <script src="view.js?v=1208-0941"></script>
 <script src="game.js?v=1208-0941"></script>
-<script src="../g3kit/acct.js?v=1208-deco"></script>
+<script src="../g3kit/acct.js?v=1208-fr"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"pool",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 </body>
 </html>

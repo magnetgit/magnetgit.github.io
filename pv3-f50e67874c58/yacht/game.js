@@ -8,7 +8,7 @@ var Y=window.YACHT,N=window.G3NET,Q=N.Q,me=N.cid(),YV=window.YV,SND=window.G3SND
 var BOTN=["요트봇 마루","요트봇 파도","요트봇 등대","요트봇 갈매기","요트봇 돛","요트봇 닻","요트봇 노을"];
 var LVN={1:"쉬움",2:"보통",3:"어려움"},LVK={1:"easy",2:"normal",3:"hard"};
 var IDLE_MS=+Q.get("idle")||90000, BOT_PACE=Q.has("bot")?+Q.get("bot"):1, NODB=Q.has("nodb"), MAXP=8;
-var acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,viewSeat=-1,sent=null,soloLv=2;
+var lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,viewSeat=-1,sent=null,soloLv=2;
 YV.speed=+Q.get("speed")||1;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -30,7 +30,13 @@ function reduce(G,from,a){
   switch(a.t){
     case "hello":
       for(i=0;i<G.players.length;i++) if(G.players[i].id===from){ if(G.phase==="lobby"){G.players[i].name=clean(a.name);G.players[i].u=uidOk(a.u);} return true; }
-      if(G.phase!=="lobby"||G.players.length>=MAXP) return false;
+      if(G.players.length>=MAXP) return false;
+      /* 친구 목록의 난입하기: 판이 진행 중이면 새 점수판으로 1라운드부터(옛 요트 다이스와 같음). 그냥 들어오면 관전 */
+      if(G.phase==="play"&&a.late&&g&&!g.over&&seatOf(G,from)<0){
+        G.players.push({id:from,name:clean(a.name),bot:0,u:uidOk(a.u)});
+        g.P.push({id:from,name:clean(a.name),bot:0});g.B.push(Y.fresh());return true;
+      }
+      if(G.phase!=="lobby") return false;
       G.players.push({id:from,name:clean(a.name),bot:0,u:uidOk(a.u)}); return true;
     case "leave":
       if(G.phase!=="lobby") return false;
@@ -123,7 +129,8 @@ function tick(G,ctx){
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
   store("g3-name",myName());
-  return new N.Room({game:"yacht",cid:me,name:myName(),uid:function(){return acct?acct.uid:null;},reduce:reduce,tick:tick,
+  var late=lateJoin;lateJoin=false;
+  return new N.Room({game:"yacht",cid:me,name:myName(),late:late,uid:function(){return acct?acct.uid:null;},reduce:reduce,tick:tick,
     onState:function(g){G=g;paint();},
     onChat:function(p){window.G3CHAT.onRoomMsg(p);},
     onError:function(m){say(m);leave();}});
