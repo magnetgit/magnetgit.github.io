@@ -3069,7 +3069,7 @@ function lcStart(){
   LC.ch=ACC.sb.channel("lounge",{config:{presence:{key:myCid}}});
   LC.ch.on("presence",{event:"sync"},()=>{
     const st=LC.ch.presenceState(),list=[];
-    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)&&(x.ns||"")===HUBNS?x.rc:"",ph:typeof x.ph==="string"?x.ph.slice(0,8):""})}
+    for(const [k,arr] of Object.entries(st)){const x=arr[arr.length-1];if(x)list.push({cid:k,name:maskBad(String(x.name||"손님").slice(0,12)),uid:isUUID(x.uid)?x.uid:null,where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)&&(x.ns||"")===HUBNS?x.rc:"",ph:typeof x.ph==="string"?x.ph.slice(0,8):"",rg:isInt(x.rg,1,9999)&&(x.ns||"")===HUBNS?x.rg:0})}
     LC.people=list.sort((a,b)=>(b.cid===myCid)-(a.cid===myCid)||a.name.localeCompare(b.name));lcRenderWho();
   });
   LC.ch.on("broadcast",{event:"freq"},m=>frOnSay("freq",m&&m.payload));
@@ -4925,7 +4925,7 @@ function frStatus(uid){
   if(!here.length)return{k:"off",t:"오프라인"};
   const on=here.find(x=>!x.away);
   if(!on)return{k:"away",t:"자리비움"};
-  return{k:"on",t:on.where&&on.where!=="로비"?on.where:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||"",ph:on.ph||""};
+  return{k:"on",t:on.where&&on.where!=="로비"?on.where:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||"",ph:on.ph||"",rg:on.rg||0,cid:on.cid};
 }
 function frBadge(){
   const b=$("frBtn");if(!b)return;
@@ -4968,7 +4968,7 @@ function frRender(){
   const order={on:0,away:1,off:2};
   const fl=FR.list.map(f=>({f,s:frStatus(f.id)})).sort((a,b)=>order[a.s.k]-order[b.s.k]||String(a.f.name).localeCompare(String(b.f.name)));
   const rows=fl.map(({f,s})=>`<li><i class="frdot ${s.k}" aria-hidden="true"></i><span class="frn">${plink(f.id,maskBad(f.name||"?"))}${f.memo?`<em class="frmemo">${esc(f.memo)}</em>`:""}</span><span class="frs ${s.k}">${s.t}</span>
-      ${s.rc&&!(s.g===ACH_GAME&&mode==="online"&&code===s.rc)?`<button class="btn small frgo" type="button" data-frgo="${f.id}" title="${s.ph&&s.ph!=="lobby"&&s.g!=="yacht"?"이미 게임이 시작된 방이라 관전으로 들어가요":"친구가 있는 방으로 들어가요"}">${s.ph&&s.ph!=="lobby"&&s.g!=="yacht"?"관전하기":"같이 하기"}</button>`:""}<button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
+      ${s.rc&&!(s.g===ACH_GAME&&mode==="online"&&code===s.rc)?`<button class="btn small frgo" type="button" data-frgo="${f.id}" title="${s.ph&&s.ph!=="lobby"&&s.g!=="yacht"?"이미 게임이 시작된 방이라 관전으로 들어가요":"친구가 있는 방으로 들어가요"}">${s.ph&&s.ph!=="lobby"&&s.g!=="yacht"?"관전하기":"같이 하기"}</button>`:s.rg&&s.cid&&!(typeof RG!=="undefined"&&RG.watch&&RG.watch.cid===s.cid)?`<button class="btn small frgo" type="button" data-frrgw="${esc(s.cid)}" data-name="${esc(f.name||"")}" title="친구의 요트 로그라이크 항해를 지켜봐요">관전하기</button>`:""}<button class="btn ghost small" type="button" data-frmemo="${f.id}" title="메모">메모</button><button class="btn ghost small frx" type="button" data-frdel="${f.id}" data-name="${esc(f.name||"")}" title="친구 지우기" aria-label="친구 지우기">✕</button></li>`).join("");
   box.innerHTML=(inc?`<h3>받은 요청</h3><ul class="frul">${inc}</ul>`:"")+`<h3>친구 ${FR.list.length}명</h3>`+(rows?`<ul class="frul">${rows}</ul>`:'<p class="note">아직 친구가 없어요. 라운지나 순위에서 닉네임을 누르면 친구 추가를 할 수 있어요.</p>');
   $("frAway").checked=FR.away;
 }
@@ -5007,6 +5007,7 @@ function frProfileBtn(body,uid){
     if((b=t.closest("[data-fracc]"))){b.disabled=true;await frRespond(b.dataset.fracc,true);return}
     if((b=t.closest("[data-frdec]"))){b.disabled=true;await frRespond(b.dataset.frdec,false);return}
     if((b=t.closest("[data-frgo]"))){opsFollow(b.dataset.frgo);return}
+    if((b=t.closest("[data-frrgw]"))){opsWatchRun(b.dataset.frrgw,b.dataset.name);return}
     if((b=t.closest("[data-frdel]"))){await frRemove(b.dataset.frdel,b.dataset.name);return}
     if((b=t.closest("[data-frmemo]"))){const f=FR.list.find(x=>x.id===b.dataset.frmemo);const v=prompt(`${f?f.name:""}님 메모 (10자까지, 나만 보여요)`,f&&f.memo||"");if(v!==null)frMemo(b.dataset.frmemo,v);return}
   });
@@ -7999,6 +8000,12 @@ function s3rg(){return document.documentElement.classList.contains("s3rg")}
   if(s3rg()){
     document.title="요트 로그라이크";
     const h1=document.querySelector("header .brand h1");if(h1)h1.innerHTML="<small>Yacht Roguelike</small>요트 로그라이크";
+    /* 친구 목록의 '관전하기'로 오면(?rgw=친구 접속 키&rgn=이름) 그 친구의 항해를 바로 지켜봐요 */
+    try{const q=new URLSearchParams(location.search),c=q.get("rgw"),n=(q.get("rgn")||"").slice(0,12);
+      if(c&&/^[A-Za-z0-9_-]{4,40}$/.test(c)&&typeof rgwOpen==="function"){
+        q.delete("rgw");q.delete("rgn");history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash);
+        let k=0;const go=()=>{if(RG.on||mode)return;if(!ACC.sb||!LC.ch||document.documentElement.classList.contains("pvlock")){if(k++<60)setTimeout(go,500);else toast("친구의 항해에 연결하지 못했어요.");return}rgwOpen(c,n)};
+        setTimeout(go,800)}}catch(x){}
   }else{
     const hero=document.querySelector("#home .hero > div"),h1=document.querySelector("header .brand h1");
     if(hero&&h1){const t=document.createElement("h2");t.className="s3title";t.textContent=(h1.lastChild&&h1.lastChild.textContent||"").trim()||document.title;hero.prepend(t)}
@@ -10625,6 +10632,15 @@ function opsFollow(uid){
     if(!OPS_DIR[s.g])return;
     if(!/\/$/.test(location.pathname)){toast(`친구는 ${GAME_NAME[s.g]||"다른 게임"}에 있어요. 그 게임으로 가서 코드 ${s.rc}로 들어가 주세요.`);return}   // (a local test file: no sibling game folders)
     location.href="../"+OPS_DIR[s.g]+"/?fj=1#"+s.rc;
+  }catch(e){}
+}
+// 친구의 요트 로그라이크 항해 관전: 요트 페이지면 바로, 다른 게임이면 요트 페이지로 가서(?rg=1&rgw=) 열어요
+function opsWatchRun(cid,name){
+  try{
+    if(!/^[A-Za-z0-9_-]{4,40}$/.test(cid||""))return;
+    if(typeof rgwOpen==="function"){if(mode){toast("지금 있는 방에서 나간 뒤에 눌러 주세요.");return}if(RG.on&&!RG.watch){toast("항해를 마치거나 첫 화면으로 나간 뒤에 눌러 주세요.");return}if(RG.watch)rgwLeave();frClose();rgwOpen(cid,name);return}
+    if(mode){toast("지금 있는 방에서 나간 뒤에 눌러 주세요.");return}
+    location.href="../yacht-dice/?rg=1&rgw="+encodeURIComponent(cid)+"&rgn="+encodeURIComponent(String(name||"").slice(0,12));
   }catch(e){}
 }
 // arriving from "같이 하기" on another game's page: go straight in (a nickname is still needed; without one the code is already filled in)
