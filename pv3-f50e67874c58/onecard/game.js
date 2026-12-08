@@ -704,7 +704,7 @@ N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$
   myLookLoad().then(function(){if(!G&&$("look").hidden)homeDemo();});shopLoad();});
 SND.play("onecard");sndLabel();
 OV.init($("cv")).then(function(){fitPad();homeDemo();paint();
-  if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});
+  if((Q.has("look")||Q.get("shop")==="onecard")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});
 },function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
