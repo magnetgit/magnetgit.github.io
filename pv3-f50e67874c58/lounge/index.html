@@ -42,6 +42,15 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
 .note b{color:var(--ink2)}
 @media (max-width:680px){.games{grid-template-columns:1fr}.art{height:160px}}
 @media (prefers-reduced-motion:reduce){.game,.art svg{transition:none}}
+.game.duo h2 span{white-space:nowrap}
+.game.duo:hover,.game.duo:focus-within{transform:none;box-shadow:var(--shadow)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.mode{display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--felt) 7%,var(--panel));text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s}
+.mode:hover,.mode:focus-visible{outline:none;transform:translateY(-2px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
+.mode b{font-size:16px}.mode b small{font-weight:400;color:var(--muted);font-size:13px}
+.mode span{font-size:13px;line-height:1.5;color:var(--ink2)}
+.mode i{margin-top:auto;font-style:normal;font-weight:700;font-size:14px;color:var(--accent)}
+@media (max-width:420px){.modes{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -150,19 +159,22 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
-    <a class="game" href="/raid/">
-      <span class="new">시험판</span>
+    <div class="game duo">
+      <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160" shape-rendering="crispEdges">
         <g transform="rotate(-10 92 86)"><rect x="52" y="46" width="80" height="80" fill="#fbf8f1"/><rect x="52" y="118" width="80" height="8" fill="#d9cfbb"/><rect x="68" y="62" width="14" height="14" fill="#1c2422"/><rect x="102" y="62" width="14" height="14" fill="#1c2422"/><rect x="85" y="79" width="14" height="14" fill="#c33f2b"/><rect x="68" y="96" width="14" height="14" fill="#1c2422"/><rect x="102" y="96" width="14" height="14" fill="#1c2422"/></g>
         <g transform="rotate(38 205 80)"><rect x="198" y="14" width="14" height="92" fill="#efe6cf"/><rect x="198" y="14" width="5" height="92" fill="#b9b3a6"/><rect x="198" y="6" width="14" height="8" fill="#fffaf0"/><rect x="178" y="106" width="54" height="10" fill="#d29a1e"/><rect x="199" y="116" width="12" height="26" fill="#7a4a2a"/><rect x="195" y="142" width="20" height="10" fill="#f4cf4a"/></g>
       </svg></div>
       <div class="body">
-        <h2>주사위 원정대</h2>
-        <p>장비를 골라 들고 친구들과 보스를 토벌하러 가요. 모두 동시에 굴리고, 채운 칸이 공격·방어·회복이 돼요.</p>
-        <div class="tags"><span>1~6명</span><span>협동</span><span>도트</span></div>
-        <span class="go">하러 가기 →</span>
+        <h2><span>요트 로그라이크</span> · <span>주사위 원정대</span></h2>
+        <p>요트 족보로 싸우는 도트 게임 두 가지예요. 혼자 기록에 도전하는 요트 로그라이크, 친구들과 보스를 잡는 주사위 원정대 중에 골라요.</p>
+        <div class="tags"><span>도트</span><span>혼자 1명</span><span>같이 1~6명</span></div>
+        <div class="modes">
+          <a class="mode" href="/yacht-dice/?rg=1"><b>요트 로그라이크 <small>· 혼자</small></b><span>끝없이 이어지는 스테이지를 혼자 돌파해요. 항구에서 유물을 사 점수를 키우고, 얼마나 멀리 갔는지가 기록이 돼요.</span><i>혼자 하기 →</i></a>
+          <a class="mode" href="/raid/"><b>주사위 원정대 <small>· 같이 1~6명</small></b><span>친구 최대 6명과 보스 하나를 함께 토벌해요. 장비로 역할을 나누고, 모두 동시에 굴려 채운 칸이 공격·방어·회복이 돼요.</span><i>같이 하기 →</i></a>
+        </div>
       </div>
-    </a>
+    </div>
     <a class="game" href="/bowling/">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
