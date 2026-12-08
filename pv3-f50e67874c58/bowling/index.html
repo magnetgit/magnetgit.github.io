@@ -86,7 +86,7 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1208-sm";</script>
+<script>window.G3PREVIEW="1208-pin";</script>
 <script src="engine.js?v=1208-wt"></script>
 <script src="phys.js?v=1208-sm"></script>
 <script src="../g3kit/net.js?v=1208-watch"></script>
@@ -94,11 +94,12 @@
 <script src="../g3kit/nick.js?v=1208-fr"></script>
 <script src="../g3kit/snd.js?v=1208-art"></script>
 <script src="bgm.js?v=1208-wt"></script>
+<script src="pinsnd.js?v=1208-pin"></script>
 <script src="../g3kit/stickers.js?v=1208-art"></script>
 <script src="../g3kit/deco.js?v=1208-nm"></script>
 <script src="../g3kit/chat.js?v=1208-deco"></script>
-<script src="view.js?v=1208-sm"></script>
-<script src="game.js?v=1208-sm"></script>
+<script src="view.js?v=1208-pin"></script>
+<script src="game.js?v=1208-pin"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
