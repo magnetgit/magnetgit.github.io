@@ -98,9 +98,11 @@ function tick(G,ctx){
     if(p.bot){
       if(!BV.ready()) continue;
       var b=botAt[ci],key=G.gid+":"+c.rolls.length;
-      if(!b||b.key!==key){var up=D.state(c).up,in_=PH.botInput(up,p.bot,Math.random),s=PH.make(up);PH.throwBall(s,in_);
-        botAt[ci]={key:key,up:up,in:in_,s:s,at:now+(c.rolls.length?BOT_MS:BOT_MS*.4)+Math.random()*BOT_MS*.3};continue;}
-      if(now>=b.at&&b.s.phase==="done"){if(doRoll(G,ci,b.in,PH.standing(b.s)&b.up))ch=true;}
+      if(!b||b.key!==key){var up=D.state(c).up,in_=PH.botInput(up,p.bot,Math.random);
+        var nb=botAt[ci]={key:key,up:up,in:in_,res:null,at:now+(c.rolls.length?BOT_MS:BOT_MS*.4)+Math.random()*BOT_MS*.3};
+        /* 봇의 공은 화면과 따로(워커에서) 계산합니다 */
+        (function(nb){PH.ask(nb.in,nb.up,false).then(function(r){nb.res=r.up;});})(nb);continue;}
+      if(now>=b.at&&b.res!=null){if(doRoll(G,ci,b.in,b.res&b.up))ch=true;}
     }else{
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
@@ -111,12 +113,6 @@ function tick(G,ctx){
   if(ch) stamp(G,now);
   return ch;
 }
-/* 봇의 공은 조금씩 나눠 계산합니다(한꺼번에 하면 화면이 끊깁니다) */
-setInterval(function(){
-  if(!room||!room.isHost()||!G||G.phase!=="play") return;
-  var t0=performance.now(),k,b;
-  for(k in botAt){b=botAt[k];while(b.s&&b.s.phase!=="done"){PH.step(b.s);if(performance.now()-t0>4)return;}}
-},25);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
 function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"solo"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
 
@@ -213,7 +209,7 @@ function paintRoom(){
 /* 점수판의 앞 n 공까지만 (아직 굴러가는 공의 점수를 먼저 보여 주지 않으려고) */
 function trunc(c,n){var t={name:c.name,team:c.team,members:c.members,rolls:c.rolls.slice(0,n),masks:c.masks.slice(0,n),by:c.by.slice(0,n),done:false};t.done=D.state(t).done;return t;}
 function ccolor(ci){var c=G.g.cards[ci];return COLORS[(G.g.team?c.team:ci)%8];}
-function setView(ci){if(ci===vc&&vg===G.gid)return;BV.stop();vc=ci;vg=G.gid;vn=G.g.cards[ci].rolls.length;readyKey="";local="";}
+function setView(ci){if(ci===vc&&vg===G.gid)return;BV.stop();PINSND.stop();vc=ci;vg=G.gid;vn=G.g.cards[ci].rolls.length;readyKey="";local="";}
 /* 보고 있는 레인을 서버 판에 맞춰 한 걸음 진행합니다 */
 function advance(){
   if(!BV.ready()||BV.busy()) return;
@@ -416,7 +412,7 @@ function recOpen(){
 }
 
 /* ───── 소리 ───── */
-BV.onEvent=function(n){if(n==="throw")SND.sfx("broll");else if(n==="hit")SND.sfx("bhit");else if(n==="gutter")SND.sfx("bgut");};
+BV.onEvent=function(n,d){if(n==="pins"){PINSND.hit(d,d.before,PH.ST,PH.SPOT);return;}if(n==="hit"){if(!d)PINSND.rough(5);return;}if(n==="throw")SND.sfx("broll");else if(n==="gutter")SND.sfx("bgut");};
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}

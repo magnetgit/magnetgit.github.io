@@ -94,5 +94,43 @@ function botInput(up,lv,rnd){
   var s=BSIG[lv]||BSIG[2];
   return clampIn({x:tx+g()*s[0],ang:g()*s[1],spd:7.2+g()*0.4,spin:0});
 }
-root.BPHYS={L:L,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
+/* 핀이 쓰러지는 움직임을 통째로 계산해 담기. 워커(화면과 따로 도는 곳)에서 부릅니다.
+   data: 1/60초마다 [공 x,y,z, 핀마다 x,y,z + 회전 4] (없는 핀은 0) */
+var ST=73;
+function record(input,up,full){
+  var s=make(up);throwBall(s,input);var guard=0,a=[],k,b,n=0;
+  function snap(){b=s.ball.position;a.push(b.x,b.y,b.z);for(k=0;k<10;k++){b=s.pins[k];if(b)a.push(b.position.x,b.position.y,b.position.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);else a.push(0,0,0,0,0,0,1);}}
+  while(s.phase!=="done"&&guard++<4000){step(s);if(full&&s.ball&&n++%2===0)snap();}
+  return {up:standing(s)&up,n:a.length/ST,data:full&&a.length?new Float32Array(a):null};
+}
+/* 결과 물어보기: 워커가 되면 워커에서, 안 되면 이 화면에서 조금씩 나눠 계산. → Promise({up, n, data}) */
+var SRC=typeof document!=="undefined"&&document.currentScript?document.currentScript.src:"",wk=null,wait={},seq=0;
+function worker(){
+  if(wk!==null) return wk;
+  wk=false;
+  try{
+    wk=new Worker(SRC);
+    wk.onmessage=function(e){var f=wait[e.data.id];delete wait[e.data.id];if(f)f(e.data.r);};
+    wk.onerror=function(){wk=false;for(var id in wait){var f=wait[id];delete wait[id];f(null);}};
+  }catch(e){wk=false;}
+  return wk;
+}
+function ask(input,up,full){
+  return new Promise(function(ok){
+    function slow(){
+      if(full){ok(null);return;}                     /* 화면용은 view.js 가 스스로 굴려 보여 줌 */
+      var s=make(up);throwBall(s,input);
+      var iv=setInterval(function(){var t0=performance.now();while(s.phase!=="done"){step(s);if(performance.now()-t0>3)return;}clearInterval(iv);ok({up:standing(s)&up,n:0,data:null});},25);
+    }
+    var w=worker();if(!w){slow();return;}
+    var id=++seq,done=false,tm=setTimeout(function(){if(!done){done=true;delete wait[id];slow();}},8000);
+    wait[id]=function(r){if(done)return;done=true;clearTimeout(tm);if(r)ok(r);else slow();};
+    w.postMessage({id:id,in:input,up:up,full:!!full});
+  });
+}
+if(typeof importScripts==="function"&&typeof document==="undefined"){
+  var ready=load();
+  root.onmessage=function(e){var d=e.data;ready.then(function(){var r=record(d.in,d.up,d.full);root.postMessage({id:d.id,r:r},r.data?[r.data.buffer]:[]);},function(){root.postMessage({id:d.id,r:null});});};
+}
+root.BPHYS={L:L,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
 })(typeof window!=="undefined"?window:globalThis);
