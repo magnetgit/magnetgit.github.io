@@ -198,7 +198,7 @@ function startWatch(){
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
     /* 진행 중인 방도 자리가 남았으면 "중간 참가"(새 점수판으로 1라운드부터). 구경만 하려면 옆의 관전 */
     el.innerHTML=list.slice(0,12).map(function(r){var n=+r.n||0,c=esc(r.code),lbl='<span>'+esc(r.name)+'의 방</span><span>'+n+'/'+MAXP+' ';
-      if(!r.st) return '<button class="btn sm" data-code="'+c+'">'+lbl+'들어가기</span></button>';
+      if(!r.st) return '<span class="rmRow"><button class="btn sm" data-code="'+c+'">'+lbl+'들어가기</span></button><button class="btn sm ghost rmW" data-code="'+c+'" data-w="1">관전</button></span>';
       if(n>=MAXP) return '<button class="btn sm" data-code="'+c+'">'+lbl+'관전</span></button>';
       return '<span class="rmRow"><button class="btn sm" data-code="'+c+'" data-late="1">'+lbl+'중간 참가</span></button><button class="btn sm ghost rmW" data-code="'+c+'">관전</button></span>';}).join("");
   });
@@ -645,7 +645,7 @@ function openHow(){
   ]});
 }on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
-on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code,b.dataset.late==="1");});
+on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code,b.dataset.late==="1");}});
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
