@@ -35,3 +35,19 @@
 #g3tT{margin:0;font-size:14px;line-height:1.6}#g3tT b{color:var(--acc)}
 .g3tDots{display:flex;justify-content:center;gap:6px}.g3tDots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer}.g3tDots button.on{background:var(--acc)}
 .g3tFoot{display:flex;gap:8px}.g3tFoot .btn{flex:1}
+/* 친구(acct.js) */
+.g3aBtns.g3aB4{grid-template-columns:repeat(4,1fr)}
+.g3fL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.g3fL li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
+.g3fN{flex:1 1 130px;min-width:0;display:flex;flex-direction:column}.g3fN b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g3fN small{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g3fN small.on{color:#8fd99a}
+.g3fMemo{font-style:normal;font-size:12px;color:var(--acc);margin-left:0}
+.g3fB{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.g3fDot{width:9px;height:9px;border-radius:50%;flex:none;background:#5d6773}.g3fDot.on{background:#5fcf74}.g3fDot.away{background:#e0b04a}
+.g3fTag{font-size:12px;color:var(--dim);padding:2px 6px;border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+.g3fAway{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:4px;cursor:pointer}
+.g3fEdit{flex-basis:100%;display:flex;gap:6px}.g3fEdit input,.g3aNick input{flex:1;min-width:0;background:rgba(0,0,0,.25);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.g3aNick .row{display:flex;gap:6px}.g3aNick small{display:block;min-height:16px;margin-top:4px}
+.sheet td.nm .btn{padding:2px 6px;font-size:11px;margin-left:4px}.sheet td.nm .g3fTag{font-size:10px;margin-left:4px}
+#g3fPop{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel,#1c2530);color:var(--ink,#eef);border:1px solid var(--acc,#f2b63c);border-radius:12px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px;transition:opacity .5s}
+#g3fPop span{flex:1}#g3fPop.out{opacity:0}
