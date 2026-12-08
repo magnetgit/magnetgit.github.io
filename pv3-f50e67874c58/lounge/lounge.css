@@ -1,5 +1,5 @@
 /* 첫 화면(밝은/어두운 라운지 모양) 위에 계정 줄·채팅 부품을 얹기 위한 맞춤 */
-#g3a,#g3cPanel,#g3cBtn,#g3cFloat,#g3cPop,#lgMsg{--ink:#eef2f6;--dim:#9aa7b4;--line:rgba(255,255,255,.12);--acc:#f2b63c;--acc-ink:#221a05;--panel:rgba(22,30,40,.97);
+#g3a,#g3cPanel,#g3cBtn,#g3cFloat,#g3cPop,#g3fPop,#lgMsg{--ink:#eef2f6;--dim:#9aa7b4;--line:rgba(255,255,255,.12);--acc:#f2b63c;--acc-ink:#221a05;--panel:rgba(22,30,40,.97);
   --f:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--score-font:ui-monospace,Consolas,monospace;color:var(--ink);font-family:var(--f)}
 .g3aBar{--dim:var(--muted);--acc:var(--accent);--acc-ink:#fff;margin:0 0 18px;background:var(--panel);box-shadow:var(--shadow)}
 [hidden]{display:none!important}
