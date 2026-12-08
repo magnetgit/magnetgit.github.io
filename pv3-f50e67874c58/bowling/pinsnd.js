@@ -44,8 +44,7 @@ function plan(n,ev){
     rest.slice().sort(function(a,b){return b.a-a.a;}).slice(0,n-2).forEach(function(e){add(e.t,"tap",.2+e.a*.35,e.x,.09);});
   }else{
     add(t0,n===10?"strike":"many",n===10?1.1:.62+n*.04,x0,.04);
-    if(n===10&&Math.random()<.6) add(t0+.04+Math.random()*.08,"mid",.4,-x0,.06);    /* 스트라이크는 가끔 한 겹 더 */
-    rest.filter(function(e){return e.t-t0>.7;}).slice(0,2).forEach(function(e){add(e.t,"tap",.2+e.a*.3,e.x,.09);});
+    if(n<10) rest.filter(function(e){return e.t-t0>.7;}).slice(0,2).forEach(function(e){add(e.t,"tap",.2+e.a*.3,e.x,.09);});
   }
   return o;
 }
