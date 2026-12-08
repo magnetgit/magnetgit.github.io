@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>원카드 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1208-1000">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1208-1000">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1208-1000">
+<link rel="stylesheet" href="onecard.css?v=1208-1000">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>원카드</h1>
+    <p class="sub">손에 든 카드를 먼저 다 내면 이기는 카드 놀이. 공격 카드로 상대에게 카드를 먹이고, 두 장 남으면 "라스트 카드!" 2~8명.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRule" class="btn sm ghost">게임 방법</button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">꾸미기</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bHowPic" class="btn sm ghost">처음이라면 · 게임 방법 그림으로 보기</button>
+    <button id="bTut" class="btn pri">처음 해 보기 (코치와 한 판)</button>
+    <button id="bSolo" class="btn">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bHow" class="btn sm ghost" aria-label="게임 방법">?</button>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+  </header>
+  <div id="tags"></div>
+  <div id="cen"></div>
+  <div id="log"></div>
+  <div id="toast"></div>
+  <div id="coach" hidden><span id="coachT"></span><button id="coachX" aria-label="코치 끄기">×</button></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div class="fbtns">
+      <button id="bSort" class="btn sm ghost">무늬순</button>
+      <button id="bCatch" class="btn warn" hidden>잡기!</button>
+      <button id="bCall" class="btn warn" hidden>라스트 카드!</button>
+      <button id="bDraw" class="btn" hidden>한 장 가져오기</button>
+      <button id="bPlay" class="btn pri" hidden>내기</button>
+    </div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
+
+<div id="suitPick" hidden><div class="panel"><h1>바꿀 무늬</h1><p class="dim">다음 사람은 고른 무늬(또는 숫자 7, 조커)를 내야 해요.</p><div id="suitBtns" class="suits"></div><button id="suitX" class="btn ghost">취소</button></div></div>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="cback">카드 뒷면</button><button data-t="cface">카드 앞면</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">눌러서 입혀 보기. 뒷면·앞면은 다른 사람 화면에도 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1208-1000";</script>
+<script src="engine.js?v=1208-1000"></script>
+<script src="cards.js?v=1208-1000"></script>
+<script src="seal.js?v=1208-1000"></script>
+<script src="../g3kit/net.js?v=1208-1000"></script>
+<script src="../g3kit/pvgate.js?v=1208-1000"></script>
+<script src="../g3kit/snd.js?v=1208-1000"></script>
+<script src="bgm.js?v=1208-1000"></script>
+<script src="../g3kit/stickers.js?v=1208-1000"></script>
+<script src="../g3kit/chat.js?v=1208-1000"></script>
+<script src="../g3kit/acct.js?v=1208-1000"></script>
+<script src="../g3kit/tut.js?v=1208-1000"></script>
+<script src="view.js?v=1208-1000"></script>
+<script src="game.js?v=1208-1000"></script>
+</body>
+</html>
