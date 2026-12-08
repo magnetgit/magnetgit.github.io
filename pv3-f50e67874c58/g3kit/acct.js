@@ -235,7 +235,7 @@ function lcJoin(){
       var st=FR.ch.presenceState(),a=[],b=[];
       for(var k in st){var x=st[k]&&st[k][st[k].length-1];if(!x)continue;
         var p={cid:k,uid:isU(x.uid)?x.uid:null,name:String(x.name||"?").slice(0,12),where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,ns:typeof x.ns==="string"?x.ns:"",v3:x.v3===1,
-        rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)?x.rc:"",r3:typeof x.r3==="string"&&/^[A-Z0-9]{5}$/.test(x.r3)?x.r3:"",j3:x.j3===1,w3:x.w3===1,s3:typeof x.s3==="string"?x.s3.slice(0,6):""};
+        rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)?x.rc:"",r3:typeof x.r3==="string"&&/^[A-Z0-9]{5}$/.test(x.r3)?x.r3:"",j3:x.j3===1,w3:x.w3===1,s3:typeof x.s3==="string"?x.s3.slice(0,6):"",ph:typeof x.ph==="string"?x.ph.slice(0,8):""};
         b.push(p);if(p.uid)a.push(p);}
       FR.people=a;FR.all=b;if(FR.open)frRender();lsEmit();
     });
@@ -346,7 +346,7 @@ function frRender(){
   else h+='<ul class="g3fL">'+fl.map(function(z){
     var f=z.f,s=z.s,x=s.x,btn="",why=frWhy(s,x);
     /* 난입하기·관전하기는 늘 보이고, 못 누를 때는 흐리게 + 이유를 이름 아래에 */
-    if(x&&x.rc&&!x.v3&&HNS===""&&OLD_DIR[x.g]) btn+='<button class="btn sm pri" data-fgo="'+f.id+'" data-k="o" title="친구가 있는 라운지 방으로 가요">같이 하기</button>';
+    if(x&&x.rc&&!x.v3&&HNS===""&&OLD_DIR[x.g]) btn+=(x.ph&&x.ph!=="lobby"&&x.g!=="yacht")?'<button class="btn sm" data-fgo="'+f.id+'" data-k="o" title="이미 게임이 시작된 방이라 관전으로 들어가요">관전하기</button>':'<button class="btn sm pri" data-fgo="'+f.id+'" data-k="o" title="친구가 있는 라운지 방으로 가요">같이 하기</button>';
     else{
       var ok=!why&&x;
       btn+='<button class="btn sm'+(ok&&x.j3?' pri':'')+'" data-fgo="'+f.id+'" data-k="j"'+(ok&&x.j3?' title="친구가 있는 방으로 들어가요"':' disabled')+'>난입하기</button>';
