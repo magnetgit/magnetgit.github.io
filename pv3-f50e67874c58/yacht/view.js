@@ -338,7 +338,7 @@ function holdAnim(st){
   for(var i=0;i<5;i++){var d=dice[i],t=L.d[i];if(Math.hypot(d.position.x-t.p[0],d.position.z-t.p[2])<.05)continue;list.push({i:i,to:t.p,q:t.q});}
   rings.forEach(function(r){r.visible=false;});
   if(!list.length){ringsOn();return;}
-  moveDice(list,260*YV.speed,1.1,0);anim(260*YV.speed,function(){},function(){placeAll(st);});
+  moveDice(list,150*YV.speed,1.1,0);anim(150*YV.speed,function(){},function(){placeAll(st);});
   ev("hold");
 }
 /* 점수를 적음: 컵을 세우고 주사위를 모두 컵에 담음 */
@@ -358,6 +358,7 @@ function demo(){
   placeAll(cur);
 }
 /* ── 카메라: 판 전체가 위아래 띠 사이에 다 들어오게 ── */
+var MAXW=760;
 function fit(){
   cam.clearViewOffset();cam.aspect=W/H;
   var el=(W>H*1.1?58:66)*Math.PI/180,top=1-2*pad.top/H,bot=-1+2*pad.bot/H,v=new T.Vector3();
@@ -366,7 +367,8 @@ function fit(){
   function test(d){
     cam.position.set(0,Math.sin(el)*d,Math.cos(el)*d);cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
     mx=-9;mn=9;mw=0;pts.forEach(function(p){v.set(p[0],p[1],p[2]).project(cam);mx=Math.max(mx,v.y);mn=Math.min(mn,v.y);mw=Math.max(mw,Math.abs(v.x));});
-    return mw<=.97*(W-pad.right)/W&&mx-mn<=(top-bot)*.97;
+    /* 큰 PC 화면에서 판이 지나치게 커지지 않게(주사위 사이 마우스 거리가 길어짐): 판 너비 최대 MAXW px */
+    return mw<=Math.min(.97*(W-pad.right)/W,MAXW/W)&&mx-mn<=(top-bot)*.97;
   }
   for(i=0;i<26;i++){d=(lo+hi)/2;if(test(d))hi=d;else lo=d;}
   test(hi);
