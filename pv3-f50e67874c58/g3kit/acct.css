@@ -22,3 +22,16 @@
 .g3aStat b{display:block;font-size:18px;font-family:var(--score-font)}.g3aStat span{font-size:12px;color:var(--dim)}
 .g3aDet summary{cursor:pointer;color:var(--dim);font-size:13px;padding:4px 0}
 .g3aTitles,.g3aTabs{display:flex;flex-wrap:wrap;gap:6px}
+/* 게임 방법 넘겨 보기(tut.js) */
+#g3t{position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(6,9,13,.8)}
+#g3t[hidden]{display:none}
+.g3tBox{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.g3tHead{display:flex;align-items:center;gap:8px}.g3tHead b{flex:1;font-size:16px}
+.g3tStage{display:flex;align-items:center;gap:4px}
+.g3tPic{flex:1;display:flex;justify-content:center;touch-action:pan-y}
+.g3tPic img{max-width:100%;max-height:min(52vh,480px);border-radius:12px;border:1px solid var(--line);display:block;user-select:none;-webkit-user-drag:none}
+.g3tArr{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);width:40px;height:56px;border-radius:12px;font-size:28px;line-height:1;cursor:pointer;flex:none}
+#g3tH{margin:2px 0 0;color:var(--acc);font-size:16px}
+#g3tT{margin:0;font-size:14px;line-height:1.6}#g3tT b{color:var(--acc)}
+.g3tDots{display:flex;justify-content:center;gap:6px}.g3tDots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer}.g3tDots button.on{background:var(--acc)}
+.g3tFoot{display:flex;gap:8px}.g3tFoot .btn{flex:1}

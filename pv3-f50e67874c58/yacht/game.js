@@ -99,7 +99,7 @@ function tick(G,ctx){
   var g=G.g,humansLeft=g.P.some(function(q,s){return !q.bot&&!Y.done(g.B[s])&&G.away.indexOf(s)<0;});
   for(i=0;i<g.P.length;i++){
     p=g.P[i];if(Y.done(g.B[i])) continue;
-    var pace=BOT_PACE*(humansLeft?1:.35);
+    var pace=BOT_PACE*(humansLeft?(G.tut?1.8:1):.35);
     if(p.bot){if(autoStep(G,i,p.bot,now,pace)){ch=true;if(G.phase!=="play")break;}continue;}
     var here=ctx.solo||ctx.present[p.id];
     if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
@@ -121,10 +121,11 @@ function makeRoom(){
 }
 function stopWatch(){if(watch){watch.close();watch=null;}}
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
-function startSolo(){
+function startSolo(tut){
   if(locked()) return;
-  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;s.bn=1;
-  s.players.push({id:"bot1",name:BOTN[0]+" ("+LVN[soloLv]+")",bot:soloLv});room.solo_(s);window.G3CHAT.setRoom(null);
+  var lv=tut===true?1:soloLv;
+  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;s.bn=1;if(tut===true)s.tut=true;
+  s.players.push({id:"bot1",name:BOTN[0]+" ("+LVN[lv]+")",bot:lv});room.solo_(s);window.G3CHAT.setRoom(null);
   room.act({t:"start"});
 }
 function nameOk(){
@@ -232,11 +233,12 @@ function afterScore(s,b){
   else if(mine&&l[1]) toast(Y.KO[l[0]]+" +"+l[1],"");
 }
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1400);}
-var lastSheet="";
+var lastSheet="",stale=false;
 function paintPlay(){
   var g=G.g,mine=myPi();
   if(viewSeat<0||!g.B[viewSeat]) viewSeat=mine>=0?mine:0;
   var caught=advanceView(),b=g.B[viewSeat],cur=YV.state().cur||b,isMe=viewSeat===mine&&mine>=0,busy=YV.busy();
+  stale=!caught||busy;
   var humans=g.P.filter(function(p){return !p.bot;}).length;
   $("hMode").textContent=G.solo?"요트봇과 1대1":humans>1?"대전 · "+humans+"명":"봇전";
   var aw=G.away||[];
@@ -310,8 +312,7 @@ function sheetHTML(){
   var th='<th></th>'+order.map(function(s){return '<th'+(s===mine?' style="color:var(--acc)"':'')+'>'+esc(g.P[s].name)+'</th>';}).join("");
   var rows=Y.CATS.map(function(c,i){return '<tr><td class="cat">'+c[0]+'</td>'+order.map(function(s){var v=g.B[s].sc[i];return '<td class="num'+(v===0?" void":"")+'">'+(v===null?"":v)+'</td>';}).join("")+'</tr>';});
   rows.splice(6,0,'<tr><td class="cat">보너스</td>'+order.map(function(s){var t=Y.totals(g.B[s].sc);return '<td class="num">'+(t.bonus?"+35":t.up+"/63")+'</td>';}).join("")+'</tr>');
-  rows.push('<tr class="tot"><td class="cat">총점</td>'+order.map(function(s){return '<td class="big">'+Y.totals(g.B[s].sc).total+'</td>';}).join("")+'</tr>');
-  rows.push('<tr><td class="cat">등수</td>'+rk.map(function(r){return '<td class="num">'+(G.phase==="over"?r.rank+"등":"")+'</td>';}).join("")+'</tr>');
+  rows.unshift('<tr class="tot"><td class="cat">총점</td>'+order.map(function(s){return '<td class="big">'+Y.totals(g.B[s].sc).total+(G.phase==="over"?' <small class="dim">'+rk.filter(function(r){return r.s===s;})[0].rank+'등</small>':'')+'</td>';}).join("")+'</tr>');
   return '<div class="sheetwrap"><table class="sheet"><thead><tr>'+th+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'+(G.phase==="over"?'<p class="dim" id="recNote" style="margin-top:8px">'+recNote()+'</p>':"");
 }
 function openSheet(final){
@@ -341,7 +342,7 @@ function recNote(){
 }
 function setRec(k,v){recSt[k]=v;var el=$("recNote");if(el&&G&&G.gid===k)el.textContent=recNote();}
 function record(){
-  if(!REC||!acct||!G||!G.final) return;
+  if(!REC||!acct||!G||!G.final||G.tut) return;
   var g=G.g,s=myPi(),gid=G.gid;if(s<0) return;
   var f=G.final.filter(function(x){return x.s===s;})[0];if(!f) return;
   if(f.away){setRec(gid,"away");return;}
@@ -530,7 +531,21 @@ function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textCon
 function on(id,ev,f){$(id).addEventListener(ev,f);}
 function paintLv(){Array.prototype.forEach.call($("sLv").children,function(b){b.classList.toggle("on",+b.dataset.v===soloLv);});}
 on("sLv","click",function(e){var b=e.target.closest("[data-v]");if(b){soloLv=+b.dataset.v;store("y3-lv",String(soloLv));paintLv();}});
-on("bSolo","click",startSolo);on("bMake","click",startRoom);
+on("bSolo","click",function(){startSolo(false);});
+on("bTut","click",openHow);on("bHow","click",openHow);
+/* 게임 방법: 실제 게임 화면 그림을 넘겨 보며 누르는 순서를 봅니다(g3kit/tut.js). 그림은 assets/yacht/tut/ */
+function openHow(){
+  var A="../assets/yacht/tut/";store("y3-tut","1");
+  window.G3TUT.open({title:"요트 다이스 게임 방법",pages:[
+    {img:A+"1.webp",h:"① 시작하기",t:"<b>혼자 하기</b>는 요트봇과 1대1이에요. 난이도를 고르고 <b>요트봇과 1대1</b>을 누르세요. <b>같이 하기</b>는 <b>방 만들기</b>를 눌러 친구에게 방 코드나 초대 링크를 보내요."},
+    {img:A+"2.webp",h:"② 주사위 굴리기",t:"오른쪽 위 <b>나무 컵</b>을 누르거나 아래 <b>굴리기</b> 버튼을 누르면 주사위 5개가 굴러 나와요. 한 차례에 <b>3번까지</b> 굴릴 수 있어요."},
+    {img:A+"3.webp",h:"③ 남길 주사위 고르기",t:"같은 눈이나 이어지는 눈처럼 <b>남기고 싶은 주사위를 누르면</b> 앞줄로 옮겨지고 노란 테두리가 생겨요. 다시 누르면 돌아가요."},
+    {img:A+"4.webp",h:"④ 나머지만 다시 굴리기",t:"<b>다시 굴리기</b>를 누르면 앞줄에 남긴 주사위는 그대로 두고 나머지만 굴려요. 버튼에 남은 횟수가 보여요."},
+    {img:A+"5.webp",h:"⑤ 점수 칸에 적기",t:"아래 점수판의 <b>노란 칸</b>이 지금 적을 수 있는 점수예요. <b>가장 밝은 칸</b>이 추천이에요. 한 칸을 누르면 적히고 다음 차례로 넘어가요. 3번을 다 안 굴려도 언제든 적을 수 있어요. 0점 칸은 한 번 더 눌러야 적혀요."},
+    {img:A+"6.webp",h:"⑥ 다른 사람 보기 · 점수표",t:"모두 <b>동시에</b> 자기 판을 채워요. 위의 <b>이름표</b>에 각자 총점과 채운 칸 수가 보이고, 누르면 그 사람 판을 볼 수 있어요. <b>점수표</b>는 모두의 점수를 한눈에 보여 줘요."},
+    {img:A+"7.webp",h:"⑦ 끝 · 결과",t:"모두 12칸을 채우면 끝나요. 위쪽 1~6 합이 <b>63 이상이면 +35</b> 보너스. 총점이 가장 높은 사람이 1등이고, 로그인했다면 기록·포인트·업적이 남아요. 방장은 <b>한 판 더</b>를 누를 수 있어요."}
+  ]});
+}on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
 on("bLeave","click",leave);
@@ -580,6 +595,7 @@ on("bSnd","click",sndNext);on("bSnd0","click",sndNext);
 on("nick","change",function(){store("g3-name",myName());});
 setInterval(function(){
   if(!G||G.phase==="lobby"||!G.g) return;
+  if(stale&&!YV.busy()){stale=false;paint();}
   /* 보낸 것이 방장에게 닿지 않았으면 다시 할 수 있게 */
   if(sent){var s=myPi(),b=s>=0&&G.g.B[s];if(!b||sent.key!==b.n+":"+b.k||Date.now()-sent.at>4000){sent=null;paint();}}
 },200);
@@ -599,7 +615,7 @@ SND.play("yacht");sndLabel();
 YV.init($("cv")).then(function(){fitPad();YV.setLook(myLook());paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
-if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {seat:viewSeat,shown:shown,yv:YV.state()};},me:me,roll:rollNow,hold:toggleHold,score:scoreNow,seat:myPi};
+if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {seat:viewSeat,shown:shown,yv:YV.state()};},me:me,sent:function(){return sent;},roll:rollNow,hold:toggleHold,score:scoreNow,seat:myPi};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();

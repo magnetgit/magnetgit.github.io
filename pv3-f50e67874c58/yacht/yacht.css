@@ -79,3 +79,6 @@ table.sheet tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .panel>*{flex-shrink:0}
 body.playing #g3cBtn{top:calc(100px + env(safe-area-inset-top));bottom:auto;right:8px;padding:6px 12px;font-size:13px;opacity:.9}
 @media (max-height:520px){body.playing #g3cBtn{top:auto;bottom:10px;left:10px;right:auto}}
+.btn.tut{border-color:var(--acc);color:var(--acc)}
+.mode{font-size:12px}.mode b{color:var(--ink)}.mode a{color:var(--acc)}
+@media (max-height:520px){table.sheet tr.tot td{border-top:0;border-bottom:2px solid var(--line)}

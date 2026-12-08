@@ -24,8 +24,14 @@
     <button id="bRec" class="btn sm ghost">요트 기록 · 업적</button>
     <button id="bLook" class="btn sm ghost">꾸미기</button>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bTut" class="btn tut">처음이라면 · 게임 방법 그림으로 보기</button>
+    <h2>혼자 하기</h2>
+    <p class="dim mode">요트봇과 <b>동시에</b> 굴려 총점을 겨뤄요. 서로 기다리지 않고 각자 12칸을 채워요. 이기면 봇전 포인트(쉬움 3P · 보통 5P · 어려움 8P)를 받아요.</p>
     <div class="seg" id="sLv"><button data-v="1">쉬움</button><button data-v="2">보통</button><button data-v="3">어려움</button></div>
     <button id="bSolo" class="btn pri">요트봇과 1대1</button>
+    <p class="dim mode">괴물을 점수로 물리치며 유물을 모으는 <b>요트 로그라이크</b>(혼자 떠나는 항해)는 규칙이 달라요. 아직 <a href="/yacht-dice/">라운지 요트 다이스</a>에서 할 수 있어요.</p>
+    <h2>같이 하기</h2>
+    <p class="dim mode">친구와 최대 8명이 <b>각자 자기 점수판을 동시에</b> 채우고, 모두 12칸을 채우면 총점으로 등수가 정해져요. 봇을 넣을 수도 있어요. 로그인한 사람이 2명 이상이면 대전 기록과 포인트가 남아요.</p>
     <button id="bMake" class="btn">방 만들기</button>
     <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
     <h2>열려 있는 방</h2>
@@ -54,6 +60,7 @@
     <div class="bar">
       <span id="hMode"></span>
       <span class="grow"></span>
+      <button id="bHow" class="btn sm ghost" aria-label="게임 방법">?</button>
       <button id="bSnd" class="btn sm ghost"></button>
       <button id="bSheet" class="btn sm ghost">점수표</button>
       <button id="bQuit" class="btn sm ghost">나가기</button>
@@ -89,6 +96,7 @@
 <script src="../g3kit/stickers.js?v=1208-0930"></script>
 <script src="../g3kit/chat.js?v=1208-0930"></script>
 <script src="../g3kit/acct.js?v=1208-0930"></script>
+<script src="../g3kit/tut.js?v=1208-0930"></script>
 <script src="view.js?v=1208-0930"></script>
 <script src="game.js?v=1208-0930"></script>
 </body>

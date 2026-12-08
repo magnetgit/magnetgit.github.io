@@ -7,7 +7,7 @@
 "use strict";
 var N=window.G3NET,NODB=N.Q.has("nodb"),MAIL="@yacht-dice.local";
 var o={},acc=null,me={},box=null,ov=null,busy=false;
-var GN={yacht:"요트 다이스",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트"};
+var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트"};
 var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",ludo:"../ludo/",darts:"../darts/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/"};
 var QGO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -143,7 +143,7 @@ function openRank(){
   b.onclick=function(e){var x=e.target.closest("[data-g],[data-p]");if(!x)return;if(x.dataset.g)RK.g=x.dataset.g;else RK.p=x.dataset.p;openRank();};
   var g=RK.g,p=RK.p,el=b.querySelector("#g3aRk");
   if(NODB){el.innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
-  (g==="yacht"?rpc("leaderboard",{period:p}):rpc("g3_rank_board",{p_game:g,p_period:p,p_friends:false})).then(function(a){
+  (g==="yacht"?rpc("leaderboard",{period:p}):g==="onecard"?rpc("oc_leaderboard",{period:p}):rpc("g3_rank_board",{p_game:g,p_period:p,p_friends:false})).then(function(a){
     if(RK.g!==g||RK.p!==p) return;
     if(!a||!a.length){el.innerHTML=note("아직 기록이 없어요. 로그인한 사람끼리 한 판(2명 이상)이 순위에 들어가요.");return;}
     el.innerHTML='<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>1등</th><th>판</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acc&&r.user_id===acc.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+(+r.wins)+'</td><td class="num">'+(+r.games)+'</td><td class="num">'+Number(r.avg_rank).toFixed(1)+'</td></tr>';}).join("")+'</tbody></table>';
