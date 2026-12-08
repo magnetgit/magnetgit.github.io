@@ -296,7 +296,7 @@ function dartMesh(color){
 function project(x,y){v3.set(x/1000,y/1000,FACE).project(cam);return {x:(v3.x+1)/2*W,y:(1-v3.y)/2*H};}
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
-  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);
+  ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);
   var avail=Math.max(120,H-pad.top-pad.bot),S=Math.min(W*0.97,avail)*((W>=700&&H>=600)?0.8:1),tan=Math.tan(FOV*Math.PI/360);
   var d=2*RB*H/(2*tan*S)*1.02,yc=pad.top+avail/2;
   cam.aspect=W/H;cam.clearViewOffset();
@@ -407,14 +407,14 @@ function frame(now){
     else gauge(true,needle(now));
   }
   if(aim.ring.visible!==on||aim.range.visible!==rg){aim.ring.visible=aim.dot.visible=on;aim.range.visible=rg;dirty=true;}
-  if(dirty){dirty=false;ren.render(scene,cam);DV.frames++;}
+  if(dirty&&G3GPU.go(now)){dirty=false;ren.render(scene,cam);DV.frames++;}
 }
 var DV={
   frames:0,onLand:null,onAim:null,_face:null,assets:{},
   init:function(canvasEl){
     cv=canvasEl;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
+      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);
       ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,0,1),-FACE);v3=new T.Vector3();
       var qs=new URLSearchParams(location.search),w=+qs.get("wob");if(w>0)WOB=w;

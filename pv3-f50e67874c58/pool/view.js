@@ -185,7 +185,7 @@ function applyCam(){
 }
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
-  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aimCam(true);
+  ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aimCam(true);
 }
 /* ── 조준 ── */
 function cuePos(){return aim.hand?[aim.ox,aim.oy]:aim.b&&aim.b[0];}
@@ -286,10 +286,10 @@ function frame(now){
   for(i=fall.length-1;i>=0;i--){var f=fall[i],p=P.POCK[f.k];f.t+=dt;var k=Math.min(1,f.t/.16);put(f.i,f.x+(p[0]-f.x)*k,f.y+(p[1]-f.y)*k,-.0001-f.t*f.t*4);if(f.t>.28){hide(f.i);fall.splice(i,1);}}
   /* 효과: 공이 구를 때는 매 장면, 겨누는 동안은 1초에 30번만(휴대폰 발열) */
   fxT+=dt;
-  if(sim||fxT>=.032){var au=window.PCUE.tick(fxT),tr=window.PTRAIL.tick(fxT,H*ren.getPixelRatio(),cam);fxT=0;if(au||tr||fxOn)dirty=true;fxOn=au||tr;}
+  if(sim||fxT>=(G3GPU.soft?.066:.032)){var au=window.PCUE.tick(fxT),tr=window.PTRAIL.tick(fxT,H*ren.getPixelRatio(),cam);fxT=0;if(au||tr||fxOn)dirty=true;fxOn=au||tr;}
   if(potT>0){potT-=dt;var pk=Math.max(0,potT/.6);potFx.scale.setScalar(.14+.16*(1-pk));potFx.material.opacity=.4*pk;if(potT<=0)potFx.visible=false;dirty=true;}
   moveCam(dt);
-  if(dirty){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
+  if(dirty&&G3GPU.go(now)){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
 }
 var PV={
   frames:0,onEvent:null,BALLS:BALLS,CUES:CUES,TABLES:TABLES,COL:COL,
@@ -297,7 +297,7 @@ var PV={
   init:function(el){
     cv=el;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
+      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",function(){pt={on:false};});
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
