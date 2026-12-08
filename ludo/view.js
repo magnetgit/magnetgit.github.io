@@ -260,8 +260,8 @@ function frame(now){
   if(anims.length) dirty=true;
   if(soft.length){soft=soft.filter(function(f){var u=(now-f.t0)/f.ms;if(u>=1){world.remove(f.m);f.m.material.dispose();return false;}u=Math.max(0,u);f.m.scale.setScalar(f.size*(.6+.4*u));f.m.material.opacity=.7*Math.sin(Math.PI*Math.pow(u,.6));return true;});dirty=true;}
   if(done.length){anims=anims.filter(function(x){return done.indexOf(x)<0;});done.forEach(function(x){if(x.end)x.end();});dirty=true;}
-  /* 고를 수 있는 말과 굴릴 주사위는 천천히 들썩임(번쩍이지 않게). 30번/초만 그림 */
-  if(!anims.length&&(pick||canRoll)&&now-lastW>32){
+  /* 고를 수 있는 말과 굴릴 주사위는 천천히 들썩임(번쩍이지 않게). 느린 움직임이라 20번/초만 그려 배터리 아낌 */
+  if(!anims.length&&(pick||canRoll)&&now-lastW>48){
     lastW=now;var w=(1-Math.cos(now/380))/2;
     if(pick)pick.list.forEach(function(k){tokens[pick.s][k].position.y=w*.28;});
     if(canRoll)die.position.y=DIE.y+w*.35;
