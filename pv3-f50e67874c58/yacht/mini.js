@@ -40,7 +40,7 @@ function die(x,cx,cy,sz,yaw,v,L){
   x.restore();
 }
 function looks(m){
-  var d=m.look&&m.look.dice||{},f=m.look&&m.look.felt||{};
+  var d=m.look&&m.look.dice||{},f=m.look&&m.look.felt||{};if(window.YDSKIN)d=window.YDSKIN.recolor(d)||d;
   var bg=Array.isArray(d.bg)&&hex(d.bg[0],null)||"#f6f1e6";
   return {bg:bg,pip:hex(d.pip,"#1c2422"),red:hex(d.red,"#c33f2b"),fa:hex(f.a,"#165a4d"),fb:hex(f.b,"#0c3a32")};
 }
