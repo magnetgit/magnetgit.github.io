@@ -201,7 +201,8 @@ function frame(now){
   if(anims.length) dirty=true;
   if(stepHand(now)) dirty=true;
   /* 화살표와 차례 빛은 천천히(초당 30번만 그림) */
-  if(now-lastA>33){lastA=now;ringG.rotation.y-=OV.dir*.004;if(glow.visible)glow.material.opacity=.16+.08*(1-Math.cos(now/700))/2;dirty=true;}
+  /* 첫 화면(판 밖)에서는 탁자가 패널 뒤에 가려 있으니 돌리지 않음: 쉬는 동안 GPU·배터리 아낌 */
+  if(now-lastA>33&&(document.body.classList.contains("playing")||document.body.classList.contains("looking"))){lastA=now;ringG.rotation.y-=OV.dir*.004;if(glow.visible)glow.material.opacity=.16+.08*(1-Math.cos(now/700))/2;dirty=true;}
   if(dirty){dirty=false;ren.autoClear=true;ren.render(scene,cam);ren.autoClear=false;ren.clearDepth();ren.render(hs,hcam);OV.frames++;}
 }
 var OV={
