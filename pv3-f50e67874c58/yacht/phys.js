@@ -6,19 +6,19 @@
 "use strict";
 var K={
   DS:1, TW:12.4, TD:8.2, G:-42, DT:1/60,
-  CUPR:1.45, CUPT:.14, CUPH:2.6,
-  CUP:{x:4.6,z:-1.6}
+  CUPR:1.9, CUPT:.14, CUPH:2.7,
+  CUP:{x:3.95,z:-1.45}
 };
 K.CUPRO=K.CUPR+K.CUPT;
 K.REST={x:K.CUP.x,y:0,z:K.CUP.z,a:0,b:0};                          /* 판 위에 세워 둔 컵 */
 K.LIE={x:K.CUP.x+K.CUPH/2,y:K.CUPRO,z:K.CUP.z,a:Math.PI/2,b:0};     /* 쏟고 나서 옆으로 누운 컵(입구가 왼쪽) */
-K.SHK={x:K.CUP.x-.4,y:1.25,z:K.CUP.z+.2,a:0,b:0};                    /* 들고 흔드는 자리 */
+K.SHK={x:K.CUP.x-.3,y:1.3,z:K.CUP.z+.2,a:0,b:0};                    /* 들고 흔드는 자리 */
 /* 컵 안 주사위 자리(컵 기준): 아래 3개, 위 2개 */
-K.SLOT=[[.82,.52,0,0],[.82*Math.cos(2.094),.52,.82*Math.sin(2.094),2.094],[.82*Math.cos(4.189),.52,.82*Math.sin(4.189),4.189],[.5*Math.cos(1.05),1.58,.5*Math.sin(1.05),1.05],[.5*Math.cos(4.19),1.58,.5*Math.sin(4.19),4.19]];
+K.SLOT=[[1.0,.52,0,0],[0,.52,1.0,1.571],[-1.0,.52,0,3.142],[0,.52,-1.0,4.712],[0,1.56,0,.6]];
 /* 흔들 때 컵 움직임(시간 t 초): 0초에 SHK 와 같음 */
 K.shakePose=function(t){
   var w=2*Math.PI;
-  return {x:K.SHK.x+.3*Math.sin(w*3.1*t),y:K.SHK.y+.14*Math.sin(w*6.2*t),z:K.SHK.z+.2*Math.sin(w*2.3*t),a:.11*Math.sin(w*3.1*t),b:.09*Math.sin(w*2.3*t)};
+  var j=Math.abs(Math.sin(w*2.6*t));return {x:K.SHK.x+.38*Math.sin(w*3.3*t),y:K.SHK.y+.32*j*j,z:K.SHK.z+.26*Math.sin(w*2.2*t+.4)-.26*Math.sin(.4),a:.16*Math.sin(w*3.3*t),b:.13*Math.sin(w*2.2*t)};
 };
 function lerp(a,b,u){return a+(b-a)*u;}
 function ease(u){return u*u*(3-2*u);}
@@ -26,7 +26,7 @@ K.lerpPose=function(p,q,u){return {x:lerp(p.x,q.x,u),y:lerp(p.y,q.y,u),z:lerp(p.
 /* 던지기: 시작 자세 p0 에서 τ 초 뒤 컵 자세. j = 이번 던지기의 흔들림 값 */
 K.throwPose=function(p0,tau,j){
   var A=.3,H=.36,B=.8;
-  var tip={x:p0.x-.55,y:2.2,z:p0.z+j.z,a:1.76,b:0};
+  var tip={x:p0.x-.55,y:2.7,z:p0.z+j.z,a:1.76,b:0};
   if(tau<=A) return K.lerpPose(p0,tip,ease(tau/A));
   if(tau<=A+H) return tip;
   if(tau<=A+H+B){var u=ease((tau-A-H)/B);return K.lerpPose(tip,K.LIE,u);}
@@ -94,7 +94,8 @@ function make(C){
     var hits=0;
     w.addEventListener("postStep",function(){});
     self.shakeStep=function(dt){
-      self.t+=dt;self.cupTo(K.shakePose(self.t),dt);w.step(dt);self.cupTo(K.shakePose(self.t),0);
+      self.t+=dt;self.kick=(self.kick||0)+dt;if(self.kick>.16){self.kick=0;dice.forEach(function(d){var b=d.b;if(b.position.y-self.pose.y<1.1&&Math.random()<.7){b.velocity.y+=3+Math.random()*3;b.angularVelocity.set((Math.random()-.5)*26,(Math.random()-.5)*26,(Math.random()-.5)*26);}});}
+      self.cupTo(K.shakePose(self.t),dt);w.step(dt);self.cupTo(K.shakePose(self.t),0);
       /* 덜그럭 소리용: 컵 벽에 세게 닿은 수 */
       var n=0;for(var k=0;k<w.contacts.length;k++){var c=w.contacts[k];if((c.bi===cup||c.bj===cup)){var o=c.bi===cup?c.bj:c.bi;if(o.velocity.length()>2.2)n++;}}
       return n;
