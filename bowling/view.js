@@ -287,7 +287,7 @@ function stepSim(now){
     sim.acc+=dt;
     while(sim.acc>=L.dt&&s.phase!=="done"){
       sim.acc-=L.dt;P.step(s);
-      if(s.phase==="hit"&&!sim.own){if(R&&R.data){sim.pt=sim.acc;break;}sim.own=true;}   /* 핀 앞에 다다름: 미리 계산해 둔 움직임을 틂. 아직 안 왔으면 여기서 직접 계산 */
+      if(s.phase==="hit"&&!sim.own){if(R&&R.data){sim.pt=sim.acc;ev("pins",R);break;}sim.own=true;}   /* 핀 앞에 다다름: 미리 계산해 둔 움직임을 틂. 아직 안 왔으면 여기서 직접 계산 */
     }
   }else sim.pt+=dt;
   pl=sim.pt!=null;
@@ -307,7 +307,7 @@ function stepSim(now){
       q.quaternion.set(d[a0+3],d[a0+4],d[a0+5],d[a0+6]).slerp(tq.set(d[a1+3],d[a1+4],d[a1+5],d[a1+6]),u);
       mv=Math.abs(q.position.x-P.SPOT[i].x)+Math.abs(q.position.z-P.SPOT[i].z)>.012;}
     else{pins[i].position.copy(b.position);pins[i].quaternion.copy(b.quaternion);mv=b.velocity.lengthSquared()>.4;}
-    if(!sim.hit&&mv){sim.hit=true;fx("dust-4",bx,.16,bz+.1,.55,.5,600,4);ev("hit");}}
+    if(!sim.hit&&mv){sim.hit=true;fx("dust-4",bx,.16,bz+.1,.55,.5,600,4);ev("hit",pl);}}
   camK=clamp(-bz/(BASE.z-END.z+.2),camK,1);setCam();
   if(s.phase==="done"){sim.end=now;if(sim.after==null)sim.after=pl?R.up:P.standing(s)&sim.before;
     if(sim.n>40&&sim.slow/sim.n>.15&&quality>.55){quality-=.2;layout();}}   /* 느린 기기: 그림 선명도를 조금 낮춰 부드럽게 */
