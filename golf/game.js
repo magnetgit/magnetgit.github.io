@@ -662,7 +662,7 @@ setInterval(function(){
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
   $("wTxt").textContent=sp<.3?"바람 없음":"바람 "+sp.toFixed(1);
   var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
-  el.style.visibility=go?"visible":"hidden";
+  var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}
 },200);
 
@@ -673,7 +673,7 @@ window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
-GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();setTimeout(GV.warm,400);},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();setTimeout(GV.warm,400);if(GV.noaccel){var gl=document.createElement("p");gl.className="dim";gl.style.color="#f2b63c";gl.textContent="이 브라우저는 그래픽 가속이 꺼져 있어 버벅일 수 있어요. 브라우저 설정의 '시스템'에서 '그래픽 가속 사용'을 켜고 다시 시작해 주세요.";$("bSolo").parentNode.insertBefore(gl,$("bSolo"));}},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitHud,50);});
 new MutationObserver(fitHud).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vp:vp,dh:dh,ack:ack,disp:disp};},srv:function(){return sv;},me:me,swing:onSwing};
