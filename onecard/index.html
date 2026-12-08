@@ -1,459 +1,115 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='%2311493f'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='%23fffaf0'/%3E%3Cg fill='%23c0392b'%3E%3Ccircle cx='16' cy='16' r='2.2'/%3E%3C/g%3E%3Cg fill='%231d1d1d'%3E%3Ccircle cx='11' cy='11' r='1.8'/%3E%3Ccircle cx='21' cy='11' r='1.8'/%3E%3Ccircle cx='11' cy='21' r='1.8'/%3E%3Ccircle cx='21' cy='21' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
-<title>원카드 라운지</title>
-<meta name="robots" content="noai, noimageai">
-<meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="원카드 라운지 · 친구와 한 판"><meta property="og:description" content="가입 없이 링크 하나로 바로! 손에 든 카드를 먼저 다 내면 이기는 원카드."><meta property="og:image" content="https://magnetgit.github.io/onecard/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<script>/* Preview build flag. Empty on the real site. The preview deploy (tools-claude/preview.py) writes a build stamp here, and
-   that is the ONLY difference between the preview file and the real one. When set: the page opens only for a logged-in admin
-   account, rooms live in their own name space (never listed on, or joinable from, the real site), search engines are told
-   not to index it, and a "미리보기" tag stays on screen. The source is public, so this is a door, not a vault: no secrets here. */
-var CLOSED_GAMES="blackjack,holdem";   /* games closed for now ("" = all open). deploy puts a notice page at their addresses (tools-claude/closed.py) and every page hides the links to them */
-var PREVIEW="";if(PREVIEW){document.documentElement.className+=" pv pvlock";var pvm=document.createElement("meta");pvm.name="robots";pvm.content="noindex,nofollow,noarchive";document.head.appendChild(pvm);document.title="[미리보기] "+document.title}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@600&display=swap">
-<script>var __lf=0;function __loadFail(){__lf=1;var d=document.getElementById("loadFail");if(d){d.hidden=false;d.style.display="flex"}}</script><link rel="stylesheet" href="app.b99c5d6f64.css" onerror="__loadFail()">
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noai,noimageai">
+<meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="원카드 · 친구와 한 판"><meta property="og:description" content="가입 없이 링크 하나로 바로! 손에 든 카드를 먼저 다 내면 이기는 원카드. 이제 3D 탁자에서."><meta property="og:image" content="https://magnetgit.github.io/onecard/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>원카드 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1208-1300">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1208-1300">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1208-1300">
+<link rel="stylesheet" href="onecard.css?v=1208-1300">
 </head>
-<body><div id="loadFail" hidden style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#fbf6ea;color:#3d2616;font:16px/1.6 sans-serif;text-align:center;padding:24px"><div><b>게임 파일을 다 받지 못했어요.</b><br>인터넷 연결을 확인하고 새로고침해 주세요.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 22px;font-size:16px;border-radius:10px;border:1px solid #8a5a14;background:#fff">새로고침</button></div></div><script>if(__lf)__loadFail()</script>
-<div id="app">
-  <header>
-    <div class="brand">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fbf8f1" transform="rotate(-8 16 16)"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#c33f2b" font-family="serif" transform="rotate(-8 16 16)">♥</text></svg></span>
-      <h1><small>One Card Lounge</small>원카드 라운지</h1>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>원카드</h1>
+    <p class="dim" style="font-size:12px;margin:0">예전 화면은 <a href="old.html" style="color:var(--acc)">여기</a>에서 계속 쓸 수 있어요.</p>
+    <p class="sub">손에 든 카드를 먼저 다 내면 이기는 카드 놀이. 공격 카드로 상대에게 카드를 먹이고, 두 장 남으면 "라스트 카드!" 2~8명.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRule" class="btn sm ghost">게임 방법</button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">꾸미기</button>
     </div>
-    <span class="sp"></span>
-    <span id="codeChip" class="chip" hidden><span class="cl">테이블</span> <b id="codeChipVal"></b></span>
-    <button id="peopleBtn" class="chip" type="button" hidden aria-haspopup="dialog" title="접속자 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 5"/></svg><span class="pl">접속자</span> <b id="peopleN"></b></button>
-    <div class="soundbar">
-      <button id="soundBtn" class="btn ghost small sound" type="button" aria-pressed="true"></button>
-      <input id="volume" class="vol" type="range" min="0" max="100" step="5" aria-label="소리 크기" title="소리 크기">
-      <button id="themeBtn" class="btn ghost small vbtn" type="button"></button>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bHowPic" class="btn sm ghost">처음이라면 · 게임 방법 그림으로 보기</button>
+    <button id="bTut" class="btn pri">처음 해 보기 (코치와 한 판)</button>
+    <button id="bSolo" class="btn">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bHow" class="btn sm ghost" aria-label="게임 방법">?</button>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
     </div>
   </header>
+  <div id="tags"></div>
+  <div id="cen"></div>
+  <div id="log"></div>
+  <div id="toast"></div>
+  <div id="coach" hidden><span id="coachT"></span><button id="coachX" aria-label="코치 끄기">×</button></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div class="fbtns">
+      <button id="bSort" class="btn sm ghost">무늬순</button>
+      <button id="bCatch" class="btn warn" hidden>잡기!</button>
+      <button id="bCall" class="btn warn" hidden>라스트 카드!</button>
+      <button id="bDraw" class="btn" hidden>한 장 가져오기</button>
+      <button id="bPlay" class="btn pri" hidden>내기</button>
+    </div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
 
-  <section id="home">
-    <div class="hero">
-      <div>
-        <p class="eyebrow">가입 없이 · 2~8명 · 봇전도 가능</p><p class="homeback"><a href="../">← 게임 고르기</a> · <a href="../yacht-dice/">요트 다이스</a> · <a href="../blackjack/">블랙잭 <b class="nw">NEW</b></a> · <a href="../holdem/">텍사스 홀덤 <b class="nw">NEW</b></a></p>
-        <p class="lead">손에 든 카드를 먼저 다 내면 이겨요. 공격 카드로 받아치고, 2장 남으면 "라스트 카드"를 먼저 외쳐요!</p>
-        <div class="homelinks">
-        <button id="newsBtn" class="newsline" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg><span class="nt" id="newsText"></span><span class="nb" id="newsNew" hidden>NEW</span><span class="ar" aria-hidden="true">›</span></button>
-        <button id="feedbackBtn" class="newsline sm" type="button" aria-haspopup="dialog">피드백 남기기</button>
-        
-        </div>
-      </div>
-    </div>
-    <p id="netErr" class="warn" hidden>온라인 연결 모듈을 불러오지 못했어요. 인터넷에 연결된 상태로 페이지를 새로고침해 주세요.</p>
-    <div class="home-grid">
-      <div class="home-col">
-        <div class="panel me-card">
-          <label for="nick">내 닉네임</label>
-          <input id="nick" type="text" maxlength="12" placeholder="예: 카드장인" autocomplete="nickname">
-          <p id="homeMsg" class="note status" role="status"></p>
-          <div class="acct" id="acctBox"><span class="who note">전적 서버에 연결하는 중…</span></div>
-        </div>
-        <div class="panel stack a-ai">
-          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01"/></svg></span><h2>봇과 대결</h2></div>
-          <p class="note">카드봇과 바로 한 판. 규칙을 익히기 좋아요.</p>
-          <div class="seg" role="radiogroup" aria-label="봇 수">
-            <label><input type="radio" name="aibots" value="1">봇 1</label>
-            <label><input type="radio" name="aibots" value="2">봇 2</label>
-            <label><input type="radio" name="aibots" value="3" checked>봇 3</label>
-          </div>
-          <div class="seg" role="radiogroup" aria-label="봇 난이도">
-            <label><input type="radio" name="aidiff" value="easy">쉬움</label>
-            <label><input type="radio" name="aidiff" value="normal" checked>보통</label>
-            <label><input type="radio" name="aidiff" value="hard">어려움</label>
-          </div>
-          <button id="aiBtn" class="btn block" type="button">봇과 대결 시작</button>
-        </div>
-        <div class="panel stack a-create">
-          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><h2>방 만들기</h2><button id="createOpts" class="btn ghost small" type="button" aria-expanded="false">설정 열기</button></div>
-          <p class="note" style="margin:0">봇과 하고 싶다면 방을 만든 뒤 대기실에서 <b>🤖 봇 추가</b>를 눌러요. 봇마다 난이도를 고를 수 있어요.</p>
-          <div class="field"><label for="roomTitle">방 이름</label><input id="roomTitle" type="text" maxlength="20" placeholder="비워 두면 '닉네임의 방'"></div>
-          <div class="field"><span class="lbl">공개 설정</span>
-            <div class="seg" role="radiogroup" aria-label="공개 설정">
-              <label><input type="radio" name="vis" value="pub" checked>공개방</label>
-              <label><input type="radio" name="vis" value="priv">비공개방</label>
-            </div>
-            <p class="note" id="visNote"></p>
-          </div>
-          <div class="field"><label for="roomPw">비밀번호 <span style="font-weight:400">(선택)</span></label><input id="roomPw" type="password" maxlength="20" placeholder="비워 두면 비밀번호 없이 입장" autocomplete="new-password"></div>
-          <button id="createBtn" class="btn block" type="button">테이블 만들기</button>
-        </div>
-        <div class="panel stack a-join">
-          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></span><h2>코드로 입장</h2></div>
-          <div class="join-row">
-            <input id="joinCode" type="text" maxlength="6" placeholder="ABCD" autocomplete="off" aria-label="테이블 코드">
-            <button id="joinBtn" class="btn" type="button">입장</button>
-            <button id="watchBtn" class="btn ghost" type="button" title="게임에는 참가하지 않고 보기만 해요. 채팅은 할 수 있어요.">관전</button>
-          </div>
-        </div>
-      </div>
-      <div class="home-col">
-        <div class="panel stack rooms">
-          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><h2>방 목록</h2><span id="roomCount" class="count"></span><span class="sp"></span>
-            <button id="roomRefresh" class="btn ghost small" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>새로고침</button></div>
-          <ul class="rlist" id="roomList"></ul>
-          <div id="pwBox" class="warn stack" hidden style="gap:10px">
-            <p id="pwMsg" style="margin:0"></p>
-            <div class="row">
-              <div class="field" style="flex:1 1 140px"><label for="pwInput">비밀번호</label><input id="pwInput" type="password" maxlength="20" autocomplete="off"></div>
-              <button id="pwGo" class="btn" type="button">입장</button>
-              <button id="pwCancel" class="btn ghost" type="button">취소</button>
-            </div>
-          </div>
-          <p class="note">비공개방은 이름만 보이고, 코드나 링크를 받은 사람만 들어갈 수 있어요.</p>
-          <button id="rulesBtn" class="btn ghost small" type="button" style="align-self:flex-start">원카드 규칙 보기</button>
-        </div>
-        <div class="panel stack lchat">
-          <div class="card-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><h2>라운지 채팅</h2><span class="sp"></span>
-            <button id="lcWho" class="btn ghost small" type="button" aria-expanded="false"><span class="live" aria-hidden="true"></span>접속 <b id="lcCount">0</b>명</button></div>
-          <ul class="lcwho" id="lcWhoList" hidden></ul>
-          <ul class="lcmsgs" id="lcMsgs" aria-live="polite"></ul>
-          <div class="lcin"><input id="lcInput" type="text" maxlength="100" placeholder="로그인하면 채팅할 수 있어요" autocomplete="off" aria-label="라운지 채팅 입력" disabled><button id="lcSend" class="btn small" type="button" disabled>보내기</button></div>
-          <p class="note" style="margin:0">사이트에 들어와 있는 모두와 이야기해요. 욕설은 가려지고 링크·연락처·도배는 올라가지 않아요.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+<div id="suitPick" hidden><div class="panel"><h1>바꿀 무늬</h1><p class="dim">다음 사람은 고른 무늬(또는 숫자 7, 조커)를 내야 해요.</p><div id="suitBtns" class="suits"></div><button id="suitX" class="btn ghost">취소</button></div></div>
 
-  <section id="lobby" hidden>
-    <div class="panel lobby-card">
-      <div class="lobby-top">
-        <div class="lobby-head">
-          <p class="eyebrow">대기실</p>
-          <h2 id="lobbyTitle">대기실</h2>
-          <div class="meta" id="lobbyInfo"></div>
-          <p class="note" style="margin-top:4px">친구에게 코드나 링크를 보내 주세요. 같은 페이지에서 코드를 입력하면 들어와요.<b id="hostTip" hidden> 보낸 뒤에는 이 화면으로 꼭 돌아와 주세요. 방장 화면이 꺼져 있거나 다른 앱에 가 있으면 친구가 들어오지 못해요.</b></p>
-        </div>
-        <div class="codebox">
-          <span class="lbl">테이블 코드</span>
-          <div class="code" id="lobbyCode"></div>
-          <div class="row" style="gap:6px;justify-content:center">
-            <button id="copyCode" class="btn ghost small" type="button">코드 복사</button>
-            <button id="copyLink" class="btn ghost small" type="button" hidden>링크 복사</button>
-          </div>
-        </div>
-      </div>
-      <p id="lobbyMsg" class="note status" role="status"></p>
-      <ul class="plist" id="plist"></ul>
-      <p class="botnote"><b>🤖 봇전 포인트</b> 혼자 봇과 해서 이기면 <span>쉬움 3P</span><span>보통 5P</span><span>어려움 8P</span>
-        <small>봇이 여럿이면 가장 센 봇 기준이고, 모든 봇을 이겨야 승리예요. 봇전 포인트는 하루 최대 40P(어려움이면 하루 5판)까지 쌓여요. 사람이 2명 이상이면 일반 대전 포인트가 쌓여요.</small></p>
-      <div class="speclist" id="specList" hidden></div>
-      <div class="actions">
-        <button id="readyBtn" class="btn" type="button" hidden>준비</button>
-        <button id="specBtn" class="btn ghost" type="button" hidden>관전으로 바꾸기</button>
-        <button id="addBotBtn" class="btn ghost" type="button" hidden>🤖 봇 추가</button>
-        <button id="startBtn" class="btn" type="button" hidden>게임 시작</button>
-        <span class="sp"></span>
-        <button id="leaveBtn" class="btn ghost" type="button">나가기</button>
-      </div>
-    </div>
-  </section>
+<section id="look" hidden>
+  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="cback">카드 뒷면</button><button data-t="cface">카드 앞면</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">눌러서 입혀 보기. 뒷면·앞면은 다른 사람 화면에도 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
 
-  <section id="game" hidden>
-    <div class="banner">
-      <span class="who" id="statusMain"></span>
-      <span class="rd" id="statusSub"></span>
-      <span class="sp"></span>
-      <button id="joinPlayBtn" class="btn small" type="button" hidden>게임 참가</button>
-      <button id="rulesBtn2" class="btn ghost small" type="button">규칙</button>
-      <button id="quitBtn" class="btn ghost small" type="button">나가기</button>
-    </div>
-    <div class="ctable">
-      <div class="peek" id="peek" hidden></div>
-      <div class="opps" id="opps"></div>
-      <div class="mid">
-        <div class="pile" id="deckPile"></div>
-        <div class="pile disc" id="discPile"></div>
-        <div class="cinfo"><span id="dirInfo"></span><span id="suitInfo"></span><span id="atkInfo"></span></div>
-      </div>
-      <p class="evline" id="evLine" aria-live="polite"></p>
-      <div id="mine">
-        <div class="mhead"><span id="myTags"></span><span class="sp"></span><span id="myCount"></span><button id="sortBtn" class="btn ghost small" type="button" title="내 카드 놓는 순서 바꾸기" aria-label="내 카드 정렬 바꾸기">무늬순</button><button id="callBtn" class="btn" type="button" disabled>라스트 카드</button></div>
-        <div class="hand" id="hand"></div>
-        <div class="acts">
-          <button id="playBtn" class="btn" type="button">내기</button>
-          <button id="drawBtn" class="btn ghost" type="button">한 장 뽑기</button>
-        </div>
-        <p class="note" id="handNote"></p>
-      </div>
-    </div>
-    <ol class="oclog" id="ocLog"></ol>
-    <button id="catchBtn" class="catch" type="button" hidden>라스트 카드!</button>
-    <div id="shout" class="shout" role="status" aria-live="assertive" hidden></div>
-  </section>
-  <div id="suitPick" class="modal" hidden>
-    <div class="panel" role="dialog" aria-labelledby="suitTitle">
-      <h2 id="suitTitle">어떤 무늬로 바꿀까요?</h2>
-      <div class="suits">
-        <button type="button" data-s="S">♠<small>스페이드</small></button>
-        <button type="button" data-s="H" class="red">♥<small>하트</small></button>
-        <button type="button" data-s="D" class="red">♦<small>다이아</small></button>
-        <button type="button" data-s="C">♣<small>클로버</small></button>
-      </div>
-    </div>
-  </div>
-  <div id="rules" class="modal" hidden>
-    <div class="panel stack" role="dialog" aria-labelledby="rulesTitle" style="max-width:560px;max-height:86vh;overflow:auto">
-      <div class="row" style="justify-content:space-between"><h2 id="rulesTitle" style="margin:0">원카드 규칙</h2><button id="rulesClose" class="btn ghost small" type="button">닫기</button></div>
-      <ul class="rules">
-        <li><b>목표</b> 손에 든 카드를 가장 먼저 모두 내면 이겨요.</li>
-        <li><b>나눠 주기</b> 2~4명은 조커 2장을 포함한 54장 한 벌, 5~8명은 두 벌(108장)을 써요. 2명 7장, 3명 6장, 4명 5장, 5~6명 6장, 7~8명 5장씩 받아요.</li>
-        <li><b>내기</b> 맨 위 카드와 <b>무늬</b>나 <b>숫자</b>가 같은 카드를 한 장 내요. 조커는 언제든 낼 수 있어요. 낼 카드가 없으면 한 장 뽑고 차례가 넘어가요.</li>
-        <li><b>공격</b> 2는 2장, A는 3장, ♠A는 5장, 흑백 조커는 5장, 컬러 조커는 7장을 다음 사람에게 먹여요.</li>
-        <li><b>받아치기</b> 공격을 받으면 같거나 센 공격 카드로 받아쳐서 다음 사람에게 넘길 수 있어요(장수가 쌓여요). 2에는 아무 2나 같은 무늬 A, A에는 아무 A, ♠A에는 조커만, 조커에는 같거나 센 조커만 돼요.</li>
-        <li><b>방어</b> 2 공격은 같은 무늬 3으로 막을 수 있어요. 막지 못하면 쌓인 장수만큼 먹어요(한 번에 최대 20장).</li>
-        <li><b>J</b> 다음 사람을 건너뛰어요. <b>Q</b> 순서를 거꾸로 바꿔요. <b>K</b> 한 번 더 내요. <b>7</b> 다음에 낼 무늬를 바꿔요.</li>
-        <li><b>라스트 카드</b> 카드가 2장일 때 내기 전에 '라스트 카드'를 눌러야 해요. 그냥 내면 2장을 먹어요. 내 차례에 다른 사람이 먼저 '라스트 카드!'를 누르면 내가 2장을 먹어요.</li>
-        <li><b>파산</b> 손패가 20장이 넘으면 파산해서 꼴찌가 돼요.</li>
-        <li><b>순위</b> 누군가 다 내면 끝나고, 나머지는 남은 카드가 적은 순서예요.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div id="over" hidden>
-    <div class="panel">
-      <div class="winner" id="winner"></div>
-      <ol class="rank" id="rank"></ol>
-      <p class="note" id="overRec" style="margin:0"></p>
-      <div class="row"><button id="againBtn" class="btn" type="button">다시 하기</button><button id="closeOver" class="btn ghost" type="button">테이블 보기</button><button id="overRanks" class="btn ghost" type="button">순위</button><button id="overLeave" class="btn ghost" type="button">나가기</button></div>
-      <p class="note" id="overNote"></p>
-    </div>
-  </div>
-  <div id="ended" hidden>
-    <div class="panel" role="alertdialog" aria-labelledby="endedTitle">
-      <h2 id="endedTitle">종료된 게임입니다.</h2>
-      <p class="note">연결이 끊긴 사이에 게임이 끝났어요. 결과에는 마지막으로 입력된 점수가 기록됐어요.</p>
-      <div class="row"><button id="endedOk" class="btn" type="button">확인</button></div>
-    </div>
-  </div>
-  <div id="chatFeed" aria-live="polite" hidden></div>
-  <form id="chatBar" hidden autocomplete="off">
-    <button id="chatHistBtn" class="btn ghost small" type="button" aria-label="채팅 내역">내역</button>
-    <input id="chatInput" type="text" maxlength="100" placeholder="채팅 입력 (Enter로 보내기)" aria-label="채팅 입력">
-    <button id="chatSend" class="btn small" type="submit">보내기</button>
-  </form>
-  <div id="chatHist" hidden>
-    <div class="panel" role="dialog" aria-labelledby="chatHistTitle">
-      <div class="row" style="align-items:center"><h2 id="chatHistTitle" style="flex:1">채팅 내역</h2><button id="chatHistClose" class="btn ghost small" type="button">닫기</button></div>
-      <ul id="chatHistList"></ul>
-    </div>
-  </div>
-  <div id="board" hidden>
-    <div class="panel" role="dialog" aria-labelledby="boardTitle">
-      <div class="row" style="align-items:center"><h2 id="boardTitle" style="flex:1">피드백 게시판</h2><button id="boardClose" class="btn ghost small" type="button">닫기</button></div>
-      <div class="vstyles" id="bTabs" hidden>
-        <label><input type="radio" name="bboard" value="notice"><span>공지</span></label>
-        <label><input type="radio" name="bboard" value="feedback"><span>피드백</span></label>
-      </div>
-      <div class="row" style="align-items:center"><p class="note" id="bIntro" style="margin:0;flex:1"></p><button id="bWriteBtn" class="btn small" type="button">글쓰기</button></div>
-      <div class="bform" id="bForm" hidden>
-        <input id="bTitle" type="text" maxlength="60" placeholder="제목" aria-label="제목">
-        <textarea id="bBody" maxlength="2000" placeholder="내용" aria-label="내용"></textarea>
-        <div class="bphotos"><label class="btn ghost small" id="bFileBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg> 사진 추가<input type="file" id="bFile" accept="image/*" multiple hidden></label><span class="note" id="bFileNote">최대 4장</span></div>
-        <div class="bthumbs" id="bThumbs"></div>
-        <label class="chk" id="bAnonRow"><input type="checkbox" id="bAnon"> 익명으로 쓰기</label>
-        <input type="text" id="bSite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-        <p class="note" id="bAnonNote" style="margin:0">로그인하지 않으면 익명으로 올라가요.</p>
-        <p class="note status" id="bMsg" role="status" style="margin:0"></p>
-        <div class="row"><button id="bSend" class="btn small" type="button">올리기</button><button id="bCancel" class="btn ghost small" type="button">취소</button></div>
-      </div>
-      <div id="boardList"></div>
-    </div>
-  </div>
-  <div id="news" hidden>
-    <div class="panel" role="dialog" aria-labelledby="newsTitle">
-      <div class="row" style="align-items:center"><h2 id="newsTitle" style="flex:1">공지</h2><button id="newsWrite" class="btn small" type="button" hidden>공지 쓰기</button><button id="newsClose" class="btn ghost small" type="button">닫기</button></div>
-      <div class="bform" id="newsForm" hidden>
-        <input id="nTitle" type="text" maxlength="60" placeholder="공지 제목" aria-label="공지 제목">
-        <textarea id="nBody" maxlength="2000" placeholder="공지 내용" aria-label="공지 내용"></textarea>
-        <p class="note status" id="nMsg" role="status" style="margin:0"></p>
-        <div class="row"><button id="nSend" class="btn small" type="button">올리기</button><button id="nCancel" class="btn ghost small" type="button">취소</button></div>
-      </div>
-      <div id="newsBody" class="stack" style="gap:12px"></div>
-    </div>
-  </div>
-  <div id="acct" hidden>
-    <div class="panel" role="dialog" aria-labelledby="acctTitle">
-      <div class="row" style="align-items:center"><h2 id="acctTitle" style="flex:1">로그인</h2><button id="acctClose" class="btn ghost small" type="button">닫기</button></div>
-      <p class="note" style="margin:0">로그인하면 대전 기록이 남고 순위와 메달을 받아요. 로그인하지 않아도 게임은 그대로 할 수 있어요.</p>
-      <div class="field"><label for="acctId">아이디</label><input id="acctId" type="text" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영문 소문자, 숫자, _ 로 3~16자"></div>
-      <div class="field"><label for="acctPw">비밀번호</label><input id="acctPw" type="password" maxlength="72" autocomplete="current-password" placeholder="6자 이상"></div>
-      <p id="acctMsg" class="note status" role="status" style="margin:0"></p>
-      <div class="row"><button id="acctDoLogin" class="btn" type="button">로그인</button><button id="acctDoSign" class="btn ghost" type="button">새로 가입하기</button></div>
-      <p class="note" style="margin:0">이메일 없이 가입해서, 비밀번호를 잊으면 스스로 찾을 수 없어요. 그럴 땐 사이트 운영자에게 바꿔 달라고 해 주세요.</p>
-    </div>
-  </div>
-  <div id="ranks" hidden>
-    <div class="panel" role="dialog" aria-labelledby="ranksTitle">
-      <div class="row" style="align-items:center"><h2 id="ranksTitle" style="flex:1">순위</h2><button id="ranksClose" class="btn ghost small" type="button">닫기</button></div>
-      <div class="ptabs" id="rMode" role="tablist" hidden><button type="button" role="tab" data-rmode="best" aria-selected="true">최고 점수</button><button type="button" role="tab" data-rmode="wins" aria-selected="false">1등 횟수</button></div>
-      <div class="stack" id="rBest" style="gap:10px" hidden>
-        <div class="vstyles" id="recTabs">
-          <label><input type="radio" name="recperiod" value="day"><span>오늘</span></label>
-          <label><input type="radio" name="recperiod" value="week"><span>이번 주</span></label>
-          <label><input type="radio" name="recperiod" value="month"><span>이번 달</span></label>
-          <label><input type="radio" name="recperiod" value="year"><span>올해</span></label>
-        </div>
-        <p class="plabel" id="recLabel"></p>
-        <div id="recBody"><p class="note">불러오는 중…</p></div>
-        <p class="note" style="margin:0">각자 최고 점수로 줄 세운 상위 10명이에요. 점수가 같으면 먼저 낸 사람이 앞서요. 이름을 누르면 프로필이 열려요.</p>
-      </div>
-      <div class="stack" id="rWins" style="gap:10px">
-      <div class="vstyles" id="rTabs">
-        <label><input type="radio" name="rperiod" value="day"><span>오늘</span></label>
-        <label><input type="radio" name="rperiod" value="week"><span>이번 주</span></label>
-        <label><input type="radio" name="rperiod" value="month"><span>이번 달</span></label>
-        <label><input type="radio" name="rperiod" value="year"><span>올해</span></label>
-        <label><input type="radio" name="rperiod" value="all"><span>전체</span></label>
-      </div>
-      <p class="plabel" id="rLabel"></p>
-      <div id="ranksBody"></div>
-      <p class="note" style="margin:0">원카드 1등 횟수로 상위 10명을 보여줘요. 같으면 평균 등수가 좋은 사람, 그다음 먼저 1등 한 사람이 앞서요. 로그인한 참가자가 2명 이상인 온라인 판만 기록돼요.</p>
-      </div>
-      <div class="medals-key"><span><span class="medal m1"></span> 1승</span><span><span class="medal m2"></span> 10승</span><span><span class="medal m3"></span> 30승</span><span><span class="medal m4"></span> 100승</span></div>
-    </div>
-  </div>
-  <div id="achPop" hidden role="status" aria-live="polite"></div>
-  <div id="wrap" hidden>
-    <div class="wbox" role="dialog" aria-modal="true" aria-labelledby="wrapHead">
-      <div class="wtop"><span class="wprog" id="wrapProg"></span><button id="wrapClose" class="wx" type="button" aria-label="닫기">✕</button></div>
-      <div class="wslide" id="wrapSlide" aria-live="polite"></div>
-      <div class="wnav"><button id="wrapPrev" class="btn ghost small" type="button">이전</button><span class="wdots" id="wrapDots"></span><button id="wrapNext" class="btn small" type="button">다음</button></div>
-    </div>
-  </div>
-  <div id="banned" hidden>
-    <div class="panel" role="alertdialog" aria-labelledby="banTitle">
-      <h2 id="banTitle">이용이 제한됐어요</h2>
-      <p>관리자가 이 계정 또는 기기의 이용을 제한했어요.</p>
-      <p class="note"><b>사유</b> <span id="banWhy"></span><br><b>기간</b> <span id="banUntil"></span></p>
-      <p class="note">잘못된 제한이라고 생각하면 관리자에게 알려 주세요.</p>
-    </div>
-  </div>
-  <div id="rep" hidden>
-    <div class="panel" role="dialog" aria-labelledby="repTitle">
-      <div class="row" style="align-items:center"><h2 id="repTitle" style="flex:1">신고하기</h2><button id="repClose" class="btn ghost small" type="button">닫기</button></div>
-      <p class="note" id="repWho" style="margin:0"></p>
-      <div class="vstyles" id="repWhy">
-        <label><input type="radio" name="repwhy" value="abuse" checked><span>욕설·비매너</span></label>
-        <label><input type="radio" name="repwhy" value="spam"><span>광고·스팸</span></label>
-        <label><input type="radio" name="repwhy" value="cheat"><span>부정행위</span></label>
-        <label><input type="radio" name="repwhy" value="nickname"><span>부적절한 닉네임</span></label>
-        <label><input type="radio" name="repwhy" value="other"><span>기타</span></label>
-      </div>
-      <textarea id="repDetail" maxlength="300" rows="3" placeholder="무슨 일이 있었는지 적어 주세요 (선택, 300자까지)"></textarea>
-      <p class="note" style="margin:0">신고 내용은 관리자만 봐요. 누가 신고했는지는 상대에게 알리지 않아요. 방에서 신고하면 그 사람의 최근 채팅이 증거로 함께 가요.</p>
-      <div class="row" style="align-items:center"><button id="repSend" class="btn" type="button">신고 보내기</button><span class="note" id="repMsg"></span></div>
-    </div>
-  </div>
-  <div id="admin" hidden>
-    <div class="panel" role="dialog" aria-labelledby="adminTitle">
-      <div class="row" style="align-items:center"><h2 id="adminTitle" style="flex:1">관리</h2><button id="adminClose" class="btn ghost small" type="button">닫기</button></div>
-      <div class="vstyles" id="adminTabs">
-        <label><input type="radio" name="admtab" value="reports" checked><span>신고</span></label>
-        <label><input type="radio" name="admtab" value="bans"><span>이용 제한</span></label>
-      </div>
-      <div id="adminBody"></div>
-    </div>
-  </div>
-  <div id="shop" hidden>
-    <div class="panel" role="dialog" aria-labelledby="shopTitle">
-      <div class="row" style="align-items:center"><h2 id="shopTitle" style="flex:1">꾸미기 상점</h2><button id="shopClose" class="btn ghost small" type="button">닫기</button></div>
-      <div class="pts" id="shopPts"></div>
-      <div class="vstyles" id="shopTabs">
-        <label><input type="radio" name="shopkind" value="nick"><span>닉네임</span></label>
-        <label><input type="radio" name="shopkind" value="title"><span>칭호</span></label>
-        <label><input type="radio" name="shopkind" value="cback"><span>카드 뒷면</span></label>
-        <label><input type="radio" name="shopkind" value="cface"><span>카드 앞면</span></label>
-        <label><input type="radio" name="shopkind" value="theme"><span>테마</span></label>
-        <label><input type="radio" name="shopkind" value="bgm"><span>BGM</span></label>
-      </div>
-      <div id="shopBody"></div>
-      <p class="note" style="margin:0">꾸미기는 보이기만 하고 게임에는 영향이 없어요. 장착한 닉네임·칭호·카드 뒷면·카드 앞면은 다른 사람 화면에도 보여요. 포인트는 요트 다이스와 함께 써요.</p>
-    </div>
-  </div>
-  <div id="prof" hidden>
-    <div class="panel" role="dialog" aria-labelledby="profTitle">
-      <div class="row" style="align-items:center"><h2 id="profTitle" style="flex:1">프로필</h2><button id="profClose" class="btn ghost small" type="button">닫기</button></div>
-      <div id="profBody"></div>
-    </div>
-  </div>
-  <div id="voices" hidden>
-    <div class="panel" role="dialog" aria-labelledby="voicesTitle">
-      <div class="row" style="align-items:center"><h2 id="voicesTitle" style="flex:1">족보 읽어 주는 목소리</h2><button id="voicesClose" class="btn ghost small" type="button">닫기</button></div>
-      <p class="note" style="margin:0">이 기기에 있는 한국어 목소리예요. 휴대폰, PC, 브라우저마다 목록이 달라요. 고른 목소리는 이 기기에만 저장돼요.</p>
-      <h3>말투</h3>
-      <div class="vstyles" id="vStyles">
-        <label><input type="radio" name="vstyle" value="hype"><span>신나게</span></label>
-        <label><input type="radio" name="vstyle" value="plain"><span>보통</span></label>
-        <label><input type="radio" name="vstyle" value="calm"><span>차분하게</span></label>
-      </div>
-      <h3>들어 보기</h3>
-      <div class="vsamples" id="vSamples"></div>
-      <h3>목소리</h3>
-      <ul class="pplist" id="voiceList"></ul>
-    </div>
-  </div>
-  <div id="people" hidden>
-    <div class="panel" role="dialog" aria-labelledby="peopleTitle">
-      <div class="row" style="align-items:center"><h2 id="peopleTitle" style="flex:1">접속자</h2><button id="peopleClose" class="btn ghost small" type="button">닫기</button></div>
-      <div id="peopleBody"></div>
-    </div>
-  </div>
-<!--OPS-HTML-BEGIN-->
-  <div id="turnCue" aria-hidden="true"></div><div id="turnPill" aria-hidden="true"></div>
-  <div id="opts" hidden>
-    <div class="panel" role="dialog" aria-labelledby="optsTitle">
-      <div class="row" style="align-items:center"><h2 id="optsTitle" style="flex:1">설정</h2><button id="optsClose" class="btn ghost small" type="button">닫기</button></div>
-      <ul class="optl">
-        <li><label class="ot" for="optFast"><b>빠른 연출</b><small id="optFastNote">움직이는 장면이 빨리 지나가요. 제한 시간과 규칙은 그대로예요.</small></label><input id="optFast" type="checkbox"></li>
-        <li><label class="ot" for="optAsk"><b>큰 결정은 한 번 더 묻기</b><small id="optAskNote">되돌릴 수 없는 큰 결정 앞에서 "정말이에요?" 하고 물어봐요.</small></label><input id="optAsk" type="checkbox"></li>
-        <li id="optVibRow"><label class="ot" for="optVib"><b>내 차례 진동</b><small>내 차례가 오면 폰이 짧게 떨려요. (진동이 되는 폰에서만)</small></label><input id="optVib" type="checkbox"></li>
-        <li><label class="ot" for="optBg"><b>배경 움직임</b><small id="optBgNote">끄면 배경 그림이 멈춰서 배터리를 아껴요. 켜 두어도 배터리가 20% 아래면 알아서 멈춰요.</small></label><input id="optBg" type="checkbox"></li>
-      </ul>
-      <button id="optOpn" class="btn block" type="button">의견·버그 보내기</button>
-      <label class="opterr"><input id="optErr" type="checkbox"> <span><b>오류 정보 익명으로 보내기</b><small>오류 내용·위치, 버전, 화면 크기, 브라우저 종류만 보내요. 계정·별명·채팅은 보내지 않아요.</small></span></label>
-      <div id="optBlkBox" class="optblk" hidden><b>채팅을 가린 사람</b><ul id="optBlk"></ul></div>
-      <p class="opsnote">오류가 나면 오류 정보를 익명으로 모아요. 계정·별명·채팅은 모으지 않아요.</p>
-    </div>
-  </div>
-  <div id="opn" hidden>
-    <div class="panel" role="dialog" aria-labelledby="opnTitle">
-      <div class="row" style="align-items:center"><h2 id="opnTitle" style="flex:1">의견·버그 보내기</h2><button id="opnClose" class="btn ghost small" type="button">닫기</button></div>
-      <p class="note" style="margin:0">불편한 점, 버그, 바라는 점을 적어 주세요. 방금 보던 화면이 자동으로 함께 담겨요. 운영자만 볼 수 있고 이름 없이 보내져요.</p>
-      <textarea id="opnBody" maxlength="500" placeholder="예: 이 화면에서 버튼을 눌러도 반응이 없어요"></textarea>
-      <div class="opnshots"><div class="bthumbs" id="opnThumbs"></div><label class="btn ghost small" id="opnFileBtn">사진 붙이기<input id="opnFile" type="file" accept="image/*" multiple hidden></label><span class="note" id="opnShotNote"></span></div>
-      <p class="opnmeta" id="opnMeta"></p>
-      <label class="chk"><input type="checkbox" id="opnPub"> 피드백 게시판에도 공개로 올리기 <small>(모두가 보고 추천할 수 있어요)</small></label>
-      <label class="chk" id="opnAnonRow" hidden><input type="checkbox" id="opnAnon"> 게시판에 익명으로 쓰기</label>
-      <p id="opnMsg" class="note status" role="status" style="margin:0"></p>
-      <div class="row"><button id="opnSend" class="btn" type="button">보내기</button><button id="opnCancel" class="btn ghost" type="button">취소</button><button id="opnBoard" class="btn ghost" type="button">게시판 보기</button></div>
-    </div>
-  </div>
-  <div id="ask" hidden>
-    <div class="panel" role="alertdialog" aria-labelledby="askText">
-      <p id="askText"></p>
-      <div class="row"><button id="askNo" class="btn ghost" type="button">아니요</button><button id="askYes" class="btn" type="button">네</button></div>
-    </div>
-  </div>
-
-  <div id="zoom" hidden role="dialog" aria-label="카드 크게 보기"><div class="zrow" id="zoomA"></div><div class="zrow" id="zoomB"></div><p id="zoomCap"></p><p class="zhint">아무 데나 누르면 닫혀요</p></div>
-<!--OPS-HTML-END-->
-  <div id="pvGate"><div class="panel" role="dialog" aria-labelledby="pvTitle">
-    <h2 id="pvTitle">미리보기 페이지</h2>
-    <p class="note" style="margin:0">새 기능을 먼저 확인하는 곳이에요. 관리자 계정으로 로그인해야 열려요.</p>
-    <p id="pvMsg" class="note status" role="status" style="margin:0">확인하는 중…</p>
-    <div class="row" style="justify-content:center"><button id="pvLogin" class="btn" type="button" hidden>로그인</button><a class="btn ghost" href="https://magnetgit.github.io/">실제 사이트로 가기</a></div>
-  </div></div>
-  <div id="pvTag" aria-hidden="true">미리보기</div>
-  <div id="toast" role="status" aria-live="polite"></div>
-</div>
-
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.5786c8b251.js" onerror="__loadFail()"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="engine.js?v=1208-1300"></script>
+<script src="cards.js?v=1208-1300"></script>
+<script src="seal.js?v=1208-1300"></script>
+<script src="../g3kit/net.js?v=1208-1300"></script>
+<script src="../g3kit/pvgate.js?v=1208-1300"></script>
+<script src="../g3kit/nick.js?v=1208-1300"></script>
+<script src="../g3kit/snd.js?v=1208-1300"></script>
+<script src="bgm.js?v=1208-1300"></script>
+<script src="../g3kit/stickers.js?v=1208-1300"></script>
+<script src="../g3kit/chat.js?v=1208-1300"></script>
+<script src="../g3kit/acct.js?v=1208-1300"></script>
+<script src="../g3kit/tut.js?v=1208-1300"></script>
+<script src="view.js?v=1208-1300"></script>
+<script src="game.js?v=1208-1300"></script>
 </body>
 </html>
