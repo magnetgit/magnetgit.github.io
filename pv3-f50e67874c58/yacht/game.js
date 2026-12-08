@@ -12,6 +12,11 @@ var lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,overFor=null,shee
 YV.speed=+Q.get("speed")||1;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 이름에 칭호·닉네임 효과(G3DECO). t 가 참이면 칭호까지 */
+function uidOf(id){var u=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
+function dnm(name,id,t){var D=window.G3DECO;return D?(t?D.nameHTML(name,uidOf(id)):D.nickHTML(name,uidOf(id))):esc(name);}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function clean(s){return String(s||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10)||"손님";}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function myName(){return clean($("nick").value);}
@@ -266,7 +271,7 @@ function paintPlay(){
   YV.canRoll(canMain?mainBtn:null);YV.canPick(canPick?toggleHold:null);
   var h,note="";
   if(G.phase==="over") h="판이 끝났습니다";
-  else if(!isMe) h=esc(nm(viewSeat))+"의 판을 보는 중"+(b.sh?" · 흔드는 중":"")+(mine>=0?' <button class="btn sm" id="bBack">내 판으로</button>':" (구경 중)");
+  else if(!isMe) h=deco(nm(viewSeat),viewSeat)+"의 판을 보는 중"+(b.sh?" · 흔드는 중":"")+(mine>=0?' <button class="btn sm" id="bBack">내 판으로</button>':" (구경 중)");
   else if(Y.done(b)) h="12칸을 다 채웠어요 · 다른 사람을 기다리는 중";
   else if(pend||sent&&shk) h="던지는 중…";
   else if(shk){h="흔드는 중… 던지기를 눌러 주세요";note=b.r>0?"취소하면 고정할 주사위를 다시 고를 수 있어요":"취소하면 흔들기 전으로 돌아가요";}
@@ -457,13 +462,13 @@ function recOpen(){
   function fail(){none("기록을 불러오지 못했습니다. 잠시 후 다시 해 주세요.");}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if((tab==="hist")&&!acct){none("로그인하면 내 전적이 남습니다. 로그인은 라운지 요트 다이스 화면에서 할 수 있어요.");return;}
-  if(tab==="wins") rpc("leaderboard",{period:per}).then(function(a){
+  if(tab==="wins") rpc("leaderboard",{period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없어요. 로그인한 친구들과 한 판 해 보세요!");
-    put('<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>1등</th><th>판</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+(+r.wins)+'</td><td class="num">'+(+r.games)+'</td><td class="num">'+Number(r.avg_rank).toFixed(1)+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>1등</th><th>판</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+(+r.wins)+'</td><td class="num">'+(+r.games)+'</td><td class="num">'+Number(r.avg_rank).toFixed(1)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
-  else if(tab==="best") rpc("period_records",{period:per}).then(function(a){
+  else if(tab==="best") rpc("period_records",{period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none(PERN[per]+"은 아직 기록이 없어요.");
-    put('<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>최고점</th><th>판</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+(+r.best)+'</td><td class="num">'+(+r.games)+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>최고점</th><th>판</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+(+r.best)+'</td><td class="num">'+(+r.games)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else if(tab==="hist") Promise.all([rpc("profile_of",{uid:acct.uid}),rpc("my_practice",{}).then(null,function(){return null;})]).then(function(r){
     var d=r[0]||{},pr=r[1]||{},top=d.top||[],bot=pr.bot||[],h='';

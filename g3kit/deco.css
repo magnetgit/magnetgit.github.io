@@ -216,3 +216,6 @@ html[data-site="g3room"]{--accent:#e8604c;--accent2:#a93a2a;--accent-ink:#ffffff
 /* ---------- /새 3D 게임 보상 ---------- */
 
 .g3aWho .ttl{margin-left:6px}.g3c-ln b .ttl,.g3c-bub b .ttl{margin-left:4px;font-size:10px}
+
+/* 칭호가 붙은 이름은 표 칸에서 잘리지 않게 */
+td.nm:has(.ttl){max-width:none;white-space:normal}

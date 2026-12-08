@@ -9,6 +9,11 @@ var TURN_MS=30000, NODB=Q.has("nodb");
 var acct=null,room=null,G=null,padFor=null,viewPi=-1,watch=null,ack=null,lastN=0,overFor=null,sheetOpen=false,msgT=0,toastT=0;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 이름에 칭호·닉네임 효과(G3DECO). t 가 참이면 칭호까지 */
+function uidOf(id){var u=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
+function dnm(name,id,t){var D=window.G3DECO;return D?(t?D.nameHTML(name,uidOf(id)):D.nickHTML(name,uidOf(id))):esc(name);}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function clean(s){return String(s||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10)||"손님";}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function myName(){return clean($("nick").value);}
@@ -200,7 +205,7 @@ function paintPlay(){
   $("hChips").innerHTML=g.P.map(function(p,pi){
     var s=g.sc[pi],t=D.turnOf(g,pi),val=g.start?D.left(g,pi):D.total(g,pi);
     var sub=s.fin?"끝냄":s.done?"끝":(Math.min(t+1,g.cap)+"/"+g.cap);
-    return '<button class="chip'+(pi===mine?" me":"")+(pi===viewPi?" view":"")+(s.done?" done":"")+'" data-pi="'+pi+'" style="--c:'+COLORS[pi%8]+'"><span class="n">'+esc(p.name)+'</span><span class="s">'+val+'<small>'+sub+'</small></span></button>';
+    return '<button class="chip'+(pi===mine?" me":"")+(pi===viewPi?" view":"")+(s.done?" done":"")+'" data-pi="'+pi+'" style="--c:'+COLORS[pi%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+val+'<small>'+sub+'</small></span></button>';
   }).join("");
   /* 과녁의 다트 */
   var td=turnDarts(viewPi),owner=viewPi+":"+td.t+":"+G.gid;
@@ -215,7 +220,7 @@ function paintPlay(){
   if(window.DV){if(tk!==aimTk){aimTk=tk;DV.cancelAim();}DV.setAim(can,COLORS[mine%8],onThrow);}
   /* 아래 줄 */
   var ft=$("fTurn"),me_t=mine>=0?D.turnOf(g,mine):-1;
-  if(viewPi!==mine) ft.innerHTML='<span>'+esc(g.P[viewPi].name)+'의 과녁을 구경하는 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 과녁으로</button>':'');
+  if(viewPi!==mine) ft.innerHTML='<span>'+dnm(g.P[viewPi].name,g.P[viewPi].id)+'의 과녁을 구경하는 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 과녁으로</button>':'');
   else if(me_t>=0) ft.textContent="차례 "+(me_t+1)+"/"+g.cap+" · "+(DV.mode&&DV.mode()==="hold"?"과녁을 누른 채 겨누고, 손을 떼면 던집니다":(DV.locked()?"바늘이 가운데 올 때 화면을 누르세요":"과녁을 누른 채 겨누고, 손을 떼세요"));
   else ft.textContent=G.phase==="over"?"판이 끝났습니다":"다 던졌습니다. 다른 사람을 기다리는 중 (위 칸을 누르면 구경)";
   var sl=$("fDarts").children,sum=0;
@@ -259,7 +264,7 @@ function sheetHTML(){
   h+='<th>최고</th><th>가운데</th></tr></thead><tbody>';
   rk.forEach(function(r){
     var s=g.sc[r.pi];
-    h+='<tr'+(r.pi===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[r.pi%8]+'">●</span> '+esc(g.P[r.pi].name)+'</td><td class="big">'+(g.start?(r.fin?"0 ("+r.fin.darts+"발)":r.left):r.total)+'</td>';
+    h+='<tr'+(r.pi===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[r.pi%8]+'">●</span> '+dnm(g.P[r.pi].name,g.P[r.pi].id,1)+'</td><td class="big">'+(g.start?(r.fin?"0 ("+r.fin.darts+"발)":r.left):r.total)+'</td>';
     for(var k=0;k<n;k++){var rd=s.rounds[k];h+=rd?(rd.bust?'<td class="void">무효</td>':'<td class="num">'+D.roundPts(rd)+'</td>'):'<td></td>';}
     h+='<td class="num">'+r.best+'</td><td class="num">'+D.bulls(g,r.pi)+'</td></tr>';
   });
@@ -354,13 +359,13 @@ function recOpen(){
   function fail(){none("기록을 불러오지 못했습니다. (서버 준비 중이거나 인터넷 문제)");}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if((tab==="hist")&&!acct){none("로그인하면 내 전적이 남습니다. 로그인은 요트 다이스 화면에서 할 수 있어요.");return;}
-  if(tab==="rank") rpc("g3_rank_board",{p_game:"darts",p_period:per,p_friends:false}).then(function(a){
+  if(tab==="rank") rpc("g3_rank_board",{p_game:"darts",p_period:per,p_friends:false}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 판(로그인한 사람 2명 이상)이 순위에 들어갑니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
-  else if(tab==="best") rpc("g3_best_board",{p_game:"darts",p_mode:"cu",p_period:per}).then(function(a){
+  else if(tab==="best") rpc("g3_best_board",{p_game:"darts",p_mode:"cu",p_period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 카운트업 판의 최고 점수입니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>카운트업 최고</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.best+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>카운트업 최고</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.best+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else if(tab==="hist") rpc("g3_my_history",{p_game:"darts",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");

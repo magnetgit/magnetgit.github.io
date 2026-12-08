@@ -12,6 +12,11 @@ var vg=null,vn=0,sent=null,turnKey="",turnAt=0;
 LV.speed=+Q.get("speed")||1;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 이름에 칭호·닉네임 효과(G3DECO). t 가 참이면 칭호까지 */
+function uidOf(id){var u=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
+function dnm(name,id,t){var D=window.G3DECO;return D?(t?D.nameHTML(name,uidOf(id)):D.nickHTML(name,uidOf(id))):esc(name);}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function clean(s){return String(s||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10)||"손님";}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function myName(){return clean($("nick").value);}
@@ -263,7 +268,7 @@ function paintPlay(){
   var aw=G.away||[],vpos=LV.ready()&&vg===G.gid?LV.state().pos:g.pos;
   $("hChips").innerHTML=g.P.map(function(p,i){
     var dots="",hn=(vpos[i]||[]).filter(function(x){return x>=40;}).length;for(var k=0;k<g.k;k++)dots+='<i class="'+(k<hn?"in":"")+'"></i>';
-    return '<div class="chip'+(i===mine?" me":"")+(i===seat&&!g.over?" view":"")+'" style="--c:'+COLORS[p.c]+'"><span class="n">'+esc(p.name)+(g.fin.indexOf(i)>=0?" · "+(g.fin.indexOf(i)+1)+"등":aw.indexOf(i)>=0?" (자동)":"")+'</span><span class="pips">'+dots+'</span></div>';
+    return '<div class="chip'+(i===mine?" me":"")+(i===seat&&!g.over?" view":"")+'" style="--c:'+COLORS[p.c]+'"><span class="n">'+dnm(p.name,p.id)+(g.fin.indexOf(i)>=0?" · "+(g.fin.indexOf(i)+1)+"등":aw.indexOf(i)>=0?" (자동)":"")+'</span><span class="pips">'+dots+'</span></div>';
   }).join("");
   var my=caught&&G.phase==="play"&&g.turn===mine&&!sent,h,btn=false;
   if(my&&!g.die){LV.canRoll(doRoll);h="내 차례예요";btn=true;}
@@ -273,7 +278,7 @@ function paintPlay(){
     if(one){doMoveSoon(L[0],key);h="말이 움직입니다";}
     else{var st=LV.state().pick;if(!st||st.join()!==L.join())LV.pick(mine,L,doMove,hot);h=hot.length?g.die+" · 빨간 테두리 말로 잡을 수 있어요":g.die+" · 움직일 말을 누르세요";}
   }else if(!LV.busy()) LV.pick(null);
-  if(!h) h=g.over&&caught?"판이 끝났습니다":seat!==mine?esc(nm(seat))+"의 차례"+(mine<0?" (구경 중)":""):"&nbsp;";
+  if(!h) h=g.over&&caught?"판이 끝났습니다":seat!==mine?dnm(nm(seat),G.g.P[seat].id)+"의 차례"+(mine<0?" (구경 중)":""):"&nbsp;";
   var ft=$("fTurn");if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
   $("bRoll").style.visibility=btn?"visible":"hidden";
   srvFinish();
@@ -287,7 +292,7 @@ function sheetHTML(){
   var g=G.g,mine=myPi();
   return '<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>도착</th><th>나아간 칸</th><th>잡음</th><th>잡힘</th></tr></thead><tbody>'+D.ranking(g).map(function(r){
     var t=g.st[r.s],p=g.P[r.s];
-    return '<tr'+(r.s===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[p.c]+'">●</span> '+esc(p.name)+'</td><td class="big">'+r.home+'/'+g.k+'</td><td class="num">'+r.score+'</td><td class="num">'+t.cap+'</td><td class="num">'+t.lost+'</td></tr>';
+    return '<tr'+(r.s===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[p.c]+'">●</span> '+dnm(p.name,p.id,1)+'</td><td class="big">'+r.home+'/'+g.k+'</td><td class="num">'+r.score+'</td><td class="num">'+t.cap+'</td><td class="num">'+t.lost+'</td></tr>';
   }).join("")+'</tbody></table></div>';
 }
 function openSheet(final){
@@ -379,9 +384,9 @@ function recOpen(){
   function fail(){none("기록을 불러오지 못했습니다. (서버 준비 중이거나 인터넷 문제)");}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if((tab==="hist")&&!acct){none("로그인하면 내 전적이 남습니다. 로그인은 요트 다이스 화면에서 할 수 있어요.");return;}
-  if(tab==="rank") rpc("g3_rank_board",{p_game:"ludo",p_period:per,p_friends:false}).then(function(a){
+  if(tab==="rank") rpc("g3_rank_board",{p_game:"ludo",p_period:per,p_friends:false}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 판(로그인한 사람 2명 이상)이 순위에 들어갑니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else if(tab==="hist") rpc("g3_my_history",{p_game:"ludo",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");

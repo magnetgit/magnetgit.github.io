@@ -11,6 +11,11 @@ var acct=null,room=null,G=null,padFor=null,watch=null,overFor=null,sheetOpen=fal
 var vg=null,shown=0,ack=null,aimKey="",ballKey="",skipN=0,turnAt=0,hudG=null,spinA=0,spinB=0;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 이름에 칭호·닉네임 효과(G3DECO). t 가 참이면 칭호까지 */
+function uidOf(id){var u=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
+function dnm(name,id,t){var D=window.G3DECO;return D?(t?D.nameHTML(name,uidOf(id)):D.nickHTML(name,uidOf(id))):esc(name);}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function clean(s){return String(s||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10)||"손님";}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function myName(){return clean($("nick").value);}
@@ -238,7 +243,7 @@ function paintPlay(){
       var t="";
       if(two){if(!s.grp)t='<small>아직 안 정해짐</small>';else if(!D.left(g.b,s.grp).length)t=pill(8,!g.b[8]);else for(var k=s.grp===1?1:9,e=k+6;k<=e;k++)t+=pill(k,!g.b[k]);}
       else t='<b>'+s.m.reduce(function(x,k){return x+g.P[k].pots;},0)+'</b><small>개</small>';
-      return '<div class="chip'+(s.m.indexOf(mine)>=0?" me":"")+(!g.over&&si===g.cur?" view":"")+(s.lost?" done":"")+'" style="--c:'+scolor(g,si)+'"><span class="n">'+esc(sname(g,si))+'</span><span class="s">'+t+'</span></div>';
+      return '<div class="chip'+(s.m.indexOf(mine)>=0?" me":"")+(!g.over&&si===g.cur?" view":"")+(s.lost?" done":"")+'" style="--c:'+scolor(g,si)+'"><span class="n">'+g.S[si].m.map(function(k){return dnm(g.P[k].name,g.P[k].id);}).join(" · ")+'</span><span class="s">'+t+'</span></div>';
     }).join("");
     var hb="";if(!two)for(var i=1;i<10;i++)hb+=pill(i,!g.b[i]);$("hBalls").innerHTML=hb;$("hBalls").hidden=two;
   }
@@ -246,7 +251,7 @@ function paintPlay(){
   if(!caught) h=ack&&!PV.busy()?"보내는 중…":"&nbsp;";
   else if(G.phase==="over") h='<span>판이 끝났습니다</span><button class="btn sm" id="bRes">결과 보기</button>';
   else if(can) h=g.hand?"흰 공을 끌어 옮길 수 있습니다"+(g.hand===2?" (줄 뒤쪽)":""):g.mode==="9"?D.legal(g)[0]+"번을 먼저 맞히세요":D.legal(g)[0]===8?"8번을 넣으면 이깁니다":!g.S[g.cur].grp?"아무 공이나 노리세요 (8번 빼고)":g.S[g.cur].grp===1?"민무늬 공을 노리세요":"줄무늬 공을 노리세요";
-  else h=esc(g.P[w].name)+"의 차례"+(mine<0?" (구경 중)":"");
+  else h=dnm(g.P[w].name,g.P[w].id)+"의 차례"+(mine<0?" (구경 중)":"");
   if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
   fitPad();
   srvSync();
@@ -269,7 +274,7 @@ function doShot(p){
 function sheetHTML(){
   var g=G.g,mine=myPi(),h='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>넣은 공</th><th>최다 연속</th><th>파울</th><th>친 횟수</th></tr></thead><tbody>';
   D.ranking(g).forEach(function(r){g.S[r.si].m.forEach(function(k){var p=g.P[k];
-    h+='<tr'+(k===mine?' class="me"':'')+'><td class="num">'+(g.over?r.rank:"-")+'</td><td class="nm"><span style="color:'+scolor(g,r.si)+'">●</span> '+esc(p.name)+(p.out?' <small class="dim">나감</small>':'')+'</td><td class="big">'+p.pots+'</td><td class="num">'+p.best+'</td><td class="num">'+p.foul+'</td><td class="num">'+p.shots+'</td></tr>';});});
+    h+='<tr'+(k===mine?' class="me"':'')+'><td class="num">'+(g.over?r.rank:"-")+'</td><td class="nm"><span style="color:'+scolor(g,r.si)+'">●</span> '+dnm(p.name,p.id,1)+(p.out?' <small class="dim">나감</small>':'')+'</td><td class="big">'+p.pots+'</td><td class="num">'+p.best+'</td><td class="num">'+p.foul+'</td><td class="num">'+p.shots+'</td></tr>';});});
   return h+'</tbody></table></div>';
 }
 function openSheet(final){
@@ -347,13 +352,13 @@ function recOpen(){
   function fail(){none("기록을 불러오지 못했습니다. (서버 준비 중이거나 인터넷 문제)");}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if((tab==="hist")&&!acct){none("로그인하면 내 전적이 남습니다. 로그인은 요트 다이스 화면에서 할 수 있어요.");return;}
-  if(tab==="rank") rpc("g3_rank_board",{p_game:"pool",p_period:per,p_friends:false}).then(function(a){
+  if(tab==="rank") rpc("g3_rank_board",{p_game:"pool",p_period:per,p_friends:false}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 판(로그인한 사람 2명 이상)이 순위에 들어갑니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
-  else if(tab==="best") rpc("g3p_rate_board",{p_period:per}).then(function(a){
+  else if(tab==="best") rpc("g3p_rate_board",{p_period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 3판 이상 한 사람의 승률입니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>승률</th><th>판 수</th><th>최다 연속</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+(+r.rate)+'%</td><td class="num">'+(+r.games)+'</td><td class="num">'+(+r.best)+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>승률</th><th>판 수</th><th>최다 연속</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+(+r.rate)+'%</td><td class="num">'+(+r.games)+'</td><td class="num">'+(+r.best)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else if(tab==="hist") rpc("g3_my_history",{p_game:"pool",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");

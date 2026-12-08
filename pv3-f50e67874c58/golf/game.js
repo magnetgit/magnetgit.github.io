@@ -11,6 +11,11 @@ var acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,autoSheet
 var disp=[],dg=null,dh=-1,vp=0,ack=null,readyKey="";
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 이름에 칭호·닉네임 효과(G3DECO). t 가 참이면 칭호까지 */
+function uidOf(id){var u=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
+function dnm(name,id,t){var D=window.G3DECO;return D?(t?D.nameHTML(name,uidOf(id)):D.nickHTML(name,uidOf(id))):esc(name);}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function clean(s){return String(s||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10)||"손님";}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function myName(){return clean($("nick").value);}
@@ -281,7 +286,7 @@ function paintPlay(){
   $("hMode").innerHTML='<b>'+(dh+1)+'</b>/'+g.holes.length+'홀'+(G.opts.bump?' · 공 날리기':'')+' · 파 <b>'+g.holes[dh].par+'</b> · '+esc(C.name);
   $("hChips").innerHTML=g.P.map(function(p,i){
     var q=disp[i];
-    return '<button class="chip'+(i===mine?" me":"")+(i===vp?" view":"")+(q.done?" done":"")+'" data-ci="'+i+'" style="--c:'+COLORS[i%8]+'"><span class="n">'+esc(p.name)+'</span><span class="s">'+D.relTxt(D.rel(g,q))+'<small>'+(q.done?"홀 끝":q.n+"타")+'</small></span></button>';
+    return '<button class="chip'+(i===mine?" me":"")+(i===vp?" view":"")+(q.done?" done":"")+'" data-ci="'+i+'" style="--c:'+COLORS[i%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+D.relTxt(D.rel(g,q))+'<small>'+(q.done?"홀 끝":q.n+"타")+'</small></span></button>';
   }).join("");
   var can=G.phase==="play"&&!g.wait&&mine>=0&&vp===mine&&caught&&!ack&&!m.done&&!m.landed&&dh===g.h;
   if(can){
@@ -292,7 +297,7 @@ function paintPlay(){
   $("clubs").hidden=!can;
   if(can) paintClub();
   var ft=$("fTurn"),h;
-  if(vp!==mine) h='<span>'+esc(g.P[vp].name)+' 구경 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 공으로</button>':'');
+  if(vp!==mine) h='<span>'+dnm(g.P[vp].name,g.P[vp].id)+' 구경 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 공으로</button>':'');
   else if(m.done&&caught) h=G.phase==="over"?"판이 끝났습니다":g.wait?"곧 다음 홀로 넘어갑니다":"이 홀을 마쳤습니다. 위 칸을 누르면 구경합니다";
   else if(can) h="옆으로 끌어 방향 · 아래로 당겼다 놓으면 침";
   else h="&nbsp;";
@@ -340,7 +345,7 @@ function sheetHTML(){
   h+='</tr></thead><tbody>';
   rk.forEach(function(r){
     var p=g.P[r.pi];
-    h+='<tr'+(r.pi===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[r.pi%8]+'">●</span> '+esc(p.name)+'</td><td class="big">'+r.score+'</td><td class="num">'+D.relTxt(r.rel)+'</td>';
+    h+='<tr'+(r.pi===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[r.pi%8]+'">●</span> '+dnm(p.name,p.id,1)+'</td><td class="big">'+r.score+'</td><td class="num">'+D.relTxt(r.rel)+'</td>';
     g.holes.forEach(function(o,i){var n=p.card[i];h+='<td class="num'+(n==null?"":n<o.par?" ud":n>o.par?" ov":"")+'">'+(n==null?"":n)+'</td>';});
     h+='</tr>';
   });
@@ -429,13 +434,13 @@ function recOpen(){
   function fail(){none("기록을 불러오지 못했습니다. (서버 준비 중이거나 인터넷 문제)");}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if((tab==="hist")&&!acct){none("로그인하면 내 전적이 남습니다. 로그인은 요트 다이스 화면에서 할 수 있어요.");return;}
-  if(tab==="rank") rpc("g3_rank_board",{p_game:"golf",p_period:per,p_friends:false}).then(function(a){
+  if(tab==="rank") rpc("g3_rank_board",{p_game:"golf",p_period:per,p_friends:false}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 판(로그인한 사람 2명 이상)이 순위에 들어갑니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
-  else if(tab==="best") rpc("g3g_best_board",{p_period:per}).then(function(a){
+  else if(tab==="best") rpc("g3g_best_board",{p_period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 전체 9홀에서 가장 적게 친 기록입니다.");
-    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>9홀 타수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.best+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>9홀 타수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.best+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else if(tab==="hist") rpc("g3_my_history",{p_game:"golf",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");

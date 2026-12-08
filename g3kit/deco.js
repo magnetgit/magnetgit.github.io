@@ -17,7 +17,7 @@ function look(u){
 function load(){
   T=0;var ids=Object.keys(want);want={};if(!ids.length)return;
   ids.forEach(function(u){C[u]={lk:C[u]?C[u].lk:null,s:C[u]?C[u].s:"",t:Date.now()};});
-  N.sb().then(function(c){return c.rpc("looks_of",{ids:ids});}).then(function(r){
+  return N.sb().then(function(c){return c.rpc("looks_of",{ids:ids});}).then(function(r){
     var ch=false;
     ((r&&r.data)||[]).forEach(function(x){
       var lk={nick:x.nick||null,title:x.title||null},s=JSON.stringify(lk),c=C[x.user_id];
@@ -42,6 +42,14 @@ window.G3DECO={
   nameHTML:function(name,uid){var lk=look(uid),t=title(lk&&lk.title);return nick(name,lk)+(t?" "+t:"");},
   /* 칭호 상품 data({t,tier,st})를 바로 그림(마이페이지 칭호 고르기) */
   titleOf:title,
-  refresh:function(uid){if(C[uid])C[uid].t=0;look(uid);}
+  refresh:function(uid){if(C[uid])C[uid].t=0;look(uid);},
+  /* 표를 그리기 전에 한 번에 불러 두기(순위표 등). 1.5초 넘게 걸리면 그냥 진행 */
+  prep:function(ids){
+    if(NODB||!N) return Promise.resolve();
+    var need=(ids||[]).filter(function(u){return isU(u)&&!(C[u]&&C[u].lk!==undefined&&Date.now()-C[u].t<180000&&C[u].s!=="");});
+    need.forEach(function(u){want[u]=1;});if(!need.length) return Promise.resolve();
+    clearTimeout(T);T=0;
+    return Promise.race([Promise.resolve(load()).then(null,function(){}),new Promise(function(ok){setTimeout(ok,1500);})]);
+  }
 };
 })();
