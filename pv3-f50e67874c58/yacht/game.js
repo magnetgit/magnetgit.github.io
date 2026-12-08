@@ -51,7 +51,7 @@ function reduce(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||G.players.length<1) return false;
       G.gid=rid(); G.g=Y.newGame(G.players); G.phase="play"; G.away=[]; absent={}; idle={}; botAt={}; return true;
-    case "roll": case "hold": case "score":
+    case "roll": case "hold": case "score": case "shake": case "unshake":
       if(G.phase!=="play"||a.gid!==G.gid) return false;
       var byHost=host&&typeof a.as==="number";
       i=byHost?a.as:seatOf(G,from);
@@ -59,7 +59,14 @@ function reduce(G,from,a){
       var b=g.B[i];
       if(a.n!==b.n||a.k!==b.k) return false;          /* 같은 일이 두 번 오면 무시 */
       if(!byHost){idle[i]=Date.now();G.away=G.away.filter(function(x){return x!==i;});}
-      if(a.t==="roll"){if(!doRoll(g,i,a.keep)) return false;}
+      /* 옛 요트다이스와 같은 순서: 흔들기 → 던지기(또는 취소). 흔드는 동안은 붙잡기·점수 적기 안 됨 */
+      if(a.t==="shake"){
+        if(b.sh||b.r>=3||Y.done(b)||(b.r>0&&b.h.every(Boolean))) return false;
+        b.sh=1; return true;
+      }
+      if(a.t==="unshake"){if(!b.sh) return false; b.sh=0; return true;}
+      if(a.t==="roll"){if(!b.sh||!doRoll(g,i,a.keep)) return false; b.sh=0;}
+      else if(b.sh) return false;
       else if(a.t==="hold"){if(!Y.hold(g,i,a.h)) return false;}
       else if(!Y.score(g,i,a.c)) return false;
       if(g.over){G.phase="over";G.final=Y.ranking(g).map(function(r){var p=g.P[r.s],u=null;G.players.forEach(function(q){if(q.id===p.id)u=q.u||null;});return {s:r.s,t:r.t,rank:r.rank,u:u,away:G.away.indexOf(r.s)>=0?1:0};});}
@@ -77,12 +84,14 @@ function autoStep(G,s,lv,now,pace){
   if(botAt[s]===undefined) botAt[s]=now+1200*pace;
   if(now<botAt[s]) return false;
   var a={gid:G.gid,n:b.n,k:b.k,as:s};
-  if(b.r===0){a.t="roll";botAt[s]=now+(1700+Math.random()*500)*pace;}
+  /* 봇도 사람처럼: 흔들고 잠깐 뒤에 던짐 */
+  if(b.sh){a.t="roll";a.keep=b.h.slice();botAt[s]=now+(2300+Math.random()*500)*pace;}
+  else if(b.r===0){a.t="shake";botAt[s]=now+(800+Math.random()*600)*pace;}
   else{
     var d=Y.bot(b,lv);
-    if(d.stop){a.t="score";a.c=d.cat;botAt[s]=now+(900+Math.random()*500)*pace;}
+    if(d.stop){a.t="score";a.c=d.cat;botAt[s]=now+(1100+Math.random()*500)*pace;}
     else if(d.hold.join()!==b.h.join()){a.t="hold";a.h=d.hold;botAt[s]=now+(650+Math.random()*300)*pace;}
-    else{a.t="roll";a.keep=d.hold;botAt[s]=now+(1700+Math.random()*500)*pace;}
+    else{a.t="shake";botAt[s]=now+(800+Math.random()*600)*pace;}
   }
   return reduce(G,G.host,a);
 }
@@ -210,10 +219,10 @@ function advanceView(){
   if(!YV.ready()) return true;
   YV.setLook(lookOf(s));
   if(YV.busy()) return false;
-  if(shown.key===key&&shown.n===b.n&&shown.k===b.k&&shown.h===b.h.join()) return true;
+  if(shown.key===key&&shown.n===b.n&&shown.k===b.k&&shown.h===b.h.join()&&shown.sh===(b.sh?1:0)) return true;
   var rolled=shown.key===key&&b.n===shown.n+1&&b.r>0;
   var prevK=shown.k,sameKey=shown.key===key;
-  shown={key:key,n:b.n,k:b.k,h:b.h.join()};
+  shown={key:key,n:b.n,k:b.k,h:b.h.join(),sh:b.sh?1:0};
   YV.show(b,key,function(){
     if(rolled) afterRoll(s,b);
     if(sameKey&&b.k===prevK+1) afterScore(s,b);
@@ -241,28 +250,52 @@ function paintPlay(){
   stale=!caught||busy;
   var humans=g.P.filter(function(p){return !p.bot;}).length;
   $("hMode").textContent=G.solo?"요트봇과 1대1":humans>1?"대전 · "+humans+"명":"봇전";
-  var aw=G.away||[];
-  $("hChips").innerHTML=g.P.map(function(p,i){
-    var bb=g.B[i],t=Y.totals(bb.sc).total,dn=Y.done(bb);
-    return '<button class="chip'+(i===mine?" me":"")+(i===viewSeat?" view":"")+(dn?" fin":"")+'" data-seat="'+i+'" style="--c:'+(p.bot?"#8fa3b5":i===mine?"#f2b63c":"#6fb7e0")+'"><span class="n">'+esc(p.name)+(aw.indexOf(i)>=0?" (자동)":"")+'</span><span class="s">'+t+'<small>'+(dn?"완료":bb.k+"/12")+'</small></span></button>';
-  }).join("");
-  /* 내 차례 손짓 */
+  paintChips();
+  /* 내 판은 내 화면의 흔들기 상태(방장 답보다 먼저)를 따름 */
+  var vs=YV.state(),shk=isMe?!!(vs.cur&&vs.cur.sh):!!b.sh,pend=isMe&&(vs.pending||vs.mode==="throw");
   var my=isMe&&caught&&!busy&&G.phase==="play"&&!Y.done(b)&&!sent;
-  var canRoll=my&&b.r<3,canPick=my&&b.r>=1&&b.r<3,canScore=my&&b.r>=1;
-  YV.canRoll(canRoll?rollNow:null);YV.canPick(canPick?toggleHold:null);
-  var h;
+  var canMain=my&&(shk?vs.mode==="shake":b.r<3&&!(b.r>0&&cur.h.every(Boolean)));
+  var canPick=my&&!shk&&b.r>=1&&b.r<3,canScore=my&&!shk&&b.r>=1;
+  YV.canRoll(canMain?mainBtn:null);YV.canPick(canPick?toggleHold:null);
+  var h,note="";
   if(G.phase==="over") h="판이 끝났습니다";
-  else if(!isMe) h=esc(nm(viewSeat))+"의 판을 보는 중"+(mine>=0?' <button class="btn sm" id="bBack">내 판으로</button>':" (구경 중)");
+  else if(!isMe) h=esc(nm(viewSeat))+"의 판을 보는 중"+(b.sh?" · 흔드는 중":"")+(mine>=0?' <button class="btn sm" id="bBack">내 판으로</button>':" (구경 중)");
   else if(Y.done(b)) h="12칸을 다 채웠어요 · 다른 사람을 기다리는 중";
-  else if(b.r===0) h="컵을 눌러 굴리세요 · "+(b.k+1)+"번째 차례";
-  else if(b.r<3) h="남길 주사위를 누르고 다시 굴리거나, 칸을 골라 적으세요";
-  else h="칸을 골라 적으세요";
+  else if(pend||sent&&shk) h="던지는 중…";
+  else if(shk){h="흔드는 중… 던지기를 눌러 주세요";note=b.r>0?"취소하면 고정할 주사위를 다시 고를 수 있어요":"취소하면 흔들기 전으로 돌아가요";}
+  else if(b.r===0) h="흔들기를 눌러 시작하세요 · "+(b.k+1)+"번째 차례";
+  else if(b.r<3) h="주사위를 눌러 고정하거나 점수판에서 칸을 고르세요";
+  else h="점수판에서 칸을 골라 주세요";
   var ft=$("fTurn");if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
-  var rb=$("bRoll");rb.hidden=!isMe||G.phase!=="play"||Y.done(b);
-  rb.disabled=!canRoll;rb.innerHTML=b.r===0?"굴리기":b.r<3?"다시 굴리기<small>"+(3-b.r)+"번 남음</small>":"다 굴렸어요";
-  paintCard(b,cur,canScore&&!busy);
+  var rn=$("rNote");if(rn.textContent!==note)rn.textContent=note;rn.hidden=!note;
+  var rb=$("bRoll"),cb=$("bCancel"),show=isMe&&G.phase==="play"&&!Y.done(b);
+  rb.hidden=!show;cb.hidden=!show||!shk||pend||!!sent;cb.disabled=!my||vs.mode!=="shake";
+  rb.disabled=!canMain;rb.classList.toggle("going",!!(pend||sent&&shk));
+  var lbl=pend?"던지는 중…":shk?(sent?"던지는 중…":"던지기"):b.r===0?"흔들기":b.r<3?"다시 흔들기<small>"+(3-b.r)+"번 남음</small>":"다 굴렸어요";
+  if(rb._l!==lbl){rb._l=lbl;rb.innerHTML=lbl;}
+  paintCard(b,cur,canScore&&!busy&&!shk);
   if(G.phase==="over"&&overFor!==G.gid&&caught&&!busy){overFor=G.gid;openSheet(true);SND.sfx("over");record();}
   else if(sheetOpen) openSheet(G.phase==="over");
+}
+/* 위쪽 이름표: 사람마다 작은 판(흔들고 던지는 모습이 보임). 누르면 그 사람 판을 크게 봄 */
+var chipSig="",minis=[];
+function paintChips(){
+  var g=G.g,mine=myPi(),aw=G.away||[],el=$("hChips"),sig=G.gid+":"+g.P.map(function(p){return p.id;}).join(",");
+  if(sig!==chipSig){
+    chipSig=sig;minis=[];
+    el.innerHTML=g.P.map(function(p,i){
+      return '<button class="chip" data-seat="'+i+'" style="--c:'+(p.bot?"#8fa3b5":i===mine?"#f2b63c":"#6fb7e0")+'"><canvas class="mini"></canvas><span class="row"><span class="n"></span><span class="s"></span></span></button>';
+    }).join("");
+    Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c,i){minis[i]=window.YMINI?window.YMINI.make(c.querySelector("canvas")):null;});
+    el.classList.toggle("many",g.P.length>4);setTimeout(fitPad,0);
+  }
+  Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c,i){
+    var p=g.P[i],bb=g.B[i],t=Y.totals(bb.sc).total,dn=Y.done(bb);
+    c.className="chip"+(i===mine?" me":"")+(i===viewSeat?" view":"")+(dn?" fin":"")+(bb.sh?" shk":"");
+    var n=p.name+(aw.indexOf(i)>=0?" (자동)":""),sv=t+'<small>'+(dn?"완료":bb.sh?"흔드는 중":bb.k+"/12")+'</small>';
+    var ne=c.querySelector(".n"),se=c.querySelector(".s");if(ne.textContent!==n)ne.textContent=n;if(se._v!==sv){se._v=sv;se.innerHTML=sv;}
+    if(minis[i])minis[i].set(bb,lookOf(i),boardKey(i));
+  });
 }
 function paintCard(b,cur,can){
   var d=cur.d,best=-1,bv=-1;
@@ -284,24 +317,36 @@ function myAct(a){
   if(!G||G.phase!=="play"||sent) return;
   var s=myPi();if(s<0)return;var b=G.g.B[s];
   a.gid=G.gid;a.n=b.n;a.k=b.k;
-  if(a.t!=="hold") sent={key:b.n+":"+b.k,at:Date.now()};
+  if(a.t==="roll"||a.t==="score") sent={key:b.n+":"+b.k,at:Date.now()};
   room.act(a);paint();
 }
-var localH=null;
-function rollNow(){
-  var s=myPi();if(s<0||viewSeat!==s)return;var b=G.g.B[s];if(b.r>=3||Y.done(b))return;
-  var keep=b.r===0?[0,0,0,0,0]:(YV.state().cur||b).h.slice();
-  if(b.r>0&&keep.every(Boolean)){say("모두 남겨 두면 굴릴 수 없어요. 칸을 골라 적으세요.");return;}
-  myAct({t:"roll",keep:keep});
+var localAt=0,paintedMode="";
+/* 큰 버튼(또는 컵 누르기·스페이스): 흔들기 → 던지기 */
+function mainBtn(){
+  var s=myPi();if(s<0||viewSeat!==s||!G||G.phase!=="play"||sent)return;var b=G.g.B[s];if(Y.done(b))return;
+  var vs=YV.state(),cur=vs.cur||b;
+  if(cur.sh){
+    if(vs.mode!=="shake")return;
+    if(YV.throwLocal()){SND.sfx("ypour");myAct({t:"roll",keep:b.r===0?[0,0,0,0,0]:cur.h.slice()});}
+    return;
+  }
+  if(b.r>=3)return;
+  if(b.r>0&&cur.h.every(Boolean)){say("모두 고정하면 굴릴 수 없어요. 칸을 골라 적으세요.");return;}
+  if(YV.shakeLocal()){localAt=Date.now();myAct({t:"shake"});}
 }
+function cancelNow(){
+  var s=myPi();if(s<0||viewSeat!==s||!G||sent)return;
+  if(YV.cancelLocal()){localAt=Date.now();myAct({t:"unshake"});paint();}
+}
+var rollNow=mainBtn;
 function toggleHold(i){
-  var s=myPi();if(s<0)return;var b=G.g.B[s],cur=YV.state().cur||b,h=cur.h.slice();h[i]=h[i]?0:1;
+  var s=myPi();if(s<0)return;var vq=YV.state();if(vq.mode!=="idle"||vq.busy||(vq.cur&&vq.cur.sh))return;var b=G.g.B[s],cur=YV.state().cur||b,h=cur.h.slice();h[i]=h[i]?0:1;
   YV.localHold(h);SND.sfx("yhold");
   myAct({t:"hold",h:h});
 }
 function scoreNow(c){
   var s=myPi();if(s<0||viewSeat!==s)return;var b=G.g.B[s];
-  if(b.r<1||b.sc[c]!==null||YV.busy())return;
+  if(b.r<1||b.sc[c]!==null||YV.busy()||(YV.state().cur||{}).sh)return;
   var p=Y.calc((YV.state().cur||b).d,c);
   if(p===0&&armZero!==c){armZero=c;say(Y.CATS[c][0]+"에 0점을 적을까요? 한 번 더 누르면 적습니다.");return;}
   armZero=-1;myAct({t:"score",c:c});
@@ -525,7 +570,7 @@ function lookOpen(){
 function lookClose(){YV.demo();YV.setLook(myLook());show("home");}
 
 /* ───── 소리 ───── */
-YV.onEvent=function(n){SND.sfx({shake:"yshake",pour:"ypour",land:"yland",hold:"",settle:""}[n]||"");};
+YV.onEvent=function(n){if(n==="pour"&&viewSeat===myPi())return;SND.sfx({shake:"yrat",rattle:"yrat",pour:"ypour",land:"yland",hold:"",settle:""}[n]||"");};
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
@@ -537,13 +582,14 @@ on("bTut","click",openHow);on("bHow","click",openHow);
 function openHow(){
   var A="../assets/yacht/tut/";store("y3-tut","1");
   window.G3TUT.open({title:"요트 다이스 게임 방법",pages:[
-    {img:A+"1.webp",h:"① 시작하기",t:"<b>혼자 하기</b>는 요트봇과 1대1이에요. 난이도를 고르고 <b>요트봇과 1대1</b>을 누르세요. <b>같이 하기</b>는 <b>방 만들기</b>를 눌러 친구에게 방 코드나 초대 링크를 보내요."},
-    {img:A+"2.webp",h:"② 주사위 굴리기",t:"오른쪽 위 <b>나무 컵</b>을 누르거나 아래 <b>굴리기</b> 버튼을 누르면 주사위 5개가 굴러 나와요. 한 차례에 <b>3번까지</b> 굴릴 수 있어요."},
-    {img:A+"3.webp",h:"③ 남길 주사위 고르기",t:"같은 눈이나 이어지는 눈처럼 <b>남기고 싶은 주사위를 누르면</b> 앞줄로 옮겨지고 노란 테두리가 생겨요. 다시 누르면 돌아가요."},
-    {img:A+"4.webp",h:"④ 나머지만 다시 굴리기",t:"<b>다시 굴리기</b>를 누르면 앞줄에 남긴 주사위는 그대로 두고 나머지만 굴려요. 버튼에 남은 횟수가 보여요."},
-    {img:A+"5.webp",h:"⑤ 점수 칸에 적기",t:"아래 점수판의 <b>노란 칸</b>이 지금 적을 수 있는 점수예요. <b>가장 밝은 칸</b>이 추천이에요. 한 칸을 누르면 적히고 다음 차례로 넘어가요. 3번을 다 안 굴려도 언제든 적을 수 있어요. 0점 칸은 한 번 더 눌러야 적혀요."},
-    {img:A+"6.webp",h:"⑥ 다른 사람 보기 · 점수표",t:"모두 <b>동시에</b> 자기 판을 채워요. 위의 <b>이름표</b>에 각자 총점과 채운 칸 수가 보이고, 누르면 그 사람 판을 볼 수 있어요. <b>점수표</b>는 모두의 점수를 한눈에 보여 줘요."},
-    {img:A+"7.webp",h:"⑦ 끝 · 결과",t:"모두 12칸을 채우면 끝나요. 위쪽 1~6 합이 <b>63 이상이면 +35</b> 보너스. 총점이 가장 높은 사람이 1등이고, 로그인했다면 기록·포인트·업적이 남아요. 방장은 <b>한 판 더</b>를 누를 수 있어요."}
+    {img:A+"1.webp?v=1208-1200",h:"① 시작하기",t:"<b>혼자 하기</b>는 요트봇과 1대1이에요. 난이도를 고르고 <b>요트봇과 1대1</b>을 누르세요. <b>같이 하기</b>는 <b>방 만들기</b>를 눌러 친구에게 방 코드나 초대 링크를 보내요."},
+    {img:A+"2.webp?v=1208-1200",h:"② 흔들기",t:"아래 <b>흔들기</b> 버튼(또는 나무 컵)을 누르면 주사위가 컵에 들어가고 컵을 계속 흔들어요. 시간 제한은 없어요."},
+    {img:A+"3.webp?v=1208-1200",h:"③ 던지기 · 취소",t:"흔드는 동안 <b>던지기</b>를 누르면 컵이 기울며 주사위가 쏟아져 굴러요. <b>취소</b>를 누르면 굴린 횟수를 쓰지 않고 흔들기 전으로 돌아가요. 한 차례에 <b>3번까지</b> 던질 수 있어요."},
+    {img:A+"4.webp?v=1208-1200",h:"④ 고정할 주사위 고르기",t:"남기고 싶은 <b>주사위를 누르면</b> 판 아래 칸으로 옮겨져 고정돼요. 다시 누르면 판으로 돌아가요. 흔드는 동안은 바꿀 수 없으니 취소한 뒤 다시 골라요."},
+    {img:A+"5.webp?v=1208-1200",h:"⑤ 다시 흔들기",t:"<b>다시 흔들기</b>를 누르면 고정한 주사위는 그대로 두고 나머지만 컵에 담아 흔들어요. 버튼에 남은 횟수가 보여요."},
+    {img:A+"6.webp?v=1208-1200",h:"⑥ 점수 칸에 적기",t:"아래 점수판의 <b>노란 칸</b>이 지금 적을 수 있는 점수예요. <b>가장 밝은 칸</b>이 추천이에요. 한 칸을 누르면 적히고 다음 차례로 넘어가요. 3번을 다 안 던져도 언제든 적을 수 있어요. 0점 칸은 한 번 더 눌러야 적혀요."},
+    {img:A+"7.webp?v=1208-1200",h:"⑦ 다른 사람 판 보기 · 점수표",t:"모두 <b>동시에</b> 자기 판을 채워요. 위의 <b>작은 판</b>에서 다른 사람이 흔들고 던지는 모습과 고정한 주사위(오른쪽 칸)가 보여요. 누르면 그 사람 판을 크게 볼 수 있어요. <b>점수표</b>는 모두의 점수를 한눈에 보여 줘요."},
+    {img:A+"8.webp?v=1208-1200",h:"⑧ 끝 · 결과",t:"모두 12칸을 채우면 끝나요. 위쪽 1~6 합이 <b>63 이상이면 +35</b> 보너스. 총점이 가장 높은 사람이 1등이고, 로그인했다면 기록·포인트·업적이 남아요. 방장은 <b>한 판 더</b>를 누를 수 있어요."}
   ]});
 }on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
@@ -551,13 +597,14 @@ on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRo
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
-on("bRoll","click",rollNow);
+on("bRoll","click",mainBtn);on("bCancel","click",cancelNow);
 on("card","click",function(e){var b=e.target.closest("[data-c]");if(b&&b.classList.contains("can"))scoreNow(+b.dataset.c);});
 on("hChips","click",function(e){var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;viewSeat=+b.dataset.seat;armZero=-1;paint();});
 on("fTurn","click",function(e){if(e.target.id==="bBack"){viewSeat=myPi();paint();}});
 window.addEventListener("keydown",function(e){
   if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||"")||$("play").hidden) return;
-  if(e.code==="Space"&&!$("bRoll").disabled&&!$("bRoll").hidden){e.preventDefault();rollNow();}
+  if(e.code==="Space"&&!$("bRoll").disabled&&!$("bRoll").hidden){e.preventDefault();mainBtn();}
+  if(e.code==="Escape"&&!$("bCancel").hidden&&$("modal").hidden){cancelNow();}
   var k=+e.key;if(k>=1&&k<=5&&YV.state().pick){toggleHold(k-1);}
 });
 on("bBot","click",function(){room.act({t:"bot+"});});
@@ -571,7 +618,7 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bRule","click",function(){
   sheetOpen=false;$("mTitle").textContent="점수 규칙";
-  $("mBody").innerHTML='<ul class="how"><li>한 차례에 <b>최대 3번</b> 굴려요. 두 번째부터는 남길 주사위를 눌러 앞줄에 두고 나머지만 다시 굴립니다.</li><li>차례마다 <b>12칸 중 한 칸</b>을 골라 점수를 적어요. 맞지 않는 칸에 적으면 0점이에요. 12칸을 모두 채우면 끝.</li><li><b>Aces~Sixes</b>: 그 눈의 합. 여섯 칸 합이 <b>63점 이상이면 +35</b> 보너스.</li><li><b>Choice</b>: 주사위 5개의 합.</li><li><b>4 of a Kind</b>: 같은 눈 4개 이상이면 5개의 합.</li><li><b>Full House</b>: 같은 눈 3개+2개면 5개의 합.</li><li><b>S. Straight</b>: 4개 연속이면 15점. <b>L. Straight</b>: 5개 연속이면 30점.</li><li><b>Yacht</b>: 5개 모두 같은 눈이면 50점.</li><li>모두 <b>동시에</b> 자기 점수판을 채워요. 위쪽 이름표를 누르면 다른 사람 판을 볼 수 있어요.</li><li>방에서 오래(90초) 아무것도 안 하거나 나가면 자동으로 둡니다. 자동으로 둔 판은 기록되지 않아요.</li><li>컴퓨터에서는 스페이스바로 굴리고, 숫자 1~5로 주사위를 남길 수 있어요.</li></ul>';
+  $("mBody").innerHTML='<ul class="how"><li>한 차례에 <b>최대 3번</b> 굴려요. 흔들기를 누르면 컵을 흔들고, 던지기로 쏟아요(취소하면 횟수를 쓰지 않아요). 두 번째부터는 고정할 주사위를 눌러 판 아래 칸에 두고 나머지만 다시 흔들어요.</li><li>차례마다 <b>12칸 중 한 칸</b>을 골라 점수를 적어요. 맞지 않는 칸에 적으면 0점이에요. 12칸을 모두 채우면 끝.</li><li><b>Aces~Sixes</b>: 그 눈의 합. 여섯 칸 합이 <b>63점 이상이면 +35</b> 보너스.</li><li><b>Choice</b>: 주사위 5개의 합.</li><li><b>4 of a Kind</b>: 같은 눈 4개 이상이면 5개의 합.</li><li><b>Full House</b>: 같은 눈 3개+2개면 5개의 합.</li><li><b>S. Straight</b>: 4개 연속이면 15점. <b>L. Straight</b>: 5개 연속이면 30점.</li><li><b>Yacht</b>: 5개 모두 같은 눈이면 50점.</li><li>모두 <b>동시에</b> 자기 점수판을 채워요. 위쪽 이름표를 누르면 다른 사람 판을 볼 수 있어요.</li><li>방에서 오래(90초) 아무것도 안 하거나 나가면 자동으로 둡니다. 자동으로 둔 판은 기록되지 않아요.</li><li>컴퓨터에서는 스페이스바로 흔들고 던지고, Esc 로 흔들기를 취소하고, 숫자 1~5로 주사위를 고정할 수 있어요.</li></ul>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 });
 on("bLook","click",lookOpen);
@@ -596,6 +643,10 @@ on("nick","change",function(){store("g3-name",myName());});
 setInterval(function(){
   if(!G||G.phase==="lobby"||!G.g) return;
   if(stale&&!YV.busy()){stale=false;paint();}
+  var vm=YV.state().mode;if(vm!==paintedMode&&!YV.busy()){paintedMode=vm;paint();}
+  /* 내 화면에서 먼저 흔들었는데(또는 취소) 방장 쪽이 끝내 다르면 방장 상태로 맞춤 */
+  var ms=myPi();
+  if(ms>=0&&viewSeat===ms&&!sent&&!YV.busy()&&Date.now()-localAt>2500){var vb=G.g.B[ms],vc=YV.state();if(vc.cur&&vc.mode!=="throw"&&!!vc.cur.sh!==!!vb.sh&&vc.cur.n===vb.n){shown.key="";paint();}}
   /* 보낸 것이 방장에게 닿지 않았으면 다시 할 수 있게 */
   if(sent){var s=myPi(),b=s>=0&&G.g.B[s];if(!b||sent.key!==b.n+":"+b.k||Date.now()-sent.at>4000){sent=null;paint();}}
 },200);
@@ -607,6 +658,7 @@ function fitPad(){
   if(!$("look").hidden){YV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight,0);return;}
   var pl=!$("play").hidden,side=pl&&innerHeight<=520,h=pl?$("hud").getBoundingClientRect().height:20,f=pl&&!side?$("foot").getBoundingClientRect().height:8;
   YV.setPad(Math.round(h)+4,Math.round(f)+4,side?Math.round($("foot").getBoundingClientRect().width):0);
+  document.body.style.setProperty("--hudh",Math.round(h)+"px");
 }
 window.G3CHAT.init({cid:me,name:myName,say:say});
 if(window.G3ACCT) window.G3ACCT.init({game:"yacht",mount:$("bSnd0"),nick:myName,say:say});

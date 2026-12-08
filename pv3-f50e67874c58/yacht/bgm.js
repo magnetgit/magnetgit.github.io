@@ -14,6 +14,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
 S.tracks.yacht={bpm:96,len:64,vol:.4,ev:ev};
 /* 컵 흔들기: 나무 통 안에서 주사위가 달그락 */
 S.def("yshake",function(k){for(var i=0;i<9;i++){var t=k.t+i*.055+Math.random()*.02;k.noise(t,"bandpass",1800+Math.random()*900,1100,3,.035,.22);k.tone(t,"triangle",700+Math.random()*300,420,.03,.07);}});
+S.def("yrat",function(k){for(var i=0;i<3;i++){var t=k.t+i*.045+Math.random()*.02;k.noise(t,"bandpass",1900+Math.random()*900,1100,3,.03,.16);k.tone(t,"triangle",720+Math.random()*300,420,.025,.05);}});
 S.def("ypour",function(k){k.noise(k.t,"bandpass",900,500,1.5,.18,.16);});
 S.def("yland",function(k){for(var i=0;i<4;i++){var t=k.t+i*.07+Math.random()*.03;k.noise(t,"bandpass",2200+Math.random()*800,0,3,.025,.3);k.tone(t,"triangle",520+Math.random()*200,300,.05,.12);}});
 S.def("yhold",function(k){k.tone(k.t,"triangle",620,440,.06,.14);k.noise(k.t,"bandpass",2600,0,3,.02,.1);});
