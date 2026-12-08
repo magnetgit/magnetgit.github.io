@@ -21,7 +21,7 @@ function paint(){
   if(NODB){box.innerHTML='<span class="g3aWho dim">서버를 쓰지 않는 시험 주소예요.</span>';return;}
   var h;
   if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span></div><div class="g3aBtns"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="rank">순위</button></div>';
-  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
+  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aLink" data-a="use">통계</button><a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
     '<div class="g3aBtns g3aB4"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="rank">순위</button></div>';
   if(box._h!==h){box._h=h;box.innerHTML=h;}
 }
@@ -34,6 +34,7 @@ function click(e){
   else if(a==="my") openMy();
   else if(a==="fr") openFriends();
   else if(a==="rank") openRank();
+  else if(a==="use") openUse();
 }
 /* ── 팝업 틀 ── */
 function pop(title,body){
@@ -400,9 +401,60 @@ function nickEdit(b){
   };
 }
 
+/* ── 관리자: 이용 통계(최근 14일, 모든 게임). admin_usage2 는 관리자만 읽을 수 있음 ── */
+var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",blackjack:"블랙잭",holdem:"홀덤"};
+function openUse(){
+  var b=pop("이용 통계 (최근 14일)",note("숫자를 모으는 중…"));
+  rpc("admin_usage2",{days:14}).then(function(L){
+    L=Array.isArray(L)?L:[];if(!L.length){b.innerHTML=note("아직 모인 숫자가 없어요.");return;}
+    function sum(f){return L.filter(f).reduce(function(a,r){return a+(+r.n||0);},0);}
+    var gs=Object.keys(UGN).filter(function(g){return sum(function(r){return r.game===g;})>0;});
+    L.forEach(function(r){if(gs.indexOf(r.game)<0)gs.push(r.game);});
+    var days=[];L.forEach(function(r){if(days.indexOf(r.day)<0)days.push(r.day);});days.sort().reverse();
+    var K=["visit","start","finish"];
+    function cell(f){return K.map(function(k){return sum(function(r){return f(r)&&r.kind===k;});}).join(" / ");}
+    var h='<p class="dim">날짜별 합계 숫자만 있어요(누가 했는지는 남기지 않아요). 칸마다 <b>방문 / 시작한 판 / 끝낸 판</b>.</p>';
+    h+='<div class="g3uW"><table class="g3uT"><thead><tr><th>게임</th><th>14일 합계</th></tr></thead><tbody>'+gs.map(function(g){return '<tr><td>'+esc(UGN[g]||g)+'</td><td>'+cell(function(r){return r.game===g;})+'</td></tr>';}).join("")+'</tbody></table></div>';
+    h+='<div class="g3uW"><table class="g3uT"><thead><tr><th>날짜</th>'+gs.map(function(g){return '<th>'+esc(UGN[g]||g)+'</th>';}).join("")+'</tr></thead><tbody>'+days.map(function(d){return '<tr><td>'+esc(String(d).slice(5))+'</td>'+gs.map(function(g){return '<td>'+cell(function(r){return r.day===d&&r.game===g;})+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';
+    function tab(t,col,names,ks){var keys=Object.keys(names).filter(function(v){return sum(function(r){return r[col]===v&&ks.indexOf(r.kind)>=0;})>0;});if(!keys.length)return "";
+      return '<div class="g3uW"><table class="g3uT"><thead><tr><th>'+t+'</th>'+ks.map(function(k){return '<th>'+({visit:"방문",start:"시작한 판",finish:"끝낸 판"})[k]+'</th>';}).join("")+'</tr></thead><tbody>'+keys.map(function(v){return '<tr><td>'+names[v]+'</td>'+ks.map(function(k){return '<td>'+sum(function(r){return r[col]===v&&r.kind===k;})+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';}
+    h+=tab("모드별","mode",{online:"사람끼리",bot:"봇 상대",solo:"혼자",rogue:"요트 로그라이크","-":"모름"},["start","finish"])
+      +tab("기기 종류별","env",{pc:"PC",android:"안드로이드",ios:"아이폰·아이패드",kakao:"카카오톡 안 화면",other:"그 밖"},K)
+      +tab("사람 수별(봇 제외)","size",{"1":"1명","2":"2명","3":"3명","4":"4명","5+":"5명 이상","-":"모름"},["start","finish"])
+      +tab("걸린 시간별","len",{s:"5분 이하",m:"5~15분",l:"15분 넘게","-":"모름"},["finish"]);
+    b.innerHTML=h;
+  },function(){b.innerHTML=note("통계를 불러오지 못했어요.");});
+}
+/* ───── 이용 통계(라운지와 같은 stat_bump2): 날짜별 합계 숫자만. 누가 했는지·기기 번호는 보내지 않음 ─────
+   방문 = 하루에 한 번(게임마다, 첫 화면은 lounge). 시작/끝 = 그 판을 돌리는 기기(방장, 혼자 하기는 나)만 한 번씩.
+   미리보기·내 컴퓨터에서 연 화면은 zztest 로 셈(관리 통계에서 빠짐). */
+var USE={r:null,ph:"",t0:0};
+var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1,lounge:1};
+function useEnv(){try{var u=navigator.userAgent||"";return /KAKAOTALK/i.test(u)?"kakao":/Android/i.test(u)?"android":/iPhone|iPad|iPod/.test(u)?"ios":/Windows|Macintosh|Mac OS X|Linux|CrOS/.test(u)?"pc":"other";}catch(e){return "other";}}
+function useGame(){return N.NS==="live"&&!/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?o.game:"zztest";}
+function bump(kind,x){x=x||{};if(NODB||!USEG[o.game])return;
+  N.sb().then(function(c){return c.rpc("stat_bump2",{p_game:useGame(),p_kind:kind,p_mode:x.mode||"-",p_env:useEnv(),p_size:x.size||"-",p_len:x.len||"-"});}).then(null,function(){});}
+function useMS(r){var ps=(r.G&&r.G.players)||[],bots=ps.filter(function(p){return p&&p.bot;}).length,hum=ps.length-bots,sz=function(n){return n>=5?"5+":String(Math.max(1,n));};
+  if(!r.solo&&!r.G.solo&&hum>=2)return {mode:"online",size:sz(hum)};return {mode:bots?"bot":"solo",size:"1"};}
+function useLen(t0){if(!(t0>0))return "-";var m=(Date.now()-t0)/60000;return m<0||m>600?"-":m<=5?"s":m<=15?"m":"l";}
+function useTick(){
+  try{
+    var r=N.cur;if(!r||r.closed||!r.G){USE.r=null;USE.ph="";return;}
+    if(r!==USE.r){USE.r=r;USE.ph="";}
+    var ph=r.G.phase,was=USE.ph,solo=r.solo||r.G.solo;if(ph===was)return;USE.ph=ph;
+    if(!(r.isHost&&r.isHost()))return;
+    if(ph==="play"&&(was==="lobby"||was==="over"||(solo&&!was))){USE.t0=Date.now();bump("start",useMS(r));}
+    else if(ph==="over"&&was==="play"&&USE.t0){var x=useMS(r);x.len=useLen(USE.t0);USE.t0=0;bump("finish",x);}
+  }catch(e){}
+}
+function useStart(){
+  if(NODB||!USEG[o.game])return;
+  try{var d=new Date(),day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),k="g3-vis-"+o.game;if(localStorage.getItem(k)!==day){localStorage.setItem(k,day);bump("visit");}}catch(e){}
+  setInterval(useTick,500);
+}
 window.G3ACCT={
   init:function(opt){o=opt||{};box=document.createElement("div");box.className="g3aBar";box.addEventListener("click",click);
-    if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();
+    if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();useStart();
     /* 친구 목록의 난입하기로 왔으면 주소의 표시(fj)는 지움(게임은 이미 읽었음) */
     if(N.Q.has("fj")){var q=new URLSearchParams(location.search);q.delete("fj");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}},
   quest:openQuest,my:openMy,friends:openFriends,_fr:FR,rank:openRank,login:openLogin,refresh:load
