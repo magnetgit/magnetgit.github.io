@@ -585,7 +585,7 @@ on("bTut","click",openHow);on("bHow","click",openHow);
 function openHow(){
   var A="../assets/yacht/tut/";store("y3-tut","1");
   window.G3TUT.open({title:"요트 다이스 게임 방법",pages:[
-    {img:A+"1.webp?v=1208-1300",h:"① 시작하기",t:"<b>혼자 하기</b>는 요트봇과 1대1이에요. 난이도를 고르고 <b>요트봇과 1대1</b>을 누르세요. <b>같이 하기</b>는 <b>방 만들기</b>를 눌러 친구에게 방 코드나 초대 링크를 보내요."},
+    {img:A+"1.webp?v=1208-lobby",h:"① 시작하기",t:"<b>혼자 하기</b>는 요트봇과 1대1이에요. 난이도를 고르고 <b>혼자 하기 (봇전)</b>를 누르세요. <b>같이 하기</b>는 <b>방 만들기</b>를 눌러 친구에게 방 코드나 초대 링크를 보내요."},
     {img:A+"2.webp?v=1208-1300",h:"② 흔들기",t:"아래 <b>흔들기</b> 버튼(또는 나무 컵)을 누르면 주사위가 컵에 들어가고 컵을 계속 흔들어요. 시간 제한은 없어요."},
     {img:A+"3.webp?v=1208-1300",h:"③ 던지기 · 취소",t:"흔드는 동안 <b>던지기</b>를 누르면 컵이 기울며 주사위가 쏟아져 굴러요. <b>취소</b>를 누르면 굴린 횟수를 쓰지 않고 흔들기 전으로 돌아가요. 한 차례에 <b>3번까지</b> 던질 수 있어요."},
     {img:A+"4.webp?v=1208-1300",h:"④ 고정할 주사위 고르기",t:"남기고 싶은 <b>주사위를 누르면</b> 판 아래 칸으로 옮겨져 고정돼요. 다시 누르면 판으로 돌아가요. 흔드는 동안은 바꿀 수 없으니 취소한 뒤 다시 골라요."},
@@ -664,7 +664,7 @@ function fitPad(){
   document.body.style.setProperty("--hudh",Math.round(h)+"px");
 }
 window.G3CHAT.init({cid:me,name:myName,say:say});
-if(window.G3ACCT) window.G3ACCT.init({game:"yacht",mount:$("bSnd0"),nick:myName,say:say});
+if(window.G3ACCT) window.G3ACCT.init({game:"yacht",mount:$("acctBar"),nick:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad().then(function(){if(!G&&$("look").hidden)YV.setLook(myLook());});shopLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("yacht");sndLabel();
 YV.init($("cv")).then(function(){fitPad();YV.setLook(myLook());paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
