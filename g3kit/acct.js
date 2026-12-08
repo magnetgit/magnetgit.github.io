@@ -21,7 +21,7 @@ function paint(){
   if(NODB){box.innerHTML='<span class="g3aWho dim">서버를 쓰지 않는 시험 주소예요.</span>';return;}
   var h;
   if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span></div><div class="g3aBtns"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="rank">순위</button></div>';
-  else h='<div class="g3aTop"><span class="g3aWho"><b>'+esc(me.username||acc.name)+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
+  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(me.username||acc.name,acc.uid):esc(me.username||acc.name))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
     '<div class="g3aBtns"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="rank">순위</button></div>';
   if(box._h!==h){box._h=h;box.innerHTML=h;}
 }
@@ -117,7 +117,7 @@ function ptsRows(pt){
 function openMy(){
   var b=pop("마이페이지",note("불러오는 중…"));if(!acc){b.innerHTML=note("로그인하면 볼 수 있어요.");return;}
   Promise.all([rpc("profile_of",{uid:acc.uid}),rpc("my_points").then(null,function(){return null;}),rpc("my_level").then(null,function(){return null;}),
-    N.sb().then(function(c){return Promise.all([c.from("owned").select("item_id").eq("user_id",acc.uid),c.from("items").select("id,name,sort").eq("kind","title").order("sort"),c.from("profiles").select("eq_title").eq("id",acc.uid).single()]);}).then(null,function(){return null;})])
+    N.sb().then(function(c){return Promise.all([c.from("owned").select("item_id").eq("user_id",acc.uid),c.from("items").select("id,name,sort,data").eq("kind","title").order("sort"),c.from("profiles").select("eq_title").eq("id",acc.uid).single()]);}).then(null,function(){return null;})])
   .then(function(r){
     var d=r[0]||{},pt=r[1],lv=r[2]||{},t=r[3],h='';
     h+='<div class="g3aStat"><div><b>'+(lv.level?"Lv "+lv.level:"-")+'</b><span>레벨</span></div><div><b>'+(+d.wins||0)+'승</b><span>요트 대전 '+(+d.games||0)+'판</span></div><div><b>'+(pt?pt.balance+"P":"-")+'</b><span>내 포인트</span></div></div>';
@@ -125,12 +125,12 @@ function openMy(){
     if(t&&t[0]&&t[1]&&!t[1].error){
       var have={};(t[0].data||[]).forEach(function(x){have[x.item_id]=1;});var mine=(t[1].data||[]).filter(function(x){return have[x.id];}),cur=t[2]&&t[2].data&&t[2].data.eq_title||null;
       h+='<div class="g3aQh"><b>내 칭호 '+mine.length+'개</b><small class="dim">대표 칭호 하나만 다른 사람에게 보여요</small></div><div class="g3aTitles">'+
-        '<button class="btn sm'+(cur?"":" pri")+'" data-ttl="">안 보이기</button>'+mine.map(function(x){return '<button class="btn sm'+(x.id===cur?" pri":"")+'" data-ttl="'+esc(x.id)+'">'+esc(x.name)+'</button>';}).join("")+'</div>';
+        '<button class="btn sm'+(cur?"":" pri")+'" data-ttl="">안 보이기</button>'+mine.map(function(x){return '<button class="btn sm'+(x.id===cur?" pri":"")+'" data-ttl="'+esc(x.id)+'">'+(window.G3DECO&&x.data&&x.data.t?window.G3DECO.titleOf(x.data):esc(x.name))+'</button>';}).join("")+'</div>';
     }
     h+=note('업적 · 출석 달력 · 목소리 설정 등 더 자세한 내용은 <a href="/yacht-dice/">라운지 요트 다이스 마이페이지</a>에 있어요.');
     b.innerHTML=h;
     b.onclick=function(e){var x=e.target.closest("[data-ttl]");if(!x||busy)return;busy=true;
-      rpc("equip_item",{slot:"title",item:x.dataset.ttl||null}).then(function(){busy=false;say(x.dataset.ttl?"대표 칭호를 바꿨어요.":"칭호를 숨겼어요.");openMy();},function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");});};
+      rpc("equip_item",{slot:"title",item:x.dataset.ttl||null}).then(function(){busy=false;say(x.dataset.ttl?"대표 칭호를 바꿨어요.":"칭호를 숨겼어요.");if(window.G3DECO)window.G3DECO.refresh(acc.uid);openMy();},function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");});};
   },function(){b.innerHTML=note("불러오지 못했어요. 잠시 후 다시 해 주세요.");});
 }
 
@@ -176,4 +176,5 @@ window.G3ACCT={
     if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();},
   quest:openQuest,my:openMy,rank:openRank,login:openLogin,refresh:load
 };
+window.addEventListener("g3deco",function(){if(box){box._h="";paint();}});
 })();

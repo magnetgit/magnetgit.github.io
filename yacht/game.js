@@ -198,7 +198,7 @@ function paintRoom(){
   $("rCode").textContent=G.solo?"혼자":G.code;
   $("bCopy").hidden=!!G.solo;
   $("rPlayers").innerHTML=G.players.map(function(p){
-    var r='<div class="p"><span class="dot" style="background:'+(p.bot?"#8fa3b5":"#f2b63c")+'"></span><span class="nm">'+esc(p.name)+'</span>';
+    var r='<div class="p"><span class="dot" style="background:'+(p.bot?"#8fa3b5":"#f2b63c")+'"></span><span class="nm">'+(window.G3DECO?window.G3DECO.nameHTML(p.name,p.u):esc(p.name))+'</span>';
     if(p.bot){
       if(host) r+='<select data-bot="'+esc(p.id)+'">'+[1,2,3].map(function(l){return '<option value="'+l+'"'+(p.bot===l?" selected":"")+'>'+LVN[l]+'</option>';}).join("")+'</select><button class="x" data-del="'+esc(p.id)+'" aria-label="봇 빼기">×</button>';
       else r+='<small>봇 · '+LVN[p.bot]+'</small>';
@@ -279,6 +279,9 @@ function paintPlay(){
 }
 /* 위쪽 이름표: 사람마다 작은 판(흔들고 던지는 모습이 보임). 누르면 그 사람 판을 크게 봄 */
 var chipSig="",minis=[];
+/* 자리 → 계정(uid), 이름에 닉네임 효과 */
+function uidAt(s){var id=G.g.P[s]&&G.g.P[s].id,u=null;G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
+function deco(name,s){return window.G3DECO?window.G3DECO.nickHTML(name,uidAt(s)):esc(name);}
 function paintChips(){
   var g=G.g,mine=myPi(),aw=G.away||[],el=$("hChips"),sig=G.gid+":"+g.P.map(function(p){return p.id;}).join(",");
   if(sig!==chipSig){
@@ -292,8 +295,8 @@ function paintChips(){
   Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c,i){
     var p=g.P[i],bb=g.B[i],t=Y.totals(bb.sc).total,dn=Y.done(bb);
     c.className="chip"+(i===mine?" me":"")+(i===viewSeat?" view":"")+(dn?" fin":"")+(bb.sh?" shk":"");
-    var n=p.name+(aw.indexOf(i)>=0?" (자동)":""),sv=t+'<small>'+(dn?"완료":bb.sh?"흔드는 중":bb.k+"/12")+'</small>';
-    var ne=c.querySelector(".n"),se=c.querySelector(".s");if(ne.textContent!==n)ne.textContent=n;if(se._v!==sv){se._v=sv;se.innerHTML=sv;}
+    var n=deco(p.name,i)+(aw.indexOf(i)>=0?" (자동)":""),sv=t+'<small>'+(dn?"완료":bb.sh?"흔드는 중":bb.k+"/12")+'</small>';
+    var ne=c.querySelector(".n"),se=c.querySelector(".s");if(ne._n!==n){ne._n=n;ne.innerHTML=n;}if(se._v!==sv){se._v=sv;se.innerHTML=sv;}
     if(minis[i])minis[i].set(bb,lookOf(i),boardKey(i));
   });
 }
@@ -354,7 +357,7 @@ function scoreNow(c){
 var armZero=-1;
 function sheetHTML(){
   var g=G.g,mine=myPi(),rk=Y.ranking(g),order=rk.map(function(r){return r.s;});
-  var th='<th></th>'+order.map(function(s){return '<th'+(s===mine?' style="color:var(--acc)"':'')+'>'+esc(g.P[s].name)+'</th>';}).join("");
+  var th='<th></th>'+order.map(function(s){return '<th'+(s===mine?' style="color:var(--acc)"':'')+'>'+deco(g.P[s].name,s)+'</th>';}).join("");
   var rows=Y.CATS.map(function(c,i){return '<tr><td class="cat">'+c[0]+'</td>'+order.map(function(s){var v=g.B[s].sc[i];return '<td class="num'+(v===0?" void":"")+'">'+(v===null?"":v)+'</td>';}).join("")+'</tr>';});
   rows.splice(6,0,'<tr><td class="cat">보너스</td>'+order.map(function(s){var t=Y.totals(g.B[s].sc);return '<td class="num">'+(t.bonus?"+35":t.up+"/63")+'</td>';}).join("")+'</tr>');
   rows.unshift('<tr class="tot"><td class="cat">총점</td>'+order.map(function(s){return '<td class="big">'+Y.totals(g.B[s].sc).total+(G.phase==="over"?' <small class="dim">'+rk.filter(function(r){return r.s===s;})[0].rank+'등</small>':'')+'</td>';}).join("")+'</tr>');
@@ -671,4 +674,6 @@ if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){retu
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+/* 칭호·닉네임 효과를 불러오면 다시 그림 */
+window.addEventListener("g3deco",function(){try{paint();}catch(e){}});
 })();

@@ -188,7 +188,7 @@ function paintRoom(){
   $("rCode").textContent=G.solo?"봇전":G.code;
   $("bCopy").hidden=!!G.solo;
   $("rPlayers").innerHTML=G.players.map(function(p,i){
-    var r='<div class="p"><span class="dot" style="background:'+COLORS[(team?p.team|0:i)%8]+'"></span><span class="nm">'+esc(p.name)+'</span>';
+    var r='<div class="p"><span class="dot" style="background:'+COLORS[(team?p.team|0:i)%8]+'"></span><span class="nm">'+(window.G3DECO?window.G3DECO.nameHTML(p.name,p.u):esc(p.name))+'</span>';
     if(team) r+=(p.id===me||(host&&p.bot))?'<button class="tm" data-team="'+esc(p.id)+'">'+TEAMN[p.team|0]+'팀 ▸</button>':'<small>'+TEAMN[p.team|0]+'팀</small>';
     if(p.bot){
       if(host) r+='<select data-bot="'+esc(p.id)+'">'+[1,2,3].map(function(l){return '<option value="'+l+'"'+(p.bot===l?" selected":"")+'>'+LVN[l]+'</option>';}).join("")+'</select><button class="x" data-del="'+esc(p.id)+'" aria-label="봇 빼기">×</button>';
@@ -580,4 +580,6 @@ if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",fun
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
 /* ?look=1: 다른 게임의 상점에서 건너온 사람에게 꾸미기를 바로 열어 줍니다 */
 if(Q.has("look")&&!h0) Promise.all([viewReady,N.account().then(null,function(){})]).then(function(){if(!G&&!$("home").hidden)setTimeout(lookOpen,0);});
+/* 칭호·닉네임 효과를 불러오면 다시 그림 */
+window.addEventListener("g3deco",function(){try{paint();}catch(e){}});
 })();
