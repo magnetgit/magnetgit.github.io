@@ -95,6 +95,8 @@ body.playing #g3cBtn{top:calc(var(--hudh,100px) + 6px);bottom:auto;right:auto;le
 #bCancel{min-width:90px;pointer-events:auto}
 #bRoll.going{opacity:.8}
 #rNote{font-size:12px;text-align:center;min-height:0}
+/* 흔들기 안내 줄 자리는 늘 비워 둠(나타날 때 판이 움직이지 않게) */
+#rNote:empty::before{content:"\a0"}
 @media (max-height:520px){.chip canvas.mini{height:38px}.chip{min-width:84px}}
 
 .row.wrap{flex-wrap:wrap;gap:6px}
