@@ -103,27 +103,43 @@ function run(C,from,in_,wind){var s=start(C,from,in_,wind);while(!s.done)step(s)
 var BALLR=.42,BCUP=.3;
 function startBump(C,from,in_,wind,rest){
   var s=start(C,from,in_,wind);s.cup=BCUP;
-  s.grp={bodies:[s],rest:rest.map(function(r){return {pi:r.pi,x:r.x,z:r.z};}),done:false,t:0};
+  /* rest 한 칸: {pi,x,z} 멈춘 공 / {…,in,fx,fz,t} 지금 날아가는 공(친 입력과 지난 시간) / {…,at} 조금 뒤에 x,z 에 멈출 공 */
+  var g=s.grp={bodies:[s],rest:[],mov:[],late:[],done:false,t:0},my=s.putt?1:1.5;
+  rest.forEach(function(r){
+    if(r.in){
+      var m=start(C,{x:r.fx,z:r.fz},r.in,wind),n=Math.min(4800,Math.round((r.t||0)/DT));m.cup=BCUP;while(n-->0&&!m.done)step(m);
+      if(m.done)g.rest.push({pi:r.pi,x:r.x,z:r.z});else g.mov.push({pi:r.pi,m:m,x:r.x,z:r.z,acc:0,k:(m.putt?1:1.5)/my});
+    }else if(r.at>0)g.late.push({pi:r.pi,x:r.x,z:r.z,at:r.at*my});
+    else g.rest.push({pi:r.pi,x:r.x,z:r.z});
+  });
   return s;
 }
 function knock(b,r,g){
   var C=b.C,dx=r.x-b.x,dz=r.z-b.z,d=Math.hypot(dx,dz);
   if(d<1e-4){dx=b.vx;dz=b.vz;d=Math.hypot(dx,dz)||1;}
-  var nx=dx/d,nz=dz/d,vn=b.vx*nx+b.vz*nz;
+  var m=r.m,mx=m?m.vx:0,mz=m?m.vz:0,nx=dx/d,nz=dz/d,vn=(b.vx-mx)*nx+(b.vz-mz)*nz;
   if(vn<.05) return false;
   var sp=Math.max(1.8,Math.min(24,vn*1.5)),t=start(C,r,{c:PUTT,a:0,p:.1,k:0},[b.wx,b.wz]);
-  t.hit=true;t.cup=BCUP;t.pi=r.pi;t.putt=false;t.vx=nx*sp;t.vz=nz*sp;t.a=Math.atan2(nx,-nz);
-  if(sp>3){t.air=true;t.y+=.05;t.vy=Math.min(8,sp*.32);}
+  t.hit=true;t.cup=BCUP;t.pi=r.pi;t.putt=false;t.vx=mx+nx*sp;t.vz=mz+nz*sp;t.a=Math.atan2(t.vx,-t.vz);
+  if(m&&m.air){t.air=true;t.y=m.y;t.vy=m.vy+Math.min(4,sp*.2);}
+  else if(sp>3){t.air=true;t.y+=.05;t.vy=Math.min(8,sp*.32);}
   b.vx-=nx*vn*.9;b.vz-=nz*vn*.9;if(b.air)b.vy=Math.abs(b.vy)*.2;
   b.ev.push("clack");g.bodies.push(t);return true;
 }
 function stepBump(s){
   var g=s.grp,i,j,live=false;if(g.done) return;
   g.t+=DT;
+  for(j=g.late.length-1;j>=0;j--)if(g.t>=g.late[j].at)g.rest.push(g.late.splice(j,1)[0]);
+  for(j=g.mov.length-1;j>=0;j--){
+    var q=g.mov[j];q.acc+=q.k;while(q.acc>=1&&!q.m.done){q.acc--;step(q.m);}
+    if(q.m.done){g.mov.splice(j,1);if(q.m.res.st==="ok")g.rest.push({pi:q.pi,x:q.x,z:q.z});}
+  }
   for(i=0;i<g.bodies.length;i++){
     var b=g.bodies[i];if(b.done)continue;
     step(b);if(b.done)continue;live=true;
     for(j=g.rest.length-1;j>=0;j--){var r=g.rest[j];if(Math.hypot(b.x-r.x,b.z-r.z)<BALLR&&Math.abs(b.y-b.C.h(r.x,r.z))<.6&&knock(b,r,g))g.rest.splice(j,1);}
+    /* 움직이는 남의 공. 티에서 막 친 공끼리는 안 부딪침 */
+    for(j=g.mov.length-1;j>=0;j--){var w=g.mov[j].m;if(Math.hypot(b.x-w.x,b.z-w.z)<BALLR&&Math.abs(b.y-w.y)<.6&&Math.hypot(w.x,w.z)>4&&knock(b,{pi:g.mov[j].pi,x:w.x,z:w.z,m:w},g))g.mov.splice(j,1);}
   }
   if(!live){
     g.done=true;

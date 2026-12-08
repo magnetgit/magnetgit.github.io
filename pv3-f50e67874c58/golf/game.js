@@ -34,6 +34,19 @@ function stamp(G,now){
   if(g.over) G.phase="over";
 }
 function restOf(g,pi){return g.P.map(function(q,i){return {pi:i,x:q.x,z:q.z,sn:q.sn,ok:i!==pi&&!q.done&&q.n>0};}).filter(function(r){return r.ok;});}
+/* 칠 때의 남의 공들: 멈춘 공, 날아가는 공, 곧 멈출 공. left = 화면에서 멈추기까지 남은 ms */
+function ballsNow(G,pi,now,local){
+  var g=G.g;
+  return restOf(g,pi).map(function(r){
+    var q=g.P[r.pi],L=q.last,left=(G.bz&&G.bz[r.pi]||0)-now,d=local&&disp[r.pi],fl=local?(GV.flying(r.pi)||d&&d.sn<q.sn):left>0;
+    if(!fl||!L||L.h!==g.h||L.sn!==q.sn) return r;
+    if(L.st!=="ok"&&!L.knock) return null;
+    var e=local?GV.simT(r.pi):-1,k=L.in&&L.in.c>=PH.PUTT?1:1.5;
+    if(L.in&&!(L.hits&&L.hits.length)){r.in=L.in;r.fx=L.fx;r.fz=L.fz;r.t=e>=0?e:local?0:Math.max(0,((L.dur||0)-left)/1000*k);}
+    else r.at=Math.max(.05,Math.min(16,left/1000));
+    return r;
+  }).filter(Boolean);
+}
 function doShot(G,pi,in_,res,dur,hits,o){
   var g=G.g,p=g.P[pi],C=holeOf(g,g.h);
   res={st:res.st,x:Math.max(C.x0,Math.min(C.x1,+res.x)),z:Math.max(C.z0,Math.min(C.z1,+res.z))};
@@ -41,7 +54,7 @@ function doShot(G,pi,in_,res,dur,hits,o){
   if(!G.opts.bump) hits=null;
   else hits=(Array.isArray(hits)?hits:[]).slice(0,7).map(function(t){return {pi:t.pi|0,sn:t.sn|0,st:String(t.st),x:Math.max(C.x0,Math.min(C.x1,+t.x)),z:Math.max(C.z0,Math.min(C.z1,+t.z))};});
   if(!D.shot(g,pi,in_,res,Math.max(0,Math.min(28000,+dur||0)),hits)) return false;
-  if(G.opts.bump){p.last.hits=hits;p.last.o=(Array.isArray(o)?o:[]).slice(0,7).map(function(r){return {pi:r.pi|0,x:+r.x||0,z:+r.z||0};});}
+  if(G.opts.bump){p.last.hits=hits;p.last.o=(Array.isArray(o)?o:[]).slice(0,7).map(function(r){var k={pi:r.pi|0,x:+r.x||0,z:+r.z||0};if(r.in){k.in=PH.clampIn(r.in);k.fx=+r.fx||0;k.fz=+r.fz||0;k.t=Math.max(0,Math.min(40,+r.t||0));}else if(r.at>0)k.at=Math.min(16,+r.at);return k;});}
   if(res.st==="hole"&&in_.c>=PH.PUTT)p.lp=Math.max(p.lp,Math.round(d*100));
   return true;
 }
@@ -109,7 +122,7 @@ function tick(G,ctx){
     if(p.bot){
       var b=botAt[i],key=G.gid+":"+g.h+":"+p.sn;
       if(!b||b.key!==key){botAt[i]={key:key,b:askBot(PH.botStart(C,p,wd,p.bot),g.h),at:Math.max(now,G.bz[i]||0)+BOT_MS*(.6+Math.random()*.8)};continue;}
-      if(now>=b.at&&b.b.in){var o=G.opts.bump?restOf(g,i):null,bi=o?botMean(C,p,b.b.in,o):b.b.in,s=o?PH.runBump(C,p,bi,wd,o):PH.run(C,p,bi,wd);if(doShot(G,i,bi,s.res,GV.dur(s),o&&tagHits(s.hits,o),o))ch=true;}
+      if(now>=b.at&&b.b.in){var o=G.opts.bump?ballsNow(G,i,now,false):null,bi=o?botMean(C,p,b.b.in,o):b.b.in,s=o?PH.runBump(C,p,bi,wd,o):PH.run(C,p,bi,wd);if(doShot(G,i,bi,s.res,GV.dur(s),o&&tagHits(s.hits,o),o))ch=true;}
     }else{
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
@@ -263,7 +276,7 @@ function sync(){
     if(ack&&i===mine&&p.sn>=ack.sn) ack=null;
     var L=p.last;
     /* 남의 공에 맞은 공: 친 사람의 공이 다 날아간 뒤에 옮깁니다 */
-    if(L&&L.knock&&L.sn===p.sn&&L.h===g.h&&!d.landed){
+    if(L&&L.knock&&L.sn===p.sn&&L.h===g.h){
       var by=disp[L.by];if(by&&by.sn<L.bysn&&g.P[L.by].sn===L.bysn) return;
       disp[i]=snapOf(p);if(i===mine)readyKey="";
       var pn=L.st==="water"?" 물에 빠져 벌타 1":L.st==="ob"?" 코스 밖, 벌타 1":L.st==="hole"?" 그런데 홀인!":"";
@@ -349,7 +362,7 @@ function onSwing(in_){
   var mine=myPi();
   if(!G||!G.g||G.phase!=="play"||ack||mine<0||GV.flying(mine)) return;
   var g=G.g,p=g.P[mine];if(p.done||g.wait||dh!==g.h||disp[mine].sn!==p.sn) return;
-  var C=holeOf(g,g.h),o=G.opts.bump?restOf(g,mine).filter(function(r){return disp[r.pi].sn===r.sn&&!GV.flying(r.pi);}):null,s=o?PH.runBump(C,p,in_,g.holes[g.h].wind,o):PH.run(C,p,in_,g.holes[g.h].wind),a={t:"shot",sn:p.sn+1,h:g.h,in:in_,res:s.res,dur:GV.dur(s)};
+  var C=holeOf(g,g.h),o=G.opts.bump?ballsNow(G,mine,Date.now(),true):null,s=o?PH.runBump(C,p,in_,g.holes[g.h].wind,o):PH.run(C,p,in_,g.holes[g.h].wind),a={t:"shot",sn:p.sn+1,h:g.h,in:in_,res:s.res,dur:GV.dur(s)};
   if(o){a.o=o;a.hits=tagHits(s.hits,o);}
   ack={sn:a.sn,h:g.h,gid:G.gid,a:a,at:Date.now(),n:0};
   if(in_.k===0&&in_.c<PH.PUTT)toast("정확!","good");

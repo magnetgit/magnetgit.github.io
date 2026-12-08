@@ -302,7 +302,9 @@ function stepBall(b,i,dt){
     while(S.acc>=P.DT&&!(gp?gp.done:s.done)){S.acc-=P.DT;if(gp)gp.bodies.forEach(keep);else keep(s);if(gp)P.stepBump(s);else P.step(s);}
     var fr=(gp?gp.done:s.done)?1:clamp(S.acc/P.DT,0,1);
     if(gp)gp.bodies.forEach(function(t,n){
-      if(!n)return;var q=balls[t.pi];if(!q||q.sim)return;
+      if(!n)return;var q=balls[t.pi];if(!q||q.sim===S)return;
+      /* 날아가던 공이 맞음: 원래 가던 길을 멈추고 튕겨 나감 */
+      if(q.sim){var os=q.sim;if(q.ext!==S){q.ext=S;q.tr=[];q.fade=0;}q.sim=null;balls.forEach(function(z){if(z.ext===os)z.ext=null;});if(os.cb)os.cb();}
       if(!q.ext){q.ext=S;q.tr=[];q.fade=0;}
       q.x=mid(t.px,t.x,t.done?1:fr);q.y=Math.max(mid(t.py,t.y,t.done?1:fr),0);q.z=mid(t.pz,t.z,t.done?1:fr);if(t.done&&t.res.st==="hole")q.hide=true;
       if(!t.done){q.tt=(q.tt||0)+dt;if(q.tt>.03){q.tt=0;q.tr.push(new T.Vector3(q.x,q.y+.1,q.z));if(q.tr.length>TN)q.tr.shift();}}
@@ -450,6 +452,8 @@ var GV={
     }
   },
   view:function(i){if(vp===i)return;vp=i;snap=true;dirty=true;guide();},
+  /* 날고 있는 공이 계산으로 몇 초 지났나(안 날면 -1) */
+  simT:function(i){var b=balls[i];return b&&b.sim&&!b.ext?b.sim.s.t:-1;},
   flying:function(i){return !!(balls[i]&&(balls[i].sim||balls[i].ext));},
   stop:function(){balls.forEach(function(b){b.sim=b.ext=null;b.tr=[];});},
   /* 공 하나를 날립니다. res: 정해진 결과(여기에 맞춰 끝남) */
