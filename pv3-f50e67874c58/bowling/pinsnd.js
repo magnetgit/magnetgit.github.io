@@ -6,7 +6,7 @@
 var URL="../assets/bowling/sfx/pins.wav";
 /* 조각: [시작 초, 길이 초, 크기 맞춤] */
 /* strike = 스트라이크 녹음 두 개, many = 5.8초 녹음에서 두 번 나는 소리를 하나씩 나눈 것 */
-var CUT={"strike":[[0.0139,1.15,0.74],[1.2349,1.15,0.96]],"many":[[2.4769,1.6,0.94],[4.1879,1.75,0.91]],"mid":[[0.1869,0.8,0.66],[0.398,0.6,0.92],[1.4019,0.85,0.73],[1.6729,0.7,0.74],[1.7649,0.6,0.73],[2.5829,0.9,1.25],[3.0459,0.7,1.85],[4.3249,0.75,0.8],[4.6019,0.7,0.81]],"one":[[6.042,0.31,0.73],[6.422,0.31,0.75],[6.802,0.31,0.78],[7.182,0.31,0.78],[0.6439,0.3,2.02],[1.9929,0.3,1.06],[3.3059,0.28,2.36],[4.4689,0.13,1.11],[4.9849,0.2,1.65],[5.4519,0.3,1.4]]};
+var CUT={"strike":[[0.0139,1.15,0.74],[1.2349,1.15,0.96]],"many":[[2.4769,1.6,0.94],[4.1879,1.75,0.91]],"mid":[[0.1869,0.8,0.66],[0.398,0.6,0.92],[1.4019,0.85,0.73],[1.6729,0.7,0.74],[1.7649,0.6,0.73],[2.5829,0.9,1.25],[3.0459,0.7,1.85],[4.3249,0.75,0.8],[4.6019,0.7,0.81]],"one":[[6.042,0.31,0.73],[6.422,0.31,0.75],[6.802,0.31,0.78],[7.182,0.31,0.78]],"tap":[[6.042,0.31,0.73],[6.422,0.31,0.75],[6.802,0.31,0.78],[7.182,0.31,0.78],[0.6439,0.3,2.02],[1.9929,0.3,1.06],[3.3059,0.28,2.36],[4.4689,0.13,1.11],[4.9849,0.2,1.65],[5.4519,0.3,1.4]]};
 var AC=null,out=null,buf=null,bytes=null,live=[],bag={};
 fetch(URL).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(a){bytes=a;if(AC)decode();},function(){});
 function decode(){if(!bytes||buf)return;var a=bytes;bytes=null;AC.decodeAudioData(a,function(b){buf=b;},function(){});}
@@ -34,18 +34,18 @@ function draw(k){
 function plan(n,ev){
   var o=[],t0=ev.length?ev[0].t:0,x0=ev.length?ev[0].x:0,kn=ev.filter(function(e){return e.k==="knock";}),rest=ev.filter(function(e){return e.t-t0>.06&&e.a>.2;});
   function add(t,k,a,x,w){o.push({t:t,c:draw(k),a:a,x:x,r:1+(Math.random()*2-1)*(w||.05)});}
-  if(n<=0) return kn.length?(add(t0,"one",.5,x0,.06),o):o;            /* 스치기만 함 */
+  if(n<=0) return kn.length?(add(t0,"tap",.5,x0,.06),o):o;            /* 스치기만 함 */
   if(n<=2){
-    add(t0,"one",n===1?1.35:1.5,x0,.08);
-    kn.slice(1,n).forEach(function(e){add(e.t,"one",.9+e.a*.4,e.x,.08);});
-    rest.filter(function(e){return kn.slice(0,n).indexOf(e)<0;}).slice(0,n).forEach(function(e){add(e.t,"one",.18+e.a*.3,e.x,.1);});
+    /* 4번 녹음(핀끼리 부딪힌 네 번) 가운데 하나. 한 번만 맞으면 한 번만, 두 핀이 따로 맞으면 두 번 */
+    add(t0,"one",n===1?1.35:1.5,x0,.06);
+    if(n===2){var e2=kn.filter(function(e){return e.t-t0>.06;})[0];if(e2)add(e2.t,"one",.9+e2.a*.4,e2.x,.06);}
   }else if(n<=5){
     add(t0,"mid",.9+n*.07,x0,.05);
-    rest.slice().sort(function(a,b){return b.a-a.a;}).slice(0,n-2).forEach(function(e){add(e.t,"one",.2+e.a*.35,e.x,.09);});
+    rest.slice().sort(function(a,b){return b.a-a.a;}).slice(0,n-2).forEach(function(e){add(e.t,"tap",.2+e.a*.35,e.x,.09);});
   }else{
     add(t0,n===10?"strike":"many",n===10?1.1:.62+n*.04,x0,.04);
     if(n===10&&Math.random()<.6) add(t0+.04+Math.random()*.08,"mid",.4,-x0,.06);    /* 스트라이크는 가끔 한 겹 더 */
-    rest.filter(function(e){return e.t-t0>.7;}).slice(0,2).forEach(function(e){add(e.t,"one",.2+e.a*.3,e.x,.09);});
+    rest.filter(function(e){return e.t-t0>.7;}).slice(0,2).forEach(function(e){add(e.t,"tap",.2+e.a*.3,e.x,.09);});
   }
   return o;
 }
