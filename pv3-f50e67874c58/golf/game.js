@@ -279,6 +279,7 @@ function after(i,L){
   toast(K.SURFN[sf]+" · "+(d<30?d.toFixed(1):Math.round(d))+"m 남음",sf===K.GREEN?"good":sf===K.SAND?"bad":"");
 }
 function paintPlay(){
+  fetchLooks();
   var g=G.g,mine=myPi();
   if(ack&&(ack.gid!==G.gid||ack.h!==g.h)) ack=null;
   sync();
@@ -522,12 +523,15 @@ function lookOf(pi){
   if(id===me&&acct) u=acct.uid;
   return u?LK[u]:null;
 }
+/* 다른 사람 꾸미기 불러오기. 판마다 한 번만 하던 것을, 새로 보이는 사람(관전 중 들어온 사람·늦게 로그인한 방장)이 생길 때마다 그 사람만 더 불러옵니다 */
+var LKQ={};
 function fetchLooks(){
   if(NODB||!G) return;
-  var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0)ids.push(p.u);});
-  if(acct&&ids.indexOf(acct.uid)<0)ids.push(acct.uid);
+  var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0&&!LKQ[p.u])ids.push(p.u);});
+  if(acct&&ids.indexOf(acct.uid)<0&&!LKQ[acct.uid])ids.push(acct.uid);
   if(!ids.length) return;
-  rpc("g3_looks",{ids:ids}).then(function(rows){ids.forEach(function(u){LK[u]={};});rowsToLooks(rows);if(G&&G.phase==="play")paint();},function(){});
+  ids.forEach(function(u){LKQ[u]=1;});
+  rpc("g3_looks",{ids:ids}).then(function(rows){ids.forEach(function(u){LK[u]={};});rowsToLooks(rows);if(G&&G.phase==="play")paint();},function(){ids.forEach(function(u){delete LKQ[u];});});
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
@@ -647,7 +651,7 @@ setInterval(function(){
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 function fitHud(){var h=$("hud").getBoundingClientRect().height;if(h)$("map").style.top=$("wind").style.top=Math.round(h+6)+"px";}
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
 GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
