@@ -483,7 +483,7 @@ function myLook(){PV.setLook(SHOP.eq);}
 function lookNow(){PV.setLook(SHOP.sel);PV.setShooter(SHOP.sel);lookAim();}
 /* 꾸미기 화면의 당구대: 큐를 겨눈 모습 */
 function lookAim(){if(PV.busy())return;var b=PH.rack("8",function(){return .5;});b[0]=[.3,0];PV.setBalls(b);PV.aimOn({b:b,hand:0,legal:[]});PV.setDir(1,.02);PV.setPower(.25);}
-function lookThrow(){if(PV.busy())return;var b=PH.rack("8",Math.random);PV.play(b,PH.clampIn({dx:1,dy:(Math.random()-.5)*.02,p:.9,a:0,b:0}),.6,function(){if(!$("look").hidden)lookAim();});}
+function lookThrow(){if(PV.busy())return;var b=PH.rack("8",Math.random);PV.setMode("top");PV.play(b,PH.clampIn({dx:1,dy:(Math.random()-.5)*.02,p:.9,a:0,b:0}),.6,function(){if(!$("look").hidden)setTimeout(function(){if(!$("look").hidden&&!PV.busy()){lookView();lookAim();}},900);});}
 function swatch(t,k){
   if(t==="ball"){var a=PV.BALLS[k],c=(a.cols&&a.cols[3])||PV.COL[3];return "radial-gradient(circle at 34% 28%,#fffb,transparent 34%),radial-gradient(circle,#fffdf5 0 30%,"+(a.band||c)+" 31% 36%,"+c+" 37%)";}
   if(t==="cue"){var q=PV.CUES[k];return "linear-gradient(135deg,"+q.shaft+" 46%,"+q.ring+" 46% 54%,"+q.butt+" 54%)";}
@@ -519,10 +519,11 @@ function lookAct(){
   }
 }
 var lkMode="top";
+function lookView(){PV.setMode(SHOP.tab==="cue"?"showcue":"show");}
 function lookOpen(){
   if(locked()||!PV.ready())return;
   SHOP.sel=Object.assign({},SHOP.eq);SHOP.arm=null;lkMode=PV.mode();
-  show("look");lookPaint();PV.setMode("show");PV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight,0);lookNow();
+  show("look");lookPaint();lookView();PV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight,0);lookNow();
   shopLoad().then(function(){if(!$("look").hidden)lookPaint();});
 }
 function lookClose(){PV.setMode(lkMode);myLook();PV.setShooter(SHOP.eq);vg=null;show("home");paint();fitPad();}
@@ -530,7 +531,7 @@ on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
 on("lkThrow","click",lookThrow);
 on("lkAct","click",lookAct);
-$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
+$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookView();lookPaint();}});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b)lookPick(b.dataset.k);});
 on("mBody","click",function(e){
   var b=e.target.closest("[data-tab],[data-per]");if(!b)return;
