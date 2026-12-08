@@ -51,3 +51,4 @@
 .sheet td.nm .btn{padding:2px 6px;font-size:11px;margin-left:4px}.sheet td.nm .g3fTag{font-size:10px;margin-left:4px}
 #g3fPop{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel,#1c2530);color:var(--ink,#eef);border:1px solid var(--acc,#f2b63c);border-radius:12px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px;transition:opacity .5s}
 #g3fPop span{flex:1}#g3fPop.out{opacity:0}
+.g3fN small.g3fWhy{color:var(--dim);font-size:11px;white-space:normal}.g3fB .btn:disabled{opacity:.4;cursor:default}
