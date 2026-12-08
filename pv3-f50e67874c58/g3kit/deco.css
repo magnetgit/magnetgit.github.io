@@ -1,45 +1,106 @@
-/* 칭호·닉네임 효과 모양: 라운지 요트 다이스(app.css)의 .ttl/.nk 규칙 + 새 3D 게임 보상(g3w.css). 번쩍임 없음.
-   G3DECO(deco.js)가 붙이는 class 를 그립니다. */
-:root{--line2:#2e3f39;--muted:#8fa29b;--panel2:#18231f}
+/* 칭호·닉네임 효과 모양(모든 새 게임·첫 화면 공통). onecard/nk.css(라운지 app.css에서 뽑은 것 + 새 3D 게임 보상)와 같은 내용.
+   번쩍임 없음. 페이지의 색 변수(--muted 등)를 덮지 않도록 칭호 안에서만 정합니다. */
+.ttl{--line2:#2e3f39;--muted:#8fa29b;--panel2:#18231f}
+table.sheet thead th .nk{margin:0!important;padding:0 .1em!important}
+table.sheet thead th .nk::before,table.sheet thead th .nk::after{display:none}
+.cbub b .nk.nk-neon{color:#0b8fa6;text-shadow:0 0 3px rgba(20,200,255,.55)}
+/* cosmetics */
+.nk{font-weight:inherit}
 .nk-gold{background:linear-gradient(180deg,#ffe99a 0%,#e2b53f 45%,#a8761a 70%,#f3d27a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(90,60,0,.35))}
 .nk-neon{color:#14b8d4;text-shadow:0 0 4px rgba(20,220,255,.9),0 0 12px rgba(20,220,255,.55)}
+:root[data-theme="dark"] .nk-neon{color:#7ff3ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nk-neon{color:#7ff3ff}}
 .nk-rainbow{background:linear-gradient(90deg,#ff4f6d,#ffa63d,#f2d43a,#3ccf7a,#3aa4ff,#9b6bff,#ff4f6d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 3s linear infinite}
 .nk-aurora{position:relative;display:inline-block;isolation:isolate;padding:0 .15em;background:linear-gradient(90deg,#26e0b0,#3aa4ff,#b06bff,#ff6fc8,#26e0b0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 6s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(120,120,255,.6))}
+/* aurora: a soft moving glow behind the letters and a twinkling star */
+.nk-aurora::before{content:"";position:absolute;inset:-6px -10px;z-index:-1;border-radius:999px;background:radial-gradient(50% 60% at 25% 50%,rgba(38,224,176,.45),transparent 75%),radial-gradient(45% 60% at 60% 45%,rgba(176,107,255,.42),transparent 75%),radial-gradient(40% 60% at 85% 55%,rgba(255,111,200,.38),transparent 75%);animation:auraPulse 2.2s ease-in-out infinite alternate}
 .nk-aurora::after{content:"✦";position:absolute;right:-.55em;top:-.5em;font-size:.55em;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #b9a6ff,0 0 10px #6fe3ff;animation:twinkle 1.7s ease-in-out infinite}
 .ttl{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:999px;margin-left:6px;white-space:nowrap;vertical-align:.1em;border:1px solid var(--line2);color:var(--muted);background:var(--panel2)}
 .ttl.t-silver{color:#3d4852;border-color:#9fb0bd;background:linear-gradient(180deg,#f7fafc,#d3dce3)}
+/* gold: a metal shine passes over it */
+.ttl.t-gold{color:#4a3200;border-color:#c79a2a;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 48%,transparent 60%),linear-gradient(180deg,#fff1b8,#e2b443);background-size:260% 100%,100% 100%;animation:sweep 2.8s linear infinite}
+/* legend: flowing rainbow with a glow */
+.ttl.t-legend{color:#fff;border:0;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.35);background:linear-gradient(90deg,#6d28d9,#db2777,#f59e0b,#10b981,#6d28d9);background-size:300% 100%;animation:nkflow 4s linear infinite;box-shadow:0 0 10px rgba(219,39,119,.55)}
+/* stars twinkling on both sides */
+.ttl.t-god{position:relative;color:#ffe08a;font-weight:800;letter-spacing:.02em;padding:0 17px;border:0;text-shadow:0 0 6px rgba(255,214,110,.8);
+  background:linear-gradient(110deg,transparent 30%,rgba(255,226,140,.45) 46%,transparent 62%),linear-gradient(180deg,#2a1d06,#050402);background-size:260% 100%,100% 100%;
+  animation:sweep 2.4s linear infinite,godGlow 1.8s ease-in-out infinite alternate}
 .ttl.t-god::before,.ttl.t-god::after{content:"✦";position:absolute;top:50%;margin-top:-.62em;font-size:.95em;color:#fff2b8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
 .ttl.t-god::before{left:4px}
 .ttl.t-god::after{right:4px;animation-delay:.75s}
+/* ---- titles: each one its own look (over the tier look) ---- */
+.ttl[class*="ts-"]{position:relative;overflow:hidden;animation:none;background-size:auto;box-shadow:none;text-shadow:none;letter-spacing:0;padding-left:calc(7px + var(--tpl,0px));padding-right:calc(7px + var(--tpr,0px))}
+.sitem .pv .ttl[class*="ts-"]{padding-left:calc(10px + var(--tpl,0px));padding-right:calc(10px + var(--tpr,0px))}
+/* 새벽반: night sky turning to sunrise */
+.ttl.ts-dawn{color:#fff;border:0;background:linear-gradient(90deg,#27325e,#6a4c93 45%,#f08a5d 85%,#ffc56b)}
+/* a clover */
+.ttl.ts-lucky{color:#1f6b35;border-color:#5cbf74;background:linear-gradient(180deg,#f1fff4,#d3f5dc);--tpl:12px}
 .ttl.ts-lucky::before{content:"✤";position:absolute;left:6px;top:50%;translate:0 -52%;color:#2e9a4c;font-size:.95em}
+/* petals drifting through */
+.ttl.ts-sakura{color:#8a1f4b;border-color:#f39ab8;background:radial-gradient(circle at 12% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 88% 70%,#fff 0 1.5px,transparent 2px),linear-gradient(90deg,#ffe6ef,#ffc4d8 50%,#ffe6ef)}
 .ttl.ts-sakura::before,.ttl.ts-sakura::after{content:"";position:absolute;top:-6px;width:5px;height:4px;border-radius:60% 40% 60% 40%;background:#ff8fb6;animation:ttPetal 3.2s linear infinite}
 .ttl.ts-sakura::before{left:22%}
 .ttl.ts-sakura::after{left:68%;animation-delay:-1.6s;background:#fff}
+/* 스트레이트 장인: five dice in a row */
+.ttl.ts-straight{color:#24262b;border-color:#2a2c30;background:#fdfbf5;--tpl:38px}
 .ttl.ts-straight::before{content:"";position:absolute;left:7px;top:50%;translate:0 -50%;width:35px;height:6px;background:repeating-linear-gradient(90deg,#c33f2b 0 6px,transparent 6px 7.25px);border-radius:1px}
+/* 라스트 카드 장인: a red-edged playing card */
+.ttl.ts-lastcard{color:#c62828;border:1.5px solid #c62828;background:#fff;border-radius:5px;--tpl:11px;--tpr:11px}
 .ttl.ts-lastcard::before{content:"♠";position:absolute;left:5px;color:#222}
 .ttl.ts-lastcard::after{content:"♥";position:absolute;right:5px;color:#c62828}
+/* 봇 사냥꾼: hunter green with a sight that sweeps */
+.ttl.ts-hunter{color:#d7ff8a;border:1px solid #5d7a2c;background:repeating-linear-gradient(135deg,#2c3a1c 0 6px,#34451f 6px 12px);--tpl:12px}
 .ttl.ts-hunter::before{content:"◎";position:absolute;left:5px;color:#ff5a4a;animation:ttAim 2.4s ease-in-out infinite}
+/* a light swell */
+.ttl.ts-yacht{color:#ffd36a;border:1px solid #c9a043;background:linear-gradient(180deg,#1d4a7a,#0f2a4d);--tpl:13px}
 .ttl.ts-yacht::before{content:"⚓";position:absolute;left:5px;animation:ttBob 2.6s ease-in-out infinite}
+/* an upward arrow */
+.ttl.ts-comeback{color:#fff;border:0;text-shadow:0 1px 2px rgba(120,20,0,.6);background:linear-gradient(0deg,#c2185b,#ff5a1f 45%,#ffb340);background-size:100% 200%;animation:ttRise 1.4s ease-in-out infinite alternate;--tpl:12px}
 .ttl.ts-comeback::before{content:"⤴";position:absolute;left:5px;font-weight:900}
+/* light moving over its facets */
+.ttl.ts-jewel{color:#fff;border:1px solid #9be7ff;text-shadow:0 1px 2px rgba(0,30,60,.6);background:conic-gradient(from 30deg at 30% 50%,#0e7490,#22d3ee,#6d28d9,#0e7490,#14b8a6,#0e7490);--tpr:11px}
 .ttl.ts-jewel::after{content:"◆";position:absolute;right:5px;color:#e0fbff;animation:twinkle 1.6s ease-in-out infinite}
 .ttl.ts-jewel::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);transform:translateX(-120%);animation:dxSweep 3s ease-in-out infinite}
+/* a die */
+.ttl.ts-legend{color:#ffe7a3;font-weight:800;border:2px solid #b8862b;outline:1px solid #5a3a12;background:radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);--tpl:15px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ttl.ts-legend::before{content:"";position:absolute;left:6px;top:50%;margin-top:-5.5px;width:11px;height:11px;border-radius:3px;background:radial-gradient(circle,#1c2422 0 1.2px,transparent 1.5px) 0 0/50% 50%,#fbf8f1;box-shadow:0 1px 2px rgba(0,0,0,.5);animation:ttRoll 3s ease-in-out infinite}
+/* the four suits going by */
+.ttl.ts-cardking{color:#ffd36a;font-weight:800;border:1px solid #d4a63a;background:linear-gradient(135deg,#120606,#5a0f14 55%,#120606);--tpl:15px;--tpr:15px;text-shadow:0 0 6px rgba(255,200,90,.5)}
 .ttl.ts-cardking::before{content:"♛";position:absolute;left:6px;color:#ffd36a}
 .ttl.ts-cardking::after{content:"♠";position:absolute;right:6px;animation:ttSuits 2.4s steps(1) infinite}
+/* glitching */
+.ttl.ts-cyber{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-weight:800;letter-spacing:.06em;color:#e9ffff;border:0;border-radius:0;--tpl:5px;--tpr:5px;
+  background:linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6) border-box;border:1.5px solid transparent;
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);text-shadow:-1px 0 #ff2bd6,1px 0 #39f3ff;animation:ttGlitch 3.6s steps(1) infinite}
 .ttl.ts-cyber::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(57,243,255,.12) 0 1px,transparent 1px 3px);pointer-events:none}
 .ttl.ts-cyber::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;color:#39f3ff;clip-path:inset(0 0 100% 0);animation:ttSlice 3.6s steps(1) infinite}
-.ttl.ts-comeback,.ttl.ts-jewel{box-shadow:0 0 0 1px rgba(255,224,140,.4),0 0 7px rgba(255,200,90,.45)}
-.ttl.ts-cardking{font-size:12px;line-height:1.6}
+/* the richer its effect ---------- */
+/* gold titles (150~160P): a soft golden rim light */
+.ttl.ts-yacht,.ttl.ts-comeback,.ttl.ts-jewel{box-shadow:0 0 0 1px rgba(255,224,140,.4),0 0 7px rgba(255,200,90,.45)}
+/* a breathing halo */
+.ttl.ts-legend,.ttl.ts-cardking{font-size:12px;line-height:1.6}
 .ttl.ts-legend{background:linear-gradient(110deg,transparent 38%,rgba(255,240,180,.6) 50%,transparent 62%) 140% 0/260% 100% no-repeat,radial-gradient(120% 140% at 50% 30%,#2a8a6a,#0c3a2e);animation:sweep 3.2s linear infinite,ttHaloG 2s ease-in-out infinite alternate}
 .ttl.ts-cardking{background:linear-gradient(110deg,transparent 38%,rgba(255,214,130,.55) 50%,transparent 62%) 140% 0/260% 100% no-repeat,linear-gradient(135deg,#120606,#5a0f14 55%,#120606);animation:sweep 3.2s linear infinite,ttHaloR 2s ease-in-out infinite alternate}
+/* god titles (450~500P): the largest and the liveliest */
+.ttl.t-god{font-size:12.5px;line-height:1.7}
+/* glitch slices and a blinking cursor */
+.ttl.ts-cyber{clip-path:none;border:2px solid transparent;--tpl:7px;--tpr:17px;
+  background:linear-gradient(100deg,transparent 42%,rgba(120,250,255,.6) 50%,transparent 58%) 140% 0/260% 100% no-repeat,repeating-linear-gradient(0deg,rgba(57,243,255,.14) 0 1px,transparent 1px 3px) padding-box,linear-gradient(#0a0a12,#0a0a12) padding-box,linear-gradient(90deg,#39f3ff,#ff2bd6,#fff36b,#39f3ff) border-box;
+  animation:ttGlitch 3.6s steps(1) infinite,ttScan 2.6s linear infinite,ttNeon 1.5s ease-in-out infinite alternate}
 .ttl.ts-cyber::before{content:"▮";inset:auto;right:6px;top:50%;margin-top:-.78em;background:none;color:#fff36b;text-shadow:0 0 6px #fff36b;animation:ttBlink 1s steps(1) infinite}
+/* at most a slow drift */
+.nk-sunset{background:linear-gradient(90deg,#ff7a59,#ffb04f 50%,#c2478f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nk-ice{background:linear-gradient(100deg,#4aa8e8,#bfeeff 35%,#4aa8e8 55%,#9fe2ff 80%,#4aa8e8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 5s linear infinite;filter:drop-shadow(0 0 3px rgba(120,210,255,.55))}
 .nk-ice::after{content:"❄";display:inline-block;font-size:.7em;margin-left:.2em;-webkit-text-fill-color:#6cc6f5;animation:nkSpin 7s linear infinite}
+/* 희귀 (110~240P): motion and light */
+.nk-candy{background:repeating-linear-gradient(115deg,#ff4f93 0 .42em,#ffb3d1 .42em .84em);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 7s linear infinite;filter:drop-shadow(0 1px 0 rgba(160,30,90,.45))}
 .nk-candy::after{content:"🍭";font-size:.75em;margin-left:.15em;-webkit-text-fill-color:initial}
 .nk-toxic{color:#56d81e;text-shadow:0 0 5px rgba(120,255,60,.8),0 1px 0 #17480a;animation:nkToxic 2.2s ease-in-out infinite}
 .nk-toxic::after{content:"☣";font-size:.8em;margin-left:.15em;color:#8fe83a}
 .nk-thunder{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8),1px 1px 0 #6a4a00;animation:nkBolt 3.2s steps(1) infinite}
 .nk-thunder::after{content:"⚡";font-size:.8em;margin-left:.1em}
+/* and a moving ornament */
+.nk-lava{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;background:linear-gradient(90deg,#ffd24a,#ff7a1a,#c21807,#ff9d2e,#ffd24a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:nkflow 3.5s linear infinite;filter:drop-shadow(0 0 4px rgba(255,90,20,.8))}
 .nk-lava::before{content:"";position:absolute;inset:-5px -9px;z-index:-1;border-radius:999px;background:radial-gradient(60% 75% at 50% 62%,rgba(255,80,10,.5),transparent 75%);animation:nkPulse 1.5s ease-in-out infinite alternate}
 .nk-lava::after{content:"•";position:absolute;right:-.28em;bottom:.2em;font-size:.7em;-webkit-text-fill-color:#ffb347;text-shadow:0 0 5px #ff6a1a;animation:nkEmber 1.7s ease-out infinite}
 .nk-holo{position:relative;display:inline-block;padding:0 .4em;border-radius:4px;font-weight:800;color:transparent;
@@ -50,14 +111,31 @@
 .nk-royal::before{content:"♛";display:inline-block;margin-right:.18em;font-size:.82em;-webkit-text-fill-color:#f2c744;text-shadow:0 0 6px rgba(255,205,90,.9);animation:nkBob 2.2s ease-in-out infinite}
 .nk-royal::after{content:"✦";position:absolute;right:-.6em;top:-.42em;font-size:.55em;-webkit-text-fill-color:#fff6c8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.nk-ice,.nk-candy,.nk-toxic,.nk-thunder,.nk-lava,.nk-holo,.nk-royal,.nk-lava::before,.nk-lava::after,.nk-holo::after,.ttl.ts-cyber,.ttl.ts-legend,.ttl.ts-cardking{animation:none}}
+/* and leave air around them in the chats */
+.plink:has(.nk[class*="nk-"]){overflow:visible;vertical-align:baseline}
 .nk-aurora,.nk-lava,.nk-royal{margin:0 .55em 0 .2em}
 .nk-holo{margin:0 .3em}
+/* never sold) ---------- */
+/* Lv 5 title 별지기 */
+.ttl.ts-lvstar{color:#eaf2ff;border:1px solid #9fc0ff;--tpl:13px;text-shadow:0 0 6px rgba(160,200,255,.8);box-shadow:0 0 0 1px rgba(160,200,255,.3),0 0 8px rgba(120,170,255,.5);
+  background:radial-gradient(circle at 18% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 46% 78%,#cfe0ff 0 .7px,transparent 1.3px),radial-gradient(circle at 72% 24%,#fff 0 .9px,transparent 1.5px),radial-gradient(circle at 90% 70%,#fff 0 .7px,transparent 1.3px),linear-gradient(135deg,#0c1638,#27407f 55%,#0c1638)}
 .ttl.ts-lvstar::before{content:"✦";position:absolute;left:5px;color:#fff;text-shadow:0 0 6px #9fd0ff;animation:twinkle 1.6s ease-in-out infinite}
+/* Lv 35 nickname effect 별무리: starlight letters on a small patch of night sky */
+.nk-stardust{position:relative;display:inline-block;padding:0 .42em;margin:0 .5em 0 .15em;border-radius:999px;font-weight:800;color:transparent;
+  background:linear-gradient(100deg,#bcd3ff,#ffffff 30%,#ffe9a8 45%,#ffffff 60%,#cdbfff 80%,#bcd3ff) 0 0/250% 100%,radial-gradient(circle at 10% 30%,#fff 0 .8px,transparent 1.5px),radial-gradient(circle at 32% 82%,#cfe0ff 0 .7px,transparent 1.4px),radial-gradient(circle at 60% 18%,#fff 0 .8px,transparent 1.5px),radial-gradient(circle at 84% 74%,#ffe9a8 0 .8px,transparent 1.5px),linear-gradient(120deg,#0b1434,#22387a 55%,#0b1434);
+  -webkit-background-clip:text,padding-box,padding-box,padding-box,padding-box,padding-box;background-clip:text,padding-box,padding-box,padding-box,padding-box,padding-box;
+  box-shadow:0 0 0 1px rgba(160,200,255,.55),0 0 9px rgba(110,160,255,.65);animation:nkflow 4s linear infinite}
 .nk-stardust::after{content:"✦";position:absolute;right:-.6em;top:-.5em;font-size:.6em;-webkit-text-fill-color:#fff;text-shadow:0 0 6px #9fd0ff,0 0 12px #b9a6ff;animation:twinkle 1.3s ease-in-out infinite}
 .nk-stardust::before{content:"✧";position:absolute;left:-.5em;bottom:-.3em;font-size:.5em;-webkit-text-fill-color:#ffe9a8;text-shadow:0 0 6px #ffd36e;animation:twinkle 1.9s ease-in-out infinite .6s}
 @media (prefers-reduced-motion:reduce){.nk-stardust{animation:none}}
+.trow .ttl{margin-left:0}
 @media (prefers-reduced-motion:reduce){.nk-rainbow,.nk-aurora,.nk-aurora::before,.nk-aurora::after,.ttl.t-gold,.ttl.t-legend,.ttl.t-god,.ttl.t-god::before,.ttl.t-god::after{animation:none}}
-.ttl).fxoff,.ttl).fxoff::before,.ttl).fxoff::after,.ttl),.ttl)::before,.ttl)::after{animation-play-state:paused!important}
+.sitem .pv .ttl{margin:0;font-size:13px;padding:2px 10px}
+.pid .ttl{margin-left:0}
+/* 숨겨진 탭). 모양은 그대로 */
+:is(.nk,.ttl).fxoff,:is(.nk,.ttl).fxoff::before,:is(.nk,.ttl).fxoff::after,html.fxhide :is(.nk,.ttl),html.fxhide :is(.nk,.ttl)::before,html.fxhide :is(.nk,.ttl)::after{animation-play-state:paused!important}
+/* themed nicknames (shop) */
+.nk-sakura{background:linear-gradient(90deg,#ff7aa8,#ffb3cf,#e0457b,#ff9cc0,#ff7aa8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 5s linear infinite}
 .nk-sakura::after{content:"🌸";font-size:.7em;margin-left:.15em;-webkit-text-fill-color:initial}
 .nk-ocean{background:linear-gradient(90deg,#1f6fb8,#38b6e8,#0d4f8a,#5fd1ff,#1f6fb8);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nkflow 4s ease-in-out infinite}
 .nk-ocean::after{content:"🌊";font-size:.7em;margin-left:.15em;-webkit-text-fill-color:initial}
@@ -77,6 +155,7 @@
 .ttl.ts-rgkraken{position:relative;overflow:hidden;--tpl:19px;padding-left:var(--tpl);padding-right:8px;overflow:visible;margin-left:22px;margin-right:16px;color:#ffd9d2;border:1px solid #ff4a3a;text-shadow:0 0 6px #ff2a1a,0 1px 0 #000;font-weight:800;letter-spacing:.02em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1C3.2 1 1.6 2.9 1.6 5.2c0 1.5.7 2.5 1.7 3.1V10.4h5.4V8.3c1-.6 1.7-1.6 1.7-3.1C10.4 2.9 8.8 1 6 1z' fill='%23fff'/%3E%3Ccircle cx='4.2' cy='5.3' r='1.25' fill='%231a0508'/%3E%3Ccircle cx='7.8' cy='5.3' r='1.25' fill='%231a0508'/%3E%3Cpath d='M6 6.7l-.6 1.2h1.2z' fill='%231a0508'/%3E%3Cpath d='M5 8.8v1.6M7 8.8v1.6' stroke='%231a0508' stroke-width='.6'/%3E%3C/svg%3E") 4px 50%/11px 11px no-repeat,radial-gradient(circle at 88% 120%,#5a1a6a 0 22%,transparent 46%),radial-gradient(circle at 70% 130%,#3a0f4a 0 20%,transparent 44%),linear-gradient(180deg,#1a0508,#070208);box-shadow:0 0 0 1px rgba(255,74,58,.45),0 0 10px rgba(255,40,30,.75)}
 .ttl.ts-rgkraken::before{position:absolute;left:4px;top:0;margin:0;font-size:inherit;text-shadow:none;animation:none;content:"";left:-16px;right:-16px;top:-9px;bottom:-8px;width:auto;height:auto;pointer-events:none;filter:drop-shadow(0 0 2px rgba(255,60,90,.55));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b23a9a'/%3E%3Cstop offset='.55' stop-color='%237a2386'/%3E%3Cstop offset='1' stop-color='%234a1260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z' fill='url(%23g)' stroke='%2314030c' stroke-width='.9' stroke-linejoin='round'%3E%3Canimate attributeName='d' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='M16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z%3BM16.0 16.8L14.0 18.0L11.9 18.6L9.8 18.6L7.8 18.1L6.2 17.1L5.0 15.7L4.4 13.9L4.7 11.4L5.4 8.9L6.5 6.8L8.1 5.0L10.1 3.8L12.3 3.2L14.6 3.1L16.9 3.8L19.2 5.2L18.8 4.8L16.4 3.2L13.9 2.3L11.4 2.0L8.9 2.4L6.6 3.5L4.5 5.2L2.7 7.6L1.3 10.6L0.5 13.9L0.9 17.2L2.4 20.3L4.9 22.7L8.1 24.3L11.9 25.1L15.9 24.7L20.0 23.2Z%3BM16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z'/%3E%3C/path%3E%3Ccircle cx='14.4' cy='22.2' r='1.87' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='14.4%3B14.7%3B14.4'/%3E%3Canimate attributeName='cy' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='22.2%3B22.9%3B22.2'/%3E%3C/circle%3E%3Ccircle cx='8.4' cy='21.3' r='1.59' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='8.4%3B8.3%3B8.4'/%3E%3Canimate attributeName='cy' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='21.3%3B22.5%3B21.3'/%3E%3C/circle%3E%3Ccircle cx='4.5' cy='18.1' r='1.33' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='4.5%3B3.5%3B4.5'/%3E%3Canimate attributeName='cy' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='18.1%3B19.2%3B18.1'/%3E%3C/circle%3E%3Ccircle cx='3.5' cy='13.5' r='1.07' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='3.5%3B1.7%3B3.5'/%3E%3Canimate attributeName='cy' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='13.5%3B13.9%3B13.5'/%3E%3C/circle%3E%3Ccircle cx='5.7' cy='8.5' r='0.83' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='5.7%3B3.4%3B5.7'/%3E%3Canimate attributeName='cy' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='8.5%3B8.2%3B8.5'/%3E%3C/circle%3E%3Ccircle cx='9.0' cy='5.2' r='0.61' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='9.0%3B6.8%3B9.0'/%3E%3Canimate attributeName='cy' dur='2.8s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='5.2%3B4.2%3B5.2'/%3E%3C/circle%3E%3C/svg%3E") 0 0/22px 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b23a9a'/%3E%3Cstop offset='.55' stop-color='%237a2386'/%3E%3Cstop offset='1' stop-color='%234a1260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(22 0) scale(-1 1)'%3E%3Cpath d='M16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z' fill='url(%23g)' stroke='%2314030c' stroke-width='.9' stroke-linejoin='round'%3E%3Canimate attributeName='d' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='M16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z%3BM16.0 16.8L14.0 18.0L11.9 18.6L9.8 18.6L7.8 18.1L6.2 17.1L5.0 15.7L4.4 13.9L4.7 11.4L5.4 8.9L6.5 6.8L8.1 5.0L10.1 3.8L12.3 3.2L14.6 3.1L16.9 3.8L19.2 5.2L18.8 4.8L16.4 3.2L13.9 2.3L11.4 2.0L8.9 2.4L6.6 3.5L4.5 5.2L2.7 7.6L1.3 10.6L0.5 13.9L0.9 17.2L2.4 20.3L4.9 22.7L8.1 24.3L11.9 25.1L15.9 24.7L20.0 23.2Z%3BM16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z'/%3E%3C/path%3E%3Ccircle cx='14.4' cy='22.2' r='1.87' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='14.4%3B14.7%3B14.4'/%3E%3Canimate attributeName='cy' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='22.2%3B22.9%3B22.2'/%3E%3C/circle%3E%3Ccircle cx='8.4' cy='21.3' r='1.59' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='8.4%3B8.3%3B8.4'/%3E%3Canimate attributeName='cy' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='21.3%3B22.5%3B21.3'/%3E%3C/circle%3E%3Ccircle cx='4.5' cy='18.1' r='1.33' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='4.5%3B3.5%3B4.5'/%3E%3Canimate attributeName='cy' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='18.1%3B19.2%3B18.1'/%3E%3C/circle%3E%3Ccircle cx='3.5' cy='13.5' r='1.07' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='3.5%3B1.7%3B3.5'/%3E%3Canimate attributeName='cy' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='13.5%3B13.9%3B13.5'/%3E%3C/circle%3E%3Ccircle cx='5.7' cy='8.5' r='0.83' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='5.7%3B3.4%3B5.7'/%3E%3Canimate attributeName='cy' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='8.5%3B8.2%3B8.5'/%3E%3C/circle%3E%3Ccircle cx='9.0' cy='5.2' r='0.61' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='9.0%3B6.8%3B9.0'/%3E%3Canimate attributeName='cy' dur='3.5s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='5.2%3B4.2%3B5.2'/%3E%3C/circle%3E%3C/g%3E%3C/svg%3E") 100% 0/22px 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b23a9a'/%3E%3Cstop offset='.55' stop-color='%237a2386'/%3E%3Cstop offset='1' stop-color='%234a1260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1.5 3.5L1.5 4.8L1.7 6.1L2.2 7.2L2.8 8.2L3.5 9.0L4.2 9.6L5.1 10.1L6.0 10.4L7.0 10.7L8.0 10.7L9.1 10.7L10.2 10.5L11.4 10.2L12.5 9.7L13.7 9.0L14.8 8.2L15.2 7.8L14.1 8.4L13.0 8.9L12.0 9.2L11.0 9.4L10.1 9.4L9.2 9.2L8.4 9.0L7.7 8.6L7.1 8.2L6.7 7.7L6.3 7.1L6.2 6.5L6.1 6.0L6.1 5.5L6.3 5.0L6.5 4.5Z' fill='url(%23g)' stroke='%2314030c' stroke-width='.9' stroke-linejoin='round'%3E%3Canimate attributeName='d' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='M1.5 3.5L1.5 4.8L1.7 6.1L2.2 7.2L2.8 8.2L3.5 9.0L4.2 9.6L5.1 10.1L6.0 10.4L7.0 10.7L8.0 10.7L9.1 10.7L10.2 10.5L11.4 10.2L12.5 9.7L13.7 9.0L14.8 8.2L15.2 7.8L14.1 8.4L13.0 8.9L12.0 9.2L11.0 9.4L10.1 9.4L9.2 9.2L8.4 9.0L7.7 8.6L7.1 8.2L6.7 7.7L6.3 7.1L6.2 6.5L6.1 6.0L6.1 5.5L6.3 5.0L6.5 4.5Z%3BM1.6 3.2L1.4 4.7L1.5 6.1L1.9 7.4L2.5 8.4L3.3 9.2L4.2 9.7L5.1 10.1L6.0 10.4L7.0 10.7L8.0 10.8L9.0 11.0L10.0 11.1L11.0 11.2L12.0 11.3L12.9 11.5L13.8 11.7L14.2 11.5L13.5 11.1L12.7 10.8L11.8 10.4L10.9 10.1L10.0 9.7L9.1 9.3L8.3 8.9L7.5 8.5L6.8 8.0L6.3 7.5L6.0 7.0L5.8 6.6L5.8 6.2L5.9 5.9L6.1 5.4L6.4 4.8Z%3BM1.5 3.5L1.5 4.8L1.7 6.1L2.2 7.2L2.8 8.2L3.5 9.0L4.2 9.6L5.1 10.1L6.0 10.4L7.0 10.7L8.0 10.7L9.1 10.7L10.2 10.5L11.4 10.2L12.5 9.7L13.7 9.0L14.8 8.2L15.2 7.8L14.1 8.4L13.0 8.9L12.0 9.2L11.0 9.4L10.1 9.4L9.2 9.2L8.4 9.0L7.7 8.6L7.1 8.2L6.7 7.7L6.3 7.1L6.2 6.5L6.1 6.0L6.1 5.5L6.3 5.0L6.5 4.5Z'/%3E%3C/path%3E%3Ccircle cx='2.9' cy='5.1' r='1.28' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='2.9%3B2.8%3B2.9'/%3E%3Canimate attributeName='cy' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='5.1%3B5.1%3B5.1'/%3E%3C/circle%3E%3Ccircle cx='3.4' cy='6.9' r='1.10' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='3.4%3B3.1%3B3.4'/%3E%3Canimate attributeName='cy' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='6.9%3B7.1%3B6.9'/%3E%3C/circle%3E%3Ccircle cx='4.3' cy='8.4' r='0.92' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='4.3%3B4.1%3B4.3'/%3E%3Canimate attributeName='cy' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='8.4%3B8.6%3B8.4'/%3E%3C/circle%3E%3Ccircle cx='5.7' cy='9.5' r='0.76' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='5.7%3B5.6%3B5.7'/%3E%3Canimate attributeName='cy' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='9.5%3B9.5%3B9.5'/%3E%3C/circle%3E%3Ccircle cx='7.4' cy='10.1' r='0.60' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='7.4%3B7.3%3B7.4'/%3E%3Canimate attributeName='cy' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='10.1%3B10.1%3B10.1'/%3E%3C/circle%3E%3Ccircle cx='9.3' cy='10.3' r='0.55' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3Canimate attributeName='cx' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='9.3%3B9.2%3B9.3'/%3E%3Canimate attributeName='cy' dur='2.2s' repeatCount='indefinite' calcMode='spline' keyTimes='0%3B.5%3B1' keySplines='.4 0 .6 1%3B.4 0 .6 1' values='10.3%3B10.6%3B10.3'/%3E%3C/circle%3E%3C/svg%3E") 64% 100%/18px 13px no-repeat}
 .ttl.ts-rgkraken::after{content:"";position:absolute;inset:0;margin:0;font-size:inherit;text-shadow:none;pointer-events:none;border-radius:inherit;animation:none;background:linear-gradient(96deg,transparent 22%,rgba(255,255,255,.95) 34%,rgba(190,160,255,.35) 40%,transparent 50%),repeating-linear-gradient(104deg,transparent 0 5px,rgba(205,228,255,.42) 5px 5.8px,transparent 5.8px 11px);background-size:100% 100%,22px 88px;animation:rwBolt2 2.3s linear infinite}
+.sitem .pv .ttl.ts-rgkraken{margin:0 17px}
 @media (prefers-reduced-motion:reduce){.ttl.ts-rgkraken::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b23a9a'/%3E%3Cstop offset='.55' stop-color='%237a2386'/%3E%3Cstop offset='1' stop-color='%234a1260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z' fill='url(%23g)' stroke='%2314030c' stroke-width='.9' stroke-linejoin='round'%3E%3C/path%3E%3Ccircle cx='14.4' cy='22.2' r='1.87' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='8.4' cy='21.3' r='1.59' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='4.5' cy='18.1' r='1.33' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='3.5' cy='13.5' r='1.07' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='5.7' cy='8.5' r='0.83' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='9.0' cy='5.2' r='0.61' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3C/svg%3E") 0 0/22px 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 34'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b23a9a'/%3E%3Cstop offset='.55' stop-color='%237a2386'/%3E%3Cstop offset='1' stop-color='%234a1260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(22 0) scale(-1 1)'%3E%3Cpath d='M16.8 16.4L14.3 17.3L12.1 17.6L10.2 17.5L8.7 17.1L7.5 16.4L6.7 15.3L6.3 13.7L6.6 11.7L7.6 9.5L8.8 7.6L10.3 6.3L11.9 5.4L13.5 5.2L15.0 5.6L16.3 6.8L17.2 8.7L16.8 8.3L15.8 6.2L14.4 4.7L12.7 4.0L10.9 4.0L8.9 4.6L6.9 5.9L5.0 7.8L3.4 10.3L2.4 13.4L2.3 16.3L3.3 19.0L5.3 21.4L8.1 23.1L11.4 24.1L15.2 24.2L19.2 23.6Z' fill='url(%23g)' stroke='%2314030c' stroke-width='.9' stroke-linejoin='round'%3E%3C/path%3E%3Ccircle cx='14.4' cy='22.2' r='1.87' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='8.4' cy='21.3' r='1.59' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='4.5' cy='18.1' r='1.33' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='3.5' cy='13.5' r='1.07' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='5.7' cy='8.5' r='0.83' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='9.0' cy='5.2' r='0.61' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3C/g%3E%3C/svg%3E") 100% 0/22px 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23b23a9a'/%3E%3Cstop offset='.55' stop-color='%237a2386'/%3E%3Cstop offset='1' stop-color='%234a1260'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1.5 3.5L1.5 4.8L1.7 6.1L2.2 7.2L2.8 8.2L3.5 9.0L4.2 9.6L5.1 10.1L6.0 10.4L7.0 10.7L8.0 10.7L9.1 10.7L10.2 10.5L11.4 10.2L12.5 9.7L13.7 9.0L14.8 8.2L15.2 7.8L14.1 8.4L13.0 8.9L12.0 9.2L11.0 9.4L10.1 9.4L9.2 9.2L8.4 9.0L7.7 8.6L7.1 8.2L6.7 7.7L6.3 7.1L6.2 6.5L6.1 6.0L6.1 5.5L6.3 5.0L6.5 4.5Z' fill='url(%23g)' stroke='%2314030c' stroke-width='.9' stroke-linejoin='round'%3E%3C/path%3E%3Ccircle cx='2.9' cy='5.1' r='1.28' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='3.4' cy='6.9' r='1.10' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='4.3' cy='8.4' r='0.92' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='5.7' cy='9.5' r='0.76' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='7.4' cy='10.1' r='0.60' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3Ccircle cx='9.3' cy='10.3' r='0.55' fill='%23ffe3f1' stroke='%237a1f5c' stroke-width='.35'%3E%3C/circle%3E%3C/svg%3E") 64% 100%/18px 13px no-repeat}}
 .ttl.ts-lvbh{position:relative;overflow:hidden;--tpl:19px;padding-left:var(--tpl);padding-right:8px;--tpl:19px;color:#ffe2b0;border:1px solid #ff9a3c;text-shadow:0 0 6px #ff7a1a;font-weight:800;background:radial-gradient(circle at 10px 50%,#000 0 4.2px,#fff2c8 4.6px 5.2px,#ff9a3c 5.6px,rgba(255,120,30,.35) 8px,transparent 11px),linear-gradient(90deg,#050308,#1a0c04 60%,#050308);animation:rwGlow 1.6s ease-in-out infinite alternate}
 .ttl.ts-lvbh::before{position:absolute;left:4px;top:0;margin:0;font-size:inherit;text-shadow:none;animation:none;content:"";left:1.5px;top:50%;width:17px;height:5px;margin-top:-2.5px;border-radius:50%;border:1px solid rgba(255,220,160,.95);border-left-color:rgba(255,150,60,.5);border-right-color:#fff;box-shadow:0 0 4px #ff9a3c;transform:rotate(-12deg)}
@@ -91,26 +170,23 @@
 .nk-bigbang::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(255,214,130,.34) 0 1px,transparent 1px),linear-gradient(0deg,rgba(255,214,130,.34) 0 1px,transparent 1px);background-position:50% 50%;animation:rwGrid 2.8s linear infinite}
 .nk-bigbang::before{content:"";position:absolute;right:-.5em;top:-.3em;width:.5em;height:.26em;border-radius:50%;background:radial-gradient(closest-side,#fff,#ffd36e 45%,rgba(255,170,60,0));transform:rotate(-24deg);animation:twinkle 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.ttl[class*=" ts-rg"]::after,.ttl.ts-lvbh,.ttl.ts-lvbh::after,.ttl.ts-lvbb,.ttl.ts-lvbb::after,.nk-tempest,.nk-tempest::before,.nk-tempest::after,.nk-bigbang,.nk-bigbang::after,.nk-bigbang::before{animation:none}.ttl[class*=" ts-rg"]::after,.nk-tempest::after{opacity:0}}
-.ttl.ts-g3180{color:#fff3c4;background:linear-gradient(100deg,#2c1810,#7a3b1f 40%,#c9962c 50%,#7a3b1f 60%,#2c1810) 0 0/200% 100%;border:1px solid #ffd668;text-shadow:0 1px 2px #1a0c06;animation:g3wDrift 9s linear infinite}
-.ttl.ts-g3turkey{color:#f4ecff;background:linear-gradient(180deg,#3b2a6b,#20183f);border:1px solid #8f7bff}
-.ttl.ts-g3perfect{color:#fff;background:linear-gradient(100deg,#20183f,#5a3fd6 35%,#ff7fc0 50%,#5a3fd6 65%,#20183f) 0 0/200% 100%;border:1px solid #c58bff;text-shadow:0 1px 2px #120f33;animation:g3wDrift 10s linear infinite}
-.ttl.ts-g3birdie{color:#f2fff0;background:linear-gradient(180deg,#74b84e,#3f7d2c);border:1px solid #d8efff}
-.ttl.ts-g3ace{color:#fffbe8;background:linear-gradient(100deg,#2f6b33,#4e8a3c 35%,#e0ab35 50%,#4e8a3c 65%,#2f6b33) 0 0/200% 100%;border:1px solid #ffe9a0;text-shadow:0 1px 2px #1a3a14;animation:g3wDrift 10s linear infinite}
-.ttl.ts-g3cue{color:#e8fff4;background:linear-gradient(180deg,#1f7a52,#0f4a30);border:1px solid #e3c796}
-.ttl.ts-g3break{color:#eef4ff;background:linear-gradient(180deg,#2a62a8,#163a6a);border:1px solid #cfe2f2}
-.ttl.ts-g3chase{color:#fff;background:linear-gradient(90deg,#e8604c 0 25%,#f0b429 25% 50%,#2fa58e 50% 75%,#6a6fd8 75%);border:1px solid #fffaf0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.ttl.ts-g3king{color:#fff6da;background:linear-gradient(100deg,#6b1f2b,#a93a2a 30%,#e6c878 50%,#44489f 70%,#6b1f2b) 0 0/200% 100%;border:1px solid #ffd766;text-shadow:0 1px 2px #2a0a10;animation:g3wDrift 11s linear infinite}
-.nk-g3lane{font-weight:800;color:transparent;background:linear-gradient(90deg,#c58bff,#8fb8ff,#ff7fc0,#c58bff) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 12s linear infinite}
-.nk-g3breeze{font-weight:800;color:transparent;background:linear-gradient(90deg,#4e8a3c,#9bd36a,#d8efff,#9bd36a,#4e8a3c) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 14s linear infinite}
-.nk-g3chalk{font-weight:800;color:#dff3ff;text-shadow:0 0 4px rgba(79,176,255,.6),0 0 1px #1a4f8a;letter-spacing:.02em}
-.nk-g3petal{font-weight:800;color:transparent;background:linear-gradient(90deg,#e8604c 0 25%,#f0b429 25% 50%,#2fa58e 50% 75%,#6a6fd8 75% 100%);-webkit-background-clip:text;background-clip:text}
-@media (prefers-reduced-motion:reduce){.ttl.ts-g3180,.ttl.ts-g3perfect,.ttl.ts-g3ace,.ttl.ts-g3king,.nk-g3lane,.nk-g3breeze{animation:none}}
+/* 원정대 칭호 2개 */
+.ttl.ts-rdhunt{color:#f3e6c8;border:1px solid #7a4a2a;background:linear-gradient(180deg,#4a2c22,#2b1a1a);--tpl:15px;box-shadow:inset 0 1px 0 rgba(217,160,90,.35)}
 .ttl.ts-rdhunt::before{content:"";position:absolute;left:5px;top:50%;width:6px;height:9px;margin-top:-5px;border-radius:0 100% 0 100%;background:linear-gradient(160deg,#fffaf0,#d9c79a);box-shadow:0 0 0 .5px #4a2c22}
+/* 위로 일렁이는 불꽃(::after). 시안: 보상-미리보기/용테마시안 */
+.ttl.ts-rdslay{overflow:visible;--tpl:12px;--tpr:2px;margin-left:21px;margin-right:17px;line-height:1.86;font-weight:800;color:#fff0c2;border:1px solid #e8b04a;text-shadow:0 1px 0 #2a0406,0 0 3px #2a0406,0 0 5px #2a0406;--sc:radial-gradient(circle at 50% -1px,transparent 0 3.3px,rgba(20,2,4,.75) 3.5px 4.1px,transparent 4.3px);--hl:radial-gradient(circle at 50% 0,rgba(255,170,110,.5) 0 1.4px,transparent 3px);--tu:conic-gradient(from -24deg at 50% 100%,#fffaf0 0 48deg,transparent 48deg);--td:conic-gradient(from 156deg at 50% 0,#fffaf0 0 48deg,transparent 48deg);background:radial-gradient(ellipse 1.1px 3.9px at 10px 50%,#120300 0 96%,transparent 100%),radial-gradient(circle 5.2px at 10px 50%,#fff29a 0 20%,#ffb21f 50%,#c2410c 78%,#2a0406 88%,transparent 100%),var(--tu) 20px 0/5px 3.4px repeat-x,var(--td) 22.5px 100%/5px 3.4px repeat-x,var(--sc) 0 0/8px 5px,var(--sc) 4px 2.5px/8px 5px,var(--hl) 0 0/8px 5px,var(--hl) 4px 2.5px/8px 5px,linear-gradient(180deg,#c9301f,#8a1414 55%,#4a090c);box-shadow:0 0 0 1px rgba(60,10,6,.9),0 0 8px rgba(255,90,30,.5),inset 0 1px 0 rgba(255,220,150,.45)}
 .ttl.ts-rdslay::before{content:"";position:absolute;left:-17px;right:-17px;top:-8px;bottom:-3px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9462a'/%3E%3Cstop offset='1' stop-color='%235a0c10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 15L20 2 2 1c4 3 5 6 4 9 4-1 6 1 5 5 4-2 6 0 6 4 3-2 6-1 7 2 1-3 2-4 4-4z' fill='url(%23g)' stroke='%232a0406' stroke-width='1'/%3E%3Cpath d='M20 2L6 10M20 2L11 15M20 2L17 19M20 2L24 21' stroke='%23ffcf7a' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M28 15L20 2 2 1' stroke='%23ffcf7a' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/18px 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9462a'/%3E%3Cstop offset='1' stop-color='%235a0c10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(28 0) scale(-1 1)'%3E%3Cpath d='M28 15L20 2 2 1c4 3 5 6 4 9 4-1 6 1 5 5 4-2 6 0 6 4 3-2 6-1 7 2 1-3 2-4 4-4z' fill='url(%23g)' stroke='%232a0406' stroke-width='1'/%3E%3Cpath d='M20 2L6 10M20 2L11 15M20 2L17 19M20 2L24 21' stroke='%23ffcf7a' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3Cpath d='M28 15L20 2 2 1' stroke='%23ffcf7a' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 100% 0/18px 100% no-repeat;filter:drop-shadow(0 0 2px rgba(255,90,20,.6));animation:rw2Flap 2.6s ease-in-out infinite}
 .ttl.ts-rdslay::after{content:"";position:absolute;left:7px;right:7px;bottom:100%;margin-bottom:-2px;height:10px;pointer-events:none;background:radial-gradient(ellipse 2.4px 8px at 50% 100%,#fff6c8 0 16%,#ffc23a 40%,#ff5a1f 66%,transparent 74%) 0 100%/6px 100% repeat-x,radial-gradient(ellipse 3.2px 10px at 50% 100%,#ffd36a 0 12%,#ff7a1a 44%,#c2260c 68%,transparent 76%) 3px 100%/10px 100% repeat-x;filter:blur(.35px) drop-shadow(0 0 2px rgba(255,120,20,.9));animation:rw2Fire .5s ease-in-out infinite alternate}
+.sitem .pv .ttl.ts-rdslay{margin:0 18px}
+/* 위는 검붉게 식음). 글자 뒤로 불꽃 혀가 오르고(::before) 불티 하나가 날린다(::after). 시안: 보상-미리보기/용테마시안 */
+.nk-ember{position:relative;display:inline-block;isolation:isolate;padding:0 .14em;margin:0 .5em 0 .2em;font-weight:800;color:transparent;background-image:linear-gradient(0deg,#fff6c8 0,#ffd36a 22%,#ff7a1a 48%,#d9261c 72%,#5a0c10 100%);background-size:100% 150%;-webkit-background-clip:text;background-clip:text;animation:rw2Burn 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 1px #5a0c10) drop-shadow(0 -1px 4px rgba(255,110,20,.85))}
 .nk-ember::before{content:"";position:absolute;left:0;right:0;bottom:.5em;height:1.05em;z-index:-1;pointer-events:none;background:radial-gradient(ellipse .16em .7em at 50% 100%,#ffd36a 0 18%,#ff6a1a 52%,transparent 72%) 0 100%/.44em 100% repeat-x,radial-gradient(ellipse .2em .95em at 50% 100%,#ff9a2b 0 14%,#c2260c 56%,transparent 74%) .22em 100%/.7em 100% repeat-x;filter:blur(.6px);opacity:.9;transform-origin:50% 100%;animation:rw2Lick .6s ease-in-out infinite alternate}
 .nk-ember::after{content:"";position:absolute;right:.1em;bottom:.55em;width:.15em;height:.15em;border-radius:50%;background:#ffd36a;box-shadow:0 0 5px 1px #ff7a1a;opacity:0;--sx:4px;pointer-events:none;animation:rw2Rise 2.2s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.ttl.ts-rdslay,.ttl.ts-rdslay::before,.ttl.ts-rdslay::after,.nk-ember,.nk-ember::before,.nk-ember::after{animation:none!important}}
+/*RW2-CSS-END*/
+/*NK2-BEGIN*/
+/* 닉네임 효과 리메이크 1 (2026-12-07): 색 띠 + 그림 문자로 서로 비슷하던 다섯 개에 각자 다른 움직임 */
+.nk-sakura{animation:none}
 .nk-sakura::after{position:relative;animation:nkPetal 3.2s ease-in-out infinite}
 .nk-ocean{background-image:linear-gradient(180deg,#7fdcff 0%,#38b6e8 35%,#1f6fb8 62%,#0d4f8a 100%);background-size:100% 220%;animation:nkTide 3.4s ease-in-out infinite}
 .nk-ocean::after{position:relative;animation:nkRock 2.4s ease-in-out infinite}
@@ -118,6 +194,8 @@
 .nk-xmas::after{animation:nkLights 1.6s steps(1) infinite}
 .nk-sunset{background-image:linear-gradient(180deg,#ffd27a 0%,#ff7a59 45%,#c2478f 75%,#5a2a7a 100%);background-size:100% 240%;animation:nkDusk 7s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.nk-sakura::after,.nk-ocean,.nk-ocean::after,.nk-pumpkin,.nk-xmas::after,.nk-sunset{animation:none}}
+/* 칭호끼리 겹치던 "빛띠"는 골드 등급과 보석에만 남김 ===== */
+.nk-gold{background-image:linear-gradient(180deg,#fff3b8 0%,#f0c74e 38%,#b07a14 52%,#e9c35a 68%,#fff0a8 100%);filter:drop-shadow(0 1px 0 #6b4a08) drop-shadow(0 0 .6px #6b4a08)}
 .nk-neon{text-shadow:0 0 1px #fff,0 0 4px rgba(20,220,255,.95),0 0 11px rgba(20,220,255,.5);animation:nkNeon 5s steps(1) infinite}
 .nk-rainbow{filter:drop-shadow(0 1px 0 rgba(0,0,0,.28))}
 .nk-ice{filter:drop-shadow(0 1px 0 rgba(20,90,150,.55)) drop-shadow(0 0 3px rgba(120,210,255,.45))}
@@ -142,48 +220,52 @@
 .nk-sunset{filter:drop-shadow(0 1px 0 rgba(90,30,70,.45))}
 .nk-sakura{filter:drop-shadow(0 1px 0 rgba(150,30,80,.4))}
 .nk-ocean{filter:drop-shadow(0 1px 0 rgba(5,40,80,.45))}
-@keyframes dxSweep{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
-@keyframes nkBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-1.5px) rotate(6deg)}}
+@keyframes auraPulse{from{opacity:.45}to{opacity:.95}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
+@keyframes nkflow{to{background-position:-200% 0}}
+@keyframes ttPetal{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(14px,26px) rotate(260deg);opacity:0}}
+@keyframes ttAim{0%,100%{transform:scale(1)}50%{transform:scale(.7);color:#ffd36a}}
+@keyframes ttBob{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 1px;rotate:8deg}}
+@keyframes ttRise{from{background-position:0 100%}to{background-position:0 0}}
+@keyframes ttRoll{0%,70%{rotate:0deg}80%{rotate:200deg}90%,100%{rotate:360deg}}
+@keyframes ttSuits{0%{content:"♠";color:#e8e8e8}25%{content:"♥";color:#ff5a5a}50%{content:"♣";color:#e8e8e8}75%{content:"♦";color:#ff5a5a}}
+@keyframes ttGlitch{0%,86%,100%{transform:none}88%{transform:skewX(-12deg) translateX(1px)}90%{transform:skewX(8deg) translateX(-1px)}92%{transform:none}}
+@keyframes ttSlice{0%,86%,100%{clip-path:inset(0 0 100% 0);transform:none}88%{clip-path:inset(20% 0 45% 0);transform:translateX(-3px)}90%{clip-path:inset(60% 0 10% 0);transform:translateX(3px)}92%{clip-path:inset(0 0 100% 0)}}
+@keyframes ttHaloG{from{box-shadow:0 0 4px rgba(255,214,110,.4),0 0 0 rgba(60,220,160,0)}to{box-shadow:0 0 9px rgba(255,214,110,.9),0 0 18px rgba(60,220,160,.55)}}
+@keyframes ttHaloR{from{box-shadow:0 0 4px rgba(255,200,90,.4),0 0 0 rgba(255,60,60,0)}to{box-shadow:0 0 9px rgba(255,200,90,.9),0 0 18px rgba(255,60,60,.55)}}
+@keyframes ttBlink{50%{opacity:0}}
+@keyframes nkSpin{to{transform:rotate(360deg)}}
+@keyframes nkToxic{50%{text-shadow:0 0 10px rgba(160,255,80,1),0 2px 0 #17480a,0 5px 5px rgba(120,255,60,.4)}}
 @keyframes nkBolt{0%,84%,100%{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8),1px 1px 0 #6a4a00}86%,90%{color:#fff8c8;text-shadow:0 0 12px #fff,0 0 24px #9fd0ff}88%{color:#f2b705;text-shadow:0 0 4px rgba(255,220,80,.8)}}
-@keyframes nkCandle{0%,100%{text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}18%{text-shadow:0 0 2px rgba(255,140,30,.3),0 1px 0 #3b0d55}24%{text-shadow:0 0 9px rgba(255,170,40,.85),0 1px 0 #3b0d55}55%{text-shadow:0 0 4px rgba(255,140,30,.45),0 1px 0 #3b0d55}61%{text-shadow:0 0 8px rgba(255,160,40,.75),0 1px 0 #3b0d55}}
-@keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
+@keyframes nkPulse{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
 @keyframes nkEmber{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(.25em,-1.5em);opacity:0}}
 @keyframes nkGlint{0%,35%{left:-12%;opacity:0}45%{opacity:1}85%,100%{left:96%;opacity:0}}
-@keyframes nkLights{0%,100%{opacity:1}50%{opacity:.55}}
-@keyframes nkNeon{0%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
-@keyframes nkPetal{0%{top:-.45em;left:0;opacity:0}15%{opacity:1}70%{opacity:1}100%{top:.4em;left:.3em;opacity:0}}
-@keyframes nkPulse{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
-@keyframes nkRock{0%,100%{top:.08em}50%{top:-.12em}}
-@keyframes nkSpin{to{transform:rotate(360deg)}}
-@keyframes nkTide{0%,100%{background-position:0 15%}50%{background-position:0 85%}}
-@keyframes nkToxic{50%{text-shadow:0 0 10px rgba(160,255,80,1),0 2px 0 #17480a,0 5px 5px rgba(120,255,60,.4)}}
-@keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 -2px 7px rgba(255,150,30,.95))}}
-@keyframes nkflow{to{background-position:-200% 0}}
+@keyframes nkBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-1.5px) rotate(6deg)}}
+@keyframes sweep{from{background-position:140% 0,0 0}to{background-position:-60% 0,0 0}}
+@keyframes dxSweep{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
 @keyframes nkglitch{0%,86%,100%{text-shadow:-1.5px 0 #ff2bd6,1.5px 0 #39f3ff;transform:none}88%{text-shadow:2px 0 #ff2bd6,-2px 0 #39f3ff;transform:translateX(1px)}92%{text-shadow:-3px 0 #ff2bd6,3px 0 #39f3ff;transform:translateX(-1px) skewX(-6deg)}}
-@keyframes rw2Fire{0%{background-size:6px 62%,10px 100%;background-position:0 100%,3px 100%}100%{background-size:6px 100%,10px 70%;background-position:1.5px 100%,2px 100%}}
-@keyframes rw2Flap{0%,100%{background-size:18px 100%,18px 100%}50%{background-size:16px 86%,16px 86%}}
-@keyframes rw2Lick{0%{scale:1 .82;translate:-.6px 0}100%{scale:1 1.08;translate:.6px 0}}
-@keyframes rw2Rise{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:var(--sx,2px) -1.25em;opacity:0}}
+@keyframes nkfire{from{background-position:0 0;filter:drop-shadow(0 0 3px rgba(255,110,30,.6))}to{background-position:0 100%;filter:drop-shadow(0 -2px 7px rgba(255,150,30,.95))}}
 @keyframes rwBolt{0%,89%,100%{opacity:0}90%{opacity:1}91%{opacity:.15}92.5%{opacity:.85}95%{opacity:0}}
 @keyframes rwBolt2{0%,62%,100%{opacity:0}63%{opacity:.9}64%{opacity:.1}65%{opacity:.7}67%{opacity:0}}
 @keyframes rwGlow{from{box-shadow:0 0 0 1px rgba(255,160,60,.5),0 0 6px rgba(255,140,40,.5)}to{box-shadow:0 0 0 1px rgba(255,200,120,.8),0 0 12px rgba(255,150,50,.9)}}
 @keyframes rwGrid{0%{background-size:5px 5px;opacity:0}18%{opacity:.85}100%{background-size:12px 12px;opacity:0}}
-@keyframes sweep{from{background-position:140% 0,0 0}to{background-position:-60% 0,0 0}}
-@keyframes ttAim{0%,100%{transform:scale(1)}50%{transform:scale(.7);color:#ffd36a}}
-@keyframes ttBang{0%{background-size:0 0;background-position:9px 50%;opacity:1}100%{background-size:400% 1200%;background-position:3% 50%;opacity:0}}
-@keyframes ttBeat{0%,30%,60%,100%{scale:1}15%,45%{scale:1.3}}
-@keyframes ttBlink{50%{opacity:0}}
-@keyframes ttBob{0%,100%{translate:0 0;rotate:-8deg}50%{translate:0 1px;rotate:8deg}}
-@keyframes ttClover{0%,70%{rotate:0deg}100%{rotate:360deg}}
-@keyframes ttHaloG{from{box-shadow:0 0 4px rgba(255,214,110,.4),0 0 0 rgba(60,220,160,0)}to{box-shadow:0 0 9px rgba(255,214,110,.9),0 0 18px rgba(60,220,160,.55)}}
-@keyframes ttHaloR{from{box-shadow:0 0 4px rgba(255,200,90,.4),0 0 0 rgba(255,60,60,0)}to{box-shadow:0 0 9px rgba(255,200,90,.9),0 0 18px rgba(255,60,60,.55)}}
-@keyframes ttPetal{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(14px,26px) rotate(260deg);opacity:0}}
-@keyframes ttRoll{0%,70%{rotate:0deg}80%{rotate:200deg}90%,100%{rotate:360deg}}
-@keyframes ttSlice{0%,86%,100%{clip-path:inset(0 0 100% 0);transform:none}88%{clip-path:inset(20% 0 45% 0);transform:translateX(-3px)}90%{clip-path:inset(60% 0 10% 0);transform:translateX(3px)}92%{clip-path:inset(0 0 100% 0)}}
-@keyframes ttStep{from{left:7px}to{left:43.25px}}
-@keyframes ttSuits{0%{content:"♠";color:#e8e8e8}25%{content:"♥";color:#ff5a5a}50%{content:"♣";color:#e8e8e8}75%{content:"♦";color:#ff5a5a}}
+@keyframes rw2Rise{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:var(--sx,2px) -1.25em;opacity:0}}
+@keyframes rw2Flap{0%,100%{background-size:18px 100%,18px 100%}50%{background-size:16px 86%,16px 86%}}
+@keyframes rw2Fire{0%{background-size:6px 62%,10px 100%;background-position:0 100%,3px 100%}100%{background-size:6px 100%,10px 70%;background-position:1.5px 100%,2px 100%}}
+@keyframes rw2Burn{0%{background-position:0 100%}100%{background-position:0 62%}}
+@keyframes rw2Lick{0%{scale:1 .82;translate:-.6px 0}100%{scale:1 1.08;translate:.6px 0}}
+@keyframes nkPetal{0%{top:-.45em;left:0;opacity:0}15%{opacity:1}70%{opacity:1}100%{top:.4em;left:.3em;opacity:0}}
+@keyframes nkTide{0%,100%{background-position:0 15%}50%{background-position:0 85%}}
+@keyframes nkRock{0%,100%{top:.08em}50%{top:-.12em}}
+@keyframes nkCandle{0%,100%{text-shadow:0 0 6px rgba(255,140,30,.55),0 1px 0 #3b0d55}18%{text-shadow:0 0 2px rgba(255,140,30,.3),0 1px 0 #3b0d55}24%{text-shadow:0 0 9px rgba(255,170,40,.85),0 1px 0 #3b0d55}55%{text-shadow:0 0 4px rgba(255,140,30,.45),0 1px 0 #3b0d55}61%{text-shadow:0 0 8px rgba(255,160,40,.75),0 1px 0 #3b0d55}}
+@keyframes nkLights{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes nkDusk{0%{background-position:0 5%}100%{background-position:0 80%}}
+@keyframes nkNeon{0%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
 @keyframes ttSun{from{transform:translateY(7px);opacity:.35}to{transform:translateY(-1px);opacity:1}}
-@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
+@keyframes ttClover{0%,70%{rotate:0deg}100%{rotate:360deg}}
+@keyframes ttStep{from{left:7px}to{left:43.25px}}
+@keyframes ttBeat{0%,30%,60%,100%{scale:1}15%,45%{scale:1.3}}
+@keyframes ttBang{0%{background-size:0 0;background-position:9px 50%;opacity:1}100%{background-size:400% 1200%;background-position:3% 50%;opacity:0}}
 /* ---------- 새 3D 게임 보상: 칭호·닉네임 효과·테마 색 (g3w-src/g3w.css) ----------
    번쩍임·깜빡임 없음. 움직임은 8초 이상 걸리는 느린 흐름뿐이고, 움직임 줄이기 설정이면 멈춘다. */
 @keyframes g3wDrift{to{background-position:200% 0}}
@@ -207,6 +289,7 @@
 .nk-g3chalk{font-weight:800;color:#dff3ff;text-shadow:0 0 4px rgba(79,176,255,.6),0 0 1px #1a4f8a;letter-spacing:.02em}
 .nk-g3petal{font-weight:800;color:transparent;background:linear-gradient(90deg,#e8604c 0 25%,#f0b429 25% 50%,#2fa58e 50% 75%,#6a6fd8 75% 100%);-webkit-background-clip:text;background-clip:text}
 @media (prefers-reduced-motion:reduce){.ttl.ts-g3180,.ttl.ts-g3perfect,.ttl.ts-g3ace,.ttl.ts-g3king,.nk-g3lane,.nk-g3breeze{animation:none}}
+
 /* ----- 테마 색 (장면은 g3w.js) ----- */
 html[data-site="g3pub"]{--accent:#c9962c;--accent2:#7a3b1f;--accent-ink:#fff4dc;--brass:#e3b54a;--brass2:#fff0c8}
 html[data-site="g3alley"]{--accent:#8f7bff;--accent2:#3b2a6b;--accent-ink:#ffffff;--brass:#ff7fc0;--brass2:#ffe3ef}
