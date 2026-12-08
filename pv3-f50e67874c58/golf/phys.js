@@ -52,7 +52,7 @@ function step(s){
     s.vx+=(-.0041*v*rx-lf*v*sy*ux-sd*v*uz)*DT;s.vz+=(-.0041*v*rz-lf*v*sy*uz+sd*v*ux)*DT;s.vy+=(-G-.0041*v*ry+lf*v*cy)*DT;
     s.x+=s.vx*DT;s.y+=s.vy*DT;s.z+=s.vz*DT;
     h=C.h(s.x,s.z);
-    if(h>.4&&!C.out(s.x,s.z)&&C.surf(s.x,s.z)!==K.SAND){s.safe.x=s.x;s.safe.z=s.z;}
+    if(!s.quick&&h>.4&&!C.out(s.x,s.z)&&C.surf(s.x,s.z)!==K.SAND){s.safe.x=s.x;s.safe.z=s.z;}
     /* 나무: 잎에 걸리면 크게 느려지고 조금 꺾입니다 */
     if(s.y-h<13){
       var tr=C.near(s.x,s.z);

@@ -84,8 +84,8 @@ function make(i,pin){
     if(d.th==="coast"&&R()<.45) continue;
     var tr={x:x,z:z,s:s,k:kd,y:C.h(x,z),id:C.trees.length};C.trees.push(tr);
   }
-  C.trees.forEach(function(t){for(var u=-1;u<=1;u++)for(var v=-1;v<=1;v++){var kk=(Math.floor(t.x/8)+u)+","+(Math.floor(t.z/8)+v);(C.bk[kk]=C.bk[kk]||[]).push(t);}});
-  C.near=function(x,z){return C.bk[Math.floor(x/8)+","+Math.floor(z/8)];};
+  C.trees.forEach(function(t){for(var u=-1;u<=1;u++)for(var v=-1;v<=1;v++){var kk=(Math.floor(t.x/8)+u+512)*1024+Math.floor(t.z/8)+v+512;(C.bk[kk]=C.bk[kk]||[]).push(t);}});
+  C.near=function(x,z){return C.bk[(Math.floor(x/8)+512)*1024+Math.floor(z/8)+512];};
   return cache[key]=C;
 }
 var API={H:H,PINS:PINS,COURSES:COURSES,COURSEN:COURSEN,SURFN:SURFN,CELL:CELL,ROUGH:ROUGH,FAIR:FAIR,FRINGE:FRINGE,GREEN:GREEN,SAND:SAND,WATER:WATER,TEE:TEE,OB:OB,make:make,ell:ell,segd:segd,rng:rng,ss:ss};
