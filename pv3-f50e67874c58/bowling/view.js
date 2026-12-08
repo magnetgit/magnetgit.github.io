@@ -287,7 +287,7 @@ function stepSim(now){
     sim.acc+=dt;
     while(sim.acc>=L.dt&&s.phase!=="done"){
       sim.acc-=L.dt;P.step(s);
-      if(s.phase==="hit"&&!sim.own){if(R&&R.data){sim.pt=sim.acc;ev("pins",R);break;}sim.own=true;}   /* 핀 앞에 다다름: 미리 계산해 둔 움직임을 틂. 아직 안 왔으면 여기서 직접 계산 */
+      if(s.phase==="hit"&&!sim.own){if(R&&R.data){sim.pt=sim.acc;R.before=sim.before;ev("pins",R);break;}sim.own=true;}   /* 핀 앞에 다다름: 미리 계산해 둔 움직임을 틂. 아직 안 왔으면 여기서 직접 계산 */
     }
   }else sim.pt+=dt;
   pl=sim.pt!=null;

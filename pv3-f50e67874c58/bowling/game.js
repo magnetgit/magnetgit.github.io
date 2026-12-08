@@ -427,7 +427,7 @@ function recOpen(){
 }
 
 /* ───── 소리 ───── */
-BV.onEvent=function(n,d){if(n==="pins"){PINSND.play(PINSND.events(d,PH.ST,PH.SPOT));return;}if(n==="hit"){if(!d)PINSND.rough(6);return;}if(n==="throw")SND.sfx("broll");else if(n==="gutter")SND.sfx("bgut");};
+BV.onEvent=function(n,d){if(n==="pins"){PINSND.hit(d,d.before,PH.ST,PH.SPOT);return;}if(n==="hit"){if(!d)PINSND.rough(5);return;}if(n==="throw")SND.sfx("broll");else if(n==="gutter")SND.sfx("bgut");};
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
