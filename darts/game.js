@@ -168,7 +168,7 @@ function paintRoom(){
   $("rCode").textContent=G.solo?"봇전":G.code;
   $("bCopy").hidden=!!G.solo;
   $("rPlayers").innerHTML=G.players.map(function(p,i){
-    var r='<div class="p"><span class="dot" style="background:'+COLORS[i%8]+'"></span><span class="nm">'+esc(p.name)+'</span>';
+    var r='<div class="p"><span class="dot" style="background:'+COLORS[i%8]+'"></span><span class="nm">'+(window.G3DECO?window.G3DECO.nameHTML(p.name,p.u):esc(p.name))+'</span>';
     if(p.bot){
       if(host) r+='<select data-bot="'+esc(p.id)+'">'+[1,2,3].map(function(l){return '<option value="'+l+'"'+(p.bot===l?" selected":"")+'>'+LVN[l]+'</option>';}).join("")+'</select><button class="x" data-del="'+esc(p.id)+'" aria-label="봇 빼기">×</button>';
       else r+='<small>봇 · '+LVN[p.bot]+'</small>';
@@ -579,4 +579,6 @@ if(Q.has("look")&&!h0){
   history.replaceState(null,"",location.pathname);
   Promise.all([viewReady,N.account().then(null,function(){})]).then(function(){if(!G&&!$("home").hidden)setTimeout(lookOpen,0);});
 }
+/* 칭호·닉네임 효과를 불러오면 다시 그림 */
+window.addEventListener("g3deco",function(){try{paint();}catch(e){}});
 })();

@@ -92,6 +92,10 @@ function play(name){
   if(!ensure()) return;
   stop();
   var tr=tracks[name];
+  if(tr.gen){                                    /* 그 자리에서 짓는 곡(라운지 배경 음악 등) */
+    bgmG.gain.setValueAtTime(tr.vol||0.5,AC.currentTime);
+    cur={name:name,gen:tr.gen};try{tr.gen.start(AC,bgmG);}catch(e){}return;
+  }
   if(tr.file){                                   /* 음원 파일 곡: 이음매 없이 되풀이 */
     var f=FILES["bgm:"+name]||addFile("bgm:"+name,tr.file);
     if(f.buf){
@@ -109,7 +113,7 @@ function play(name){
   timer=setInterval(pump,90);pump();
 }
 function pump(){
-  if(!cur||cur.src||!AC||AC.state!=="running") return;
+  if(!cur||cur.src||cur.gen||!AC||AC.state!=="running") return;
   var until=AC.currentTime+0.3,c=cur;
   for(var guard=0;guard<400;guard++){
     var e=c.ev[c.i],t=c.t0+e[0]*c.beat;
@@ -118,12 +122,12 @@ function pump(){
     c.i++; if(c.i>=c.ev.length){c.i=0;c.t0+=c.len*c.beat;}
   }
 }
-function stop(){if(timer){clearInterval(timer);timer=0;}if(cur&&cur.src){try{cur.src.stop();}catch(e){}}cur=null;}
+function stop(){if(timer){clearInterval(timer);timer=0;}if(cur&&cur.src){try{cur.src.stop();}catch(e){}}if(cur&&cur.gen){try{cur.gen.stop();}catch(e){}}cur=null;}
 function setMode(m){mode=m%3;try{localStorage.setItem("g3-snd",String(mode));}catch(e){}if(mode>=1)stop();else if(want)play(want);}
 document.addEventListener("visibilitychange",function(){
   if(!AC) return;
   if(document.hidden){AC.suspend();}
-  else{AC.resume().then(function(){if(cur&&!cur.src){cur.t0=AC.currentTime+0.1-(cur.ev[cur.i][0])*cur.beat;}});}
+  else{AC.resume().then(function(){if(cur&&!cur.src&&cur.ev){cur.t0=AC.currentTime+0.1-(cur.ev[cur.i][0])*cur.beat;}});}
 });
 /* 첫 손짓 뒤에야 소리가 납니다(브라우저 규칙) */
 function unlock(){if(ensure()&&AC.state==="suspended")AC.resume();for(var k in FILES)decode(FILES[k]);if(want&&!cur)play(want);}

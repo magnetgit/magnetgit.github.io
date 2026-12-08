@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>게임 라운지</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1208-1000">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1208-1000">
+<link rel="stylesheet" href="lounge.css?v=1208-1000">
+<meta name="description" content="친구들과 가입 없이 바로 하는 요트 다이스, 원카드, 다트, 주사위 원정대">
+<script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{--bg:#efebe2;--panel:#fffdf8;--ink:#1c2420;--ink2:#38433e;--muted:#6c7570;--line:#e3ddd0;--accent:#c6442f;--brass:#ad7f24;
+  --felt:#165a4d;--felt2:#0c3a32;--rim:#5c3d22;--shadow:0 2px 6px rgba(50,36,10,.06),0 24px 60px -24px rgba(50,36,10,.35);
+  --f-display:"Black Han Sans","IBM Plex Sans KR",system-ui,sans-serif;--f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1311;--panel:#141e1b;--ink:#ecefe9;--ink2:#c9d0ca;--muted:#93a09a;--line:#25332e;--shadow:0 24px 60px -24px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1311;--panel:#141e1b;--ink:#ecefe9;--ink2:#c9d0ca;--muted:#93a09a;--line:#25332e;--shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,color-mix(in srgb,var(--brass) 14%,transparent),transparent),var(--bg);color:var(--ink);font-family:var(--f-body)}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,6vw,64px) 16px 48px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.22em;font-weight:700;color:var(--brass);text-transform:uppercase}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);margin:6px 0 8px;letter-spacing:.01em}
+.lead{margin:0 0 28px;color:var(--ink2);font-size:16px;line-height:1.6}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.game{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s}
+.game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent),var(--shadow)}
+.game:focus-visible{outline:none}
+.game.soon{opacity:.72}.game.soon:hover{transform:none;box-shadow:var(--shadow)}.game.soon .go{background:var(--muted);color:var(--panel)}
+.art{height:190px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 35%,var(--felt),var(--felt2));border-bottom:8px solid var(--rim);overflow:hidden}
+.art svg{width:78%;max-width:300px;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));transition:transform .4s}
+.game:hover .art svg{transform:scale(1.05) rotate(-2deg)}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:28px}
+.body p{margin:0;color:var(--ink2);line-height:1.55;font-size:14.5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tags span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--felt) 12%,var(--panel));color:var(--ink2);border:1px solid var(--line)}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:15px}
+.new{position:absolute;top:14px;right:14px;background:#f2c94c;color:#3a2a00;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.note{margin:26px 0 0;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
+.note b{color:var(--ink2)}
+@media (max-width:680px){.games{grid-template-columns:1fr}.art{height:160px}}
+@media (prefers-reduced-motion:reduce){.game,.art svg{transition:none}}
+.game.duo h2 span{white-space:nowrap}
+.game.duo:hover,.game.duo:focus-within{transform:none;box-shadow:var(--shadow)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.mode{display:flex;flex-direction:column;gap:5px;padding:12px 13px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--felt) 7%,var(--panel));text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s}
+.mode:hover,.mode:focus-visible{outline:none;transform:translateY(-2px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent)}
+.mode b{font-size:16px}.mode b small{font-weight:400;color:var(--muted);font-size:13px}
+.mode span{font-size:13px;line-height:1.5;color:var(--ink2)}
+.mode i{margin-top:auto;font-style:normal;font-weight:700;font-size:14px;color:var(--accent)}
+@media (max-width:420px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Game Lounge</p>
+  <h1>게임 라운지</h1>
+  <div id="acctMount"></div>
+  <p class="lead">가입 없이 바로, 친구들과 같이 하는 테이블 게임. 하고 싶은 게임을 골라 주세요.</p>
+  <div class="games">
+    <a class="game" href="../yacht/" data-pv>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <g transform="rotate(-12 95 85)"><rect x="50" y="40" width="90" height="90" rx="18" fill="#fbf8f1"/><circle cx="73" cy="63" r="9" fill="#1c2422"/><circle cx="95" cy="85" r="9" fill="#1c2422"/><circle cx="117" cy="107" r="9" fill="#1c2422"/></g>
+        <g transform="rotate(14 205 80)"><rect x="160" y="35" width="90" height="90" rx="18" fill="#fbf8f1"/><circle cx="205" cy="80" r="12" fill="#c33f2b"/></g>
+      </svg></div>
+      <div class="body">
+        <h2>요트 다이스</h2>
+        <p>주사위 다섯 개를 세 번까지 굴려 12칸을 채우고 점수를 겨뤄요. 모두 동시에 굴려요.</p>
+        <div class="tags"><span>2~8명</span><span>봇전</span><span>3D 주사위</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="../onecard/" data-pv>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <g transform="rotate(-14 110 85)"><rect x="70" y="22" width="80" height="112" rx="9" fill="#9b2c2c"/><rect x="77" y="29" width="66" height="98" rx="6" fill="none" stroke="#f3d9c4" stroke-width="2"/></g>
+        <g transform="rotate(2 150 80)"><rect x="110" y="18" width="80" height="112" rx="9" fill="#fffdf8"/><text x="122" y="44" font-size="20" font-weight="700" fill="#1f2328" font-family="serif">A</text><text x="150" y="92" font-size="44" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g>
+        <g transform="rotate(16 200 85)"><rect x="160" y="26" width="80" height="112" rx="9" fill="#fffdf8"/><text x="172" y="52" font-size="20" font-weight="700" fill="#c0392b" font-family="serif">7</text><text x="200" y="100" font-size="44" text-anchor="middle" fill="#c0392b" font-family="serif">♥</text></g>
+      </svg></div>
+      <div class="body">
+        <h2>원카드</h2>
+        <p>손에 든 카드를 먼저 다 내면 이겨요. 공격 카드로 받아치고, 2장 남으면 "라스트 카드"를 먼저 외치세요!</p>
+        <div class="tags"><span>2~8명</span><span>봇전</span><span>관전</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="/darts/">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <circle cx="128" cy="82" r="70" fill="#1c2422"/>
+        <path d="M126.1 70.1 L118.6 22.7 A60 60 0 0 1 137.4 22.7 L129.9 70.1 A12 12 0 0 0 126.1 70.1 Z" fill="#f3ead6"/>
+        <path d="M122.7 48.4 L121.7 42.5 A40 40 0 0 1 134.3 42.5 L133.3 48.4 A34 34 0 0 0 122.7 48.4 Z" fill="#c33f2b"/>
+        <path d="M119.6 28.7 L118.6 22.7 A60 60 0 0 1 137.4 22.7 L136.4 28.7 A54 54 0 0 0 119.6 28.7 Z" fill="#c33f2b"/>
+        <path d="M129.9 70.1 L137.4 22.7 A60 60 0 0 1 155.2 28.5 L133.4 71.3 A12 12 0 0 0 129.9 70.1 Z" fill="#1c2422"/>
+        <path d="M133.3 48.4 L134.3 42.5 A40 40 0 0 1 146.2 46.4 L143.4 51.7 A34 34 0 0 0 133.3 48.4 Z" fill="#2f8f5a"/>
+        <path d="M136.4 28.7 L137.4 22.7 A60 60 0 0 1 155.2 28.5 L152.5 33.9 A54 54 0 0 0 136.4 28.7 Z" fill="#2f8f5a"/>
+        <path d="M133.4 71.3 L155.2 28.5 A60 60 0 0 1 170.4 39.6 L136.5 73.5 A12 12 0 0 0 133.4 71.3 Z" fill="#f3ead6"/>
+        <path d="M143.4 51.7 L146.2 46.4 A40 40 0 0 1 156.3 53.7 L152.0 58.0 A34 34 0 0 0 143.4 51.7 Z" fill="#c33f2b"/>
+        <path d="M152.5 33.9 L155.2 28.5 A60 60 0 0 1 170.4 39.6 L166.2 43.8 A54 54 0 0 0 152.5 33.9 Z" fill="#c33f2b"/>
+        <path d="M136.5 73.5 L170.4 39.6 A60 60 0 0 1 181.5 54.8 L138.7 76.6 A12 12 0 0 0 136.5 73.5 Z" fill="#1c2422"/>
+        <path d="M152.0 58.0 L156.3 53.7 A40 40 0 0 1 163.6 63.8 L158.3 66.6 A34 34 0 0 0 152.0 58.0 Z" fill="#2f8f5a"/>
+        <path d="M166.2 43.8 L170.4 39.6 A60 60 0 0 1 181.5 54.8 L176.1 57.5 A54 54 0 0 0 166.2 43.8 Z" fill="#2f8f5a"/>
+        <path d="M138.7 76.6 L181.5 54.8 A60 60 0 0 1 187.3 72.6 L139.9 80.1 A12 12 0 0 0 138.7 76.6 Z" fill="#f3ead6"/>
+        <path d="M158.3 66.6 L163.6 63.8 A40 40 0 0 1 167.5 75.7 L161.6 76.7 A34 34 0 0 0 158.3 66.6 Z" fill="#c33f2b"/>
+        <path d="M176.1 57.5 L181.5 54.8 A60 60 0 0 1 187.3 72.6 L181.3 73.6 A54 54 0 0 0 176.1 57.5 Z" fill="#c33f2b"/>
+        <path d="M139.9 80.1 L187.3 72.6 A60 60 0 0 1 187.3 91.4 L139.9 83.9 A12 12 0 0 0 139.9 80.1 Z" fill="#1c2422"/>
+        <path d="M161.6 76.7 L167.5 75.7 A40 40 0 0 1 167.5 88.3 L161.6 87.3 A34 34 0 0 0 161.6 76.7 Z" fill="#2f8f5a"/>
+        <path d="M181.3 73.6 L187.3 72.6 A60 60 0 0 1 187.3 91.4 L181.3 90.4 A54 54 0 0 0 181.3 73.6 Z" fill="#2f8f5a"/>
+        <path d="M139.9 83.9 L187.3 91.4 A60 60 0 0 1 181.5 109.2 L138.7 87.4 A12 12 0 0 0 139.9 83.9 Z" fill="#f3ead6"/>
+        <path d="M161.6 87.3 L167.5 88.3 A40 40 0 0 1 163.6 100.2 L158.3 97.4 A34 34 0 0 0 161.6 87.3 Z" fill="#c33f2b"/>
+        <path d="M181.3 90.4 L187.3 91.4 A60 60 0 0 1 181.5 109.2 L176.1 106.5 A54 54 0 0 0 181.3 90.4 Z" fill="#c33f2b"/>
+        <path d="M138.7 87.4 L181.5 109.2 A60 60 0 0 1 170.4 124.4 L136.5 90.5 A12 12 0 0 0 138.7 87.4 Z" fill="#1c2422"/>
+        <path d="M158.3 97.4 L163.6 100.2 A40 40 0 0 1 156.3 110.3 L152.0 106.0 A34 34 0 0 0 158.3 97.4 Z" fill="#2f8f5a"/>
+        <path d="M176.1 106.5 L181.5 109.2 A60 60 0 0 1 170.4 124.4 L166.2 120.2 A54 54 0 0 0 176.1 106.5 Z" fill="#2f8f5a"/>
+        <path d="M136.5 90.5 L170.4 124.4 A60 60 0 0 1 155.2 135.5 L133.4 92.7 A12 12 0 0 0 136.5 90.5 Z" fill="#f3ead6"/>
+        <path d="M152.0 106.0 L156.3 110.3 A40 40 0 0 1 146.2 117.6 L143.4 112.3 A34 34 0 0 0 152.0 106.0 Z" fill="#c33f2b"/>
+        <path d="M166.2 120.2 L170.4 124.4 A60 60 0 0 1 155.2 135.5 L152.5 130.1 A54 54 0 0 0 166.2 120.2 Z" fill="#c33f2b"/>
+        <path d="M133.4 92.7 L155.2 135.5 A60 60 0 0 1 137.4 141.3 L129.9 93.9 A12 12 0 0 0 133.4 92.7 Z" fill="#1c2422"/>
+        <path d="M143.4 112.3 L146.2 117.6 A40 40 0 0 1 134.3 121.5 L133.3 115.6 A34 34 0 0 0 143.4 112.3 Z" fill="#2f8f5a"/>
+        <path d="M152.5 130.1 L155.2 135.5 A60 60 0 0 1 137.4 141.3 L136.4 135.3 A54 54 0 0 0 152.5 130.1 Z" fill="#2f8f5a"/>
+        <path d="M129.9 93.9 L137.4 141.3 A60 60 0 0 1 118.6 141.3 L126.1 93.9 A12 12 0 0 0 129.9 93.9 Z" fill="#f3ead6"/>
+        <path d="M133.3 115.6 L134.3 121.5 A40 40 0 0 1 121.7 121.5 L122.7 115.6 A34 34 0 0 0 133.3 115.6 Z" fill="#c33f2b"/>
+        <path d="M136.4 135.3 L137.4 141.3 A60 60 0 0 1 118.6 141.3 L119.6 135.3 A54 54 0 0 0 136.4 135.3 Z" fill="#c33f2b"/>
+        <path d="M126.1 93.9 L118.6 141.3 A60 60 0 0 1 100.8 135.5 L122.6 92.7 A12 12 0 0 0 126.1 93.9 Z" fill="#1c2422"/>
+        <path d="M122.7 115.6 L121.7 121.5 A40 40 0 0 1 109.8 117.6 L112.6 112.3 A34 34 0 0 0 122.7 115.6 Z" fill="#2f8f5a"/>
+        <path d="M119.6 135.3 L118.6 141.3 A60 60 0 0 1 100.8 135.5 L103.5 130.1 A54 54 0 0 0 119.6 135.3 Z" fill="#2f8f5a"/>
+        <path d="M122.6 92.7 L100.8 135.5 A60 60 0 0 1 85.6 124.4 L119.5 90.5 A12 12 0 0 0 122.6 92.7 Z" fill="#f3ead6"/>
+        <path d="M112.6 112.3 L109.8 117.6 A40 40 0 0 1 99.7 110.3 L104.0 106.0 A34 34 0 0 0 112.6 112.3 Z" fill="#c33f2b"/>
+        <path d="M103.5 130.1 L100.8 135.5 A60 60 0 0 1 85.6 124.4 L89.8 120.2 A54 54 0 0 0 103.5 130.1 Z" fill="#c33f2b"/>
+        <path d="M119.5 90.5 L85.6 124.4 A60 60 0 0 1 74.5 109.2 L117.3 87.4 A12 12 0 0 0 119.5 90.5 Z" fill="#1c2422"/>
+        <path d="M104.0 106.0 L99.7 110.3 A40 40 0 0 1 92.4 100.2 L97.7 97.4 A34 34 0 0 0 104.0 106.0 Z" fill="#2f8f5a"/>
+        <path d="M89.8 120.2 L85.6 124.4 A60 60 0 0 1 74.5 109.2 L79.9 106.5 A54 54 0 0 0 89.8 120.2 Z" fill="#2f8f5a"/>
+        <path d="M117.3 87.4 L74.5 109.2 A60 60 0 0 1 68.7 91.4 L116.1 83.9 A12 12 0 0 0 117.3 87.4 Z" fill="#f3ead6"/>
+        <path d="M97.7 97.4 L92.4 100.2 A40 40 0 0 1 88.5 88.3 L94.4 87.3 A34 34 0 0 0 97.7 97.4 Z" fill="#c33f2b"/>
+        <path d="M79.9 106.5 L74.5 109.2 A60 60 0 0 1 68.7 91.4 L74.7 90.4 A54 54 0 0 0 79.9 106.5 Z" fill="#c33f2b"/>
+        <path d="M116.1 83.9 L68.7 91.4 A60 60 0 0 1 68.7 72.6 L116.1 80.1 A12 12 0 0 0 116.1 83.9 Z" fill="#1c2422"/>
+        <path d="M94.4 87.3 L88.5 88.3 A40 40 0 0 1 88.5 75.7 L94.4 76.7 A34 34 0 0 0 94.4 87.3 Z" fill="#2f8f5a"/>
+        <path d="M74.7 90.4 L68.7 91.4 A60 60 0 0 1 68.7 72.6 L74.7 73.6 A54 54 0 0 0 74.7 90.4 Z" fill="#2f8f5a"/>
+        <path d="M116.1 80.1 L68.7 72.6 A60 60 0 0 1 74.5 54.8 L117.3 76.6 A12 12 0 0 0 116.1 80.1 Z" fill="#f3ead6"/>
+        <path d="M94.4 76.7 L88.5 75.7 A40 40 0 0 1 92.4 63.8 L97.7 66.6 A34 34 0 0 0 94.4 76.7 Z" fill="#c33f2b"/>
+        <path d="M74.7 73.6 L68.7 72.6 A60 60 0 0 1 74.5 54.8 L79.9 57.5 A54 54 0 0 0 74.7 73.6 Z" fill="#c33f2b"/>
+        <path d="M117.3 76.6 L74.5 54.8 A60 60 0 0 1 85.6 39.6 L119.5 73.5 A12 12 0 0 0 117.3 76.6 Z" fill="#1c2422"/>
+        <path d="M97.7 66.6 L92.4 63.8 A40 40 0 0 1 99.7 53.7 L104.0 58.0 A34 34 0 0 0 97.7 66.6 Z" fill="#2f8f5a"/>
+        <path d="M79.9 57.5 L74.5 54.8 A60 60 0 0 1 85.6 39.6 L89.8 43.8 A54 54 0 0 0 79.9 57.5 Z" fill="#2f8f5a"/>
+        <path d="M119.5 73.5 L85.6 39.6 A60 60 0 0 1 100.8 28.5 L122.6 71.3 A12 12 0 0 0 119.5 73.5 Z" fill="#f3ead6"/>
+        <path d="M104.0 58.0 L99.7 53.7 A40 40 0 0 1 109.8 46.4 L112.6 51.7 A34 34 0 0 0 104.0 58.0 Z" fill="#c33f2b"/>
+        <path d="M89.8 43.8 L85.6 39.6 A60 60 0 0 1 100.8 28.5 L103.5 33.9 A54 54 0 0 0 89.8 43.8 Z" fill="#c33f2b"/>
+        <path d="M122.6 71.3 L100.8 28.5 A60 60 0 0 1 118.6 22.7 L126.1 70.1 A12 12 0 0 0 122.6 71.3 Z" fill="#1c2422"/>
+        <path d="M112.6 51.7 L109.8 46.4 A40 40 0 0 1 121.7 42.5 L122.7 48.4 A34 34 0 0 0 112.6 51.7 Z" fill="#2f8f5a"/>
+        <path d="M103.5 33.9 L100.8 28.5 A60 60 0 0 1 118.6 22.7 L119.6 28.7 A54 54 0 0 0 103.5 33.9 Z" fill="#2f8f5a"/>
+        <circle cx="128" cy="82" r="12" fill="#2f8f5a"/><circle cx="128" cy="82" r="5.5" fill="#c33f2b"/>
+        <g transform="translate(135 77) rotate(-24)"><rect x="0" y="-1.2" width="26" height="2.4" fill="#b9b3a6"/><rect x="26" y="-3.5" width="34" height="7" rx="3" fill="#d29a1e"/><rect x="60" y="-1.5" width="26" height="3" fill="#3a3f45"/><path d="M84 0 L104 -13 L110 -13 L98 0 L110 13 L104 13 Z" fill="#f2c94c"/></g>
+      </svg></div>
+      <div class="body">
+        <h2>다트</h2>
+        <p>각자 자기 과녁에 동시에 던지는 3D 다트. 카운트업·301·501 가운데 골라 겨뤄요.</p>
+        <div class="tags"><span>1~8명</span><span>봇전</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <div class="game duo">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160" shape-rendering="crispEdges">
+        <g transform="rotate(-10 92 86)"><rect x="52" y="46" width="80" height="80" fill="#fbf8f1"/><rect x="52" y="118" width="80" height="8" fill="#d9cfbb"/><rect x="68" y="62" width="14" height="14" fill="#1c2422"/><rect x="102" y="62" width="14" height="14" fill="#1c2422"/><rect x="85" y="79" width="14" height="14" fill="#c33f2b"/><rect x="68" y="96" width="14" height="14" fill="#1c2422"/><rect x="102" y="96" width="14" height="14" fill="#1c2422"/></g>
+        <g transform="rotate(38 205 80)"><rect x="198" y="14" width="14" height="92" fill="#efe6cf"/><rect x="198" y="14" width="5" height="92" fill="#b9b3a6"/><rect x="198" y="6" width="14" height="8" fill="#fffaf0"/><rect x="178" y="106" width="54" height="10" fill="#d29a1e"/><rect x="199" y="116" width="12" height="26" fill="#7a4a2a"/><rect x="195" y="142" width="20" height="10" fill="#f4cf4a"/></g>
+      </svg></div>
+      <div class="body">
+        <h2><span>요트 로그라이크</span> · <span>주사위 원정대</span></h2>
+        <p>요트 족보로 싸우는 도트 게임 두 가지예요. 혼자 기록에 도전하는 요트 로그라이크, 친구들과 보스를 잡는 주사위 원정대 중에 골라요.</p>
+        <div class="tags"><span>도트</span><span>혼자 1명</span><span>같이 1~6명</span></div>
+        <div class="modes">
+          <a class="mode" href="/yacht-dice/?rg=1"><b>요트 로그라이크 <small>· 혼자</small></b><span>끝없이 이어지는 스테이지를 혼자 돌파해요. 항구에서 유물을 사 점수를 키우고, 얼마나 멀리 갔는지가 기록이 돼요.</span><i>혼자 하기 →</i></a>
+          <a class="mode" href="/raid/"><b>주사위 원정대 <small>· 같이 1~6명</small></b><span>친구 최대 6명과 보스 하나를 함께 토벌해요. 장비로 역할을 나누고, 모두 동시에 굴려 채운 칸이 공격·방어·회복이 돼요.</span><i>같이 하기 →</i></a>
+        </div>
+      </div>
+    </div>
+    <a class="game" href="/bowling/">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <g transform="translate(130 30)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><g transform="translate(206 30)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><g transform="translate(168 48)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><circle cx="88" cy="104" r="40" fill="#2c4fa8"/><circle cx="84" cy="84" r="5" fill="#122250"/><circle cx="100" cy="86" r="5" fill="#122250"/><circle cx="91" cy="99" r="5.5" fill="#122250"/>
+      </svg></div>
+      <div class="body">
+        <h2>볼링</h2>
+        <p>공을 옆으로 끌어 자리를 잡고 위로 튕겨 굴려요. 각자 레인에서 동시에 겨루거나 팀으로 번갈아 쳐요.</p>
+        <div class="tags"><span>봇전</span><span>팀전</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="/golf/">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <ellipse cx="150" cy="118" rx="128" ry="32" fill="#5fae4b"/><ellipse cx="190" cy="112" rx="60" ry="15" fill="#7cc963"/><ellipse cx="196" cy="112" rx="11" ry="4" fill="#1c2422"/><rect x="194.5" y="20" width="3" height="92" fill="#f3ead6"/><path d="M197 20 L246 36 L197 52 Z" fill="#c33f2b"/><circle cx="88" cy="112" r="13" fill="#fffdf8"/><circle cx="84" cy="108" r="2" fill="#d9d3c4"/><circle cx="91" cy="107" r="2" fill="#d9d3c4"/><circle cx="88" cy="114" r="2" fill="#d9d3c4"/>
+      </svg></div>
+      <div class="body">
+        <h2>골프</h2>
+        <p>모두 같은 홀에서 동시에 치는 3D 골프. 9홀을 가장 적은 타수로 끝내 보세요.</p>
+        <div class="tags"><span>9홀</span><span>동시에</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="/pool/">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <rect x="30" y="18" width="240" height="124" rx="14" fill="#7a4a2a"/><rect x="44" y="32" width="212" height="96" rx="4" fill="#1f7d63"/><circle cx="46" cy="33" r="9" fill="#111816"/><circle cx="46" cy="127" r="9" fill="#111816"/><circle cx="150" cy="33" r="9" fill="#111816"/><circle cx="150" cy="127" r="9" fill="#111816"/><circle cx="254" cy="33" r="9" fill="#111816"/><circle cx="254" cy="127" r="9" fill="#111816"/><circle cx="170" cy="80" r="10.5" fill="#e0ae2b"/><circle cx="170" cy="80" r="4.5" fill="#fffdf8"/><circle cx="189" cy="69" r="10.5" fill="#2c6fd6"/><circle cx="189" cy="69" r="4.5" fill="#fffdf8"/><circle cx="189" cy="91" r="10.5" fill="#c33f2b"/><circle cx="189" cy="91" r="4.5" fill="#fffdf8"/><circle cx="208" cy="58" r="10.5" fill="#6a3fa0"/><circle cx="208" cy="58" r="4.5" fill="#fffdf8"/><circle cx="208" cy="80" r="10.5" fill="#1c2422"/><circle cx="208" cy="80" r="4.5" fill="#fffdf8"/><circle cx="208" cy="102" r="10.5" fill="#2f8f5a"/><circle cx="208" cy="102" r="4.5" fill="#fffdf8"/><circle cx="104" cy="80" r="10.5" fill="#fffdf8"/><rect x="10" y="78" width="78" height="4" rx="2" fill="#d9a866"/>
+      </svg></div>
+      <div class="body">
+        <h2>포켓볼</h2>
+        <p>겨누고 막대를 당겼다 놓아 치는 3D 포켓볼. 8볼과 9볼 가운데 골라 겨뤄요.</p>
+        <div class="tags"><span>봇전</span><span>8볼·9볼</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="/ludo/">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <rect x="80" y="10" width="140" height="140" rx="12" fill="#fbf8f1"/><rect x="88" y="18" width="48" height="48" rx="8" fill="#c33f2b"/><circle cx="112" cy="42" r="13" fill="#fffdf8"/><circle cx="112" cy="42" r="8" fill="#c33f2b"/><rect x="164" y="18" width="48" height="48" rx="8" fill="#2c6fd6"/><circle cx="188" cy="42" r="13" fill="#fffdf8"/><circle cx="188" cy="42" r="8" fill="#2c6fd6"/><rect x="164" y="94" width="48" height="48" rx="8" fill="#e0ae2b"/><circle cx="188" cy="118" r="13" fill="#fffdf8"/><circle cx="188" cy="118" r="8" fill="#e0ae2b"/><rect x="88" y="94" width="48" height="48" rx="8" fill="#2f8f5a"/><circle cx="112" cy="118" r="13" fill="#fffdf8"/><circle cx="112" cy="118" r="8" fill="#2f8f5a"/><path d="M150 80 L136 66 H164 Z" fill="#2c6fd6"/><path d="M150 80 L164 66 V94 Z" fill="#e0ae2b"/><path d="M150 80 L164 94 H136 Z" fill="#2f8f5a"/><path d="M150 80 L136 94 V66 Z" fill="#c33f2b"/>
+      </svg></div>
+      <div class="body">
+        <h2>루도</h2>
+        <p>주사위를 굴려 말 네 개를 한 바퀴 돌리고 먼저 다 넣으면 이겨요. 상대 말은 잡아서 집으로 돌려보내요.</p>
+        <div class="tags"><span>2~4명</span><span>봇전</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="/blackjack/" style="display:none">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <g transform="rotate(-10 120 82)"><rect x="80" y="22" width="80" height="112" rx="9" fill="#fffdf8"/><text x="92" y="48" font-size="20" font-weight="700" fill="#1f2328" font-family="serif">A</text><text x="120" y="96" font-size="44" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g>
+        <g transform="rotate(10 185 82)"><rect x="145" y="24" width="80" height="112" rx="9" fill="#fffdf8"/><text x="157" y="50" font-size="20" font-weight="700" fill="#c0392b" font-family="serif">K</text><text x="185" y="98" font-size="44" text-anchor="middle" fill="#c0392b" font-family="serif">♥</text></g>
+        <g><circle cx="238" cy="118" r="20" fill="#f2c94c" stroke="#fff" stroke-width="4" stroke-dasharray="6 5"/><text x="238" y="125" font-size="18" font-weight="800" text-anchor="middle" fill="#3a2a00" font-family="sans-serif">21</text></g>
+      </svg></div>
+      <div class="body">
+        <h2>블랙잭</h2>
+        <p>카드 합을 21에 가깝게 만들어 딜러를 이겨요. 1,000칩으로 6라운드, 칩이 가장 많은 사람이 1등!</p>
+        <div class="tags"><span>1~4명</span><span>봇 추가</span><span>칩 베팅</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+    <a class="game" href="/holdem/" style="display:none">
+      <span class="new">NEW</span>
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
+        <g transform="translate(40 46)"><g transform="translate(0 -8) rotate(-10 20 30)"><rect width="42" height="60" rx="6" fill="#fffdf8"/><text x="21" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#1f2328" font-family="serif">10</text><text x="21" y="50" font-size="22" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g><g transform="translate(46 -4) rotate(-5 20 30)"><rect width="42" height="60" rx="6" fill="#fffdf8"/><text x="21" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#1f2328" font-family="serif">J</text><text x="21" y="50" font-size="22" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g><g transform="translate(92 0) rotate(0 20 30)"><rect width="42" height="60" rx="6" fill="#fffdf8"/><text x="21" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#1f2328" font-family="serif">Q</text><text x="21" y="50" font-size="22" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g><g transform="translate(138 -4) rotate(5 20 30)"><rect width="42" height="60" rx="6" fill="#fffdf8"/><text x="21" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#1f2328" font-family="serif">K</text><text x="21" y="50" font-size="22" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g><g transform="translate(184 -8) rotate(10 20 30)"><rect width="42" height="60" rx="6" fill="#fffdf8"/><text x="21" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#1f2328" font-family="serif">A</text><text x="21" y="50" font-size="22" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g></g>
+        <g><circle cx="70" cy="128" r="14" fill="#d63b3b" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/><circle cx="96" cy="132" r="14" fill="#2c6fd6" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/><circle cx="230" cy="130" r="14" fill="#1f9e5a" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/></g>
+      </svg></div>
+      <div class="body">
+        <h2>텍사스 홀덤</h2>
+        <p>내 카드 2장과 바닥 5장으로 가장 센 족보를! 칩을 걸고, 올인하고, 마지막까지 살아남아요.</p>
+        <div class="tags"><span>2~4명</span><span>봇 추가</span><span>10판 승부</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
+  </div>
+  <p class="note"><b>계정 하나로 모든 게임.</b> 한 번 만든 아이디로 모든 게임에 그대로 로그인돼요. 포인트·친구·테마·BGM은 함께 쓰고, 카드 게임(원카드·블랙잭·홀덤)은 카드 앞·뒷면 꾸미기도 함께 써요.</p>
+</main>
+<script>/* 첫 화면을 친구용 열쇠(?t=)로 열었으면 시험판 카드에도 그 열쇠를 이어 줍니다. 열쇠 자체는 여기에 적지 않습니다. */
+(function(){var t=new URLSearchParams(location.search).get("t");if(t&&/^[0-9a-z]{8,64}$/i.test(t))document.querySelectorAll("a[data-pv]").forEach(function(a){a.href+="?t="+t;});})();</script>
+<script>window.G3PREVIEW="1208-1000";</script>
+<script src="../g3kit/net.js?v=1208-1000"></script>
+<script src="../g3kit/pvgate.js?v=1208-1000"></script>
+<script src="../g3kit/stickers.js?v=1208-1000"></script>
+<script src="../g3kit/chat.js?v=1208-1000"></script>
+<script src="../g3kit/acct.js?v=1208-1000"></script>
+<script>/* 게임 고르는 첫 화면에도 게임 안과 같은 계정 줄과 채팅 */
+(function(){
+var N=window.G3NET,me=N.cid(),name="손님";try{name=localStorage.getItem("g3-name")||name;}catch(e){}
+var msgT=0;function say(t){var m=document.getElementById("lgMsg");m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){m.hidden=true;},2800);}
+window.G3CHAT.init({cid:me,name:function(){return name;},say:say});
+N.account().then(function(a){if(a)name=a.name;});
+var mount=document.getElementById("acctMount");
+window.G3ACCT.init({game:"lounge",mount:mount,nick:function(){return name;},say:say});
+})();</script>
+<div id="lgMsg" hidden></div>
+</body></html>

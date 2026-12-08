@@ -192,7 +192,7 @@ function paintRoom(){
   $("rCode").textContent=G.solo?"봇전":G.code;
   $("bCopy").hidden=!!G.solo;
   $("rPlayers").innerHTML=G.players.map(function(p,i){
-    var r='<div class="p"><span class="dot" style="background:'+colorAt(i,n)+'"></span><span class="nm">'+esc(p.name)+'</span>';
+    var r='<div class="p"><span class="dot" style="background:'+colorAt(i,n)+'"></span><span class="nm">'+(window.G3DECO?window.G3DECO.nameHTML(p.name,p.u):esc(p.name))+'</span>';
     if(p.bot){
       if(host) r+='<select data-bot="'+esc(p.id)+'">'+[1,2,3].map(function(l){return '<option value="'+l+'"'+(p.bot===l?" selected":"")+'>'+LVN[l]+'</option>';}).join("")+'</select><button class="x" data-del="'+esc(p.id)+'" aria-label="봇 빼기">×</button>';
       else r+='<small>봇 · '+LVN[p.bot]+'</small>';
@@ -571,4 +571,6 @@ if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){retu
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+/* 칭호·닉네임 효과를 불러오면 다시 그림 */
+window.addEventListener("g3deco",function(){try{paint();}catch(e){}});
 })();
