@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/kit.css?v=1208-back-live">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-0116">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-fr-live">
-<link rel="stylesheet" href="../g3kit/deco.css?v=1208-deco-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1208-nm-live">
 <link rel="stylesheet" href="darts.css?v=1208-0116">
 </head>
 <body>
@@ -92,11 +92,11 @@
 <script src="../g3kit/snd.js?v=1208-0116"></script>
 <script src="bgm.js?v=1208-0116"></script>
 <script src="../g3kit/stickers.js?v=1208-0116"></script>
-<script src="../g3kit/deco.js?v=1208-deco-live"></script>
+<script src="../g3kit/deco.js?v=1208-nm-live"></script>
 <script src="../g3kit/chat.js?v=1208-deco-live"></script>
 <script src="view.js?v=1208-0116"></script>
-<script src="game.js?v=1208-deco-live"></script>
-<script src="../g3kit/acct.js?v=1208-fr-live"></script>
+<script src="game.js?v=1208-nm-live"></script>
+<script src="../g3kit/acct.js?v=1208-nm-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"darts",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 </body>
 </html>
