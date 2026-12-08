@@ -1,0 +1,38 @@
+/* 연말 결산 (g3kit/wrap.js). 라운지 요트 다이스 결산 모양을 그대로 옮김. 번쩍임 없음 */
+.g3wrapB{display:block;margin:8px auto 0;background:linear-gradient(135deg,#2b1d05,#6b4a12);color:#ffe9a6;border:1px solid #c9a24a;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+#g3wrap{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:14px;background:rgba(6,10,9,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#g3wrap[hidden]{display:none}
+#g3wrap .wbox{width:min(420px,100%);height:min(680px,calc(100vh - 28px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;color:#fdf6e3;background:var(--wbg,linear-gradient(160deg,#0f4a3f,#07241f));box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#g3wrap .wtop{display:flex;align-items:center;gap:10px;padding:14px 14px 0}
+#g3wrap .wprog{flex:1;display:flex;gap:4px}
+#g3wrap .wprog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25)}
+#g3wrap .wprog i.on{background:#f0c86e}
+#g3wrap .wx{border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px}
+#g3wrap .wslide{flex:1;min-height:0;overflow:auto;padding:22px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;cursor:pointer;user-select:none}
+#g3wrap .wslide>*{animation:g3wIn .5s both}
+#g3wrap .wslide>*:nth-child(2){animation-delay:.08s}#g3wrap .wslide>*:nth-child(3){animation-delay:.16s}#g3wrap .wslide>*:nth-child(4){animation-delay:.24s}#g3wrap .wslide>*:nth-child(5){animation-delay:.32s}
+@keyframes g3wIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#g3wrap .wslide>*{animation:none}}
+#g3wrap .we{font-size:12px;letter-spacing:.18em;color:#f0c86e;font-weight:800}
+#g3wrap h2{font-weight:800;font-size:clamp(30px,8vw,40px);line-height:1.15;margin:0;color:#fff}
+#g3wrap .wbig{font-weight:800;font-size:clamp(52px,16vw,76px);line-height:1;color:#ffe08a;text-shadow:0 4px 18px rgba(240,200,110,.35)}
+#g3wrap .wname{font-size:clamp(24px,7vw,32px);font-weight:800;color:#fff}
+#g3wrap .wsub{font-size:15px;color:#e9dfc4;line-height:1.6;margin:0}
+#g3wrap .wsub b{color:#ffe08a}
+#g3wrap .wlist{list-style:none;margin:6px auto 0;padding:0;display:flex;flex-direction:column;gap:8px;width:min(300px,100%)}
+#g3wrap .wlist li{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700}
+#g3wrap .wlist .r{width:26px;color:#f0c86e;font-size:18px}
+#g3wrap .wlist .n{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#g3wrap .wlist .v{color:#ffe08a;font-variant-numeric:tabular-nums}
+#g3wrap .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+#g3wrap .wgrid div{padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.08)}
+#g3wrap .wgrid b{display:block;font-size:24px;color:#ffe08a;font-weight:800}
+#g3wrap .wgrid span{font-size:12.5px;color:#e9dfc4}
+#g3wrap .wvs{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:20px}
+#g3wrap .wvs i{font-style:normal;color:#f0c86e;font-size:28px}
+#g3wrap .wnav{display:flex;align-items:center;gap:10px;padding:12px 14px 16px}
+#g3wrap .wnav .btn{min-width:72px;justify-content:center}
+#g3wrap .wnav .ghost{color:#fdf6e3;border:1px solid rgba(255,255,255,.3);background:transparent}
+#g3wrap .wdots{flex:1;text-align:center;font-size:12.5px;color:#e9dfc4;font-variant-numeric:tabular-nums}
+#g3wrap .wemoji{font-size:54px;line-height:1}
+#g3wrap .wname .ttl{font-size:14px;vertical-align:middle}

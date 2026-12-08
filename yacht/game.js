@@ -61,7 +61,12 @@ function reduce(G,from,a){
       return true;
     case "start":
       if(!host||G.phase!=="lobby"||G.players.length<1) return false;
+      if(acct)G.players.forEach(function(p){if(p.id===me&&!p.u)p.u=acct.uid;});   /* 방을 만든 뒤에 로그인이 끝났어도 방장 꾸미기가 보이게 */
       G.gid=rid(); G.g=Y.newGame(G.players); G.phase="play"; G.away=[]; absent={}; idle={}; botAt={}; return true;
+    case "back":   /* 자리 비움 끝내기: 자동 진행을 끄고 다시 내가 둠 */
+      if(G.phase!=="play"||a.gid!==G.gid) return false;
+      i=seatOf(G,from);if(i<0||G.away.indexOf(i)<0) return false;
+      idle[i]=Date.now();G.away=G.away.filter(function(x){return x!==i;});return true;
     case "roll": case "hold": case "score": case "shake": case "unshake":
       if(G.phase!=="play"||a.gid!==G.gid) return false;
       var byHost=host&&typeof a.as==="number";
@@ -167,14 +172,14 @@ function startRoom(){
     stopWatch();room=makeRoom();var c=N.newCode();room.create(newRoomState(),c);location.hash=c;window.G3CHAT.setRoom(room);
   });
 }
-function joinRoom(code){
+function joinRoom(code,late){
   code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
   if(code.length<5){say("방 코드 5글자를 넣어 주세요.");return;}
   if(locked()) return;
   if(NODB){say("서버를 쓰지 않는 시험 주소라서 방에 들어갈 수 없습니다.");return;}
   nameOk().then(function(ok){
     if(!ok||room) return;
-    stopWatch();room=makeRoom();room.join(code);location.hash=code;window.G3CHAT.setRoom(room);
+    stopWatch();lateJoin=!!late;room=makeRoom();room.join(code);location.hash=code;window.G3CHAT.setRoom(room);
     $("home").hidden=true;say("방에 들어가는 중…");
   });
 }
@@ -191,7 +196,11 @@ function startWatch(){
   watch=N.watchRooms("yacht",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방</span><span>'+(+r.n||0)+'/'+MAXP+' '+(r.st?"관전":"들어가기")+'</span></button>';}).join("");
+    /* 진행 중인 방도 자리가 남았으면 "중간 참가"(새 점수판으로 1라운드부터). 구경만 하려면 옆의 관전 */
+    el.innerHTML=list.slice(0,12).map(function(r){var n=+r.n||0,c=esc(r.code),lbl='<span>'+esc(r.name)+'의 방</span><span>'+n+'/'+MAXP+' ';
+      if(!r.st) return '<button class="btn sm" data-code="'+c+'">'+lbl+'들어가기</span></button>';
+      if(n>=MAXP) return '<button class="btn sm" data-code="'+c+'">'+lbl+'관전</span></button>';
+      return '<span class="rmRow"><button class="btn sm" data-code="'+c+'" data-late="1">'+lbl+'중간 참가</span></button><button class="btn sm ghost rmW" data-code="'+c+'">관전</button></span>';}).join("");
   });
 }
 
@@ -202,7 +211,8 @@ function paint(){
   if(!G){if($("look").hidden)show("home");return;}
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;viewSeat=-1;return;}
-  if($("play").hidden){show("play");fetchLooks();}
+  if($("play").hidden)show("play");
+  fetchLooks();
   paintPlay();
 }
 function paintRoom(){
@@ -231,6 +241,9 @@ function advanceView(){
   if(!YV.ready()) return true;
   YV.setLook(lookOf(s));
   if(YV.busy()) return false;
+  /* 내가 방금 고정/해제한 것은 방장 답이 늦게 와도(앞서 누른 것의 답) 되돌리지 않음 */
+  if(pendH&&(s!==myPi()||b.n!==pendH.n||b.k!==pendH.k||b.sh||Date.now()-pendH.at>4000||b.h.join()===pendH.h)){if(s===myPi())pendH=null;}
+  if(pendH&&s===myPi()){var bh=pendH.h.split(",").map(Number);b=JSON.parse(JSON.stringify(b));b.h=bh;}
   if(shown.key===key&&shown.n===b.n&&shown.k===b.k&&shown.h===b.h.join()&&shown.sh===(b.sh?1:0)) return true;
   var rolled=shown.key===key&&b.n===shown.n+1&&b.r>0;
   var prevK=shown.k,sameKey=shown.key===key;
@@ -271,6 +284,7 @@ function paintPlay(){
   YV.canRoll(canMain?mainBtn:null);YV.canPick(canPick?toggleHold:null);
   var h,note="";
   if(G.phase==="over") h="판이 끝났습니다";
+  else if(isMe&&(G.away||[]).indexOf(mine)>=0&&!Y.done(b)) h='자리 비움 · 자동으로 두는 중 <button class="btn sm pri" id="bAwayOff">돌아왔어요</button>';
   else if(!isMe) h=deco(nm(viewSeat),viewSeat)+"의 판을 보는 중"+(b.sh?" · 흔드는 중":"")+(mine>=0?' <button class="btn sm" id="bBack">내 판으로</button>':" (구경 중)");
   else if(Y.done(b)) h="12칸을 다 채웠어요 · 다른 사람을 기다리는 중";
   else if(pend||sent&&shk) h="던지는 중…";
@@ -354,9 +368,12 @@ function cancelNow(){
   if(YV.cancelLocal()){localAt=Date.now();myAct({t:"unshake"});paint();}
 }
 var rollNow=mainBtn;
+var pendH=null;
 function toggleHold(i){
-  var s=myPi();if(s<0)return;var vq=YV.state();if(vq.mode!=="idle"||vq.busy||(vq.cur&&vq.cur.sh))return;var b=G.g.B[s],cur=YV.state().cur||b,h=cur.h.slice();h[i]=h[i]?0:1;
+  /* 고정 움직임이 끝나기 전에 또 눌러도 받음(예전엔 무시돼서 해제가 안 된 채 굴러감) */
+  var s=myPi();if(s<0)return;var vq=YV.state();if(vq.mode!=="idle"||vq.pending||(vq.cur&&vq.cur.sh))return;var b=G.g.B[s],cur=vq.cur||b,h=cur.h.slice();h[i]=h[i]?0:1;
   YV.localHold(h);SND.sfx("yhold");
+  pendH={h:h.join(),n:b.n,k:b.k,at:Date.now()};
   myAct({t:"hold",h:h});
 }
 function scoreNow(c){
@@ -520,12 +537,15 @@ function siteLoad(){
   N.sb().then(function(c){return c.from("profiles").select("eq_theme,eq_bgm").eq("id",acct.uid).single();}).then(function(r){var d=r&&r.data;if(!d)return;
     SITE.theme=d.eq_theme?String(d.eq_theme).replace(/^th_/,""):"";SITE.bgm=d.eq_bgm?String(d.eq_bgm).replace(/^bg_/,""):"";siteApply();},function(){});
 }
+/* 판에 있는 사람들의 주사위·펠트. 사람이 바뀌면(중간 참가 등) 새로 온 사람 것만 다시 불러옴 */
+var lookAsked={};function lookOld(u){return !lookAsked[u]||Date.now()-lookAsked[u]>180000;}
 function fetchLooks(){
   if(NODB||!G) return;
-  var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0)ids.push(p.u);});
-  if(acct&&ids.indexOf(acct.uid)<0)ids.push(acct.uid);
+  var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0&&lookOld(p.u))ids.push(p.u);});
+  if(acct&&ids.indexOf(acct.uid)<0&&lookOld(acct.uid))ids.push(acct.uid);
   if(!ids.length) return;
-  rpc("looks_of",{ids:ids}).then(function(rows){(rows||[]).forEach(function(r){LK[r.user_id]={dice:r.dice||null,felt:r.felt||null};});if(G&&G.phase!=="lobby")paint();},function(){});
+  ids.forEach(function(u){lookAsked[u]=Date.now();});
+  rpc("looks_of",{ids:ids}).then(function(rows){(rows||[]).forEach(function(r){LK[r.user_id]={dice:r.dice||null,felt:r.felt||null};});if(G&&G.phase!=="lobby")paint();},function(){ids.forEach(function(u){delete lookAsked[u];});});
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
@@ -625,14 +645,15 @@ function openHow(){
   ]});
 }on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
-on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
+on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code,b.dataset.late==="1");});
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
 on("bRoll","click",mainBtn);on("bCancel","click",cancelNow);
 on("card","click",function(e){var b=e.target.closest("[data-c]");if(b&&b.classList.contains("can"))scoreNow(+b.dataset.c);});
 on("hChips","click",function(e){var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;viewSeat=+b.dataset.seat;armZero=-1;paint();});
-on("fTurn","click",function(e){if(e.target.id==="bBack"){viewSeat=myPi();paint();}});
+on("fTurn","click",function(e){if(e.target.id==="bBack"){viewSeat=myPi();paint();}
+  else if(e.target.id==="bAwayOff"&&room&&G&&G.g){var b=G.g.B[myPi()];if(b){room.act({t:"back",gid:G.gid});say("자동 진행을 껐어요. 이어서 두세요.");}}});
 window.addEventListener("keydown",function(e){
   if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||"")||$("play").hidden) return;
   if(e.code==="Space"&&!$("bRoll").disabled&&!$("bRoll").hidden){e.preventDefault();mainBtn();}
