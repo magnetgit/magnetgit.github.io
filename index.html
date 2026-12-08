@@ -36,6 +36,11 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
 .new{position:absolute;top:14px;right:14px;background:#f2c94c;color:#3a2a00;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .note{margin:26px 0 0;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);color:var(--muted);font-size:13.5px;line-height:1.6}
 .note b{color:var(--ink2)}
+/* 지금 게임 중인 사람 표시(깜빡임 없이 조용히) */
+span.live{position:absolute;top:14px;left:14px;z-index:1;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 100px);padding:5px 11px 5px 9px;border-radius:999px;background:rgba(10,20,16,.78);color:#e9f5ee;font-weight:700;font-size:12.5px;line-height:1.3;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+span.live::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#4cc38a;box-shadow:0 0 0 3px rgba(76,195,138,.22)}
+span.live.wait::before{background:#e6b85c;box-shadow:0 0 0 3px rgba(230,184,92,.22)}
+.mode span.live{position:static;align-self:flex-start;max-width:100%;font-size:12px;line-height:1.3;padding:3px 10px 3px 8px;color:#e9f5ee}
 .game.duo h2 span{white-space:nowrap}
 .game.duo:hover,.game.duo:focus-within{transform:none;box-shadow:var(--shadow)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
@@ -61,7 +66,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
   <div id="acctMount"></div>
   <p class="lead">가입 없이 바로, 친구들과 같이 하는 테이블 게임. 하고 싶은 게임을 골라 주세요.</p>
   <div class="games">
-    <a class="game" href="yacht/">
+    <a class="game" href="yacht/" data-live="yacht">
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <g transform="rotate(-12 95 85)"><rect x="50" y="40" width="90" height="90" rx="18" fill="#fbf8f1"/><circle cx="73" cy="63" r="9" fill="#1c2422"/><circle cx="95" cy="85" r="9" fill="#1c2422"/><circle cx="117" cy="107" r="9" fill="#1c2422"/></g>
         <g transform="rotate(14 205 80)"><rect x="160" y="35" width="90" height="90" rx="18" fill="#fbf8f1"/><circle cx="205" cy="80" r="12" fill="#c33f2b"/></g>
@@ -73,7 +78,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
-    <a class="game" href="onecard/">
+    <a class="game" href="onecard/" data-live="onecard">
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <g transform="rotate(-14 110 85)"><rect x="70" y="22" width="80" height="112" rx="9" fill="#9b2c2c"/><rect x="77" y="29" width="66" height="98" rx="6" fill="none" stroke="#f3d9c4" stroke-width="2"/></g>
         <g transform="rotate(2 150 80)"><rect x="110" y="18" width="80" height="112" rx="9" fill="#fffdf8"/><text x="122" y="44" font-size="20" font-weight="700" fill="#1f2328" font-family="serif">A</text><text x="150" y="92" font-size="44" text-anchor="middle" fill="#1f2328" font-family="serif">♠</text></g>
@@ -86,7 +91,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
-    <a class="game" href="darts/">
+    <a class="game" href="darts/" data-live="darts">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <circle cx="128" cy="82" r="70" fill="#1c2422"/>
@@ -171,12 +176,12 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <p>요트 족보로 싸우는 도트 게임 두 가지예요. 혼자 기록에 도전하는 요트 로그라이크, 친구들과 보스를 잡는 주사위 원정대 중에 골라요.</p>
         <div class="tags"><span>도트</span><span>혼자 1명</span><span>같이 1~6명</span></div>
         <div class="modes">
-          <a class="mode" href="yacht-dice/?rg=1"><b>요트 로그라이크 <small>· 혼자</small></b><span>끝없이 이어지는 스테이지를 혼자 돌파해요. 항구에서 유물을 사 점수를 키우고, 얼마나 멀리 갔는지가 기록이 돼요.</span><i>혼자 하기 →</i></a>
-          <a class="mode" href="raid/"><b>주사위 원정대 <small>· 같이 1~6명</small></b><span>친구 최대 6명과 보스 하나를 함께 토벌해요. 장비로 역할을 나누고, 모두 동시에 굴려 채운 칸이 공격·방어·회복이 돼요.</span><i>같이 하기 →</i></a>
+          <a class="mode" href="yacht-dice/?rg=1" data-live="rogue"><b>요트 로그라이크 <small>· 혼자</small></b><span>끝없이 이어지는 스테이지를 혼자 돌파해요. 항구에서 유물을 사 점수를 키우고, 얼마나 멀리 갔는지가 기록이 돼요.</span><i>혼자 하기 →</i></a>
+          <a class="mode" href="raid/" data-live="raid"><b>주사위 원정대 <small>· 같이 1~6명</small></b><span>친구 최대 6명과 보스 하나를 함께 토벌해요. 장비로 역할을 나누고, 모두 동시에 굴려 채운 칸이 공격·방어·회복이 돼요.</span><i>같이 하기 →</i></a>
         </div>
       </div>
     </div>
-    <a class="game" href="bowling/">
+    <a class="game" href="bowling/" data-live="bowling">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <g transform="translate(130 30)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><g transform="translate(206 30)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><g transform="translate(168 48)"><path d="M-9 0 C-7 14 -16 28 -16 50 C-16 66 -12 78 -9 84 H9 C12 78 16 66 16 50 C16 28 7 14 9 0 A10 11 0 1 0 -9 0 Z" fill="#fbf8f1"/><path d="M-8.500 4 H8.500 L8 10 H-8 Z" fill="#c33f2b"/></g><circle cx="88" cy="104" r="40" fill="#2c4fa8"/><circle cx="84" cy="84" r="5" fill="#122250"/><circle cx="100" cy="86" r="5" fill="#122250"/><circle cx="91" cy="99" r="5.5" fill="#122250"/>
@@ -188,7 +193,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
-    <a class="game" href="golf/">
+    <a class="game" href="golf/" data-live="golf">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <ellipse cx="150" cy="118" rx="128" ry="32" fill="#5fae4b"/><ellipse cx="190" cy="112" rx="60" ry="15" fill="#7cc963"/><ellipse cx="196" cy="112" rx="11" ry="4" fill="#1c2422"/><rect x="194.5" y="20" width="3" height="92" fill="#f3ead6"/><path d="M197 20 L246 36 L197 52 Z" fill="#c33f2b"/><circle cx="88" cy="112" r="13" fill="#fffdf8"/><circle cx="84" cy="108" r="2" fill="#d9d3c4"/><circle cx="91" cy="107" r="2" fill="#d9d3c4"/><circle cx="88" cy="114" r="2" fill="#d9d3c4"/>
@@ -200,7 +205,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
-    <a class="game" href="pool/">
+    <a class="game" href="pool/" data-live="pool">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <rect x="30" y="18" width="240" height="124" rx="14" fill="#7a4a2a"/><rect x="44" y="32" width="212" height="96" rx="4" fill="#1f7d63"/><circle cx="46" cy="33" r="9" fill="#111816"/><circle cx="46" cy="127" r="9" fill="#111816"/><circle cx="150" cy="33" r="9" fill="#111816"/><circle cx="150" cy="127" r="9" fill="#111816"/><circle cx="254" cy="33" r="9" fill="#111816"/><circle cx="254" cy="127" r="9" fill="#111816"/><circle cx="170" cy="80" r="10.5" fill="#e0ae2b"/><circle cx="170" cy="80" r="4.5" fill="#fffdf8"/><circle cx="189" cy="69" r="10.5" fill="#2c6fd6"/><circle cx="189" cy="69" r="4.5" fill="#fffdf8"/><circle cx="189" cy="91" r="10.5" fill="#c33f2b"/><circle cx="189" cy="91" r="4.5" fill="#fffdf8"/><circle cx="208" cy="58" r="10.5" fill="#6a3fa0"/><circle cx="208" cy="58" r="4.5" fill="#fffdf8"/><circle cx="208" cy="80" r="10.5" fill="#1c2422"/><circle cx="208" cy="80" r="4.5" fill="#fffdf8"/><circle cx="208" cy="102" r="10.5" fill="#2f8f5a"/><circle cx="208" cy="102" r="4.5" fill="#fffdf8"/><circle cx="104" cy="80" r="10.5" fill="#fffdf8"/><rect x="10" y="78" width="78" height="4" rx="2" fill="#d9a866"/>
@@ -212,7 +217,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
         <span class="go">하러 가기 →</span>
       </div>
     </a>
-    <a class="game" href="ludo/">
+    <a class="game" href="ludo/" data-live="ludo">
       <span class="new">NEW</span>
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
         <rect x="80" y="10" width="140" height="140" rx="12" fill="#fbf8f1"/><rect x="88" y="18" width="48" height="48" rx="8" fill="#c33f2b"/><circle cx="112" cy="42" r="13" fill="#fffdf8"/><circle cx="112" cy="42" r="8" fill="#c33f2b"/><rect x="164" y="18" width="48" height="48" rx="8" fill="#2c6fd6"/><circle cx="188" cy="42" r="13" fill="#fffdf8"/><circle cx="188" cy="42" r="8" fill="#2c6fd6"/><rect x="164" y="94" width="48" height="48" rx="8" fill="#e0ae2b"/><circle cx="188" cy="118" r="13" fill="#fffdf8"/><circle cx="188" cy="118" r="8" fill="#e0ae2b"/><rect x="88" y="94" width="48" height="48" rx="8" fill="#2f8f5a"/><circle cx="112" cy="118" r="13" fill="#fffdf8"/><circle cx="112" cy="118" r="8" fill="#2f8f5a"/><path d="M150 80 L136 66 H164 Z" fill="#2c6fd6"/><path d="M150 80 L164 66 V94 Z" fill="#e0ae2b"/><path d="M150 80 L164 94 H136 Z" fill="#2f8f5a"/><path d="M150 80 L136 94 V66 Z" fill="#c33f2b"/>
@@ -261,7 +266,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,7vw,56px);m
 <script src="g3kit/stickers.js?v=1208-live"></script>
 <script src="g3kit/chat.js?v=1208-deco-live"></script>
 <script src="g3kit/deco.js?v=1208-nm-live"></script>
-<script src="g3kit/acct.js?v=1208-use-live"></script>
+<script src="g3kit/acct.js?v=1208-live1-live"></script>
 <script src="g3kit/wrap.js?v=1208-use-live"></script>
 <script>/* 게임 고르는 첫 화면에도 게임 안과 같은 계정 줄(친구 포함)과 채팅 */
 (function(){
@@ -271,6 +276,20 @@ window.G3CHAT.init({cid:me,name:function(){return name;},say:say});
 N.account().then(function(a){if(a)name=a.name;});
 window.G3ACCT.init({game:"lounge",mount:document.getElementById("acctMount"),nick:function(){return name;},say:say});
 if(window.G3WRAP) window.G3WRAP.init({mount:document.getElementById("acctMount")});
+})();</script>
+<script>/* 게임 카드마다 지금 하는 사람이 있으면 "N명 게임 중"(방에서 기다리는 사람은 "N명 대기 중") */
+(function(){
+if(!window.G3ACCT||!window.G3ACCT.onLive)return;
+function txt(c){var t=[];if(c.play)t.push(c.play+"명 게임 중");if(c.wait)t.push(c.wait+"명 대기 중");return t.join(" · ");}
+window.G3ACCT.onLive(function(r){
+  document.querySelectorAll("[data-live]").forEach(function(el){
+    var c=r[el.getAttribute("data-live")],b=el.querySelector(":scope > .live");
+    if(!c||!(c.play+c.wait)){if(b)b.remove();return;}
+    if(!b){b=document.createElement("span");b.className="live";if(el.classList.contains("mode"))el.insertBefore(b,el.children[1]||null);else el.prepend(b);}
+    var t=txt(c);if(b.textContent!==t)b.textContent=t;b.classList.toggle("wait",!c.play);
+    var who=c.names.slice(0,6).join(", ")+(c.names.length>6?" 외":"");b.title=who?"지금: "+who:"";
+  });
+});
 })();</script>
 <div id="lgMsg" hidden></div>
 <script src="g3kit/upd.js?v=1208-upd"></script>
