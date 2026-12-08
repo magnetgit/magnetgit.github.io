@@ -214,7 +214,7 @@ function startWatch(){
   watch=N.watchRooms("onecard",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방</span><span>'+(+r.n||0)+'/8 '+(r.st?"구경":"들어가기")+'</span></button>';}).join("");
+    el.innerHTML=list.slice(0,12).map(function(r){var x='<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방</span><span>'+(+r.n||0)+'/8 '+(r.st?"구경":"들어가기")+'</span></button>';return r.st?x:'<div class="rrow">'+x+'<button class="btn sm ghost rw" data-code="'+esc(r.code)+'" data-w="1">관전</button></div>';}).join("");
   });
 }
 
@@ -634,7 +634,7 @@ on("bSolo","click",function(){
 on("bTut","click",function(){startSolo(1,1,true);});
 on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
-on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
+on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!G.solo&&!confirm("판에서 나갈까요? 나가면 꼴찌가 돼요."))return;leave();});
 on("bStart","click",hostStart);

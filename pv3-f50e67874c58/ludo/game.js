@@ -178,7 +178,7 @@ function startWatch(){
   watch=N.watchRooms("ludo",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방 · '+(BLOCKN[r.block]||BLOCKN[0])+'</span><span>'+(+r.n||0)+'/4 '+(r.st?"관전":"들어가기")+'</span></button>';}).join("");
+    el.innerHTML=list.slice(0,12).map(function(r){var x='<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방 · '+(BLOCKN[r.block]||BLOCKN[0])+'</span><span>'+(+r.n||0)+'/4 '+(r.st?"관전":"들어가기")+'</span></button>';return r.st?x:'<div class="rrow">'+x+'<button class="btn sm ghost rw" data-code="'+esc(r.code)+'" data-w="1">관전</button></div>';}).join("");
   });
 }
 
@@ -416,7 +416,7 @@ function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textCon
 function on(id,ev,f){$(id).addEventListener(ev,f);}
 on("bSolo","click",startSolo);on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
-on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
+on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",hostStart);
