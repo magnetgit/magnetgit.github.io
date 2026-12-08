@@ -1,0 +1,25 @@
+/* 첫 화면(밝은/어두운 라운지 모양) 위에 계정 줄·채팅 부품을 얹기 위한 맞춤 */
+#g3a,#g3cPanel,#g3cBtn,#g3cFloat,#g3cPop,#g3fPop,#lgMsg{--ink:#eef2f6;--dim:#9aa7b4;--line:rgba(255,255,255,.12);--acc:#f2b63c;--acc-ink:#221a05;--panel:rgba(22,30,40,.97);
+  --f:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--score-font:ui-monospace,Consolas,monospace;color:var(--ink);font-family:var(--f)}
+.g3aBar{--dim:var(--muted);--acc:var(--accent);--acc-ink:#fff;margin:0 0 18px;background:var(--panel);box-shadow:var(--shadow)}
+[hidden]{display:none!important}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(127,127,127,.08);color:inherit;border-radius:12px;padding:12px 14px;font:700 15px var(--f-body,inherit);cursor:pointer;min-height:44px}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.btn.ghost{background:transparent}.btn.sm{padding:7px 12px;font-size:13px;min-height:36px;border-radius:10px}.btn:disabled{opacity:.45}
+.dim{color:var(--dim);font-size:13px;margin:0;line-height:1.5}
+#g3a .panel{width:min(760px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#g3a h1{font-size:22px;margin:0;font-family:var(--f)}
+#g3a .row{display:flex;gap:8px}
+#g3a input{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;color:inherit;flex:1;min-width:0}
+#g3a .fld{display:flex;align-items:center;gap:10px}#g3a .fld span{color:var(--dim);font-size:13px;white-space:nowrap;min-width:56px}
+#g3a .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#g3a .seg button{flex:1;appearance:none;border:0;background:transparent;color:inherit;padding:9px 4px;font:700 13px var(--f);cursor:pointer}
+#g3a .seg button.on{background:var(--acc);color:var(--acc-ink)}
+#g3a table.sheet{border-collapse:collapse;width:100%;font-size:13px}
+#g3a .sheetwrap{overflow:auto;max-height:56vh;border:1px solid var(--line);border-radius:10px}
+#g3a table.sheet th,#g3a table.sheet td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+#g3a table.sheet th{color:var(--dim);font-weight:600;background:#18212b}
+#g3a table.sheet td.nm{text-align:left;font-weight:700}#g3a table.sheet td.big{font-weight:700;color:var(--acc)}
+#g3a table.sheet tr.me td{background:rgba(242,182,60,.09)}
+#g3cPanel input{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:inherit}
+#lgMsg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#000c;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;max-width:90vw;text-align:center}

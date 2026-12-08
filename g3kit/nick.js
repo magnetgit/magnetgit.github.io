@@ -25,7 +25,7 @@ function start(){
   var iv=setInterval(function(){
     if(inp.disabled){
       if(share){inp.disabled=false;inp.title="";tell("시험판에서는 별명을 마음대로 바꿔도 돼요. 기록은 남지 않아요.");}
-      else if(!hint.classList.contains("bad")) tell("로그인한 계정의 별명이에요. 바꾸려면 라운지 요트 다이스의 마이페이지에서 바꿔요.");
+      else if(!hint.classList.contains("bad")) tell("로그인한 계정의 별명이에요. 바꾸려면 위쪽 마이페이지에서 바꿔요.");
     }
     if(++n>40) clearInterval(iv);
   },250);
