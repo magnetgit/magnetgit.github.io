@@ -279,9 +279,9 @@ function paintPlay(){
   else if(b.r<3) h="주사위를 눌러 고정하거나 점수판에서 칸을 고르세요";
   else h="점수판에서 칸을 골라 주세요";
   var ft=$("fTurn");if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
-  var rn=$("rNote");if(rn.textContent!==note)rn.textContent=note;rn.hidden=!note;
+  var rn=$("rNote");if(rn.textContent!==note)rn.textContent=note;
   var rb=$("bRoll"),cb=$("bCancel"),show=isMe&&G.phase==="play"&&!Y.done(b);
-  rb.hidden=!show;cb.hidden=!show||!shk||pend||!!sent;cb.disabled=!my||vs.mode!=="shake";
+  rb.hidden=!show;cb.hidden=!show||!shk||pend||!!sent;rn.hidden=!show&&!note;cb.disabled=!my||vs.mode!=="shake";
   rb.disabled=!canMain;rb.classList.toggle("going",!!(pend||sent&&shk));
   var lbl=pend?"던지는 중…":shk?(sent?"던지는 중…":"던지기"):b.r===0?"흔들기":b.r<3?"다시 흔들기<small>"+(3-b.r)+"번 남음</small>":"다 굴렸어요";
   if(rb._l!==lbl){rb._l=lbl;rb.innerHTML=lbl;}
@@ -689,6 +689,9 @@ soloLv=+(store("y3-lv")||2)||2;if(!LVN[soloLv])soloLv=2;paintLv();
 function fitPad(){
   if(!$("look").hidden){YV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight,0);return;}
   var pl=!$("play").hidden,side=pl&&innerHeight<=520,h=pl?$("hud").getBoundingClientRect().height:20,f=pl&&!side?$("foot").getBoundingClientRect().height:8;
+  /* 흔들 때 아래 글줄·버튼이 생겼다 없어져도 판 크기가 출렁이지 않게: 같은 화면 크기에서는 가장 컸던 높이를 유지 */
+  var key=innerWidth+"x"+innerHeight+(pl?"p":"")+(side?"s":"");if(fitPad.k!==key){fitPad.k=key;fitPad.h=0;fitPad.f=0;}
+  h=fitPad.h=Math.max(fitPad.h,h);f=fitPad.f=Math.max(fitPad.f,f);
   YV.setPad(Math.round(h)+4,Math.round(f)+4,side?Math.round($("foot").getBoundingClientRect().width):0);
   document.body.style.setProperty("--hudh",Math.round(h)+"px");
 }
