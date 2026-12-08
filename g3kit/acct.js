@@ -214,8 +214,9 @@ function where(){
     i.where=(GN2[g]||"")+(solo?" 혼자 하는 중":ph==="lobby"?" 방에서 기다리는 중":" 게임 중");
     i.s3=solo?"solo":!G.pub?"priv":ph==="lobby"?"lobby":"play";
     if(!solo&&G.pub&&r.code){i.r3=r.code;
+      i.w3=1;                                    /* 공개방이면 대기 중이어도 관전 가능 */
       if(ph==="lobby") i.j3=n<mx?1:0;
-      else{i.w3=1;i.j3=LATE[g]&&ph==="play"&&n<mx?1:0;}}
+      else{i.j3=LATE[g]&&ph==="play"&&n<mx?1:0;}}
   }else if(g!=="lounge") i.where=(GN2[g]||"")+" 첫 화면";
   i.where=i.where.slice(0,16);return i;
 }
@@ -350,7 +351,7 @@ function frRender(){
       var ok=!why&&x;
       btn+='<button class="btn sm'+(ok&&x.j3?' pri':'')+'" data-fgo="'+f.id+'" data-k="j"'+(ok&&x.j3?' title="친구가 있는 방으로 들어가요"':' disabled')+'>난입하기</button>';
       btn+='<button class="btn sm" data-fgo="'+f.id+'" data-k="w"'+(ok&&x.w3?' title="자리에 앉지 않고 판을 지켜봐요"':' disabled')+'>관전하기</button>';
-      if(!why&&x&&!x.w3) why="아직 게임 시작 전이라 관전할 게 없어요. 난입하기로 같이 해요.";
+      if(!why&&x&&!x.w3) why="지금은 관전할 수 있는 공개방에 없어요.";
       else if(!why&&x&&!x.j3) why="게임 중이라 지금은 관전만 돼요.";
     }
     return '<li><i class="g3fDot '+s.k+'"></i><span class="g3fN"><b>'+dn(f.name||"?",f.id)+'</b>'+(f.memo?'<em class="g3fMemo">'+esc(f.memo)+'</em>':'')+'<small class="'+s.k+'">'+esc(s.t)+'</small>'+(why?'<small class="g3fWhy">'+esc(why)+'</small>':'')+'</span>'+
@@ -401,10 +402,10 @@ function frGo(u,k){
   var r=N.cur;if(r&&!r.closed&&r.G){say("지금 있는 방에서 나간 뒤에 눌러 주세요.");return;}
   if(k==="o"){location.href=OLD_DIR[x.g]+"?fj=1#"+x.rc;return;}
   if(k==="j"&&!x.j3||k==="w"&&!x.w3){say("방 상태가 바뀌었어요. 다시 눌러 주세요.");frRender();return;}
-  var q=[];if(k==="j")q.push("fj=1");
+  var q=[];if(k==="j")q.push("fj=1");if(k==="w")q.push("w=1");
   ["t","hubns","net","debug"].forEach(function(n){var v=N.Q.get(n);if(v!==null&&/^[0-9a-zA-Z]{0,64}$/.test(v))q.push(n+(v?"="+v:""));});   /* 미리보기 열쇠·시험용 설정만 이어 감 */
   var url="../"+x.g+"/"+(q.length?"?"+q.join("&"):""),here=location.pathname.replace(/index\.html$/,"")+location.search;
-  if(k==="j"&&LATE[x.g]&&x.w3) say("새 점수판으로 1라운드부터 시작해요.");
+  if(k==="j"&&LATE[x.g]&&x.s3==="play") say("새 점수판으로 1라운드부터 시작해요.");
   var a=document.createElement("a");a.href=url;
   if(a.pathname+a.search===here){location.hash=x.r3;location.reload();}else location.href=url+"#"+x.r3;
 }

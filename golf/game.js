@@ -178,7 +178,7 @@ function startWatch(){
   watch=N.watchRooms("golf",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방 · '+esc(CN[r.mode]||"")+'</span><span>'+(+r.n||0)+'/8 '+(r.st?"관전":"들어가기")+'</span></button>';}).join("");
+    el.innerHTML=list.slice(0,12).map(function(r){var x='<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방 · '+esc(CN[r.mode]||"")+'</span><span>'+(+r.n||0)+'/8 '+(r.st?"관전":"들어가기")+'</span></button>';return r.st?x:'<div class="rrow">'+x+'<button class="btn sm ghost rw" data-code="'+esc(r.code)+'" data-w="1">관전</button></div>';}).join("");
   });
 }
 
@@ -256,6 +256,7 @@ function after(i,L){
   toast(K.SURFN[sf]+" · "+(d<30?d.toFixed(1):Math.round(d))+"m 남음",sf===K.GREEN?"good":sf===K.SAND?"bad":"");
 }
 function paintPlay(){
+  fetchLooks();
   var g=G.g,mine=myPi();
   if(ack&&(ack.gid!==G.gid||ack.h!==g.h)) ack=null;
   sync();
@@ -457,7 +458,7 @@ function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textCon
 function on(id,ev,f){$(id).addEventListener(ev,f);}
 on("bSolo","click",startSolo);on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
-on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
+on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
@@ -496,12 +497,15 @@ function lookOf(pi){
   if(id===me&&acct) u=acct.uid;
   return u?LK[u]:null;
 }
+/* 다른 사람 꾸미기 불러오기. 새로 보이는 사람(관전 중 들어온 사람·늦게 로그인한 방장)이 생길 때마다 그 사람만 더 불러옵니다 */
+var LKQ={};
 function fetchLooks(){
   if(NODB||!G) return;
-  var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0)ids.push(p.u);});
-  if(acct&&ids.indexOf(acct.uid)<0)ids.push(acct.uid);
+  var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0&&!LKQ[p.u])ids.push(p.u);});
+  if(acct&&ids.indexOf(acct.uid)<0&&!LKQ[acct.uid])ids.push(acct.uid);
   if(!ids.length) return;
-  rpc("g3_looks",{ids:ids}).then(function(rows){ids.forEach(function(u){LK[u]={};});rowsToLooks(rows);if(G&&G.phase==="play")paint();},function(){});
+  ids.forEach(function(u){LKQ[u]=1;});
+  rpc("g3_looks",{ids:ids}).then(function(rows){ids.forEach(function(u){LK[u]={};});rowsToLooks(rows);if(G&&G.phase==="play")paint();},function(){ids.forEach(function(u){delete LKQ[u];});});
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
@@ -621,7 +625,7 @@ setInterval(function(){
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 function fitHud(){var h=$("hud").getBoundingClientRect().height;if(h)$("map").style.top=$("wind").style.top=Math.round(h+6)+"px";}
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
 GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});

@@ -214,7 +214,7 @@ function startWatch(){
   watch=N.watchRooms("onecard",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){return '<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방</span><span>'+(+r.n||0)+'/8 '+(r.st?"구경":"들어가기")+'</span></button>';}).join("");
+    el.innerHTML=list.slice(0,12).map(function(r){var x='<button class="btn sm" data-code="'+esc(r.code)+'"><span>'+esc(r.name)+'의 방</span><span>'+(+r.n||0)+'/8 '+(r.st?"구경":"들어가기")+'</span></button>';return r.st?x:'<div class="rrow">'+x+'<button class="btn sm ghost rw" data-code="'+esc(r.code)+'" data-w="1">관전</button></div>';}).join("");
   });
 }
 
@@ -634,7 +634,7 @@ on("bSolo","click",function(){
 on("bTut","click",function(){startSolo(1,1,true);});
 on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
-on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
+on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!G.solo&&!confirm("판에서 나갈까요? 나가면 꼴찌가 돼요."))return;leave();});
 on("bStart","click",hostStart);
@@ -708,7 +708,7 @@ function fitPad(){if(!$("look").hidden)return;var pl_=!$("play").hidden,h=pl_?$(
 OV.onLayout=function(){if(G&&G.phase!=="lobby")paint();};
 window.G3CHAT.init({cid:me,name:myName,say:say});
 if(window.G3ACCT) try{window.G3ACCT.init({game:"onecard",mount:$("acctBar"),nick:myName,say:say});}catch(e){}
-N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";
+N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";
   myLookLoad().then(function(){if(!G&&$("look").hidden)homeDemo();});shopLoad();});
 SND.play("onecard");sndLabel();
 OV.init($("cv")).then(function(){fitPad();homeDemo();paint();
