@@ -229,7 +229,7 @@ function cancelShake(st){
 function throwStart(vals,cb){
   if(mode!=="shake"){if(cb)cb();return;}
   var snap=world.snap(),rec=world.record(5);
-  play={rec:rec,t:0,vals:vals||null,cb:cb||null,snap:snap,wait:0,hitI:0,pour:false};
+  play={rec:rec,t:0,vals:vals||null,cb:cb||null,snap:snap,wait:0,hitI:0,pour:false,R0:R.map(function(q){return q.clone();}),R1:null,bt0:0};
   if(vals)mapFaces();
   mode="throw";lastT=performance.now();
 }
@@ -238,16 +238,19 @@ function mapFaces(){
   for(var k=0;k<n;k++){
     var i=rec.idx[k],o=(f*n+k)*7,j=K.upAxis([rec.D[o+3],rec.D[o+4],rec.D[o+5],rec.D[o+6]]);
     var nj=AX[j],nv=AX[FACE.indexOf(play.vals[i])];
-    R[i].setFromUnitVectors(nv,nj);
+    play.R1=play.R1||[];play.R1[i]=new T.Quaternion().setFromUnitVectors(nv,nj);
   }
+  play.bt0=play.t;
 }
 var AX=null;
 function playFrame(now){
   var dt=Math.max(0,Math.min(.25,(now-lastT)/1000));lastT=Math.max(lastT,now);
   var rec=play.rec;
-  if(!play.vals&&play.t+dt/YV.speed>K.PUSH_AT-.06){play.wait+=dt;if(play.wait>4){abortThrow();return;}}
+  if(!play.vals&&play.t+dt/YV.speed>.3){play.wait+=dt;if(play.wait>4){abortThrow();return;}}
   else play.t+=dt/YV.speed;
   var f=Math.min(rec.F-1,Math.floor(play.t/K.DT)),n=rec.n,q=new T.Quaternion();
+  /* 정해진 눈으로 바꿔 그리는 회전은 컵 안에서 구르는 동안 조금씩 더해 줌(눈이 한 번에 바뀌어 보이지 않게) */
+  if(play.R1){var bu=Math.min(1,(play.t-play.bt0)/.2);for(var r=0;r<n;r++){var ri=rec.idx[r];R[ri].copy(play.R0[ri]).slerp(play.R1[ri],bu);}}
   for(var k=0;k<n;k++){var i=rec.idx[k],o=(f*n+k)*7;dice[i].position.set(rec.D[o],rec.D[o+1]+Y0,rec.D[o+2]);q.set(rec.D[o+3],rec.D[o+4],rec.D[o+5],rec.D[o+6]);dice[i].quaternion.copy(q).multiply(R[i]);}
   var po=f*5;setCup({x:rec.P[po],y:rec.P[po+1],z:rec.P[po+2],a:rec.P[po+3],b:rec.P[po+4]});
   if(!play.pour&&play.t>K.PUSH_AT){play.pour=true;ev("pour");}
@@ -342,7 +345,7 @@ function frame(now){
     if(steps>=4)acc=0;
     world.dice.forEach(function(d){var b=d.b;dice[d.i].position.set(b.position.x,b.position.y+Y0,b.position.z);dice[d.i].quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w).multiply(R[d.i]);});
     var p=world.pose;setCup(p);
-    if(hits&&now-rattleT>170){rattleT=now;ev("rattle");}
+    if(hits&&now-rattleT>110){rattleT=now;ev("rattle");}
   }else if(mode==="throw"&&play) playFrame(now);
   if(dirty){dirty=false;ren.render(scene,cam);YV.frames++;}
 }
@@ -403,7 +406,9 @@ var YV={
   demo:function(){if(!ren)return;YV.canPick(null);YV.canRoll(null);lastKey="";demo();},
   canPick:function(f){pickCb=f||null;if(ren&&cur&&!anims.length&&mode==="idle")ringsOn();dirty=true;},
   canRoll:function(f){rollCb=f||null;dirty=true;},
-  dieAt:function(i){return scr(dice[i],.3);},cupAt:function(){return cupScr();},
+  dieAt:function(i){return scr(dice[i],.3);},
+  /* 시험용: 화면에 보이는 각 주사위의 윗면 눈 */
+  topFaces:function(){return dice.map(function(d){var up=new T.Vector3(0,1,0),b=-1,bd=-2;AX.forEach(function(a,k){var w=a.clone().applyQuaternion(d.quaternion);if(w.y>bd){bd=w.y;b=k;}});return FACE[b];});},cupAt:function(){return cupScr();},
   state:function(){return {busy:anims.length,mode:mode,cur:cur,pick:!!pickCb,roll:!!rollCb,look:LOOK,pending:!!(play&&!play.vals)};}
 };
 window.YV=YV;
