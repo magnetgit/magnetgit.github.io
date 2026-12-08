@@ -183,11 +183,11 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)setT
    접속 상태는 라운지와 같은 "lounge" 실시간 채널로 서로 알립니다(옛 라운지 화면과도 서로 보임).
    친구 요청이 오면 그 채널로 바로 알림이 오고(freq), 놓친 요청은 30초마다 목록을 다시 읽어 알려 줍니다.
    난입하기·관전하기는 친구 목록에서만: 친구가 공개방에 있을 때만 그 방 코드를 알립니다(비공개방·혼자 하기는 안 알림). ── */
-var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",lounge:"게임 고르는 중",blackjack:"블랙잭",holdem:"홀덤"};
+var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤"};
 var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1};
 var LATE={yacht:1};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임(새 점수판으로 1라운드부터) */
 var MAXG={ludo:4};
-var OLD_DIR={yacht:"/yacht-dice/",onecard:"/onecard/old.html",blackjack:"/blackjack/",holdem:"/holdem/"};
+var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/old.html",blackjack:"/blackjack/",holdem:"/holdem/"};
 var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],seen:{},first:true,last:"",open:false};
 try{FR.away=localStorage.getItem("yd-away")==="1";}catch(e){}
 var HNS=N.NS==="live"?"":N.NS;   /* 옛 라운지의 방 목록 구분과 같은 값(본 서버 "", 미리보기 "pv") */
@@ -264,7 +264,7 @@ function frWhy(s,x){
   if(s.k==="away") return "자리비움 중이에요.";
   if(!x) return "";
   if(x.rc&&!x.v3) return "";
-  if(!x.v3) return "옛 라운지 화면에 있어요.";
+  if(!x.v3) return /로그라이크/.test(x.where)?"혼자 하는 항해라 같이 할 수 없어요.":x.g==="raid"?"아직 원정대 방에 들어가지 않았어요.":"예전 2D 화면에 있어요.";
   if(x.ns!==HNS) return HNS?"본 서버에서 하고 있어요.":"미리보기에서 하고 있어요.";
   if(!G3G[x.g]) return "게임 고르는 화면에 있어요.";
   if(x.s3==="solo") return "혼자(봇전) 하는 중이라 볼 수 없어요.";

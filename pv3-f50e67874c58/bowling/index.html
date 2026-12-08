@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../g3kit/kit.css?v=1208-back">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-art">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1208-use">
-<link rel="stylesheet" href="bowling.css?v=1208-art">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1208-use2">
+<link rel="stylesheet" href="bowling.css?v=1208-wt">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -44,6 +44,9 @@
       <div class="seg" id="oMode"><button data-v="solo">개인전</button><button data-v="team">팀전</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
     </div>
+    <h2>내 공 2개 고르기 (파운드)</h2>
+    <div id="rW" class="wts"></div>
+    <p class="dim">무거운 공은 핀을 세게 치지만 느리고 덜 휩니다. 가벼운 공은 빠르고 많이 휘지만 치는 힘이 약합니다. 던질 때마다 둘 중 하나를 씁니다.</p>
     <p id="oDesc" class="dim"></p>
     <p id="rInfo" class="dim"></p>
     <button id="bStart" class="btn pri">시작</button>
@@ -63,6 +66,7 @@
     <div id="hChips" class="chips"></div>
     <div id="hFrames" class="frames"></div>
   </header>
+  <div id="pW" class="wts" aria-label="던질 공 고르기" hidden></div>
   <div id="toast"></div>
   <footer id="foot">
     <div id="fTurn"></div>
@@ -73,7 +77,7 @@
 <section id="look" hidden>
   <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="lane">레인</button><button data-t="pin">핀</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="lane">레인</button><button data-t="pin">핀</button><button data-t="fx">이펙트</button></div>
     <div id="lkList" class="lkList"></div>
     <div class="lkFoot"><button id="lkThrow" class="btn sm ghost">굴려 보기</button><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
@@ -82,20 +86,21 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1208-art";</script>
-<script src="engine.js?v=1208-art"></script>
-<script src="phys.js?v=1208-art"></script>
+<script>window.G3PREVIEW="1208-wt";</script>
+<script src="engine.js?v=1208-wt"></script>
+<script src="phys.js?v=1208-wt"></script>
 <script src="../g3kit/net.js?v=1208-fr"></script>
 <script src="../g3kit/pvgate.js?v=1207-key2"></script>
 <script src="../g3kit/nick.js?v=1208-fr"></script>
 <script src="../g3kit/snd.js?v=1208-art"></script>
-<script src="bgm.js?v=1208-art"></script>
+<script src="bgm.js?v=1208-wt"></script>
 <script src="../g3kit/stickers.js?v=1208-art"></script>
 <script src="../g3kit/deco.js?v=1208-nm"></script>
 <script src="../g3kit/chat.js?v=1208-deco"></script>
-<script src="view.js?v=1208-art"></script>
-<script src="game.js?v=1208-nm"></script>
-<script src="../g3kit/acct.js?v=1208-use"></script>
+<script src="view.js?v=1208-wt"></script>
+<script src="game.js?v=1208-wt"></script>
+<script src="../g3kit/acct.js?v=1208-use2"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>

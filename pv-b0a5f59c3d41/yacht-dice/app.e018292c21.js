@@ -3057,7 +3057,9 @@ let profSeq=0;
    Who is online comes from Realtime presence; messages are rows in lobby_chat (the database checks
    words, links, numbers and flooding; we also mask words before sending and when showing). */
 var LC={ch:null,msgs:[],people:[],busy:false,last:"",trackT:0};
-function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:opsOnVoyage()?"요트 로그라이크 플레이 중":mode==="online"?"게임 중":mode==="ai"?"봇전 중":"로비",g:ACH_GAME,away,rc:opsRoomCode(),ns:HUBNS,at:Date.now()}}
+/* 친구 목록·접속자에 보이는 "어디에 있는지". 요트 다이스 밖의 게임은 게임 이름을 붙여요(3D 게임 쪽 친구 목록에도 그대로 보임). */
+function lcWhere(){const gn=ACH_GAME==="yacht"?"":(GAME_NAME[ACH_GAME]||"");if(opsOnVoyage())return"요트 로그라이크 하는 중";if(mode==="online")return gn?gn+" 하는 중":"게임 중";if(mode==="ai")return gn?gn+" 봇전 중":"봇전 중";if(typeof s3rg==="function"&&s3rg())return"요트 로그라이크 첫 화면";return gn?gn+" 첫 화면":"로비"}
+function lcTrackInfo(){let away=false;try{away=FR.away}catch(e){}return{name:(myName||$("nick").value.trim()||"손님").slice(0,12),uid:ACC.uid||null,where:lcWhere(),g:ACH_GAME,away,rc:opsRoomCode(),ns:HUBNS,at:Date.now()}}
 // the presence update is remembered as sent only when the server says ok (it can time out while
 // the connection re-joins, e.g. right after logging in); otherwise it is tried again
 function lcTrack(){if(!LC.ch||LC.trackT)return;LC.trackT=setTimeout(()=>{LC.trackT=0;const inf=lcTrackInfo(),k=JSON.stringify([inf.name,inf.uid,inf.where,inf.away,inf.rc]);if(k===LC.last)return;LC.last=k;
@@ -3706,6 +3708,12 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"3.04",time:"13:06",date:"2026.12.08",items:[
+    "첫 화면의 '요트 로그라이크 · 혼자 하기'를 누르면 항해 화면이 바로 열려요.",
+    "항해 칸에 친구와 같이 하는 '주사위 원정대' 안내가 생겼어요.",
+    "배를 고르는 화면에 새 음악 '닻을 올려라'가 나와요. 음악을 '자동'으로 두었을 때예요.",
+    "새 게임(다트·볼링·골프·포켓볼·루도) 업적으로 받는 칭호 10개, 닉네임 효과 5개, 테마 5개가 생겼어요. 업적을 깬 뒤 로그인하면 자동으로 받아요.",
+  ]},
   {ver:"3.03",time:"23:00",date:"2026.12.07",items:[
     "꾸미기 상점 위쪽에 게임 이름이 생겼어요. 게임을 고르면 그 게임의 꾸미기만 모아서 보여요. 닉네임·칭호·테마·BGM은 '공통'에 있어요.",
     "볼링·포켓볼·골프·루도는 개발 중이에요. 조금만 기다려 주세요.",
@@ -4901,7 +4909,7 @@ function stkPicker(inputId,send){
    player chose to look away ("away"). A new request is announced on that channel so the other side
    sees it at once; the popup only re-reads the list, it never trusts the message itself. */
 const FR={list:[],inc:[],out:new Set(),loaded:0,busy:false,away:store.get("yd-away")==="1",open:false,seen:new Set()};
-const GAME_NAME={yacht:"요트다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤"};
+const GAME_NAME={yacht:"요트다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"홀덤",raid:"주사위 원정대",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",lounge:"게임 고르는 중"};
 async function frLoad(){
   if(!ACC.sb||!ACC.uid){FR.list=[];FR.inc=[];FR.out=new Set();frBadge();if(FR.open)frRender();return}
   try{
@@ -4917,7 +4925,7 @@ function frStatus(uid){
   if(!here.length)return{k:"off",t:"오프라인"};
   const on=here.find(x=>!x.away);
   if(!on)return{k:"away",t:"자리비움"};
-  return{k:"on",t:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||""};
+  return{k:"on",t:on.where&&on.where!=="로비"?on.where:`온라인(${GAME_NAME[on.g]||"요트다이스"})`,g:on.g,rc:on.rc||""};
 }
 function frBadge(){
   const b=$("frBtn");if(!b)return;
@@ -7980,6 +7988,43 @@ setInterval(()=>{
 },1500);
 try{if(window.__yd)window.__yd.quest={load:qstLoad,render:qstRender,get data(){return QST.data},set data(v){QST.data=v;qstRender()}}}catch(e){}
 /*RW2-JS-END*/
+/*S3-JS-BEGIN*/
+/* ---- 3D 게임과 같은 첫 화면 구성(html.s3: 요트 로그라이크 ?rg=1, 주사위 원정대). 그림체는 그대로 둡니다. ---- */
+function s3on(){return document.documentElement.classList.contains("s3")}
+function s3rg(){return document.documentElement.classList.contains("s3rg")}
+(function(){
+  if(!s3on())return;
+  const home=$("home");
+  const back=document.createElement("a");back.className="s3back";back.href="/";back.textContent="← 게임 라운지";home.prepend(back);
+  if(s3rg()){
+    document.title="요트 로그라이크";
+    const h1=document.querySelector("header .brand h1");if(h1)h1.innerHTML="<small>Yacht Roguelike</small>요트 로그라이크";
+  }else{
+    const hero=document.querySelector("#home .hero > div"),h1=document.querySelector("header .brand h1");
+    if(hero&&h1){const t=document.createElement("h2");t.className="s3title";t.textContent=(h1.lastChild&&h1.lastChild.textContent||"").trim()||document.title;hero.prepend(t)}
+  }
+  /* 계정 줄에 '친구' 버튼(받은 요청 수 표시). 떠 있는 친구 버튼 대신이에요. */
+  const base=acctUI;
+  acctUI=function(){
+    base();
+    const acts=document.querySelector("#acctBox .acts");if(!acts||!ACC.uid)return;
+    let b=acts.querySelector('[data-a="fr"]');
+    if(!b){b=document.createElement("button");b.type="button";b.className="btn ghost small";b.dataset.a="fr";acts.insertBefore(b,acts.children[1]||null)}
+    const n=(typeof FR==="object"&&FR.inc)?FR.inc.length:0,h="친구"+(n?` <span class="s3dot">${n>9?"9+":n}</span>`:"");
+    if(b.innerHTML!==h)b.innerHTML=h;
+  };
+  $("acctBox").addEventListener("click",e=>{const b=e.target.closest('[data-a="fr"]');if(!b)return;try{FR.open?frClose():frOpen()}catch(x){}});
+  setInterval(()=>{try{acctUI()}catch(x){}},4000);
+  /* 채팅: 오른쪽 아래 버튼으로 라운지 채팅 카드를 열고 닫아요 */
+  const cb=document.createElement("button");cb.id="s3Chat";cb.type="button";cb.className="btn";cb.innerHTML='<span>채팅</span><b class="n" hidden></b>';
+  document.body.append(cb);let seen=0;
+  const cnt=()=>{try{return LC.msgs.length}catch(x){return 0}};
+  cb.onclick=()=>{const on=document.documentElement.classList.toggle("s3chat");seen=cnt();cb.querySelector(".n").hidden=true;cb.querySelector("span").textContent=on?"닫기":"채팅";
+    if(on)setTimeout(()=>{const m=$("lcMsgs");if(m)m.scrollTop=m.scrollHeight;const i=$("lcInput");if(i&&!i.disabled&&matchMedia("(pointer:fine)").matches)i.focus()},30)};
+  setTimeout(()=>{seen=cnt()},4000);
+  setInterval(()=>{if(document.documentElement.classList.contains("s3chat")){seen=cnt();return}const d=cnt()-seen,n=cb.querySelector(".n");if(d>0){n.hidden=false;n.textContent=d>99?"99+":d}},1500);
+})();
+/*S3-JS-END*/
 /*RG-JS-BEGIN*/
 /* ===== 요트 로그라이크: 규칙 (화면 없이 돌아가는 부분) =====
    A run ("항해") is a series of stages. A stage gives a few turns; each turn is a normal yacht turn
@@ -9783,16 +9828,8 @@ bgmRefresh=function(){
   if(RGM.timer)rgmStop();rgBaseBgm();
 };
 rgHomeUI();
-/* 첫 화면 "요트 로그라이크" 카드의 "혼자 하기"(?rg=1)로 오면 바로 항해 화면을 엽니다.
-   주소에서 rg 는 지워서 새로고침해도 다시 열지 않습니다. 방 코드(#)로 들어온 때와 방에 들어가 있을 때는 열지 않습니다.
-   미리보기 잠금이 풀릴 때까지(최대 약 20초) 기다립니다. */
-(function(){try{
-  const q=new URLSearchParams(location.search);if(!q.has("rg"))return;
-  q.delete("rg");const qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
-  if((location.hash||"").length>1)return;
-  const go=n=>{if(RG.on||mode)return;if(document.documentElement.classList.contains("pvlock")){if(n<80)setTimeout(()=>go(n+1),250);return}rgOpen(false)};
-  setTimeout(()=>go(0),300);
-}catch(e){}})();
+/* 홈 카드의 "요트 로그라이크 · 혼자"(?rg=1)로 오면 3D 게임처럼 이 모드의 첫 화면(html.s3rg, s3-src)이 열려요.
+   주소의 rg 는 남겨 둬서 새로고침해도 같은 화면이에요. 항해는 첫 화면의 버튼으로 시작해요. */
 /* ---------- 전투 무대: 카메라와 공격 연출 (보이는 것만. 점수·턴·보상 계산은 건드리지 않는다) ----------
    처음에는 배와 괴물이 한 화면에 마주 서 있다. 점수를 내면 카메라가 내 배로 다가가 포를 쏘고, 포탄을 따라 괴물까지 옮겨 가 맞는 것을 보여 준 뒤 물러난다.
    턴을 하나 쓰면 괴물이 받아친다(턴이 하나 줄었다는 것을 그림으로 보여 주는 것뿐이다). 크게 맞히거나 넓게 치는 공격(복어 가시, 크라켄)은 전체 화면으로 보여 준다. */
@@ -10927,7 +10964,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-08c";
+const APP_VER="2026-12-08d";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
