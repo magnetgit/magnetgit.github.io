@@ -207,17 +207,18 @@ function frLoad(){
 function frIs(u){return FR.list.some(function(f){return f.id===u;});}
 /* 내가 지금 있는 곳 */
 function where(){
-  var r=N.cur,g=o.game,i={g:g,where:g==="lounge"?"로비":(GN2[g]||"")+" 대기실",r3:"",j3:0,w3:0};
+  var r=N.cur,g=o.game,i={g:g,where:g==="lounge"?"로비":(GN2[g]||"")+" 대기실",r3:"",j3:0,w3:0,s3:"home"};
   if(r&&!r.closed&&r.G){
     var G=r.G,solo=r.solo||G.solo,ph=G.phase,n=(G.players||[]).length,mx=MAXG[g]||8;
     i.where=(GN2[g]||"")+(solo?" 혼자 하는 중":ph==="lobby"?" 방에서 기다리는 중":" 게임 중");
+    i.s3=solo?"solo":!G.pub?"priv":ph==="lobby"?"lobby":"play";
     if(!solo&&G.pub&&r.code){i.r3=r.code;
       if(ph==="lobby") i.j3=n<mx?1:0;
       else{i.w3=1;i.j3=LATE[g]&&ph==="play"&&n<mx?1:0;}}
   }else if(g!=="lounge") i.where=(GN2[g]||"")+" 첫 화면";
   i.where=i.where.slice(0,16);return i;
 }
-function myInfo(){var w=where();return {name:String(acc.name||"").slice(0,12),uid:acc.uid,where:w.where,g:w.g,away:FR.away,rc:"",ns:HNS,at:Date.now(),v3:1,r3:w.r3,j3:w.j3,w3:w.w3};}
+function myInfo(){var w=where();return {name:String(acc.name||"").slice(0,12),uid:acc.uid,where:w.where,g:w.g,away:FR.away,rc:"",ns:HNS,at:Date.now(),v3:1,r3:w.r3,j3:w.j3,w3:w.w3,s3:w.s3};}
 function lcTrack(){
   if(!FR.ch||!FR.ready) return;var i=myInfo(),k=JSON.stringify([i.name,i.where,i.away,i.r3,i.j3,i.w3]);if(k===FR.last) return;FR.last=k;
   Promise.resolve(FR.ch.track(i)).then(function(r){if(r!=="ok"&&FR.last===k)FR.last="";},function(){if(FR.last===k)FR.last="";});
@@ -229,7 +230,7 @@ function lcStart(){
     FR.ch.on("presence",{event:"sync"},function(){
       var st=FR.ch.presenceState(),a=[];
       for(var k in st){var x=st[k]&&st[k][st[k].length-1];if(x&&isU(x.uid))a.push({cid:k,uid:x.uid,name:String(x.name||"?").slice(0,12),where:typeof x.where==="string"?x.where.slice(0,16):"",g:typeof x.g==="string"?x.g.slice(0,12):"yacht",away:x.away===true,ns:typeof x.ns==="string"?x.ns:"",v3:x.v3===1,
-        rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)?x.rc:"",r3:typeof x.r3==="string"&&/^[A-Z0-9]{5}$/.test(x.r3)?x.r3:"",j3:x.j3===1,w3:x.w3===1});}
+        rc:typeof x.rc==="string"&&/^[A-Z0-9]{4}$/.test(x.rc)?x.rc:"",r3:typeof x.r3==="string"&&/^[A-Z0-9]{5}$/.test(x.r3)?x.r3:"",j3:x.j3===1,w3:x.w3===1,s3:typeof x.s3==="string"?x.s3.slice(0,6):""});}
       FR.people=a;if(FR.open)frRender();
     });
     FR.ch.on("broadcast",{event:"freq"},function(m){frOnSay("freq",m&&m.payload);});
@@ -255,6 +256,21 @@ function frStatus(u){
   if(!on.length) return {k:"away",t:"자리비움"};
   var x=on.filter(function(y){return y.r3||y.rc;})[0]||on[0];
   return {k:"on",t:x.where&&x.where!=="로비"?x.where:x.v3?"온라인":"라운지 "+(GN2[x.g]||"요트 다이스"),x:x};
+}
+/* 난입·관전을 못 하는 이유(없으면 "") */
+function frWhy(s,x){
+  if(s.k==="off") return "";
+  if(s.k==="away") return "자리비움 중이에요.";
+  if(!x) return "";
+  if(x.rc&&!x.v3) return "";
+  if(!x.v3) return "옛 라운지 화면에 있어요.";
+  if(x.ns!==HNS) return HNS?"본 서버에서 하고 있어요.":"미리보기에서 하고 있어요.";
+  if(!G3G[x.g]) return "게임 고르는 화면에 있어요.";
+  if(x.s3==="solo") return "혼자(봇전) 하는 중이라 볼 수 없어요.";
+  if(x.s3==="priv") return "비공개 방이라 들어갈 수 없어요.";
+  if(!x.r3) return "아직 방에 들어가지 않았어요.";
+  if(N.cur&&!N.cur.closed&&N.cur.code===x.r3) return "같은 방에 있어요.";
+  return "";
 }
 function frRequest(u){
   if(!acc){say("로그인하면 친구를 추가할 수 있어요.");return Promise.resolve();}
@@ -298,15 +314,17 @@ function frRender(){
   h+='<div class="g3aQh"><b>친구 '+FR.list.length+'명</b><label class="g3fAway"><input type="checkbox" id="g3fAway"'+(FR.away?" checked":"")+'> 나를 자리비움으로 보이기</label></div>';
   if(!fl.length) h+=note("아직 친구가 없어요. 아래 '지금 접속 중' 목록이나 순위에서 친구 추가를 누를 수 있어요.");
   else h+='<ul class="g3fL">'+fl.map(function(z){
-    var f=z.f,s=z.s,x=s.x,btn="";
-    if(x&&x.r3&&x.ns===HNS&&G3G[x.g]){
-      var mine=N.cur&&!N.cur.closed&&N.cur.code===x.r3;
-      if(!mine){
-        if(x.j3) btn+='<button class="btn sm pri" data-fgo="'+f.id+'" data-k="j" title="친구가 있는 방으로 들어가요">난입하기</button>';
-        if(x.w3) btn+='<button class="btn sm" data-fgo="'+f.id+'" data-k="w" title="자리에 앉지 않고 판을 지켜봐요">관전하기</button>';
-      }
-    }else if(x&&x.rc&&!x.v3&&HNS===""&&OLD_DIR[x.g]) btn+='<button class="btn sm pri" data-fgo="'+f.id+'" data-k="o" title="친구가 있는 라운지 방으로 가요">같이 하기</button>';
-    return '<li><i class="g3fDot '+s.k+'"></i><span class="g3fN"><b>'+dn(f.name||"?",f.id)+'</b>'+(f.memo?'<em class="g3fMemo">'+esc(f.memo)+'</em>':'')+'<small class="'+s.k+'">'+esc(s.t)+'</small></span>'+
+    var f=z.f,s=z.s,x=s.x,btn="",why=frWhy(s,x);
+    /* 난입하기·관전하기는 늘 보이고, 못 누를 때는 흐리게 + 이유를 이름 아래에 */
+    if(x&&x.rc&&!x.v3&&HNS===""&&OLD_DIR[x.g]) btn+='<button class="btn sm pri" data-fgo="'+f.id+'" data-k="o" title="친구가 있는 라운지 방으로 가요">같이 하기</button>';
+    else{
+      var ok=!why&&x;
+      btn+='<button class="btn sm'+(ok&&x.j3?' pri':'')+'" data-fgo="'+f.id+'" data-k="j"'+(ok&&x.j3?' title="친구가 있는 방으로 들어가요"':' disabled')+'>난입하기</button>';
+      btn+='<button class="btn sm" data-fgo="'+f.id+'" data-k="w"'+(ok&&x.w3?' title="자리에 앉지 않고 판을 지켜봐요"':' disabled')+'>관전하기</button>';
+      if(!why&&x&&!x.w3) why="아직 게임 시작 전이라 관전할 게 없어요. 난입하기로 같이 해요.";
+      else if(!why&&x&&!x.j3) why="게임 중이라 지금은 관전만 돼요.";
+    }
+    return '<li><i class="g3fDot '+s.k+'"></i><span class="g3fN"><b>'+dn(f.name||"?",f.id)+'</b>'+(f.memo?'<em class="g3fMemo">'+esc(f.memo)+'</em>':'')+'<small class="'+s.k+'">'+esc(s.t)+'</small>'+(why?'<small class="g3fWhy">'+esc(why)+'</small>':'')+'</span>'+
       '<span class="g3fB">'+btn+'<button class="btn sm ghost" data-fmemo="'+f.id+'" title="나만 보이는 별명을 붙여요">별명</button><button class="btn sm ghost" data-fdel="'+f.id+'" title="친구 지우기" aria-label="친구 지우기">✕</button></span></li>';
   }).join("")+'</ul>';
   /* 친구 추가: 같은 방 사람, 지금 접속 중인 사람 */
