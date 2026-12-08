@@ -708,7 +708,7 @@ function fitPad(){if(!$("look").hidden)return;var pl_=!$("play").hidden,h=pl_?$(
 OV.onLayout=function(){if(G&&G.phase!=="lobby")paint();};
 window.G3CHAT.init({cid:me,name:myName,say:say});
 if(window.G3ACCT) try{window.G3ACCT.init({game:"onecard",mount:$("acctBar"),nick:myName,say:say});}catch(e){}
-N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";
+N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";
   myLookLoad().then(function(){if(!G&&$("look").hidden)homeDemo();});shopLoad();});
 SND.play("onecard");sndLabel();
 OV.init($("cv")).then(function(){fitPad();homeDemo();paint();

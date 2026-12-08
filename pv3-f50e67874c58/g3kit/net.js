@@ -121,9 +121,13 @@ Room.prototype._open=function(code){
 Room.prototype.solo_=function(G){this.solo=true;this.G=G;this.G.host=this.o.cid;this.G.v=1;this.present={};this.present[this.o.cid]=this._meta();this._emit();};
 Room.prototype.create=function(G,code){this.G=G;G.host=this.o.cid;G.code=code;G.v=1;this._open(code);this._emit();};
 Room.prototype.join=function(code){this._open(code);};
+Room.prototype._inG=function(){var G=this.G,me=this.o.cid;return !!(G&&G.players&&G.players.some(function(p){return p&&p.id===me;}));};
+/* 들어가겠다는 인사. 방 상태(G)를 먼저 받았더라도 내가 아직 사람 목록에 없고 대기실이면(또는 난입이면) 계속 다시 보냅니다.
+   (예전에는 G 를 받는 순간 멈춰서, 첫 인사가 사라지면 대기실에서 관전자로 남는 문제가 있었음) */
 Room.prototype._hello=function(){
-  var self=this; if(this.closed||this.G) return;
-  if(this.helloN++>=12){if(this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
+  var self=this; if(this.closed) return;
+  if(this.G&&(this._inG()||(this.G.phase!=="lobby"&&!this.o.late))) return;
+  if(this.helloN++>=12){if(!this.G&&this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
   this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0});
   setTimeout(function(){self._hello();},1200);
 };
