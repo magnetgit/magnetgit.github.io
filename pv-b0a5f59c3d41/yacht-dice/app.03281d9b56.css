@@ -1755,7 +1755,7 @@ html.s3 .home-grid{display:flex!important;flex-direction:column;align-items:stre
 html.s3 .home-grid>.home-col>*{grid-area:auto!important}
 html.s3 .me-card{order:1}html.s3 .a-rogue{order:2}html.s3 .a-join{order:3}html.s3 .a-create{order:4}html.s3 .rooms{order:5}
 html.s3 .rooms .rlist{max-height:360px;min-height:0}
-html.s3rg .a-ai,html.s3rg .a-create,html.s3rg .a-join,html.s3rg .rooms,html.s3rg #homeMore,html.s3rg [aria-controls="homeMore"]{display:none!important}
+html.s3rg .a-ai,html.s3rg .a-create,html.s3rg .a-join,html.s3rg #homeMore,html.s3rg [aria-controls="homeMore"]{display:none!important}
 html.s3rg .me-card>label[for="nick"],html.s3rg .me-card>#nick,html.s3rg #quickBtn,html.s3rg .quicknote,html.s3rg #tutAsk{display:none!important}
 /* 머리줄의 게임 이름은 좁은 화면에서 잘려서, 첫 화면 제목으로 옮겨요 */
 @media (max-width:640px){html.s3 header .brand h1{display:none}}
@@ -1779,6 +1779,11 @@ html.s3 #home .lchat .lcmsgs{height:min(260px,40dvh)}
 html.s3 #app{padding-bottom:80px}
 @media (max-width:640px){html.s3 #app>header .brand{display:none}html.s3 #app>header .soundbar{margin-left:auto}}
 html.s3rg .me-card .acct{margin-top:0;padding-top:0;border-top:0}
+
+/* 요트 로그라이크 첫 화면: 방 목록 대신 '지금 항해 중인 사람'(구경하기)만 보여요. 아무도 없으면 카드째 숨겨요. */
+html.s3rg .rooms>*:not(#rgwList){display:none!important}
+html.s3rg .rooms::before{content:"지금 항해 중인 사람 · 눌러서 구경해요";font-weight:800;font-size:15px}
+html.s3rg .rooms:not(:has(#rgwList:not([hidden]))){display:none!important}
 /*S3-CSS-END*/
 /*RG-CSS-BEGIN*/
 /* 요트 로그라이크 (혼자 하는 항해 모드) */
