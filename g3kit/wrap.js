@@ -7,6 +7,8 @@ var N=window.G3NET,W={yr:0,i:0,S:[],seq:0},ov=null,btn=null;
 var DOW=["일","월","화","수","목","금","토"],GN={bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트"},
     GE={bowling:"🎳",golf:"⛳",pool:"🎱",ludo:"🎲",darts:"🎯"},
     GBG={bowling:"linear-gradient(160deg,#3b2a6b,#120c26)",golf:"linear-gradient(160deg,#2f6b33,#0b230c)",pool:"linear-gradient(160deg,#1f7a52,#06261a)",ludo:"linear-gradient(160deg,#a93a2a,#2a0c08)",darts:"linear-gradient(160deg,#7a3b1f,#1f0d05)"};
+/* 받침 있으면 '이었어요', 없으면 '였어요' */
+function iera(w){var c=String(w||"").charCodeAt(String(w||"").length-1)-0xAC00;return c>=0&&c<11172&&c%28?"이":"여";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function nm(n,u){var D=window.G3DECO;return D?D.nickHTML(n||"",u):esc(n);}
 function dt(s){var d=new Date(s);return (d.getMonth()+1)+"월 "+d.getDate()+"일";}
@@ -41,7 +43,7 @@ function slides(w,x,g,uid){
   if(ks.length){
     S.push({bg:"linear-gradient(160deg,#2a3f6b,#0a1226)",h:'<div class="we">새 3D 게임</div><div class="wemoji">✨</div><p class="wsub">올해 새로 문을 연 테이블에서<br><b>'+g3t+'판</b>을 했어요.</p>'+
       grid(ks.map(function(k){var o=GS[k];return cell(GE[k]+" "+(o.g+o.bot)+"판",GN[k]+(o.g?" · 사람끼리 "+o.g:""));}))+
-      (g.fav?'<p class="wsub">가장 인기 있던 게임은 <b>'+GN[g.fav.game]+'</b>이었어요.</p>':"")});
+      (g.fav?'<p class="wsub">가장 인기 있던 게임은 <b>'+GN[g.fav.game]+'</b>'+(iera(GN[g.fav.game])==="이"?"이었어요":"였어요")+'.</p>':"")});
     ks.forEach(function(k){var o=GS[k];if(!o.king&&!o.top)return;
       S.push({bg:GBG[k],h:'<div class="we">'+GN[k]+' 챔피언</div><div class="wemoji">'+GE[k]+'</div>'+
         (o.king?'<div class="wname">'+nm(o.king.nm,o.king.user_id)+'</div><div class="wbig">'+o.king.w+'승</div><p class="wsub">사람끼리 한 '+o.king.g+'판 중 <b>'+o.king.w+'번</b> 1등을 했어요.</p>':"")+
