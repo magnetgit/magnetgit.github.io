@@ -44,3 +44,12 @@
 .lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
+/* 공 무게 */
+.wts{display:flex;gap:6px}
+.wts button{appearance:none;flex:1;min-width:0;border:2px solid var(--line);background:rgba(20,16,38,.88);color:inherit;border-radius:12px;padding:6px 2px;min-height:54px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit}
+.wts b{font-family:var(--score-font);font-size:18px;line-height:1.1}.wts small{font-size:11px;color:var(--dim);white-space:nowrap}
+.wts button.on{border-color:var(--acc);background:rgba(242,182,60,.2)}
+#rW small{white-space:normal;word-break:keep-all;text-align:center;line-height:1.2}
+#pW{position:absolute;left:8px;bottom:calc(96px + env(safe-area-inset-bottom));flex-direction:column;width:68px;pointer-events:auto}
+#pW.off{opacity:.45}
+@media (max-height:520px){#pW{bottom:60px}#pW button{min-height:44px}}

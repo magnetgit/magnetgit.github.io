@@ -118,6 +118,21 @@ setInterval(function(){
   for(k in botAt){b=botAt[k];while(b.s&&b.s.phase!=="done"){PH.step(b.s);if(performance.now()-t0>4)return;}}
 },25);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
+/* 공 무게: 사람마다 두 개를 골라 두고(대기실), 던질 때마다 둘 중 하나를 씁니다. 이 기기에 기억 */
+var WT=PH.WT,WNOTE={1:"아주 가벼움",2:"가벼움",3:"보통",4:"무거움",5:"아주 무거움"};
+var MYW=(function(){var a=String(store("g3b-w")||"").split(",").map(Number).filter(function(w,i,l){return WT[w]&&l.indexOf(w)===i;});return a.length===2?a.sort().reverse():[4,2];})(),curW=MYW[0];
+function pickW(w){
+  if(!WT[w]||MYW.indexOf(w)>=0) return;
+  /* 새로 고르면 먼저 골랐던 것이 빠집니다 */
+  pickOrd=pickOrd.filter(function(x){return MYW.indexOf(x)>=0;});pickOrd.push(w);
+  MYW=pickOrd=pickOrd.slice(-2);store("g3b-w",MYW.join(","));
+  MYW=MYW.slice().sort().reverse();curW=MYW[0];paintW();
+}
+var pickOrd=MYW.slice();
+function paintW(){
+  $("rW").innerHTML=[1,2,3,4,5].map(function(w){var on=MYW.indexOf(w)>=0;return '<button data-w="'+w+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><b>'+WT[w].lb+'</b><small>'+WNOTE[w]+'</small></button>';}).join("");
+  $("pW").innerHTML=MYW.map(function(w){return '<button data-w="'+w+'" aria-pressed="'+(w===curW)+'"'+(w===curW?' class="on"':'')+'><b>'+WT[w].lb+'</b><small>'+(w===MYW[0]?"센 공":"휘는 공")+'</small></button>';}).join("");
+}
 function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"solo"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
@@ -257,7 +272,7 @@ function paintPlay(){
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
   var can=G.phase==="play"&&vc===mc&&w===mine&&caught&&!ack&&!c.done;
-  BV.setAim(can,onThrow);
+  BV.setAim(can,onThrow);$("pW").hidden=!(vc===mc&&G.phase==="play"&&!c.done);$("pW").classList.toggle("off",!can);
   var ft=$("fTurn"),h;
   if(vc!==mc) h='<span>'+(g.team?esc(c.name):dnm(c.name,g.P[c.members[0]].id))+'의 레인을 구경하는 중</span>'+(mc>=0?'<button class="btn sm" id="bMine">내 레인으로</button>':'');
   else if(c.done&&caught) h=G.phase==="over"?"판이 끝났습니다":"다 쳤습니다. 위 칸을 누르면 다른 레인을 구경합니다";
@@ -274,7 +289,7 @@ function onThrow(in_){
   if(!G||G.phase!=="play"||ack||BV.busy()) return;
   var g=G.g,mine=myPi(),ci=D.cardOf(g,mine),c=g.cards[ci]; if(ci!==vc||D.who(c)!==mine) return;
   if(Date.now()>G.dl[ci]+1500) return;
-  in_=PH.clampIn(in_);
+  in_.w=curW;in_=PH.clampIn(in_);
   var up=D.state(c).up,i=c.rolls.length,gid=G.gid,rm=room;
   ack={ci:ci,i:i,gid:G.gid,at:Date.now()};
   BV.setAim(false);startBall(ci,i,up,null,in_,mine,function(aft){if(room===rm&&G&&G.gid===gid){ack&&(ack.at=Date.now());rm.act({t:"roll",i:i,in:in_,up:aft});}});
@@ -423,6 +438,9 @@ on("bSolo","click",startSolo);on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
 on("bLeave","click",leave);
+on("rW","click",function(e){var b=e.target.closest("[data-w]");if(b)pickW(+b.dataset.w);});
+on("pW","click",function(e){var b=e.target.closest("[data-w]");if(b&&!$("pW").classList.contains("off")&&MYW.indexOf(+b.dataset.w)>=0){curW=+b.dataset.w;SND.sfx("click");paintW();}});
+paintW();
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
 on("bBot","click",function(){room.act({t:"bot+"});});
