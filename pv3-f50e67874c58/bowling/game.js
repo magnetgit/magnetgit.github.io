@@ -118,6 +118,21 @@ setInterval(function(){
   for(k in botAt){b=botAt[k];while(b.s&&b.s.phase!=="done"){PH.step(b.s);if(performance.now()-t0>4)return;}}
 },25);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
+/* 공 무게: 사람마다 두 개를 골라 두고(대기실), 던질 때마다 둘 중 하나를 씁니다. 이 기기에 기억 */
+var WT=PH.WT,WNOTE={1:"아주 가벼움",2:"가벼움",3:"보통",4:"무거움",5:"아주 무거움"};
+var MYW=(function(){var a=String(store("g3b-w")||"").split(",").map(Number).filter(function(w,i,l){return WT[w]&&l.indexOf(w)===i;});return a.length===2?a.sort().reverse():[4,2];})(),curW=MYW[0];
+function pickW(w){
+  if(!WT[w]||MYW.indexOf(w)>=0) return;
+  /* 새로 고르면 먼저 골랐던 것이 빠집니다 */
+  pickOrd=pickOrd.filter(function(x){return MYW.indexOf(x)>=0;});pickOrd.push(w);
+  MYW=pickOrd=pickOrd.slice(-2);store("g3b-w",MYW.join(","));
+  MYW=MYW.slice().sort().reverse();curW=MYW[0];paintW();
+}
+var pickOrd=MYW.slice();
+function paintW(){
+  $("rW").innerHTML=[1,2,3,4,5].map(function(w){var on=MYW.indexOf(w)>=0;return '<button data-w="'+w+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><b>'+WT[w].lb+'</b><small>'+WNOTE[w]+'</small></button>';}).join("");
+  $("pW").innerHTML=MYW.map(function(w){return '<button data-w="'+w+'" aria-pressed="'+(w===curW)+'"'+(w===curW?' class="on"':'')+'><b>'+WT[w].lb+'</b><small>'+(w===MYW[0]?"센 공":"휘는 공")+'</small></button>';}).join("");
+}
 function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"solo"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
@@ -257,7 +272,7 @@ function paintPlay(){
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
   var can=G.phase==="play"&&vc===mc&&w===mine&&caught&&!ack&&!c.done;
-  BV.setAim(can,onThrow);
+  BV.setAim(can,onThrow);$("pW").hidden=!(vc===mc&&G.phase==="play"&&!c.done);$("pW").classList.toggle("off",!can);
   var ft=$("fTurn"),h;
   if(vc!==mc) h='<span>'+(g.team?esc(c.name):dnm(c.name,g.P[c.members[0]].id))+'의 레인을 구경하는 중</span>'+(mc>=0?'<button class="btn sm" id="bMine">내 레인으로</button>':'');
   else if(c.done&&caught) h=G.phase==="over"?"판이 끝났습니다":"다 쳤습니다. 위 칸을 누르면 다른 레인을 구경합니다";
@@ -274,7 +289,7 @@ function onThrow(in_){
   if(!G||G.phase!=="play"||ack||BV.busy()) return;
   var g=G.g,mine=myPi(),ci=D.cardOf(g,mine),c=g.cards[ci]; if(ci!==vc||D.who(c)!==mine) return;
   if(Date.now()>G.dl[ci]+1500) return;
-  in_=PH.clampIn(in_);
+  in_.w=curW;in_=PH.clampIn(in_);
   var up=D.state(c).up,i=c.rolls.length,gid=G.gid,rm=room;
   ack={ci:ci,i:i,gid:G.gid,at:Date.now()};
   BV.setAim(false);startBall(ci,i,up,null,in_,mine,function(aft){if(room===rm&&G&&G.gid===gid){ack&&(ack.at=Date.now());rm.act({t:"roll",i:i,in:in_,up:aft});}});
@@ -423,6 +438,9 @@ on("bSolo","click",startSolo);on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
 on("bLeave","click",leave);
+on("rW","click",function(e){var b=e.target.closest("[data-w]");if(b)pickW(+b.dataset.w);});
+on("pW","click",function(e){var b=e.target.closest("[data-w]");if(b&&!$("pW").classList.contains("off")&&MYW.indexOf(+b.dataset.w)>=0){curW=+b.dataset.w;SND.sfx("click");paintW();}});
+paintW();
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
 on("bBot","click",function(){room.act({t:"bot+"});});
@@ -442,9 +460,10 @@ on("bRec","click",recOpen);
    목록의 순서·이름은 CAT, 값·얻는 방법·가졌는지는 서버(items, owned)에서 읽습니다. 서버에 없는 것은 "준비 중". */
 var CAT={ball:{kind:"bball",list:[["classic","기본 공"],["marble","대리석"],["candy","사탕"],["forest","숲"],["ember","불씨"],["galaxy","은하수"],["gold","황금"]]},
   lane:{kind:"blane",list:[["classic","기본 레인"],["walnut","호두나무"],["mint","민트"],["night","밤하늘"],["gold","황금"]]},
-  pin:{kind:"bpin",list:[["classic","기본 핀"],["mint","민트 띠"],["candy","사탕 띠"],["night","밤하늘"],["gold","황금"]]}};
-var ACHN={bw_turkey:"업적 ‘터키!’",bw_200:"업적 ‘이백 점’"};
-var SLOT={bball:"ball",blane:"lane",bpin:"pin"},BASEL={ball:"classic",lane:"classic",pin:"classic"};
+  pin:{kind:"bpin",list:[["classic","기본 핀"],["mint","민트 띠"],["candy","사탕 띠"],["night","밤하늘"],["gold","황금"]]},
+  fx:{kind:"bfx",list:[["classic","기본 터짐"],["petal","꽃잎"],["bubble","비눗방울"],["snow","눈송이"],["star","별무리"],["gold","금가루"]]}};
+var ACHN={bw_turkey:"업적 ‘터키!’",bw_200:"업적 ‘이백 점’",bw_clean:"업적 ‘빈틈없는 열 칸’"};
+var SLOT={bball:"ball",blane:"lane",bpin:"pin",bfx:"fx"},BASEL={ball:"classic",lane:"classic",pin:"classic",fx:"classic"};
 function known(tab,k){return CAT[tab].list.some(function(x){return x[0]===k;});}
 var LK={},SHOP={tab:"ball",sel:{},by:{},owned:{},eq:Object.assign({},BASEL),bal:null,busy:false,arm:null};
 function rowsToLooks(rows){(rows||[]).forEach(function(r){var t=SLOT[r.slot],k=r.data&&r.data.k;if(!t||!known(t,k))return;(LK[r.user_id]=LK[r.user_id]||{})[t]=k;});}
@@ -468,7 +487,7 @@ function myLookLoad(){
 function shopLoad(){
   if(NODB) return Promise.resolve();
   return N.sb().then(function(c){
-    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["bball","blane","bpin"])];
+    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["bball","blane","bpin","bfx"])];
     if(acct) jobs.push(rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{}).then(null,function(){});})
       .then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;}),myLookLoad()]);}));
     return Promise.all(jobs);
@@ -490,9 +509,13 @@ function shopState(t,k){
   if(d.lv) return {st:"rew",txt:"레벨 "+d.lv+" 보상",it:it};
   return {st:"buy",txt:it.price+"P",it:it};
 }
-function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin},COLORS[1]);}
-function lookThrow(){if(BV.busy())return;var in_={x:.06,ang:0,spd:7.4,spin:0};BV.play(in_,1023,null,function(){if(!$("look").hidden)BV.ready2(1023);});}
+function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin,fx:SHOP.sel.fx},COLORS[1]);}
+/* 굴려 보기에서는 이펙트가 보이도록 스트라이크가 나는 자리에서 굴립니다 */
+var skX=null;
+function strikeX(){if(skX!=null)return skX;for(var x=.08;x<.13;x+=.01)if(PH.run({x:x,ang:0,spd:7.5,spin:0},1023).up===0)return skX=x;return skX=.1;}
+function lookThrow(){if(BV.busy())return;var in_={x:strikeX(),ang:0,spd:7.5,spin:0};BV.play(in_,1023,null,function(){if(!$("look").hidden)BV.ready2(1023);});}
 function swatch(t,k){
+  if(t==="fx"){var f=BV.FXS[k];return f?"radial-gradient(circle at 30% 35%,"+f.col[0]+" 0 14%,transparent 15%),radial-gradient(circle at 68% 30%,"+f.col[1]+" 0 12%,transparent 13%),radial-gradient(circle at 55% 70%,"+(f.col[2]||f.col[0])+" 0 16%,transparent 17%),#1d1838":"url(../assets/bowling/fx/strike.webp) 50%/100%,#1d1838";}
   if(!(t==="ball"&&k==="classic"))return "url(../assets/bowling/"+t+"/"+k+".webp) "+(t==="ball"?"20% 70%/300%":t==="lane"?"50% 60%/180%":"50% 35%/220%");
   var a=t==="ball"?BV.BALLS[k]:t==="lane"?BV.LANES[k]:BV.PINS[k];
   if(t==="ball")return "radial-gradient(circle at 35% 30%,#fff8,transparent 40%),linear-gradient(135deg,"+(a.base||COLORS[1])+" 45%,"+a.swirl[0]+" 55%,"+(a.swirl[1]||a.base)+")";
@@ -571,13 +594,15 @@ function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRe
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("bowling");sndLabel();
-BV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+var viewReady=BV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vc:vc,vn:vn,ack:ack,local:local};},srv:function(){return sv;},me:me,stats:stats};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
+/* ?look=1: 다른 게임의 상점에서 건너온 사람에게 꾸미기를 바로 열어 줍니다 */
+if(Q.has("look")&&!h0) Promise.all([viewReady,N.account().then(null,function(){})]).then(function(){if(!G&&!$("home").hidden)setTimeout(lookOpen,0);});
 /* 칭호·닉네임 효과를 불러오면 다시 그림 */
 window.addEventListener("g3deco",function(){try{paint();}catch(e){}});
 })();

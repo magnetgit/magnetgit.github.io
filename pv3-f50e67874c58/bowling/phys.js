@@ -1,14 +1,17 @@
 /* 볼링 물리: 공과 핀. 화면을 모릅니다(그리기는 view.js). cannon-es 0.20 을 씁니다.
    좌표(m): x 는 레인 가로(가운데 0, 오른쪽 +), y 는 위, z 는 레인 방향(파울 라인 0, 핀 쪽이 -).
-   던지기 입력 in = {x:놓는 자리(-0.45~0.45), ang:방향(라디안, 오른쪽 +), spd:속도(m/s), spin:회전(-1~1, + 면 오른쪽으로 휨)}
+   던지기 입력 in = {x:놓는 자리(-0.45~0.45), ang:방향(라디안, 오른쪽 +), spd:속도(m/s), spin:회전(-1~1, + 면 오른쪽으로 휨), w:공 무게 번호(1 가벼움 ~ 5 무거움)}
    공은 핀 앞까지는 식으로 굴리고(휘는 것 포함), 핀 가까이에서부터 물리로 넘깁니다 → 어느 기기에서나 같은 길로 굴러갑니다.
    핀이 쓰러지는 계산은 기기마다 아주 조금 다를 수 있으므로, 결과(서 있는 핀)는 던진 사람 기기의 값을 씁니다. */
 (function(root){
 "use strict";
 var C=null;
-var L={len:18.29,half:0.5334,gut:0.24,ballR:0.1085,ballM:6.8,pinH:0.381,pinM:1.5,rowD:0.264,gap:0.1524,
-       hookFrom:-10.5,hook:1.15,hand:-16.9,dt:1/120,maxT:7,
+var L={len:18.29,half:0.5334,gut:0.24,ballR:0.1085,pinH:0.381,pinM:1.5,rowD:0.264,gap:0.1524,
+       hookFrom:-10.5,hand:-16.9,dt:1/120,maxT:7,
        pinRT:0.030,pinRB:0.036,belly:0.058,fPF:0.15,rPF:0.25,fBP:0.12,rBP:0.55,fPP:0.2,rPP:0.5,angD:0.03,linD:0.01};
+/* 공 무게 다섯 가지. lb 이름, m 무게, sp 빠르기 배율, hk 휘는 힘, r 핀을 튕겨 내는 힘. 무거울수록 세게 밀지만 느리고 덜 휩니다.
+   3번(12파운드)이 무게를 넣기 전의 공과 똑같습니다. m 은 게임에서 차이가 느껴지도록 실제 무게보다 벌려 둔 값입니다 */
+var WT={1:{lb:8,m:3.5,sp:1.10,hk:1.70,r:.35},2:{lb:10,m:5,sp:1.05,hk:1.42,r:.45},3:{lb:12,m:6.8,sp:1,hk:1.15,r:.55},4:{lb:14,m:9.5,sp:.94,hk:.86,r:.70},5:{lb:16,m:13,sp:.88,hk:.60,r:.85}};
 var SPOT=[]; (function(){var rows=[[0],[-1,1],[-2,0,2],[-3,-1,1,3]];for(var r=0;r<4;r++)for(var k=0;k<rows[r].length;k++)SPOT.push({x:rows[r][k]*L.gap,z:-L.len-r*L.rowD});})();
 function load(){
   if(C) return Promise.resolve(C);
@@ -16,11 +19,11 @@ function load(){
 }
 function clampIn(i){
   function c(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):0;}
-  return {x:c(i.x,-0.45,0.45),ang:c(i.ang,-0.12,0.12),spd:c(i.spd,4,9.5)||7,spin:c(i.spin,-1,1)};
+  return {x:c(i.x,-0.45,0.45),ang:c(i.ang,-0.12,0.12),spd:c(i.spd,4,9.5)||7,spin:c(i.spin,-1,1),w:WT[i.w]?+i.w:3};
 }
 /* 식으로 굴리는 구간의 한 걸음. st={x,z,vx,vz,gutter} */
 function roll(st,in_,dt){
-  if(!st.gutter&&st.z<L.hookFrom) st.vx+=in_.spin*L.hook*dt;
+  if(!st.gutter&&st.z<L.hookFrom) st.vx+=in_.spin*WT[in_.w].hk*dt;
   st.x+=st.vx*dt;st.z+=st.vz*dt;
   if(!st.gutter&&Math.abs(st.x)>L.half){st.gutter=true;st.vx=0;st.x=(st.x>0?1:-1)*(L.half+L.gut/2);}
 }
@@ -29,8 +32,8 @@ function make(up){
   var w=new C.World({gravity:new C.Vec3(0,-9.82,0)});
   w.solver.iterations=14;w.allowSleep=false;
   var mFloor=new C.Material("floor"),mPin=new C.Material("pin"),mBall=new C.Material("ball"),mWall=new C.Material("wall");
-  function cm(a,b,f,r){w.addContactMaterial(new C.ContactMaterial(a,b,{friction:f,restitution:r}));}
-  cm(mPin,mFloor,L.fPF,L.rPF);cm(mBall,mFloor,0.05,0.1);cm(mBall,mPin,L.fBP,L.rBP);cm(mPin,mPin,L.fPP,L.rPP);cm(mPin,mWall,0.3,0.3);cm(mBall,mWall,0.2,0.1);
+  function cm(a,b,f,r){var k=new C.ContactMaterial(a,b,{friction:f,restitution:r});w.addContactMaterial(k);return k;}
+  cm(mPin,mFloor,L.fPF,L.rPF);cm(mBall,mFloor,0.05,0.1);var bp=cm(mBall,mPin,L.fBP,L.rBP);cm(mPin,mPin,L.fPP,L.rPP);cm(mPin,mWall,0.3,0.3);cm(mBall,mWall,0.2,0.1);
   var floor=new C.Body({mass:0,material:mFloor});floor.addShape(new C.Plane());floor.quaternion.setFromEuler(-Math.PI/2,0,0);w.addBody(floor);
   function wall(x,y,z,hx,hy,hz){var b=new C.Body({mass:0,material:mWall});b.addShape(new C.Box(new C.Vec3(hx,hy,hz)));b.position.set(x,y,z);w.addBody(b);}
   var zc=-L.len-0.6;
@@ -43,11 +46,12 @@ function make(up){
     b.addShape(new C.Sphere(L.belly),new C.Vec3(0,-0.075,0));     /* 배 부분 */
     b.position.set(SPOT[i].x,L.pinH/2+0.001,SPOT[i].z);w.addBody(b);pins.push(b);
   }
-  return {w:w,pins:pins,ball:null,mBall:mBall,st:null,in_:null,t:0,phase:"idle",still:0,up0:up};
+  return {w:w,pins:pins,ball:null,mBall:mBall,bp:bp,st:null,in_:null,t:0,phase:"idle",still:0,up0:up};
 }
 function throwBall(s,input){
   var i=clampIn(input);s.in_=i;s.t=0;s.phase="roll";s.still=0;
-  s.st={x:i.x,z:0,vx:i.spd*Math.sin(i.ang),vz:-i.spd*Math.cos(i.ang),gutter:false};
+  var v=i.spd*WT[i.w].sp;s.bp.restitution=WT[i.w].r;
+  s.st={x:i.x,z:0,vx:v*Math.sin(i.ang),vz:-v*Math.cos(i.ang),gutter:false};
 }
 /* 한 걸음(L.dt). 끝나면 phase 가 "done" */
 function step(s){
@@ -57,7 +61,7 @@ function step(s){
     roll(s.st,s.in_,L.dt);
     if(s.st.z<=L.hand){
       if(s.st.gutter){s.phase="gutter";return;}
-      var b=new C.Body({mass:L.ballM,material:s.mBall,linearDamping:0.01,angularDamping:0.05});
+      var b=new C.Body({mass:WT[s.in_.w].m,material:s.mBall,linearDamping:0.01,angularDamping:0.05});
       b.addShape(new C.Sphere(L.ballR));b.position.set(s.st.x,L.ballR,s.st.z);
       b.velocity.set(s.st.vx,0,s.st.vz);b.angularVelocity.set(s.st.vz/L.ballR,0,-s.st.vx/L.ballR);
       s.w.addBody(b);s.ball=b;s.phase="hit";
@@ -87,12 +91,14 @@ function run(input,up){
 }
 /* 봇의 던지기. lv 1 쉬움 2 보통 3 어려움. up 을 보고 남은 핀 쪽을 겨눕니다 */
 var BSIG={1:[0.17,0.020],2:[0.085,0.010],3:[0.028,0.003]};
+/* 봇이 쓰는 공 무게 [첫 공, 남은 핀] */
+var BW={1:[3,2],2:[4,2],3:[5,3]};
 function botInput(up,lv,rnd){
   function g(){var u=Math.max(1e-9,rnd()),v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
   var tx=0.05,n=0,sx=0;
   if(up!==1023){for(var k=0;k<10;k++)if(up>>k&1){sx+=SPOT[k].x;n++;}tx=n?sx/n:0;}
   var s=BSIG[lv]||BSIG[2];
-  return clampIn({x:tx+g()*s[0],ang:g()*s[1],spd:7.2+g()*0.4,spin:0});
+  return clampIn({x:tx+g()*s[0],ang:g()*s[1],spd:7.2+g()*0.4,spin:0,w:(BW[lv]||BW[2])[up===1023?0:1]});
 }
-root.BPHYS={L:L,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
+root.BPHYS={L:L,WT:WT,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
 })(typeof window!=="undefined"?window:globalThis);
