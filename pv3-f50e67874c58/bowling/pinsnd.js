@@ -1,11 +1,12 @@
 /* 볼링 핀 소리. 실제 볼링장·볼링핀 녹음(모두 CC0, assets/bowling/출처.md)을 파형별로 잘라 씁니다.
-   넘어진 개수에 맞는 묶음(one 1~2개, mid 3~5개, big 6개 이상)에서 그때그때 다른 조각을 뽑고, 높낮이·빠르기도 조금씩 달라집니다.
+   넘어진 개수에 맞는 묶음(one 1~2개, mid 3~5개, many 6~9개, strike 10개 모두)에서 그때그때 다른 조각을 뽑고, 높낮이·빠르기도 조금씩 달라집니다.
    여러 핀이 따로 부딪힌 때(phys.js 의 계산 결과)에는 작은 조각을 그 순간에 덧붙입니다. */
 (function(){
 "use strict";
 var URL="../assets/bowling/sfx/pins.wav";
 /* 조각: [시작 초, 길이 초, 크기 맞춤] */
-var CUT={"big":[[0.0139,1.15,0.74],[1.2349,1.15,0.96],[2.4769,1.6,0.94],[4.1879,1.75,0.91]],"mid":[[0.1869,0.8,0.66],[0.398,0.6,0.92],[1.4019,0.85,0.73],[1.6729,0.7,0.74],[1.7649,0.6,0.73],[2.5829,0.9,1.25],[3.0459,0.7,1.85],[4.3249,0.75,0.8],[4.6019,0.7,0.81]],"one":[[6.042,0.31,0.73],[6.422,0.31,0.75],[6.802,0.31,0.78],[7.182,0.31,0.78],[0.6439,0.3,2.02],[1.9929,0.3,1.06],[3.3059,0.28,2.36],[4.4689,0.13,1.11],[4.9849,0.2,1.65],[5.4519,0.3,1.4]]};
+/* strike = 스트라이크 녹음 두 개, many = 5.8초 녹음에서 두 번 나는 소리를 하나씩 나눈 것 */
+var CUT={"strike":[[0.0139,1.15,0.74],[1.2349,1.15,0.96]],"many":[[2.4769,1.6,0.94],[4.1879,1.75,0.91]],"mid":[[0.1869,0.8,0.66],[0.398,0.6,0.92],[1.4019,0.85,0.73],[1.6729,0.7,0.74],[1.7649,0.6,0.73],[2.5829,0.9,1.25],[3.0459,0.7,1.85],[4.3249,0.75,0.8],[4.6019,0.7,0.81]],"one":[[6.042,0.31,0.73],[6.422,0.31,0.75],[6.802,0.31,0.78],[7.182,0.31,0.78],[0.6439,0.3,2.02],[1.9929,0.3,1.06],[3.3059,0.28,2.36],[4.4689,0.13,1.11],[4.9849,0.2,1.65],[5.4519,0.3,1.4]]};
 var AC=null,out=null,buf=null,bytes=null,live=[],bag={};
 fetch(URL).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(a){bytes=a;if(AC)decode();},function(){});
 function decode(){if(!bytes||buf)return;var a=bytes;bytes=null;AC.decodeAudioData(a,function(b){buf=b;},function(){});}
@@ -20,6 +21,7 @@ function ensure(){
 }
 /* 뽑기: 묶음을 섞어 하나씩 다 쓴 뒤 다시 섞음. 방금 쓴 것이 바로 또 나오지 않음 */
 function draw(k){
+  if(CUT[k].length<3) return CUT[k][Math.floor(Math.random()*CUT[k].length)];      /* 두 개뿐이면 그때그때 아무거나 */
   var b=bag[k];
   if(!b||!b.q.length){
     var q=CUT[k].map(function(_,i){return i;}),i,j,t;for(i=q.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=q[i];q[i]=q[j];q[j]=t;}
@@ -41,7 +43,7 @@ function plan(n,ev){
     add(t0,"mid",.9+n*.07,x0,.05);
     rest.slice().sort(function(a,b){return b.a-a.a;}).slice(0,n-2).forEach(function(e){add(e.t,"one",.2+e.a*.35,e.x,.09);});
   }else{
-    add(t0,"big",n===10?1.1:.62+n*.04,x0,.04);
+    add(t0,n===10?"strike":"many",n===10?1.1:.62+n*.04,x0,.04);
     if(n===10&&Math.random()<.6) add(t0+.04+Math.random()*.08,"mid",.4,-x0,.06);    /* 스트라이크는 가끔 한 겹 더 */
     rest.filter(function(e){return e.t-t0>.7;}).slice(0,2).forEach(function(e){add(e.t,"one",.2+e.a*.3,e.x,.09);});
   }
