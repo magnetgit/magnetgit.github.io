@@ -6,7 +6,7 @@
 var T=null,ren,scene,cam,cv,W=1,H=1,dirty=true,pad={top:120,bot:120,right:0};
 var dice=[],rings=[],cup,cupGrp,feltMat,rimMat,anims=[],pickCb=null,rollCb=null,cur=null,lastKey="",C=null,PH=null,world=null,mode="idle",play=null,acc=0,lastT=0,R=[],spots=[],cupPose=null,rattleT=0,landT=0,queued=null;
 var K=window.YPHYS,DS=K.DS,TW=K.TW,TD=K.TD,CUP=K.CUP,Y0=-.02,KEEPZ=TD/2+1.5,KEEPY=-.5+DS/2;
-var LOOK={dice:null,felt:null},lookKey="";
+var LOOK={dice:null,felt:null},lookKey="",FELT=null,floorM=null,BACKDROP=false;
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
 function rng(s){return function(){s=(s*9301+49297)%233280;return s/233280;};}
@@ -125,7 +125,7 @@ function build(){
   scene.add(new T.HemisphereLight(0xfff2de,0x3a2a1e,1.2));
   var l=new T.DirectionalLight(0xffe8c8,2.2);l.position.set(-5,15,7);l.castShadow=true;l.shadow.mapSize.set(1024,1024);
   var s=l.shadow.camera;s.left=-10;s.right=10;s.top=9;s.bottom=-9;s.far=40;l.shadow.bias=-.0008;l.shadow.normalBias=.03;scene.add(l);
-  var tb=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({map:woodTex(),roughness:.7}));tb.rotation.x=-Math.PI/2;tb.position.y=-.5;tb.receiveShadow=true;scene.add(tb);
+  floorM=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({map:woodTex(),roughness:.7}));floorM.rotation.x=-Math.PI/2;floorM.position.y=-.5;floorM.receiveShadow=true;scene.add(floorM);
   /* 주사위 판: 나무 테 + 펠트 */
   rimMat=new T.MeshStandardMaterial({color:"#5c3d22",roughness:.5});
   var outer=roundRect(TW+1.1,TD+1.1,.9),hole=roundRect(TW,TD,.6);outer.holes.push(hole);
@@ -162,8 +162,10 @@ function applyLook(force){
   var k=JSON.stringify(LOOK);if(!force&&k===lookKey)return;lookKey=k;
   var m=diceMats(LOOK.dice,LOOK.felt),old=dice[0].material;dice.forEach(function(d){d.material=m;});
   if(Array.isArray(old)&&old!==m&&!old.shared)old.forEach(function(x){if(x.map)x.map.dispose();x.dispose();});
-  if(feltMat.map)feltMat.map.dispose();feltMat.map=feltTex(LOOK.felt);feltMat.needsUpdate=true;
-  var f=LOOK.felt||{};rimMat.color.set(f.fx==="royal"||f.fx==="gold"?"#4a2a14":f.fx==="cyber"?"#1d2630":"#5c3d22");dirty=true;
+  if(FELT){FELT.dispose();FELT=null;}else if(feltMat.map)feltMat.map.dispose();
+  if(window.YFELT){FELT=window.YFELT.make(T,LOOK.felt);feltMat.map=FELT.tex;rimMat.color.set(FELT.rim);}
+  else{feltMat.map=feltTex(LOOK.felt);var f=LOOK.felt||{};rimMat.color.set(f.fx==="royal"||f.fx==="gold"?"#4a2a14":f.fx==="cyber"?"#1d2630":"#5c3d22");}
+  feltMat.needsUpdate=true;fxSync();dirty=true;
 }
 /* ── 자리 ── */
 function keepSpot(i){return [(i-2)*(DS+.62),KEEPZ];}
@@ -286,8 +288,27 @@ function playFrame(now){
   if(!play.pour&&play.t>K.PUSH_AT){play.pour=true;ev("pour");}
   while(play.hitI<rec.hit.length&&rec.hit[play.hitI]<=f){play.hitI++;if(now-landT>110){landT=now;ev("land");}}
   dirty=true;
+  fxTrailStep(now);
   if(f>=rec.F-1)endThrow();
 }
+/* ── 주사위 효과(dfx.js): 3D 위치를 화면 좌표로 바꿔 넘김 ── */
+var fxw=null,fxPrev={},fxT=0;
+function fxOn(){var d=LOOK.dice;return fxw&&window.YDFX&&d&&window.YDFX.has(d.fx)?d.fx:null;}
+function dScr(i){var v=dice[i].position.clone().project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
+function dUnit(){var a=new T.Vector3(0,.5+Y0,0).project(cam),b=new T.Vector3(DS,.5+Y0,0).project(cam);return Math.max(12,Math.abs(b.x-a.x)/2*W);}
+function fxAuraEls(){
+  if(mode!=="idle"||anims.length)return [];
+  var u=dUnit(),out=[];dice.forEach(function(d,i){var ps=d.position;if(world&&world.inCup(cupPose||K.REST,[ps.x,ps.y-Y0,ps.z]))return;var p=dScr(i);out.push( {isConnected:true,style:{visibility:""},parentNode:fxw,offsetLeft:p[0],offsetTop:p[1],offsetWidth:u});});return out;
+}
+function fxSync(){var fx=fxOn();if(!fxw||!window.YDFX)return;if(fx)window.YDFX.aura(fxw,fx,fxAuraEls);else window.YDFX.stop(fxw);}
+function fxTrailStep(now){
+  var fx=fxOn();if(!fx||!play)return;var dt=fxT?(now-fxT)/1000:0;fxT=now;if(dt<=0||dt>.2)return;
+  var rec=play.rec,u=dUnit();
+  for(var k=0;k<rec.n;k++){var i=rec.idx[k],ps=dice[i].position;
+    if(world&&cupPose&&world.inCup(cupPose,[ps.x,ps.y-Y0,ps.z])){fxPrev[i]=null;continue;}
+    var p=dScr(i),o=fxPrev[i];fxPrev[i]=p;if(o)window.YDFX.trail(fxw,fx,"d"+i,p[0],p[1],o[0],o[1],dt,u);}
+}
+function fxLandAll(idx){var fx=fxOn();fxPrev={};fxT=0;if(!fx)return;var u=dUnit();idx.forEach(function(i){var p=dScr(i);window.YDFX.burst(fxw,fx,p[0],p[1],u);});}
 function abortThrow(){
   /* 답이 오지 않음: 흔들던 상태로 되돌림 */
   var s=play.snap;play=null;world.restore(s);mode="shake";lastT=performance.now();
@@ -306,7 +327,8 @@ function endThrow(){
       fix.push({i:i,to:np,q:fq});spots[i]={p:np,q:fq,ok:1,v:cur.d[i]};taken.push(np);
     }else{spots[i]={p:[pp[0],.5,pp[2]],q:q,ok:1,v:cur.d[i]};taken.push(pp);}
   }
-  var done=function(){placeAll(cur);ev("settle");if(p.cb)p.cb();};
+  var landed=[];for(k=0;k<n;k++)landed.push(rec.idx[k]);
+  var done=function(){placeAll(cur);fxLandAll(landed);ev("settle");if(p.cb)p.cb();};
   if(fix.length){moveDice(fix,300*YV.speed,.9,0);anim(300*YV.speed,function(){},done);}else done();
 }
 /* 붙잡기 바뀜: 주사위가 앞쪽 칸으로 가거나 판 위 제자리로 돌아감 */
@@ -377,6 +399,7 @@ function frame(now){
     var p=world.pose;setCup(p);
     if(hits&&now-rattleT>110){rattleT=now;ev("rattle");}
   }else if(mode==="throw"&&play) playFrame(now);
+  if(FELT&&FELT.anim&&!document.hidden&&FELT.tick(now/1000))dirty=true;
   if(dirty){dirty=false;ren.render(scene,cam);YV.frames++;}
 }
 function copy(st){var c=JSON.parse(JSON.stringify(st));c.sh=c.sh?1:0;return c;}
@@ -387,9 +410,10 @@ var YV={
     return Promise.all([import("three"),import("cannon-es")]).then(function(m){
       T=m[0];C=m[1];YV.T=T;PH=K.make(C);world=PH.World();YV.C=C;YV.PH=PH;
       AX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(function(a){return new T.Vector3(a[0],a[1],a[2]);});
-      ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
+      ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
       ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
-      build();layout();cv.addEventListener("pointerdown",tap);window.addEventListener("resize",layout);requestAnimationFrame(frame);
+      fxw=document.createElement("div");fxw.id="fxw";fxw.style.cssText="position:fixed;inset:0;pointer-events:none;overflow:hidden";cv.parentNode.insertBefore(fxw,cv.nextSibling);
+      build();layout();if(BACKDROP)YV.setBackdrop(true);cv.addEventListener("pointerdown",tap);window.addEventListener("resize",layout);requestAnimationFrame(frame);
       if(YV.onReady)YV.onReady();
     });
   },
@@ -398,6 +422,8 @@ var YV={
   busy:function(){return anims.length>0||mode==="toShake"||(mode==="throw"&&!!play&&!!play.vals);},
   shaking:function(){return mode==="shake"||mode==="toShake"||(mode==="throw"&&!!play&&!play.vals);},
   setPad:function(t,b,r){r=r||0;if(pad.top===t&&pad.bot===b&&pad.right===r)return;pad.top=t;pad.bot=b;pad.right=r;if(ren)layout();},
+  /* 라운지 장면 테마: 나무 바닥을 걷고 뒤의 장면이 보이게 */
+  setBackdrop:function(on){BACKDROP=!!on;if(!ren){return;}floorM.visible=!on;scene.background=on?null:new T.Color("#21170f");ren.setClearColor(0x000000,on?0:1);dirty=true;},
   setLook:function(look){LOOK={dice:look&&look.dice||null,felt:look&&look.felt||null};if(ren)applyLook(false);},
   /* 점수판 하나 보이기. key 가 바뀌면(다른 사람 판, 새 판) 바로 놓음. 같은 판이면 흔들기·던지기·취소·붙잡기·점수 적기를 장면으로 */
   show:function(st,key,cb){
