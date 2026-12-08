@@ -249,10 +249,11 @@ function paint(){
   show("play");paintPlay();
 }
 function paintRoom(){
-  var host=G.host===me,n=G.players.length;
+  var host=G.host===me,n=G.players.length,pk=G.players.map(function(p){return p.u||"";}).join();
+  if(pk!==roomLookKey){roomLookKey=pk;fetchLooks();}
   $("rCode").textContent=G.solo?"봇전":G.code;$("bCopy").hidden=!!G.solo;
   $("rPlayers").innerHTML=G.players.map(function(p){
-    var r='<div class="p"><span class="dot" style="background:'+(p.bot?"#8aa":"#f2b63c")+'"></span><span class="nm">'+esc(p.name)+'</span>';
+    var r='<div class="p"><span class="dot" style="background:'+(p.bot?"#8aa":"#f2b63c")+'"></span><span class="nm">'+nameHTML(p.id,p.name,true)+'</span>';
     if(p.bot){
       if(host) r+='<select data-bot="'+esc(p.id)+'">'+[1,2,3].map(function(l){return '<option value="'+l+'"'+(p.bot===l?" selected":"")+'>'+LVN[l]+'</option>';}).join("")+'</select><button class="x" data-del="'+esc(p.id)+'" aria-label="봇 빼기">×</button>';
       else r+='<small>봇 · '+LVN[p.bot]+'</small>';
@@ -336,7 +337,7 @@ function paintPlay(){
     var p=OV.seatAt(i);if(!p) return;
     var cnt=s.counts[id]||0,out=s.out[id],me_=id===me;
     if(me_&&meIn) return;
-    h+='<div class="tag'+(caught&&s.turn===id&&!s.over?" on":"")+(out?" out":"")+'" style="left:'+Math.round(p[0])+'px;top:'+Math.round(p[1])+'px"><b>'+esc(nm(id))+'</b><span>'+(out?"파산":cnt+"장")+(s.called[id]?" · 라스트!":"")+'</span></div>';
+    h+='<div class="tag'+(caught&&s.turn===id&&!s.over?" on":"")+(out?" out":"")+'" style="left:'+Math.round(p[0])+'px;top:'+Math.round(p[1])+'px">'+(titleOf(lookOfId(id))?'<i>'+titleOf(lookOfId(id))+'</i>':'')+'<b>'+nameHTML(id)+'</b><span>'+(out?"파산":cnt+"장")+(s.called[id]?" · 라스트!":"")+'</span></div>';
   });
   var tg=$("tags");if(tg._h!==h){tg._h=h;tg.innerHTML=h;}
   /* 가운데 알림: 공격 장수, 바뀐 무늬, 덱 장수 */
@@ -399,7 +400,7 @@ function openSheet(){
   var f=G.fin||[];if(!f.length) return;
   $("mTitle").textContent="결과 · 1등 "+nm(f[0].id);
   $("mBody").innerHTML='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>남은 카드</th></tr></thead><tbody>'+f.map(function(r){
-    return '<tr'+(r.id===me?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm">'+esc(r.name)+(r.bot?' <small class="dim">봇</small>':"")+'</td><td class="num">'+(r.bust?"파산":r.cards+"장")+'</td></tr>';
+    return '<tr'+(r.id===me?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm">'+nameHTML(r.id,r.name)+(r.bot?' <small class="dim">봇</small>':"")+'</td><td class="num">'+(r.bust?"파산":r.cards+"장")+'</td></tr>';
   }).join("")+'</tbody></table></div><p class="dim" id="recNote">'+recNote()+'</p>';
   var b=G.host===me?'<button class="btn pri" id="mAgain">한 판 더</button>':'<p class="dim" style="flex:1 1 100%">방장이 다시 시작하기를 기다리는 중입니다.</p>';
   if(tut) b='<button class="btn pri" id="mTutEnd">튜토리얼 마치기</button>';
@@ -461,7 +462,9 @@ function recOpen(){
   if(tab!=="rank"&&tab!=="ach"&&!acct){none("로그인하면 내 전적이 남습니다.");return;}
   if(tab==="rank") rpc("oc_leaderboard",{period:per}).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없어요. 로그인한 친구들과 한 판 해 보세요! (로그인한 사람 2명 이상인 판만 들어가요)");
-    put('<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>1등</th><th>판</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+esc(r.name)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+Number(r.avg_rank).toFixed(1)+'</td></tr>';}).join("")+'</tbody></table>');
+    put('<table class="sheet"><thead><tr><th>#</th><th>이름</th><th>1등</th><th>판</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm" data-u="'+esc(r.user_id)+'">'+nickOf(r.name,LK[r.user_id])+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+Number(r.avg_rank).toFixed(1)+'</td></tr>';}).join("")+'</tbody></table>');
+  var need=a.map(function(r){return r.user_id;}).filter(function(u){return u&&!LK[u];});
+    if(need.length&&!NODB)rpc("oc_looks_of",{ids:need}).then(function(rows){rowsToLooks(rows);var bx=$("recBox");if(bx)Array.prototype.forEach.call(bx.querySelectorAll("[data-u]"),function(td){var r=a.filter(function(x){return x.user_id===td.dataset.u;})[0];if(r)td.innerHTML=nickOf(r.name,LK[r.user_id]);});},function(){});
   },fail);
   else if(tab==="hist") rpc("oc_profile",{uid:acct.uid}).then(function(o){
     o=o||{games:0,wins:0,recent:[]};var rec=o.recent||[];
@@ -487,14 +490,19 @@ function recOpen(){
 }
 
 /* ───── 꾸미기 (카드 뒷면·앞면). 지금 원카드 상점과 같은 물건·같은 장착 자리 ───── */
-var lookFor=null,SHOP={tab:"cback",items:[],owned:{},eq:{cback:null,cface:null},bal:null,busy:false,arm:null,sel:{}};
-function rowsToLooks(rows){(rows||[]).forEach(function(r){LK[r.user_id]={back:r.cback&&typeof r.cback==="object"?r.cback:null,face:r.cface&&typeof r.cface==="object"?r.cface:null};});}
+var roomLookKey=null,lookFor=null,SHOP={tab:"cback",items:[],owned:{},eq:{cback:null,cface:null},bal:null,busy:false,arm:null,sel:{}};
+function rowsToLooks(rows){(rows||[]).forEach(function(r){var ob=function(x){return x&&typeof x==="object"?x:null;};LK[r.user_id]={back:ob(r.cback),face:ob(r.cface),nick:ob(r.nick),title:ob(r.title)};});}
+/* 칭호·닉네임 효과: 라운지와 같은 모양(nk.css). 값은 서버 물건 data 그대로 */
+var HEXC=/^#[0-9a-f]{6}$/i,TIERS={plain:1,silver:1,gold:1,legend:1,god:1};
+function nickOf(name,lk){var n=lk&&lk.nick;if(!n)return esc(name);if(typeof n.fx==="string"&&/^[a-z0-9]{2,16}$/.test(n.fx))return '<span class="nk nk-'+n.fx+'">'+esc(name)+'</span>';return HEXC.test(n.c||"")?'<span class="nk" style="color:'+n.c+'">'+esc(name)+'</span>':esc(name);}
+function titleOf(lk){var t=lk&&lk.title;if(!t||typeof t.t!=="string")return "";var tx=esc(t.t.slice(0,16));return '<span class="ttl t-'+(TIERS[t.tier]?t.tier:"plain")+(typeof t.st==="string"&&/^[a-z0-9]{2,16}$/.test(t.st)?" ts-"+t.st:"")+'" data-t="'+tx+'">'+tx+'</span>';}
+function nameHTML(id,name,withTitle){var l=lookOfId(id);return nickOf(name==null?nm(id):name,l)+(withTitle?titleOf(l):"");}
 function fetchLooks(){
   if(NODB||!G) return;
   var ids=[];G.players.forEach(function(p){if(p.u&&ids.indexOf(p.u)<0)ids.push(p.u);});
   if(acct&&ids.indexOf(acct.uid)<0)ids.push(acct.uid);
   if(!ids.length) return;
-  rpc("oc_looks_of",{ids:ids}).then(function(rows){rowsToLooks(rows);OV._key=null;if(G&&G.phase!=="lobby"){var v=vn;paint();}},function(){});
+  rpc("oc_looks_of",{ids:ids}).then(function(rows){rowsToLooks(rows);OV._key=null;if(G){if(G.phase==="lobby")paintRoom();else paint();}},function(){});
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
@@ -709,7 +717,8 @@ OV.init($("cv")).then(function(){fitPad();homeDemo();paint();
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__oc={state:function(){return G;},eng:function(){return E;},hand:function(){return myHand;},view:function(){return {vg:vg,vn:vn,sent:sent,sel:sel};},me:me,tap:tapCard,act:act,room:function(){return room;},
-  stage:function(f){f(E,G);E.turnAt=Date.now();sync(G,Date.now());G.v++;room._publish();},plan:function(){return plan;}};
+  stage:function(f){f(E,G);E.turnAt=Date.now();sync(G,Date.now());G.v++;room._publish();},plan:function(){return plan;},
+  fakeLook:function(id,u,lk){var q=pl(id);if(q)q.u=u;LK[u]=lk;OV._key=null;paint();}};
 var h0=location.hash.replace("#","");
 function boot(){if(h0.length===5&&(!NODB||N.MODE==="bc"))joinRoom(h0);else{if(!restoreSolo())startWatch();}}
 if(window.G3PVLOCK){window.addEventListener("g3pvopen",boot);if(!(h0.length===5))setTimeout(function(){if(!window.G3PVLOCK&&!room)boot();},0);startWatch();}

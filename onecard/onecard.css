@@ -56,3 +56,5 @@ body.playing #g3cBtn{bottom:calc(var(--handH,0px) + 60px)}
 .lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
 .lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+#tags .tag i{display:block;font-style:normal;line-height:1;margin-bottom:2px}#tags .tag .ttl{margin:0;font-size:10px}
+.plist .p .nm .ttl{margin-left:6px}
