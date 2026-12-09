@@ -192,7 +192,7 @@ function drawTrail(b){
   pa.needsUpdate=ca.needsUpdate=ua.needsUpdate=true;
 }
 function placeBall(b){
-  var d=Math.hypot(cam.position.x-b.x,cam.position.y-b.y,cam.position.z-b.z),k=Math.max(GV.big?2:1,d*.075),sunk=!!(b.sim&&b.sim.s.sunk);
+  var d=Math.hypot(cam.position.x-b.x,cam.position.y-b.y,cam.position.z-b.z),k=Math.max(GV.big?2:1,Math.min(d*.05,6)),sunk=!!(b.sim&&b.sim.s.sunk);
   if(sunk)k=GV.big?2:1;
   b.m.position.set(b.x,b.y+.045*k,b.z);b.m.scale.setScalar(k);
   var h=C?C.h(b.x,b.z):0;b.sh.position.set(b.x,Math.max(h,0)+.015,b.z);b.sh.scale.setScalar(k);
