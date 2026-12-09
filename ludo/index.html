@@ -24,7 +24,7 @@
     <button id="bSnd0" class="btn sm ghost"></button>
     <button id="bRule" class="btn sm ghost">규칙 보기</button>
     <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
-    <button id="bLook" class="btn sm ghost">꾸미기</button>
+    <button id="bLook" class="btn sm ghost">상점</button>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
@@ -76,7 +76,7 @@
 </section>
 
 <section id="look" hidden>
-  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
     <div id="lkTabs" class="lkTabs"><button data-t="board">말판</button><button data-t="token">말</button></div>
     <div id="lkList" class="lkList"></div>
@@ -97,10 +97,12 @@
 <script src="../g3kit/stickers.js?v=1208-0252"></script>
 <script src="../g3kit/deco.js?v=1208-nm-live"></script>
 <script src="../g3kit/chat.js?v=1208-deco-live"></script>
-<script src="view.js?v=1208-idle"></script>
+<script src="../g3kit/gpu.js?v=1209-gpu-live"></script>
+<script src="view.js?v=1209-gpu-live"></script>
 <script src="game.js?v=1208-watch-live2"></script>
 <script src="../g3kit/acct.js?v=1208-rgw-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"ludo",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>

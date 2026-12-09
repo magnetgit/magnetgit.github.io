@@ -40,7 +40,7 @@ function build(){
   hs=new T.Scene();hcam=new T.OrthographicCamera(0,1,0,-1,-1000,1000);hcam.position.z=500;
   geo=new T.PlaneGeometry(CWW,CHH);
   scene.add(new T.HemisphereLight("#fff1dc","#3a2a1c",1.6));
-  var sun=new T.DirectionalLight("#fff3e0",2.0);sun.position.set(-4,14,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  var sun=new T.DirectionalLight("#fff3e0",2.0);sun.position.set(-4,14,7);sun.castShadow=true;sun.shadow.mapSize.setScalar(G3GPU.shadow(1024));
   var sc=sun.shadow.camera;sc.left=-9;sc.right=9;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=40;sun.shadow.bias=-.0008;scene.add(sun);
   /* 바닥·탁자 */
   var floor=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({color:"#2a1d14",roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.4;floor.receiveShadow=true;scene.add(floor);
@@ -191,7 +191,7 @@ function fit(){
   hcam.left=0;hcam.right=W;hcam.top=0;hcam.bottom=-H;hcam.updateProjectionMatrix();
   layoutHand();dirty=true;
 }
-function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);HB=Math.round(Math.min(220,Math.max(130,H*.27)));ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);fit();if(OV.onLayout)OV.onLayout();}
+function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);HB=Math.round(Math.min(220,Math.max(130,H*.27)));ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);fit();if(OV.onLayout)OV.onLayout();}
 var lastA=0;
 function frame(now){
   requestAnimationFrame(frame);
@@ -202,16 +202,16 @@ function frame(now){
   if(stepHand(now)) dirty=true;
   /* 화살표와 차례 빛은 천천히(초당 30번만 그림) */
   /* 첫 화면(판 밖)에서는 탁자가 패널 뒤에 가려 있으니 돌리지 않음: 쉬는 동안 GPU·배터리 아낌 */
-  if(now-lastA>33&&(document.body.classList.contains("playing")||document.body.classList.contains("looking"))){lastA=now;ringG.rotation.y-=OV.dir*.004;if(glow.visible)glow.material.opacity=.16+.08*(1-Math.cos(now/700))/2;dirty=true;}
-  if(dirty){dirty=false;ren.autoClear=true;ren.render(scene,cam);ren.autoClear=false;ren.clearDepth();ren.render(hs,hcam);OV.frames++;}
+  if(now-lastA>(G3GPU.soft?90:33)&&(document.body.classList.contains("playing")||document.body.classList.contains("looking"))){lastA=now;ringG.rotation.y-=OV.dir*.004;if(glow.visible)glow.material.opacity=.16+.08*(1-Math.cos(now/700))/2;dirty=true;}
+  if(dirty&&G3GPU.go(now)){dirty=false;ren.autoClear=true;ren.render(scene,cam);ren.autoClear=false;ren.clearDepth();ren.render(hs,hcam);OV.frames++;}
 }
 var OV={
   frames:0,dir:1,onLayout:null,
   init:function(el){
     cv=el;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
-      ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.outputColorSpace=T.SRGBColorSpace;
+      ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;G3GPU.tune(ren,T);
       build();layout();cv.addEventListener("pointerdown",tap);window.addEventListener("resize",layout);requestAnimationFrame(frame);
     });
   },

@@ -46,6 +46,7 @@ function step(s){
   if(s.t>40){fin(s,"ok");return;}
   if(C.out(s.x,s.z)){fin(s,"ob");return;}
   var h,sf;
+  if(s.inCup){cupStep(s);return;}
   if(s.air){
     var rx=s.vx-s.wx,ry=s.vy,rz=s.vz-s.wz,v=Math.sqrt(rx*rx+ry*ry+rz*rz)||1e-6,hv=Math.hypot(rx,rz)||1e-6;
     var dec=Math.exp(-s.t/6),lf=.0024*s.spin*dec*v,sd=.0024*s.side*dec*v,ux=rx/hv,uz=rz/hv,sy=ry/v,cy=hv/v;
@@ -67,6 +68,7 @@ function step(s){
     /* 깃대 */
     if(!s.pole&&s.y-h<2.2&&Math.hypot(s.x-C.pin.x,s.z-C.pin.z)<.22){s.pole=true;s.vx*=.22;s.vz*=.22;s.vy*=.4;s.ev.push("pole");}
     if(s.y<=h&&s.vy<C0(C,s)){
+      if(Math.hypot(s.x-C.pin.x,s.z-C.pin.z)<(s.cup||CUP)*.85){s.air=false;s.inCup=true;s.dep=0;s.cv=Math.max(0,-s.vy);s.vx*=.5;s.vz*=.5;s.vy=0;if(!s.land)s.land={x:s.x,z:s.z};return;}   /* 바로 구멍으로 */
       sf=C.surf(s.x,s.z);
       if(!s.land)s.land={x:s.x,z:s.z};
       if(sf===K.OB){fin(s,"ob");return;}
@@ -91,16 +93,28 @@ function step(s){
   if(sp<=mu*DT*1.2){s.vx=s.vz=0;fin(s,"ok");return;}
   s.vx+=(sx-mu*s.vx/sp)*DT;s.vz+=(sz-mu*s.vz/sp)*DT;
   var ox=s.x,oz=s.z;s.x+=s.vx*DT;s.z+=s.vz*DT;s.y=C.h(s.x,s.z);
-  var bx=s.x-ox,bz=s.z-oz,q=bx*bx+bz*bz,pt=q?((C.pin.x-ox)*bx+(C.pin.z-oz)*bz)/q:0;pt=pt<0?0:pt>1?1:pt;
-  if(Math.hypot(C.pin.x-ox-bx*pt,C.pin.z-oz-bz*pt)<(s.cup||CUP)){
-    if(sp<(s.cup?3.2:2.3)){s.x=C.pin.x;s.z=C.pin.z;s.ev.push("hole");fin(s,"hole");return;}
-    if(!s.lip){s.lip=true;s.vx*=.6;s.vz*=.6;s.ev.push("lip");}
+  if(Math.hypot(s.x-C.pin.x,s.z-C.pin.z)<(s.cup||CUP)){s.inCup=true;s.dep=0;s.cv=0;}
+}
+/* 구멍 위: 받쳐 주는 땅이 없어 떨어집니다. 건너편에 닿기 전에 공 반쯤 빠지면 벽에 갇혀 바닥까지, 덜 빠졌으면 테두리를 넘어 나갑니다 */
+function cupStep(s){
+  var C=s.C,R=s.cup||CUP,rb=R*.3,fl=R*1.1,dx,dz,d,vr;
+  s.cv+=G*DT;s.dep+=s.cv*DT;s.x+=s.vx*DT;s.z+=s.vz*DT;
+  dx=s.x-C.pin.x;dz=s.z-C.pin.z;d=Math.hypot(dx,dz);
+  if(s.dep>=fl){s.dep=fl;s.cv=s.cv>.6?-s.cv*.3:0;s.vx*=.97;s.vz*=.97;}
+  if(!s.sunk&&s.dep>rb){s.sunk=s.t;s.ev.push("hole");}
+  if(s.sunk){
+    if(d>R-rb){dx/=d;dz/=d;vr=s.vx*dx+s.vz*dz;if(vr>0){s.vx-=dx*vr*1.4;s.vz-=dz*vr*1.4;}s.x=C.pin.x+dx*(R-rb);s.z=C.pin.z+dz*(R-rb);}
+    s.y=C.h(C.pin.x,C.pin.z)-s.dep;
+    if(s.t-s.sunk>.7)fin(s,"hole");
+    return;
   }
+  s.y=C.h(s.x,s.z)-s.dep;
+  if(d>=R){var f=Math.max(0,Math.min(1,s.dep/rb));s.vx*=1-.4*f;s.vz*=1-.4*f;s.inCup=false;s.y=C.h(s.x,s.z);if(f>.15&&!s.lip){s.lip=true;s.ev.push("lip");}}
 }
 function C0(C,s){var g=C.grad(s.x,s.z);return s.vx*g[0]+s.vz*g[1]+.01;}   /* 땅 쪽으로 움직일 때만 부딪힘 */
 function run(C,from,in_,wind){var s=start(C,from,in_,wind);while(!s.done)step(s);return s;}
 /* ── 공 날리기 모드: 멈춰 있는 남의 공(rest=[{pi,x,z}])에 부딪치면 그 공이 날아갑니다. 공과 홀컵이 큽니다 ── */
-var BALLR=.42,BCUP=.3;
+var BALLR=.28,BCUP=.2;
 function startBump(C,from,in_,wind,rest){
   var s=start(C,from,in_,wind);s.cup=BCUP;
   /* rest 한 칸: {pi,x,z} 멈춘 공 / {…,in,fx,fz,t} 지금 날아가는 공(친 입력과 지난 시간) / {…,at} 조금 뒤에 x,z 에 멈출 공 */
@@ -137,9 +151,9 @@ function stepBump(s){
   for(i=0;i<g.bodies.length;i++){
     var b=g.bodies[i];if(b.done)continue;
     step(b);if(b.done)continue;live=true;
-    for(j=g.rest.length-1;j>=0;j--){var r=g.rest[j];if(Math.hypot(b.x-r.x,b.z-r.z)<BALLR&&Math.abs(b.y-b.C.h(r.x,r.z))<.6&&knock(b,r,g))g.rest.splice(j,1);}
+    for(j=g.rest.length-1;j>=0;j--){var r=g.rest[j];if(Math.hypot(b.x-r.x,b.z-r.z)<BALLR&&Math.abs(b.y-b.C.h(r.x,r.z))<.45&&knock(b,r,g))g.rest.splice(j,1);}
     /* 움직이는 남의 공. 티에서 막 친 공끼리는 안 부딪침 */
-    for(j=g.mov.length-1;j>=0;j--){var w=g.mov[j].m;if(Math.hypot(b.x-w.x,b.z-w.z)<BALLR&&Math.abs(b.y-w.y)<.6&&Math.hypot(w.x,w.z)>4&&knock(b,{pi:g.mov[j].pi,x:w.x,z:w.z,m:w},g))g.mov.splice(j,1);}
+    for(j=g.mov.length-1;j>=0;j--){var w=g.mov[j].m;if(Math.hypot(b.x-w.x,b.z-w.z)<BALLR&&Math.abs(b.y-w.y)<.45&&Math.hypot(w.x,w.z)>4&&knock(b,{pi:g.mov[j].pi,x:w.x,z:w.z,m:w},g))g.mov.splice(j,1);}
   }
   if(!live){
     g.done=true;
@@ -157,7 +171,7 @@ function suggest(C,p){
   for(i=7;i>0;i--)if(maxDist(i,sf)>=d*.98)return i;
   return 0;
 }
-function allowed(C,p){var sf=C.surf(p.x,p.z),a=[],i;for(i=0;i<CLUBS.length;i++){if(sf===K.GREEN?i>=PUTT:(i<PUTT||sf===K.FRINGE))if(i||sf!==K.SAND)a.push(i);}return a;}
+function allowed(C,p,near){var sf=C.surf(p.x,p.z),a=[],i;for(i=0;i<CLUBS.length;i++){if(sf===K.GREEN?i>=PUTT:(i<PUTT||sf===K.FRINGE||near))if(i||sf!==K.SAND)a.push(i);}return a;}
 /* 어디를 노릴지: 홀이 멀면 길을 따라 칠 수 있는 만큼 앞 */
 function target(C,p){
   var d=Math.hypot(p.x-C.pin.x,p.z-C.pin.z),mx=maxDist(0,C.surf(p.x,p.z));
@@ -166,6 +180,8 @@ function target(C,p){
   for(i=1;i<P.length;i++)for(j=0;j<=12;j++){var x=P[i-1][0]+(P[i][0]-P[i-1][0])*j/12,z=P[i-1][1]+(P[i][1]-P[i-1][1])*j/12,q=Math.hypot(x-p.x,z-p.z);if(z<p.z&&q<=mx*.97&&(!best||z<best.z))best={x:x,z:z};}
   return best||C.pin;
 }
+/* 거리 d 를 굴려 닿을 만한 퍼터(땅이 거칠면 더 센 것) */
+function putterFor(C,p,d){var k=DEC[K.GREEN]/DEC[C.surf(p.x,p.z)],i;for(i=CLUBS.length-1;i>PUTT;i--)if(CLUBS[i].r*k>=d*1.5)return i;return PUTT;}
 function angTo(p,t){return Math.atan2(t.x-p.x,-(t.z-p.z));}
 /* ── 봇: 조금씩 나눠 생각합니다. think 를 여러 번 부르면 b.in 이 정해집니다 ── */
 function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());}
@@ -189,7 +205,7 @@ function think(b,r){
   var f=b.best.in;b.in=clampIn({c:f.c,a:f.a+gauss(r)*ea,p:f.p*(1+gauss(r)*ep),k:0});
   return true;
 }
-var API={CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
+var API={CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,putterFor:putterFor,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 root.GPHYS=API;
 })(typeof window!=="undefined"?window:globalThis);

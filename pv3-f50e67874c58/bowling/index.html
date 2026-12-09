@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-art">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use2">
-<link rel="stylesheet" href="bowling.css?v=1209-pit">
+<link rel="stylesheet" href="bowling.css?v=1209-curve2">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -81,7 +81,7 @@
 <section id="look" hidden>
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="lane">레인</button><button data-t="pin">핀</button><button data-t="fx">이펙트</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="lane">레인</button><button data-t="pin">핀</button><button data-t="fx">이펙트</button><button data-t="sign">간판</button></div>
     <div id="lkList" class="lkList"></div>
     <div class="lkFoot"><button id="lkThrow" class="btn sm ghost">굴려 보기</button><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
@@ -90,25 +90,27 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1209-pit";</script>
-<script src="engine.js?v=1208-wt"></script>
-<script src="phys.js?v=1209-pit"></script>
+<script>window.G3PREVIEW="1209-curve2";</script>
+<script src="engine.js?v=1209-curve2"></script>
+<script src="phys.js?v=1209-curve2"></script>
 <script src="../g3kit/net.js?v=1208-watch"></script>
 <script src="../g3kit/pvgate.js?v=1207-key2"></script>
 <script src="../g3kit/nick.js?v=1208-fr"></script>
 <script src="../g3kit/snd.js?v=1208-art"></script>
-<script src="bgm.js?v=1208-wt"></script>
-<script src="pinsnd.js?v=1208-rec4"></script>
+<script src="bgm.js?v=1209-curve2"></script>
+<script src="pinsnd.js?v=1209-curve2"></script>
 <script src="../g3kit/stickers.js?v=1208-art"></script>
 <script src="../g3kit/deco.js?v=1208-nm"></script>
 <script src="../g3kit/chat.js?v=1208-deco"></script>
 <script src="../g3kit/gpu.js?v=1209-gpu"></script>
 <script src="../g3kit/ballfx.js?v=1209-bfx"></script>
-<script src="view.js?v=1209-pit"></script>
-<script src="game.js?v=1209-pit"></script>
+<script src="sign.js?v=1209-curve2"></script>
+<script src="view.js?v=1209-curve2"></script>
+<script src="game.js?v=1209-curve2"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1209-how2"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"bowling"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>

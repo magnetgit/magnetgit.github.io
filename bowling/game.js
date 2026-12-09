@@ -238,7 +238,7 @@ function advance(){
   if(G.g.last.skip&&G.g.last.ci===vc&&skipN!==G.g.last.n){skipN=G.g.last.n;toast("시간 초과","bad");SND.sfx("bust");}
   if(readyKey!==key()&&local!==key()){
     var w=D.who(c);readyKey=key();
-    if(w>=0){BV.setLook(lookOf(w),ccolor(vc));BV.ready2(D.state(c).up);}
+    if(w>=0){BV.setLook(lookOf(w),ccolor(vc));var nx=D.state(c);BV.ready2(nx.up,(nx.f+1)+"프레임 "+(nx.ball+1)+"번째 투구");}
   }
 }
 function startBall(ci,idx,before,aft,in_,pi,own){
@@ -249,6 +249,7 @@ function startBall(ci,idx,before,aft,in_,pi,own){
 function after(){
   var r=D.replay(trunc(G.g.cards[vc],vn)),L=r[r.length-1];if(!L)return;
   var run=0;for(var i=r.length-1;i>=0&&r[i].strike;i--)run++;
+  if(L.strike||L.spare)BV.mood("yay");else if(L.k===0)BV.mood("aww");
   if(L.strike){toast(run===2?"더블!":run===3?"터키!":run>3?run+"연속 스트라이크!":"스트라이크!","good");SND.sfx("strike");}
   else if(L.spare){toast("스페어!","good");SND.sfx("spare");}
   else if(L.k===0) toast("0핀","bad");
@@ -268,6 +269,7 @@ function paintPlay(){
     return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":(s.f+1)+"/10")+'</small></span></button>';
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
+  pinMon(t.done?0:st.up);
   var can=G.phase==="play"&&vc===mc&&w===mine&&caught&&!ack&&!c.done;
   BV.setAim(can,onThrow);$("pW").hidden=!(vc===mc&&G.phase==="play"&&!c.done);$("pW").classList.toggle("off",!can);
   var ft=$("fTurn"),h;
@@ -281,6 +283,12 @@ function paintPlay(){
   if(G.phase==="over"&&overFor!==G.gid&&caught){overFor=G.gid;openSheet(true);SND.sfx("over");srvPractice();}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
+/* 남은 핀 모니터: 볼링장처럼 위에서 내려다본 핀 자리. 켜진 점이 서 있는 핀 */
+var monUp=-1;
+function pinMon(up){
+  if(up===monUp) return;monUp=up;
+  $("pinMon").innerHTML='<b>남은 핀 '+D.bits(up)+'</b>'+[[6,7,8,9],[3,4,5],[1,2],[0]].map(function(r){return '<div>'+r.map(function(i){return '<i'+(up>>i&1?' class="on"':'')+'></i>';}).join("")+'</div>';}).join("");
+}
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1400);}
 function onThrow(in_){
   if(!G||G.phase!=="play"||ack||BV.busy()) return;
@@ -289,6 +297,7 @@ function onThrow(in_){
   in_.w=curW;in_=PH.clampIn(in_);
   var up=D.state(c).up,i=c.rolls.length,gid=G.gid,rm=room;
   ack={ci:ci,i:i,gid:G.gid,at:Date.now()};
+  if(Math.abs(in_.spin)>.18) toast((in_.spin>0?"오른쪽":"왼쪽")+(Math.abs(in_.spin)>.6?" 큰 커브":" 커브"),"");
   BV.setAim(false);startBall(ci,i,up,null,in_,mine,function(aft){if(room===rm&&G&&G.gid===gid){ack&&(ack.at=Date.now());rm.act({t:"roll",i:i,in:in_,up:aft});}});
 }
 function sheetHTML(){
@@ -458,9 +467,10 @@ on("bRec","click",recOpen);
 var CAT={ball:{kind:"bball",list:[["classic","기본 공"],["marble","대리석"],["candy","사탕"],["forest","숲"],["ember","불씨"],["galaxy","은하수"],["gold","황금"]]},
   lane:{kind:"blane",list:[["classic","기본 레인"],["walnut","호두나무"],["mint","민트"],["night","밤하늘"],["gold","황금"]]},
   pin:{kind:"bpin",list:[["classic","기본 핀"],["mint","민트 띠"],["candy","사탕 띠"],["night","밤하늘"],["gold","황금"]]},
-  fx:{kind:"bfx",list:[["classic","기본 터짐"],["petal","꽃잎"],["bubble","비눗방울"],["snow","눈송이"],["star","별무리"],["gold","금가루"]]}};
-var ACHN={bw_turkey:"업적 ‘터키!’",bw_200:"업적 ‘이백 점’",bw_clean:"업적 ‘빈틈없는 열 칸’"};
-var SLOT={bball:"ball",blane:"lane",bpin:"pin",bfx:"fx"},BASEL={ball:"classic",lane:"classic",pin:"classic",fx:"classic"};
+  fx:{kind:"bfx",list:[["classic","기본 터짐"],["petal","꽃잎"],["bubble","비눗방울"],["snow","눈송이"],["star","별무리"],["gold","금가루"]]},
+  sign:{kind:"bsign",list:[["classic","달밤 볼링장"],["cats","고양이 지붕"],["ducks","오리 가족"],["penguins","펭귄 볼링"],["rabbits","달토끼"],["sea","바닷속"],["ghosts","꼬마 유령"]]}};
+var ACHN={bw_turkey:"업적 ‘터키!’",bw_200:"업적 ‘이백 점’",bw_strike50:"업적 ‘스트라이크 쉰 번’",bw_clean:"업적 ‘빈틈없는 열 칸’"};
+var SLOT={bball:"ball",blane:"lane",bpin:"pin",bfx:"fx",bsign:"sign"},BASEL={ball:"classic",lane:"classic",pin:"classic",fx:"classic",sign:"classic"};
 function known(tab,k){return CAT[tab].list.some(function(x){return x[0]===k;});}
 var LK={},SHOP={tab:"ball",sel:{},by:{},owned:{},eq:Object.assign({},BASEL),bal:null,busy:false,arm:null};
 function rowsToLooks(rows){(rows||[]).forEach(function(r){var t=SLOT[r.slot],k=r.data&&r.data.k;if(!t||!known(t,k))return;(LK[r.user_id]=LK[r.user_id]||{})[t]=k;});}
@@ -487,7 +497,7 @@ function myLookLoad(){
 function shopLoad(){
   if(NODB) return Promise.resolve();
   return N.sb().then(function(c){
-    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["bball","blane","bpin","bfx"])];
+    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["bball","blane","bpin","bfx","bsign"])];
     if(acct) jobs.push(rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{}).then(null,function(){});})
       .then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;}),myLookLoad()]);}));
     return Promise.all(jobs);
@@ -509,12 +519,15 @@ function shopState(t,k){
   if(d.lv) return {st:"rew",txt:"레벨 "+d.lv+" 보상",it:it};
   return {st:"buy",txt:it.price+"P",it:it};
 }
-function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin,fx:SHOP.sel.fx},COLORS[1]);}
+function lookNow(){BV.setLook({ball:SHOP.sel.ball,lane:SHOP.sel.lane,pin:SHOP.sel.pin,fx:SHOP.sel.fx,sign:SHOP.sel.sign},COLORS[1]);}
 /* 굴려 보기에서는 이펙트가 보이도록 스트라이크가 나는 자리에서 굴립니다 */
 var skX=null;
 function strikeX(){if(skX!=null)return skX;for(var x=.08;x<.13;x+=.01)if(PH.run({x:x,ang:0,spd:7.5,spin:0},1023).up===0)return skX=x;return skX=.1;}
 function lookThrow(){if(BV.busy())return;var in_={x:strikeX(),ang:0,spd:7.5,spin:0};BV.play(in_,1023,null,function(){if(!$("look").hidden)BV.ready2(1023);});}
+var sgThumb={};
+function signThumb(k){if(!sgThumb[k]){var c=document.createElement("canvas");c.width=320;c.height=117;BSIGN.paint(c.getContext("2d"),k,k==="ducks"?9:k==="sea"?12:1.2);sgThumb[k]=c.toDataURL("image/jpeg",.8);}return sgThumb[k];}
 function swatch(t,k){
+  if(t==="sign") return k==="classic"?"radial-gradient(circle at 68% 34%,#ffe9b8 0 14%,transparent 15%),linear-gradient(#1b1747,#5b3a86 60%,#f08a5d)":"url("+signThumb(k)+") 50%/cover";
   if(t==="fx"){var f=BV.FXS[k];return f?"radial-gradient(circle at 30% 35%,"+f.col[0]+" 0 14%,transparent 15%),radial-gradient(circle at 68% 30%,"+f.col[1]+" 0 12%,transparent 13%),radial-gradient(circle at 55% 70%,"+(f.col[2]||f.col[0])+" 0 16%,transparent 17%),#1d1838":"url(../assets/bowling/fx/strike.webp) 50%/100%,#1d1838";}
   if(!(t==="ball"&&k==="classic"))return "url(../assets/bowling/"+t+"/"+k+".webp) "+(t==="ball"?"20% 70%/300%":t==="lane"?"50% 60%/180%":"50% 35%/220%");
   var a=t==="ball"?BV.BALLS[k]:t==="lane"?BV.LANES[k]:BV.PINS[k];
@@ -525,6 +538,7 @@ function swatch(t,k){
 function lookPaint(){
   Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===SHOP.tab);});
   var t=SHOP.tab,sel=SHOP.sel[t],b=$("lkAct"),s=shopState(t,sel);
+  BV.inset=t!=="sign";BV.signOn=true;                    /* 간판을 고를 때는 핀 확대 창이 간판을 가리지 않게 */
   $("lkList").innerHTML=CAT[t].list.map(function(it){
     var q=shopState(t,it[0]);
     return '<button data-k="'+it[0]+'" class="'+(sel===it[0]?"on ":"")+"s-"+q.st+'"><i style="background:'+swatch(t,it[0])+'"></i><span>'+it[1]+'</span><small>'+(q.st==="eq"?"장착 중":q.txt)+'</small></button>';
@@ -557,7 +571,7 @@ function lookOpen(){
   show("look");lookPaint();BV.reset();BV.setAim(false);BV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight);lookNow();
   shopLoad().then(function(){if(!$("look").hidden)lookPaint();});
 }
-function lookClose(){BV.stop();BV.reset();BV.setLook(SHOP.eq,COLORS[1]);show("home");fitPad();}
+function lookClose(){BV.signOn=false;BV.stop();BV.reset();BV.setLook(SHOP.eq,COLORS[1]);show("home");fitPad();}
 on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
 on("lkThrow","click",lookThrow);
@@ -590,7 +604,7 @@ setInterval(function(){
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
-function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRect().height||190,f=$("foot").getBoundingClientRect().height||70;BV.setPad(Math.round(h),Math.round(f));}
+function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRect().height||190,f=$("foot").getBoundingClientRect().height||70;BV.setPad(Math.round(h),Math.round(f));$("pinMon").style.top=Math.round(h+6)+"px";}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("bowling");sndLabel();

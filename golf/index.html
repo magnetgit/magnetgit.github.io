@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-0055">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use-live">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd-live">
-<link rel="stylesheet" href="golf.css?v=1209-smooth">
+<link rel="stylesheet" href="golf.css?v=1209-bump2">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -24,7 +24,7 @@
     <p class="sub">모두가 같은 홀을 동시에 칩니다. 옆으로 끌어 방향을 잡고, 아래로 당겼다 놓으면 공이 날아갑니다. 당긴 길이가 세기이고, 놓는 순간 바늘이 가운데면 똑바로 갑니다. 바람도 보고 치세요.</p>
     <button id="bSnd0" class="btn sm ghost"></button>
     <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
-    <button id="bLook" class="btn sm ghost">꾸미기</button>
+    <button id="bLook" class="btn sm ghost">상점</button>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
@@ -66,10 +66,11 @@
     <div id="hChips" class="chips"></div>
   </header>
   <canvas id="map"></canvas>
-  <div id="wind"><svg id="wArr" viewBox="0 0 24 24"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="currentColor"/></svg><span id="wTxt"></span><span id="hLie"></span></div>
+  <div id="wind"><svg id="wArr" viewBox="0 0 24 24"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="currentColor"/></svg><div id="wBar"><i id="wFill"></i></div><div id="wNum"><span id="wTxt"></span><small>최대 5.5</small></div><span id="hLie"></span></div>
   <div id="gauge" hidden><div id="gBar"><i id="gFill"></i></div><div id="gNeed"><i></i><b id="gPin"></b></div><span id="gTxt"></span></div>
   <div id="toast"></div>
   <footer id="foot">
+    <div id="bumpTip" hidden></div>
     <div id="clubs" hidden><button id="cPrev" class="btn sm" aria-label="더 멀리 가는 채">◀</button><span id="cName"></span><button id="cNext" class="btn sm" aria-label="더 짧은 채">▶</button></div>
     <div id="fTurn"></div>
     <div id="fTimer"><span></span></div>
@@ -77,7 +78,7 @@
 </section>
 
 <section id="look" hidden>
-  <div class="lkTop"><b>꾸미기</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
     <div id="lkTabs" class="lkTabs"><button data-t="ball">공</button><button data-t="trail">궤적</button><button data-t="club">채</button></div>
     <div id="lkList" class="lkList"></div>
@@ -89,21 +90,23 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="course.js?v=1209-smooth"></script>
-<script src="engine.js?v=1209-smooth"></script>
-<script src="phys.js?v=1209-hit"></script>
+<script src="course.js?v=1209-bump2"></script>
+<script src="engine.js?v=1209-bump2"></script>
+<script src="phys.js?v=1209-bump2"></script>
 <script src="../g3kit/net.js?v=1208-watch-live2"></script>
 <script src="../g3kit/pvgate.js?v=1208-0055"></script>
 <script src="../g3kit/nick.js?v=1208-fr-live"></script>
 <script src="../g3kit/snd.js?v=1208-0055"></script>
-<script src="bgm.js?v=1209-smooth"></script>
+<script src="bgm.js?v=1209-bump2"></script>
 <script src="../g3kit/stickers.js?v=1208-0055"></script>
 <script src="../g3kit/deco.js?v=1208-nm-live"></script>
 <script src="../g3kit/chat.js?v=1208-deco-live"></script>
-<script src="view.js?v=1209-hit"></script>
-<script src="game.js?v=1209-hit"></script>
+<script src="skins.js?v=1209-bump2"></script>
+<script src="view.js?v=1209-bump2"></script>
+<script src="game.js?v=1209-bump2"></script>
 <script src="../g3kit/acct.js?v=1208-rgw-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"golf",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>

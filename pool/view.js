@@ -16,9 +16,9 @@ var BALLS={
   marble:{vein:"rgba(60,50,40,.22)",white:"#efe9dd"},
   candy:{white:"#fff3f7",cols:["","#ffc94d","#5ab0ff","#ff5d78","#b07bff","#ff9a4d","#4fd08a","#e0559a","#4a3550"],trail:"#ff9ac0"},
   jade:{white:"#e6f3ea",cols:["","#d8c34a","#2f7fa0","#c25b4a","#6a5aa0","#d08a3a","#2f9a6a","#8a4a5a","#16302a"],vein:"rgba(255,255,255,.2)",trail:"#7fe0b0"},
-  ember:{white:"#fff0dc",cols:["","#ffb52e","#a8552a","#e0301e","#7a2440","#ff7a1f","#8a7a2a","#6a1414","#150a08"],trail:"#ff7a2e"},
-  night:{white:"#dfe6ff",cols:["","#ffe27a","#3f6bff","#ff5f8f","#9a6bff","#ffa25f","#4fd6b8","#b05fd6","#0d1030"],trail:"#8fa8ff"},
-  gold:{white:"#fff3c4",band:"#b88a1e",trail:"#ffd668",metal:.35}
+  ember:{white:"#fff0dc",cols:["","#ffb52e","#a8552a","#e0301e","#7a2440","#ff7a1f","#8a7a2a","#6a1414","#150a08"],trail:"#ff7a2e",fx:["lava","#ff5a14","#ff9a3a",.55]},
+  night:{white:"#dfe6ff",cols:["","#ffe27a","#3f6bff","#ff5f8f","#9a6bff","#ffa25f","#4fd6b8","#b05fd6","#0d1030"],trail:"#8fa8ff",fx:["nebula","#7a5cff","#3a8aff",.55]},
+  gold:{white:"#fff3c4",band:"#b88a1e",trail:"#ffd668",metal:.35,fx:["sheen","#ffd98a","#fff0c8",.4]}
 };
 var CUES=window.PCUE.SKINS;          /* 큐 모양과 오라는 cue.js */
 var TABLES={
@@ -105,7 +105,7 @@ function build(){
   /* 공 */
   var geo=new T.SphereGeometry(R,32,20),bt=blobTex();
   for(i=0;i<16;i++){
-    var m=new T.Mesh(geo,std({roughness:.14,metalness:.02}));m.visible=false;scene.add(m);balls.push(m);
+    var m=new T.Mesh(geo,std({roughness:.14,metalness:.02}));m.visible=false;scene.add(m);balls.push(m);if(window.G3BALLFX)G3BALLFX.hook(T,m.material);   /* 특별한 공은 겉면이 천천히 움직임(g3kit/ballfx.js) */
     m.quaternion.setFromEuler(new T.Euler(-.9+(i%3)*.35,i*1.3,(i%4)*.2));
     var s=new T.Mesh(new T.PlaneGeometry(R*3,R*3),bas({map:bt,transparent:true,depthWrite:false}));s.rotation.x=-Math.PI/2;s.visible=false;scene.add(s);m.userData.sh=s;
     var rg=new T.Mesh(new T.RingGeometry(R*1.12,R*1.3,28),bas({color:"#fff",transparent:true,opacity:.55,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.visible=false;scene.add(rg);rings.push(rg);
@@ -128,7 +128,8 @@ function build(){
 function paintBalls(){
   var d=BALLS[look.ball];
   var k=look.ball;
-  balls.forEach(function(b,i){var m=b.material,n="ball/"+k+"/"+i;m.metalness=d.metal?.15:.02;if(!has(n))setMap(m,ballTex(i,k));pic(n,function(t){if(look.ball===k)setMap(m,t);});});
+  var bx=d.fx||[];
+  balls.forEach(function(b,i){var m=b.material,n="ball/"+k+"/"+i;m.metalness=d.metal?.15:.02;if(window.G3BALLFX)G3BALLFX.set(m,bx[0],bx[1],bx[2],bx[3]);if(!has(n))setMap(m,ballTex(i,k));pic(n,function(t){if(look.ball===k)setMap(m,t);});});
   dirty=true;
 }
 function paintTable(){
@@ -185,7 +186,7 @@ function applyCam(){
 }
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
-  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aimCam(true);
+  ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aimCam(true);
 }
 /* ── 조준 ── */
 function cuePos(){return aim.hand?[aim.ox,aim.oy]:aim.b&&aim.b[0];}
@@ -286,10 +287,11 @@ function frame(now){
   for(i=fall.length-1;i>=0;i--){var f=fall[i],p=P.POCK[f.k];f.t+=dt;var k=Math.min(1,f.t/.16);put(f.i,f.x+(p[0]-f.x)*k,f.y+(p[1]-f.y)*k,-.0001-f.t*f.t*4);if(f.t>.28){hide(f.i);fall.splice(i,1);}}
   /* 효과: 공이 구를 때는 매 장면, 겨누는 동안은 1초에 30번만(휴대폰 발열) */
   fxT+=dt;
-  if(sim||fxT>=.032){var au=window.PCUE.tick(fxT),tr=window.PTRAIL.tick(fxT,H*ren.getPixelRatio(),cam);fxT=0;if(au||tr||fxOn)dirty=true;fxOn=au||tr;}
+  if(sim||fxT>=(G3GPU.soft?.066:.032)){var au=window.PCUE.tick(fxT),tr=window.PTRAIL.tick(fxT,H*ren.getPixelRatio(),cam);fxT=0;if(au||tr||fxOn)dirty=true;fxOn=au||tr;}
   if(potT>0){potT-=dt;var pk=Math.max(0,potT/.6);potFx.scale.setScalar(.14+.16*(1-pk));potFx.material.opacity=.4*pk;if(potT<=0)potFx.visible=false;dirty=true;}
   moveCam(dt);
-  if(dirty){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
+  if(window.G3BALLFX&&G3BALLFX.tick(now,balls.some(function(b){return b.visible;})))dirty=true;
+  if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);applyCam();ren.render(scene,cam);PV.frames++;}
 }
 var PV={
   frames:0,onEvent:null,BALLS:BALLS,CUES:CUES,TABLES:TABLES,COL:COL,
@@ -297,7 +299,7 @@ var PV={
   init:function(el){
     cv=el;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
+      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",function(){pt={on:false};});
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
