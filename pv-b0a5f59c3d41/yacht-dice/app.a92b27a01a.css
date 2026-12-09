@@ -1761,7 +1761,8 @@ html.s3rg .me-card>label[for="nick"],html.s3rg .me-card>#nick,html.s3rg #quickBt
 @media (max-width:640px){html.s3 header .brand h1{display:none}}
 html.s3 .s3title{margin:2px 0 0;font-size:26px;line-height:1.25}
 /* 계정 줄: 3D 게임처럼 버튼 넷을 한 줄에 */
-html.s3 .me-card .acct .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+html.s3 .me-card .acct .acts{display:grid;grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+html.s3 .me-card .acct .acts:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 html.s3 .me-card .acct .acts:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 html.s3 .me-card .acct .acts .btn{padding-inline:4px;white-space:nowrap;position:relative}
 html.s3 .s3dot{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;margin-left:3px;padding:0 4px;vertical-align:1px}
@@ -1784,6 +1785,19 @@ html.s3rg .me-card .acct{margin-top:0;padding-top:0;border-top:0}
 html.s3rg .rooms>*:not(#rgwList){display:none!important}
 html.s3rg .rooms::before{content:"지금 항해 중인 사람 · 눌러서 구경해요";font-weight:800;font-size:15px}
 html.s3rg .rooms:not(:has(#rgwList:not([hidden]))){display:none!important}
+
+/* 퀘스트 창(계정 줄의 '퀘스트' 버튼). 예전처럼 계정 카드 밑에 늘 펼쳐 두지 않아요. */
+#s3Q{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5)}
+#s3Q[hidden]{display:none}
+#s3Q .s3qin{position:relative;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:16px;background:var(--panel);box-shadow:0 18px 48px rgba(0,0,0,.45)}
+#s3Q .s3qx{position:absolute;top:12px;right:12px;z-index:1}
+#s3Q #questBox{margin:0;box-shadow:none}
+#s3Q .s3qmsg{padding:44px 16px 28px;text-align:center;margin:0}
+#s3Q .s3qmsg[hidden]{display:none}
+@media (max-width:480px){html.s3 .me-card .acct .acts:has(> :nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
+  html.s3 .me-card .acct .acts:has(> :nth-child(5))>*{grid-column:span 2}html.s3 .me-card .acct .acts:has(> :nth-child(5))>:nth-child(n+4){grid-column:span 3}}
+/* 원정대 상점: 이 게임 상품만 */
+html.s3rd #shopGames,html.s3rd #shopBody .shopmore{display:none!important}
 /*S3-CSS-END*/
 /*RG-CSS-BEGIN*/
 /* 요트 로그라이크 (혼자 하는 항해 모드) */
