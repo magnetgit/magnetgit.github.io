@@ -357,6 +357,7 @@ function guide(){
 }
 /* ── 조작: 옆으로 끌면 방향, 아래로 당겼다 놓으면 침. 놓는 순간 바늘이 가운데면 똑바로 ── */
 function down(e){
+  if(e.button) return;                                   /* 왼쪽 단추·손가락만 */
   if(!aim.on||aim.pid!=null||!balls[GV.me]||balls[GV.me].sim||balls[GV.me].ext) return;
   aim.pid=e.pointerId;aim.x0=e.clientX;aim.y0=e.clientY;aim.mode="";aim.lx=e.clientX;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -364,6 +365,7 @@ function down(e){
 }
 function move(e){
   if(aim.pid==null||e.pointerId!==aim.pid) return;
+  if(e.pointerType==="mouse"&&e.buttons&2){cancel(e);return;}   /* 당기는 중 오른쪽 단추 = 취소 */
   var dx=e.clientX-aim.x0,dy=e.clientY-aim.y0;
   if(!aim.mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;aim.mode=dy>Math.abs(dx)?"pull":"turn";aim.lx=e.clientX;aim.y0=e.clientY;aim.t0=performance.now();aim.p=0;}
   if(aim.mode==="turn"){var f=e.shiftKey?.2:1;aim.ang+=(e.clientX-aim.lx)*(aim.club>=P.PUTT?.0009:.0019)*f;aim.lx=e.clientX;aim.re=true;}
@@ -371,7 +373,8 @@ function move(e){
 }
 function up(e){
   if(aim.pid==null||e.pointerId!==aim.pid) return;
-  move(e);var m=aim.mode;aim.pid=null;
+  move(e);if(aim.pid==null) return;
+  var m=aim.mode;aim.pid=null;
   if(m==="pull"){
     needle(performance.now());var p=aim.p,k=aim.k;aim.mode="";aim.p=0;pull(false);
     if(aim.on&&p>=.06&&aim.cb)aim.cb(P.clampIn({c:aim.club,a:aim.ang,p:p,k:Math.abs(k)<.07?0:k}));
@@ -540,6 +543,8 @@ var GV={
       var g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(new Float32Array(480),3));dots=new T.Points(g,new T.PointsMaterial({color:"#fff",size:3.5*Math.min(window.devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity:.85,fog:false}));dots.frustumCulled=false;dots.visible=false;scene.add(dots);
       layout();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",cancel);
+      /* 게임 화면에서는 오른쪽 단추 메뉴(뒤로·새로고침)를 안 띄움. 글 쓰는 칸과 링크는 그대로 */
+      document.addEventListener("contextmenu",function(e){if(!(e.target.closest&&e.target.closest("input,textarea,select,a,[contenteditable]")))e.preventDefault();});
       window.addEventListener("resize",layout);
       /* 그래픽 장치가 끊겼다 돌아오면 다시 그림 */
       cv.addEventListener("webglcontextrestored",function(){layout();GV.mapDirty=true;dirty=true;});
