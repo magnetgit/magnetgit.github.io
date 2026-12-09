@@ -215,7 +215,7 @@ function paintRoom(){
   $("rHost").hidden=!host;
   $("bBot").disabled=G.players.length>=8;
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
-  $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
+  $("oPubL").hidden=!!G.solo||!host;$("oPub").checked=!!G.pub;
   $("oDesc").textContent=team?"팀전: 팀마다 레인 하나를 씁니다. 팀원이 프레임마다 번갈아 치고 점수는 함께 쌓입니다. 팀 단추를 눌러 팀을 바꾸세요.":"개인전: 10프레임 동안 각자 자기 레인에서 칩니다. 점수가 가장 높은 사람이 이깁니다.";
   var bad=team&&!teamsOk(G);
   $("rInfo").textContent=bad?"팀이 두 개 이상이어야 시작할 수 있습니다.":host?"":"방장이 시작하기를 기다리는 중입니다.";

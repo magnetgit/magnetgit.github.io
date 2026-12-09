@@ -626,9 +626,14 @@ YV.onEvent=function(n){if(n==="pour"&&viewSeat===myPi())return;SND.sfx({shake:"y
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
-function paintLv(){Array.prototype.forEach.call($("sLv").children,function(b){b.classList.toggle("on",+b.dataset.v===soloLv);});}
-on("sLv","click",function(e){var b=e.target.closest("[data-v]");if(b){soloLv=+b.dataset.v;store("y3-lv",String(soloLv));paintLv();}});
-on("bSolo","click",function(){startSolo(false);});
+function paintLv(){var s=$("sLv");if(!s)return;Array.prototype.forEach.call(s.children,function(b){b.classList.toggle("on",+b.dataset.v===soloLv);});}
+on("mBody","click",function(e){var b=e.target.closest("#sLv [data-v]");if(b){soloLv=+b.dataset.v;store("y3-lv",String(soloLv));paintLv();}});
+on("bSolo","click",function(){
+  sheetOpen=false;$("mTitle").textContent="혼자 하기";
+  $("mBody").innerHTML='<p class="dim">봇과 겨뤄요. 봇전은 순위에 들어가지 않아요.</p><h2>봇 수준</h2><div class="seg" id="sLv">'+[1,2,3].map(function(l){return '<button data-v="'+l+'">'+LVN[l]+'</button>';}).join("")+'</div>';
+  paintLv();
+  $("mBtns").innerHTML='<button class="btn pri" id="mSolo">시작</button><button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
+});
 on("bTut","click",openHow);on("bHow","click",openHow);
 /* 게임 방법: 실제 게임 화면 그림을 넘겨 보며 누르는 순서를 봅니다(g3kit/tut.js). 그림은 assets/yacht/tut/ */
 function openHow(){
@@ -687,6 +692,7 @@ on("bSheet","click",function(){if(G&&G.g)openSheet(G.phase==="over");});
 on("mBtns","click",function(e){
   var id=e.target.id;
   if(id==="mClose"){sheetOpen=false;$("modal").hidden=true;}
+  else if(id==="mSolo"){$("modal").hidden=true;startSolo(false);}
   else if(id==="mAgain"){if(G.solo){room.act({t:"again"});room.act({t:"start"});}else room.act({t:"again"});}
   else if(id==="mLeave"){leave();}
 });
