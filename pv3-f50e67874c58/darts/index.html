@@ -98,6 +98,8 @@
 <script src="game.js?v=1208-watch"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"darts",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1209-how"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"darts"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>
