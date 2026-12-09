@@ -7,8 +7,9 @@
 "use strict";
 var C=null;
 var L={len:18.29,half:0.5334,gut:0.24,ballR:0.1085,pinH:0.381,pinM:1.5,rowD:0.264,gap:0.1524,
-       hookFrom:-10.5,hand:-16.9,dt:1/120,maxT:7,
-       pinRT:0.030,pinRB:0.036,belly:0.058,fPF:0.15,rPF:0.25,fBP:0.12,rBP:0.55,fPP:0.2,rPP:0.5,angD:0.03,linD:0.01};
+       hookFrom:-10.5,hand:-16.9,dt:1/120,maxT:6.2,
+       edge:-19.36,back:-20.2,pitY:-0.32,gutY:-0.07,          /* 레인 끝, 뒤 완충막, 핀 피트 깊이, 도랑 깊이 */
+       cg:0.147,base:0.0285,iT:0.0145,iL:0.0016,fPF:0.25,rPF:0.28,fBP:0.10,rBP:0.55,fPP:0.10,rPP:0.62,angD:0.05,linD:0.01};
 /* 공 무게 다섯 가지. lb 이름, m 무게, sp 빠르기 배율, hk 휘는 힘, r 핀을 튕겨 내는 힘. 무거울수록 세게 밀지만 느리고 덜 휩니다.
    3번(12파운드)이 무게를 넣기 전의 공과 똑같습니다. m 은 게임에서 차이가 느껴지도록 실제 무게보다 벌려 둔 값입니다 */
 var WT={1:{lb:8,m:3.5,sp:1.10,hk:1.70,r:.35},2:{lb:10,m:5,sp:1.05,hk:1.42,r:.45},3:{lb:12,m:6.8,sp:1,hk:1.15,r:.55},4:{lb:14,m:9.5,sp:.94,hk:.86,r:.70},5:{lb:16,m:13,sp:.88,hk:.60,r:.85}};
@@ -27,26 +28,46 @@ function roll(st,in_,dt){
   st.x+=st.vx*dt;st.z+=st.vz*dt;
   if(!st.gutter&&Math.abs(st.x)>L.half){st.gutter=true;st.vx=0;st.x=(st.x>0?1:-1)*(L.half+L.gut/2);}
 }
-/* 새 판(핀 세우기). up: 세울 핀 mask */
+/* 핀 한 자루: 실제 핀 윤곽을 따라 공 여섯 개를 쌓고 [바닥에서 높이, 반지름], 바닥에만 납작한 받침을 댑니다.
+   무게 중심은 실제 핀처럼 가운데보다 낮은 14.7cm. 둥근 모양끼리 부딪혀서 튀고 구르는 모습이 자연스럽고 계산도 가볍습니다 */
+var PIN=[[.048,.043],[.114,.0605],[.165,.052],[.215,.036],[.262,.0255],[.342,.034]];
+/* 부딪힐 상대 나누기: 1 공과 핀, 2 레인 바닥, 4 도랑 바닥, 8 핀 피트(레인 끝 아래 빈 칸) 바닥, 16 벽 */
+var G_ALL=31;
 function make(up){
   var w=new C.World({gravity:new C.Vec3(0,-9.82,0)});
-  w.solver.iterations=14;w.allowSleep=false;
-  var mFloor=new C.Material("floor"),mPin=new C.Material("pin"),mBall=new C.Material("ball"),mWall=new C.Material("wall");
+  w.solver.iterations=10;w.allowSleep=false;
+  var mFloor=new C.Material("floor"),mPin=new C.Material("pin"),mBall=new C.Material("ball"),mWall=new C.Material("wall"),mPit=new C.Material("pit");
   function cm(a,b,f,r){var k=new C.ContactMaterial(a,b,{friction:f,restitution:r});w.addContactMaterial(k);return k;}
-  cm(mPin,mFloor,L.fPF,L.rPF);cm(mBall,mFloor,0.05,0.1);var bp=cm(mBall,mPin,L.fBP,L.rBP);cm(mPin,mPin,L.fPP,L.rPP);cm(mPin,mWall,0.3,0.3);cm(mBall,mWall,0.2,0.1);
-  var floor=new C.Body({mass:0,material:mFloor});floor.addShape(new C.Plane());floor.quaternion.setFromEuler(-Math.PI/2,0,0);w.addBody(floor);
-  function wall(x,y,z,hx,hy,hz){var b=new C.Body({mass:0,material:mWall});b.addShape(new C.Box(new C.Vec3(hx,hy,hz)));b.position.set(x,y,z);w.addBody(b);}
-  var zc=-L.len-0.6;
-  wall(-(L.half+L.gut+0.05),0.4,zc,0.05,0.4,1.4);wall(L.half+L.gut+0.05,0.4,zc,0.05,0.4,1.4);wall(0,0.4,-L.len-1.55,1,0.4,0.05);
-  var pins=[];
+  cm(mPin,mFloor,L.fPF,L.rPF);cm(mBall,mFloor,0.05,0.1);var bp=cm(mBall,mPin,L.fBP,L.rBP);cm(mPin,mPin,L.fPP,L.rPP);cm(mPin,mWall,0.25,0.45);cm(mBall,mWall,0.2,0.1);
+  cm(mPin,mPit,0.7,0.12);cm(mBall,mPit,0.6,0.03);                 /* 뒤쪽 완충막과 피트 바닥: 푹신해서 거의 안 튐 */
+  function fix(shape,mat,g,x,y,z,flat){var b=new C.Body({mass:0,material:mat,collisionFilterGroup:g,collisionFilterMask:1});shape.collisionFilterGroup=2;b.addShape(shape);b.position.set(x,y,z);if(flat)b.quaternion.setFromEuler(-Math.PI/2,0,0);w.addBody(b);}
+  function wall(mat,x,y,z,hx,hy,hz){fix(new C.Box(new C.Vec3(hx,hy,hz)),mat,16,x,y,z);}
+  fix(new C.Plane(),mFloor,2,0,0,0,true);fix(new C.Plane(),mFloor,4,0,L.gutY,0,true);fix(new C.Plane(),mPit,8,0,L.pitY,0,true);
+  wall(mWall,-(L.half+L.gut+0.05),0.4,-L.len-.6,0.05,0.9,1.4);wall(mWall,L.half+L.gut+0.05,0.4,-L.len-.6,0.05,0.9,1.4);
+  wall(mPit,0,0.4,L.back-.05,1,0.9,0.05);
+  var pins=[],k;
   for(var i=0;i<10;i++){
     if(!(up>>i&1)){pins.push(null);continue;}
-    var b=new C.Body({mass:L.pinM,material:mPin,linearDamping:L.linD,angularDamping:L.angD});
-    b.addShape(new C.Cylinder(L.pinRT,L.pinRB,L.pinH,12));
-    b.addShape(new C.Sphere(L.belly),new C.Vec3(0,-0.075,0));     /* 배 부분 */
-    b.position.set(SPOT[i].x,L.pinH/2+0.001,SPOT[i].z);w.addBody(b);pins.push(b);
+    var b=new C.Body({mass:L.pinM,material:mPin,linearDamping:L.linD,angularDamping:L.angD,collisionFilterGroup:1,collisionFilterMask:G_ALL});
+    for(k=0;k<PIN.length;k++) b.addShape(new C.Sphere(PIN[k][1]),new C.Vec3(0,PIN[k][0]-L.cg,0));
+    var base=new C.Cylinder(L.base,L.base,.02,10);base.collisionFilterMask=2;b.addShape(base,new C.Vec3(0,.01-L.cg,0));   /* 받침은 바닥에만 닿음 */
+    b.position.set(SPOT[i].x,L.cg+0.0005,SPOT[i].z);
+    /* 도는 성질(관성)도 실제 핀에 맞춤: 눕기는 어렵고 제자리에서 돌기는 쉬움 */
+    b.inertia.set(L.iT,L.iL,L.iT);b.invInertia.set(1/L.iT,1/L.iL,1/L.iT);b.updateInertiaWorld(true);
+    w.addBody(b);pins.push(b);
   }
   return {w:w,pins:pins,ball:null,mBall:mBall,bp:bp,st:null,in_:null,t:0,phase:"idle",still:0,up0:up};
+}
+/* 레인 밖으로 나간 것은 바닥이 없어져 아래로 떨어집니다: 옆은 도랑, 뒤는 핀 피트 */
+function ledge(b){
+  if(b.position.z<L.edge) b.collisionFilterMask&=~6;
+  else if(Math.abs(b.position.x)>L.half) b.collisionFilterMask&=~2;
+}
+/* 핀의 화면용 자리(핀 키의 한가운데) */
+function pose(b,o){
+  var q=b.quaternion,p=b.position,h=L.pinH/2-L.cg;
+  o.x=p.x+h*2*(q.x*q.y-q.w*q.z);o.y=p.y+h*(1-2*(q.x*q.x+q.z*q.z));o.z=p.z+h*2*(q.y*q.z+q.w*q.x);
+  return o;
 }
 function throwBall(s,input){
   var i=clampIn(input);s.in_=i;s.t=0;s.phase="roll";s.still=0;
@@ -69,18 +90,35 @@ function step(s){
     return;
   }
   if(s.phase==="gutter"){roll(s.st,s.in_,L.dt);if(s.st.z<-L.len-1.6)s.phase="done";return;}
-  s.w.step(L.dt);
-  var moving=false,k;
-  for(k=0;k<10;k++){var p=s.pins[k];if(p&&(p.velocity.lengthSquared()>0.0025||p.angularVelocity.lengthSquared()>0.04))moving=true;}
-  if(s.ball&&s.ball.position.z>-L.len-1.3&&s.ball.velocity.lengthSquared()>0.01) moving=true;
+  var moving=false,k,p;
+  for(k=0;k<2;k++){                                                  /* 빠른 핀끼리 뚫고 지나가지 않게 반 걸음씩 두 번 */
+    for(var m=0;m<10;m++) if(p=s.pins[m]){
+      ledge(p);
+      /* 누운 핀은 나무 바닥에 쓸려 금방 멈춤 */
+      if(tilt(p)<.5&&p.position.y<.1){p.angularDamping=.75;p.linearDamping=.45;}else{p.angularDamping=L.angD;p.linearDamping=L.linD;}
+    }
+    var bv=s.ball.velocity;ledge(s.ball);
+    if(s.ball.position.z>L.edge){
+      if(bv.y>.12) bv.y=.12;                                         /* 무거운 공은 핀을 밟고 튀어 오르지 않음 */
+      if(bv.z>-1.6) bv.z-=5*L.dt/2;                                  /* 핀에 막혀 느려져도 끝까지 굴러가 피트로 떨어짐 */
+    }
+    s.w.step(L.dt/2);
+  }
+  for(k=0;k<10;k++){
+    p=s.pins[k];if(!p||p.position.z<L.edge) continue;                /* 피트에 떨어진 핀은 기다리지 않음 */
+    var v=p.velocity.lengthSquared(),a=p.angularVelocity.lengthSquared();
+    if(tilt(p)<.5?v>.12:(v>0.0025||a>0.12)) moving=true;            /* 누운 핀은 천천히 구르는 것쯤은 기다리지 않음 */
+  }
+  if(s.ball&&s.ball.position.z>L.edge&&s.ball.velocity.lengthSquared()>0.04) moving=true;
   s.still=moving?0:s.still+L.dt;
-  if(s.still>0.6||s.t>L.maxT) s.phase="done";
+  if(s.still>0.45||s.t>L.maxT) s.phase="done";
 }
+/* 얼마나 곧게 서 있나: 1 똑바로, 0 누움 */
+function tilt(p){var q=p.quaternion;return 1-2*(q.x*q.x+q.z*q.z);}
 /* 서 있는 핀 mask */
 function standing(s){
-  var up=0,v=new C.Vec3();
-  for(var k=0;k<10;k++){var p=s.pins[k];if(!p)continue;p.quaternion.vmult(new C.Vec3(0,1,0),v);
-    if(v.y>0.86&&p.position.y<L.pinH/2+0.05&&p.position.y>L.pinH/2-0.05)up|=1<<k;}
+  var up=0;
+  for(var k=0;k<10;k++){var p=s.pins[k];if(p&&tilt(p)>0.86&&p.position.z>L.edge&&Math.abs(p.position.y-L.cg)<.04)up|=1<<k;}
   return up;
 }
 /* 화면 없이 끝까지 돌려 결과만 (봇·검사용) */
@@ -90,7 +128,7 @@ function run(input,up){
   return {up:standing(s),t:s.t,gutter:s.st.gutter};
 }
 /* 봇의 던지기. lv 1 쉬움 2 보통 3 어려움. up 을 보고 남은 핀 쪽을 겨눕니다 */
-var BSIG={1:[0.17,0.020],2:[0.085,0.010],3:[0.028,0.003]};
+var BSIG={1:[0.19,0.022],2:[0.095,0.011],3:[0.052,0.005]};
 /* 봇이 쓰는 공 무게 [첫 공, 남은 핀] */
 var BW={1:[3,2],2:[4,2],3:[5,3]};
 function botInput(up,lv,rnd){
@@ -104,8 +142,8 @@ function botInput(up,lv,rnd){
    data: 1/60초마다 [공 x,y,z, 핀마다 x,y,z + 회전 4] (없는 핀은 0) */
 var ST=73;
 function record(input,up,full){
-  var s=make(up);throwBall(s,input);var guard=0,a=[],k,b,n=0;
-  function snap(){b=s.ball.position;a.push(b.x,b.y,b.z);for(k=0;k<10;k++){b=s.pins[k];if(b)a.push(b.position.x,b.position.y,b.position.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);else a.push(0,0,0,0,0,0,1);}}
+  var s=make(up);throwBall(s,input);var guard=0,a=[],k,b,n=0,po={x:0,y:0,z:0};
+  function snap(){b=s.ball.position;a.push(b.x,b.y,b.z);for(k=0;k<10;k++){b=s.pins[k];if(b){pose(b,po);a.push(po.x,po.y,po.z,b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);}else a.push(0,0,0,0,0,0,1);}}
   while(s.phase!=="done"&&guard++<4000){step(s);if(full&&s.ball&&n++%2===0)snap();}
   return {up:standing(s)&up,n:a.length/ST,data:full&&a.length?new Float32Array(a):null};
 }
@@ -138,5 +176,5 @@ if(typeof importScripts==="function"&&typeof document==="undefined"){
   var ready=load();
   root.onmessage=function(e){var d=e.data;ready.then(function(){var r=record(d.in,d.up,d.full);root.postMessage({id:d.id,r:r},r.data?[r.data.buffer]:[]);},function(){root.postMessage({id:d.id,r:null});});};
 }
-root.BPHYS={L:L,WT:WT,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
+root.BPHYS={L:L,WT:WT,pose:pose,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
 })(typeof window!=="undefined"?window:globalThis);
