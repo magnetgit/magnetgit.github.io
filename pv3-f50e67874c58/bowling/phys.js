@@ -163,26 +163,28 @@ function record(input,up,full){
   return {up:standing(s)&up,n:a.length/ST,data:full&&a.length?new Float32Array(a):null};
 }
 /* 결과 물어보기: 워커가 되면 워커에서, 안 되면 이 화면에서 조금씩 나눠 계산. → Promise({up, n, data}) */
-var SRC=typeof document!=="undefined"&&document.currentScript?document.currentScript.src:"",wk=null,wait={},seq=0;
-function worker(){
-  if(wk!==null) return wk;
-  wk=false;
+var SRC=typeof document!=="undefined"&&document.currentScript?document.currentScript.src:"",wks=[null,null],wait={},seq=0;
+/* 워커 두 개: 0 = 내가 보는 레인(급함), 1 = 옆 레인 구경용(내 공 계산을 기다리게 하지 않음) */
+function worker(k){
+  k=k|0;if(wks[k]!==null) return wks[k];
+  wks[k]=false;
   try{
-    wk=new Worker(SRC);
-    wk.onmessage=function(e){var f=wait[e.data.id];delete wait[e.data.id];if(f)f(e.data.r);};
-    wk.onerror=function(){wk=false;for(var id in wait){var f=wait[id];delete wait[id];f(null);}};
-  }catch(e){wk=false;}
-  return wk;
+    var w=new Worker(SRC);
+    w.onmessage=function(e){var f=wait[e.data.id];delete wait[e.data.id];if(f)f(e.data.r);};
+    w.onerror=function(){wks[k]=false;for(var id in wait){var f=wait[id];delete wait[id];f(null);}};
+    wks[k]=w;
+  }catch(e){wks[k]=false;}
+  return wks[k];
 }
-function ask(input,up,full){
+function ask(input,up,full,side){
   return new Promise(function(ok){
     function slow(){
       if(full){ok(null);return;}                     /* 화면용은 view.js 가 스스로 굴려 보여 줌 */
       var s=make(up);throwBall(s,input);
       var iv=setInterval(function(){var t0=performance.now();while(s.phase!=="done"){step(s);if(performance.now()-t0>3)return;}clearInterval(iv);ok({up:standing(s)&up,n:0,data:null});},25);
     }
-    var w=worker();if(!w){slow();return;}
-    var id=++seq,done=false,tm=setTimeout(function(){if(!done){done=true;delete wait[id];slow();}},8000);
+    var w=worker(side?1:0);if(!w){if(side){ok(null);return;}slow();return;}
+    var id=++seq,done=false,tm=setTimeout(function(){if(!done){done=true;delete wait[id];if(side)ok(null);else slow();}},8000);
     wait[id]=function(r){if(done)return;done=true;clearTimeout(tm);if(r)ok(r);else slow();};
     w.postMessage({id:id,in:input,up:up,full:!!full});
   });
@@ -191,5 +193,7 @@ if(typeof importScripts==="function"&&typeof document==="undefined"){
   var ready=load();
   root.onmessage=function(e){var d=e.data;ready.then(function(){var r=record(d.in,d.up,d.full);root.postMessage({id:d.id,r:r},r.data?[r.data.buffer]:[]);},function(){root.postMessage({id:d.id,r:null});});};
 }
-root.BPHYS={L:L,WT:WT,pose:pose,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
+/* 굴러가는 길만(핀 앞까지): 옆 레인 구경용 */
+function path(input){var i=clampIn(input),v=i.spd*WT[i.w].sp;return {in_:i,st:{x:i.x,z:0,vx:v*Math.sin(i.ang),vz:-v*Math.cos(i.ang),gutter:false}};}
+root.BPHYS={L:L,WT:WT,roll:roll,path:path,pose:pose,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
 })(typeof window!=="undefined"?window:globalThis);

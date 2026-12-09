@@ -270,6 +270,7 @@ function paintPlay(){
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
   pinMon(t.done?0:st.up);
+  lanesPaint(g);
   var can=G.phase==="play"&&vc===mc&&w===mine&&caught&&!ack&&!c.done;
   BV.setAim(can,onThrow);$("pW").hidden=!(vc===mc&&G.phase==="play"&&!c.done);$("pW").classList.toggle("off",!can);
   var ft=$("fTurn"),h;
@@ -282,6 +283,19 @@ function paintPlay(){
   srvSync();
   if(G.phase==="over"&&overFor!==G.gid&&caught){overFor=G.gid;openSheet(true);SND.sfx("over");srvPractice();}
   else if(sheetOpen) openSheet(G.phase==="over");
+}
+/* 옆 레인: 내가 보는 레인을 가운데에 두고 다른 점수판을 오른쪽·왼쪽 번갈아 놓습니다(최대 6개) */
+var lnSeen={};
+function lanesPaint(g){
+  var list={},offs=[1,-1,2,-2,3,-3],k=0;
+  g.cards.forEach(function(c,ci){
+    if(ci===vc||k>=6) return;
+    var off=offs[k++],n=c.rolls.length,key=G.gid+":"+ci+":"+n,last=lnSeen[ci],fresh=last!=null&&last.g===G.gid&&last.n===n-1;
+    lnSeen[ci]={g:G.gid,n:n};
+    var w=D.who(c),pi=w>=0?w:c.by[n-1];
+    list[off]={key:key,up:c.done?0:D.state(c).up,before:n?D.state(trunc(c,n-1)).up:1023,inp:c.inp&&c.inp.i===n-1?c.inp.in:null,fresh:fresh,color:ccolor(ci)};
+  });
+  BV.lanes(list);
 }
 /* 남은 핀 모니터: 볼링장처럼 위에서 내려다본 핀 자리. 켜진 점이 서 있는 핀 */
 var monUp=-1;

@@ -182,9 +182,12 @@ function build(){
   /* 핀: 내 레인 10개 + 옆 레인은 한 덩어리로 */
   var pg=pinGeo();
   for(i=0;i<10;i++){var m=new T.Mesh(pg,pinMat);scene.add(m);pins.push(m);}
-  var im=new T.InstancedMesh(pg,pinMat2,60)   /* 재질을 같이 쓰면 그릴 때마다 다시 준비해서 느려짐 */,o=new T.Object3D(),n=0;
+  STEP=step;
+  var im=NBim=new T.InstancedMesh(pg,pinMat2,60)   /* 재질을 같이 쓰면 그릴 때마다 다시 준비해서 느려짐 */,o=new T.Object3D(),n=0;
   for(j=-3;j<=3;j++)if(j)for(i=0;i<10;i++){o.position.set(j*step+P.SPOT[i].x,L.pinH/2,P.SPOT[i].z);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}
   im.frustumCulled=false;scene.add(im);
+  var bg=new T.SphereGeometry(L.ballR,20,14);
+  [1,-1,2,-2,3,-3].forEach(function(off){var m=new T.Mesh(bg,std({color:"#888",roughness:.22,metalness:.1}));m.visible=false;scene.add(m);NB[off]={key:"",mask:1023,ball:m,a:null};});
   /* 공 */
   ballMat=std({roughness:.16,metalness:.1});
   ball=new T.Mesh(new T.SphereGeometry(L.ballR,32,22),ballMat);scene.add(ball);if(window.G3BALLFX)G3BALLFX.hook(T,ballMat);   /* 특별한 공은 겉면이 천천히 움직임(g3kit/ballfx.js) */
@@ -194,6 +197,56 @@ function build(){
   arrow=new T.Group();for(i=0;i<3;i++){var a=new T.Mesh(new T.ShapeGeometry(sh),bas({color:"#fff",transparent:true,opacity:.75-i*.2}));a.rotation.x=-Math.PI/2;a.position.set(0,.006,-.22-i*.22);arrow.add(a);}
   scene.add(arrow);
   paintLook();place(1023);restBall();
+}
+/* ── 옆 레인: 다른 사람(개인전)·다른 팀이 치는 모습. 핀이 쓰러지는 움직임은 두 번째 워커에서 미리 계산해 틀어 줍니다.
+   가볍게: 옆 핀은 한 덩어리(InstancedMesh)라 그리는 수가 늘지 않고, 그래픽 가속이 꺼진 기기에서는 굴리지 않고 결과만 바꿉니다 ── */
+var NB={},NBim=null,STEP=1,nbM=null,nbQ=null,nbV=null,nbS=null,nbAny=false;
+function nbIdx(off){return (off<0?off+3:off+2)*10;}
+function nbPins(off,m){
+  var b=nbIdx(off),L=P.L;
+  for(var i=0;i<10;i++){nbV.set(off*STEP+P.SPOT[i].x,L.pinH/2,P.SPOT[i].z);nbS.setScalar(m>>i&1?1:0);nbM.compose(nbV,nbQ.set(0,0,0,1),nbS);NBim.setMatrixAt(b+i,nbM);}
+  NBim.instanceMatrix.needsUpdate=true;dirty=true;
+}
+function nbSet(off,e){
+  var n=NB[off];if(!n) return;
+  if(!e){if(n.key!=="none"){n.key="none";n.a=null;n.ball.visible=false;nbPins(off,1023);}return;}
+  n.ball.material.color.set(e.color||"#888");
+  if(e.key===n.key){if(!n.a&&n.mask!==e.up){n.mask=e.up;nbPins(off,e.up);}return;}
+  n.key=e.key;n.next=e.up;
+  if(e.inp&&e.fresh&&!(window.G3GPU&&G3GPU.soft)){
+    var p=P.path(e.inp),a=n.a={p:p,acc:0,before:e.before,rec:null,pt:null,end:0,k:e.key};nbPins(off,e.before);n.mask=e.before;
+    P.ask(e.inp,e.before,true,true).then(function(r){if(n.a===a)a.rec=r||{data:null};},function(){if(n.a===a)a.rec={data:null};});
+  }else{n.a=null;n.ball.visible=false;n.mask=e.up;nbPins(off,e.up);}
+}
+function nbStep(dt){
+  var L=P.L,any=false;
+  for(var off in NB){
+    var n=NB[off],a=n.a;if(!a) continue;any=true;
+    var b=n.ball,st=a.p.st,x0=off*STEP;
+    if(a.end){a.end+=dt;if(a.end>1.0){n.a=null;b.visible=false;n.mask=n.next;nbPins(+off,n.next);}continue;}
+    if(a.pt==null){
+      a.acc+=dt;
+      while(a.acc>=L.dt){a.acc-=L.dt;P.roll(st,a.p.in_,L.dt);if(st.z<=L.hand&&!st.gutter&&a.rec&&a.rec.data){a.pt=a.acc;break;}}
+      var by=L.ballR;
+      if(st.gutter){by=L.ballR-.065;if(st.z<L.edge)by=Math.max(L.pitY+L.ballR,by-4.9*Math.pow((L.edge-st.z)/Math.abs(st.vz||1),2));if(st.z<-L.len-1.6){a.end=1e-6;}}
+      else if(st.z<=L.hand&&a.pt==null){if(a.rec){a.end=1e-6;b.visible=false;continue;}st.z=L.hand;}   /* 계산이 아직이면 핀 앞에서 잠깐 기다림. 계산이 안 되면 결과만 */
+      b.visible=true;b.position.set(x0+st.x,by,st.z);b.rotation.x-=st.vz*dt/L.ballR;
+      continue;
+    }
+    a.pt+=dt;
+    var R=a.rec,d=R.data,f0=Math.min(R.n-1,Math.floor(a.pt*60)),f1=Math.min(R.n-1,f0+1),u=f0===f1?0:a.pt*60-f0,o0=f0*P.ST,o1=f1*P.ST,bi=nbIdx(+off);
+    b.position.set(x0+d[o0]+(d[o1]-d[o0])*u,d[o0+1]+(d[o1+1]-d[o0+1])*u,d[o0+2]+(d[o1+2]-d[o0+2])*u);b.visible=b.position.z>L.back;
+    for(var i=0;i<10;i++){
+      if(!(a.before>>i&1)) continue;
+      var p0=o0+3+i*7,p1=o1+3+i*7;
+      nbV.set(x0+d[p0]+(d[p1]-d[p0])*u,d[p0+1]+(d[p1+1]-d[p0+1])*u,d[p0+2]+(d[p1+2]-d[p0+2])*u);
+      nbQ.set(d[p0+3],d[p0+4],d[p0+5],d[p0+6]).slerp(tq.set(d[p1+3],d[p1+4],d[p1+5],d[p1+6]),u);
+      nbS.setScalar(nbV.y<-.6?0:1);nbM.compose(nbV,nbQ,nbS);NBim.setMatrixAt(bi+i,nbM);
+    }
+    NBim.instanceMatrix.needsUpdate=true;
+    if(f0>=R.n-1) a.end=1e-6;
+  }
+  return any;
 }
 var FT={},A="../assets/bowling/";
 /* 그림 하나. 이미 받았으면 바로 주고, 아니면 받기 시작하고 null (다 받으면 다시 입힘) */
@@ -411,6 +464,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if(sim){stepSim(now);dirty=true;}
   else if(gear){gearStep(Math.max(0,Math.min(.05,(now-lastT)/1000)));dirty=true;}
+  if(nbAny&&nbStep(Math.max(0,Math.min(.05,(now-lastT)/1000))))dirty=true;else nbAny=false;
   if(drop){var t=(now-drop)/420,e=t>=1?0:(1-t)*(1-t)*.5;for(var i=0;i<10;i++)if(pins[i].visible)pins[i].position.y=P.L.pinH/2+e;if(t>=1)drop=0;dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
   if(parts.length){stepParts(now,Math.min(.05,(now-lastT)/1000));dirty=true;}
@@ -425,7 +479,7 @@ var BV={
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
-      T=r[0];tq=new T.Quaternion();ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
+      T=r[0];tq=new T.Quaternion();nbM=new T.Matrix4();nbQ=new T.Quaternion();nbV=new T.Vector3();nbS=new T.Vector3();ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();["strike","spare","confetti","dust-4"].forEach(function(k){file("fx/"+k);});P.warm();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",cancel);
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
@@ -448,6 +502,8 @@ var BV={
     var me=sim;P.ask(in_,before,true).then(function(r){if(sim===me)me.rec=r;},function(){});
   },
   files:function(){var o={};for(var k in FT)o[k]=!!FT[k].tex;return o;},
+  /* 옆 레인 보여 주기. list[칸] = {key, up 지금 서 있는 핀, before, inp, fresh(방금 친 공이면 굴려 보여 줌), color} 칸은 1,-1,2,-2,3,-3 */
+  lanes:function(list){if(!ren)return;[1,-1,2,-2,3,-3].forEach(function(off){nbSet(off,list&&list[off]);});for(var k in NB)if(NB[k].a)nbAny=true;},
   stop:function(){sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
   reset:function(){if(!ren)return;sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
   setLook:function(l,col){
@@ -457,7 +513,7 @@ var BV={
   },
   /* 간판 캐릭터의 기분: yay 스트라이크·스페어, aww 0핀 */
   mood:function(m){sg.mood=m;sg.m0=sg.t;},
-  state:function(){return {mask:mask,x:aim.x,on:aim.on,busy:!!sim,gear:gear?+gear.t.toFixed(2):null,camK:camK,look:look};}
+  state:function(){return {mask:mask,x:aim.x,on:aim.on,busy:!!sim,nb:Object.keys(NB).filter(function(k){return NB[k].a;}).map(function(k){var a=NB[k].a;return k+(a.pt!=null?"핀":a.end?"끝":"굴러감");}).join(" "),gear:gear?+gear.t.toFixed(2):null,camK:camK,look:look};}
 };
 window.BV=BV;
 })();
