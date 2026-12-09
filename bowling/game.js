@@ -297,6 +297,7 @@ function onThrow(in_){
   in_.w=curW;in_=PH.clampIn(in_);
   var up=D.state(c).up,i=c.rolls.length,gid=G.gid,rm=room;
   ack={ci:ci,i:i,gid:G.gid,at:Date.now()};
+  if(Math.abs(in_.spin)>.18) toast((in_.spin>0?"오른쪽":"왼쪽")+(Math.abs(in_.spin)>.6?" 큰 커브":" 커브"),"");
   BV.setAim(false);startBall(ci,i,up,null,in_,mine,function(aft){if(room===rm&&G&&G.gid===gid){ack&&(ack.at=Date.now());rm.act({t:"roll",i:i,in:in_,up:aft});}});
 }
 function sheetHTML(){

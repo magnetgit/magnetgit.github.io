@@ -294,7 +294,7 @@ function setCam(){
 }
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
-  ren.setPixelRatio(Math.max(1,Math.min(window.devicePixelRatio||1,2)*quality));ren.setSize(W,H,false);
+  ren.setPixelRatio(G3GPU.soft?Math.max(.3,G3GPU.ratio(W,H)*quality):Math.max(1,Math.min(window.devicePixelRatio||1,2)*quality));ren.setSize(W,H,false);
   cam.aspect=W/H;
   /* 위아래 띠 사이 가운데가 화면 가운데가 되게 밉니다 */
   cam.clearViewOffset();var s=Math.round(Math.max(0,pad.bot-90)+(135-pad.top)*.25);if(s)cam.setViewOffset(W,H,0,s,W,H);
@@ -320,31 +320,46 @@ function mPerPx(){return 2*Math.hypot(BASE.z,BASE.y)*Math.tan(FOV*Math.PI/360)/H
 function down(e){
   if(gear){if(gear.next==null)return;gearEnd();}      /* 덮개가 움직이는 동안 누르면 건너뛰고 바로 던질 수 있음 */
   if(!aim.on||aim.active) return;
-  aim.active=true;aim.pid=e.pointerId;aim.x0=e.clientX;aim.b0=aim.x;aim.y0=e.clientY;aim.sm=[{t:performance.now(),x:e.clientX,y:e.clientY,b:aim.x}];
+  aim.active=true;aim.pid=e.pointerId;aim.x0=e.clientX;aim.b0=aim.x;aim.y0=e.clientY;aim.sm=[{t:performance.now(),x:e.clientX,y:e.clientY,b:aim.x}];aim.lock=null;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   e.preventDefault();
 }
 function move(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
-  var t=performance.now();aim.x=clamp(aim.b0+(e.clientX-aim.x0)*mPerPx(),-.42,.42);
-  aim.sm.push({t:t,x:e.clientX,y:e.clientY,b:aim.x});while(aim.sm.length>2&&t-aim.sm[0].t>180)aim.sm.shift();
+  var t=performance.now(),sm=aim.sm,low=stroke(sm,t,e.clientY);
+  /* 위로 끌기 시작하면(던지는 동작) 공 자리는 그 자리에 고정. 옆으로만 끌면 자리 옮기기 */
+  if(low&&low.y-e.clientY>Math.max(22,H*.03)) aim.x=low.b;
+  else aim.x=clamp(aim.b0+(e.clientX-aim.x0)*mPerPx(),-.42,.42);
+  sm.push({t:t,x:e.clientX,y:e.clientY,b:aim.x});while(sm.length>2&&t-sm[0].t>1400)sm.shift();
   if(!sim)restBall();
 }
 function up(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
   move(e);aim.active=false;
   if(!aim.on) return;
-  var s=aim.sm,a=s[0],b=s[s.length-1],dt=Math.max(16,b.t-a.t),rise=a.y-b.y,v=rise/dt/H*1000;
-  if(rise<Math.max(28,H*.04)||v<.35) return;                  /* 튕긴 게 아니면 자리만 옮김 */
-  var side=(b.x-a.x)/rise,spin=0;
-  /* 휨: 튕기는 앞부분과 뒷부분의 방향 차이 */
-  var mid=s[0],i;for(i=1;i<s.length;i++)if(Math.abs(s[i].y-(a.y+b.y)/2)<Math.abs(mid.y-(a.y+b.y)/2))mid=s[i];
-  var u1=a.y-mid.y,u2=mid.y-b.y;
-  if(u1>8&&u2>8){var c=(b.x-mid.x)/u2-(mid.x-a.x)/u1;spin=clamp(Math.sign(c)*Math.max(0,Math.abs(c)-.12)*1.3,-1,1);}
+  var s=aim.sm,n=s.length,b=s[n-1],now=b.t,i,w=s[0];
+  for(i=n-1;i>=0&&now-s[i].t<=170;i--) w=s[i];                    /* 놓기 직전 0.17초 = 빠르기 */
+  var v=(w.y-b.y)/Math.max(16,b.t-w.t)/H*1000,a=stroke(s,now,b.y);
+  if(!a||v<.35||w.y-b.y<Math.max(14,H*.018)||a.y-b.y<Math.max(28,H*.04)) return;      /* 튕긴 게 아니면 자리만 옮김 */
+  /* 던지는 동작 전체를 봅니다. 앞부분이 향한 쪽과 놓을 때 향한 쪽이 다르면(휘게 끌었으면) 그만큼 회전이 걸립니다.
+     공이 그린 길을 그대로 따라가는 게 아니라, 처음 향한 쪽으로 나갔다가 회전 때문에 휘어 들어옵니다. 앞으로 길게 끌수록 회전이 더 걸립니다 */
+  var rise=a.y-b.y,side=(b.x-a.x)/rise,s1=side,spin=0,i0=s.indexOf(a);
+  function xAt(y){for(var k=i0+1;k<n;k++)if(s[k].y<=y){var c=s[k-1],d=s[k],h=c.y-d.y;return h>0?c.x+(d.x-c.x)*clamp((c.y-y)/h,0,1):d.x;}return b.x;}   /* 그 높이를 지날 때의 가로 자리 */
+  if(n-i0>3){
+    s1=(xAt(a.y-rise*.4)-a.x)/(rise*.4);
+    var bend=(b.x-xAt(a.y-rise*.6))/(rise*.4)-s1,len=clamp(.45+(rise/H-.12)*2.6,.45,1.35);
+    spin=clamp(Math.sign(bend)*Math.max(0,Math.abs(bend)-.14)*.95*len,-1,1);
+  }
   aim.x=a.b;
-  var in_={x:a.b,ang:clamp(side*.11,-.1,.1),spd:clamp(4.6+v*1.45,5,9.4),spin:spin};
+  var dir=side+(s1-side)*.45*Math.min(1,Math.abs(spin)*1.5);         /* 커브일 때는 처음 향한 쪽으로 더 나감 */
+  var in_={x:a.b,ang:clamp(dir*.11,-.1,.1),spd:clamp(4.6+v*1.45,5,9.4),spin:spin};
   for(var k in in_)in_[k]=Math.round(in_[k]*1e4)/1e4;
   if(aim.cb) aim.cb(in_);
+}
+/* 던지는 동작이 시작된 곳: 최근 1.2초 안에서 손가락이 가장 아래에 있던 때 */
+function stroke(sm,now,y){
+  var a=null;for(var i=sm.length-1;i>=0&&now-sm[i].t<1200;i--){if(!a||sm[i].y>a.y+.5)a=sm[i];}
+  return a&&a.y>y?a:null;
 }
 function cancel(e){if(aim.active&&e.pointerId===aim.pid)aim.active=false;}
 /* ── 공 굴리기 ── */
@@ -401,14 +416,14 @@ function frame(now){
   signTick(now);
   lastT=now;
   var av=aim.on&&!sim&&!gear&&ball.visible;if(arrow.visible!==av){arrow.visible=av;dirty=true;}
-  if(dirty){dirty=false;render();BV.frames++;}
+  if(dirty&&G3GPU.go(now)){dirty=false;render();BV.frames++;}
 }
 var BV={
   frames:0,inset:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
-      T=r[0];tq=new T.Quaternion();ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
+      T=r[0];tq=new T.Quaternion();ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();["strike","spare","confetti","dust-4"].forEach(function(k){file("fx/"+k);});P.warm();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",cancel);
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
