@@ -52,3 +52,4 @@ table.sheet td.void{color:#e0706a}
 
 /* 방 목록: 대기 중인 방은 들어가기 옆에 관전 */
 .rooms .rrow{display:flex;gap:6px}.rooms .rrow>button:first-child{flex:1;min-width:0}.rooms .rrow>button.rw{flex:none}
+.dim.mode{font-size:12px;margin-top:12px}.dim.mode a{color:var(--acc)}

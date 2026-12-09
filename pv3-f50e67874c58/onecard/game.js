@@ -629,9 +629,9 @@ on("bSolo","click",function(){
   $("mTitle").textContent="혼자 하기";
   var lv=+store("oc3-lv")||2,bots=+store("oc3-bots")||2;
   $("mBody").innerHTML='<p class="dim">봇과 겨뤄요. 로그인하면 봇전 기록과 포인트가 조금 남아요(순위에는 안 들어가요).</p><h2>봇 수준</h2><div class="seg" id="sLv">'+[1,2,3].map(function(l){return '<button data-v="'+l+'"'+(l===lv?' class="on"':'')+'>'+LVN[l]+'</button>';}).join("")+'</div><h2>봇 수</h2><div class="seg" id="sBots">'+[1,2,3].map(function(n){return '<button data-v="'+n+'"'+(n===bots?' class="on"':'')+'>'+n+'</button>';}).join("")+'</div>';
-  $("mBtns").innerHTML='<button class="btn pri" id="mSolo">시작</button><button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
+  $("mBody").innerHTML+='<p class="dim" style="margin-top:12px">처음이면 <b>처음 해 보기</b>: 쉬운 봇 1명과 코치를 따라 한 판 해요.</p>';
+  $("mBtns").innerHTML='<button class="btn pri" id="mSolo">시작</button><button class="btn" id="mTut">처음 해 보기</button><button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
 });
-on("bTut","click",function(){startSolo(1,1,true);});
 on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
@@ -679,6 +679,7 @@ on("mBtns","click",function(e){
   if(id==="mClose"){$("modal").hidden=true;}
   else if(id==="mAgain"){room.act({t:"again"});}
   else if(id==="mLeave"||id==="mTutEnd"){if(id==="mTutEnd")store("oc3-tut","1");leave();}
+  else if(id==="mTut"){$("modal").hidden=true;startSolo(1,1,true);}
   else if(id==="mSolo"){var lv=+(($("sLv").querySelector(".on")||{}).dataset||{}).v||2,n=+(($("sBots").querySelector(".on")||{}).dataset||{}).v||2;store("oc3-lv",lv);store("oc3-bots",n);$("modal").hidden=true;startSolo(n,lv,false);room.act({t:"start"});}
 });
 on("coachX","click",function(){$("coach").hidden=true;tut=null;});
@@ -703,7 +704,6 @@ setInterval(function(){
 /* ───── 시작 ───── */
 sortM=store("oc3-sort")||"suit";
 $("nick").value=clean(Q.get("name")||store("g3-name")||store("yd-nick")||("손님"+Math.floor(100+Math.random()*900)));
-if(store("oc3-tut")) $("bTut").classList.remove("pri");
 function fitPad(){if(!$("look").hidden)return;var pl_=!$("play").hidden,h=pl_?$("hud").getBoundingClientRect().height:20,f=pl_?$("foot").getBoundingClientRect().height:8;OV.setPad(Math.round(h),Math.round(f));}
 OV.onLayout=function(){if(G&&G.phase!=="lobby")paint();};
 window.G3CHAT.init({cid:me,name:myName,say:say});
