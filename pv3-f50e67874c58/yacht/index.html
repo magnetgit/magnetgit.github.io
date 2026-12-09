@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,noai,noimageai">
 <title>요트 다이스 · 게임 라운지</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../g3kit/kit.css?v=1208-watch">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1209-lay">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-0930">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use">
@@ -23,12 +23,12 @@
     <p class="sub">컵에 주사위 다섯 개를 넣고 흔들어, 세 번 안에 족보를 만들어요. 12칸을 다 채웠을 때 총점이 가장 높으면 승리. 모두 동시에 굴려요. 1~8명.</p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
-      <button id="bRule" class="btn sm ghost">점수 규칙</button>
+      <button id="bRule" class="btn sm ghost" hidden>점수 규칙</button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
       <button id="bLook" class="btn sm ghost">상점</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
-    <button id="bTut" class="btn sm ghost">처음이라면 · 게임 방법 그림으로 보기</button>
+    <button id="bTut" class="btn sm ghost" hidden>처음이라면 · 게임 방법 그림으로 보기</button>
     <div class="seg" id="sLv"><button data-v="1">쉬움</button><button data-v="2">보통</button><button data-v="3">어려움</button></div>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
@@ -110,8 +110,8 @@
 <script src="view.js?v=1209-gpu"></script>
 <script src="mini.js?v=1208-skin"></script>
 <script src="game.js?v=1208-watch"></script>
-<script src="../g3kit/how.js?v=1209-how"></script>
-<script>if(window.G3HOW)G3HOW.init({game:"yacht",slides:"bTut"});</script>
+<script src="../g3kit/how.js?v=1209-how2"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"yacht"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,noai,noimageai">
 <title>원카드 · 게임 라운지</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../g3kit/kit.css?v=1208-watch">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1209-lay">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-1330">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use">
 <link rel="stylesheet" href="nk.css?v=1208-rd">
@@ -23,12 +23,12 @@
     <p class="sub">손에 든 카드를 먼저 다 내면 이기는 카드 놀이. 공격 카드로 상대에게 카드를 먹이고, 두 장 남으면 "라스트 카드!" 2~8명.</p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
-      <button id="bRule" class="btn sm ghost">게임 방법</button>
+      <button id="bRule" class="btn sm ghost" hidden>게임 방법</button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
       <button id="bLook" class="btn sm ghost">상점</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
-    <button id="bHowPic" class="btn sm ghost">처음이라면 · 게임 방법 그림으로 보기</button>
+    <button id="bHowPic" class="btn sm ghost" hidden>처음이라면 · 게임 방법 그림으로 보기</button>
     <button id="bTut" class="btn pri">처음 해 보기 (코치와 한 판)</button>
     <button id="bSolo" class="btn">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
@@ -112,8 +112,8 @@
 <script src="../g3kit/gpu.js?v=1209-gpu"></script>
 <script src="view.js?v=1209-gpu"></script>
 <script src="game.js?v=1208-watch"></script>
-<script src="../g3kit/how.js?v=1209-how"></script>
-<script>if(window.G3HOW)G3HOW.init({game:"onecard",slides:"bHowPic"});</script>
+<script src="../g3kit/how.js?v=1209-how2"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"onecard"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>
