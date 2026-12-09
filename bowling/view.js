@@ -7,7 +7,7 @@ var FOV=36,PITCH=9*Math.PI/180,BASE={y:1.75,z:4.4},END={y:1.3,z:-14.2};
 var pad={top:190,bot:110},lane,ball,blob,arrow,pins=[],pinMat,pinMat2,laneMat,ballMat;
 var mask=1023,sim=null,drop=0,camK=0,lastT=0;
 var aim={on:false,active:false,x:0,cb:null,sm:[]};
-var look={ball:"classic",lane:"classic",pin:"classic",fx:"classic"},color="#4da3ff";
+var look={ball:"classic",lane:"classic",pin:"classic",fx:"classic",sign:"classic"},color="#4da3ff";
 
 /* ── 꾸미기: 무늬를 정하는 숫자들 ── */
 var BALLS={
@@ -105,6 +105,30 @@ function pinTex(k){
   x.fillStyle="rgba(0,0,0,.12)";x.fillRect(0,246,128,10);
   return tex(c);
 }
+/* ── 간판 ── 그림은 sign.js. 가볍게: 작은 그림 한 장을 세 번 이어 붙이고, 1초에 12번만(느린 기기·공이 구르는 동안은 더 드물게) 새로 그립니다.
+   대기실·첫 화면에서는 멈춰 있습니다 */
+var signMat=null,signBase=null,sg={key:"classic",tex:null,x:null,at:0,t:0,mood:"",m0:0};
+function soft(){return !!(window.G3GPU&&G3GPU.soft);}
+function setSign(k){
+  if(!signMat||k===sg.key) return;sg.key=k;
+  if(k!=="classic"){
+    if(!sg.tex){
+      var S=window.BSIGN,c=canvas(soft()?S.W/2:S.W,soft()?S.H/2:S.H);sg.x=c.getContext("2d");
+      sg.tex=tex(c);sg.tex.generateMipmaps=false;sg.tex.minFilter=T.LinearFilter;sg.tex.anisotropy=1;sg.tex.wrapS=T.RepeatWrapping;sg.tex.repeat.set(3,1);
+    }
+    sg.at=0;signDraw();
+  }
+  signMat.map=k==="classic"?signBase:sg.tex;signMat.needsUpdate=true;dirty=true;
+}
+function signDraw(){BSIGN.paint(sg.x,sg.key,sg.t,sg.mood,sg.t-sg.m0);sg.tex.needsUpdate=true;dirty=true;}
+function signTick(now){
+  if(sg.key==="classic"||!BV.inset&&!BV.signOn) {sg.at=now;return;}
+  var gap=soft()?250:quality<1?170:sim&&!sim.end?170:83;
+  if(now-sg.at<gap) return;
+  sg.t+=Math.min(.4,(now-sg.at)/1000);sg.at=now;
+  if(sg.mood&&sg.t-sg.m0>3) sg.mood="";
+  signDraw();
+}
 function wallTex(){
   /* 핀 위 가림판: 밤 언덕과 달, 직접 그린 그림 */
   var c=canvas(1024,192),x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,192),r=rng(5),i;
@@ -147,7 +171,7 @@ function build(){
   plane(16,1.2,bas({color:"#05040b",fog:false}),0,L.pitY,-19.9);
   box(16,.34,.02,bas({color:"#191428",fog:false}),0,L.pitY/2-.012,-19.412);
   gearBuild(std,bas);
-  var mw=new T.Mesh(new T.PlaneGeometry(12.3,1.5),bas({map:wallTex(),fog:false}));mw.position.set(0,1.42,-L.len+.35);scene.add(mw);
+  var mw=new T.Mesh(new T.PlaneGeometry(12.3,1.5),signMat=bas({map:signBase=wallTex(),fog:false}));mw.position.set(0,1.42,-L.len+.35);scene.add(mw);
   for(i=-3;i<=3;i++)[-1,1].forEach(function(s){box(.2,1.05,2.1,std({color:"#1a1530"}),i*step+s*step/2,.15,-L.len-.9);});
   [-1,1].forEach(function(s){
     var w=new T.Mesh(new T.PlaneGeometry(30,4),std({color:"#241d45",roughness:1}));w.rotation.y=-s*Math.PI/2;w.position.set(s*6.3,2,-8);scene.add(w);
@@ -374,6 +398,7 @@ function frame(now){
   if(drop){var t=(now-drop)/420,e=t>=1?0:(1-t)*(1-t)*.5;for(var i=0;i<10;i++)if(pins[i].visible)pins[i].position.y=P.L.pinH/2+e;if(t>=1)drop=0;dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
   if(parts.length){stepParts(now,Math.min(.05,(now-lastT)/1000));dirty=true;}
+  signTick(now);
   lastT=now;
   var av=aim.on&&!sim&&!gear&&ball.visible;if(arrow.visible!==av){arrow.visible=av;dirty=true;}
   if(dirty){dirty=false;render();BV.frames++;}
@@ -409,9 +434,12 @@ var BV={
   stop:function(){sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
   reset:function(){if(!ren)return;sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
   setLook:function(l,col){
-    var n={ball:BALLS[l&&l.ball]?l.ball:"classic",lane:LANES[l&&l.lane]?l.lane:"classic",pin:PINS[l&&l.pin]?l.pin:"classic",fx:l&&l.fx in FXS?l.fx:"classic"};
+    var n={ball:BALLS[l&&l.ball]?l.ball:"classic",lane:LANES[l&&l.lane]?l.lane:"classic",pin:PINS[l&&l.pin]?l.pin:"classic",fx:l&&l.fx in FXS?l.fx:"classic",sign:l&&window.BSIGN&&BSIGN.has(l.sign)?l.sign:"classic"};
+    if(ren)setSign(n.sign);
     var same=n.ball===look.ball&&n.lane===look.lane&&n.pin===look.pin&&(col||color)===color;look=n;if(same)return;color=col||color;if(ren)paintLook();
   },
+  /* 간판 캐릭터의 기분: yay 스트라이크·스페어, aww 0핀 */
+  mood:function(m){sg.mood=m;sg.m0=sg.t;},
   state:function(){return {mask:mask,x:aim.x,on:aim.on,busy:!!sim,gear:gear?+gear.t.toFixed(2):null,camK:camK,look:look};}
 };
 window.BV=BV;
