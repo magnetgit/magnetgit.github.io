@@ -3708,6 +3708,9 @@ $("feedbackBtn").onclick=()=>openBoard("feedback");
    One line on the start screen shows the newest version ("2026.11.25 ver 1.6 업데이트 공지");
    clicking it lists what changed, newest first. Add an entry at the top for every release. */
 const CHANGELOG=[
+  {ver:"3.05",time:"10:55",date:"2026.12.09",items:[
+    "요트 로그라이크 첫 화면 계정 줄에 '퀘스트' 버튼이 생겼어요. 다른 게임처럼 눌러서 오늘·이번 주 퀘스트를 보고 보상을 받아요.",
+  ]},
   {ver:"3.04",time:"13:06",date:"2026.12.08",items:[
     "첫 화면의 '요트 로그라이크 · 혼자 하기'를 누르면 항해 화면이 바로 열려요.",
     "항해 칸에 친구와 같이 하는 '주사위 원정대' 안내가 생겼어요.",
@@ -8007,6 +8010,9 @@ function s3rg(){return document.documentElement.classList.contains("s3rg")}
         let k=0;const go=()=>{if(RG.on||mode)return;if(!ACC.sb||!LC.ch||document.documentElement.classList.contains("pvlock")){if(k++<60)setTimeout(go,500);else toast("친구의 항해에 연결하지 못했어요.");return}rgwOpen(c,n)};
         setTimeout(go,800)}}catch(x){}
   }else{
+    /* 주사위 원정대 상점: 3D 게임처럼 이 게임 상품만 보여요(게임 고르는 줄·다른 게임 상점 링크는 숨김) */
+    const ob=openShop;openShop=function(){try{if(SHOP.game!=="raid")shopGame("raid")}catch(x){}return ob.apply(this,arguments)};
+    const st=$("shopTitle");if(st)st.textContent="주사위 원정대 상점";
     const hero=document.querySelector("#home .hero > div"),h1=document.querySelector("header .brand h1");
     if(hero&&h1){const t=document.createElement("h2");t.className="s3title";t.textContent=(h1.lastChild&&h1.lastChild.textContent||"").trim()||document.title;hero.prepend(t)}
   }
@@ -8014,12 +8020,32 @@ function s3rg(){return document.documentElement.classList.contains("s3rg")}
   const base=acctUI;
   acctUI=function(){
     base();
-    const acts=document.querySelector("#acctBox .acts");if(!acts||!ACC.uid)return;
+    const acts=document.querySelector("#acctBox .acts");if(!acts)return;
+    /* 퀘스트: 3D 게임처럼 계정 줄 맨 앞 버튼으로 열어요(받을 보상 수 표시) */
+    let q=acts.querySelector('[data-a="s3q"]');
+    if(!q){q=document.createElement("button");q.type="button";q.className="btn ghost small";q.dataset.a="s3q";acts.insertBefore(q,ACC.uid?acts.firstChild:acts.children[1]||null)}
+    const ql=ACC.uid&&QST.data&&Array.isArray(QST.data.list)?QST.data.list.filter(x=>!x.claimed&&(+x.cur||0)>=x.goal).length:0,qh="퀘스트"+(ql?` <span class="s3dot">${ql>9?"9+":ql}</span>`:"");
+    if(q.innerHTML!==qh)q.innerHTML=qh;
+    if(!ACC.uid)return;
     let b=acts.querySelector('[data-a="fr"]');
     if(!b){b=document.createElement("button");b.type="button";b.className="btn ghost small";b.dataset.a="fr";acts.insertBefore(b,acts.children[1]||null)}
     const n=(typeof FR==="object"&&FR.inc)?FR.inc.length:0,h="친구"+(n?` <span class="s3dot">${n>9?"9+":n}</span>`:"");
     if(b.innerHTML!==h)b.innerHTML=h;
   };
+  /* 퀘스트 창: 예전 화면에서 계정 카드 밑에 늘 펼쳐져 있던 퀘스트 카드(#questBox)를 창 안으로 옮겨 띄워요 */
+  const qw=document.createElement("div");qw.id="s3Q";qw.hidden=true;
+  qw.innerHTML='<div class="s3qin" role="dialog" aria-label="퀘스트"><button type="button" class="btn ghost small s3qx">닫기</button><p class="note s3qmsg"></p></div>';
+  document.body.append(qw);
+  const qin=qw.querySelector(".s3qin"),qmsg=qw.querySelector(".s3qmsg");
+  const qput=()=>{const bx=qstBox();if(bx&&bx.parentNode!==qin)qin.insertBefore(bx,qmsg);return bx};
+  const qnote=()=>{const bx=$("questBox");qmsg.hidden=!!(bx&&!bx.hidden);if(!qmsg.hidden)qmsg.textContent=!ACC.sb?"전적 서버에 연결하지 못했어요.":QST.busy||!QST.data&&!QST.at?"퀘스트 불러오는 중…":"지금은 퀘스트가 없어요."};
+  qput();
+  const qrb=qstRender;qstRender=function(){qput();qrb.apply(this,arguments);qnote();try{acctUI()}catch(x){}};
+  const qclose=()=>{qw.hidden=true;document.documentElement.classList.remove("s3quest")};
+  const qopen=()=>{qput();qw.hidden=false;document.documentElement.classList.add("s3quest");qnote();if(QST.data)qstRender();qstLoad(true).then(qnote,qnote);setTimeout(qnote,0)};
+  qw.addEventListener("click",e=>{if(e.target===qw||e.target.closest(".s3qx"))qclose()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!qw.hidden)qclose()});
+  $("acctBox").addEventListener("click",e=>{if(e.target.closest('[data-a="s3q"]'))qopen()});
   $("acctBox").addEventListener("click",e=>{const b=e.target.closest('[data-a="fr"]');if(!b)return;try{FR.open?frClose():frOpen()}catch(x){}});
   setInterval(()=>{try{acctUI()}catch(x){}},4000);
   /* 채팅: 오른쪽 아래 버튼으로 라운지 채팅 카드를 열고 닫아요 */
@@ -10980,7 +11006,7 @@ $("netErr").hidden=netReady();
 renderRooms();dirStart();
 // New-version notice: every few minutes, compare our version with the one now on the site.
 // (Reloading mid-game is safe: the page rejoins the table and keeps the scores.)
-const APP_VER="2026-12-08d";
+const APP_VER="2026-12-09a";
 // version.txt (a few bytes, written on every deploy) instead of downloading the whole page
 function checkVersion(){
   if(!/^https?:$/.test(location.protocol)||document.hidden)return;
