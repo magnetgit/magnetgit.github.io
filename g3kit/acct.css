@@ -69,3 +69,5 @@
 .g3sGo{margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;pointer-events:auto}
 .g3sGo b{color:var(--acc)}
 .g3sGo .g3sN{display:none}@media(max-width:480px){.g3sGo .g3sW{display:none}.g3sGo .g3sN{display:inline}}
+
+.g3aRec td,.g3aRec th{padding:5px 6px}.g3aRec small{font-size:11px}.g3aRec tr.dim td{opacity:.55}
