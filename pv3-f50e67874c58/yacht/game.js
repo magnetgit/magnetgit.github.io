@@ -305,6 +305,9 @@ function paintPlay(){
 }
 /* 위쪽 이름표: 사람마다 작은 판(흔들고 던지는 모습이 보임). 누르면 그 사람 판을 크게 봄 */
 var chipSig="",minis=[];
+/* 다른 사람 화면 크기: "전부"(작은 판) / "주사위만"(이름·점수·주사위 눈만). 고른 것은 기억 */
+var chipMode=store("y3-chips")==="dice"?"dice":"full";
+function setChipMode(m){chipMode=m;store("y3-chips",m);document.body.classList.toggle("chipsDice",m==="dice");chipSig="";if(G&&G.g)paintChips();setTimeout(fitPad,0);}
 /* 자리 → 계정(uid), 이름에 닉네임 효과 */
 function uidAt(s){var id=G.g.P[s]&&G.g.P[s].id,u=null;G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
 function deco(name,s){return window.G3DECO?window.G3DECO.nickHTML(name,uidAt(s)):esc(name);}
@@ -313,9 +316,10 @@ function paintChips(){
   if(sig!==chipSig){
     chipSig=sig;minis=[];
     el.innerHTML=g.P.map(function(p,i){
-      return '<button class="chip" data-seat="'+i+'" style="--c:'+(p.bot?"#8fa3b5":i===mine?"#f2b63c":"#6fb7e0")+'"><canvas class="mini"></canvas><span class="row"><span class="n"></span><span class="s"></span></span></button>';
-    }).join("");
-    Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c,i){minis[i]=window.YMINI?window.YMINI.make(c.querySelector("canvas")):null;});
+      return '<button class="chip" data-seat="'+i+'" style="--c:'+(p.bot?"#8fa3b5":i===mine?"#f2b63c":"#6fb7e0")+'"><canvas class="mini"></canvas><span class="dd"></span><span class="row"><span class="n"></span><span class="s"></span></span></button>';
+    }).join("")+'<button class="chipT" id="bChipT" title="다른 사람 화면 크기">'+(chipMode==="dice"?"판 보기":"주사위만")+'</button>';
+    document.body.classList.toggle("chipsDice",chipMode==="dice");
+    Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c,i){if(chipMode==="dice")return;minis[i]=window.YMINI?window.YMINI.make(c.querySelector("canvas")):null;});
     el.classList.toggle("many",g.P.length>4);setTimeout(fitPad,0);
   }
   Array.prototype.forEach.call(el.querySelectorAll(".chip"),function(c,i){
@@ -324,6 +328,7 @@ function paintChips(){
     var n=deco(p.name,i)+(aw.indexOf(i)>=0?" (자동)":""),sv=t+'<small>'+(dn?"완료":bb.sh?"흔드는 중":bb.k+"/12")+'</small>';
     var ne=c.querySelector(".n"),se=c.querySelector(".s");if(ne._n!==n){ne._n=n;ne.innerHTML=n;}if(se._v!==sv){se._v=sv;se.innerHTML=sv;}
     if(minis[i])minis[i].set(bb,lookOf(i),boardKey(i));
+    if(chipMode==="dice"){var dv=bb.r>0||bb.sh?bb.d.map(function(v,k){return '<i class="'+(bb.h[k]?"h":"")+'">'+(bb.sh&&!bb.h[k]?"·":v)+'</i>';}).join(""):'<i></i><i></i><i></i><i></i><i></i>',de=c.querySelector(".dd");if(de._v!==dv){de._v=dv;de.innerHTML=dv;}}
   });
 }
 function paintCard(b,cur,can){
@@ -656,7 +661,7 @@ on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈
 on("bStart","click",function(){room.act({t:"start"});});
 on("bRoll","click",mainBtn);on("bCancel","click",cancelNow);
 on("card","click",function(e){var b=e.target.closest("[data-c]");if(b&&b.classList.contains("can"))scoreNow(+b.dataset.c);});
-on("hChips","click",function(e){var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;viewSeat=+b.dataset.seat;armZero=-1;paint();});
+on("hChips","click",function(e){if(e.target.id==="bChipT"){setChipMode(chipMode==="dice"?"full":"dice");return;}var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;viewSeat=+b.dataset.seat;armZero=-1;paint();});
 on("fTurn","click",function(e){if(e.target.id==="bBack"){viewSeat=myPi();paint();}
   else if(e.target.id==="bAwayOff"&&room&&G&&G.g){var b=G.g.B[myPi()];if(b){room.act({t:"back",gid:G.gid});say("자동 진행을 껐어요. 이어서 두세요.");}}});
 window.addEventListener("keydown",function(e){
@@ -715,9 +720,12 @@ $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+
 soloLv=+(store("y3-lv")||2)||2;if(!LVN[soloLv])soloLv=2;paintLv();
 function fitPad(){
   if(!$("look").hidden){YV.setPad(56,$("look").querySelector(".lkSheet").offsetHeight,0);return;}
-  var pl=!$("play").hidden,side=pl&&innerHeight<=520,h=pl?$("hud").getBoundingClientRect().height:20,f=pl&&!side?$("foot").getBoundingClientRect().height:8;
+  /* 가로로 넓은 PC 화면: 점수판을 오른쪽에 두고 판을 크게(아래에 두면 판·주사위가 너무 작아짐) */
+  var pl0=!$("play").hidden,wide=pl0&&innerHeight>520&&innerWidth>=980&&innerWidth>=innerHeight*1.3;
+  document.body.classList.toggle("wide",wide);
+  var pl=pl0,side=pl&&(innerHeight<=520||wide),h=pl?$("hud").getBoundingClientRect().height:20,f=pl&&!side?$("foot").getBoundingClientRect().height:8;
   /* 흔들 때 아래 글줄·버튼이 생겼다 없어져도 판 크기가 출렁이지 않게: 같은 화면 크기에서는 가장 컸던 높이를 유지 */
-  var key=innerWidth+"x"+innerHeight+(pl?"p":"")+(side?"s":"");if(fitPad.k!==key){fitPad.k=key;fitPad.h=0;fitPad.f=0;}
+  var key=innerWidth+"x"+innerHeight+(pl?"p":"")+(side?"s":"")+chipMode;if(fitPad.k!==key){fitPad.k=key;fitPad.h=0;fitPad.f=0;}
   h=fitPad.h=Math.max(fitPad.h,h);f=fitPad.f=Math.max(fitPad.f,f);
   YV.setPad(Math.round(h)+4,Math.round(f)+4,side?Math.round($("foot").getBoundingClientRect().width):0);
   document.body.style.setProperty("--hudh",Math.round(h)+"px");
