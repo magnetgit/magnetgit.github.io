@@ -28,7 +28,7 @@ function stamp(G,now){
   var g=G.g;G.dl=G.dl||{};G.tk=G.tk||{};G.bz=G.bz||{};
   g.P.forEach(function(p,i){
     var t=(p.done?"x":"")+g.h+":"+p.sn;
-    if(G.tk[i]!==t){G.tk[i]=t;var d=p.last&&p.last.sn===p.sn&&p.last.h===g.h?p.last.dur||0:0;G.bz[i]=now+d;G.dl[i]=now+d+TURN_MS;}
+    if(G.tk[i]!==t){G.tk[i]=t;if(G.aim)delete G.aim[i];var d=p.last&&p.last.sn===p.sn&&p.last.h===g.h?p.last.dur||0:0;G.bz[i]=now+d;G.dl[i]=now+d+TURN_MS;}
   });
   if((g.wait||g.over)&&!G.gapAt){var m=now;g.P.forEach(function(p,i){m=Math.max(m,G.bz[i]||0);});G.gapAt=m+GAP_MS;}
   if(g.over) G.phase="over";
@@ -88,13 +88,21 @@ function reduce(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||!G.players.length) return false;
       G.g=D.newGame(G.players,rollHoles(G.opts.course));G.gid=String(Math.floor(Date.now()/100));
-      G.phase="play";G.dl={};G.tk={};G.bz={};G.gapAt=0;botAt={};stamp(G,Date.now());return true;
+      G.phase="play";G.dl={};G.tk={};G.bz={};G.gapAt=0;G.aim={};botAt={};stamp(G,Date.now());return true;
     case "shot":
       if(G.phase!=="play"||!a.in||!a.res) return false;
       for(i=0;i<G.g.P.length;i++) if(G.g.P[i].id===from) break;
       var p=G.g.P[i];if(!p||a.h!==G.g.h||a.sn!==p.sn+1) return false;      /* 같은 공이 두 번 오면 무시 */
       if(!doShot(G,i,PH.clampIn(a.in),a.res,a.dur,a.hits,a.o)) return false;
       stamp(G,Date.now());return true;
+    case "aimat":      /* 공 날리기: 지금 조준선이 누구 공에 닿아 있는지 (그 사람에게 경고가 뜸) */
+      if(G.phase!=="play"||!G.opts.bump) return false;
+      for(i=0;i<G.g.P.length;i++) if(G.g.P[i].id===from) break;
+      if(i>=G.g.P.length) return false;
+      var to=a.pi|0;G.aim=G.aim||{};
+      if(to<0||to===i||to>=G.g.P.length){if(G.aim[i]==null)return false;delete G.aim[i];return true;}
+      if(G.aim[i]===to) return false;
+      G.aim[i]=to;return true;
     case "again":
       if(!host||G.phase!=="over") return false;
       G.phase="lobby";G.g=null;return true;
@@ -122,7 +130,8 @@ function tick(G,ctx){
     if(p.bot){
       var b=botAt[i],key=G.gid+":"+g.h+":"+p.sn;
       if(!b||b.key!==key){botAt[i]={key:key,b:askBot(PH.botStart(C,p,wd,p.bot),g.h),at:Math.max(now,G.bz[i]||0)+BOT_MS*(.6+Math.random()*.8)};continue;}
-      if(now>=b.at&&b.b.in){var o=G.opts.bump?ballsNow(G,i,now,false):null,bi=o?botMean(C,p,b.b.in,o):b.b.in,s=o?PH.runBump(C,p,bi,wd,o):PH.run(C,p,bi,wd);if(doShot(G,i,bi,s.res,GV.dur(s),o&&tagHits(s.hits,o),o))ch=true;}
+      if(b.b.in&&!b.plan){b.plan=b.b.in;if(G.opts.bump){var m0=botMean(C,p,b.b.in,ballsNow(G,i,now,false));if(m0!==b.b.in){b.plan=m0;b.at=Math.max(b.at,now+1600);G.aim=G.aim||{};G.aim[i]=m0.tg;ch=true;}}}
+      if(now>=b.at&&b.plan){var o=G.opts.bump?ballsNow(G,i,now,false):null,bi=b.plan,s=o?PH.runBump(C,p,bi,wd,o):PH.run(C,p,bi,wd);if(doShot(G,i,bi,s.res,GV.dur(s),o&&tagHits(s.hits,o),o))ch=true;}
     }else{
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
@@ -139,7 +148,7 @@ function botMean(C,p,in_,o){
   var d=Math.hypot(p.x-C.pin.x,p.z-C.pin.z);if(d<2.5||d>60||Math.random()>.35) return in_;
   var t=null,m=14;o.forEach(function(r){var q=Math.hypot(r.x-p.x,r.z-p.z);if(q>.5&&q<m){m=q;t=r;}});
   if(!t||C.surf(p.x,p.z)!==K.GREEN) return in_;
-  return PH.clampIn({c:PH.PUTT,a:PH.angTo(p,t)+(Math.random()-.5)*.03,p:Math.min(.9,(m*1.6+3)/30),k:0});
+  var mi=PH.clampIn({c:PH.PUTT,a:PH.angTo(p,t)+(Math.random()-.5)*.03,p:Math.min(.9,(m*1.6+3)/30),k:0});mi.tg=t.pi;return mi;
 }
 /* 봇의 생각은 화면과 따로(워커에서) 계산하고, 안 되면 아래에서 조금씩 나눠 계산합니다 */
 var prepFor="",wk=null,wkJobs={},wkN=0;
@@ -326,6 +335,7 @@ function paintPlay(){
   }
   GV.setAim(can,onSwing);
   $("clubs").hidden=!can;
+  bumpTip(can);
   if(can) paintClub();
   var ft=$("fTurn"),h;
   if(vp!==mine) h='<span>'+dnm(g.P[vp].name,g.P[vp].id)+' 구경 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 공으로</button>':'');
@@ -347,14 +357,41 @@ function lieTxt(){
   else if(sf===K.ROUGH||sf===K.SAND)t+=" · 거리 줄어듦";
   $("hLie").textContent=d.done?"":t;
 }
+/* ── 공 날리기 안내 ── 15m 안에 멈춰 있는 상대 공이 있으면 날려 보라고 부추기고, 맞을 만한 사람에게는 경고 */
+var NEAR=15,tipKey="",warnKey="",aimT=0,aimSent=-1,aimWant=-1;
+function nearOpp(){
+  if(!G||!G.g||!G.opts.bump) return null;
+  var mine=myPi(),m=mine>=0&&disp[mine],t=null,b=NEAR;if(!m||m.done||m.n<1) return null;
+  disp.forEach(function(q,i){if(i===mine||!q||q.done||q.n<1||q.sn!==G.g.P[i].sn||GV.flying(i))return;var d=Math.hypot(q.x-m.x,q.z-m.z);if(d<b){b=d;t={pi:i,d:d};}});
+  return t;
+}
+function bumpTip(can){
+  var el=$("bumpTip");if(!G.opts.bump){if(!el.hidden)el.hidden=true;return;}
+  var mine=myPi(),m=mine>=0&&disp[mine],h="",t=nearOpp(),hunted=false;
+  if(m&&!m.done&&m.n>0&&G.phase==="play"&&!G.g.wait){
+    for(var k in G.aim||{})if(+k!==mine&&G.aim[k]===mine&&!G.g.P[k].done)hunted=true;
+    if(hunted||t)h+='<div class="warn'+(hunted?" hot":"")+'">누군가 나를 노리고 있어요!</div>';
+    if(can&&t)h+='<div class="tip"><span>상대가 방해할 만한 위치에 있어요! <b>상대를 날려 버리세요!</b></span>'+(GV.state().club<PH.PUTT?'<button class="btn sm" id="bPutt">퍼터 들기</button>':'')+'</div>';
+    var wk=G.gid+":"+G.g.h+":"+m.sn+(hunted?":h":"");if(hunted&&warnKey!==wk){warnKey=wk;SND.sfx("low");}
+  }
+  if(el._h!==h){el._h=h;el.innerHTML=h;}if(el.hidden!==!h)el.hidden=!h;
+  GV.targets=can?restOf(G.g,mine).filter(function(r){return disp[r.pi].sn===r.sn&&!GV.flying(r.pi);}):[];
+}
+/* 조준선이 닿은 상대를 방에 알림(1초에 한 번까지) */
+function sendAim(){
+  if(!G||!G.opts.bump||G.phase!=="play"||!room||aimWant===aimSent||Date.now()-aimT<1000) return;
+  aimT=Date.now();aimSent=aimWant;room.act({t:"aimat",pi:aimWant});
+}
+GV.onAim=function(pi){aimWant=pi==null?-1:pi;sendAim();};
+setInterval(sendAim,400);
 function paintClub(){
-  var m=disp[myPi()],C=holeOf(G.g,dh),c=GV.state().club,a=PH.allowed(C,m),sf=C.surf(m.x,m.z);
+  var m=disp[myPi()],C=holeOf(G.g,dh),c=GV.state().club,a=PH.allowed(C,m,!!nearOpp()),sf=C.surf(m.x,m.z);
   $("cName").innerHTML=esc(PH.CLUBS[c].n)+(c>=PH.PUTT?"":' <small>최대 '+Math.round(PH.maxDist(c,sf))+'m</small>');
   $("cPrev").disabled=a.indexOf(c)<=0;$("cNext").disabled=a.indexOf(c)>=a.length-1;
 }
 function clubMove(k){
   if($("clubs").hidden) return;
-  var m=disp[myPi()],C=holeOf(G.g,dh),a=PH.allowed(C,m),i=a.indexOf(GV.state().club)+k;
+  var m=disp[myPi()],C=holeOf(G.g,dh),a=PH.allowed(C,m,!!nearOpp()),i=a.indexOf(GV.state().club)+k;
   if(i>=0&&i<a.length){GV.setClub(a[i]);SND.sfx("click");paintClub();}
 }
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1700);}
@@ -502,7 +539,7 @@ GV.onEvent=function(n,i){
 };
 var needW=0;
 GV.onPull=function(on,p,k){
-  var g=$("gauge");if(g.hidden===on){g.hidden=!on;needW=0;}if(!on)return;
+  var g=$("gauge");if(g.hidden===on){g.hidden=!on;needW=0;if(on){fitHud();$("toast").className="";}}if(!on)return;
   $("gFill").style.transform="scaleY("+p.toFixed(3)+")";
   var c=GV.state().club,txt=Math.round(p*100)+"%",m=G&&G.g&&disp[myPi()];
   if(m)txt+=" · "+(c>=PH.PUTT?(PH.CLUBS[c].r*p).toFixed(1):Math.round(PH.maxDist(c,holeOf(G.g,dh).surf(m.x,m.z))*p))+"m";
@@ -531,6 +568,7 @@ on("bCopy","click",function(){
 });
 on("hChips","click",function(e){var b=e.target.closest("[data-ci]");if(b&&+b.dataset.ci!==vp){setView(+b.dataset.ci);paint();}});
 on("fTurn","click",function(e){if(e.target.id==="bMine"){setView(myPi());paint();}});
+on("bumpTip","click",function(e){if(e.target.id!=="bPutt")return;var t=nearOpp(),m=disp[myPi()];if(!t||$("clubs").hidden)return;GV.setClub(PH.putterFor(holeOf(G.g,dh),m,t.d));SND.sfx("click");paint();});
 on("cPrev","click",function(){clubMove(-1);});on("cNext","click",function(){clubMove(1);});
 window.addEventListener("keydown",function(e){
   if($("clubs").hidden||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;
@@ -681,7 +719,8 @@ setInterval(function(){
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
-function fitHud(){var h=$("hud").getBoundingClientRect().height;if(h)$("map").style.top=$("wind").style.top=Math.round(h+6)+"px";}
+/* 힘 조절 막대는 예상 착지점(화면 가운데쯤)을 가리지 않게 바람 칸 바로 아래(가로 화면은 맨 위)에 */
+function fitHud(){var h=$("hud").getBoundingClientRect().height;if(!h)return;$("map").style.top=$("wind").style.top=Math.round(h+6)+"px";var wide=innerWidth>innerHeight;$("gauge").style.top=Math.round(h+(wide?12:14+($("wind").offsetHeight||96)))+"px";$("gauge").classList.toggle("wide",wide);needW=0;}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
