@@ -42,6 +42,8 @@ window.G3DECO={
   nameHTML:function(name,uid){var lk=look(uid),t=title(lk&&lk.title);return nick(name,lk)+(t?" "+t:"");},
   /* 칭호 상품 data({t,tier,st})를 바로 그림(마이페이지 칭호 고르기) */
   titleOf:title,
+  /* 닉네임 효과 상품 data({fx} 또는 {c})를 바로 그림(공통 상점 미리보기) */
+  nickOf:function(name,d){return nick(name,{nick:d});},
   refresh:function(uid){if(C[uid])C[uid].t=0;look(uid);},
   /* 표를 그리기 전에 한 번에 불러 두기(순위표 등). 1.5초 넘게 걸리면 그냥 진행 */
   prep:function(ids){

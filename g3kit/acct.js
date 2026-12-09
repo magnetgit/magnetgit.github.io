@@ -1,7 +1,7 @@
-/* 새 게임들이 함께 쓰는 계정 줄: 로그인·가입·로그아웃, 퀘스트, 마이페이지, 상점(게임별 꾸미기), 순위.
+/* 새 게임들이 함께 쓰는 계정 줄: 로그인·가입·로그아웃, 퀘스트, 마이페이지, 상점(게임별 꾸미기 + 칭호·닉네임 효과는 공통 상점), 순위.
    라운지 요트 다이스와 같은 계정·서버 기능을 그대로 씁니다(아이디@yacht-dice.local, quests, quest_claim, attend,
    profile_of, my_points, my_level, leaderboard, g3_rank_board, equip_item). 새 서버 기능은 없습니다.
-   상점은 따로 두지 않습니다: 게임마다 첫 화면의 '꾸미기'가 상점입니다(눌러 보면 3D로 미리보기, 사기·장착).
+   게임 꾸미기는 게임마다 첫 화면의 '상점'에서, 어디서나 보이는 칭호·닉네임 효과는 계정 줄의 '공통 상점'에서 삽니다.
    쓰는 법: G3ACCT.init({game:"yacht", mount:요소, nick:별명 함수, say:알림 함수}) */
 (function(){
 "use strict";
@@ -20,9 +20,9 @@ function paint(){
   if(!box) return;
   if(NODB){box.innerHTML='<span class="g3aWho dim">서버를 쓰지 않는 시험 주소예요.</span>';return;}
   var h;
-  if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span></div><div class="g3aBtns"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="rank">순위</button></div>';
+  if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span></div><div class="g3aBtns g3aB4"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
   else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aLink" data-a="use">통계</button><button class="g3aLink" data-a="wrap">결산</button><a href="/yacht-dice/" class="dim">관리</a>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
-    '<div class="g3aBtns g3aB4"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="rank">순위</button></div>';
+    '<div class="g3aBtns g3aB5"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
   if(box._h!==h){box._h=h;box.innerHTML=h;}
 }
 function click(e){
@@ -34,6 +34,7 @@ function click(e){
   else if(a==="my") openMy();
   else if(a==="fr") openFriends();
   else if(a==="rank") openRank();
+  else if(a==="shop") openShop();
   else if(a==="use") openUse();
   else if(a==="wrap") openWrapEarly();
 }
@@ -128,15 +129,82 @@ function openMy(){
     if(pt) h+='<details class="g3aDet"><summary>포인트 내역</summary>'+ptsRows(pt)+'</details>';
     if(t&&t[0]&&t[1]&&!t[1].error){
       var have={};(t[0].data||[]).forEach(function(x){have[x.item_id]=1;});var mine=(t[1].data||[]).filter(function(x){return have[x.id];}),cur=t[2]&&t[2].data&&t[2].data.eq_title||null;
-      h+='<div class="g3aQh"><b>내 칭호 '+mine.length+'개</b><small class="dim">대표 칭호 하나만 다른 사람에게 보여요</small></div><div class="g3aTitles">'+
+      h+='<div class="g3aQh"><b>내 칭호 '+mine.length+'개</b><small class="dim">대표 칭호 하나만 다른 사람에게 보여요 · <a href="#" data-shop>공통 상점</a></small></div><div class="g3aTitles">'+
         '<button class="btn sm'+(cur?"":" pri")+'" data-ttl="">안 보이기</button>'+mine.map(function(x){return '<button class="btn sm'+(x.id===cur?" pri":"")+'" data-ttl="'+esc(x.id)+'">'+(window.G3DECO&&x.data&&x.data.t?window.G3DECO.titleOf(x.data):esc(x.name))+'</button>';}).join("")+'</div>';
     }
     h+='<div class="g3aQh"><b>내 별명</b><small class="dim">방과 순위에서 이 이름으로 보여요</small></div><div id="g3aNick" class="g3aNick"><div class="row"><input maxlength="10" value="'+esc(acc.name||"")+'"><button class="btn sm pri">바꾸기</button></div><small class="dim"></small></div>';
     h+=note('업적 · 출석 달력 · 목소리 설정 등 더 자세한 내용은 <a href="/yacht-dice/">라운지 요트 다이스 마이페이지</a>에 있어요.');
     b.innerHTML=h;nickEdit(b);
-    b.onclick=function(e){var x=e.target.closest("[data-ttl]");if(!x||busy)return;busy=true;
+    b.onclick=function(e){if(e.target.closest("[data-shop]")){e.preventDefault();openShop();return;}var x=e.target.closest("[data-ttl]");if(!x||busy)return;busy=true;
       rpc("equip_item",{slot:"title",item:x.dataset.ttl||null}).then(function(){busy=false;say(x.dataset.ttl?"대표 칭호를 바꿨어요.":"칭호를 숨겼어요.");if(window.G3DECO)window.G3DECO.refresh(acc.uid);openMy();},function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");});};
   },function(){b.innerHTML=note("불러오지 못했어요. 잠시 후 다시 해 주세요.");});
+}
+
+/* ── 공통 상점: 칭호·닉네임 효과. 어느 게임에서든 보이는 꾸미기라 게임 상점이 아니라 여기서 사고 끼웁니다.
+   라운지 요트 다이스 상점과 같은 상품·서버 기능(items kind title·nick, owned, my_points, buy_item, equip_item slot title|nick). ── */
+var SH={kind:"title",items:null,owned:{},eq:{},pts:null,ask:null},SHK={title:"칭호",nick:"닉네임 효과"},SHC={title:"eq_title",nick:"eq_nick"};
+var TIER={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
+function tierOf(it){var t=it.data&&it.data.tier;if(TIER[t])return t;var p=+it.price||0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common";}
+function openShop(){
+  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
+    '<div class="g3sPts" id="g3sPts"></div><div class="seg" id="g3sTabs">'+Object.keys(SHK).map(function(k){return '<button data-k="'+k+'"'+(SH.kind===k?' class="on"':'')+'>'+SHK[k]+'</button>';}).join("")+'</div><div id="g3sList" class="g3sGrid">'+note("불러오는 중…")+'</div>');
+  b.onclick=shopClick;SH.ask=null;
+  if(NODB){b.querySelector("#g3sList").innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
+  N.sb().then(function(c){
+    var j=[SH.items?null:c.from("items").select("id,kind,name,price,data,sort").in("kind",["title","nick"]).order("sort")];
+    if(acc)j.push(c.from("owned").select("item_id").eq("user_id",acc.uid),rpc("my_points").then(null,function(){return null;}),c.from("profiles").select("eq_nick,eq_title").eq("id",acc.uid).single());
+    return Promise.all(j);
+  }).then(function(r){
+    if(r[0]){if(r[0].error)throw r[0].error;SH.items=r[0].data||[];}
+    SH.owned={};SH.eq={};SH.pts=null;
+    if(acc){((r[1]&&r[1].data)||[]).forEach(function(x){SH.owned[x.item_id]=1;});SH.pts=r[2];SH.eq=r[3]&&r[3].data||{};}
+    shopDraw();
+  }).catch(function(){var l=document.getElementById("g3sList");if(l)l.innerHTML=note("상점을 불러오지 못했어요. 잠시 후 다시 해 주세요.");});
+}
+function shopDraw(){
+  var L=document.getElementById("g3sList"),P=document.getElementById("g3sPts");if(!L)return;
+  var D=window.G3DECO,bal=SH.pts?+SH.pts.balance||0:0,cur=SH.eq[SHC[SH.kind]]||null,nm=acc&&acc.name||(o.nick&&o.nick())||"닉네임";
+  P.innerHTML=!acc?'<span class="dim">로그인하면 포인트로 사고 장착할 수 있어요.</span> <button class="btn sm pri" data-a2="login">로그인 / 가입</button>':SH.pts?'내 포인트 <b>'+bal+'P</b>':'<span class="dim">포인트를 불러오지 못했어요.</span>';
+  Array.prototype.forEach.call(document.querySelectorAll("#g3sTabs [data-k]"),function(x){x.classList.toggle("on",x.dataset.k===SH.kind);});
+  var list=(SH.items||[]).filter(function(it){return it.kind===SH.kind;});
+  if(!list.length){L.innerHTML=note("아직 상품이 없어요.");return;}
+  L.innerHTML=list.map(function(it){
+    var d=it.data||{},own=!!SH.owned[it.id],on=cur===it.id,lv=+d.lv||0,rg=+d.rg||0,ach=typeof d.ach==="string"&&d.ach,tr=tierOf(it),price=+it.price||0,btn,tag;
+    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
+    if(own||on) btn=!acc?"":on?'<button class="btn sm" data-eq="">해제</button>':'<button class="btn sm pri" data-eq="'+esc(it.id)+'">장착</button>';
+    else if(ach) btn='<button class="btn sm ghost" disabled>업적 보상</button>';
+    else if(rg) btn='<button class="btn sm ghost" disabled>⚓ '+rg+'스테이지 돌파</button>';
+    else if(lv&&lv<999) btn='<button class="btn sm ghost" disabled>레벨 '+lv+' 달성 시</button>';
+    else if(!(price>0)) btn='<button class="btn sm ghost" disabled>특별 보상</button>';
+    else if(!acc) btn='<button class="btn sm ghost" data-a2="login">로그인하고 사기</button>';
+    else if(SH.ask===it.id) btn='<button class="btn sm pri" data-buy="'+esc(it.id)+'">'+price+'P로 살까요?</button>';
+    else btn='<button class="btn sm" data-ask="'+esc(it.id)+'"'+(bal<price?' disabled':'')+'>'+(bal<price?(price-bal)+'P 부족':'사기')+'</button>';
+    tag=own||on?"보유":ach?"업적":rg?"항해 보상":lv&&lv<999?"Lv "+lv:price>0?price+"P":"보상";
+    return '<div class="g3sItem t-'+tr+(on?" on":"")+'"><span class="g3sTier">'+TIER[tr]+'</span><div class="g3sPv">'+pv+'</div><div class="g3sNm"><span>'+esc(it.name)+'</span><small>'+tag+'</small></div>'+btn+'</div>';
+  }).join("");
+}
+function shopClick(e){
+  var x=e.target.closest("[data-k],[data-a2],[data-ask],[data-buy],[data-eq]");if(!x||busy)return;
+  if(x.dataset.k){SH.kind=x.dataset.k;SH.ask=null;shopDraw();return;}
+  if(x.dataset.a2==="login"){openLogin();return;}
+  if(x.dataset.ask){SH.ask=x.dataset.ask;shopDraw();return;}
+  if(x.dataset.buy){var id=x.dataset.buy,it=(SH.items||[]).filter(function(i){return i.id===id;})[0];busy=true;x.disabled=true;
+    rpc("buy_item",{item:id}).then(function(d){busy=false;SH.ask=null;SH.owned[id]=1;if(d&&d.balance!=null)SH.pts=d;say("'"+(it?it.name:"상품")+"'을(를) 샀어요! 장착을 눌러 써 보세요.");shopDraw();},
+      function(er){busy=false;SH.ask=null;var m=String(er&&er.message||"");say(/enough/.test(m)?"포인트가 모자라요.":/owned/.test(m)?"이미 가지고 있어요.":"사지 못했어요. 잠시 후 다시 해 주세요.");openShop();});
+    return;}
+  if(x.dataset.eq!==undefined){var v=x.dataset.eq||null,k=SH.kind;busy=true;x.disabled=true;
+    rpc("equip_item",{slot:k,item:v}).then(function(){busy=false;SH.eq[SHC[k]]=v;shopDraw();
+      say(v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
+      if(window.G3DECO)window.G3DECO.refresh(acc.uid);
+      try{if(FR.ch&&FR.ready)FR.ch.send({type:"broadcast",event:"look",payload:{uid:acc.uid}});}catch(er){}
+    },function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");shopDraw();});}
+}
+/* 게임 상점(#look) 위 줄에 공통 상점으로 가는 길(상점 아래쪽 높이는 그대로 둠) */
+function shopLink(){
+  var t=document.querySelector("#look .lkTop"),k=document.getElementById("lkBack");if(!t||t.querySelector(".g3sGo"))return;
+  var a=document.createElement("button");a.type="button";a.className="g3sGo";a.innerHTML='<span class="g3sW">칭호·닉네임은 <b>공통 상점</b> →</span><span class="g3sN"><b>칭호·닉네임</b> →</span>';a.title="칭호·닉네임 효과는 공통 상점에서 사고 장착해요";
+  a.onclick=function(){if(window.G3PVLOCK){say("미리보기가 열린 뒤에 쓸 수 있어요.");return;}openShop();};
+  if(k&&k.parentNode===t)t.insertBefore(a,k);else t.appendChild(a);
 }
 
 /* ── 순위: 게임마다 1등 횟수 ── */
@@ -496,10 +564,10 @@ function useStart(){
 }
 window.G3ACCT={
   init:function(opt){o=opt||{};box=document.createElement("div");box.className="g3aBar";box.addEventListener("click",click);
-    if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();useStart();
+    if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();useStart();shopLink();
     /* 친구 목록의 난입하기로 왔으면 주소의 표시(fj)는 지움(게임은 이미 읽었음) */
     if(N.Q.has("fj")){var q=new URLSearchParams(location.search);q.delete("fj");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}},
-  quest:openQuest,my:openMy,friends:openFriends,_fr:FR,
+  quest:openQuest,my:openMy,shop:openShop,friends:openFriends,_fr:FR,
   /* 첫 화면 카드: f(r) 를 접속 상태가 바뀔 때마다 부름. r = {yacht:{play,wait,names},...} */
   onLive:function(f){FR.ls.push(f);lcJoin();f(liveCount());},rank:openRank,login:openLogin,refresh:load
 };

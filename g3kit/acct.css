@@ -55,3 +55,17 @@
 
 /* 관리자 이용 통계 */
 .g3uW{overflow-x:auto}.g3uT{border-collapse:collapse;font-size:12px;width:100%}.g3uT th,.g3uT td{padding:4px 6px;border-bottom:1px solid var(--line,#3a2c22);text-align:left;white-space:nowrap}.g3uT th{color:var(--dim,#a99)}
+/* 공통 상점: 칭호·닉네임 효과 (acct.js openShop) */
+.g3aBtns.g3aB5{grid-template-columns:repeat(5,1fr)}.g3aBtns.g3aB5 .btn{padding:7px 2px;font-size:12.5px;letter-spacing:-.02em}
+.g3sPts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.g3sPts b{color:var(--acc);font-family:var(--score-font)}
+.g3sGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.g3sItem{position:relative;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:22px 8px 8px}
+.g3sItem.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.g3sTier{position:absolute;top:5px;left:8px;font-size:10px;font-weight:700;color:var(--dim)}
+.g3sItem.t-rare .g3sTier{color:#7fb6ee}.g3sItem.t-epic .g3sTier{color:#c79bf0}.g3sItem.t-legend .g3sTier{color:#f0c35a}
+.g3sPv{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:700;background:rgba(0,0,0,.22);border-radius:8px;padding:6px 4px;overflow:hidden}
+.g3sNm{display:flex;justify-content:space-between;gap:6px;font-size:13px}.g3sNm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g3sNm small{color:var(--dim);white-space:nowrap}
+.g3sItem .btn{width:100%}.g3sItem .btn:disabled{opacity:.55;cursor:default}
+.g3sGo{margin-left:auto;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.35);color:var(--ink);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;pointer-events:auto}
+.g3sGo b{color:var(--acc)}
+.g3sGo .g3sN{display:none}@media(max-width:480px){.g3sGo .g3sW{display:none}.g3sGo .g3sN{display:inline}}
