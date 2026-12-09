@@ -358,7 +358,7 @@ function demo(){
   placeAll(cur);
 }
 /* ── 카메라: 판 전체가 위아래 띠 사이에 다 들어오게 ── */
-var MAXW=760;
+var MAXW=900;
 function fit(){
   cam.clearViewOffset();cam.aspect=W/H;
   var el=(W>H*1.1?58:66)*Math.PI/180,top=1-2*pad.top/H,bot=-1+2*pad.bot/H,v=new T.Vector3();
