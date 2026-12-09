@@ -115,7 +115,7 @@ function build(){
   scene=new T.Scene();scene.background=new T.Color("#2b1d16");
   cam=new T.PerspectiveCamera(32,1,1,120);
   scene.add(new T.HemisphereLight(0xfff0dc,0x4a3426,1.25));
-  var l=new T.DirectionalLight(0xffe6c0,2.1);l.position.set(-7,16,5);l.castShadow=true;l.shadow.mapSize.set(1024,1024);
+  var l=new T.DirectionalLight(0xffe6c0,2.1);l.position.set(-7,16,5);l.castShadow=true;l.shadow.mapSize.setScalar(G3GPU.shadow(1024));
   var s=l.shadow.camera;s.left=-13;s.right=13;s.top=14;s.bottom=-14;s.far=45;l.shadow.bias=-.0008;l.shadow.normalBias=.03;scene.add(l);
   var tb=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({map:woodTex(),roughness:.7}));tb.rotation.x=-Math.PI/2;tb.position.y=-.6;tb.receiveShadow=true;scene.add(tb);
   rug=new T.Mesh(new T.CircleGeometry(2.1,40),new T.MeshStandardMaterial({map:rugTex(),roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(0,-.58,10.2);rug.receiveShadow=true;scene.add(rug);
@@ -240,7 +240,7 @@ function fit(){
   var off=((top+bot)/2-(mx+mn)/2)/2*H;
   cam.setViewOffset(W,H,0,Math.round(off),W,H);cam.updateProjectionMatrix();dirty=true;
 }
-function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.setSize(W,H,false);fit();}
+function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);fit();}
 function scr(o,y){var v=new T.Vector3();o.getWorldPosition(v);v.y+=y||0;v.project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
 function tap(e){
   if(anims.length) return;
@@ -261,13 +261,13 @@ function frame(now){
   if(soft.length){soft=soft.filter(function(f){var u=(now-f.t0)/f.ms;if(u>=1){world.remove(f.m);f.m.material.dispose();return false;}u=Math.max(0,u);f.m.scale.setScalar(f.size*(.6+.4*u));f.m.material.opacity=.7*Math.sin(Math.PI*Math.pow(u,.6));return true;});dirty=true;}
   if(done.length){anims=anims.filter(function(x){return done.indexOf(x)<0;});done.forEach(function(x){if(x.end)x.end();});dirty=true;}
   /* 고를 수 있는 말과 굴릴 주사위는 천천히 들썩임(번쩍이지 않게). 느린 움직임이라 20번/초만 그려 배터리 아낌 */
-  if(!anims.length&&(pick||canRoll)&&now-lastW>48){
+  if(!anims.length&&(pick||canRoll)&&now-lastW>(G3GPU.soft?80:48)){
     lastW=now;var w=(1-Math.cos(now/380))/2;
     if(pick)pick.list.forEach(function(k){tokens[pick.s][k].position.y=w*.28;});
     if(canRoll)die.position.y=DIE.y+w*.35;
     dirty=true;
   }
-  if(dirty){dirty=false;ren.render(scene,cam);LV.frames++;}
+  if(dirty&&G3GPU.go(now)){dirty=false;ren.render(scene,cam);LV.frames++;}
 }
 function sameLook(list,k,r){return tokens.length===list.length&&rot===(r|0)&&tokens[0].length===k&&list.every(function(s,i){return seats[i].c===s.c&&seats[i].look===(s.look||"classic");});}
 var LV={
@@ -275,8 +275,8 @@ var LV={
   init:function(el){
     cv=el;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
-      ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.outputColorSpace=T.SRGBColorSpace;
+      ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;G3GPU.tune(ren,T);
       build();layout();cv.addEventListener("pointerdown",tap);window.addEventListener("resize",layout);requestAnimationFrame(frame);
     });
   },
