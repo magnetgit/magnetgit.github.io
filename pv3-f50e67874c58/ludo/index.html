@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,noai,noimageai">
 <title>루도 · 게임 라운지</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../g3kit/kit.css?v=1208-watch">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1209-lay">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-0217">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use">
@@ -18,12 +18,15 @@
 <section id="home" class="scr">
   <div class="panel">
     <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
     <h1>루도</h1>
     <p class="sub">거실 탁자에 둘러앉아 즐기는 말판 놀이. 주사위를 굴려 내 말을 한 바퀴 돌리고, 상대 말은 잡고, 가운데로 먼저 다 들어가면 이깁니다. 2~4명.</p>
-    <button id="bSnd0" class="btn sm ghost"></button>
-    <button id="bRule" class="btn sm ghost">규칙 보기</button>
-    <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
-    <button id="bLook" class="btn sm ghost">상점</button>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+      <button id="bRule" class="btn sm ghost" hidden>규칙 보기</button>
+    </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
@@ -100,8 +103,8 @@
 <script src="view.js?v=1209-gpu"></script>
 <script src="game.js?v=1208-watch"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
-<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"ludo",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1209-how"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"ludo",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1209-how3"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"ludo"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>

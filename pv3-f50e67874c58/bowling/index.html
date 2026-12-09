@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,noai,noimageai">
 <title>볼링 · 게임 라운지</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../g3kit/kit.css?v=1208-watch">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1209-lay">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-art">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use2">
@@ -19,11 +19,14 @@
 <section id="home" class="scr">
   <div class="panel">
     <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
     <h1>볼링 <span class="tag">시험판</span></h1>
-    <p class="sub">모두가 각자 자기 레인에서 동시에 칩니다. 옆으로 끌어 공 자리를 잡고, 위로 튕기면 굴러갑니다. 튕기는 세기가 빠르기, 방향이 각도입니다. 활처럼 휘게 끌어 던지면 커브공이 나가고, 앞으로 길게 끌수록 회전이 더 걸립니다.</p>
-    <button id="bSnd0" class="btn sm ghost"></button>
-    <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
-    <button id="bLook" class="btn sm ghost">상점</button>
+    <p class="sub">모두가 각자 자기 레인에서 동시에 치는 볼링. 10프레임 점수가 가장 높으면 승리. 개인전·팀전.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
@@ -105,8 +108,8 @@
 <script src="view.js?v=1209-curve2"></script>
 <script src="game.js?v=1209-curve2"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
-<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1209-curve"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1209-how3"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"bowling"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
