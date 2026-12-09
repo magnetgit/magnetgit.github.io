@@ -238,7 +238,7 @@ function advance(){
   if(G.g.last.skip&&G.g.last.ci===vc&&skipN!==G.g.last.n){skipN=G.g.last.n;toast("시간 초과","bad");SND.sfx("bust");}
   if(readyKey!==key()&&local!==key()){
     var w=D.who(c);readyKey=key();
-    if(w>=0){BV.setLook(lookOf(w),ccolor(vc));BV.ready2(D.state(c).up);}
+    if(w>=0){BV.setLook(lookOf(w),ccolor(vc));var nx=D.state(c);BV.ready2(nx.up,(nx.f+1)+"프레임 "+(nx.ball+1)+"번째 투구");}
   }
 }
 function startBall(ci,idx,before,aft,in_,pi,own){
@@ -268,6 +268,7 @@ function paintPlay(){
     return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":(s.f+1)+"/10")+'</small></span></button>';
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
+  pinMon(t.done?0:st.up);
   var can=G.phase==="play"&&vc===mc&&w===mine&&caught&&!ack&&!c.done;
   BV.setAim(can,onThrow);$("pW").hidden=!(vc===mc&&G.phase==="play"&&!c.done);$("pW").classList.toggle("off",!can);
   var ft=$("fTurn"),h;
@@ -280,6 +281,12 @@ function paintPlay(){
   srvSync();
   if(G.phase==="over"&&overFor!==G.gid&&caught){overFor=G.gid;openSheet(true);SND.sfx("over");srvPractice();}
   else if(sheetOpen) openSheet(G.phase==="over");
+}
+/* 남은 핀 모니터: 볼링장처럼 위에서 내려다본 핀 자리. 켜진 점이 서 있는 핀 */
+var monUp=-1;
+function pinMon(up){
+  if(up===monUp) return;monUp=up;
+  $("pinMon").innerHTML='<b>남은 핀 '+D.bits(up)+'</b>'+[[6,7,8,9],[3,4,5],[1,2],[0]].map(function(r){return '<div>'+r.map(function(i){return '<i'+(up>>i&1?' class="on"':'')+'></i>';}).join("")+'</div>';}).join("");
 }
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1400);}
 function onThrow(in_){
@@ -590,7 +597,7 @@ setInterval(function(){
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
-function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRect().height||190,f=$("foot").getBoundingClientRect().height||70;BV.setPad(Math.round(h),Math.round(f));}
+function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRect().height||190,f=$("foot").getBoundingClientRect().height||70;BV.setPad(Math.round(h),Math.round(f));$("pinMon").style.top=Math.round(h+6)+"px";}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("bowling");sndLabel();
