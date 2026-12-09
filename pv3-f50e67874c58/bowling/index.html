@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../g3kit/kit.css?v=1209-uni">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-art">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1209-shop">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1209-rec">
 <link rel="stylesheet" href="bowling.css?v=1209-curve2">
 </head>
 <body>
@@ -107,7 +107,7 @@
 <script src="sign.js?v=1209-curve2"></script>
 <script src="view.js?v=1209-lanes"></script>
 <script src="game.js?v=1209-lanes"></script>
-<script src="../g3kit/acct.js?v=1209-shop"></script>
+<script src="../g3kit/acct.js?v=1209-rec"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1209-uni"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>

@@ -1,6 +1,6 @@
 /* 새 게임들이 함께 쓰는 계정 줄: 로그인·가입·로그아웃, 퀘스트, 마이페이지, 상점(게임별 꾸미기 + 칭호·닉네임 효과는 공통 상점), 순위.
    라운지 요트 다이스와 같은 계정·서버 기능을 그대로 씁니다(아이디@yacht-dice.local, quests, quest_claim, attend,
-   profile_of, my_points, my_level, leaderboard, g3_rank_board, equip_item). 새 서버 기능은 없습니다.
+   profile_of, my_points, my_level, leaderboard, g3_rank_board, equip_item). 마이페이지 게임별 전적은 game_record(g3-6-xp-record.sql).
    게임 꾸미기는 게임마다 첫 화면의 '상점'에서, 어디서나 보이는 칭호·닉네임 효과는 계정 줄의 '공통 상점'에서 삽니다.
    쓰는 법: G3ACCT.init({game:"yacht", mount:요소, nick:별명 함수, say:알림 함수}) */
 (function(){
@@ -119,13 +119,29 @@ function ptsRows(pt){
   if(pt.spent)r.push(["상점에서 사용","",-pt.spent]);
   return '<table class="sheet"><tbody>'+r.map(function(x){return '<tr><td style="text-align:left">'+x[0]+(x[1]?' <small class="dim">'+x[1]+'</small>':'')+'</td><td class="num">'+(x[2]<0?"":"+")+x[2]+'P</td></tr>';}).join("")+'</tbody></table>';
 }
+/* ── 게임별 전적 (서버 game_record): 승 = 1등. 대전(사람끼리) + 봇전을 합쳐 판·승·승률. 항해는 승패가 없어 출항 수·최고 스테이지 ── */
+var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
+function pct(w,n){return n?Math.round(w*100/n)+"%":"-";}
+function recOf(gr,k){if(k==="raid"){var r=gr.raid||{};return {mg:+r.runs||0,mw:+r.wins||0,bg:0,bw:0};}var x=(gr.games||{})[k]||{};return {mg:+x.mg||0,mw:+x.mw||0,bg:+x.bg||0,bw:+x.bw||0};}
+function recTot(gr){var w=0,n=0;RECG.forEach(function(g){var x=recOf(gr,g[0]);w+=x.mw+x.bw;n+=x.mg+x.bg;});return {w:w,n:n};}
+function recTable(gr){
+  var rows=RECG.map(function(g){var x=recOf(gr,g[0]),n=x.mg+x.bg,w=x.mw+x.bw;if(g[2]&&!n)return "";
+    var sub=g[0]==="raid"?(n?"보스 토벌 "+w+"번":""):[x.mg?"대전 "+x.mw+"/"+x.mg:"",x.bg?"봇 "+x.bw+"/"+x.bg:""].filter(Boolean).join(" · ");
+    return '<tr'+(n?'':' class="dim"')+'><td style="text-align:left">'+g[1]+(sub?'<br><small class="dim">'+sub+'</small>':'')+'</td><td class="num">'+n+'</td><td class="big">'+w+'</td><td class="num">'+pct(w,n)+'</td></tr>';}).join("");
+  var rg=gr.rogue||{};
+  rows+='<tr'+(+rg.runs?'':' class="dim"')+'><td style="text-align:left">요트 로그라이크 항해'+(+rg.runs?'<br><small class="dim">최고 '+(+rg.best)+'스테이지</small>':'')+'</td><td class="num">'+(+rg.runs||0)+'</td><td class="num">-</td><td class="num">-</td></tr>';
+  return '<div class="g3aQh"><b>게임별 전적</b><small class="dim">승 = 1등 · 대전/봇은 승/판</small></div><table class="sheet g3aRec"><thead><tr><th style="text-align:left">게임</th><th>판</th><th>승</th><th>승률</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
 function openMy(){
   var b=pop("마이페이지",note("불러오는 중…"));if(!acc){b.innerHTML=note("로그인하면 볼 수 있어요.");return;}
   Promise.all([rpc("profile_of",{uid:acc.uid}),rpc("my_points").then(null,function(){return null;}),rpc("my_level").then(null,function(){return null;}),
-    N.sb().then(function(c){return Promise.all([c.from("owned").select("item_id").eq("user_id",acc.uid),c.from("items").select("id,name,sort,data").eq("kind","title").order("sort"),c.from("profiles").select("eq_title").eq("id",acc.uid).single()]);}).then(null,function(){return null;})])
+    N.sb().then(function(c){return Promise.all([c.from("owned").select("item_id").eq("user_id",acc.uid),c.from("items").select("id,name,sort,data").eq("kind","title").order("sort"),c.from("profiles").select("eq_title").eq("id",acc.uid).single()]);}).then(null,function(){return null;}),
+    rpc("game_record",{uid:acc.uid}).then(null,function(){return null;})])
   .then(function(r){
-    var d=r[0]||{},pt=r[1],lv=r[2]||{},t=r[3],h='';
-    h+='<div class="g3aStat"><div><b>'+(lv.level?"Lv "+lv.level:"-")+'</b><span>레벨</span></div><div><b>'+(+d.wins||0)+'승</b><span>요트 대전 '+(+d.games||0)+'판</span></div><div><b>'+(pt?pt.balance+"P":"-")+'</b><span>내 포인트</span></div></div>';
+    var d=r[0]||{},pt=r[1],lv=r[2]||{},t=r[3],gr=r[4],h='',T=gr&&recTot(gr);
+    if(T)me.wins=T.w;
+    h+='<div class="g3aStat"><div><b>'+(lv.level?"Lv "+lv.level:"-")+'</b><span>레벨</span></div>'+(T?'<div><b>'+T.w+'승</b><span>전체 '+T.n+'판<br>승률 '+pct(T.w,T.n)+'</span></div>':'<div><b>'+(+d.wins||0)+'승</b><span>요트 대전 '+(+d.games||0)+'판</span></div>')+'<div><b>'+(pt?pt.balance+"P":"-")+'</b><span>내 포인트</span></div></div>';
+    if(gr) h+=recTable(gr);
     if(pt) h+='<details class="g3aDet"><summary>포인트 내역</summary>'+ptsRows(pt)+'</details>';
     if(t&&t[0]&&t[1]&&!t[1].error){
       var have={};(t[0].data||[]).forEach(function(x){have[x.item_id]=1;});var mine=(t[1].data||[]).filter(function(x){return have[x.id];}),cur=t[2]&&t[2].data&&t[2].data.eq_title||null;
@@ -233,7 +249,7 @@ function load(){
     frLoad();lcStart();
     Promise.all([
       N.sb().then(function(c){return c.auth.getSession();}).then(function(r){var u=r.data.session.user;me.username=u.user_metadata&&u.user_metadata.username||(u.email||"").split("@")[0];},function(){}),
-      rpc("profile_of",{uid:a.uid}).then(function(d){me.wins=d&&+d.wins||0;},function(){}),
+      rpc("game_record",{uid:a.uid}).then(function(d){me.wins=recTot(d||{}).w;},function(){return rpc("profile_of",{uid:a.uid}).then(function(d){me.wins=d&&+d.wins||0;},function(){});}),
       rpc("my_level").then(function(d){me.level=d&&d.level||a.level||0;},function(){}),
       rpc("is_admin").then(function(d){me.admin=d===true;},function(){}),
       rpc("quests").then(function(d){me.qleft=d&&Array.isArray(d.list)?d.list.filter(function(q){return !q.claimed&&(+q.cur||0)>=q.goal;}).length:0;},function(){})
