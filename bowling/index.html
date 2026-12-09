@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-live">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use-live">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd-live">
-<link rel="stylesheet" href="bowling.css?v=1209-curve-live">
+<link rel="stylesheet" href="bowling.css?v=1209-curve2-live">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -89,23 +89,25 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="engine.js?v=1209-curve-live"></script>
-<script src="phys.js?v=1209-curve-live"></script>
+<script src="engine.js?v=1209-curve2-live"></script>
+<script src="phys.js?v=1209-curve2-live"></script>
 <script src="../g3kit/net.js?v=1208-watch-live2"></script>
 <script src="../g3kit/pvgate.js?v=1208-live"></script>
 <script src="../g3kit/nick.js?v=1208-fr-live"></script>
 <script src="../g3kit/snd.js?v=1208-live"></script>
-<script src="bgm.js?v=1209-curve-live"></script>
-<script src="pinsnd.js?v=1209-curve-live"></script>
+<script src="bgm.js?v=1209-curve2-live"></script>
+<script src="pinsnd.js?v=1209-curve2-live"></script>
 <script src="../g3kit/stickers.js?v=1208-live"></script>
 <script src="../g3kit/deco.js?v=1208-nm-live"></script>
 <script src="../g3kit/chat.js?v=1208-deco-live"></script>
 <script src="../g3kit/gpu.js?v=1209-gpu-live"></script>
-<script src="sign.js?v=1209-curve-live"></script>
-<script src="view.js?v=1209-curve-live"></script>
-<script src="game.js?v=1209-curve-live"></script>
+<script src="../g3kit/ballfx.js?v=1209-bfx"></script>
+<script src="sign.js?v=1209-curve2-live"></script>
+<script src="view.js?v=1209-curve2-live"></script>
+<script src="game.js?v=1209-curve2-live"></script>
 <script src="../g3kit/acct.js?v=1208-rgw-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 </body>
 </html>

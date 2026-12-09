@@ -51,3 +51,8 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #gauge.ok #gPin{background:#eaff9f}#gTxt{font-weight:800;font-size:18px;text-shadow:0 1px 6px #000}
 table.sheet td.ud{color:#5fd38a;font-weight:700}table.sheet td.ov{color:#ff9b8a}
 @media (max-height:520px){#map{height:38vh}#gauge{top:36%}#gBar{height:130px;top:-30px}}
+/* 바람: 화살표 밑에 세기 막대(세 칸 눈금), 그 밑에 풍속 */
+#wBar{position:relative;width:92px;height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+#wBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 33%,#0b1016aa 33% 34.5%,transparent 34.5% 66.5%,#0b1016aa 66.5% 68%,transparent 68%)}
+#wFill{display:block;height:100%;width:0;border-radius:5px}
+#wNum{display:flex;justify-content:space-between;align-items:baseline;width:92px;white-space:nowrap}#wNum small{font-weight:500;font-size:10px;color:#b9c4cf}

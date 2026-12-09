@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-0115">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use">
-<link rel="stylesheet" href="golf.css?v=1209-smooth">
+<link rel="stylesheet" href="golf.css?v=1209-skins">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -65,7 +65,7 @@
     <div id="hChips" class="chips"></div>
   </header>
   <canvas id="map"></canvas>
-  <div id="wind"><svg id="wArr" viewBox="0 0 24 24"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="currentColor"/></svg><span id="wTxt"></span><span id="hLie"></span></div>
+  <div id="wind"><svg id="wArr" viewBox="0 0 24 24"><path d="M12 2l6 9h-4v11h-4V11H6z" fill="currentColor"/></svg><div id="wBar"><i id="wFill"></i></div><div id="wNum"><span id="wTxt"></span><small>최대 5.5</small></div><span id="hLie"></span></div>
   <div id="gauge" hidden><div id="gBar"><i id="gFill"></i></div><div id="gNeed"><i></i><b id="gPin"></b></div><span id="gTxt"></span></div>
   <div id="toast"></div>
   <footer id="foot">
@@ -87,10 +87,10 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1209-hit";</script>
-<script src="course.js?v=1209-smooth"></script>
+<script>window.G3PREVIEW="1209-skins";</script>
+<script src="course.js?v=1209-skins"></script>
 <script src="engine.js?v=1209-smooth"></script>
-<script src="phys.js?v=1209-hit"></script>
+<script src="phys.js?v=1209-skins"></script>
 <script src="../g3kit/net.js?v=1208-watch"></script>
 <script src="../g3kit/pvgate.js?v=1208-0115"></script>
 <script src="../g3kit/nick.js?v=1208-fr"></script>
@@ -99,8 +99,9 @@
 <script src="../g3kit/stickers.js?v=1208-0115"></script>
 <script src="../g3kit/deco.js?v=1208-nm"></script>
 <script src="../g3kit/chat.js?v=1208-deco"></script>
-<script src="view.js?v=1209-hit"></script>
-<script src="game.js?v=1209-hit"></script>
+<script src="skins.js?v=1209-skins"></script>
+<script src="view.js?v=1209-skins"></script>
+<script src="game.js?v=1209-skins"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"golf",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1209-how"></script>

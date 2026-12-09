@@ -15,9 +15,9 @@ var BALLS={
   marble:{base:"#e9e4da",swirl:["#b8ada0","#8d8377","#ffffff"]},
   candy:{base:"#ff7fb0",swirl:["#ffe3ef","#ff4d8d","#ffd24d"]},
   forest:{base:"#1f5a3d",swirl:["#3f9a5f","#c9b46a","#123524"]},
-  ember:{base:"#2a0d08",swirl:["#ff5a1f","#ffb02e","#7a1b0c"],glow:"#ff4a12"},
-  galaxy:{base:"#120f33",swirl:["#5a3fd6","#2a6fe0","#c58bff"],dots:true,glow:"#2a2080"},
-  gold:{base:"#c9962c",swirl:["#ffe9a0","#8a5f10","#fff6d0"],metal:.2}
+  ember:{base:"#2a0d08",swirl:["#ff5a1f","#ffb02e","#7a1b0c"],glow:"#ff4a12",fx:["lava","#ff6a1a","#ff9a3a",.85]},
+  galaxy:{base:"#120f33",swirl:["#5a3fd6","#2a6fe0","#c58bff"],dots:true,glow:"#2a2080",fx:["nebula","#8a5cff","#3a86ff",.8]},
+  gold:{base:"#c9962c",swirl:["#ffe9a0","#8a5f10","#fff6d0"],metal:.2,fx:["sheen","#ffcf70","#fff0c8",.42]}
 };
 var LANES={
   classic:{a:[206,160,104],gut:"#3a3f47",line:"#5a3517"},
@@ -187,7 +187,7 @@ function build(){
   im.frustumCulled=false;scene.add(im);
   /* 공 */
   ballMat=std({roughness:.16,metalness:.1});
-  ball=new T.Mesh(new T.SphereGeometry(L.ballR,32,22),ballMat);scene.add(ball);
+  ball=new T.Mesh(new T.SphereGeometry(L.ballR,32,22),ballMat);scene.add(ball);if(window.G3BALLFX)G3BALLFX.hook(T,ballMat);   /* 특별한 공은 겉면이 천천히 움직임(g3kit/ballfx.js) */
   blob=new T.Mesh(new T.PlaneGeometry(.34,.34),bas({map:glowTex(),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
   /* 조준 표시: 공 앞의 갈매기 무늬 */
   var sh=new T.Shape();sh.moveTo(0,.16);sh.lineTo(.07,0);sh.lineTo(0,.05);sh.lineTo(-.07,0);sh.closePath();
@@ -227,6 +227,7 @@ function paintLook(){
   }
   var bf=sw(ballMat,"ball",look.ball,function(){return ballTex(look.ball,color);}),eg=bf&&look.ball==="ember"?file("ball/ember-glow"):null;
   ballMat.color.set(bf&&look.ball==="classic"?color:"#ffffff");ballMat.metalness=b.metal||.1;
+  if(window.G3BALLFX){var bx=b.fx||[];G3BALLFX.set(ballMat,bx[0],bx[1],bx[2],bx[3]);}
   ballMat.emissiveMap=eg;ballMat.emissive.set(eg?"#ffffff":b.glow||"#000000");ballMat.emissiveIntensity=eg?.9:b.glow?(bf?.12:.35):0;
   sw(laneMat,"lane",look.lane,function(){return laneTex(look.lane);});laneMat.userData.gut.color.set(ld.gut);
   sw(pinMat,"pin",look.pin,function(){return pinTex(look.pin);});pinMat.metalness=look.pin==="gold"?.15:0;
@@ -416,7 +417,8 @@ function frame(now){
   signTick(now);
   lastT=now;
   var av=aim.on&&!sim&&!gear&&ball.visible;if(arrow.visible!==av){arrow.visible=av;dirty=true;}
-  if(dirty&&G3GPU.go(now)){dirty=false;render();BV.frames++;}
+  if(window.G3BALLFX&&G3BALLFX.tick(now,ball.visible))dirty=true;
+  if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);render();BV.frames++;}
 }
 var BV={
   frames:0,inset:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,

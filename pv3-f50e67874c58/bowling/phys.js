@@ -40,11 +40,14 @@ function make(up){
   function cm(a,b,f,r){var k=new C.ContactMaterial(a,b,{friction:f,restitution:r});w.addContactMaterial(k);return k;}
   cm(mPin,mFloor,L.fPF,L.rPF);cm(mBall,mFloor,0.05,0.1);var bp=cm(mBall,mPin,L.fBP,L.rBP);cm(mPin,mPin,L.fPP,L.rPP);cm(mPin,mWall,0.25,0.45);cm(mBall,mWall,0.2,0.1);
   cm(mPin,mPit,0.7,0.12);cm(mBall,mPit,0.6,0.03);                 /* 뒤쪽 완충막과 피트 바닥: 푹신해서 거의 안 튐 */
-  function fix(shape,mat,g,x,y,z,flat){var b=new C.Body({mass:0,material:mat,collisionFilterGroup:g,collisionFilterMask:1});shape.collisionFilterGroup=2;b.addShape(shape);b.position.set(x,y,z);if(flat)b.quaternion.setFromEuler(-Math.PI/2,0,0);w.addBody(b);}
+  function fix(shape,mat,g,x,y,z,flat){var b=new C.Body({mass:0,material:mat,collisionFilterGroup:g,collisionFilterMask:1});shape.collisionFilterGroup=g;b.addShape(shape);b.position.set(x,y,z);if(flat)b.quaternion.setFromEuler(-Math.PI/2,0,0);w.addBody(b);}
   function wall(mat,x,y,z,hx,hy,hz){fix(new C.Box(new C.Vec3(hx,hy,hz)),mat,16,x,y,z);}
   fix(new C.Plane(),mFloor,2,0,0,0,true);fix(new C.Plane(),mFloor,4,0,L.gutY,0,true);fix(new C.Plane(),mPit,8,0,L.pitY,0,true);
   wall(mWall,-(L.half+L.gut+0.05),0.4,-L.len-.6,0.05,0.9,1.4);wall(mWall,L.half+L.gut+0.05,0.4,-L.len-.6,0.05,0.9,1.4);
   wall(mPit,0,0.4,L.back-.05,1,0.9,0.05);
+  /* 레인 턱: 떨어진 핀이 레인 밑으로 파고들지 않게 막는 옆면(윗면은 레인보다 조금 낮음) */
+  wall(mWall,0,-.215,L.edge+.05,1,.2,.05);
+  wall(mWall,-(L.half-.05),-.215,-L.len,.05,.2,1.1);wall(mWall,L.half-.05,-.215,-L.len,.05,.2,1.1);
   var pins=[],k;
   for(var i=0;i<10;i++){
     if(!(up>>i&1)){pins.push(null);continue;}
@@ -58,10 +61,22 @@ function make(up){
   }
   return {w:w,pins:pins,ball:null,mBall:mBall,bp:bp,st:null,in_:null,t:0,phase:"idle",still:0,up0:up};
 }
-/* 레인 밖으로 나간 것은 바닥이 없어져 아래로 떨어집니다: 옆은 도랑, 뒤는 핀 피트 */
+/* 레인 밖에는 바닥이 없습니다: 옆은 도랑, 뒤는 핀 피트로 떨어짐. 핀을 이루는 공 하나하나를 따로 보므로,
+   턱에 걸친 핀은 걸친 쪽만 레인이 받쳐 주고 나머지는 아래로 기웁니다(핀이 레인에 파묻히지 않게) */
 function ledge(b){
-  if(b.position.z<L.edge) b.collisionFilterMask&=~6;
-  else if(Math.abs(b.position.x)>L.half) b.collisionFilterMask&=~2;
+  var q=b.quaternion,p=b.position,sh=b.shapes,in_=p.z>L.edge&&Math.abs(p.x)<L.half,k,s,o,x,y,z,tx,ty,tz,m;
+  for(k=0;k<sh.length;k++){
+    s=sh[k];
+    if(!s.radius||s.vertices){s.collisionFilterMask=in_?2:0;continue;}        /* 납작 받침 */
+    o=b.shapeOffsets[k];
+    tx=2*(q.y*o.z-q.z*o.y);ty=2*(q.z*o.x-q.x*o.z);tz=2*(q.x*o.y-q.y*o.x);
+    x=p.x+o.x+q.w*tx+q.y*tz-q.z*ty;y=p.y+o.y+q.w*ty+q.z*tx-q.x*tz;z=p.z+o.z+q.w*tz+q.x*ty-q.y*tx;
+    m=z<L.edge?25:Math.abs(x)>L.half?29:31;
+    if(m===31&&s.out&&y<s.radius*.75){                                         /* 아래에서 레인 속으로 파고들려 함 → 턱이 막아 밀어냄 */
+      m=s.out;if(m===29)b.velocity.x+=(x>0?1:-1)*.12;else b.velocity.z-=.12;
+    }else s.out=m===31?0:m;
+    s.collisionFilterMask=m;
+  }
 }
 /* 핀의 화면용 자리(핀 키의 한가운데) */
 function pose(b,o){

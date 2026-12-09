@@ -58,7 +58,7 @@ function doShot(G,pi,in_,res,dur,hits,o){
   if(res.st==="hole"&&in_.c>=PH.PUTT)p.lp=Math.max(p.lp,Math.round(d*100));
   return true;
 }
-function rollHoles(c){return K.COURSES[c].map(function(i){var a=Math.random()*6.283,w=Math.random()*5.5;return {i:i,pin:Math.floor(Math.random()*3),par:K.H[i].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10]};});}
+function rollHoles(c){return K.COURSES[c].map(function(i){if(Math.random()<.5)i+=9;/* 자리마다 두 홀 가운데 하나(파는 같음) */var a=Math.random()*6.283,w=Math.random()*K.WMAX;return {i:i,pin:Math.floor(Math.random()*3),par:K.H[i].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10]};});}
 function reduce(G,from,a){
   var host=from===G.host,i;
   switch(a.t){
@@ -621,7 +621,7 @@ function lookPaint(){
   else if(s.st==="buy"){var short=SHOP.bal!=null&&SHOP.bal<s.it.price;b.textContent=short?"포인트 부족 ("+s.it.price+"P)":SHOP.arm===s.it.id?"한 번 더 누르면 삽니다":"사기 "+s.it.price+"P";b.disabled=!can||short;}
   else{b.textContent=s.st==="rew"?s.txt:"준비 중";b.disabled=true;}
 }
-function lookPick(k){SHOP.sel[SHOP.tab]=k;SHOP.arm=null;lookNow();lookPaint();}
+function lookPick(k){SHOP.sel[SHOP.tab]=k;SHOP.arm=null;lookNow();lookPaint();if(SHOP.tab==="club")setTimeout(function(){if(!$("look").hidden&&SHOP.tab==="club")GV.demo();},450);}
 function lookAct(){
   var t=SHOP.tab,k=SHOP.sel[t],s=k&&shopState(t,k);if(!s||!acct||SHOP.busy)return;
   if(s.st==="buy"){
@@ -673,7 +673,7 @@ setInterval(function(){
   }
   var w=G.g.holes[dh].wind,sp=Math.hypot(w[0],w[1]);
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
-  $("wTxt").textContent=sp<.3?"바람 없음":"바람 "+sp.toFixed(1);
+  var wk=Math.min(1,sp/K.WMAX),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s";if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
   var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
   var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}

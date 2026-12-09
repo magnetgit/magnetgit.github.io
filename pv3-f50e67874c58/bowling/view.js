@@ -7,7 +7,7 @@ var FOV=36,PITCH=9*Math.PI/180,BASE={y:1.75,z:4.4},END={y:1.3,z:-14.2};
 var pad={top:190,bot:110},lane,ball,blob,arrow,pins=[],pinMat,pinMat2,laneMat,ballMat;
 var mask=1023,sim=null,drop=0,camK=0,lastT=0;
 var aim={on:false,active:false,x:0,cb:null,sm:[]};
-var look={ball:"classic",lane:"classic",pin:"classic",fx:"classic"},color="#4da3ff";
+var look={ball:"classic",lane:"classic",pin:"classic",fx:"classic",sign:"classic"},color="#4da3ff";
 
 /* ── 꾸미기: 무늬를 정하는 숫자들 ── */
 var BALLS={
@@ -105,6 +105,30 @@ function pinTex(k){
   x.fillStyle="rgba(0,0,0,.12)";x.fillRect(0,246,128,10);
   return tex(c);
 }
+/* ── 간판 ── 그림은 sign.js. 가볍게: 작은 그림 한 장을 세 번 이어 붙이고, 1초에 12번만(느린 기기·공이 구르는 동안은 더 드물게) 새로 그립니다.
+   대기실·첫 화면에서는 멈춰 있습니다 */
+var signMat=null,signBase=null,sg={key:"classic",tex:null,x:null,at:0,t:0,mood:"",m0:0};
+function soft(){return !!(window.G3GPU&&G3GPU.soft);}
+function setSign(k){
+  if(!signMat||k===sg.key) return;sg.key=k;
+  if(k!=="classic"){
+    if(!sg.tex){
+      var S=window.BSIGN,c=canvas(soft()?S.W/2:S.W,soft()?S.H/2:S.H);sg.x=c.getContext("2d");
+      sg.tex=tex(c);sg.tex.generateMipmaps=false;sg.tex.minFilter=T.LinearFilter;sg.tex.anisotropy=1;sg.tex.wrapS=T.RepeatWrapping;sg.tex.repeat.set(3,1);
+    }
+    sg.at=0;signDraw();
+  }
+  signMat.map=k==="classic"?signBase:sg.tex;signMat.needsUpdate=true;dirty=true;
+}
+function signDraw(){BSIGN.paint(sg.x,sg.key,sg.t,sg.mood,sg.t-sg.m0);sg.tex.needsUpdate=true;dirty=true;}
+function signTick(now){
+  if(sg.key==="classic"||!BV.inset&&!BV.signOn) {sg.at=now;return;}
+  var gap=soft()?250:quality<1?170:sim&&!sim.end?170:83;
+  if(now-sg.at<gap) return;
+  sg.t+=Math.min(.4,(now-sg.at)/1000);sg.at=now;
+  if(sg.mood&&sg.t-sg.m0>3) sg.mood="";
+  signDraw();
+}
 function wallTex(){
   /* 핀 위 가림판: 밤 언덕과 달, 직접 그린 그림 */
   var c=canvas(1024,192),x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,192),r=rng(5),i;
@@ -147,7 +171,7 @@ function build(){
   plane(16,1.2,bas({color:"#05040b",fog:false}),0,L.pitY,-19.9);
   box(16,.34,.02,bas({color:"#191428",fog:false}),0,L.pitY/2-.012,-19.412);
   gearBuild(std,bas);
-  var mw=new T.Mesh(new T.PlaneGeometry(12.3,1.5),bas({map:wallTex(),fog:false}));mw.position.set(0,1.42,-L.len+.35);scene.add(mw);
+  var mw=new T.Mesh(new T.PlaneGeometry(12.3,1.5),signMat=bas({map:signBase=wallTex(),fog:false}));mw.position.set(0,1.42,-L.len+.35);scene.add(mw);
   for(i=-3;i<=3;i++)[-1,1].forEach(function(s){box(.2,1.05,2.1,std({color:"#1a1530"}),i*step+s*step/2,.15,-L.len-.9);});
   [-1,1].forEach(function(s){
     var w=new T.Mesh(new T.PlaneGeometry(30,4),std({color:"#241d45",roughness:1}));w.rotation.y=-s*Math.PI/2;w.position.set(s*6.3,2,-8);scene.add(w);
@@ -297,31 +321,46 @@ function mPerPx(){return 2*Math.hypot(BASE.z,BASE.y)*Math.tan(FOV*Math.PI/360)/H
 function down(e){
   if(gear){if(gear.next==null)return;gearEnd();}      /* 덮개가 움직이는 동안 누르면 건너뛰고 바로 던질 수 있음 */
   if(!aim.on||aim.active) return;
-  aim.active=true;aim.pid=e.pointerId;aim.x0=e.clientX;aim.b0=aim.x;aim.y0=e.clientY;aim.sm=[{t:performance.now(),x:e.clientX,y:e.clientY,b:aim.x}];
+  aim.active=true;aim.pid=e.pointerId;aim.x0=e.clientX;aim.b0=aim.x;aim.y0=e.clientY;aim.sm=[{t:performance.now(),x:e.clientX,y:e.clientY,b:aim.x}];aim.lock=null;
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   e.preventDefault();
 }
 function move(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
-  var t=performance.now();aim.x=clamp(aim.b0+(e.clientX-aim.x0)*mPerPx(),-.42,.42);
-  aim.sm.push({t:t,x:e.clientX,y:e.clientY,b:aim.x});while(aim.sm.length>2&&t-aim.sm[0].t>180)aim.sm.shift();
+  var t=performance.now(),sm=aim.sm,low=stroke(sm,t,e.clientY);
+  /* 위로 끌기 시작하면(던지는 동작) 공 자리는 그 자리에 고정. 옆으로만 끌면 자리 옮기기 */
+  if(low&&low.y-e.clientY>Math.max(22,H*.03)) aim.x=low.b;
+  else aim.x=clamp(aim.b0+(e.clientX-aim.x0)*mPerPx(),-.42,.42);
+  sm.push({t:t,x:e.clientX,y:e.clientY,b:aim.x});while(sm.length>2&&t-sm[0].t>1400)sm.shift();
   if(!sim)restBall();
 }
 function up(e){
   if(!aim.active||e.pointerId!==aim.pid) return;
   move(e);aim.active=false;
   if(!aim.on) return;
-  var s=aim.sm,a=s[0],b=s[s.length-1],dt=Math.max(16,b.t-a.t),rise=a.y-b.y,v=rise/dt/H*1000;
-  if(rise<Math.max(28,H*.04)||v<.35) return;                  /* 튕긴 게 아니면 자리만 옮김 */
-  var side=(b.x-a.x)/rise,spin=0;
-  /* 휨: 튕기는 앞부분과 뒷부분의 방향 차이 */
-  var mid=s[0],i;for(i=1;i<s.length;i++)if(Math.abs(s[i].y-(a.y+b.y)/2)<Math.abs(mid.y-(a.y+b.y)/2))mid=s[i];
-  var u1=a.y-mid.y,u2=mid.y-b.y;
-  if(u1>8&&u2>8){var c=(b.x-mid.x)/u2-(mid.x-a.x)/u1;spin=clamp(Math.sign(c)*Math.max(0,Math.abs(c)-.12)*1.3,-1,1);}
+  var s=aim.sm,n=s.length,b=s[n-1],now=b.t,i,w=s[0];
+  for(i=n-1;i>=0&&now-s[i].t<=170;i--) w=s[i];                    /* 놓기 직전 0.17초 = 빠르기 */
+  var v=(w.y-b.y)/Math.max(16,b.t-w.t)/H*1000,a=stroke(s,now,b.y);
+  if(!a||v<.35||w.y-b.y<Math.max(14,H*.018)||a.y-b.y<Math.max(28,H*.04)) return;      /* 튕긴 게 아니면 자리만 옮김 */
+  /* 던지는 동작 전체를 봅니다. 앞부분이 향한 쪽과 놓을 때 향한 쪽이 다르면(휘게 끌었으면) 그만큼 회전이 걸립니다.
+     공이 그린 길을 그대로 따라가는 게 아니라, 처음 향한 쪽으로 나갔다가 회전 때문에 휘어 들어옵니다. 앞으로 길게 끌수록 회전이 더 걸립니다 */
+  var rise=a.y-b.y,side=(b.x-a.x)/rise,s1=side,spin=0,i0=s.indexOf(a);
+  function xAt(y){for(var k=i0+1;k<n;k++)if(s[k].y<=y){var c=s[k-1],d=s[k],h=c.y-d.y;return h>0?c.x+(d.x-c.x)*clamp((c.y-y)/h,0,1):d.x;}return b.x;}   /* 그 높이를 지날 때의 가로 자리 */
+  if(n-i0>3){
+    s1=(xAt(a.y-rise*.4)-a.x)/(rise*.4);
+    var bend=(b.x-xAt(a.y-rise*.6))/(rise*.4)-s1,len=clamp(.45+(rise/H-.12)*2.6,.45,1.35);
+    spin=clamp(Math.sign(bend)*Math.max(0,Math.abs(bend)-.14)*.95*len,-1,1);
+  }
   aim.x=a.b;
-  var in_={x:a.b,ang:clamp(side*.11,-.1,.1),spd:clamp(4.6+v*1.45,5,9.4),spin:spin};
+  var dir=side+(s1-side)*.45*Math.min(1,Math.abs(spin)*1.5);         /* 커브일 때는 처음 향한 쪽으로 더 나감 */
+  var in_={x:a.b,ang:clamp(dir*.11,-.1,.1),spd:clamp(4.6+v*1.45,5,9.4),spin:spin};
   for(var k in in_)in_[k]=Math.round(in_[k]*1e4)/1e4;
   if(aim.cb) aim.cb(in_);
+}
+/* 던지는 동작이 시작된 곳: 최근 1.2초 안에서 손가락이 가장 아래에 있던 때 */
+function stroke(sm,now,y){
+  var a=null;for(var i=sm.length-1;i>=0&&now-sm[i].t<1200;i--){if(!a||sm[i].y>a.y+.5)a=sm[i];}
+  return a&&a.y>y?a:null;
 }
 function cancel(e){if(aim.active&&e.pointerId===aim.pid)aim.active=false;}
 /* ── 공 굴리기 ── */
@@ -375,6 +414,7 @@ function frame(now){
   if(drop){var t=(now-drop)/420,e=t>=1?0:(1-t)*(1-t)*.5;for(var i=0;i<10;i++)if(pins[i].visible)pins[i].position.y=P.L.pinH/2+e;if(t>=1)drop=0;dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
   if(parts.length){stepParts(now,Math.min(.05,(now-lastT)/1000));dirty=true;}
+  signTick(now);
   lastT=now;
   var av=aim.on&&!sim&&!gear&&ball.visible;if(arrow.visible!==av){arrow.visible=av;dirty=true;}
   if(window.G3BALLFX&&G3BALLFX.tick(now,ball.visible))dirty=true;
@@ -411,9 +451,12 @@ var BV={
   stop:function(){sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
   reset:function(){if(!ren)return;sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
   setLook:function(l,col){
-    var n={ball:BALLS[l&&l.ball]?l.ball:"classic",lane:LANES[l&&l.lane]?l.lane:"classic",pin:PINS[l&&l.pin]?l.pin:"classic",fx:l&&l.fx in FXS?l.fx:"classic"};
+    var n={ball:BALLS[l&&l.ball]?l.ball:"classic",lane:LANES[l&&l.lane]?l.lane:"classic",pin:PINS[l&&l.pin]?l.pin:"classic",fx:l&&l.fx in FXS?l.fx:"classic",sign:l&&window.BSIGN&&BSIGN.has(l.sign)?l.sign:"classic"};
+    if(ren)setSign(n.sign);
     var same=n.ball===look.ball&&n.lane===look.lane&&n.pin===look.pin&&(col||color)===color;look=n;if(same)return;color=col||color;if(ren)paintLook();
   },
+  /* 간판 캐릭터의 기분: yay 스트라이크·스페어, aww 0핀 */
+  mood:function(m){sg.mood=m;sg.m0=sg.t;},
   state:function(){return {mask:mask,x:aim.x,on:aim.on,busy:!!sim,gear:gear?+gear.t.toFixed(2):null,camK:camK,look:look};}
 };
 window.BV=BV;
