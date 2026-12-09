@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1208-art">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1208-rd">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1208-use2">
-<link rel="stylesheet" href="bowling.css?v=1208-wt">
+<link rel="stylesheet" href="bowling.css?v=1209-pit">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -66,6 +66,7 @@
     <div id="hChips" class="chips"></div>
     <div id="hFrames" class="frames"></div>
   </header>
+  <div id="pinMon" aria-label="남은 핀"></div>
   <div id="pW" class="wts" aria-label="던질 공 고르기" hidden></div>
   <div id="toast"></div>
   <footer id="foot">
@@ -86,9 +87,9 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1208-rec";</script>
+<script>window.G3PREVIEW="1209-pit";</script>
 <script src="engine.js?v=1208-wt"></script>
-<script src="phys.js?v=1208-sm"></script>
+<script src="phys.js?v=1209-pit"></script>
 <script src="../g3kit/net.js?v=1208-watch"></script>
 <script src="../g3kit/pvgate.js?v=1207-key2"></script>
 <script src="../g3kit/nick.js?v=1208-fr"></script>
@@ -100,8 +101,8 @@
 <script src="../g3kit/chat.js?v=1208-deco"></script>
 <script src="../g3kit/gpu.js?v=1209-gpu"></script>
 <script src="../g3kit/ballfx.js?v=1209-bfx"></script>
-<script src="view.js?v=1209-bfx"></script>
-<script src="game.js?v=1208-rec"></script>
+<script src="view.js?v=1209-pit"></script>
+<script src="game.js?v=1209-pit"></script>
 <script src="../g3kit/acct.js?v=1208-rgw"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1209-how"></script>
