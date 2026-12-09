@@ -188,6 +188,11 @@ function mount(){
   if(bar&&!bar.querySelector(".g3hBtn")){var hb=mk("hud"),old=$("bHow");
     if(old){old.replaceWith(hb);}else{var snd=$("bSnd");bar.insertBefore(hb,snd&&snd.parentNode===bar?snd:null);}}
 }
+/* 게임 화면에서 오른쪽 클릭(길게 누르기) 때 브라우저 메뉴(뒤로·새로고침 등)가 뜨지 않게 막습니다. 글 입력칸과 링크는 그대로 둡니다. */
+document.addEventListener("contextmenu",function(e){
+  var t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable],a[href]"))return;
+  e.preventDefault();
+});
 window.G3HOW={
   DATA:D,open:open,close:close,isOpen:function(){return !!el&&!el.hidden;},
   init:function(c){
