@@ -218,7 +218,7 @@ function setCam(){
 }
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
-  ren.setPixelRatio(Math.max(1,Math.min(window.devicePixelRatio||1,2)*quality));ren.setSize(W,H,false);
+  ren.setPixelRatio(G3GPU.soft?Math.max(.3,G3GPU.ratio(W,H)*quality):Math.max(1,Math.min(window.devicePixelRatio||1,2)*quality));ren.setSize(W,H,false);
   cam.aspect=W/H;
   /* 위아래 띠 사이 가운데가 화면 가운데가 되게 밉니다 */
   cam.clearViewOffset();var s=Math.round(Math.max(0,pad.bot-90)+(135-pad.top)*.25);if(s)cam.setViewOffset(W,H,0,s,W,H);
@@ -320,14 +320,14 @@ function frame(now){
   if(parts.length){stepParts(now,Math.min(.05,(now-lastT)/1000));dirty=true;}
   lastT=now;
   var av=aim.on&&!sim&&ball.visible;if(arrow.visible!==av){arrow.visible=av;dirty=true;}
-  if(dirty){dirty=false;render();BV.frames++;}
+  if(dirty&&G3GPU.go(now)){dirty=false;render();BV.frames++;}
 }
 var BV={
   frames:0,inset:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
-      T=r[0];tq=new T.Quaternion();ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
+      T=r[0];tq=new T.Quaternion();ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();["strike","spare","confetti","dust-4"].forEach(function(k){file("fx/"+k);});P.warm();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",cancel);
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
