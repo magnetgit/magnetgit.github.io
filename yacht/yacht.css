@@ -106,4 +106,20 @@ body.playing #g3cBtn{top:calc(var(--hudh,100px) + 6px);bottom:auto;right:auto;le
 #rooms .rmRow{display:flex;gap:6px}#rooms .rmRow>.btn:first-child{flex:1}#rooms .rmW{flex:0 0 auto}
 
 /* PC: 다른 사람 판(이름표 속 작은 판)을 더 크게 */
-@media (min-width:900px) and (min-height:640px){.chip{min-width:150px;max-width:230px}.chips.many .chip{flex:0 0 160px}.chip canvas.mini{height:86px}.chip .n{font-size:12px}}
+@media (min-width:900px) and (min-height:860px){.chip{min-width:150px;max-width:230px}.chips.many .chip{flex:0 0 160px}.chip canvas.mini{height:86px}.chip .n{font-size:12px}}
+
+/* 가로로 넓은 PC 화면(game.js 가 body.wide): 점수판은 오른쪽 세로 칸, 판은 왼쪽에 크게 */
+body.wide #foot{left:auto;right:0;top:var(--hudh,90px);width:min(440px,36vw);justify-content:center;padding:8px 14px 14px;background:linear-gradient(90deg,#1d130d00,#1d130dd8 14%)}
+body.wide .card{width:100%}
+body.wide #fTurn{text-align:center}
+
+/* 다른 사람 화면: 주사위만 보기(body.chipsDice). 작은 판 대신 주사위 눈 5칸 */
+.chip .dd{display:none}
+body.chipsDice .chip canvas.mini{display:none}
+body.chipsDice .chip .dd{display:flex;gap:3px;margin:2px 0 1px}
+body.chipsDice .chip{min-width:118px;max-width:170px}
+.chip .dd i{flex:0 0 auto;width:17px;height:17px;border-radius:4px;background:#f4ecdc;color:#2a1a10;font:700 12px/17px var(--score-font,monospace);font-style:normal;text-align:center;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.chip .dd i:empty{background:transparent;border:1px solid var(--line)}
+.chip .dd i.h{background:#f2b63c;color:#2a1a10}
+.chipT{appearance:none;flex:0 0 auto;align-self:center;border:1px solid var(--line);background:rgba(44,30,22,.9);color:var(--dim);border-radius:8px;font-size:11px;padding:4px 7px;cursor:pointer;white-space:nowrap}
+.chipT:hover{color:var(--ink)}
