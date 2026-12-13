@@ -338,9 +338,13 @@ function holdAnim(st){
   for(var i=0;i<5;i++){var d=dice[i],t=L.d[i];if(Math.hypot(d.position.x-t.p[0],d.position.z-t.p[2])<.05)continue;list.push({i:i,to:t.p,q:t.q});}
   rings.forEach(function(r){r.visible=false;});
   if(!list.length){ringsOn();return;}
-  moveDice(list,150*YV.speed,1.1,0);anim(150*YV.speed,function(){},function(){placeAll(st);});
+  var n0=anims.length;moveDice(list,150*YV.speed,1.1,0);anim(150*YV.speed,function(){},function(){placeAll(st);});
+  for(i=n0;i<anims.length;i++)anims[i].hold=1;
   ev("hold");
 }
+/* 고정/해제 움직임만 도는 중(짧음): 이때도 다른 주사위를 누를 수 있어야 함 */
+function holdOnly(){return anims.length>0&&anims.every(function(a){return a.hold;});}
+function finishHold(){if(!holdOnly())return;anims=[];holdLater=0;if(cur)placeAll(cur);dirty=true;}
 /* 점수를 적음: 컵을 세우고 주사위를 모두 컵에 담음 */
 function gather(st,cb){
   stopWorld();anims=[];
@@ -380,13 +384,18 @@ function scr(o,y){var v=new T.Vector3();o.getWorldPosition(v);v.y+=y||0;v.projec
 function cupScr(){var p=cupPose||K.REST,l=new T.Vector3(0,K.CUPH*.5,0).applyQuaternion(poseQ(p)),v=new T.Vector3(p.x+l.x,p.y+l.y+Y0,p.z+l.z).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
 function tap(e){
   var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(rollCb&&(mode==="shake"||mode==="idle")&&!anims.length){var c=cupScr(),rad=Math.max(56,Math.abs(scr(dice[0],0)[0]-scr(dice[1],0)[0])*0+W*.09);if(Math.hypot(c[0]-x,c[1]-y)<rad){rollCb();return;}}
-  if(anims.length||mode!=="idle") return;
-  if(pickCb){
-    var best=-1,bd=1e9;dice.forEach(function(d,i){var p=scr(d,.3),q=Math.hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;best=i;}});
+  /* 주사위를 먼저 봄: 모바일에서는 컵 누르는 범위가 판 오른쪽 주사위까지 덮어서, 주사위를 눌렀는데 흔들기가 되던 문제 */
+  if(pickCb&&mode==="idle"&&(!anims.length||holdOnly())){
+    /* 움직이는 중인 주사위는 지금 자리와 가는 자리 둘 다로 맞춤 */
+    var L=cur?restLayout(cur):null,best=-1,bd=1e9;
+    dice.forEach(function(d,i){var p=scr(d,.3),q=Math.hypot(p[0]-x,p[1]-y);
+      if(L&&anims.length){var t=L.d[i].p,v=new T.Vector3(t[0],t[1]+Y0+.3,t[2]).project(cam);q=Math.min(q,Math.hypot((v.x+1)/2*W-x,(1-v.y)/2*H-y));}
+      if(q<bd){bd=q;best=i;}});
     var a=scr(dice[0],0),b=new T.Vector3(dice[0].position.x+DS,dice[0].position.y,dice[0].position.z).project(cam),unit=Math.abs((b.x+1)/2*W-a[0]);
-    if(best>=0&&bd<Math.max(unit*1.1,30)){pickCb(best);return;}
+    var cd=rollCb?Math.hypot(cupScr()[0]-x,cupScr()[1]-y):1e9;
+    if(best>=0&&bd<Math.max(unit*1.3,34)&&bd<=cd){if(e.cancelable)e.preventDefault();pickCb(best);return;}
   }
+  if(rollCb&&(mode==="shake"||mode==="idle")&&(!anims.length||holdOnly())){var c=cupScr(),rad=Math.max(56,W*.09);if(Math.hypot(c[0]-x,c[1]-y)<rad){rollCb();return;}}
 }
 function frame(now){
   requestAnimationFrame(frame);
@@ -423,7 +432,7 @@ var YV={
   },
   ready:function(){return !!ren;},
   /* 다음 상태를 받을 수 없는 동안(움직이는 중). 내가 던지고 답을 기다리는 동안은 받아야 하므로 아님 */
-  busy:function(){return anims.length>0||mode==="toShake"||(mode==="throw"&&!!play&&!!play.vals);},
+  busy:function(){return (anims.length>0&&!holdOnly())||mode==="toShake"||(mode==="throw"&&!!play&&!!play.vals);},
   shaking:function(){return mode==="shake"||mode==="toShake"||(mode==="throw"&&!!play&&!play.vals);},
   setPad:function(t,b,r){r=r||0;if(pad.top===t&&pad.bot===b&&pad.right===r)return;pad.top=t;pad.bot=b;pad.right=r;if(ren)layout();},
   /* 라운지 장면 테마: 나무 바닥을 걷고 뒤의 장면이 보이게 */
@@ -450,7 +459,7 @@ var YV={
       if(st.sh&&!cur.sh){cur=copy(st);if(mode!=="shake"&&mode!=="toShake")startShake(cur);if(cb)cb();return;}
       if(!st.sh&&cur.sh){cur=copy(st);if(mode==="shake"||mode==="toShake"||(mode==="throw"&&play&&!play.vals))cancelShake(cur);if(cb)cb();return;}
       var hc=cur.h.join()!==st.h.join()||cur.r!==st.r;cur=copy(st);
-      if(hc&&mode==="idle"&&!anims.length)holdAnim(cur);else ringsOn();
+      if(hc&&mode==="idle"){if(!anims.length)holdAnim(cur);else holdLater=1;}else ringsOn();
       if(cb)cb();return;
     }
     if(st.k===cur.k+1&&st.r===0&&!st.sh&&mode==="idle"){cur=copy(st);gather(cur,cb);return;}
@@ -459,12 +468,13 @@ var YV={
     if(cb)cb();
   },
   /* 내 화면에서 먼저 보여 주기(방장 답을 기다리지 않게) */
-  shakeLocal:function(){if(!ren||!cur||cur.sh||mode!=="idle"||anims.length)return false;cur.sh=1;startShake(cur);return true;},
+  shakeLocal:function(){finishHold();if(!ren||!cur||cur.sh||mode!=="idle"||anims.length)return false;cur.sh=1;startShake(cur);return true;},
   cancelLocal:function(){if(!ren||!cur||!cur.sh||mode==="throw")return false;cur.sh=0;cancelShake(cur);return true;},
   throwLocal:function(){if(!ren||mode!=="shake")return false;throwStart(null,null);return true;},
   localHold:function(h){if(!ren||!cur||mode!=="idle")return;cur.h=h.slice();if(!anims.length)holdAnim(cur);else holdLater=1;},
   demo:function(){if(!ren)return;YV.canPick(null);YV.canRoll(null);lastKey="";demo();},
   canPick:function(f){pickCb=f||null;if(ren&&cur&&!anims.length&&mode==="idle")ringsOn();dirty=true;},
+  holdOnly:function(){return holdOnly();},
   canRoll:function(f){rollCb=f||null;dirty=true;},
   dieAt:function(i){return scr(dice[i],.3);},
   /* 시험용: 화면에 보이는 각 주사위의 윗면 눈 */
