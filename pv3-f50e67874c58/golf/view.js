@@ -349,6 +349,8 @@ function guide(){
   if(hit!==aim.hit){aim.hit=hit;dots.material.color.set(hit!=null?"#ff5a48":"#ffffff");if(GV.onAim)GV.onAim(hit);}
   var pa=dots.geometry.attributes.position;for(var i=0;i<m*3;i++)pa.array[i]=pts[i];pa.needsUpdate=true;dots.geometry.setDrawRange(0,m);
   aim.land=s.land;
+  /* 바람 없이 쳤을 때 처음 떨어지는 곳이 물이면 경고(노란 테두리 원 + 느낌표) */
+  aim.water=!putt&&!!s.land&&C.surf(s.land.x,s.land.z)===K.WATER;
   if(!putt&&s.land){var q=s.land,h=Math.max(0,C.h(q.x,q.z)),g=C.grad(q.x,q.z);ring.visible=!GV.close;ring.position.set(q.x,h+.25,q.z);ring.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(-g[0],1,-g[1]).normalize());ring.scale.setScalar(clamp(Math.hypot(q.x-b.x,q.z-b.z)*.02,.6,3.6));}
   /* 채 자세 */
   buildClub(b.club||"classic",putt);club.visible=!hideC||swing>0;club.position.set(b.x,b.y,b.z);club.rotation.y=-aim.ang;
@@ -433,7 +435,7 @@ function drawMap(){
   if(aim.on&&me&&!me.sim){var L=aim.club>=P.PUTT?Math.hypot(me.x-C.pin.x,me.z-C.pin.z):P.maxDist(aim.club,C.surf(me.x,me.z)),e=aim.land&&aim.club<P.PUTT?aim.land:{x:me.x+Math.sin(aim.ang)*L,z:me.z-Math.cos(aim.ang)*L};x.strokeStyle="rgba(255,255,255,.9)";x.beginPath();x.moveTo(X(me.x),Z(me.z));x.lineTo(X(e.x),Z(e.z));x.stroke();x.beginPath();x.arc(X(e.x),Z(e.z),5,0,7);x.stroke();}
   balls.forEach(function(b,i){if(b.hide||!b.on)return;x.fillStyle=b.col;x.strokeStyle=i===GV.me?"#fff":"#000";x.lineWidth=2;x.beginPath();x.arc(X(b.x),Z(b.z),i===GV.me?5:4,0,7);x.fill();x.stroke();});
 }
-var tv=null,tgT="",tgP="",ldEl=null,ldT="",ldP="";
+var tv=null,tgT="",tgP="",ldEl=null,ldT="",ldP="",wwEl=null,wwP="";
 /* 예상 착지점 위에 거리 글씨 */
 function landTag(){
   if(!ldEl){ldEl=document.createElement("div");ldEl.id="landTag";ldEl.hidden=true;tagEl.parentNode.insertBefore(ldEl,tagEl);}
@@ -443,12 +445,21 @@ function landTag(){
   var ps="translate(-50%,10px) translate("+((tv.x+1)/2*W).toFixed(1)+"px,"+((1-tv.y)/2*H).toFixed(1)+"px)",tx=Math.round(Math.hypot(aim.land.x-b.x,aim.land.z-b.z))+"m 착지";
   if(ps!==ldP)ldEl.style.transform=ldP=ps;if(tx!==ldT)ldEl.textContent=ldT=tx;
 }
+/* 물 경고: 예상 착지점 위 */
+function waterTag(){
+  if(!wwEl){wwEl=document.createElement("div");wwEl.id="waterWarn";wwEl.hidden=true;wwEl.setAttribute("role","img");wwEl.setAttribute("aria-label","떨어질 곳이 물이에요");wwEl.innerHTML="<b>!</b>";tagEl.parentNode.insertBefore(wwEl,tagEl);}
+  var on=!!(GV.showTag&&aim.on&&ring.visible&&aim.water&&balls[GV.me]);
+  if(on){tv.copy(ring.position).project(cam);on=tv.z<1&&Math.abs(tv.x)<1&&Math.abs(tv.y)<1;}
+  if(wwEl.hidden===on)wwEl.hidden=!on;if(!on)return;
+  var ps="translate(-50%,-50%) translate("+((tv.x+1)/2*W).toFixed(1)+"px,"+((1-tv.y)/2*H).toFixed(1)+"px)";
+  if(ps!==wwP)wwEl.style.transform=wwP=ps;
+}
 function tag(){
   if(!tagEl||!C) return;
   if(!tv)tv=new T.Vector3();
   var b=balls[vp],v=tv.set(C.pin.x,flag.position.y+2.5*flag.scale.y,C.pin.z).project(cam),d=b?Math.hypot(b.x-C.pin.x,b.z-C.pin.z):0,on=GV.showTag&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&d>.5;
   if(tagEl.hidden===on)tagEl.hidden=!on;if(on){var ps="translate(-50%,-100%) translate("+((v.x+1)/2*W).toFixed(1)+"px,"+((1-v.y)/2*H).toFixed(1)+"px)",tx=d<30?d.toFixed(1)+"m":Math.round(d)+"m";if(ps!==tgP)tagEl.style.transform=tgP=ps;if(tx!==tgT)tagEl.textContent=tgT=tx;}
-  landTag();
+  landTag();waterTag();
 }
 var drewLast=false;
 /* 공·채의 느린 움직임: 판이나 상점에서 가까이 보일 때만, 초당 30장 */
@@ -598,7 +609,7 @@ var GV={
   setShot:function(ang,c){aim.ang=ang;aim.club=c;guide();dirty=true;},
   setClub:function(c){aim.club=c;guide();},
   turn:function(d){aim.ang+=d;guide();},
-  state:function(){return {on:aim.on,ang:aim.ang,club:aim.club,mode:aim.mode,vp:vp,land:aim.land,fly:balls.map(function(b){return !!b.sim;})};},
+  state:function(){return {on:aim.on,ang:aim.ang,club:aim.club,mode:aim.mode,vp:vp,land:aim.land,water:!!aim.water,fly:balls.map(function(b){return !!b.sim;})};},
   camAng:function(){if(!cam||!camL)return 0;return Math.atan2(camL.x-camP.x,-(camL.z-camP.z));}
 };
 window.GV=GV;
