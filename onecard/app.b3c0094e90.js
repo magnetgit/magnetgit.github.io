@@ -2463,7 +2463,7 @@ async function lcLoad(){
 function lcRender(stick){
   const ul=$("lcMsgs");if(!ul)return;const atEnd=ul.scrollHeight-ul.scrollTop-ul.clientHeight<40;
   if(!LC.msgs.length){ul.innerHTML='<li class="empty">아직 대화가 없어요. 먼저 인사해 보세요!</li>';return}
-  ul.innerHTML=LC.msgs.filter(m=>!opsBlocked(m.user_id)).map(m=>{const d=new Date(m.created_at),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  ul.innerHTML=LC.msgs.filter(m=>!opsBlocked(m.user_id)).map(m=>{const d=new Date(m.created_at),t=`${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
     return`<li class="${m.user_id===ACC.uid?"mine":""}"><span class="n">${plink(m.user_id,maskBad(m.name||"손님"))}${lvHTML(lvOfUid(m.user_id))}${medalHTML(winsOf(m.user_id))}${adminTag(m.user_id)}</span>${msgHTML(maskBad(m.body))}<span class="t">${t}</span>${ACC.admin?`<button class="del" type="button" data-lcdel="${m.id}" title="지우기">✕</button>`:""}</li>`}).join("");
   if(stick||atEnd)ul.scrollTop=ul.scrollHeight;
 }
@@ -6370,7 +6370,7 @@ function chatRenderHist(){
     const li=document.createElement("li");if(m.cid===myCid)li.className="mine";
     const meta=document.createElement("div");meta.className="meta";
     const b=document.createElement("b");b.dataset.pcid=m.cid;b.innerHTML=nickHTML(m.name||"손님",lookOfCid(m.cid))+lvHTML(lvOfUid(uidOf(m.cid)));
-    const tm=document.createElement("span");const dt=new Date(m.t);tm.textContent=String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
+    const tm=document.createElement("span");const dt=new Date(m.t);tm.textContent=(dt.getMonth()+1)+"/"+dt.getDate()+" "+String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0");
     meta.append(b,tm);
     const tx=document.createElement("div");tx.className="txt";if(stkOf(m.x))tx.innerHTML=msgHTML(m.x);else tx.textContent=m.x;
     li.append(meta,tx);ul.appendChild(li);
@@ -6994,7 +6994,7 @@ function optOpen(){optPaint();try{$("optErr").checked=store.get("yd-errok")==="o
 /* ----- background saver: the moving theme background stands still when switched off, on a low battery
    (20% or less and not charging) or when the browser asks to save data ----- */
 const PWR={low:false,told:false};
-function opsBgStill(){return !OPT.bg||PWR.low||!!(navigator.connection&&navigator.connection.saveData)}
+function opsBgStill(){return !OPT.bg||PWR.low||(function(){try{var c=navigator.connection;return !!(c&&c.saveData);}catch(e){return false;}})()}
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{
   const up=()=>{const low=!b.charging&&b.level<=.2;if(low===PWR.low)return;PWR.low=low;
     if(low&&OPT.bg&&!PWR.told&&document.documentElement.dataset.site){PWR.told=true;toast("배터리가 적어서 배경 움직임을 멈췄어요.")}
@@ -7278,7 +7278,7 @@ function opsLcIn(r){
 }
 function opsLcHist(){
   const ul=$("chatHistList");$("chatHistTitle").textContent="라운지 채팅 내역";
-  const ms=LC.msgs.filter(m=>!opsBlocked(m.user_id));ul.innerHTML=ms.length?ms.map(m=>{const d=new Date(m.created_at);return`<li class="${m.user_id===ACC.uid?"mine":""}"><div class="meta"><b>${esc(maskBad(m.name||"손님"))}</b><span>${p2(d.getHours())}:${p2(d.getMinutes())}</span></div><div class="txt">${msgHTML(maskBad(m.body))}</div></li>`}).join(""):'<li class="empty">아직 대화가 없어요.</li>';
+  const ms=LC.msgs.filter(m=>!opsBlocked(m.user_id));ul.innerHTML=ms.length?ms.map(m=>{const d=new Date(m.created_at);return`<li class="${m.user_id===ACC.uid?"mine":""}"><div class="meta"><b>${esc(maskBad(m.name||"손님"))}</b><span>${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}</span></div><div class="txt">${msgHTML(maskBad(m.body))}</div></li>`}).join(""):'<li class="empty">아직 대화가 없어요.</li>';
   ul.scrollTop=ul.scrollHeight;
 }
 

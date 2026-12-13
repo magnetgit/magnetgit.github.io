@@ -67,7 +67,9 @@ function warm(){if(warmed||!ttsOK)return;warmed=true;try{var u=new SpeechSynthes
 /* ───── 줄 받기·그리기 ───── */
 /* 이름: 칭호·닉네임 효과(G3DECO)가 있으면 입힘 */
 function who(m){return window.G3DECO?window.G3DECO.nameHTML(mask(m.name),m.uid):esc(mask(m.name));}
-function lineHTML(m){return '<div class="g3c-ln'+(m.mine?" mine":"")+'"><b>'+who(m)+'</b><span>'+window.msgHTML(mask(m.x))+'</span></div>';}
+/* 보낸 때: 월/일 시:분 */
+function when(t){var d=new Date(+t||Date.now()),p=function(n){return (n<10?"0":"")+n;};return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
+function lineHTML(m){return '<div class="g3c-ln'+(m.mine?" mine":"")+'"><b>'+who(m)+'</b><span>'+window.msgHTML(mask(m.x))+'</span><time class="g3c-t">'+when(m.t)+'</time></div>';}
 function paintList(){
   var box=el("g3cList"),a=lines[tab];
   if(tab==="room"&&!room){box.innerHTML='<p class="g3c-dim">방에 들어가면 방 사람들과 이야기할 수 있어요.</p>';return;}
