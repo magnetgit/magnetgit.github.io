@@ -197,6 +197,19 @@ function loadHand(){
 }
 function hostStart(){if(room)room.act({t:"start"});}
 
+/* ───── 사람 신고하기(버그 악용·비매너 등). 창과 서버 보내기는 g3kit/report.js ───── */
+function canRep(id){var p=pl(id);return !!(window.G3REP&&G&&!G.solo&&id!==me&&!isBotId(id)&&!(p&&p.bot));}
+function repOpen(id){
+  if(!canRep(id)) return;
+  var p=pl(id)||{},code=G.code,gid=G.gid,seq=G.s&&G.s.seq;
+  window.G3REP.open({uid:p.u||null,cid:id,name:nm(id),ctx:function(){
+    var a=["원카드 방 "+code+(gid?" · 판 "+gid+(seq?" #"+seq:""):"")+" · "+(G&&G.phase==="lobby"?"대기실":G&&G.phase==="over"?"판 끝남":"게임 중")];
+    var c=window.G3CHAT&&window.G3CHAT.repCtx?window.G3CHAT.repCtx(p.u||null,id):"";if(c)a.push(c.replace(/^\S+ 방 [A-Z0-9]+\n?/,""));
+    return a.join("\n");
+  }});
+}
+if(window.G3REP) window.G3REP.say=function(t){say(t,3200);};
+
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
   store("g3-name",myName());
@@ -307,7 +320,7 @@ function paintRoom(){
     if(p.bot){
       if(host) r+='<select data-bot="'+esc(p.id)+'">'+[1,2,3].map(function(l){return '<option value="'+l+'"'+(p.bot===l?" selected":"")+'>'+LVN[l]+'</option>';}).join("")+'</select><button class="x" data-del="'+esc(p.id)+'" aria-label="봇 빼기">×</button>';
       else r+='<small>봇 · '+LVN[p.bot]+'</small>';
-    }else r+='<small>'+(p.id===G.host?"방장":"")+(p.id===me?" (나)":"")+'</small>';
+    }else r+='<small>'+(p.id===G.host?"방장":"")+(p.id===me?" (나)":"")+'</small>'+(canRep(p.id)?'<button class="btn sm ghost rp" data-rep="'+esc(p.id)+'">신고</button>':'');
     return r+'</div>';
   }).join("");
   $("rHost").hidden=!host;$("bBot").disabled=n>=MAXP;
@@ -387,7 +400,8 @@ function paintPlay(){
     var p=OV.seatAt(i);if(!p) return;
     var cnt=s.counts[id]||0,out=s.out[id],me_=id===me;
     if(me_&&meIn) return;
-    h+='<div class="tag'+(caught&&s.turn===id&&!s.over?" on":"")+(out?" out":"")+'" style="left:'+Math.round(p[0])+'px;top:'+Math.round(p[1])+'px">'+(titleOf(lookOfId(id))?'<i>'+titleOf(lookOfId(id))+'</i>':'')+'<b>'+nameHTML(id)+'</b><span>'+(out?"파산":cnt+"장")+(s.called[id]?" · 라스트!":"")+'</span></div>';
+    var rp=canRep(id);
+    h+='<div class="tag'+(caught&&s.turn===id&&!s.over?" on":"")+(out?" out":"")+(rp?" rp":"")+'"'+(rp?' data-rep="'+esc(id)+'" title="눌러서 신고하기"':'')+' style="left:'+Math.round(p[0])+'px;top:'+Math.round(p[1])+'px">'+(titleOf(lookOfId(id))?'<i>'+titleOf(lookOfId(id))+'</i>':'')+'<b>'+nameHTML(id)+'</b><span>'+(out?"파산":cnt+"장")+(s.called[id]?" · 라스트!":"")+'</span></div>';
   });
   var tg=$("tags");if(tg._h!==h){tg._h=h;tg.innerHTML=h;}
   /* 가운데 알림: 공격 장수, 바뀐 무늬, 덱 장수 */
@@ -450,7 +464,7 @@ function openSheet(){
   var f=G.fin||[];if(!f.length) return;
   $("mTitle").textContent="결과 · 1등 "+nm(f[0].id);
   $("mBody").innerHTML='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>남은 카드</th></tr></thead><tbody>'+f.map(function(r){
-    return '<tr'+(r.id===me?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm">'+nameHTML(r.id,r.name)+(r.bot?' <small class="dim">봇</small>':"")+'</td><td class="num">'+(r.bust?"파산":r.cards+"장")+'</td></tr>';
+    return '<tr'+(r.id===me?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm">'+nameHTML(r.id,r.name)+(r.bot?' <small class="dim">봇</small>':"")+(canRep(r.id)?' <button class="btn sm ghost rp" data-rep="'+esc(r.id)+'">신고</button>':"")+'</td><td class="num">'+(r.bust?"파산":r.cards+"장")+'</td></tr>';
   }).join("")+'</tbody></table></div><p class="dim" id="recNote">'+recNote()+'</p>';
   var b=G.host===me?'<button class="btn pri" id="mAgain">한 판 더</button>':'<p class="dim" style="flex:1 1 100%">방장이 다시 시작하기를 기다리는 중입니다.</p>';
   if(tut) b='<button class="btn pri" id="mTutEnd">튜토리얼 마치기</button>';
@@ -689,7 +703,8 @@ on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&!G.solo&&!confirm("판에서 나갈까요? 나가면 꼴찌가 돼요."))return;leave();});
 on("bStart","click",hostStart);
 on("bBot","click",function(){room.act({t:"bot+",lv:2});});
-on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
+on("rPlayers","click",function(e){var r=e.target.closest("[data-rep]");if(r){repOpen(r.dataset.rep);return;}var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
+on("tags","click",function(e){var r=e.target.closest("[data-rep]");if(r)repOpen(r.dataset.rep);});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
 on("oPub","change",function(e){room.act({t:"pub",v:e.target.checked});});
 on("bCopy","click",function(){
@@ -720,6 +735,7 @@ on("bLook","click",lookOpen);on("lkBack","click",lookClose);on("lkAct","click",l
 $("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;SHOP.sel[SHOP.tab]=b.dataset.k;SHOP.arm=null;lookPaint();lookPreview();SND.sfx("click");});
 on("mBody","click",function(e){
+  var rq=e.target.closest("[data-rep]");if(rq){repOpen(rq.dataset.rep);return;}
   var b=e.target.closest("[data-tab],[data-per],#sLv [data-v],#sBots [data-v]");if(!b)return;
   if(b.closest("#sLv")||b.closest("#sBots")){Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle("on",x===b);});return;}
   if(b.dataset.tab)recTab=b.dataset.tab;else recPer=b.dataset.per;recOpen();

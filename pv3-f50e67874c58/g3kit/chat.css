@@ -19,6 +19,7 @@ body.playing #g3cFloat{bottom:calc(132px + env(safe-area-inset-bottom))}
 .g3c-ln{font-size:14px;line-height:1.4;word-break:break-word}
 .g3c-ln b{color:var(--dim);font-weight:700;margin-right:6px}
 .g3c-ln.mine b{color:var(--acc)}
+.g3c-ln b.g3c-rep{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
 .g3c-ln .g3c-t{margin-left:6px;font-size:11px;color:var(--dim);opacity:.75;white-space:nowrap}
 .g3c-dim{color:var(--dim);font-size:13px;margin:auto;text-align:center}
 #g3cLogin{color:var(--acc);font-size:13px;text-align:center;padding:4px}
