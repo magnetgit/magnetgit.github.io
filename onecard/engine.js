@@ -150,10 +150,11 @@ function act(g,cid,a,now){
   var s=g.stats[cid],me=g.names[cid],P,w,r;
   if(a.k==="catch"){
     w=g.watch;var t=a.t;
-    if(!w||w.cid!==t||t===cid||g.called[t]||g.hands[t].length!==2||now-w.at<500) return "x";
+    if(!w||w.cid!==t||t===cid||g.called[t]||g.hands[t].length!==2) return "x";
+    /* 일찍(0.5초 안에) 누른 잡기도 버리지 않고 받아 둠: 잡힐 사람이 외칠 틈(0.5초)이 지난 뒤에 판정. 예전에는 버튼이 보이는데도 조용히 무시됐음 */
     r=Math.max(600,typeof a.r==="number"?a.r:now-w.at);P=g.pend;
     if(P&&P.at===w.at){if(r<P.r){P.cid=cid;P.r=r;}return "";}
-    g.pend={t:t,at:w.at,cid:cid,r:r,due:now+CATCH_GRACE};
+    g.pend={t:t,at:w.at,cid:cid,r:r,due:Math.max(now,w.at+500)+CATCH_GRACE};
     return "";
   }
   if(cur(g)!==cid) return "내 차례가 아니에요.";

@@ -41,7 +41,7 @@ function sync(G,now){
     G.phase="over";
     G.fin=O.final(E).map(function(f){var p=pl(f.id);if(p&&p.u)f.u=p.u;if(p&&p.bot)f.bot=p.bot;return f;});
   }
-  if(G.solo) saveSolo();
+  if(G.solo) saveSolo(); else saveEng();
 }
 function missingHands(){
   if(!E||!G||G.phase!=="play") return false;
@@ -57,7 +57,8 @@ function reduce(G,from,a){
     case "pk":
       var p=pl(from);if(!p||typeof a.pk!=="string"||a.pk.length>200) return false;
       if(p.pk===a.pk) return false;
-      p.pk=a.pk;SEAL.derive(a.pk,function(){needPub=true;});return true;
+      p.pk=a.pk;if(G.hx)delete G.hx[from];   /* 새로고침해서 열쇠가 바뀐 사람: 예전 열쇠로 가린 손패는 못 여니 새로 가려 보냄 */
+      SEAL.derive(a.pk,function(){needPub=true;});return true;
     case "leave":
       if(G.phase==="lobby"){G.players=G.players.filter(function(p){return p.id!==from;});return true;}
       if(G.phase==="play"&&E&&E.gid===G.gid&&O.remove(E,from,now)){sync(G,now);return true;}
@@ -92,9 +93,14 @@ function reduce(G,from,a){
       if(err){if(err!=="x"&&from===me)say(err);return false;}
       delete absent[from];sync(G,now);return true;
     case "myhand":                              /* 새 방장에게 내 손패 알려 주기 */
-      if(!reb||a.gid!==reb.gid) return false;
-      var q=pl(from),txt=q&&q.pk?SEAL.open(q.pk,"reb:"+a.gid,a.x):null;
-      if(txt!==null){var cs=txt?txt.split(","):[];if(cs.every(O.validCard))reb.known[from]=cs;}
+      var q=pl(from);if(!q||!q.pk||typeof a.x!=="string") return false;
+      /* 방장이 새로고침한 뒤에는 그 사람 열쇠를 아직 모를 수 있음: 열쇠를 만든 뒤 다시 받음 */
+      if(!SEAL.has(q.pk)){SEAL.derive(q.pk,function(){if(room&&room.G===G&&room.isHost())room._apply(from,a);});return false;}
+      var txt=SEAL.open(q.pk,"reb:"+a.gid,a.x);if(txt===null) return false;
+      var cs=txt?txt.split(","):[];if(!cs.every(O.validCard)) return false;
+      if(reb&&a.gid===reb.gid){reb.known[from]=cs;return false;}
+      /* 판을 다시 세울 때 자리에 없어서 손패를 몰랐던 사람: 돌아와서 알려 준 원래 카드로 바꿔 줌 */
+      if(G.need&&G.need[from]&&E&&E.gid===a.gid&&G.phase==="play"){fixHand(E,from,cs,G.need);delete G.need[from];if(!Object.keys(G.need).length)G.need=null;sync(G,now);return true;}
       return false;
     case "again":
       if(!host||G.phase!=="over") return false;
@@ -149,11 +155,45 @@ function tick(G,ctx){
 /* 방장이 바뀐 뒤: 모두에게 손패를 받아 판을 다시 세움(모르는 카드는 남은 카드를 섞어 채움) */
 function rebuildTick(G,ctx){
   var now=ctx.now;
-  if(!reb||reb.gid!==G.gid){reb={gid:G.gid,at:now,known:{}};if(myGid===G.gid)reb.known[me]=myHand.slice();G.hk=SEAL.pub();G.reb=G.gid;return true;}
+  if(!reb||reb.gid!==G.gid){
+    /* 방장이 새로고침했으면 이 기기에 적어 둔 판을 그대로 이어감(모두의 손패·덱 그대로) */
+    var old=loadEng();
+    if(old){E=old;E.gid=G.gid;E.turnAt=now;E.pend=null;reb=null;G.reb=null;G.need=null;plan={};sync(G,now);G.next=now+600;return true;}
+    var mh=myGid===G.gid?myHand:loadHand();
+    reb={gid:G.gid,at:now,known:{}};if(mh)reb.known[me]=mh.slice();G.hk=SEAL.pub();G.reb=G.gid;return true;
+  }
   var need=G.s.order.filter(function(id){var p=pl(id);return p&&!p.bot&&!G.s.out[id]&&id!==me&&ctx.present[id];});
   var got=need.every(function(id){return reb.known[id];});
   if(!got&&now-reb.at<5000) return false;
-  E=O.rebuild(G.s,G.s.names||{},reb.known,now);E.gid=G.gid;reb=null;G.reb=null;plan={};sync(G,now);return true;
+  /* 손패를 못 받은 사람은 일단 남은 카드로 채우고, 돌아와서 원래 손패를 알려 주면 바꿔 줌(G.need) */
+  var fill={},nf=0;G.s.order.forEach(function(id){var p=pl(id);if(p&&!p.bot&&!G.s.out[id]&&id!==me&&!reb.known[id]){fill[id]=1;nf++;}});
+  E=O.rebuild(G.s,G.s.names||{},reb.known,now);E.gid=G.gid;reb=null;G.reb=null;G.need=nf?fill:null;plan={};sync(G,now);return true;
+}
+/* 돌아온 사람의 원래 손패(T)로 바꿈. 그 카드가 덱·봇·아직 손패를 모르는 사람에게 가 있으면 서로 맞바꿈(같은 카드가 두 장이 되지 않게) */
+function fixHand(E,id,T,need){
+  var H=E.hands[id];if(!H||E.out[id]||T.length>H.length) return;
+  var spare=H.filter(function(c){return T.indexOf(c)<0;});
+  T.forEach(function(c){
+    if(H.indexOf(c)>=0||!spare.length) return;
+    var src=E.deck.indexOf(c)>=0?E.deck:null,o;
+    if(!src) for(o in E.hands) if(o!==id&&(need[o]||isBotId(o))&&E.hands[o].indexOf(c)>=0){src=E.hands[o];break;}   /* 봇 손패도 다시 세울 때 임의로 채운 것 */
+    if(!src) return;
+    var x=spare.pop();src[src.indexOf(c)]=x;H[H.indexOf(x)]=c;
+  });
+}
+/* 재접속해도 손패가 그대로: 방장은 판(E)을, 모두는 내 손패를 이 기기에 적어 둠(방 코드+판 번호가 같을 때만 씀) */
+function readJ(k){try{return JSON.parse(store(k)||"null");}catch(e){return null;}}
+function saveEng(){if(!G||G.solo||!G.code||!E||E.gid!==G.gid)return;try{store("oc3-eng-"+me,JSON.stringify({me:me,code:G.code,gid:G.gid,at:Date.now(),E:E}));}catch(e){}}
+function loadEng(){
+  var d=readJ("oc3-eng-"+me);
+  if(!d||!d.E||!G||!G.s||d.me!==me||d.code!==G.code||d.gid!==G.gid||d.E.seq!==G.s.seq||Date.now()-d.at>6*3600e3) return null;
+  return d.E;
+}
+function saveHand(){if(!G||G.solo||!G.code||myGid!==G.gid||(G.need&&G.need[me]))return;store("oc3-hand-"+me,JSON.stringify({me:me,code:G.code,gid:G.gid,h:myHand}));}
+function loadHand(){
+  var d=readJ("oc3-hand-"+me);
+  if(!d||!G||G.solo||d.me!==me||d.code!==G.code||d.gid!==G.gid||!Array.isArray(d.h)||!d.h.every(O.validCard)) return null;
+  return d.h.slice();
 }
 function hostStart(){if(room)room.act({t:"start"});}
 
@@ -219,21 +259,31 @@ function startWatch(){
 }
 
 /* ───── 내 손패 받기 ───── */
-var pkSent=null,hostSeen=null;
+var pkSent=null,hostSeen=null,needAt=0;
 function onState(){
   if(!G) return;
+  /* 방장이 아니면 예전에 방장일 때 가졌던 판은 버림(다시 방장이 되면 낡은 판으로 이어 가지 않게) */
+  if(G.host!==me&&!G.solo&&E) E=null;
+  /* 방장: 사람들의 열쇠를 미리 만들어 둠(새로고침한 방장도 손패를 다시 가려 보낼 수 있게) */
+  if(G.host===me&&!G.solo) G.players.forEach(function(p){if(p.pk&&p.id!==me&&!SEAL.has(p.pk))SEAL.derive(p.pk,function(){needPub=true;});});
   /* 방에 들어갔으면 내 공개 열쇠를 방장에게 */
   var mp=pl(me);
   if(room&&mp&&SEAL.pub()&&mp.pk!==SEAL.pub()&&pkSent!==G.host+G.v){pkSent=G.host+G.v;room.act({t:"pk",pk:SEAL.pub()});}
-  if(G.hk&&G.host!==me) SEAL.derive(G.hk,function(){paint();});
+  if(G.hk&&G.host!==me&&!SEAL.has(G.hk)) SEAL.derive(G.hk,function(){if(G)onState();});
+  /* 새로고침했으면 이 기기에 적어 둔 내 손패부터 보여 줌(방장이 새로 가려 보내면 그걸로 바뀜) */
+  if(G.phase==="play"&&myGid!==G.gid){var sh=loadHand();if(sh){myHand=sh;myGid=G.gid;}}
   /* 새 방장이 판을 다시 세우는 중이면 내 손패를 보냄 */
   if(G.reb&&G.host!==me&&myGid===G.reb&&G.hk&&hostSeen!==G.host+":"+G.reb){
     if(SEAL.has(G.hk)){hostSeen=G.host+":"+G.reb;room.act({t:"myhand",gid:G.reb,x:SEAL.seal(G.hk,"reb:"+G.reb,myHand.join(","))});}
   }
+  /* 판을 다시 세울 때 자리에 없었으면, 돌아와서 원래 손패를 알려 줌(그동안 받은 임시 손패는 쓰지 않음) */
+  var needMe=!!(G.need&&G.need[me]&&G.host!==me&&myGid===G.gid);
+  if(needMe&&G.hk&&SEAL.has(G.hk)&&Date.now()-needAt>2000){needAt=Date.now();room.act({t:"myhand",gid:G.gid,x:SEAL.seal(G.hk,"reb:"+G.gid,myHand.join(","))});}
   if(G.phase!=="lobby"&&G.s){
     if(G.host===me&&E&&E.gid===G.gid){myHand=(E.hands[me]||[]).slice();myGid=G.gid;}
-    else if(G.hx&&G.hx[me]&&G.hk&&SEAL.has(G.hk)){var t=SEAL.open(G.hk,G.gid+":"+G.s.seq,G.hx[me]);if(t!==null){myHand=t?t.split(","):[];myGid=G.gid;}}
+    else if(!needMe&&G.hx&&G.hx[me]&&G.hk&&SEAL.has(G.hk)){var t=SEAL.open(G.hk,G.gid+":"+G.s.seq,G.hx[me]);if(t!==null){myHand=t?t.split(","):[];myGid=G.gid;}}
     else if(G.s.out&&G.s.out[me]&&myGid===G.gid) myHand=[];
+    saveHand();
   }
   paint();
 }
@@ -710,6 +760,7 @@ window.G3CHAT.init({cid:me,name:myName,say:say});
 if(window.G3ACCT) try{window.G3ACCT.init({game:"onecard",mount:$("acctBar"),nick:myName,say:say});}catch(e){}
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";
   myLookLoad().then(function(){if(!G&&$("look").hidden)homeDemo();});shopLoad();});
+SEAL.ready.then(function(){if(G)onState();});
 SND.play("onecard");sndLabel();
 OV.init($("cv")).then(function(){fitPad();homeDemo();paint();
   if((Q.has("look")||Q.get("shop")==="onecard")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});
