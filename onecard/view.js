@@ -233,7 +233,7 @@ var OV={
     if(p.disc.join()!==discList.join()){discList=p.disc.slice();layoutDisc();}
     seats.forEach(function(s,i){s.n=p.counts[i]||0;layoutSeat(s);});
     OV.turn(p.turn);OV.dir=p.dir||1;
-    dirArrows.forEach(function(a){a.rotation.z=OV.dir>0?0:Math.PI;});
+    dirArrows.forEach(function(a){a.rotation.z=OV.dir>0?Math.PI:0;});   /* 자리는 dir=1 일 때 시계 방향(나→왼쪽→맞은편)으로 돎: 화살표 끝도 그쪽으로 */
   },
   turn:function(i){var s=seats[i];glow.visible=!!s;if(s){glow.position.set(s.pos.x*.86,.02,s.pos.z*.86);}dirty=true;},
   /* 자리 i가 카드 c를 냄 */

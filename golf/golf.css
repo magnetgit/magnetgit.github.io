@@ -50,7 +50,8 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #gFill{position:absolute;left:0;right:0;bottom:0;top:0;transform-origin:bottom;transform:scaleY(0);will-change:transform;background:linear-gradient(0deg,#5fd38a,#f2b63c 70%,#ff6f5e)}
 #gNeed{position:relative;width:100%;height:18px;border-radius:9px;background:rgba(10,16,24,.7);border:1px solid #fff5}
 #gNeed i{position:absolute;left:46.8%;width:6.4%;top:0;bottom:0;background:#5fd38a}#gPin{position:absolute;left:50%;will-change:transform;top:-4px;bottom:-4px;width:5px;margin-left:-2.5px;border-radius:3px;background:#fff}
-#gauge.ok #gPin{background:#eaff9f}#gTxt{font-weight:800;font-size:18px;text-shadow:0 1px 6px #000}
+#gauge.ok #gPin{background:#eaff9f}/* 거리 글자: 흰 하늘·모래·구름 위에서도 보이게 검은 테두리 */
+#gTxt{font-weight:800;font-size:18px;color:#fff;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 -1.5px 0 #000,0 1.5px 0 #000,-1.5px 0 0 #000,1.5px 0 0 #000,0 1px 6px #000}
 table.sheet td.ud{color:#5fd38a;font-weight:700}table.sheet td.ov{color:#ff9b8a}
 @media (max-height:520px){#map{height:38vh}#gBar{height:120px;bottom:90px}}
 /* 바람: 화살표 밑에 세기 막대(세 칸 눈금), 그 밑에 풍속 */
@@ -58,7 +59,7 @@ table.sheet td.ud{color:#5fd38a;font-weight:700}table.sheet td.ov{color:#ff9b8a}
 #wBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 33%,#0b1016aa 33% 34.5%,transparent 34.5% 66.5%,#0b1016aa 66.5% 68%,transparent 68%)}
 #wFill{display:block;height:100%;width:0;border-radius:5px}
 #wNum{display:flex;justify-content:space-between;align-items:baseline;width:92px;white-space:nowrap}#wNum small{font-weight:500;font-size:10px;color:#b9c4cf}
-#landTag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;font-size:13px;font-weight:800;background:rgba(10,16,24,.6);border-radius:8px;padding:1px 7px;color:#fff;white-space:nowrap}
+#landTag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;font-size:13px;font-weight:800;background:rgba(10,16,24,.6);text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;border-radius:8px;padding:1px 7px;color:#fff;white-space:nowrap}
 #bumpTip{display:flex;flex-direction:column;gap:5px;align-items:center;width:100%}
 #bumpTip .tip{display:flex;align-items:center;gap:8px;background:rgba(60,34,6,.86);border:1px solid #f2b63c99;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.35;max-width:min(430px,94vw)}#bumpTip .tip b{color:#ffd27a}
 #bumpTip .tip .btn{pointer-events:auto;flex:none;background:var(--acc);color:var(--acc-ink);border-color:transparent}

@@ -58,3 +58,5 @@ body.playing #g3cBtn{bottom:calc(var(--handH,0px) + 60px)}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #tags .tag i{display:block;font-style:normal;line-height:1;margin-bottom:2px}#tags .tag .ttl{margin:0;font-size:10px}
 .plist .p .nm .ttl{margin-left:6px}
+#tags .tag.rp{pointer-events:auto;cursor:pointer}
+.plist .p .rp,.sheet .rp{min-height:0;padding:3px 8px;font-size:11px;width:auto;flex:none}

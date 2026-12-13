@@ -67,7 +67,11 @@ function warm(){if(warmed||!ttsOK)return;warmed=true;try{var u=new SpeechSynthes
 /* ───── 줄 받기·그리기 ───── */
 /* 이름: 칭호·닉네임 효과(G3DECO)가 있으면 입힘 */
 function who(m){return window.G3DECO?window.G3DECO.nameHTML(mask(m.name),m.uid):esc(mask(m.name));}
-function lineHTML(m){return '<div class="g3c-ln'+(m.mine?" mine":"")+'"><b>'+who(m)+'</b><span>'+window.msgHTML(mask(m.x))+'</span></div>';}
+/* 보낸 때: 월/일 시:분 */
+function when(t){var d=new Date(+t||Date.now()),p=function(n){return (n<10?"0":"")+n;};return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
+/* 남의 이름을 누르면 신고 창(신고 부품 G3REP 를 쓰는 게임에서만) */
+function canRep(m){return !!(window.G3REP&&!m.mine&&(m.uid||m.cid));}
+function lineHTML(m){return '<div class="g3c-ln'+(m.mine?" mine":"")+'"><b'+(canRep(m)?' class="g3c-rep" data-mid="'+esc(String(m.id))+'" title="눌러서 신고하기"':'')+'>'+who(m)+'</b><span>'+window.msgHTML(mask(m.x))+'</span><time class="g3c-t">'+when(m.t)+'</time></div>';}
 function paintList(){
   var box=el("g3cList"),a=lines[tab];
   if(tab==="room"&&!room){box.innerHTML='<p class="g3c-dim">방에 들어가면 방 사람들과 이야기할 수 있어요.</p>';return;}
@@ -172,6 +176,11 @@ function build(){
   el("g3cTabLg").onclick=function(){setTab("lg");};
   el("g3cTts").onclick=function(){ls("yd-chattts",ttsOn()?"off":"on");if(!ttsOn()&&ttsOK){try{speechSynthesis.cancel();}catch(e){}}paintTabs();};
   el("g3cSend").onclick=function(){send();};
+  el("g3cList").addEventListener("click",function(e){
+    var b=e.target.closest("[data-mid]");if(!b||!window.G3REP) return;
+    var m=null;lines[tab].forEach(function(x){if(String(x.id)===b.dataset.mid)m=x;});
+    if(m&&canRep(m)) window.G3REP.open({uid:m.uid,cid:m.cid,name:m.name,ctx:function(){return repCtx(m.uid,m.cid);}});
+  });
   el("g3cIn").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();send();}});
   var pop=el("g3cPop");
   el("g3cStk").onclick=function(){
@@ -185,7 +194,15 @@ function build(){
     pop.hidden=true;send("[s:"+k.dataset.stk+"]");
   });
 }
+/* 신고 증거: 지금 방 코드와 그 사람의 최근 채팅(방·서버 채팅 합쳐 10줄) */
+function repCtx(uid,cid){
+  var out=[];if(room&&room.code)out.push((location.pathname.replace(/\/(index\.html)?$/,"").split("/").pop()||"lounge")+" 방 "+room.code);
+  var a=lines.room.concat(lines.lg).filter(function(m){return (uid&&m.uid===uid)||(cid&&m.cid===cid);}).sort(function(x,y){return x.t-y.t;}).slice(-10);
+  a.forEach(function(m){out.push(when(m.t)+" "+(m.name||"")+": "+m.x);});
+  return out.join("\n");
+}
 window.G3CHAT={
+  repCtx:repCtx,
   /* opt: {cid, name():별명, say(글):짧은 알림} */
   init:function(opt){
     o=opt;build();paintTabs();badge();
