@@ -8,6 +8,8 @@ var balls=[],vp=0,aim={on:false,ang:0,club:0,p:0,k:0,mode:"",pid:null,cb:null,x0
 var TH={
   meadow:{rough:"#4e8a3c",fair:["#74b84e","#69ab46"],green:["#92d868","#88cd60"],fringe:"#7cc054",sand:"#ecdcaa",sky:["#3f97e0","#d8efff"],water:"#2f88bd",tree:["#2f6b33","#3c7d3a","#4f8f3f","#285a38"],shore:"#8a8a55",out:"#4a8038"},
   coast:{rough:"#84a150",fair:["#80bd5c","#76b254"],green:["#98dc72","#8dd169"],fringe:"#8ac864",sand:"#f5e6bb",sky:["#1f9fe0","#e6fbff"],water:"#1aa3bd",tree:["#4c8a48","#5f9a4e","#3d7a4c","#77a855"],shore:"#f0deae",out:"#84a150"},
+  desert:{rough:"#c2a868",fair:["#9cbf5a","#91b452"],green:["#a8dc70","#9ed167"],fringe:"#a2c860",sand:"#f2dca4",sky:["#e0a35a","#fff1d6"],water:"#2fa6a8",tree:["#6f8a3a","#82973f","#5a7a34","#94a04a"],shore:"#e2c98c",out:"#c9b277"},
+  lake:{rough:"#4f8a46",fair:["#72b654","#68aa4c"],green:["#90d66c","#86cb64"],fringe:"#7ac05a",sand:"#e8dcb0",sky:["#5aa0d8","#e2f2ff"],water:"#2c7fb8",tree:["#2e6a3c","#3f7d42","#4e8f48","#2a5c40"],shore:"#9a9a6a",out:"#4a8040"},
   autumn:{rough:"#8f8a44",fair:["#9db955","#92ae4d"],green:["#b0d868","#a6ce60"],fringe:"#a0c258",sand:"#ecd6a4",sky:["#e58a4e","#ffeacb"],water:"#4a86a5",tree:["#c8551f","#d9822b","#b03a24","#8a7a2c"],shore:"#93845a",out:"#877f3e"}
 };
 /* ── 꾸미기: 색을 정하는 숫자들 ── */
@@ -602,6 +604,7 @@ var GV={
   /* 홀인원·이글 축하 그림 */
   cheer:function(ace){if(!C)return;var y=C.h(C.pin.x,C.pin.z);if(ace)fx("fx/ace.webp",C.pin.x,y+1.1,C.pin.z,1.6,2.4,.7,1,.2);fx("fx/confetti.webp",C.pin.x,y+1.2,C.pin.z,2.2,2.6,.75,1,.35);},
   prep:prepHole,warm:warm,quality:function(){return [quality,ren.getPixelRatio(),ren.info.render.calls];},
+  mem:function(){return ren?{geo:ren.info.memory.geometries,tex:ren.info.memory.textures,prog:ren.info.programs?ren.info.programs.length:0}:null;},
   RATE:1.5,
   /* 이 입력이 화면에서 몇 ms 걸리나 */
   dur:function(s){return Math.round((s.grp?s.grp.t:s.t)/(s.putt?1:GV.RATE)*1000)+(s.res.st==="ok"?450:1000);},

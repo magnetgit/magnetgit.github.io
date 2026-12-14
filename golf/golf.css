@@ -71,3 +71,4 @@ table.sheet td.ud{color:#5fd38a;font-weight:700}table.sheet td.ov{color:#ff9b8a}
 #waterWarn{position:fixed;left:0;top:0;z-index:1;pointer-events:none;width:38px;height:38px;box-sizing:border-box;border:3px solid #ffd23c;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.55)}
 #waterWarn[hidden]{display:none}
 #waterWarn b{color:#ffd23c;font:900 24px/1 system-ui,sans-serif;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000}
+#oMode{flex-wrap:wrap}#oMode button{flex:1 1 30%}

@@ -58,7 +58,7 @@ function doShot(G,pi,in_,res,dur,hits,o){
   if(res.st==="hole"&&in_.c>=PH.PUTT)p.lp=Math.max(p.lp,Math.round(d*100));
   return true;
 }
-function rollHoles(c){return K.COURSES[c].map(function(i){if(Math.random()<.5)i+=9;/* 자리마다 두 홀 가운데 하나(파는 같음) */var a=Math.random()*6.283,w=Math.random()*K.WMAX;return {i:i,pin:Math.floor(Math.random()*3),par:K.H[i].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10]};});}
+function rollHoles(c){return K.COURSES[c].map(function(i){if(Math.random()<.5)i=K.alt(i);/* 자리마다 두 홀 가운데 하나(파는 같음) */var a=Math.random()*6.283,w=Math.random()*K.WMAX;return {i:i,pin:Math.floor(Math.random()*3),par:K.H[i].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10]};});}
 function reduce(G,from,a){
   var host=from===G.host,i;
   switch(a.t){
