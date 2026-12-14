@@ -61,11 +61,13 @@ function wipe(o){o.traverse(function(m){if(m.geometry)m.geometry.dispose();if(m.
 /* 다음 홀을 쉬는 동안 미리 만들어 두면(ready) 바뀔 때 멈추지 않습니다 */
 var ready=null;
 function holeKey(c,w){return c.i+":"+c.pin.x+":"+w+":"+!!GV.big;}
+/* 비 오는 날은 하늘이 흐리고 안개가 가까움 */
+function skyOf(){var s=TH[C.th].sky;return (wind[2]|0)===2?["#6f7c88","#c3ccd4"]:s;}
 function buildHole(){
   var old=hole;
   if(ready&&ready.key===key){hole=ready.hole;cup=ready.cup;flag=ready.flag;texCv=ready.texCv;ppm=ready.ppm;ready=null;}
   else makeHole();
-  scene.add(hole);scene.fog=new T.Fog(TH[C.th].sky[1],220,1150);
+  scene.add(hole);scene.fog=new T.Fog(skyOf()[1],220,(wind[2]|0)===2?760:1150);
   /* 옛 홀은 새 홀을 그린 뒤에 버립니다(그리기 도구를 다시 준비하느라 멈추지 않게) */
   if(old){scene.remove(old);setTimeout(function(){wipe(old);},1500);}
 }
@@ -81,7 +83,7 @@ function makeHole(){
   hole=new T.Group();
   var th=TH[C.th],wm=C.x1-C.x0,lm=C.z1-C.z0,i,o=new T.Object3D();
   /* 하늘 */
-  var sk=canvas(4,256),x=sk.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,th.sky[0]);g.addColorStop(.49,th.sky[1]);g.addColorStop(1,th.sky[1]);x.fillStyle=g;x.fillRect(0,0,4,256);
+  var sk=canvas(4,256),x=sk.getContext("2d"),g=x.createLinearGradient(0,0,0,256);var sky=skyOf();g.addColorStop(0,sky[0]);g.addColorStop(.49,sky[1]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,4,256);
   var st=new T.CanvasTexture(sk);st.colorSpace=T.SRGBColorSpace;
   var dome=new T.Mesh(new T.SphereGeometry(1500,24,16),bas({map:st,side:T.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-2;hole.add(dome);
   /* 먼 산과 구름 */
@@ -336,11 +338,11 @@ function guide(){
   if(club){club.visible=(show&&!hideC)||swing>0;}
   if(!show){if(aim.hit!=null){aim.hit=null;dots.material.color.set("#ffffff");if(GV.onAim)GV.onAim(null);}return;}
   var b=balls[GV.me],putt=aim.club>=P.PUTT,d=Math.hypot(b.x-C.pin.x,b.z-C.pin.z),pw=aim.mode==="pull"?Math.max(.02,aim.p):putt?Math.min(1,(d+.3)/P.CLUBS[aim.club].r):1;
-  var s=P.start(C,b,P.clampIn({c:aim.club,a:aim.ang,p:pw,k:0}),[0,0]),pts=[],n=0,last=0,x0=s.x,z0=s.z,y=C.h(s.x,s.z);
+  var s=P.start(C,b,P.clampIn({c:aim.club,a:aim.ang,p:pw,k:0}),[0,0,wind[2]|0]),pts=[],n=0,last=0,x0=s.x,z0=s.z,y=C.h(s.x,s.z);
   s.quick=true;   /* 안내선은 '물에 빠지면 어디서 치나' 계산을 건너뜁니다 */
   var hit=null;
   if(GV.big){
-    s=P.startBump(C,b,P.clampIn({c:aim.club,a:aim.ang,p:pw,k:0}),[0,0],GV.targets||[]);s.quick=true;
+    s=P.startBump(C,b,P.clampIn({c:aim.club,a:aim.ang,p:pw,k:0}),[0,0,wind[2]|0],GV.targets||[]);s.quick=true;
     while(!s.done&&n++<3600&&pts.length<480){
       P.stepBump(s);
       if(s.land||putt?Math.hypot(s.x-x0,s.z-z0)>(putt?.16:.7):s.t-last>.09){pts.push(s.x,s.y+(putt?.03:.06),s.z);last=s.t;x0=s.x;z0=s.z;}
@@ -447,6 +449,24 @@ function landTag(){
   var ps="translate(-50%,10px) translate("+((tv.x+1)/2*W).toFixed(1)+"px,"+((1-tv.y)/2*H).toFixed(1)+"px)",tx=Math.round(Math.hypot(aim.land.x-b.x,aim.land.z-b.z))+"m 착지";
   if(ps!==ldP)ldEl.style.transform=ldP=ps;if(tx!==ldT)ldEl.textContent=ldT=tx;
 }
+/* 상대 공 위치: 공 위에 아래를 가리키는 작은 화살표 + 이름. 화면에서 늘 같은 크기, 언덕·나무에 가려도 보임.
+   맵을 가리지 않게 작고 반투명하게, 내가 당겨 조준하거나 공이 날아가는 동안은 더 흐리게, 가까이 있어 공이 잘 보이면 숨김 */
+var bmEl=null,bmV=[];
+function marks(){
+  if(!bmEl){bmEl=document.createElement("div");bmEl.id="ballMarks";tagEl.parentNode.insertBefore(bmEl,tagEl);}
+  var mb=balls[GV.me],busy=aim.mode==="pull"||!!(mb&&(mb.sim||mb.ext)),op=busy?.28:.72,cp=cam.position;   /* 내가 당겨 조준하거나 내 공이 날아가는 동안만 흐리게 */
+  for(var i=0;i<Math.max(balls.length,bmV.length);i++){
+    var b=balls[i],v=bmV[i];
+    if(!v){v=bmV[i]={el:document.createElement("div"),on:false,t:"",p:"",o:""};v.el.className="bm";v.el.style.display="none";v.el.innerHTML='<span></span><svg viewBox="0 0 12 9" aria-hidden="true"><path d="M0 0h12L6 9z"/></svg>';bmEl.appendChild(v.el);}
+    var on=!!(GV.showTag&&b&&b.on&&!b.hide&&i!==GV.me&&C);
+    if(on){var y=b.y+.12;tv.set(b.x,y,b.z).project(cam);on=tv.z<1&&Math.abs(tv.x)<1.02&&Math.abs(tv.y)<1.02&&Math.hypot(b.x-cp.x,y-cp.y,b.z-cp.z)>14;}
+    if(v.on!==on){v.on=on;v.el.style.display=on?"":"none";}
+    if(!on)continue;
+    var t=(b.nm||"").slice(0,6);if(v.t!==t){v.t=t;v.el.firstChild.textContent=t;v.el.style.color=b.col||"#fff";}
+    var ps="translate(-50%,-100%) translate("+((tv.x+1)/2*W).toFixed(1)+"px,"+((1-tv.y)/2*H-4).toFixed(1)+"px)";if(v.p!==ps)v.el.style.transform=v.p=ps;
+    var o=String(op);if(v.o!==o)v.el.style.opacity=v.o=o;
+  }
+}
 /* 물 경고: 예상 착지점 위 */
 function waterTag(){
   if(!wwEl){wwEl=document.createElement("div");wwEl.id="waterWarn";wwEl.hidden=true;wwEl.setAttribute("role","img");wwEl.setAttribute("aria-label","떨어질 곳이 물이에요");wwEl.innerHTML="<b>!</b>";tagEl.parentNode.insertBefore(wwEl,tagEl);}
@@ -461,7 +481,7 @@ function tag(){
   if(!tv)tv=new T.Vector3();
   var b=balls[vp],v=tv.set(C.pin.x,flag.position.y+2.5*flag.scale.y,C.pin.z).project(cam),d=b?Math.hypot(b.x-C.pin.x,b.z-C.pin.z):0,on=GV.showTag&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&d>.5;
   if(tagEl.hidden===on)tagEl.hidden=!on;if(on){var ps="translate(-50%,-100%) translate("+((v.x+1)/2*W).toFixed(1)+"px,"+((1-v.y)/2*H).toFixed(1)+"px)",tx=d<30?d.toFixed(1)+"m":Math.round(d)+"m";if(ps!==tgP)tagEl.style.transform=tgP=ps;if(tx!==tgT)tagEl.textContent=tgT=tx;}
-  landTag();waterTag();
+  landTag();waterTag();marks();
 }
 var drewLast=false;
 /* 공·채의 느린 움직임: 판이나 상점에서 가까이 보일 때만, 초당 30장 */
@@ -580,7 +600,7 @@ var GV={
     for(var i=0;i<balls.length;i++){
       var b=balls[i],q=list[i];b.on=!!q;
       if(!q){b.sim=b.ext=null;b.hide=true;continue;}
-      b.col=q.color;dress(b,q.look,q.color);
+      b.col=q.color;b.nm=q.name||"";dress(b,q.look,q.color);
       if(!b.sim&&!b.ext){var ch=b.x!==q.x||b.z!==q.z||b.hide!==!!q.hide;b.x=q.x;b.z=q.z;b.y=C.h(q.x,q.z);b.hide=!!q.hide;if(ch){dirty=true;GV.mapDirty=true;}}
     }
   },

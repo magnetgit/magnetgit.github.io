@@ -44,7 +44,11 @@ var PINS=[[-.35,.2],[.3,-.3],[.1,.45]];
 var COURSES={meadow:[0,1,2],coast:[3,4,5],autumn:[6,7,8],desert:[18,19,20],lake:[21,22,23],all:[0,1,2,3,4,5,6,7,8]};
 /* 자리마다 두 홀(파가 같음): 0~8 은 i+9, 18~23 은 i+6 */
 function alt(i){return i<9?i+9:i>=18&&i<24?i+6:i;}
-var COURSEN={meadow:"초원 3홀",coast:"바닷가 3홀",autumn:"단풍 3홀",desert:"사막 3홀",lake:"호수 3홀",all:"전체 9홀"};
+var COURSEN={meadow:"초원 3홀",coast:"바닷가 3홀",autumn:"단풍 3홀",desert:"사막 3홀",lake:"호수 3홀",all:"전체 9홀",random:"랜덤 3홀"};
+/* 랜덤: 판을 시작할 때 이 가운데 하나를 고름(기록은 골라진 코스 이름으로) */
+var RANDOM=["meadow","coast","autumn","desert","lake"];
+/* 9홀에서 자리마다 나올 수 있는 홀. 사막은 초원과, 호수는 바닷가와 파가 같아 그 자리에 섞여 나옴 */
+function pick(i){var a=i<3?[i,i+9,18+i,24+i]:i<6?[i,i+9,18+i,24+i]:[i,i+9];return a;}
 function ss(a,b,x){var t=(x-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
 function rng(s){s=s||1;return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
 function ell(e,x,z){var dx=(x-e[0])/e[2],dz=(z-e[1])/e[3];return Math.sqrt(dx*dx+dz*dz);}
@@ -116,7 +120,7 @@ function make(i,pin){
   C.near=function(x,z){return C.bk[(Math.floor(x/8)+512)*1024+Math.floor(z/8)+512];};
   return cache[key]=C;
 }
-var API={H:H,alt:alt,WMAX:WMAX,PINS:PINS,COURSES:COURSES,COURSEN:COURSEN,SURFN:SURFN,CELL:CELL,ROUGH:ROUGH,FAIR:FAIR,FRINGE:FRINGE,GREEN:GREEN,SAND:SAND,WATER:WATER,TEE:TEE,OB:OB,make:make,ell:ell,segd:segd,rng:rng,ss:ss};
+var API={H:H,alt:alt,pick:pick,RANDOM:RANDOM,WMAX:WMAX,PINS:PINS,COURSES:COURSES,COURSEN:COURSEN,SURFN:SURFN,CELL:CELL,ROUGH:ROUGH,FAIR:FAIR,FRINGE:FRINGE,GREEN:GREEN,SAND:SAND,WATER:WATER,TEE:TEE,OB:OB,make:make,ell:ell,segd:segd,rng:rng,ss:ss};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 root.GCOURSE=API;
 })(typeof window!=="undefined"?window:globalThis);

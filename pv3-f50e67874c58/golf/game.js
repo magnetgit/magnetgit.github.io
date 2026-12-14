@@ -58,7 +58,11 @@ function doShot(G,pi,in_,res,dur,hits,o){
   if(res.st==="hole"&&in_.c>=PH.PUTT)p.lp=Math.max(p.lp,Math.round(d*100));
   return true;
 }
-function rollHoles(c){return K.COURSES[c].map(function(i){if(Math.random()<.5)i=K.alt(i);/* 자리마다 두 홀 가운데 하나(파는 같음) */var a=Math.random()*6.283,w=Math.random()*K.WMAX;return {i:i,pin:Math.floor(Math.random()*3),par:K.H[i].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10]};});}
+/* 날씨: 판마다 하나(바람 세 번째 칸). 맑음 40% · 맑고 건조 20% · 비 25% · 강풍 15%. 바람 세기 범위도 날씨마다 다름 */
+var WXW=[[0,.4],[1,.2],[2,.25],[3,.15]],WXR={0:[0,5.5],1:[0,3.5],2:[1.5,6],3:[5,9]};
+function rollWx(){var r=Math.random(),i;for(i=0;i<WXW.length;i++){r-=WXW[i][1];if(r<0)return WXW[i][0];}return 0;}
+function wxMax(w){return (WXR[w&&w[2]|0]||WXR[0])[1];}
+function rollHoles(c){var wx=rollWx(),R=WXR[wx];return K.COURSES[c].map(function(i){if(c==="all"){var pk=K.pick(i);i=pk[Math.floor(Math.random()*pk.length)];}else if(Math.random()<.5)i=K.alt(i);/* 자리마다 두 홀 가운데 하나(파는 같음) */var a=Math.random()*6.283,w=R[0]+Math.random()*(R[1]-R[0]);return {i:i,pin:Math.floor(Math.random()*3),par:K.H[i].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10,wx]};});}
 function reduce(G,from,a){
   var host=from===G.host,i;
   switch(a.t){
@@ -71,7 +75,7 @@ function reduce(G,from,a){
       G.players=G.players.filter(function(p){return p.id!==from;}); return true;
     case "opts":
       if(!host||G.phase!=="lobby") return false;
-      if(K.COURSES[a.course]) G.opts.course=a.course;
+      if(K.COURSES[a.course]||a.course==="random") G.opts.course=a.course;
       if(typeof a.bump==="boolean") G.opts.bump=a.bump;
       if(typeof a.pub==="boolean") G.pub=a.pub;
       return true;
@@ -87,7 +91,8 @@ function reduce(G,from,a){
       return true;
     case "start":
       if(!host||G.phase!=="lobby"||!G.players.length) return false;
-      G.g=D.newGame(G.players,rollHoles(G.opts.course));G.gid=String(Math.floor(Date.now()/100));
+      G.cur=G.opts.course==="random"?K.RANDOM[Math.floor(Math.random()*K.RANDOM.length)]:G.opts.course;   /* 랜덤이면 여기서 코스를 고름 */
+      G.g=D.newGame(G.players,rollHoles(G.cur));G.gid=String(Math.floor(Date.now()/100));
       G.phase="play";G.dl={};G.tk={};G.bz={};G.gapAt=0;G.aim={};botAt={};stamp(G,Date.now());return true;
     case "shot":
       if(G.phase!=="play"||!a.in||!a.res) return false;
@@ -171,7 +176,7 @@ setInterval(function(){
   var t0=performance.now();for(var k in botAt){if(botAt[k].b.wk)continue;while(!PH.think(botAt[k].b,Math.random))if(performance.now()-t0>3)return;}
 },30);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{course:"meadow"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{course:"random"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
@@ -260,13 +265,13 @@ function paintRoom(){
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.course);});
   Array.prototype.forEach.call($("oBump").children,function(b){b.classList.toggle("on",(b.dataset.v==="1")===!!G.opts.bump);});
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  var hs=K.COURSES[G.opts.course],ps=0;hs.forEach(function(i){ps+=K.H[i].par;});
-  $("oDesc").textContent=CN[G.opts.course]+" · 기준 "+ps+"타. 모두가 같은 홀을 동시에 칩니다. 가장 적게 친 사람이 이깁니다."+(G.opts.bump?" 공 날리기: 공과 홀이 커지고, 멈춰 있는 남의 공을 맞히면 날려 버립니다. 물이나 코스 밖으로 날아간 공의 주인은 벌타 1을 받습니다. 순위·업적 기록은 남지 않습니다.":"");
+  var hs=K.COURSES[G.opts.course],ps=0;if(hs)hs.forEach(function(i){ps+=K.H[i].par;});
+  $("oDesc").textContent=(hs?CN[G.opts.course]+" · 기준 "+ps+"타. ":"랜덤 3홀 · 초원·바닷가·단풍·사막·호수 가운데 하나가 골라져요. ")+"날씨(맑음·건조·비·강풍)는 판마다 랜덤이에요. 모두가 같은 홀을 동시에 칩니다. 가장 적게 친 사람이 이깁니다."+(G.opts.bump?" 공 날리기: 공과 홀이 커지고, 멈춰 있는 남의 공을 맞히면 날려 버립니다. 물이나 코스 밖으로 날아간 공의 주인은 벌타 1을 받습니다. 순위·업적 기록은 남지 않습니다.":"");
   $("rInfo").textContent=host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
 function snapOf(p){return {sn:p.sn,n:p.n,card:p.card.slice(),done:p.done,x:p.x,z:p.z};}
-function place(){GV.setBalls(disp.map(function(d,i){return {x:d.x,z:d.z,color:COLORS[i%8],look:lookOf(i),hide:d.done||d.gone};}),myPi());}
+function place(){GV.setBalls(disp.map(function(d,i){return {x:d.x,z:d.z,color:COLORS[i%8],look:lookOf(i),hide:d.done||d.gone,name:G&&G.g&&G.g.P[i]?G.g.P[i].name:""};}),myPi());}
 function anyFly(){for(var i=0;i<disp.length;i++)if(GV.flying(i))return true;return false;}
 function setView(i){vp=i;GV.view(i);}
 /* 받은 판에 화면을 맞춥니다. 새로 친 공이 있으면 날려 보여 주고, 다 멈춘 뒤에 점수를 바꿉니다 */
@@ -278,7 +283,7 @@ function sync(){
     GV.big=!!G.opts.bump;dh=g.h;disp=g.P.map(snapOf);ack=null;readyKey="";
     GV.setHole(holeOf(g,g.h),g.holes[g.h].wind);place();setView(mine>=0?mine:vp);
     if(autoSheet){autoSheet="";if(G.phase!=="over"){sheetOpen=false;$("modal").hidden=true;}}
-    toast((g.h+1)+"번 홀 · 파 "+D.par(g),"");
+    toast((g.h===0&&G.opts.course==="random"&&G.cur?CN[G.cur]+" · ":"")+(g.h+1)+"번 홀 · 파 "+D.par(g)+(g.h===0?" · "+PH.wxOf(g.holes[0].wind).n:""),"");
   }
   g.P.forEach(function(p,i){
     var d=disp[i];if(p.sn<=d.sn||GV.flying(i))return;
@@ -445,7 +450,7 @@ function srvSync(){
   var key=G.code+":"+G.gid,s=sv;
   if(!s||s.key!==key){
     s=sv={key:key,secret:null,sent:0,busy:true,dead:false,fail:0};
-    rpc("g3g_open",{p_key:key,p_cid:scid(),p_course:G.opts.course}).then(function(d){
+    rpc("g3g_open",{p_key:key,p_cid:scid(),p_course:G.cur||G.opts.course}).then(function(d){
       if(d&&d.secret){s.secret=d.secret;s.sent=d.used||0;}else s.dead=true;
       s.busy=false;if(G&&G.g)srvSync();
     },function(){s.dead=true;s.busy=false;});
@@ -476,7 +481,7 @@ function srvPractice(){
   pracFor=G.gid;
   var lv=3,i,r=D.ranking(g).filter(function(x){return x.pi===mine;})[0];
   for(i=0;i<g.P.length;i++) if(g.P[i].bot) lv=Math.min(lv,g.P[i].bot);
-  rpc("g3_practice_add",{p_game:"golf",p_mode:G.opts.course,p_key:(G.code||"solo")+"-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
+  rpc("g3_practice_add",{p_game:"golf",p_mode:G.cur||G.opts.course,p_key:(G.code||"solo")+"-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
     p_bots:g.P.length-1,p_rank:r.rank,p_score:r.score,p_stat:D.stats(g,g.P[mine])}).then(function(){srvAfter(true);},function(){});
 }
 /* 기록이 남은 뒤: 새로 딴 업적·레벨 보상을 알립니다 */
@@ -711,12 +716,15 @@ setInterval(function(){
   }
   var w=G.g.holes[dh].wind,sp=Math.hypot(w[0],w[1]);
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
-  var wk=Math.min(1,sp/K.WMAX),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s";if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
+  var wm=wxMax(w),wk=Math.min(1,sp/wm),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s",wx=PH.wxOf(w),wl=WXL[wx.k]||"";
+  if($("wWx").textContent!==wl){$("wWx").textContent=wl;$("wWx").className="wx-"+wx.k;$("wMax").textContent="최대 "+wm;}if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
   var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
   var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}
 },200);
 
+/* 바람 칸에 보이는 지금 날씨 */
+var WXL={clear:"☀ 맑음",dry:"☀ 맑고 건조 · 잘 굴러요",rain:"☂ 비 · 덜 날고 덜 굴러요",windy:"≋ 강풍"};
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 /* 힘 조절 막대는 예상 착지점(화면 가운데쯤)을 가리지 않게 바람 칸 바로 아래(가로 화면은 맨 위)에 */
