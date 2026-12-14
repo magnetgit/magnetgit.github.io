@@ -2771,7 +2771,7 @@ async function openProfile(uid){
         <div class="pstats"><div><b>${o.wins}승 ${lose}패</b><span>${o.games}판${o.games?` · 승률 ${rate}%`:""}</span></div><div><b>${o.games?Number(o.avg_rank).toFixed(1):"-"}</b><span>평균 등수</span></div><div><b>${o.busts||0}</b><span>파산</span></div></div>
         <h3>최근 10판</h3>
         ${rec.length?`<ol class="ptop">${rec.map((t,i)=>`<li><span class="no">${i+1}</span><span class="sc">${t.rank}등</span><span class="pl">${t.players}명 중${t.rank===1?" 🏆":t.bankrupt?" · 파산":` · ${t.cards}장 남음`}</span><span class="dt">${fmtDate(t.played_at)}</span></li>`).join("")}</ol>`:'<p class="note">로그인한 친구와 원카드를 하면 여기에 기록돼요.</p>'}
-        <p class="note">요트 다이스 기록은 <a href="../yacht-dice/">요트 다이스</a>의 마이페이지에서 볼 수 있어요.</p>
+        <p class="note">요트 다이스 기록은 <a href="../yacht/">요트 다이스</a>의 마이페이지에서 볼 수 있어요.</p>
       </section>
       <section class="ppane" data-pane="ach" hidden><p class="note">업적 불러오는 중…</p></section>
       ${mine?`<section class="ppane" data-pane="prac" hidden>${practiceHTML(pr)}</section>
@@ -6847,7 +6847,7 @@ try{if(store.get("yd-site-mine")==="volcano"&&ST.key!=="volcano")applySiteTheme(
    무엇이 오늘·이번 주 퀘스트인지, 얼마나 했는지, 포인트를 줄지는 전부 서버가 정한다(yacht-dice-quests.sql: quests, quest_claim).
    여기는 보여 주고 "받기"를 누르는 것만 한다. 서버에 함수가 아직 없으면 패널은 아예 나오지 않는다. */
 const QST={data:null,busy:false,at:0,uid:undefined,home:false};
-const QST_PAGE={yacht:"yacht",rogue:"yacht",onecard:"onecard",raid:"raid"},QST_URL={yacht:"../yacht-dice/",onecard:"../onecard/",raid:"../raid/"},QST_GO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
+const QST_PAGE={yacht:"yacht",rogue:"yacht",onecard:"onecard",raid:"raid"},QST_URL={yacht:"../yacht/",onecard:"../onecard/",raid:"../raid/"},QST_GO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
 function qstBox(){
   let b=$("questBox");if(b)return b;const me=document.querySelector("#home .me-card");if(!me)return null;
   b=document.createElement("div");b.id="questBox";b.className="panel stack a-quest";b.hidden=true;me.after(b);
@@ -7650,7 +7650,7 @@ try{if(window.__yd)window.__yd.rank={RKW,txt:opsRankTxt}}catch(e){}
    games that are not made yet only say so. To open a new game's shelf: give it kinds (or a url) in SHOP_GAMES. ----- */
 const SHOP_GAMES=[
   {k:"all",n:"공통",kinds:["nick","title","theme","bgm"]},
-  {k:"yacht",n:"요트 다이스",kinds:["dice","felt"],url:"../yacht-dice/?shop=yacht"},
+  {k:"yacht",n:"요트 다이스",kinds:["dice","felt"],url:"../yacht/"},
   {k:"rogue",n:"요트 로그라이크",has:i=>!!(i.data&&+i.data.rg)},
   {k:"raid",n:"주사위 원정대",has:i=>!!(i.data&&i.data.rd)},
   {k:"onecard",n:"원카드",kinds:["cback","cface"],url:"../onecard/?shop=onecard"},

@@ -166,7 +166,7 @@ function build(){
     '<button id="g3cBtn" type="button" aria-label="채팅 열기">채팅<span id="g3cBadge" hidden></span></button>'+
     '<div id="g3cPanel" hidden><div class="g3c-head"><div class="g3c-tabs"><button id="g3cTabRoom" type="button">방 채팅</button><button id="g3cTabLg" type="button">서버 채팅</button></div>'+
     '<button id="g3cTts" type="button" class="g3c-sm"></button><button id="g3cClose" type="button" class="g3c-sm" aria-label="채팅 닫기">닫기</button></div>'+
-    '<div id="g3cList"></div><a id="g3cLogin" href="../yacht-dice/" hidden>로그인은 요트 다이스 화면에서 할 수 있어요 →</a>'+
+    '<div id="g3cList"></div><button id="g3cLogin" type="button" hidden>로그인하면 서버 채팅을 쓸 수 있어요 → 로그인</button>'+
     '<div class="g3c-row"><button id="g3cStk" type="button" aria-label="이모티콘">😊</button><input id="g3cIn" maxlength="100" autocomplete="off" enterkeyhint="send"><button id="g3cSend" type="button">보내기</button></div>'+
     '<div id="g3cPop" class="stkpop" hidden></div></div>';
   document.body.appendChild(d);
@@ -174,6 +174,7 @@ function build(){
   el("g3cClose").onclick=function(){setOpen(false);};
   el("g3cTabRoom").onclick=function(){if(room)setTab("room");};
   el("g3cTabLg").onclick=function(){setTab("lg");};
+  el("g3cLogin").onclick=function(){if(window.G3ACCT&&window.G3ACCT.login)window.G3ACCT.login();};
   el("g3cTts").onclick=function(){ls("yd-chattts",ttsOn()?"off":"on");if(!ttsOn()&&ttsOK){try{speechSynthesis.cancel();}catch(e){}}paintTabs();};
   el("g3cSend").onclick=function(){send();};
   el("g3cList").addEventListener("click",function(e){

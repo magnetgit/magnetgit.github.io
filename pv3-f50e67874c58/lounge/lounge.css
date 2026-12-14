@@ -23,3 +23,4 @@
 #g3a table.sheet tr.me td{background:rgba(242,182,60,.09)}
 #g3cPanel input{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:inherit}
 #lgMsg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#000c;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;max-width:90vw;text-align:center}
+.g3oAsk{--acc:var(--accent);--acc-ink:#fff;--dim:var(--muted);box-shadow:var(--shadow);margin:-8px 0 18px}

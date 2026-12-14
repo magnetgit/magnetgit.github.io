@@ -6,9 +6,11 @@
 (function(){
 "use strict";
 var N=window.G3NET,NODB=N.Q.has("nodb"),MAIL="@yacht-dice.local";
+var ME_SRC=(document.currentScript&&document.currentScript.src)||"",BASE=ME_SRC.replace(/acct\.js.*$/,""),VER=(/[?&]v=([^&#]+)/.exec(ME_SRC)||[])[1]||"1";
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var o={},acc=null,me={},box=null,ov=null,busy=false;
 var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트"};
-var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",ludo:"../ludo/",darts:"../darts/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/"};
+var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",ludo:"../ludo/",darts:"../darts/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1"};
 var QGO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a||{});}).then(function(r){if(r.error)throw r.error;return r.data;});}
@@ -20,8 +22,9 @@ function paint(){
   if(!box) return;
   if(NODB){box.innerHTML='<span class="g3aWho dim">서버를 쓰지 않는 시험 주소예요.</span>';return;}
   var h;
-  if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span></div><div class="g3aBtns g3aB4"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
-  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aAdm" data-a="adm">관리'+(me.admN?' <span class="g3aDot">'+(me.admN>9?"9+":me.admN)+'</span>':'')+'</button><button class="g3aLink" data-a="wrap">결산</button>':'')+'<button class="g3aLink" data-a="logout">로그아웃</button></span></div>'+
+  var opsL='<button class="g3aLink" data-a="board">게시판'+(window.G3OPS&&window.G3OPS.hasNews()?'<i class="g3aNew" aria-label="새 공지"></i>':'')+'</button><button class="g3aLink" data-a="opn">의견</button>';
+  if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span><span class="g3aLinks">'+opsL+'</span></div><div class="g3aBtns g3aB4"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
+  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aAdm" data-a="adm">관리'+(me.admN?' <span class="g3aDot">'+(me.admN>9?"9+":me.admN)+'</span>':'')+'</button><button class="g3aLink" data-a="wrap">결산</button>':'')+opsL+'</span></div>'+
     '<div class="g3aBtns g3aB5"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
   if(box._h!==h){box._h=h;box.innerHTML=h;}
 }
@@ -37,6 +40,8 @@ function click(e){
   else if(a==="shop") openShop();
   else if(a==="use") openAdm("usage");
   else if(a==="adm") openAdm();
+  else if(a==="board"){if(window.G3OPS)window.G3OPS.board();}
+  else if(a==="opn"){if(window.G3OPS)window.G3OPS.opinion();}
   else if(a==="wrap") openWrapEarly();
 }
 /* ── 팝업 틀 ── */
@@ -133,6 +138,72 @@ function recTable(gr){
   rows+='<tr'+(+rg.runs?'':' class="dim"')+'><td style="text-align:left">요트 로그라이크 항해'+(+rg.runs?'<br><small class="dim">최고 '+(+rg.best)+'스테이지</small>':'')+'</td><td class="num">'+(+rg.runs||0)+'</td><td class="num">-</td><td class="num">-</td></tr>';
   return '<div class="g3aQh"><b>게임별 전적</b><small class="dim">승 = 1등 · 대전/봇은 승/판</small></div><table class="sheet g3aRec"><thead><tr><th style="text-align:left">게임</th><th>판</th><th>승</th><th>승률</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
+/* ── 마이페이지 탭: 전적 · 업적 · 출석 · 설정(목소리·읽어 주기·오류 보내기·로그아웃). 예전 라운지 마이페이지에만 있던 것을 옮김 ── */
+var MYT=[["rec","전적"],["ach","업적"],["att","출석"],["set","설정"]];
+var TTSV={basic:{n:"기본",p:1,r:1},low:{n:"낮고 굵은 목소리",p:.6,r:.95,g:"m"},high:{n:"높고 맑은 목소리",p:1.45,r:1.05,g:"f"},fast:{n:"빠른 말투",p:1.05,r:1.45},slow:{n:"느긋한 말투",p:.95,r:.78},
+  anchor:{n:"아나운서",p:1,r:1.12,g:"f"},kid:{n:"아이",p:1.9,r:1.15,g:"f"},grandpa:{n:"할아버지",p:.45,r:.8,g:"m"},robot:{n:"로봇",p:.1,r:1.05}};
+var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
+var MY={ach:null};
+function myTabs(b){
+  var t=b.querySelector("[data-mytabs]");if(!t)return;
+  t.onclick=function(e){var x=e.target.closest("[data-myt]");if(!x)return;var k=x.dataset.myt;
+    t.querySelectorAll("[data-myt]").forEach(function(y){y.classList.toggle("on",y===x);});
+    b.querySelectorAll("[data-myp]").forEach(function(p){p.hidden=p.dataset.myp!==k;});
+    var p=b.querySelector('[data-myp="'+k+'"]');if(p&&!p._done){p._done=1;if(k==="ach")myAch(p);else if(k==="att")myAtt(p);else if(k==="set")mySet(p);}};
+}
+function dt(s){var d=new Date(s);return isNaN(d)?"":d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate();}
+function myAch(p){
+  p.innerHTML=note("업적 불러오는 중…");
+  N.sb().then(function(c){return Promise.all([c.from("achievements").select("id,game,name,descr,hidden,points,sort").order("sort"),c.from("user_achievements").select("ach_id,at").eq("user_id",acc.uid)]);}).then(function(r){
+    if(r[0].error||r[1].error)throw 0;var all=r[0].data||[],got={};(r[1].data||[]).forEach(function(x){got[x.ach_id]=x.at;});
+    var tot=all.filter(function(a){return got[a.id];}).length;
+    var h='<div class="g3aQh"><b>업적 '+tot+' / '+all.length+'</b><small class="dim">게임을 누르면 목록이 열려요</small></div>';
+    ACHG.forEach(function(g){var L=all.filter(function(a){return a.game===g[0];});if(!L.length)return;var n=L.filter(function(a){return got[a.id];}).length;
+      h+='<details class="g3myA"><summary><b>'+g[1]+'</b><span class="g3myAn">'+n+' / '+L.length+'</span><i class="g3myAb"><i style="width:'+Math.round(n*100/L.length)+'%"></i></i></summary><ul class="g3myAL">'+L.map(function(a){var on=!!got[a.id],sec=a.hidden&&!on;
+        return '<li class="'+(on?"on":"")+'"><span class="g3myAi" aria-hidden="true">'+(on?"🏆":sec?"❔":"🔒")+'</span><span class="g3myAt"><b>'+(sec?"???":esc(a.name))+'</b><small>'+(sec?"히든 업적 · 조건은 달성하면 공개돼요":esc(a.descr||""))+'</small></span><span class="g3myAp">'+(on?dt(got[a.id]):"+"+(+a.points||0)+"P")+'</span></li>';}).join("")+'</ul></details>';});
+    p.innerHTML=h;
+  }).catch(function(){p.innerHTML=note("업적을 불러오지 못했어요. 잠시 후 다시 해 주세요.");});
+}
+function attBonusAt(n){var m={3:30,7:70,15:150,30:300,50:400,100:800};return m[n]||(n>100&&n%50===0?400:0);}
+function attNext(n){for(var x=n+1;x<n+60;x++)if(attBonusAt(x))return x;return 0;}
+function myAtt(p){
+  p.innerHTML=note("출석 기록 불러오는 중…");
+  N.sb().then(function(c){return c.from("attendance").select("day",{count:"exact"}).eq("user_id",acc.uid).order("day",{ascending:false}).limit(62);}).then(function(r){
+    if(r.error)throw 0;var days={};(r.data||[]).forEach(function(x){days[x.day]=1;});
+    var n=r.count||Object.keys(days).length,today=kst(),Y=+today.slice(0,4),M=+today.slice(5,7),first=new Date(Date.UTC(Y,M-1,1)).getUTCDay(),len=new Date(Date.UTC(Y,M,0)).getUTCDate(),nx=attNext(n),cal="";
+    for(var i=0;i<first;i++)cal+="<i></i>";
+    for(var d=1;d<=len;d++){var k=Y+"-"+String(M).padStart(2,"0")+"-"+String(d).padStart(2,"0");cal+='<i class="'+(days[k]?"on":"")+(k===today?" td":"")+'">'+d+'</i>';}
+    p.innerHTML='<div class="g3aQh"><b>누적 출석 '+n+'일</b>'+(nx?'<small class="dim">'+(nx-n)+'일 더 오면 +'+attBonusAt(nx)+'P 보너스</small>':'')+'</div>'+
+      '<div class="g3myCal"><div class="g3myCm">'+M+'월</div>'+["일","월","화","수","목","금","토"].map(function(x){return '<em>'+x+'</em>';}).join("")+cal+'</div>'+
+      '<div class="g3myMs">'+[3,7,15,30,50,100,150,200].map(function(x){return '<span class="'+(n>=x?"got":"")+'">'+x+'일<b>+'+attBonusAt(x)+'P</b></span>';}).join("")+'</div>'+
+      note("로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요. 100일 뒤로는 50일마다 +400P예요.");
+  }).catch(function(){p.innerHTML=note("출석 기록을 불러오지 못했어요.");});
+}
+function vSay(t,k){
+  try{if(!("speechSynthesis" in window))return;var pr=TTSV[k]||TTSV.basic,u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices().filter(function(x){return /^ko/i.test(x.lang);}),
+    MALE=/injoon|hyunsu|minjun|bongjin|gookmin|jimin|male|남성|남자/i,m=vs.filter(function(x){return MALE.test(x.name);}),f=vs.filter(function(x){return !MALE.test(x.name);}),pool=pr.g==="m"&&m.length?m:pr.g==="f"&&f.length?f:vs;
+    speechSynthesis.cancel();u.lang="ko-KR";u.pitch=pr.p;u.rate=pr.r;if(pool[0])u.voice=pool[0];speechSynthesis.speak(u);}catch(e){}
+}
+function mySet(p){
+  var cur=TTSV[lsGet("yd-ttsv")]?lsGet("yd-ttsv"):"basic",tOn=lsGet("yd-chattts")!=="off",eo=lsGet("yd-errok");
+  p.innerHTML='<div class="g3aQh"><b>내 목소리</b><small class="dim">방 채팅을 읽어 줄 때 다른 사람에게 이 목소리로 들려요</small></div>'+
+    '<ul class="g3myV">'+Object.keys(TTSV).map(function(k){return '<li class="'+(k===cur?"on":"")+'"><label><input type="radio" name="g3ttsv" value="'+k+'"'+(k===cur?" checked":"")+'> '+TTSV[k].n+'</label><button class="btn sm ghost" data-vtry="'+k+'">듣기</button></li>';}).join("")+'</ul>'+
+    '<label class="g3oChk"><input type="checkbox" data-tts'+(tOn?" checked":"")+'> 채팅을 소리 내어 읽어 주기 <small class="dim">(이 기기에서만, 소리가 켜져 있을 때)</small></label>'+
+    ("speechSynthesis" in window?'':note("이 브라우저는 읽어 주기를 지원하지 않아요."))+
+    '<div class="g3aQh"><b>오류 정보</b></div><label class="g3oChk"><input type="checkbox" data-errok'+(eo==="on"?" checked":"")+'> 오류가 나면 오류 정보를 익명으로 보내기 <small class="dim">(오류 내용·위치, 버전, 화면 크기, 브라우저 종류만. 계정·별명·채팅은 안 보내요)</small></label>'+
+    '<div class="row" style="margin-top:6px"><button class="btn ghost" data-a2="logout" style="flex:1">로그아웃</button></div>';
+  p.onchange=function(e){var t=e.target;
+    if(t.name==="g3ttsv"){var v=t.value;lsSet("yd-ttsv",v);p.querySelectorAll(".g3myV li").forEach(function(li){li.classList.toggle("on",li.querySelector("input").value===v);});vSay("안녕하세요, 제 목소리예요.",v);
+      rpc("set_tts_voice",{v:v}).then(null,function(){say("목소리를 저장하지 못했어요. 이 기기에서만 바뀌었어요.");});}
+    else if(t.hasAttribute("data-tts")){lsSet("yd-chattts",t.checked?"on":"off");if(!t.checked)try{speechSynthesis.cancel();}catch(x){}say(t.checked?"채팅을 읽어 줘요.":"채팅을 읽어 주지 않아요.");}
+    else if(t.hasAttribute("data-errok")){if(window.G3OPS)window.G3OPS.errOk(t.checked);else lsSet("yd-errok",t.checked?"on":"off");}
+  };
+}
+function myClick(e,b){
+  var v=e.target.closest("[data-vtry]");if(v){vSay("안녕하세요, 이 목소리로 읽어 줄게요.",v.dataset.vtry);return true;}
+  if(e.target.closest('[data-a2="logout"]')){N.sb().then(function(c){return c.auth.signOut();}).then(function(){location.reload();},function(){location.reload();});return true;}
+  return false;
+}
 function openMy(){
   var b=pop("마이페이지",note("불러오는 중…"));if(!acc){b.innerHTML=note("로그인하면 볼 수 있어요.");return;}
   Promise.all([rpc("profile_of",{uid:acc.uid}),rpc("my_points").then(null,function(){return null;}),rpc("my_level").then(null,function(){return null;}),
@@ -150,9 +221,10 @@ function openMy(){
         '<button class="btn sm'+(cur?"":" pri")+'" data-ttl="">안 보이기</button>'+mine.map(function(x){return '<button class="btn sm'+(x.id===cur?" pri":"")+'" data-ttl="'+esc(x.id)+'">'+(window.G3DECO&&x.data&&x.data.t?window.G3DECO.titleOf(x.data):esc(x.name))+'</button>';}).join("")+'</div>';
     }
     h+='<div class="g3aQh"><b>내 별명</b><small class="dim">방과 순위에서 이 이름으로 보여요</small></div><div id="g3aNick" class="g3aNick"><div class="row"><input maxlength="10" value="'+esc(acc.name||"")+'"><button class="btn sm pri">바꾸기</button></div><small class="dim"></small></div>';
-    h+=note('업적 · 출석 달력 · 목소리 설정 등 더 자세한 내용은 <a href="/yacht-dice/">라운지 요트 다이스 마이페이지</a>에 있어요.');
-    b.innerHTML=h;nickEdit(b);
-    b.onclick=function(e){if(e.target.closest("[data-shop]")){e.preventDefault();openShop();return;}var x=e.target.closest("[data-ttl]");if(!x||busy)return;busy=true;
+    b.innerHTML='<div class="g3mTabs" data-mytabs>'+MYT.map(function(t){return '<button class="btn sm'+(t[0]==="rec"?" on":"")+'" data-myt="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div>'+
+      '<div class="g3myP" data-myp="rec">'+h+'</div><div class="g3myP" data-myp="ach" hidden></div><div class="g3myP" data-myp="att" hidden></div><div class="g3myP" data-myp="set" hidden></div>';
+    nickEdit(b);myTabs(b);b.parentNode.classList.add("g3mPop");
+    b.onclick=function(e){if(e.target.closest("[data-shop]")){e.preventDefault();openShop();return;}if(myClick(e,b))return;var x=e.target.closest("[data-ttl]");if(!x||busy)return;busy=true;
       rpc("equip_item",{slot:"title",item:x.dataset.ttl||null}).then(function(){busy=false;say(x.dataset.ttl?"대표 칭호를 바꿨어요.":"칭호를 숨겼어요.");if(window.G3DECO)window.G3DECO.refresh(acc.uid);openMy();},function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");});};
   },function(){b.innerHTML=note("불러오지 못했어요. 잠시 후 다시 해 주세요.");});
 }
@@ -253,6 +325,7 @@ function load(){
       rpc("game_record",{uid:a.uid}).then(function(d){me.wins=recTot(d||{}).w;},function(){return rpc("profile_of",{uid:a.uid}).then(function(d){me.wins=d&&+d.wins||0;},function(){});}),
       rpc("my_level").then(function(d){me.level=d&&d.level||a.level||0;},function(){}),
       rpc("is_admin").then(function(d){me.admin=d===true;if(me.admin)return admCount();},function(){}),
+      N.sb().then(function(c){return c.from("profiles").select("tts_voice").eq("id",a.uid).single();}).then(function(r){var v=r&&r.data&&r.data.tts_voice;if(v&&TTSV[v])lsSet("yd-ttsv",v);},function(){}),
       rpc("quests").then(function(d){me.qleft=d&&Array.isArray(d.list)?d.list.filter(function(q){return !q.claimed&&(+q.cur||0)>=q.goal;}).length:0;},function(){})
     ]).then(paint);
     attend();
@@ -697,8 +770,11 @@ function useStart(){
 window.G3ACCT={
   init:function(opt){o=opt||{};box=document.createElement("div");box.className="g3aBar";box.addEventListener("click",click);
     if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();useStart();shopLink();
+    if(!NODB&&!document.getElementById("g3opsJs")){var sc=document.createElement("script");sc.id="g3opsJs";sc.src=BASE+"ops.js?v="+VER;sc.onload=function(){if(window.G3OPS)window.G3OPS.start({ask:o.game==="lounge",mount:box});};document.head.appendChild(sc);}
     /* 친구 목록의 난입하기로 왔으면 주소의 표시(fj)는 지움(게임은 이미 읽었음) */
     if(N.Q.has("fj")){var q=new URLSearchParams(location.search);q.delete("fj");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}},
+  _k:{esc:esc,note:note,pop:pop,rpc:rpc,say:say,acc:function(){return acc;},me:function(){return me;},game:function(){return o.game;},live:function(){return useGame()!=="zztest";},
+    close:function(){if(ov)ov.hidden=true;},repaint:function(){if(box){box._h="";paint();}}},
   quest:openQuest,my:openMy,admin:function(t){if(me.admin)openAdm(t);},shop:openShop,friends:openFriends,_fr:FR,
   /* 첫 화면 카드: f(r) 를 접속 상태가 바뀔 때마다 부름. r = {yacht:{play,wait,names},...} */
   onLive:function(f){FR.ls.push(f);lcJoin();f(liveCount());},rank:openRank,login:openLogin,refresh:load
