@@ -340,8 +340,11 @@ function tryHit(s,L0,Lb,sw,isBot){
   /* 받는 쪽: 라켓 깊이를 지나는 순간 맞으면 침 */
   var pd=K.toLocal({x:R.pd[s].x,y:R.pd[s].y,z:R.pd[s].z,vx:0,vy:0,vz:0},s),pz=pd.z;
   if(!(L0.z>pz&&Lb.z<=pz&&Lb.vz<0)) return false;
-  if(!K.canHit(R.rf,s)||Lb.y<-.06||Lb.y>.95) return false;
+  if(Lb.y<-.06||Lb.y>.95) return false;
   var off=Lb.x-pd.x;if(Math.abs(off)>K.REACH) return false;
+  /* 라켓을 탁구대 위로 내밀어 튀기 전에 공을 막으면(공이 내 쪽에 떨어질 공이면) 그대로 받아침. 그래야 공이 라켓을 뚫고 지나가지 않음 */
+  if(!K.canHit(R.rf,s)&&!(R.rf&&R.rf.by!==s&&R.rf.nb===0&&Lb.z>-K.HL&&K.landsOn(R.b,s))) return false;
+  R.pd[s].x+=(R.b.x-R.pd[s].x)*0.75;            /* 라켓이 공 쪽으로 뻗어 맞는 것처럼 보이게 */
   var S=isBot?K.botShot(G.g.P[s].bot||2,Lb,off):K.shot(Lb,sw,off);
   if(isBot&&S.smash===undefined)S.smash=false;
   doHit(s,S,"rally");
