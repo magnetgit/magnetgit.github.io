@@ -3,7 +3,8 @@
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #play{position:fixed;inset:0;pointer-events:none}
 #hud{position:absolute;left:0;right:0;top:0;z-index:3;padding:calc(6px + env(safe-area-inset-top)) 8px 4px;background:linear-gradient(#0d1a12f2,#0d1a12c0 80%,#0d1a1200);pointer-events:auto}
-#hud .bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+/* 공통 줄. 이름표 안의 진행 막대(.chip .bar)까지 잡히지 않게 바로 아래 것만 */
+#hud>.bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
 #hMode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow{flex:1}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}
@@ -31,6 +32,9 @@ body.playing #g3cBtn{bottom:calc(96px + env(safe-area-inset-bottom))}
 #board .slot.fnd{border-style:solid;border-color:rgba(255,230,160,.35)}
 #board .slot.col{border-color:rgba(255,255,255,.12);background:rgba(0,0,0,.06)}
 #board .slot.hint{border-color:var(--acc);background:rgba(242,193,78,.18)}
+/* 카드가 쌓인 곳에 놓을 수 있으면 맨 위 카드를 밝힘(빈칸 표시는 카드에 가려짐) */
+.cd.tgt{box-shadow:0 0 0 3px var(--acc),0 0 12px rgba(242,193,78,.7)}
+.cd.tgt::after{content:"";position:absolute;inset:0;background:rgba(242,193,78,.22);pointer-events:none}
 .cd{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);box-sizing:border-box;border-radius:calc(var(--cw)*.1);background:var(--cbg,#fbf8f0);border:1px solid var(--cbd,#b9b2a0);box-shadow:0 1px 2px rgba(0,0,0,.35);color:var(--cblk,#1b1d22);transition:transform .16s ease-out;cursor:pointer;will-change:transform;overflow:hidden;font-family:var(--cfont,"IBM Plex Sans KR",system-ui,sans-serif)}
 .cd.red{color:var(--cred,#c8322a)}
 .cd .r{position:absolute;left:7%;top:3%;font-size:calc(var(--cw)*.34);line-height:1;font-weight:800;letter-spacing:-.04em}
@@ -79,5 +83,6 @@ body[data-face="gold"] .cd{background:linear-gradient(160deg,#fff7df,#f3dfa6)}
 .lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
 .lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+@media (max-width:520px){.hmL{display:none}}
 @media (min-width:700px){.chips{grid-template-columns:repeat(8,1fr);max-width:980px;margin-left:auto;margin-right:auto}}
-@media (max-height:520px){.chip{height:30px}.chip .bar{display:none}#hud .bar{min-height:30px}}
+@media (max-height:520px){.chip{height:30px}.chip .bar{display:none}#hud>.bar{min-height:30px}}
