@@ -19,10 +19,10 @@ document.title="[미리보기] "+document.title;
 var m=document.createElement("meta");m.name="robots";m.content="noindex,nofollow,noarchive";document.head.appendChild(m);
 var el=document.createElement("div");el.id="g3pv";
 el.style.cssText="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b1016;color:#e9eef4;font:16px/1.6 sans-serif;text-align:center";
-el.innerHTML='<div style="max-width:340px"><h2 style="margin:0 0 8px">미리보기 · '+N.PV.replace(/[^0-9a-z-]/gi,"")+'</h2><p id="g3pvMsg">확인하는 중…</p><p><a href="/yacht-dice/" style="color:#f2b632">관리자는 여기서 로그인</a></p><button id="g3pvRe" style="padding:10px 18px;border-radius:10px;border:1px solid #33414f;background:#18212b;color:inherit;font:inherit">다시 확인</button></div>';
+el.innerHTML='<div style="max-width:340px"><h2 style="margin:0 0 8px">미리보기 · '+N.PV.replace(/[^0-9a-z-]/gi,"")+'</h2><p id="g3pvMsg">확인하는 중…</p><p><button id="g3pvIn" style="padding:0;border:0;background:none;color:#f2b632;font:inherit;text-decoration:underline;cursor:pointer">관리자는 여기서 로그인</button></p><button id="g3pvRe" style="padding:10px 18px;border-radius:10px;border:1px solid #33414f;background:#18212b;color:inherit;font:inherit">다시 확인</button></div>';
 function put(){if(document.body)document.body.appendChild(el);else document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(el);});}
 put();
-el.addEventListener("click",function(e){if(e.target.id==="g3pvRe")location.reload();});
+el.addEventListener("click",function(e){if(e.target.id==="g3pvRe")location.reload();if(e.target.id==="g3pvIn"&&window.G3ACCT){el.style.display="none";window.G3ACCT.login();}});
 function msg(t){var x=document.getElementById("g3pvMsg");if(x)x.textContent=t;}
 function open(label){window.G3PVLOCK=false;el.remove();var t=document.createElement("div");t.textContent=label;
   t.style.cssText="position:fixed;left:6px;bottom:6px;z-index:40;padding:2px 8px;border-radius:8px;background:#f2b632;color:#1b1400;font:700 11px sans-serif;pointer-events:none;opacity:.85";document.body.appendChild(t);
