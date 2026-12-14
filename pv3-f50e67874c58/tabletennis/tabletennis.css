@@ -1,0 +1,45 @@
+/* 탁구: 체육관 파랑 + 공 주황 */
+:root{--acc:#ff9f43;--acc-ink:#2a1300;--bg:#0f1826;--panel:rgba(16,26,40,.94)}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#play{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#08101ef2,#08101eb0 80%,#08101e00);pointer-events:auto}
+#hud .bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+.grow{flex:1}
+/* 점수판: 내 자리가 늘 왼쪽 */
+.chips{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
+.chip{flex:1 1 0;max-width:260px;min-width:0;border:1px solid var(--line);background:rgba(16,26,46,.92);border-radius:10px;padding:4px 10px;display:flex;align-items:center;gap:8px;height:44px;border-left:5px solid var(--c)}
+.chip .n{flex:1;min-width:0;font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.me .n{color:var(--ink);font-weight:700}
+.chip .sc{font-family:var(--score-font);font-size:26px;line-height:1;color:var(--ink)}
+.chips .vs{font-weight:800;color:var(--dim);font-size:20px}
+#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;font-size:26px;font-weight:800;padding:8px 20px;border-radius:14px;background:rgba(10,18,34,.88);color:#eaf6ff;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}#toast.on.good{color:#7fe0ff}#toast.on.bad{color:#ffb0a6}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:6px 12px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}
+#fTurn{font-size:15px;font-weight:700;text-align:center;min-height:20px;text-shadow:0 1px 4px #000}
+#fHint{font-size:13px;color:var(--dim);background:rgba(10,18,34,.8);border-radius:10px;padding:5px 12px;text-align:center}
+#fHint b{color:var(--ink)}
+/* 꾸미기 */
+#look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look[hidden]{display:none}#look>*{pointer-events:auto}
+.lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0b1016e6,#0b101600)}
+.lkTop b{font-size:16px}.lkTop .dim{flex:1;font-size:12px;min-width:0}
+.lkSheet{background:#0f1a2c;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.lkTabs{display:flex;gap:6px}
+.lkTabs button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;min-height:40px}
+.lkTabs button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.lkList{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lkList button{flex:0 0 auto;width:92px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#0b1220;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lkList button.on{border-color:var(--acc)}
+.lkList i{width:46px;height:46px;border-radius:50%;display:block}
+.lkList small{opacity:.65;font-size:10px}
+.lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
+.lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+body.playing #g3cBtn{bottom:calc(64px + env(safe-area-inset-bottom))}
+@media (max-height:520px){.chip{height:34px}.chip .sc{font-size:20px}#hud .bar{min-height:30px}#toast{font-size:20px}body.playing #g3cBtn{right:auto;left:10px;bottom:30px}}
+.chip .gs{font-size:11px;color:var(--dim);white-space:nowrap}
+.chip .sv{width:10px;height:10px;border-radius:50%;background:#fff6e8;box-shadow:0 0 0 2px var(--acc);flex:0 0 auto}
+#bServe{pointer-events:auto;min-width:160px}
+body.playing #g3cBtn{bottom:calc(84px + env(safe-area-inset-bottom))}
+#hMode{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lkTop{padding-top:calc(24px + env(safe-area-inset-top))}.lkTop .dim{font-size:11px;line-height:1.3}

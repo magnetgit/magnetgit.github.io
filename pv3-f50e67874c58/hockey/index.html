@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>에어하키 · 게임 라운지</title>
+<meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 골프 · 루도 · 에어하키 · 탁구"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 10종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 골프 · 루도 · 에어하키 · 탁구"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 골프 · 루도 · 에어하키 · 탁구"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1214-snap">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1214-hk">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1214-snap">
+<link rel="stylesheet" href="hockey.css?v=1214-hk">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>에어하키</h1>
+    <p class="sub">공기가 뿜어져 나오는 오락실 탁자에서 말렛으로 퍽을 쳐 상대 골대에 넣어요. 먼저 정한 점수를 넣으면 이겨요. 2명(봇전 가능).</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>몇 점 먼저</h2>
+      <div class="seg" id="oTo"><button data-v="5">5점</button><button data-v="7">7점</button><button data-v="11">11점</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">점수표</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="toast"></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div id="fHint" hidden>말렛을 <b>끌어서</b>(PC는 마우스만 움직여도) 퍽을 쳐요</div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="table">탁자</button><button data-t="mallet">말렛</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">탁자는 내 화면에만, 말렛은 모두에게 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1214-hk";</script>
+<script src="engine.js?v=1214-hk"></script>
+<script src="../g3kit/net.js?v=1214-snap"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1214-snap"></script>
+<script src="../g3kit/snd.js?v=1208-0217"></script>
+<script src="bgm.js?v=1214-hk"></script>
+<script src="../g3kit/stickers.js?v=1208-0217"></script>
+<script src="../g3kit/deco.js?v=1214-snap"></script>
+<script src="../g3kit/chat.js?v=1214-ops"></script>
+<script src="../g3kit/gpu.js?v=1209-gpu"></script>
+<script src="view.js?v=1214-hk"></script>
+<script src="game.js?v=1214-hk"></script>
+<script src="../g3kit/acct.js?v=1214-hk"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"hockey",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script src="../g3kit/how.js?v=1214-hk"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"hockey"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+</body>
+</html>
