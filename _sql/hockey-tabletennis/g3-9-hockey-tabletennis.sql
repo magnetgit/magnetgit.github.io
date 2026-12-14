@@ -1,32 +1,46 @@
--- g3-6: 에어하키(hockey) · 탁구(tabletennis) 서버 기능
+-- g3-9: 에어하키(hockey) · 탁구(tabletennis) 서버 기능 · 2026-12-14 · 아직 실행 안 함
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · 사람끼리 한 판 기록: g3h_open / g3h_report / g3h_close (에어하키), g3t_open / g3t_report / g3t_close (탁구)
 --     포켓볼(g3p_*)과 같은 방식: 시작할 때 자리를 잡고, 끝나면 둘이 각자 결과를 알리고, 두 결과가 같을 때만 g3_results 에 남김.
 --   · 업적 받기: g3h_claim, g3t_claim (g3_results + g3_practice 로만 계산)
 --   · 업적 24개(에어하키 12, 탁구 12, kind='auto'), 상점 품목(hboard·hmallet·ttable·tpaddle), 업적 보상 칭호 4·닉네임 효과 2
--- 바꾸는 것(값만 더함, 로직은 그대로)
+-- 바꾸는 것(값만 더함, 로직은 그대로) ★ 윷놀이(yut)·3구4구(carom)가 이미 적용된 운영 정의(2026-12-14 다시 읽음) 위에 두 게임만 더함
 --   · items_kind_check 에 'hboard','hmallet','ttable','tpaddle'
 --   · g3_seats / g3_results / g3_practice 의 game 체크에 'hockey','tabletennis'
 --   · g3_practice_add 의 게임 목록에 'hockey','tabletennis' (+ 두 게임의 결과 범위 확인 몇 줄)
 --   · stat_bump2 의 게임 정규식에 hockey|tabletennis
 --   · wrap_g3 의 게임 배열에 'hockey','tabletennis'
--- 순서: 이 파일을 위에서부터 한 번에 실행(한 트랜잭션).
+-- 순서: 이 파일을 위에서부터 한 번에 실행(한 트랜잭션). 맨 앞 "0) 안전장치"가 운영 정의가 바탕과 같은지 대조하고, 다르면 오류로 전체 취소.
+--   (바탕 길이: g3_practice_add 2869, stat_bump2 1429, wrap_g3 2629 / 체크에 'carom' 있음. 다르면 운영 정의를 다시 읽어 두 게임만 다시 더할 것)
 -- 되돌리기: 맨 아래 "되돌리기" 주석의 문장을 실행(새 함수·업적·품목 지우기). 바꾼 기존 함수는 2026-12-14 서버 정의를 그대로 두고 목록 값만 더했으므로,
 --           되돌릴 때는 목록에서 두 값을 빼면 됩니다.
 -- 확인: 맨 아래 "확인" select.
 -- ─────────────────────────────────────────────────────────────────────────────
 begin;
 
+-- 0) 안전장치: 이 파일이 바탕으로 한 운영 정의와 같은지 ------------------------------
+do $$
+declare n_pa int; n_sb int; n_wr int; c text;
+begin
+  select length(pg_get_functiondef('public.g3_practice_add'::regproc)), length(pg_get_functiondef('public.stat_bump2'::regproc)), length(pg_get_functiondef('public.wrap_g3'::regproc)) into n_pa, n_sb, n_wr;
+  if n_pa <> 2869 or n_sb <> 1429 or n_wr <> 2629 then
+    raise exception '운영 정의가 바뀜: g3_practice_add %, stat_bump2 %, wrap_g3 % (기대 2869, 1429, 2629). 다시 읽어 hockey·tabletennis 만 더할 것', n_pa, n_sb, n_wr;
+  end if;
+  for c in select pg_get_constraintdef(oid) from pg_constraint where conname in ('g3_seats_game_check', 'g3_results_game_check', 'g3_practice_game_check', 'items_kind_check') loop
+    if c not like '%carom%' and c not like '%yboard%' then raise exception '체크 조건이 바탕과 다름: %', c; end if;
+  end loop;
+end $$;
+
 -- 1) 종류·게임 목록에 값 더하기 ------------------------------------------------
 alter table public.items drop constraint items_kind_check;
-alter table public.items add constraint items_kind_check check (kind = any (array['nick','title','dice','felt','cback','cface','theme','bgm','rhat','dboard','ddart','dfont','blane','bball','bpin','bsign','bfx','pball','pcue','ptable','gball','gtrail','gclub','lboard','ltoken','hboard','hmallet','ttable','tpaddle']));
+alter table public.items add constraint items_kind_check check (kind = any (array['nick','title','dice','felt','cback','cface','theme','bgm','rhat','dboard','ddart','dfont','blane','bball','bpin','bsign','bfx','pball','pcue','ptable','gball','gtrail','gclub','lboard','ltoken','ystick','ytoken','yboard','hboard','hmallet','ttable','tpaddle']));
 alter table public.g3_seats drop constraint g3_seats_game_check;
-alter table public.g3_seats add constraint g3_seats_game_check check (game = any (array['darts','bowling','ludo','pool','golf','hockey','tabletennis']));
+alter table public.g3_seats add constraint g3_seats_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis']));
 alter table public.g3_results drop constraint g3_results_game_check;
-alter table public.g3_results add constraint g3_results_game_check check (game = any (array['darts','bowling','ludo','pool','golf','hockey','tabletennis']));
+alter table public.g3_results add constraint g3_results_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis']));
 alter table public.g3_practice drop constraint g3_practice_game_check;
-alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts','bowling','ludo','pool','golf','hockey','tabletennis']));
+alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis']));
 
 -- 2) g3_practice_add: 게임 목록 + 두 게임의 범위 확인 ------------------------------
 create or replace function public.g3_practice_add(p_game text, p_mode text, p_key text, p_level text, p_bots integer, p_rank integer, p_score integer, p_stat jsonb)
@@ -36,7 +50,7 @@ declare u uuid := auth.uid(); st jsonb := coalesce(p_stat, '{}'::jsonb);
 begin
   if u is null or not exists (select 1 from public.profiles where id = u) then raise exception 'login required'; end if;
   if public.is_banned_now() then raise exception 'banned'; end if;
-  if p_game is null or p_game not in ('darts', 'bowling', 'ludo', 'pool', 'golf', 'hockey', 'tabletennis') then raise exception 'bad result'; end if;
+  if p_game is null or p_game not in ('darts', 'bowling', 'ludo', 'pool', 'golf', 'yut', 'carom', 'hockey', 'tabletennis') then raise exception 'bad result'; end if;
   if p_key is null or p_key !~ '^[A-Za-z0-9:-]{4,60}$' or p_level not in ('easy', 'normal', 'hard')
      or p_bots is null or p_bots < 1 or p_bots > 7 or p_rank is null or p_rank < 1 or p_rank > p_bots + 1
      or p_score is null or p_score < 0 or p_score > 100000 or char_length(coalesce(p_mode, '')) > 12 or pg_column_size(st) > 600 then raise exception 'bad result'; end if;
@@ -44,6 +58,17 @@ begin
     if p_mode not in ('cu', '301', '501', '301d', '501d') or p_score > 1440
        or coalesce((st ->> 'best')::int, 0) not between 0 and 180 or coalesce((st ->> 'bulls')::int, 0) not between 0 and 45
        or coalesce((st ->> 'b3')::int, 0) not between 0 and 3 or coalesce((st ->> 'fin')::int, 6) not between 6 and 45 then raise exception 'bad result'; end if;
+  end if;
+  if p_game = 'yut' then
+    if coalesce(p_mode, '') !~ '^[ps]-[01]-[234]$' or p_bots > 3 or p_score > 4
+       or coalesce((st ->> 'home')::int, 0) not between 0 and 4 or coalesce((st ->> 'cap')::int, 0) not between 0 and 99
+       or coalesce((st ->> 'lost')::int, 0) not between 0 and 99 or coalesce((st ->> 'mo')::int, 0) not between 0 and 99
+       or coalesce((st ->> 'card')::int, 0) not between 0 and 99 then raise exception 'bad result'; end if;
+  end if;
+  if p_game = 'carom' then
+    if p_mode not in ('3', '4') or p_bots <> 1 or p_score > 80
+       or coalesce((st ->> 'best')::int, 0) not between 0 and 20 or coalesce((st ->> 'ms')::int, 0) not between 0 and p_score
+       or coalesce((st ->> 'foul')::int, 0) not between 0 and 300 or coalesce((st ->> 'draw')::int, 0) not between 0 and 1 then raise exception 'bad result'; end if;
   end if;
   if p_game = 'hockey' then
     if p_mode not in ('5', '7', '11') or p_bots <> 1 or p_score > p_mode::int
@@ -69,7 +94,7 @@ as $function$
 declare d date := (now() at time zone 'Asia/Seoul')::date;
         m text := coalesce(p_mode, '-'); e text := coalesce(p_env, 'other'); z text := coalesce(p_size, '-'); l text := coalesce(p_len, '-');
 begin
-  if p_game is null or p_game !~ '^(yacht|onecard|blackjack|holdem|bowling|golf|pool|ludo|darts|hockey|tabletennis|lounge|zztest)$' then return; end if;
+  if p_game is null or p_game !~ '^(yacht|onecard|blackjack|holdem|bowling|golf|pool|ludo|darts|yut|carom|hockey|tabletennis|lounge|zztest)$' then return; end if;
   if p_kind is null or p_kind !~ '^(visit|start|finish)$' then return; end if;
   if m !~ '^(online|bot|solo|rogue|-)$' then m := '-'; end if;
   if e !~ '^(pc|android|ios|kakao|other)$' then e := 'other'; end if;
@@ -101,7 +126,7 @@ begin
              from public.g3_results x join public.profiles p on p.id = x.user_id where x.at >= t0 and x.at < t1),
        b as (select y.game, y.user_id, y.rank, y.created_at from public.g3_practice y where y.created_at >= t0 and y.created_at < t1),
        per as (select game, user_id, max(nm) as nm, count(*)::int as g, (count(*) filter (where rank = 1))::int as w from r group by 1, 2),
-       gl as (select unnest(array['bowling', 'golf', 'pool', 'ludo', 'darts', 'hockey', 'tabletennis']) as game),
+       gl as (select unnest(array['bowling', 'golf', 'pool', 'ludo', 'darts', 'yut', 'carom', 'hockey', 'tabletennis']) as game),
        allg as (select game, at as ts from (select distinct on (game, game_key) game, game_key, at from r order by game, game_key, at) q
                 union all select game, created_at from b)
   select json_build_object(
@@ -382,10 +407,10 @@ insert into public.items (id, kind, name, price, data, sort) values
   ('tp_carbon', 'tpaddle', '카본 라켓', 150, '{"k":"carbon","tier":"epic"}', 4),
   ('tp_star', 'tpaddle', '별밤 라켓', 0, '{"k":"star","lv":999,"ach":"tt_rally20","tier":"epic"}', 920),
   ('tp_gold', 'tpaddle', '황금 라켓', 0, '{"k":"gold","lv":999,"ach":"tt_wins_10","tier":"legend"}', 921),
-  ('t_g3_rink', 'title', '링크의 주인', 0, '{"t":"링크의 주인","lv":999,"st":"g3rink","ach":"hk_wins_10","tier":"legend"}', 970),
-  ('t_g3_wall', 'title', '철벽 수비', 0, '{"t":"철벽 수비","lv":999,"st":"g3wall","ach":"hk_shutout","tier":"gold"}', 971),
-  ('t_g3_ttking', 'title', '탁구장의 주인', 0, '{"t":"탁구장의 주인","lv":999,"st":"g3ttking","ach":"tt_wins_10","tier":"legend"}', 972),
-  ('t_g3_deuce', 'title', '듀스의 승자', 0, '{"t":"듀스의 승자","lv":999,"st":"g3deuce","ach":"tt_deuce","tier":"gold"}', 973),
+  ('t_g3_rink', 'title', '링크의 주인', 0, '{"t":"링크의 주인","lv":999,"st":"g3rink","ach":"hk_wins_10","tier":"legend"}', 975),
+  ('t_g3_wall', 'title', '철벽 수비', 0, '{"t":"철벽 수비","lv":999,"st":"g3wall","ach":"hk_shutout","tier":"gold"}', 976),
+  ('t_g3_ttking', 'title', '탁구장의 주인', 0, '{"t":"탁구장의 주인","lv":999,"st":"g3ttking","ach":"tt_wins_10","tier":"legend"}', 977),
+  ('t_g3_deuce', 'title', '듀스의 승자', 0, '{"t":"듀스의 승자","lv":999,"st":"g3deuce","ach":"tt_deuce","tier":"gold"}', 978),
   ('n_g3_ice', 'nick', '빙판 네온', 0, '{"fx":"g3ice","lv":999,"ach":"hk_goal100","tier":"legend"}', 970),
   ('n_g3_spin', 'nick', '회전 탁구공', 0, '{"fx":"g3spin","lv":999,"ach":"tt_rally20","tier":"legend"}', 971)
 on conflict (id) do update set kind = excluded.kind, name = excluded.name, price = excluded.price, data = excluded.data, sort = excluded.sort;
@@ -405,5 +430,5 @@ commit;
 -- delete from public.achievements where game in ('hockey', 'tabletennis');
 -- drop function public.g3h_open(text, text, text), public.g3h_report(text, text, uuid, jsonb), public.g3h_close(text, text, uuid), public.g3h_claim(),
 --   public.g3t_open(text, text, text), public.g3t_report(text, text, uuid, jsonb), public.g3t_close(text, text, uuid), public.g3t_claim();
--- (기존 함수·체크의 목록에서 'hockey','tabletennis'·네 종류를 빼고 다시 만들기)
+-- (기존 함수·체크는 'hockey','tabletennis' 가 더 있어도 다른 게임에 영향이 없으므로 그대로 둬도 됨)
 -- commit;

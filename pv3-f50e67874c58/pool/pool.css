@@ -20,7 +20,7 @@
 #ctl{display:flex;gap:8px;align-items:center;pointer-events:auto;touch-action:none}#ctl.off>*:not(#bView){opacity:.3;pointer-events:none}
 #ctl .btn{min-width:52px;min-height:44px;user-select:none;-webkit-user-select:none}
 #bSpin,#spBall{appearance:none;position:relative;border:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#e6e0d0 60%,#b9b19c);cursor:pointer;touch-action:none;padding:0}
-#bSpin{width:46px;height:46px}#spBall{width:200px;height:200px;margin:0 auto}
+#bSpin{width:46px;height:46px}#spAng{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/1 var(--f);font-style:normal;color:#fff;background:#b8422e;border-radius:6px;padding:2px 4px;white-space:nowrap;pointer-events:none}#spAng:empty{display:none}#spBall{width:200px;height:200px;margin:0 auto}
 #spDot,#spDot2{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#d2312c;pointer-events:none}#spDot2{width:26px;height:26px;margin:-13px}
 #spin{position:absolute;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;pointer-events:auto;z-index:6}
 .spBox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(290px,90%);display:flex;flex-direction:column;gap:12px;text-align:center}.spBox .row .btn{flex:1}
@@ -66,3 +66,9 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #party{position:fixed;left:50%;top:0;width:min(520px,100vw);height:min(520px,100vw);margin-left:calc(min(520px,100vw)/-2);z-index:35;pointer-events:none;background:url(../assets/pool/fx/confetti.webp) center/contain no-repeat;animation:party 3.5s ease-out forwards}
 @keyframes party{0%{transform:translateY(-60%);opacity:0}20%{opacity:.9}70%{opacity:.8}100%{transform:translateY(60%);opacity:0}}
 @media (prefers-reduced-motion:reduce){#party{display:none}}
+
+/* 큐 각도(마세) */
+.spAng{display:flex;align-items:center;gap:10px;text-align:left}.spAng svg{width:64px;height:44px;flex:none}
+.spAng label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px}.spAng b{color:var(--acc)}.spAng input{width:100%;accent-color:var(--acc);height:28px}
+#spTip{font-size:12px;margin-top:-4px}
+.chip .s .cb{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;box-shadow:inset 0 -2px 3px #0005}

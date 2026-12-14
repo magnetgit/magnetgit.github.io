@@ -4,11 +4,13 @@
 var D=window.POOL,PH=window.PPHYS,BOT=window.POOLBOT,N=window.G3NET,Q=N.Q,me=N.cid();
 var COLORS=["#ff5d5d","#4da3ff","#ffd24d","#5fd38a","#c58bff","#ff9b4d","#4fd6d6","#ff7fc0"];
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울","봇 바람","봇 솔","봇 누리","봇 가람"];
-var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={"8":"8볼","9":"9볼"}, TEAMN="AB";
+var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={"8":"8볼","9":"9볼"}, TEAMN="AB", GOALK={s:1,m:1,l:1};
+function car(m){return m==="3"||m==="4";}           /* 3구·4구는 따로 된 게임(../carom/). 같은 코드를 쓰므로 여기도 남겨 둠 */
+function twoSide(m){return m==="8"||car(m);}
 var TURN_MS=+Q.get("turn")||45000, BOT_MS=+Q.get("bot")||1100, NODB=Q.has("nodb");
 var acct=null,room=null,G=null,padFor=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,SND=window.G3SND;
 /* 화면이 어디까지 보여 줬는지: vg 판, shown 보여 준 샷 수, ack 내가 친 샷(방장이 받을 때까지) */
-var vg=null,shown=0,ack=null,aimKey="",ballKey="",skipN=0,turnAt=0,hudG=null,spinA=0,spinB=0;
+var vg=null,shown=0,ack=null,aimKey="",ballKey="",skipN=0,turnAt=0,hudG=null,spinA=0,spinB=0,spinE=0;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 /* 이름에 칭호·닉네임 효과(G3DECO). t 가 참이면 칭호까지 */
@@ -24,7 +26,7 @@ function say(t){var m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(msgT)
 /* ───── 방장 쪽 규칙 ───── */
 var absent={},hd={key:"",at:0},bw=null;       /* hd: 이번 차례가 시작된 때(방장 기기 시계), bw: 봇이 생각하는 중 */
 function teamsOk(G){var s={};G.players.forEach(function(p){s[p.team?1:0]=1;});return !!(s[0]&&s[1]);}
-function canStart(G){return G.players.length>=2&&(G.opts.mode!=="8"||G.players.length===2||teamsOk(G));}
+function canStart(G){return G.players.length>=2&&(!twoSide(G.opts.mode)||G.players.length===2||teamsOk(G));}
 function smallTeam(G){var n=[0,0];G.players.forEach(function(p){n[p.team?1:0]++;});return n[0]<=n[1]?0:1;}
 function pIndex(g,id){for(var i=0;i<g.P.length;i++)if(g.P[i].id===id)return i;return -1;}
 function settle(G){if(G.g.over)G.phase="over";return true;}
@@ -42,6 +44,7 @@ function reduce(G,from,a){
     case "opts":
       if(!host||G.phase!=="lobby") return false;
       if(MODEN[a.mode]) G.opts.mode=a.mode;
+      if(GOALK[a.goal]) G.opts.goal=a.goal;
       if(typeof a.pub==="boolean") G.pub=a.pub;
       return true;
     case "team":
@@ -61,7 +64,7 @@ function reduce(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||!canStart(G)) return false;
       if(G.players.length===2){G.players[0].team=0;G.players[1].team=1;}
-      G.g=D.newGame(G.players,G.opts.mode,Math.random); G.gid=String(Math.floor(Date.now()/100));
+      G.g=D.newGame(G.players,G.opts.mode,Math.random,G.opts.goal||"m"); G.gid=String(Math.floor(Date.now()/100));
       G.phase="play"; hd.key="";bw=null; return true;
     case "shot":
       if(G.phase!=="play"||!a.in||a.n!==G.g.n||a.ev!==G.g.ev) return false;      /* 같은 샷이 두 번 오거나 늦게 온 것은 무시 */
@@ -104,7 +107,7 @@ setInterval(function(){
   var t0=performance.now();while(performance.now()-t0<4)if(bw.plan.step())return;
 },25);
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"8"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"8",goal:"m"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
@@ -169,7 +172,7 @@ function startWatch(){
 function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
 function myPi(){return G&&G.g?pIndex(G.g,me):-1;}
 function resetView(){vg=null;ack=null;aimKey=ballKey="";hudG=null;$("spin").hidden=true;PV.stop();PV.aimOff();PV.setPower(0);}
-function idleTable(){if(PV.ready())PV.setBalls(PH.rack("8",function(){return .5;}));}
+function idleTable(){if(PV.ready()){PV.setTable("pool");PV.setBalls(PH.rack("8",function(){return .5;}));}}
 function paint(){
   if(!G){if($("look").hidden){show("home");if(vg!=="home"&&PV.ready()){resetView();vg="home";idleTable();}}return;}
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.mode,st:G.phase==="lobby"?0:1}:null);
@@ -177,7 +180,7 @@ function paint(){
   show("play");paintPlay();
 }
 function paintRoom(){
-  var host=G.host===me,m8=G.opts.mode==="8",team=m8&&G.players.length>2;
+  var host=G.host===me,md=G.opts.mode,m8=md==="8",team=twoSide(md)&&G.players.length>2,gk=G.opts.goal||"m";
   $("rCode").textContent=G.solo?"봇전":G.code;
   $("bCopy").hidden=!!G.solo;
   $("rPlayers").innerHTML=G.players.map(function(p,i){
@@ -192,6 +195,7 @@ function paintRoom(){
   $("rHost").hidden=!host;
   $("bBot").disabled=G.players.length>=8;
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
+
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
   $("oDesc").textContent=m8?"8볼: 민무늬(1~7)와 줄무늬(9~15) 가운데 먼저 넣은 쪽이 내 공이 됩니다. 내 공을 다 넣고 8번을 넣으면 이깁니다. 세 명 이상이면 두 팀으로 나눠 번갈아 칩니다.":"9볼: 남은 공 가운데 가장 작은 번호를 먼저 맞혀야 합니다. 9번을 넣는 사람이 이깁니다. 2~8명이 차례로 칩니다.";
   var ok=canStart(G);
@@ -205,26 +209,34 @@ function pill(i,gone){return '<i class="b'+(i>8?" st":"")+(gone?" gone":"")+'" s
 function advance(){
   var g=G.g,key=G.gid+":"+g.ev,mine=myPi();
   if(!PV.ready()) return;
-  if(vg!==G.gid){resetView();vg=G.gid;shown=g.n;skipN=g.skip?g.skip.n:0;overFor=null;spinSet(0,0);}
+  if(vg!==G.gid){resetView();PV.setTable(car(g.mode)?"carom":"pool");vg=G.gid;shown=g.n;skipN=g.skip?g.skip.n:0;overFor=null;spinSet(0,0,0);}
   if(PV.busy()) return;
   if(ack&&g.n<ack.n&&g.ev!==ack.a.ev){ack=null;aimKey=ballKey="";say("시간이 지나서 방금 친 것은 무효가 됐습니다.");}
   if(g.n>shown){
     if(ack&&ack.n===g.n&&g.last&&g.last.pi===mine){ack=null;shown=g.n;after();}        /* 내 기기에서 이미 보여 준 샷 */
     else if(g.n===shown+1&&g.last){
       var gid=G.gid,n=g.n;ack=null;aimKey="";PV.setPower(0);PV.setShooter(lookOf(g.last.pi));
-      brkNext=!!g.last.brk;PV.play(g.last.bef,g.last.in,.75,function(){if(!G||!G.g||G.gid!==gid)return;shown=n;after();paint();});return;
+      brkNext=!!g.last.brk;PV.play(g.last.bef,g.last.in,.75,function(){if(!G||!G.g||G.gid!==gid)return;shown=n;after();paint();},g.last.ci|0);return;
     }else{shown=g.n;ack=null;}
   }
   if(ack) return;                                                      /* 보낸 샷을 방장이 받기를 기다림 */
   if(ballKey!==key){ballKey=key;PV.setBalls(g.b);turnAt=Date.now();}
   if(g.skip&&g.skip.n!==skipN){skipN=g.skip.n;toast(g.P[g.skip.pi].name+" 시간 초과","bad");SND.sfx("bust");}
   if(G.phase==="play"&&mine>=0&&D.who(g)===mine){
-    if(aimKey!==key){aimKey=key;spinSet(0,0);PV.setShooter(lookOf(mine));PV.aimOn({b:g.b.map(function(b){return b?b.slice():null;}),hand:g.hand,legal:g.brk?[]:D.legal(g)});if(g.brk)PV.setDir(1,0);SND.sfx("turn");}
+    if(aimKey!==key){aimKey=key;spinSet(0,0,0);PV.setShooter(lookOf(mine));var ci=D.cueOf(g);
+      PV.aimOn({b:g.b.map(function(b){return b?b.slice():null;}),hand:g.hand,legal:g.brk?[]:D.legal(g),ci:ci,bad:g.mode==="4"?[1-ci]:[]});if(g.brk)PV.setDir(1,0);SND.sfx("turn");}
   }else{if(aimKey)aimKey="";PV.aimOff();$("spin").hidden=true;}
 }
 /* 샷 하나를 다 보여 준 뒤의 알림 (판은 이미 그 샷 뒤의 상태) */
 function after(){
   var g=G.g,L=g.last;if(!L||g.over)return;
+  if(car(g.mode)){
+    var sp=g.S[D.sideOf(g,L.pi)].pts;
+    if(L.foul){toast("파울: "+L.foul+" (-1점)","bad");SND.sfx("bust");}
+    else if(L.score){toast("득점! "+sp+"점","good");SND.sfx(g.P[L.pi].run>2?"bull":"good");}
+    else if(L.why) toast(L.why);
+    return;
+  }
   if(L.foul){toast("파울: "+L.foul,"bad");SND.sfx("bust");}
   else if(L.grp){toast(sname(g,D.sideOf(g,L.pi))+": "+(L.grp===1?"민무늬":"줄무늬"),"good");SND.sfx("good");}
   else if(L.pots.length){toast(L.pots.length>1?L.pots.length+"개!":L.pots[0]+"번 쏙","good");SND.sfx(L.pots.length>1?"bull":"good");}
@@ -238,11 +250,12 @@ function paintPlay(){
   $("ctl").classList.toggle("off",!can);$("pw").classList.toggle("off",!can);
   if(caught||hudG!==G.gid){
     hudG=G.gid;
-    $("hMode").textContent=MODEN[g.mode];
-    var two=g.mode==="8";$("hChips").className="chips"+(two?" two":"");
+    $("hMode").textContent=MODEN[g.mode]+(car(g.mode)?" · "+g.goal+"점":"");
+    var two=twoSide(g.mode);$("hChips").className="chips"+(two?" two":"");
     $("hChips").innerHTML=g.S.map(function(s,si){
       var t="";
-      if(two){if(!s.grp)t='<small>아직 안 정해짐</small>';else if(!D.left(g.b,s.grp).length)t=pill(8,!g.b[8]);else for(var k=s.grp===1?1:9,e=k+6;k<=e;k++)t+=pill(k,!g.b[k]);}
+      if(car(g.mode))t='<span><i class="cb" style="background:'+PV.color(si)+'"></i><b>'+s.pts+'</b><small>/'+g.goal+'점 · '+(s.inn+(si===g.cur&&!g.over?1:0))+'이닝</small></span>';
+      else if(two){if(!s.grp)t='<small>아직 안 정해짐</small>';else if(!D.left(g.b,s.grp).length)t=pill(8,!g.b[8]);else for(var k=s.grp===1?1:9,e=k+6;k<=e;k++)t+=pill(k,!g.b[k]);}
       else t='<b>'+s.m.reduce(function(x,k){return x+g.P[k].pots;},0)+'</b><small>개</small>';
       return '<div class="chip'+(s.m.indexOf(mine)>=0?" me":"")+(!g.over&&si===g.cur?" view":"")+(s.lost?" done":"")+'" style="--c:'+scolor(g,si)+'"><span class="n">'+g.S[si].m.map(function(k){return dnm(g.P[k].name,g.P[k].id);}).join(" · ")+'</span><span class="s">'+t+'</span></div>';
     }).join("");
@@ -251,6 +264,8 @@ function paintPlay(){
   var ft=$("fTurn"),h;
   if(!caught) h=ack&&!PV.busy()?"보내는 중…":"&nbsp;";
   else if(G.phase==="over") h='<span>판이 끝났습니다</span><button class="btn sm" id="bRes">결과 보기</button>';
+  else if(can&&g.mode==="4") h=(D.cueOf(g)?"노란":"흰")+" 공으로 빨간 공 둘을 맞히세요 · "+(D.cueOf(g)?"흰":"노란")+" 공은 파울";
+  else if(can&&g.mode==="3") h=(D.cueOf(g)?"노란":"흰")+" 공으로 두 공을 맞히세요 · 두 번째 공 전에 쿠션 3번";
   else if(can) h=g.hand?"흰 공을 끌어 옮길 수 있습니다"+(g.hand===2?" (줄 뒤쪽)":""):g.mode==="9"?D.legal(g)[0]+"번을 먼저 맞히세요":D.legal(g)[0]===8?"8번을 넣으면 이깁니다":!g.S[g.cur].grp?"아무 공이나 노리세요 (8번 빼고)":g.S[g.cur].grp===1?"민무늬 공을 노리세요":"줄무늬 공을 노리세요";
   else h=dnm(g.P[w].name,g.P[w].id)+"의 차례"+(mine<0?" (구경 중)":"");
   if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
@@ -265,15 +280,15 @@ function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls
 function doShot(p){
   if(!G||G.phase!=="play"||ack||PV.busy()||shown!==G.g.n) return;
   var g=G.g,mine=myPi();if(mine<0||D.who(g)!==mine||!PV.state().on) return;
-  var q=PV.input(p,spinA,spinB),bef=g.b.map(function(b){return b?b.slice():null;});
+  var q=PV.input(p,spinA,spinB,spinE),bef=g.b.map(function(b){return b?b.slice():null;}),ci=D.cueOf(g);
   if(g.hand&&q.cx!=null) bef[0]=[q.cx,q.cy];
   var gid=G.gid;ack={n:g.n+1,gid:gid,at:Date.now(),a:{t:"shot",n:g.n,ev:g.ev,in:q},tries:1};
   PV.setPower(0);aimKey="";$("spin").hidden=true;
-  brkNext=!!g.brk;PV.play(bef,q,.09,function(){if(!G||!G.g||G.gid!==gid)return;if(ack)ack.at=Date.now();paint();});
+  brkNext=!!g.brk;PV.play(bef,q,.09,function(){if(!G||!G.g||G.gid!==gid)return;if(ack)ack.at=Date.now();paint();},ci);
   room.act(ack.a);paint();
 }
 function sheetHTML(){
-  var g=G.g,mine=myPi(),h='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>넣은 공</th><th>최다 연속</th><th>파울</th><th>친 횟수</th></tr></thead><tbody>';
+  var g=G.g,mine=myPi(),cr=car(g.mode),h='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>'+(cr?"득점":"넣은 공")+'</th><th>최다 연속</th><th>파울</th><th>친 횟수</th></tr></thead><tbody>';
   D.ranking(g).forEach(function(r){g.S[r.si].m.forEach(function(k){var p=g.P[k];
     h+='<tr'+(k===mine?' class="me"':'')+'><td class="num">'+(g.over?r.rank:"-")+'</td><td class="nm"><span style="color:'+scolor(g,r.si)+'">●</span> '+dnm(p.name,p.id,1)+(p.out?' <small class="dim">나감</small>':'')+'</td><td class="big">'+p.pots+'</td><td class="num">'+p.best+'</td><td class="num">'+p.foul+'</td><td class="num">'+p.shots+'</td></tr>';});});
   return h+'</tbody></table></div>';
@@ -281,6 +296,7 @@ function sheetHTML(){
 function openSheet(final){
   sheetOpen=true;var g=G.g;
   $("mTitle").textContent=final?(g.win>=0?"승리 · "+sname(g,g.win):"판이 끝났습니다"):"점수표";
+  if(car(g.mode))$("mTitle").textContent+=" · "+g.S.map(function(s){return s.pts;}).join(" : ");
   $("mBody").innerHTML=(final&&g.why?'<p class="dim" style="margin-bottom:8px">'+esc(g.why)+'</p>':'')+sheetHTML();
   var b="";
   if(final){
@@ -302,7 +318,7 @@ function isTeam(g){return g.S.some(function(s){return s.m.length>1;});}
 function resultOf(g){var o={};D.ranking(g).forEach(function(r){g.S[r.si].m.forEach(function(k){var p=g.P[k];o[scid(p.id)]={r:r.rank,p:p.pots,b:p.best,f:p.foul,k:p.brk};});});return o;}
 function srvSync(){
   if(!SRV||!G||!G.g||G.solo) return;
-  var g=G.g,mine=myPi(); if(mine<0||isTeam(g)||humans(g)<2||scid().length<8) return;
+  var g=G.g,mine=myPi(); if(mine<0||isTeam(g)||humans(g)<2||scid().length<8||car(g.mode)) return;     /* 3구·4구는 서버에 아직 자리가 없어 기록하지 않음 */
   var key=G.code+":"+G.gid,s=sv;
   if(!s||s.key!==key){
     s=sv={key:key,secret:null,dead:false,done:false};
@@ -322,7 +338,7 @@ function srvQuit(){var s=sv;if(s&&s.secret&&!s.done&&G&&G.phase==="play"&&s.key=
 /* 봇하고만 한 판: 로그인한 사람은 결과를 올립니다(적은 포인트, 하루 상한) */
 function stats(p){return {pots:p.pots,best:p.best,foul:p.foul,brk:p.brk,shots:p.shots};}
 function srvPractice(){
-  if(!SRV||!acct||!G||!G.g||isTeam(G.g)||pracFor===G.gid) return;
+  if(!SRV||!acct||!G||!G.g||isTeam(G.g)||pracFor===G.gid||car(G.g.mode)) return;
   var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length<2) return;
   pracFor=G.gid;
   var lv=3,i,si=D.sideOf(g,mine),r=D.ranking(g).filter(function(x){return x.si===si;})[0];
@@ -393,7 +409,14 @@ PV.onEvent=function(n,v){if(n==="cue")SND.sfx("pcue");else if(n==="ball")SND.sfx
   function end(e,ok){if(act!==e.pointerId)return;act=null;var v=p;set(0);if(ok&&v>.04&&!el.classList.contains("off"))doShot((v-.04)/.96);}
   el.addEventListener("pointerup",function(e){end(e,true);});el.addEventListener("pointercancel",function(e){end(e,false);});
 })();
-function spinSet(a,b){spinA=a;spinB=b;["spDot","spDot2"].forEach(function(id){var d=$(id);d.style.left=50+a*36+"%";d.style.top=50-b*36+"%";});}
+/* 당점(a 옆, b 위아래)과 큐 각도(도). e 를 빼면 각도는 그대로 */
+function spinSet(a,b,deg){
+  spinA=a;spinB=b;["spDot","spDot2"].forEach(function(id){var d=$(id);d.style.left=50+a*36+"%";d.style.top=50-b*36+"%";});
+  if(deg!=null){deg=Math.max(0,Math.min(80,Math.round(deg)));spinE=deg?Math.round(Math.sin(deg*Math.PI/180)*1e5)/1e5:0;$("spE").value=deg;$("spEv").textContent=deg+"°"+(deg>=30?" · 마세":"");$("spAng").textContent=deg?deg+"°":"";
+    var r=deg*Math.PI/180,l=30;$("spCue").setAttribute("x1",(40-9*Math.cos(r)).toFixed(1));$("spCue").setAttribute("y1",(28-9*Math.sin(r)).toFixed(1));$("spCue").setAttribute("x2",(40-(9+l)*Math.cos(r)).toFixed(1));$("spCue").setAttribute("y2",(28-(9+l)*Math.sin(r)).toFixed(1));}
+  PV.setSpin(spinA,spinB,spinE);
+}
+on("spE","input",function(e){spinSet(spinA,spinB,+e.target.value);});
 (function(){
   var b=$("spBall"),on=false;
   function at(e){var r=b.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)/.36,y=-((e.clientY-r.top)/r.height-.5)/.36,l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}if(l<.12)x=y=0;spinSet(Math.round(x*100)/100,Math.round(y*100)/100);}
@@ -428,7 +451,7 @@ on("bCopy","click",function(){
 });
 on("fTurn","click",function(e){if(e.target.id==="bRes")openSheet(true);});
 on("bSpin","click",function(){if(!$("ctl").classList.contains("off"))$("spin").hidden=!$("spin").hidden;});
-on("spin","click",function(e){if(e.target.id==="spin"||e.target.id==="spOk")$("spin").hidden=true;else if(e.target.id==="spZero")spinSet(0,0);});
+on("spin","click",function(e){if(e.target.id==="spin"||e.target.id==="spOk")$("spin").hidden=true;else if(e.target.id==="spZero")spinSet(0,0,0);});
 on("bView","click",function(){var m=PV.mode()==="top"?"cue":"top";PV.setMode(m);store("g3p-view",m);viewLabel();});
 function viewLabel(){$("bView").textContent=PV.mode()==="top"?"큐 시점":"위에서";}
 on("bRec","click",recOpen);

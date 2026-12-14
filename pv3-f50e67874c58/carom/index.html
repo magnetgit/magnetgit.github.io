@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>3구·4구 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1214-snap">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1214-yut2">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1214-crash3">
+<link rel="stylesheet" href="carom.css?v=1214-carom">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>3구·4구</h1>
+    <p class="sub">구멍 없는 당구대에서 내 공으로 다른 공들을 맞히는 당구. 빨간 공 둘을 맞히는 4구와 쿠션 세 번의 3구(쓰리쿠션). 큐를 세워 휘어 치는 마세도 돼요. 2~8명(셋 이상이면 두 팀).</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>게임 종류</h2>
+      <div class="seg" id="oMode"><button data-v="4">4구</button><button data-v="3">3구</button></div>
+      <div id="oGoalW" hidden><h2>목표 점수</h2><div class="seg" id="oGoal"><button data-v="s"></button><button data-v="m"></button><button data-v="l"></button></div></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">점수표</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+    <div id="hBalls" class="hballs" hidden></div>
+  </header>
+  <div id="toast"></div>
+  <div id="pw" class="off" aria-label="당겨서 치기"><div id="pwIn"></div><span>당겨서<br>치기</span></div>
+  <footer id="foot">
+    <div id="ctl" class="off">
+      <button id="bView" class="btn sm ghost">큐 시점</button>
+      <button id="bL" class="btn sm" aria-label="왼쪽으로 조금">◀</button>
+      <button id="bSpin" aria-label="칠 곳과 큐 각도 고르기"><i id="spDot"></i><em id="spAng"></em></button>
+      <button id="bR" class="btn sm" aria-label="오른쪽으로 조금">▶</button>
+    </div>
+    <div id="fTurn"></div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+  <div id="spin" hidden><div class="spBox"><div id="spBall"><i id="spDot2"></i></div><p class="dim">공의 칠 곳(당점). 위는 밀어 치기, 아래는 끌어 치기, 옆은 회전</p>
+    <div class="spAng"><svg id="spSide" viewBox="0 0 60 40" aria-hidden="true"><line x1="0" y1="37.5" x2="60" y2="37.5" stroke="#5a8" stroke-width="3"/><circle cx="40" cy="28" r="9" fill="#eee"/><line id="spCue" x1="31" y1="28" x2="1" y2="28" stroke="#d9b680" stroke-width="3" stroke-linecap="round"/></svg>
+      <label><span>큐 각도 <b id="spEv">0°</b></span><input type="range" id="spE" min="0" max="80" step="1" value="0" aria-label="큐 각도"></label></div>
+    <p class="dim" id="spTip">큐를 세우고(30° 넘게) 옆을 치면 공이 휘어 가요(마세). 겨눌 때 휘는 길이 보여요.</p><div class="row"><button id="spZero" class="btn sm ghost">가운데</button><button id="spOk" class="btn sm pri">됐어요</button></div></div></div>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="cue">큐</button><button data-t="table">당구대</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim lkNote">큐·당구대는 포켓볼과 같이 써요</span><button id="lkThrow" class="btn sm ghost">쳐 보기</button><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1208-0941";</script>
+<script src="phys.js?v=1214-carom"></script>
+<script src="engine.js?v=1214-carom2"></script>
+<script src="bot.js?v=1214-carom"></script>
+<script src="../g3kit/net.js?v=1214-crash3"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1214-snap"></script>
+<script src="../g3kit/snd.js?v=1208-0217"></script>
+<script src="bgm.js?v=1214-carom"></script>
+<script src="../g3kit/stickers.js?v=1208-0217"></script>
+<script src="../g3kit/deco.js?v=1214-snap"></script>
+<script src="../g3kit/chat.js?v=1214-ops"></script>
+<script src="trail.js?v=1214-carom"></script>
+<script src="cue.js?v=1214-carom"></script>
+<script src="../g3kit/gpu.js?v=1209-gpu"></script>
+<script src="../g3kit/ballfx.js?v=1209-bfx"></script>
+<script src="view.js?v=1214-carom"></script>
+<script src="game.js?v=1214-carom2"></script>
+<script src="../g3kit/acct.js?v=1214-yutcarom"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"carom",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1214-yutcarom"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"carom"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+</body>
+</html>
