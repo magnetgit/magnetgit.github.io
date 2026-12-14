@@ -13,6 +13,7 @@ function clear(b,x1,y1,x2,y2,skipA,skipB){
 /* 구멍에서 공을 넣으려 겨눌 자리(입구 안쪽) */
 var AIM=PH.POCK.map(function(p){return p[0]?[p[0]*.975,p[1]*.955]:[0,p[1]*.98];});
 function cands(g){
+  if(D.carom(g.mode)) return [];
   var b=g.b,ok=D.legal(g),out=[],cue=b[0],sp=cue?[cue]:[];
   ok.forEach(function(t){
     var o=b[t];if(!o)return;
@@ -47,7 +48,42 @@ function value(g,q){
   v+=(h.cur===si?22:-14)*Math.min(1.5,best);
   return v;
 }
+/* 3구·4구 봇: 사방으로 여러 세기·회전으로 쳐 보고(PH.run), 점수가 나는 샷 가운데 조금 빗나가도 점수가 나는 것을 고릅니다 */
+var CERR={1:.035,2:.016,3:.007},CTRY={1:140,2:380,3:800};
+function planCarom(g,lv,rnd){
+  D.table(g);
+  var ci=D.cueOf(g),b=g.b,list=[],P={out:null},i,best=null,bv=-1e9,k=0,phase=0,good=[],ref=0,N=CTRY[lv]||420;
+  var tg=D.legal(g),c=b[ci];
+  for(i=0;i<N;i++){
+    var t;
+    if(i%3===0&&tg.length){var o=b[tg[i/3%tg.length|0]],cut=(rnd()-.5)*1.9*R*2,ex=o[0]-c[0],ey=o[1]-c[1],l=Math.sqrt(ex*ex+ey*ey)||1;t=Math.atan2(ey+ex/l*cut,ex-ey/l*cut);}   /* 목적구를 두께를 바꿔 가며 */
+    else t=rnd()*6.2832;
+    var q={dx:Math.cos(t),dy:Math.sin(t),p:.25+rnd()*.55,a:(rnd()-.5)*1.6,b:(rnd()-.5)*1.2};
+    if(lv===3&&rnd()<.08){q.e=.5+rnd()*.4;q.a=(rnd()<.5?-1:1)*(.5+rnd()*.4);}                                /* 가끔 마세 */
+    list.push(PH.clampIn(q));
+  }
+  function val(q){var r=PH.run(b,q,ci),j=D.judge(g.mode,ci,r.seq);return j.score?100:j.foul?-60:(j.hit?2:0)+(g.mode==="3"&&j.hit>1?j.at:0);}
+  function turn(q,a){var c2=Math.cos(a),s2=Math.sin(a);return PH.clampIn(Object.assign({},q,{dx:q.dx*c2-q.dy*s2,dy:q.dx*s2+q.dy*c2}));}
+  P.step=function(){
+    if(P.out) return true;
+    if(phase===0){
+      if(k<list.length){var q=list[k++],v=val(q);if(v>=100)good.push({q:q,v:v});else if(v>bv){bv=v;best=q;}return false;}
+      phase=1;good=good.slice(0,lv===1?4:12);return false;
+    }
+    if(phase===1&&ref<good.length){                                                   /* 조금 빗나가도 되는지 */
+      var x=good[ref++],e=CERR[lv]*1.4;x.v+=(val(turn(x.q,e))>=100?30:0)+(val(turn(x.q,-e))>=100?30:0)+(val(Object.assign({},x.q,{p:x.q.p*1.06}))>=100?20:0);
+      return false;
+    }
+    good.forEach(function(x){if(x.v>bv){bv=x.v;best=x.q;}});
+    best=best||PH.clampIn({dx:1,dy:0,p:.4});
+    var n=(rnd()+rnd()+rnd()+rnd()-2)*1.7*CERR[lv];
+    P.out=PH.clampIn(Object.assign({},turn(best,n),{p:best.p*(1+(rnd()-.5)*CERR[lv]*6)}));return true;
+  };
+  return P;
+}
 function plan(g,lv,rnd){
+  if(D.carom(g.mode)) return planCarom(g,lv,rnd);
+  D.table(g);R=PH.R;
   var list=[],i,P={out:null};
   function place(q,c){if(c.cx!=null){q.cx=c.cx;q.cy=c.cy;}else if(g.hand){var f=g.hand===1&&g.b[0]&&PH.canPlace(g.b,g.b[0][0],g.b[0][1],false)?g.b[0]:PH.freeSpot(g.b);q.cx=f[0];q.cy=f[1];}return q;}
   if(g.brk){

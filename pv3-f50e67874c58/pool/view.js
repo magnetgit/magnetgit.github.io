@@ -2,11 +2,11 @@
    무늬는 ../assets/pool 의 그림을 쓰고, 못 받으면 코드로 만든 무늬로 대신합니다(?noassets 로 확인). 물리 (x,y) → 3D (x, 높이, -y) */
 (function(){
 "use strict";
-var T=null,P=window.PPHYS,R=P.R,ren,scene,cam,cv,W=1,H=1,dirty=true,lastT=0;
+var T=null,P=window.PPHYS,R=P.R,R0=P.R,kind="pool",tables={},ren,scene,cam,cv,W=1,H=1,dirty=true,lastT=0;
 var pad={top:90,bot:110,side:64},mode="top",camPos=null,camAt=null,wantPos=null,wantAt=null;
-var balls=[],q=[],tex_=[],cue,tMats={},guide={},rings=[],fxOn=false,fxT=0,bed;
+var balls=[],q=[],tex_=[],cue,curve,tMats={},guide={},rings=[],fxOn=false,fxT=0,bed;
 var sim=null,fall=[],potFx=null,potT=0;
-var aim={on:false,hand:0,b:null,dx:1,dy:0,p:0,legal:[],ox:0,oy:0};
+var aim={on:false,hand:0,b:null,dx:1,dy:0,p:0,legal:[],bad:[],ox:0,oy:0,ci:0,a:0,sb:0,e:0};
 var look={ball:"classic",cue:"classic",table:"classic"},shot={ball:"classic",cue:"classic"};
 var COL=["#f4f1e6","#f0c02c","#2456b8","#d2312c","#5c3a92","#ee7b22","#1f8a4c","#8c2230","#1d1d20"];
 
@@ -55,6 +55,14 @@ function ballTex(i,k){
     if(i===6||i===9)x.fillRect(u-7,76,14,2.4);});
   return tex(c);
 }
+/* 3구·4구 공: 0 흰 공, 1 노란 공, 2·3 빨간 공. 도는 것이 보이게 작은 점을 찍음 */
+var CARC=["#f4f1e6","#f2c21b","#d2232a","#d2232a"],CARD=["#d2312c","#b0261c","#fff6ea","#fff6ea"];
+function caromTex(i){
+  var c=canvas(256,128),x=c.getContext("2d");x.fillStyle=CARC[i];x.fillRect(0,0,256,128);
+  var g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,"rgba(255,255,255,.08)");g.addColorStop(1,"rgba(0,0,0,.08)");x.fillStyle=g;x.fillRect(0,0,256,128);
+  x.fillStyle=CARD[i];[[64,64],[192,64],[128,6],[0,64],[128,64],[256,64],[128,122]].forEach(function(p){x.beginPath();x.arc(p[0],p[1],3.2,0,7);x.fill();});
+  return tex(c);
+}
 function blobTex(){var c=canvas(64,64),x=c.getContext("2d"),g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,"rgba(0,0,0,.62)");g.addColorStop(.55,"rgba(0,0,0,.3)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return tex(c);}
 function clothTex(k){
   var d=TABLES[k]||TABLES.classic,c=canvas(1024,512),x=c.getContext("2d"),r=rng(9),i;
@@ -79,6 +87,8 @@ function build(){
   var fl=new T.Mesh(new T.PlaneGeometry(16,16),std({map:floorTex(),roughness:.9}));fl.rotation.x=-Math.PI/2;fl.position.y=-.8;scene.add(fl);
   /* 바닥 천 */
   tMats.cloth=std({roughness:.95});tMats.rail=std({roughness:.9});tMats.wood=std({roughness:.4});tMats.mark=bas({color:"#e8dcc0"});
+  P.use("carom");tables.carom=caromTable();P.use("pool");
+  var tg=tables.pool=new T.Group();scene.add(tg);var scene_=scene;scene=tg;
   bed=new T.Mesh(new T.PlaneGeometry(HX*2+.12,HY*2+.12),tMats.cloth);bed.rotation.x=-Math.PI/2;scene.add(bed);
   var dark=bas({color:"#050405"}),under=new T.Mesh(new T.PlaneGeometry(HX*2+.3,HY*2+.3),dark);under.rotation.x=-Math.PI/2;under.position.y=-.06;scene.add(under);
   P.POCK.forEach(function(p){var m=new T.Mesh(new T.CircleGeometry(p[0]?.064:.055,32),dark);m.rotation.x=-Math.PI/2;m.position.set(p[0],.0015,-p[1]);scene.add(m);});
@@ -102,6 +112,7 @@ function build(){
   function dm(x,y){var m=new T.Mesh(new T.CircleGeometry(.0085,12),tMats.mark);m.rotation.x=-Math.PI/2;m.position.set(x,.0492,-y);scene.add(m);}
   [-1,1].forEach(function(u){[-1,1].forEach(function(s){var g=new T.Mesh(new T.CylinderGeometry(.07,.05,.7,16),tMats.wood);g.position.set(u*(HX-.12),-.45,s*(HY-.1));scene.add(g);});});
   var sk=new T.Mesh(new T.BoxGeometry(HX*2+.16,.16,HY*2+.16),tMats.wood);sk.position.y=-.15;scene.add(sk);
+  scene=scene_;
   /* 공 */
   var geo=new T.SphereGeometry(R,32,20),bt=blobTex();
   for(i=0;i<16;i++){
@@ -114,6 +125,7 @@ function build(){
   cue=new T.Group();window.PCUE.init(T,cue,pic);cue.visible=false;scene.add(cue);
   /* 조준선: 얇은 판 */
   function bar(c,o){var m=new T.Mesh(new T.PlaneGeometry(1,.0055),bas({color:c,transparent:true,opacity:o,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;var g=new T.Group();g.add(m);scene.add(g);g.userData.m=m;return g;}
+  curve=new T.Line(new T.BufferGeometry().setAttribute("position",new T.BufferAttribute(new Float32Array(3*400),3)),new T.LineBasicMaterial({color:"#ffffff",transparent:true,opacity:.9,depthTest:false}));curve.visible=false;curve.renderOrder=6;curve.frustumCulled=false;scene.add(curve);
   guide.a=bar("#fff",.85);guide.o=bar("#ffe27a",.95);guide.c=bar("#fff",.45);
   guide.g=new T.Mesh(new T.RingGeometry(R*.88,R,32),bas({color:"#fff",transparent:true,opacity:.9,depthTest:false}));guide.g.rotation.x=-Math.PI/2;guide.g.visible=false;guide.g.renderOrder=5;scene.add(guide.g);
   guide.k=new T.Mesh(new T.PlaneGeometry(P.HX/2,P.HY*2),bas({color:"#fff",transparent:true,opacity:.09,depthWrite:false}));guide.k.rotation.x=-Math.PI/2;guide.k.position.set(-P.HX*.75,.003,0);guide.k.visible=false;scene.add(guide.k);
@@ -125,11 +137,40 @@ function build(){
   camPos=new T.Vector3(0,3,1);camAt=new T.Vector3();wantPos=camPos.clone();wantAt=new T.Vector3();
   paintBalls();paintTable();paintCue();
 }
+/* 3구·4구 당구대: 구멍 없는 네모, 쿠션은 곧은 막대, 틀에 포인트(점) 7·3 개 */
+function caromTable(){
+  var g=new T.Group(),HX=P.HX,HY=P.HY,dark=bas({color:"#050405"});g.visible=false;scene.add(g);
+  var b=new T.Mesh(new T.PlaneGeometry(HX*2+.1,HY*2+.1),tMats.cloth);b.rotation.x=-Math.PI/2;g.add(b);
+  var u=new T.Mesh(new T.PlaneGeometry(HX*2+.3,HY*2+.3),dark);u.rotation.x=-Math.PI/2;u.position.y=-.06;g.add(u);
+  var cw=.05,ch=.044;
+  [-1,1].forEach(function(s){
+    var m=new T.Mesh(new T.BoxGeometry(HX*2+cw*2,ch,cw),tMats.rail);m.position.set(0,ch/2,-s*(HY+cw/2));g.add(m);
+    var n=new T.Mesh(new T.BoxGeometry(cw,ch,HY*2),tMats.rail);n.position.set(s*(HX+cw/2),ch/2,0);g.add(n);
+  });
+  var ox=HX+.17,oy=HY+.17,ix=HX+.045,iy=HY+.045,rr=.06,fr=new T.Shape();
+  fr.moveTo(-ox+rr,-oy);fr.lineTo(ox-rr,-oy);fr.absarc(ox-rr,-oy+rr,rr,-Math.PI/2,0,false);fr.lineTo(ox,oy-rr);fr.absarc(ox-rr,oy-rr,rr,0,Math.PI/2,false);fr.lineTo(-ox+rr,oy);fr.absarc(-ox+rr,oy-rr,rr,Math.PI/2,Math.PI,false);fr.lineTo(-ox,-oy+rr);fr.absarc(-ox+rr,-oy+rr,rr,Math.PI,Math.PI*1.5,false);
+  var h=new T.Path();h.moveTo(-ix,-iy);h.lineTo(-ix,iy);h.lineTo(ix,iy);h.lineTo(ix,-iy);h.closePath();fr.holes.push(h);
+  var f=new T.Mesh(new T.ExtrudeGeometry(fr,{depth:.12,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2,curveSegments:12}),tMats.wood);f.rotation.x=-Math.PI/2;f.position.y=-.072;g.add(f);
+  function dm(x,y){var m=new T.Mesh(new T.CircleGeometry(.0085,12),tMats.mark);m.rotation.x=-Math.PI/2;m.position.set(x,.0552,-y);g.add(m);}
+  for(var i=-3;i<=3;i++)[-1,1].forEach(function(s){dm(i*HX/4,s*(HY+.11));});
+  [-1,0,1].forEach(function(k){[-1,1].forEach(function(s){dm(s*(HX+.11),k*HY/2);});});
+  [-1,1].forEach(function(a){[-1,1].forEach(function(s){var l=new T.Mesh(new T.CylinderGeometry(.07,.05,.7,16),tMats.wood);l.position.set(a*(HX-.12),-.45,s*(HY-.1));g.add(l);});});
+  var sk=new T.Mesh(new T.BoxGeometry(HX*2+.2,.16,HY*2+.2),tMats.wood);sk.position.y=-.15;g.add(sk);
+  return g;
+}
+/* 당구대 바꾸기: "pool" / "carom" */
+function setTable(k){
+  k=k==="carom"?"carom":"pool";if(k===kind&&P.kind===k)return;kind=k;P.use(k);R=P.R;
+  tables.pool.visible=k==="pool";tables.carom.visible=k==="carom";
+  var sc=R/R0;balls.forEach(function(b,i){b.scale.setScalar(sc);b.userData.sh.scale.setScalar(sc);rings[i].scale.setScalar(sc);});guide.g.scale.setScalar(sc);
+  paintBalls();aimCam(true);dirty=true;
+}
 function paintBalls(){
   var d=BALLS[look.ball];
   var k=look.ball;
   var bx=d.fx||[];
-  balls.forEach(function(b,i){var m=b.material,n="ball/"+k+"/"+i;m.metalness=d.metal?.15:.02;if(window.G3BALLFX)G3BALLFX.set(m,bx[0],bx[1],bx[2],bx[3]);if(!has(n))setMap(m,ballTex(i,k));pic(n,function(t){if(look.ball===k)setMap(m,t);});});
+  if(kind==="carom"){balls.forEach(function(b,i){var m=b.material;m.metalness=.02;if(window.G3BALLFX)G3BALLFX.set(m);if(i<4)setMap(m,caromTex(i));});dirty=true;return;}
+  balls.forEach(function(b,i){var m=b.material,n="ball/"+k+"/"+i;m.metalness=d.metal?.15:.02;if(window.G3BALLFX)G3BALLFX.set(m,bx[0],bx[1],bx[2],bx[3]);if(!has(n))setMap(m,ballTex(i,k));pic(n,function(t){if(look.ball===k&&kind==="pool")setMap(m,t);});});
   dirty=true;
 }
 function paintTable(){
@@ -189,31 +230,52 @@ function layout(){
   ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();aimCam(true);
 }
 /* ── 조준 ── */
-function cuePos(){return aim.hand?[aim.ox,aim.oy]:aim.b&&aim.b[0];}
+function cuePos(){return aim.hand?[aim.ox,aim.oy]:aim.b&&aim.b[aim.ci];}
 function showBar(g,x,y,dx,dy,len){var m=g.userData.m;m.visible=len>.005;m.scale.x=len;m.position.x=len/2;g.position.set(x,R,-y);g.rotation.y=Math.atan2(dy,dx);}
 function paintAim(){
   if(!ren) return;
   var on=aim.on&&!sim,c=on&&cuePos(),i;
-  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
+  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;curve.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
   for(i=0;i<16;i++)rings[i].visible=false;
   if(!sim)cue.visible=!!on;
   dirty=true;
   if(!c) return;
   if(aim.hand){put(0,c[0],c[1]);guide.h.position.set(c[0],.0035,-c[1]);}
   aim.legal.forEach(function(k){var b=aim.b[k];if(b&&rings[k]){rings[k].visible=true;rings[k].position.set(b[0],.0028,-b[1]);}});
-  var r=P.ray(aim.b,c[0],c[1],aim.dx,aim.dy,-1);
-  showBar(guide.a,c[0]+aim.dx*R,c[1]+aim.dy*R,aim.dx,aim.dy,Math.max(0,r.d-R*2));
-  guide.g.visible=true;guide.g.position.set(r.x,R,-r.y);
-  var bad=r.ball&&aim.legal.length&&aim.legal.indexOf(r.ball)<0;
+  var r=P.ray(aim.b,c[0],c[1],aim.dx,aim.dy,-1,aim.ci),ex=null;
+  if(aim.e>.01){
+    /* 큐를 세웠으면 휘어 가는 길을 미리 보여 줌(처음 닿는 곳까지, 지금 당긴 세기 · 안 당겼으면 중간 세기) */
+    var bb=aim.b.map(function(b){return b?b.slice():null;});bb[aim.ci]=c.slice();
+    var pv=P.preview(bb,P.clampIn({dx:aim.dx,dy:aim.dy,p:aim.p>.04?aim.p:.5,a:aim.a,b:aim.sb,e:aim.e}),aim.ci,1.8),L=pv.pts.length,e=pv.pts[L-1];
+    showCurve(pv.pts);guide.a.userData.m.visible=false;
+    r={x:e[0],y:e[1],bi:pv.hit==null?-2:pv.hit};
+    if(r.bi>=0){var ob=aim.b[r.bi],q=Math.hypot(ob[0]-e[0],ob[1]-e[1])||1;r.nx=(ob[0]-e[0])/q;r.ny=(ob[1]-e[1])/q;var p=pv.pts[Math.max(0,L-3)],m=Math.hypot(e[0]-p[0],e[1]-p[1])||1;ex=[(e[0]-p[0])/m,(e[1]-p[1])/m];}
+  }else{
+    curve.visible=false;
+    showBar(guide.a,c[0]+aim.dx*R,c[1]+aim.dy*R,aim.dx,aim.dy,Math.max(0,r.d-R*2));
+  }
+  guide.g.visible=r.bi!==-2;guide.g.position.set(r.x,R,-r.y);
+  var bad=r.bi>=0&&(aim.bad.indexOf(r.bi)>=0||(!aim.bad.length&&aim.legal.length&&aim.legal.indexOf(r.bi)<0));
   guide.g.material.color.set(bad?"#ff6a5e":"#ffffff");guide.o.userData.m.material.color.set(bad?"#ff6a5e":"#ffe27a");
-  if(r.ball){
-    var o=aim.b[r.ball],cut=aim.dx*r.nx+aim.dy*r.ny,s=aim.dx*-r.ny+aim.dy*r.nx;
+  if(r.bi>=0){
+    var o=aim.b[r.bi],dx=ex?ex[0]:aim.dx,dy=ex?ex[1]:aim.dy,cut=dx*r.nx+dy*r.ny,s=dx*-r.ny+dy*r.nx;
     showBar(guide.o,o[0]+r.nx*R,o[1]+r.ny*R,r.nx,r.ny,.06+.3*cut);
     if(Math.abs(s)>.03){var k=s>0?1:-1;showBar(guide.c,r.x,r.y,-r.ny*k,r.nx*k,.05+.2*Math.abs(s));}
   }
-  putCue(c,aim.dx,aim.dy,.012+aim.p*.24);
+  putCue(c,aim.dx,aim.dy,.012+aim.p*.24,aim.e,aim.a,aim.sb);
 }
-function putCue(c,dx,dy,back){cue.position.set(c[0]-dx*(R+back),R+.006,-(c[1]-dy*(R+back)));cue.rotation.set(0,Math.atan2(dy,dx),0);cue.rotateZ(-.075);cue.visible=true;}
+var CV=new Float32Array(3*400);
+function showCurve(pts){
+  var n=Math.min(400,pts.length),a=curve.geometry.attributes.position;
+  for(var i=0;i<n;i++){CV[i*3]=pts[i][0];CV[i*3+1]=R*.35;CV[i*3+2]=-pts[i][1];}
+  a.array.set(CV);a.needsUpdate=true;curve.geometry.setDrawRange(0,n);curve.geometry.computeBoundingSphere();curve.visible=true;
+}
+/* 큐 놓기. e = 세운 정도 sin(각도), a·b = 당점(옆·위아래). 끝이 공의 당점에 닿게 놓습니다 */
+function putCue(c,dx,dy,back,e,a,b){
+  var th=Math.max(.075,Math.asin(Math.min(.985,e||0))),S=Math.sin(th),C=Math.cos(th),k=R*.45,o=R+back;a=a||0;b=b||0;
+  var x=c[0]-dx*C*o+a*k*dy+b*k*dx*S,y=R+S*o+b*k*C,z=-(c[1]-dy*C*o-a*k*dx+b*k*dy*S);
+  cue.position.set(x,y+(th<=.076?.006:0),z);cue.rotation.set(0,Math.atan2(dy,dx),0);cue.rotateZ(-th);cue.visible=true;
+}
 function setDir(dx,dy){var l=Math.hypot(dx,dy);if(l<1e-6)return;aim.dx=dx/l;aim.dy=dy/l;paintAim();if(mode==="cue")aimCam();}
 function turn(a){var c=Math.cos(a),s=Math.sin(a);setDir(aim.dx*c-aim.dy*s,aim.dx*s+aim.dy*c);}
 var ray_=null,pt={on:false};
@@ -264,7 +326,7 @@ function stepSim(now,dt){
   var s=sim.s,i,e;
   if(sim.pre>0){                                    /* 큐를 당겼다 치는 짧은 동작 */
     sim.pre-=dt;var k=Math.max(0,sim.pre/sim.pre0),back=k>.25?.02+sim.in.p*.24*Math.min(1,(1-k)/.75*1.2):(.02+sim.in.p*.24)*(k/.25);
-    putCue(sim.c,sim.in.dx,sim.in.dy,back);
+    putCue(sim.c,sim.in.dx,sim.in.dy,back,sim.in.e,sim.in.a,sim.in.b);
     if(sim.pre<=0){ev("cue",sim.in.p);sim.hideAt=now+260;}
     return;
   }
@@ -277,7 +339,7 @@ function stepSim(now,dt){
   while(s.fell&&s.fell.length){e=s.fell.shift();if(potFx.material.map){potFx.material.color.set(CUES[shot.cue].aura||BALLS[shot.ball].trail||"#fff");potT=.6;potFx.visible=true;potFx.position.set(P.POCK[e[1]][0],.055,-P.POCK[e[1]][1]);}fall.push({i:e[0],k:e[1],t:0,x:s.x[e[0]],y:s.y[e[0]]});}
   var mx=[0,0,0];s.hits.forEach(function(h){mx[h[0]]=Math.max(mx[h[0]],h[1]);});s.hits.length=0;
   if(mx[0]>.12)ev("ball",Math.min(1,mx[0]/4));if(mx[1]>.25)ev("rail",Math.min(1,mx[1]/4));if(mx[2])ev("pot",1);
-  if(s.on[0]){if(sim.tx!=null)window.PTRAIL.emit(shot.ball,sim.tx,sim.ty,s.x[0],s.y[0]);sim.tx=s.x[0];sim.ty=s.y[0];}
+  var ci=s.ci;if(s.on[ci]){if(sim.tx!=null)window.PTRAIL.emit(kind==="carom"?"classic":shot.ball,sim.tx,sim.ty,s.x[ci],s.y[ci]);sim.tx=s.x[ci];sim.ty=s.y[ci];}
   if(s.done&&!fall.length){if(!sim.end)sim.end=now;if(now-sim.end>250){var cb=sim.cb,res=P.result(s);sim=null;cue.visible=false;if(cb)cb(res);}}
 }
 function frame(now){
@@ -295,7 +357,7 @@ function frame(now){
 }
 var PV={
   frames:0,onEvent:null,BALLS:BALLS,CUES:CUES,TABLES:TABLES,COL:COL,
-  color:function(i){return ballColor(BALLS[look.ball],i);},
+  color:function(i){return kind==="carom"?CARC[i]||"#fff":ballColor(BALLS[look.ball],i);},
   init:function(el){
     cv=el;
     return import("three").then(function(m){
@@ -311,7 +373,7 @@ var PV={
   setBalls:function(b){if(ren&&!sim)setBalls(b);},
   /* 조준 켜기. o: {b 공 자리, hand 0/1/2, legal 맞혀도 되는 공} */
   aimOn:function(o){
-    aim.on=true;aim.b=o.b;aim.hand=o.hand;aim.legal=o.legal;aim.p=0;pt={on:false};
+    aim.on=true;aim.b=o.b;aim.hand=o.hand;aim.legal=o.legal;aim.bad=o.bad||[];aim.ci=o.ci|0;aim.p=0;pt={on:false};
     if(aim.hand){var c=aim.b[0],f=c&&P.canPlace(aim.b,c[0],c[1],aim.hand===2)?c:P.freeSpot(aim.b);aim.ox=f[0];aim.oy=f[1];}
     /* 처음 방향: 칠 수 있는 공 중 가장 가까운 것 */
     var p=cuePos(),bd=99,t=null;o.legal.forEach(function(k){var b=o.b[k];if(b){var d=Math.hypot(b[0]-p[0],b[1]-p[1]);if(d<bd){bd=d;t=b;}}});
@@ -319,14 +381,17 @@ var PV={
   },
   aimOff:function(){if(!aim.on)return;aim.on=false;pt={on:false};paintAim();aimCam();},
   setPower:function(p){aim.p=p;if(aim.on)paintAim();},
+  /* 당점과 큐 각도: a 옆, b 위아래, e = sin(각도) */
+  setSpin:function(a,b,e){aim.a=a||0;aim.sb=b||0;aim.e=e||0;if(aim.on)paintAim();},
+  setTable:function(k){if(ren)setTable(k);else{kind=k==="carom"?"carom":"pool";P.use(kind);R=P.R;}},table:function(){return kind;},
   turn:function(a){if(aim.on&&!sim)turn(a);},
   setDir:function(x,y){if(aim.on&&!sim)setDir(x,y);},
   /* 지금 겨눈 값 */
-  input:function(p,a,b){var o={dx:aim.dx,dy:aim.dy,p:p,a:a,b:b};if(aim.hand){o.cx=aim.ox;o.cy=aim.oy;}return P.clampIn(o);},
+  input:function(p,a,b,e){var o={dx:aim.dx,dy:aim.dy,p:p,a:a,b:b,e:e};if(aim.hand){o.cx=aim.ox;o.cy=aim.oy;}return P.clampIn(o);},
   busy:function(){return !!sim;},
-  play:function(bef,in_,pre,cb){
+  play:function(bef,in_,pre,cb,ci){
     if(!ren){cb();return;}
-    aim.on=false;pt={on:false};fall=[];window.PTRAIL.start();setBalls(bef);sim={s:P.make(bef,in_),in:in_,acc:0,pre:pre,pre0:pre,c:bef[0].slice(),cb:cb};
+    ci=ci|0;aim.on=false;pt={on:false};fall=[];window.PTRAIL.start();setBalls(bef);sim={s:P.make(bef,in_,ci),in:in_,acc:0,pre:pre,pre0:pre,c:bef[ci].slice(),cb:cb};
     paintAim();aimCam();dirty=true;
   },
   files:function(){return Object.keys(got).filter(has);},
