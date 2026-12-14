@@ -241,7 +241,9 @@ function aliveTick(){
 }
 function aliveCheck(){
   try{
-    var d=JSON.parse(ls(ALIVE)||"null");localStorage.removeItem(ALIVE);
+    var d=JSON.parse(ls(ALIVE)||"null");
+    if(d&&d.t&&Date.now()-d.t<10e3)return;   /* 다른 탭에서 판이 진행 중(3초마다 표시를 고침): 건드리지 않음 */
+    localStorage.removeItem(ALIVE);
     if(!d||!d.g||!(Date.now()-d.t<30*60e3))return;
     errPut(d.h?"Page ended during a game while in background (closed by system or browser)":"Page ended abnormally during a game (tab crash, out of memory or forced close)",
       "abnormal-end previous visit","",{game:String(d.g).slice(0,12),screen:"game",ver:String(d.v||"").slice(0,30)||undefined});
