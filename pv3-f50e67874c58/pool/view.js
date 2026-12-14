@@ -130,6 +130,11 @@ function build(){
   guide.g=new T.Mesh(new T.RingGeometry(R*.88,R,32),bas({color:"#fff",transparent:true,opacity:.9,depthTest:false}));guide.g.rotation.x=-Math.PI/2;guide.g.visible=false;guide.g.renderOrder=5;scene.add(guide.g);
   guide.k=new T.Mesh(new T.PlaneGeometry(P.HX/2,P.HY*2),bas({color:"#fff",transparent:true,opacity:.09,depthWrite:false}));guide.k.rotation.x=-Math.PI/2;guide.k.position.set(-P.HX*.75,.003,0);guide.k.visible=false;scene.add(guide.k);
   guide.h=new T.Mesh(new T.RingGeometry(R*1.5,R*1.75,32),bas({color:"#ffe27a",transparent:true,opacity:.9,depthWrite:false}));guide.h.rotation.x=-Math.PI/2;guide.h.visible=false;scene.add(guide.h);
+  /* 당점 시점 표시: 칠 수 있는 테두리(빗나가지 않는 한계)와 당점 점. 공 크기(R)에 맞춰 paintSpin 이 놓음 */
+  var rp=[];for(i=0;i<=48;i++)rp.push(new T.Vector3());
+  guide.sr=new T.LineLoop(new T.BufferGeometry().setFromPoints(rp),new T.LineBasicMaterial({color:"#ffe27a",transparent:true,opacity:.85}));guide.sr.visible=false;guide.sr.renderOrder=7;scene.add(guide.sr);
+  guide.sx=new T.LineSegments(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:"#ffffff",transparent:true,opacity:.45}));guide.sx.visible=false;scene.add(guide.sx);
+  guide.sd=new T.Mesh(new T.SphereGeometry(1,16,12),bas({color:"#e8262a"}));guide.sd.visible=false;guide.sd.renderOrder=8;scene.add(guide.sd);
   /* 흰 공이 지나간 자리의 효과 (trail.js) */
   window.PTRAIL.init(T,scene,R);
   /* 공이 들어갈 때 구멍에서 은은하게 퍼지는 고리(번쩍이지 않게) */
@@ -201,7 +206,12 @@ var off={x:0,y:0},wantOff={x:0,y:0};
 function aimCam(snap){
   if(!ren) return;
   var c=aim.on&&cuePos();
-  if(mode==="cue"&&c){
+  if(mode==="spin"&&c){
+    /* 당점 시점: 수구 바로 뒤, 조금 왼쪽 위에서 공의 뒷면(칠 면)과 세운 큐가 함께 보이게 */
+    var k=R/.028575,dd=(W<H?.46:.36)*k,sx=aim.dy,sy=-aim.dx;
+    wantPos.set(c[0]-aim.dx*dd-sx*.1*k,R+.15*k,-(c[1]-aim.dy*dd-sy*.1*k));wantAt.set(c[0],R+.01*k,-c[1]);
+    wantOff={x:pad.side/2,y:(pad.bot-pad.top)/2};
+  }else if(mode==="cue"&&c){
     var d=W<H?1.15:.8;wantPos.set(c[0]-aim.dx*d,W<H?.62:.45,-(c[1]-aim.dy*d));wantAt.set(c[0]+aim.dx*.45,0,-(c[1]+aim.dy*.45));
     wantOff={x:pad.side/2,y:(pad.bot-pad.top)/2};
   }else if(mode==="showcue"&&c){                     /* 꾸미기 화면의 큐 칸: 손잡이가 크게 보이게 */
@@ -218,7 +228,7 @@ function aimCam(snap){
   dirty=true;
 }
 function moveCam(dt){
-  var k=1-Math.exp(-dt*(mode==="cue"&&aim.on?14:6));
+  var k=1-Math.exp(-dt*((mode==="cue"||mode==="spin")&&aim.on?14:6));
   if(camPos.distanceTo(wantPos)+camAt.distanceTo(wantAt)+(Math.abs(off.x-wantOff.x)+Math.abs(off.y-wantOff.y))/400>.002){camPos.lerp(wantPos,k);camAt.lerp(wantAt,k);off.x+=(wantOff.x-off.x)*k;off.y+=(wantOff.y-off.y)*k;dirty=true;}
 }
 function applyCam(){
@@ -235,7 +245,7 @@ function showBar(g,x,y,dx,dy,len){var m=g.userData.m;m.visible=len>.005;m.scale.
 function paintAim(){
   if(!ren) return;
   var on=aim.on&&!sim,c=on&&cuePos(),i;
-  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;curve.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
+  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;curve.visible=false;guide.sr.visible=guide.sd.visible=guide.sx.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
   for(i=0;i<16;i++)rings[i].visible=false;
   if(!sim)cue.visible=!!on;
   dirty=true;
@@ -262,7 +272,41 @@ function paintAim(){
     showBar(guide.o,o[0]+r.nx*R,o[1]+r.ny*R,r.nx,r.ny,.06+.3*cut);
     if(Math.abs(s)>.03){var k=s>0?1:-1;showBar(guide.c,r.x,r.y,-r.ny*k,r.nx*k,.05+.2*Math.abs(s));}
   }
-  putCue(c,aim.dx,aim.dy,.012+aim.p*.24,aim.e,aim.a,aim.sb);
+  putCue(c,aim.dx,aim.dy,(mode==="spin"?.05:.012)+aim.p*.24,aim.e,aim.a,aim.sb);    /* 당점 시점에서는 큐를 조금 떼어 당점 점이 보이게 */
+  paintSpin(c);
+}
+/* 큐 방향 c, 옆 s, 위 u (3D 좌표). 물리 (x,y,위) → 3D (x, 위, -y) */
+function cueAxes(){
+  var th=Math.max(.075,Math.asin(Math.min(.985,aim.e||0))),S=Math.sin(th),C=Math.cos(th),dx=aim.dx,dy=aim.dy;
+  return {c:new T.Vector3(dx*C,-S,-dy*C),s:new T.Vector3(dy,0,dx),u:new T.Vector3(dx*S,C,-dy*S)};
+}
+/* 당점 시점에서 공 위에 당점 점과 테두리 */
+function paintSpin(c){
+  var on=mode==="spin"&&aim.on&&!sim&&c;guide.sr.visible=guide.sd.visible=guide.sx.visible=!!on;if(!on)return;
+  var A=cueAxes(),o=new T.Vector3(c[0],R,-c[1]),k=.45,i,v=new T.Vector3(),a=guide.sr.geometry.attributes.position,z=Math.sqrt(1-k*k)*1.004;
+  for(i=0;i<=48;i++){var q=i/48*6.2832;v.copy(o).addScaledVector(A.c,-R*z).addScaledVector(A.s,R*k*Math.cos(q)*1.004).addScaledVector(A.u,R*k*Math.sin(q)*1.004);a.setXYZ(i,v.x,v.y,v.z);}
+  a.needsUpdate=true;guide.sr.geometry.computeBoundingSphere();
+  var x=guide.sx.geometry.attributes.position,w=R*1.004;
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(p,j){v.copy(o).addScaledVector(A.c,-w*Math.sqrt(1-k*k*.2)).addScaledVector(A.s,R*k*.45*p[0]).addScaledVector(A.u,R*k*.45*p[1]);x.setXYZ(j,v.x,v.y,v.z);});
+  x.needsUpdate=true;guide.sx.geometry.computeBoundingSphere();
+  var sa=(aim.a||0)*k,sb=(aim.sb||0)*k,sz=Math.sqrt(Math.max(0,1-sa*sa-sb*sb));
+  guide.sd.position.copy(o).addScaledVector(A.c,-R*sz*1.01).addScaledVector(A.s,R*sa).addScaledVector(A.u,R*sb);guide.sd.scale.setScalar(R*.11);
+}
+/* 당점 시점에서 화면 자리 → 당점(a,b). 공 가운데를 지나고 큐에 수직인 면과 만나는 곳 */
+function tipAt(e){
+  var c=cuePos();if(!c)return null;
+  var r=cv.getBoundingClientRect(),n=new T.Vector2((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);
+  applyCam();ray_=ray_||new T.Raycaster();ray_.setFromCamera(n,cam);
+  var A=cueAxes(),o=new T.Vector3(c[0],R,-c[1]),pl=new T.Plane().setFromNormalAndCoplanarPoint(A.c,o),p=new T.Vector3();
+  if(!ray_.ray.intersectPlane(pl,p))return null;p.sub(o);
+  var a=p.dot(A.s)/(R*.45),b=p.dot(A.u)/(R*.45),l=Math.hypot(a,b);if(l>1){a/=l;b/=l;}if(l<.1)a=b=0;
+  return [Math.round(a*100)/100,Math.round(b*100)/100,l];
+}
+/* 화면에서 수구가 있는 곳과 반지름(px) */
+function ballScreen(){
+  var c=cuePos();if(!c)return null;applyCam();
+  var o=new T.Vector3(c[0],R,-c[1]),p=o.clone().project(cam),q=o.clone().add(new T.Vector3(0,R,0)).project(cam);
+  return {x:(p.x+1)/2*W,y:(1-p.y)/2*H,r:Math.max(4,Math.abs(q.y-p.y)/2*H)};
 }
 var CV=new Float32Array(3*400);
 function showCurve(pts){
@@ -276,7 +320,7 @@ function putCue(c,dx,dy,back,e,a,b){
   var x=c[0]-dx*C*o+a*k*dy+b*k*dx*S,y=R+S*o+b*k*C,z=-(c[1]-dy*C*o-a*k*dx+b*k*dy*S);
   cue.position.set(x,y+(th<=.076?.006:0),z);cue.rotation.set(0,Math.atan2(dy,dx),0);cue.rotateZ(-th);cue.visible=true;
 }
-function setDir(dx,dy){var l=Math.hypot(dx,dy);if(l<1e-6)return;aim.dx=dx/l;aim.dy=dy/l;paintAim();if(mode==="cue")aimCam();}
+function setDir(dx,dy){var l=Math.hypot(dx,dy);if(l<1e-6)return;aim.dx=dx/l;aim.dy=dy/l;paintAim();if(mode==="cue"||mode==="spin")aimCam();}
 function turn(a){var c=Math.cos(a),s=Math.sin(a);setDir(aim.dx*c-aim.dy*s,aim.dx*s+aim.dy*c);}
 var ray_=null,pt={on:false};
 function world(e){
@@ -288,6 +332,14 @@ function down(e){
   if(!aim.on||sim||pt.on) return;
   var w=world(e),c=cuePos();if(!c) return;
   pt={on:true,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,drag:false,w:w};
+  if(mode==="spin"){
+    /* 공(조금 넉넉히)을 누르면 당점, 그 밖을 위아래로 끌면 큐 각도 */
+    var bs=ballScreen(),r=cv.getBoundingClientRect(),dx=e.clientX-r.left-bs.x,dy=e.clientY-r.top-bs.y;
+    if(Math.hypot(dx,dy)<bs.r*1.2){pt.tip=true;var t=tipAt(e);if(t&&PV.onSpin)PV.onSpin(t[0],t[1],null);}
+    else{pt.ang=true;pt.d0=Math.asin(Math.min(.985,aim.e||0))*180/Math.PI;}
+    try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault();return;
+  }
   if(aim.hand&&w&&Math.hypot(w[0]-c[0],w[1]-c[1])<(e.pointerType==="mouse"?.07:.13)){pt.drag=true;pt.gx=c[0]-w[0];pt.gy=c[1]-w[1];}
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   e.preventDefault();
@@ -296,6 +348,8 @@ function move(e){
   if(!pt.on||e.pointerId!==pt.id||!aim.on) return;
   if(!pt.moved&&Math.hypot(e.clientX-pt.x,e.clientY-pt.y)<6) return;
   var first=!pt.moved;pt.moved=true;
+  if(pt.tip){var t=tipAt(e);if(t&&PV.onSpin)PV.onSpin(t[0],t[1],null);return;}
+  if(pt.ang){var g=Math.max(0,Math.min(80,Math.round(pt.d0+(pt.y-e.clientY)*(e.pointerType==="mouse"?.3:.4))));if(PV.onSpin)PV.onSpin(null,null,g);return;}
   var w=world(e),c=cuePos();
   if(pt.drag){
     if(w){var x=w[0]+pt.gx,y=w[1]+pt.gy,mx=P.HX-R-.001,my=P.HY-R-.001;x=Math.max(-mx,Math.min(aim.hand===2?P.HEAD:mx,x));y=Math.max(-my,Math.min(my,y));
@@ -309,6 +363,9 @@ function move(e){
 function up(e){
   if(!pt.on||e.pointerId!==pt.id) return;
   var c=cuePos(),w=pt.w;
+  /* 수구를 톡 누르면 당점 시점으로 */
+  if(aim.on&&!pt.moved&&mode!=="spin"&&c&&PV.onBallTap){var bs=ballScreen(),r=cv.getBoundingClientRect();
+    if(bs&&Math.hypot(e.clientX-r.left-bs.x,e.clientY-r.top-bs.y)<Math.max(bs.r*1.8,e.pointerType==="mouse"?14:24)){pt={on:false};PV.onBallTap();return;}}
   if(aim.on&&!pt.moved&&!pt.drag&&w&&c&&mode==="top"){
     /* 톡 누르면 그곳을 겨눔 */
     if(Math.hypot(w[0]-c[0],w[1]-c[1])>.05) setDir(w[0]-c[0],w[1]-c[1]);
@@ -356,7 +413,7 @@ function frame(now){
   if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);applyCam();ren.render(scene,cam);PV.frames++;}
 }
 var PV={
-  frames:0,onEvent:null,BALLS:BALLS,CUES:CUES,TABLES:TABLES,COL:COL,
+  frames:0,onEvent:null,onSpin:null,onBallTap:null,BALLS:BALLS,CUES:CUES,TABLES:TABLES,COL:COL,
   color:function(i){return kind==="carom"?CARC[i]||"#fff":ballColor(BALLS[look.ball],i);},
   init:function(el){
     cv=el;
@@ -369,7 +426,7 @@ var PV={
   },
   ready:function(){return !!ren;},
   setPad:function(t,b,s){if(pad.top===t&&pad.bot===b&&pad.side===s)return;pad={top:t,bot:b,side:s};if(ren)aimCam(false);},
-  setMode:function(m){mode=m;aimCam(false);},mode:function(){return mode;},
+  setMode:function(m){mode=m;aimCam(false);if(aim.on)paintAim();},mode:function(){return mode;},
   setBalls:function(b){if(ren&&!sim)setBalls(b);},
   /* 조준 켜기. o: {b 공 자리, hand 0/1/2, legal 맞혀도 되는 공} */
   aimOn:function(o){

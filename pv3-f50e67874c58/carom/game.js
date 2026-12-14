@@ -171,7 +171,7 @@ function startWatch(){
 /* ───── 그리기 ───── */
 function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
 function myPi(){return G&&G.g?pIndex(G.g,me):-1;}
-function resetView(){vg=null;ack=null;aimKey=ballKey="";hudG=null;$("spin").hidden=true;PV.stop();PV.aimOff();PV.setPower(0);}
+function resetView(){vg=null;ack=null;aimKey=ballKey="";hudG=null;spinOff();PV.stop();PV.aimOff();PV.setPower(0);}
 function idleTable(){if(PV.ready()){PV.setTable("carom");PV.setBalls(PH.rackCarom("4",0));}}
 function paint(){
   if(!G){if($("look").hidden){show("home");if(vg!=="home"&&PV.ready()){resetView();vg="home";idleTable();}}return;}
@@ -228,7 +228,7 @@ function advance(){
   if(G.phase==="play"&&mine>=0&&D.who(g)===mine){
     if(aimKey!==key){aimKey=key;spinSet(0,0,0);PV.setShooter(lookOf(mine));var ci=D.cueOf(g);
       PV.aimOn({b:g.b.map(function(b){return b?b.slice():null;}),hand:g.hand,legal:g.brk?[]:D.legal(g),ci:ci,bad:g.mode==="4"?[1-ci]:[]});if(g.brk)PV.setDir(1,0);SND.sfx("turn");}
-  }else{if(aimKey)aimKey="";PV.aimOff();$("spin").hidden=true;}
+  }else{if(aimKey)aimKey="";spinOff();PV.aimOff();}
 }
 /* 샷 하나를 다 보여 준 뒤의 알림 (판은 이미 그 샷 뒤의 상태) */
 function after(){
@@ -286,7 +286,7 @@ function doShot(p){
   var q=PV.input(p,spinA,spinB,spinE),bef=g.b.map(function(b){return b?b.slice():null;}),ci=D.cueOf(g);
   if(g.hand&&q.cx!=null) bef[0]=[q.cx,q.cy];
   var gid=G.gid;ack={n:g.n+1,gid:gid,at:Date.now(),a:{t:"shot",n:g.n,ev:g.ev,in:q},tries:1};
-  PV.setPower(0);aimKey="";$("spin").hidden=true;
+  spinOff();PV.setPower(0);aimKey="";
   brkNext=!!g.brk;PV.play(bef,q,.09,function(){if(!G||!G.g||G.gid!==gid)return;if(ack)ack.at=Date.now();paint();},ci);
   room.act(ack.a);paint();
 }
@@ -413,20 +413,20 @@ PV.onEvent=function(n,v){if(n==="cue")SND.sfx("pcue");else if(n==="ball")SND.sfx
   function end(e,ok){if(act!==e.pointerId)return;act=null;var v=p;set(0);if(ok&&v>.04&&!el.classList.contains("off"))doShot((v-.04)/.96);}
   el.addEventListener("pointerup",function(e){end(e,true);});el.addEventListener("pointercancel",function(e){end(e,false);});
 })();
-/* 당점(a 옆, b 위아래)과 큐 각도(도). e 를 빼면 각도는 그대로 */
+/* 당점(a 옆, b 위아래)과 큐 각도(도). deg 를 빼면 각도는 그대로 */
 function spinSet(a,b,deg){
-  spinA=a;spinB=b;["spDot","spDot2"].forEach(function(id){var d=$(id);d.style.left=50+a*36+"%";d.style.top=50-b*36+"%";});
-  if(deg!=null){deg=Math.max(0,Math.min(80,Math.round(deg)));spinE=deg?Math.round(Math.sin(deg*Math.PI/180)*1e5)/1e5:0;$("spE").value=deg;$("spEv").textContent=deg+"°"+(deg>=30?" · 마세":"");$("spAng").textContent=deg?deg+"°":"";
-    var r=deg*Math.PI/180,l=30;$("spCue").setAttribute("x1",(40-9*Math.cos(r)).toFixed(1));$("spCue").setAttribute("y1",(28-9*Math.sin(r)).toFixed(1));$("spCue").setAttribute("x2",(40-(9+l)*Math.cos(r)).toFixed(1));$("spCue").setAttribute("y2",(28-(9+l)*Math.sin(r)).toFixed(1));}
+  spinA=a;spinB=b;var d=$("spDot");d.style.left=50+a*36+"%";d.style.top=50-b*36+"%";
+  if(deg!=null){deg=Math.max(0,Math.min(80,Math.round(deg)));spinE=deg?Math.round(Math.sin(deg*Math.PI/180)*1e5)/1e5:0;$("spE").value=deg;$("spEv").textContent=deg+"°"+(deg>=30?" · 마세":"");$("spAng").textContent=deg?deg+"°":"";}
   PV.setSpin(spinA,spinB,spinE);
 }
 on("spE","input",function(e){spinSet(spinA,spinB,+e.target.value);});
-(function(){
-  var b=$("spBall"),on=false;
-  function at(e){var r=b.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)/.36,y=-((e.clientY-r.top)/r.height-.5)/.36,l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}if(l<.12)x=y=0;spinSet(Math.round(x*100)/100,Math.round(y*100)/100);}
-  b.addEventListener("pointerdown",function(e){on=true;try{b.setPointerCapture(e.pointerId);}catch(_){}at(e);e.preventDefault();});
-  b.addEventListener("pointermove",function(e){if(on)at(e);});b.addEventListener("pointerup",function(){on=false;});b.addEventListener("pointercancel",function(){on=false;});
-})();
+/* 당점 시점(3D): 수구 바로 뒤로 카메라가 가서, 공을 눌러 당점을 찍고 공 밖을 위아래로 끌어 큐를 세움(view.js 가 손짓을 읽어 onSpin 으로 알림) */
+var spinPrev=null;
+function canAim(){return !$("ctl").classList.contains("off");}
+function spinOn(){if(!canAim())return;if(PV.mode()!=="spin"){spinPrev=PV.mode();PV.setMode("spin");}$("sp3").hidden=false;$("bSpin").classList.add("on");}
+function spinOff(){if(PV.mode()==="spin")PV.setMode(spinPrev==="cue"?"cue":"top");spinPrev=null;$("sp3").hidden=true;$("bSpin").classList.remove("on");}
+PV.onSpin=function(a,b,deg){if(!canAim())return;spinSet(a==null?spinA:a,b==null?spinB:b,deg);};
+PV.onBallTap=function(){if(canAim())spinOn();};
 function hold(id,d){
   var iv=0,n=0,el=$(id);
   function go(){n++;PV.turn(d*(n>10?.008:.0018));}
@@ -434,7 +434,9 @@ function hold(id,d){
   ["pointerup","pointerleave","pointercancel"].forEach(function(k){el.addEventListener(k,function(){clearInterval(iv);});});
 }
 hold("bL",1);hold("bR",-1);
-window.addEventListener("keydown",function(e){if(!G||G.phase!=="play"||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||""))return;if(e.key==="ArrowLeft")PV.turn(e.shiftKey?.0009:.005);else if(e.key==="ArrowRight")PV.turn(e.shiftKey?-.0009:-.005);});
+window.addEventListener("keydown",function(e){if(!G||G.phase!=="play"||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||""))return;if(e.key==="ArrowLeft")PV.turn(e.shiftKey?.0009:.005);else if(e.key==="ArrowRight")PV.turn(e.shiftKey?-.0009:-.005);
+  else if((e.key==="ArrowUp"||e.key==="ArrowDown")&&canAim()){e.preventDefault();spinSet(spinA,spinB,+$("spE").value+(e.key==="ArrowUp"?1:-1)*(e.shiftKey?5:1));}   /* 큐 각도 */
+  else if(e.key==="Escape"&&PV.mode()==="spin")spinOff();});
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
@@ -455,9 +457,9 @@ on("bCopy","click",function(){
   if(navigator.clipboard) navigator.clipboard.writeText(u).then(function(){say("초대 링크를 복사했습니다.");},function(){say(u);}); else say(u);
 });
 on("fTurn","click",function(e){if(e.target.id==="bRes")openSheet(true);});
-on("bSpin","click",function(){if(!$("ctl").classList.contains("off"))$("spin").hidden=!$("spin").hidden;});
-on("spin","click",function(e){if(e.target.id==="spin"||e.target.id==="spOk")$("spin").hidden=true;else if(e.target.id==="spZero")spinSet(0,0,0);});
-on("bView","click",function(){var m=PV.mode()==="top"?"cue":"top";PV.setMode(m);store("g3p-view",m);viewLabel();});
+on("bSpin","click",function(){if(PV.mode()==="spin")spinOff();else spinOn();});
+on("spOk","click",spinOff);on("spZero","click",function(){spinSet(0,0,0);});
+on("bView","click",function(){spinOff();var m=PV.mode()==="top"?"cue":"top";PV.setMode(m);store("g3p-view",m);viewLabel();});
 function viewLabel(){$("bView").textContent=PV.mode()==="top"?"큐 시점":"위에서";}
 on("bRec","click",recOpen);
 /* ── 꾸미기: 장착 화면 + 사람마다 자기 꾸미기 보이기 ──
