@@ -22,6 +22,9 @@ var WX=[
  {k:"windy",n:"강풍",drag:1,res:1,keep:1,dec:1}
 ];
 function wxOf(w){return WX[w&&w[2]|0]||WX[0];}
+/* 겨울 코스: 언 땅이라 크게 튀고(res) 덜 붙잡히고(keep) 멀리 구름(dec). 날씨 효과에 곱해짐 */
+var ICE={res:1.35,keep:1.15,dec:.7};
+function groundOf(C,w){var x=wxOf(w);if(!(C&&C.th==="winter"))return x;return {k:x.k,n:x.n,drag:x.drag,res:x.res*ICE.res,keep:x.keep*ICE.keep,dec:x.dec*ICE.dec};}
 function lieMul(sf,c){return c>=PUTT?1:sf===K.ROUGH?.86:sf===K.SAND?(c===6||c===7?.85:.6):sf===K.FRINGE?.97:1;}
 function clampIn(i){
   function n(v,a,b,d){v=+v;return isFinite(v)?Math.round(Math.max(a,Math.min(b,v))*1e5)/1e5:d;}
@@ -29,7 +32,7 @@ function clampIn(i){
 }
 /* 공 하나 시작. wind=[x,z] m/s */
 function start(C,from,in_,wind){
-  var c=CLUBS[in_.c],sf=C.surf(from.x,from.z),y=C.h(from.x,from.z),s={C:C,from:{x:from.x,z:from.z},x:from.x,y:y,z:from.z,vx:0,vy:0,vz:0,t:0,air:false,done:false,res:null,wx:wind?wind[0]:0,wz:wind?wind[1]:0,wt:wxOf(wind),safe:{x:from.x,z:from.z},tree:-1,pole:false,ev:[],spin:0,side:0,a:0,land:null,putt:in_.c>=PUTT};
+  var c=CLUBS[in_.c],sf=C.surf(from.x,from.z),y=C.h(from.x,from.z),s={C:C,from:{x:from.x,z:from.z},x:from.x,y:y,z:from.z,vx:0,vy:0,vz:0,t:0,air:false,done:false,res:null,wx:wind?wind[0]:0,wz:wind?wind[1]:0,wt:groundOf(C,wind),safe:{x:from.x,z:from.z},tree:-1,pole:false,ev:[],spin:0,side:0,a:0,land:null,putt:in_.c>=PUTT};
   if(s.putt){
     var a=in_.a+in_.k*.022,v=Math.sqrt(2*DEC[K.GREEN]*c.r*in_.p);s.a=a;s.vx=Math.sin(a)*v;s.vz=-Math.cos(a)*v;
   }else{
@@ -215,7 +218,7 @@ function think(b,r){
   var f=b.best.in;b.in=clampIn({c:f.c,a:f.a+gauss(r)*ea,p:f.p*(1+gauss(r)*ep),k:0});
   return true;
 }
-var API={WX:WX,wxOf:wxOf,CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,putterFor:putterFor,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
+var API={WX:WX,wxOf:wxOf,ICE:ICE,CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,putterFor:putterFor,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 root.GPHYS=API;
 })(typeof window!=="undefined"?window:globalThis);

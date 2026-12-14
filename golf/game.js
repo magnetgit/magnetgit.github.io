@@ -266,7 +266,7 @@ function paintRoom(){
   Array.prototype.forEach.call($("oBump").children,function(b){b.classList.toggle("on",(b.dataset.v==="1")===!!G.opts.bump);});
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
   var hs=K.COURSES[G.opts.course],ps=0;if(hs)hs.forEach(function(i){ps+=K.H[i].par;});
-  $("oDesc").textContent=(hs?CN[G.opts.course]+" · 기준 "+ps+"타. ":"랜덤 3홀 · 초원·바닷가·단풍·사막·호수 가운데 하나가 골라져요. ")+"날씨(맑음·건조·비·강풍)는 판마다 랜덤이에요. 모두가 같은 홀을 동시에 칩니다. 가장 적게 친 사람이 이깁니다."+(G.opts.bump?" 공 날리기: 공과 홀이 커지고, 멈춰 있는 남의 공을 맞히면 날려 버립니다. 물이나 코스 밖으로 날아간 공의 주인은 벌타 1을 받습니다. 순위·업적 기록은 남지 않습니다.":"");
+  $("oDesc").textContent=(hs?CN[G.opts.course]+" · 기준 "+ps+"타. ":"랜덤 3홀 · 초원·바닷가·단풍·사막·호수·겨울 가운데 하나가 골라져요. ")+"날씨(맑음·건조·비·강풍)는 판마다 랜덤이에요. 모두가 같은 홀을 동시에 칩니다. 가장 적게 친 사람이 이깁니다."+(G.opts.bump?" 공 날리기: 공과 홀이 커지고, 멈춰 있는 남의 공을 맞히면 날려 버립니다. 물이나 코스 밖으로 날아간 공의 주인은 벌타 1을 받습니다. 순위·업적 기록은 남지 않습니다.":"");
   $("rInfo").textContent=host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
@@ -283,7 +283,7 @@ function sync(){
     GV.big=!!G.opts.bump;dh=g.h;disp=g.P.map(snapOf);ack=null;readyKey="";
     GV.setHole(holeOf(g,g.h),g.holes[g.h].wind);place();setView(mine>=0?mine:vp);
     if(autoSheet){autoSheet="";if(G.phase!=="over"){sheetOpen=false;$("modal").hidden=true;}}
-    toast((g.h===0&&G.opts.course==="random"&&G.cur?CN[G.cur]+" · ":"")+(g.h+1)+"번 홀 · 파 "+D.par(g)+(g.h===0?" · "+PH.wxOf(g.holes[0].wind).n:""),"");
+    toast((g.h===0&&G.opts.course==="random"&&G.cur?CN[G.cur]+" · ":"")+(g.h+1)+"번 홀 · 파 "+D.par(g)+(g.h===0?" · "+(holeOf(g,0).th==="winter"&&PH.wxOf(g.holes[0].wind).k==="rain"?"눈":PH.wxOf(g.holes[0].wind).n):""),"");
   }
   g.P.forEach(function(p,i){
     var d=disp[i];if(p.sn<=d.sn||GV.flying(i))return;
@@ -716,8 +716,8 @@ setInterval(function(){
   }
   var w=G.g.holes[dh].wind,sp=Math.hypot(w[0],w[1]);
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
-  var wm=wxMax(w),wk=Math.min(1,sp/wm),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s",wx=PH.wxOf(w),wl=WXL[wx.k]||"";
-  if($("wWx").textContent!==wl){$("wWx").textContent=wl;$("wWx").className="wx-"+wx.k;$("wMax").textContent="최대 "+wm;}if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
+  var wm=wxMax(w),wk=Math.min(1,sp/wm),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s",wx=PH.wxOf(w),wl=WXL[wx.k]||"",wi=holeOf(G.g,dh).th==="winter";if(wi)wl=(wx.k==="rain"?"❄ 눈":"❄ "+wx.n)+" · 언 땅: 잘 튀고 멀리 굴러요";
+  if($("wWx").textContent!==wl){$("wWx").textContent=wl;$("wWx").className=wi?"wx-ice":"wx-"+wx.k;$("wMax").textContent="최대 "+wm;}if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
   var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
   var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}
