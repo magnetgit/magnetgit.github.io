@@ -10,7 +10,7 @@ var LVN={1:"쉬움",2:"보통",3:"어려움"},LIMS=[5,10,15];
 /* 봇이 한 수 두는 데 걸리는 대략의 초(수준별). 보통 봇은 한 판을 4분쯤에 풉니다 */
 var BOT_SEC={1:6,2:3.6,3:2.2};
 var NODB=Q.has("nodb"),MAXP=8,LATE_CUT=60000,MAXLOG=4500;
-var lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0;
+var lateWant=false,lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0;
 var solo={n:+store("fc-bn")||3,lv:+store("fc-lv")||2,lim:+store("fc-lim")||10};
 if(!(solo.n>=0&&solo.n<=7))solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(LIMS.indexOf(solo.lim)<0)solo.lim=10;
 var $=function(id){return document.getElementById(id);};
@@ -22,7 +22,19 @@ function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user
 function clean(s){return String(s||"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10)||"손님";}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function myName(){return clean($("nick").value);}
-function say(t){var m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){m.hidden=true;},2800);}
+function say(t){var m=$("msg");m.textContent=t;m.hidden=false;holdMsg=0;clearTimeout(msgT);msgT=setTimeout(function(){m.hidden=true;},2800);}
+/* 방에 들어가는 동안은 안내를 계속 보여 줌(판을 받거나 오류가 나면 내림). 사라지면 배경만 남아 멈춘 것처럼 보였음 */
+var holdMsg=0,holdT=0;
+function sayHold(t){var m=$("msg");m.textContent=t;m.hidden=false;holdMsg=1;clearTimeout(msgT);clearTimeout(holdT);}
+function unhold(){if(!holdMsg)return;holdMsg=0;clearTimeout(holdT);holdT=0;$("msg").hidden=true;}
+/* 판을 받은 뒤: 자리에 앉았거나 관전이면 안내를 내림. 중간 참가를 기다리는 중이면 잠깐 더 기다렸다가, 못 앉으면 까닭을 알려 줌 */
+function settleJoin(){
+  if(!holdMsg||!G) return;
+  if(myPi()>=0||G.players.some(function(p){return p.id===me;})){unhold();if(lateWant&&G.phase==="play")setTimeout(function(){toast("같은 판을 처음부터 시작해요","");},300);lateWant=false;return;}
+  if(G.phase==="lobby"||!lateWant){unhold();return;}
+  if(!holdT) holdT=setTimeout(function(){holdT=0;if(!holdMsg)return;unhold();lateWant=false;
+    if(G&&myPi()<0) say(G.phase==="play"?"자리가 다 찼거나 남은 시간이 1분이 안 돼서 관전으로 들어왔어요.":"판이 끝나서 관전으로 들어왔어요.");},6000);
+}
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
 function mmss(ms){ms=Math.max(0,Math.round(ms/1000));return Math.floor(ms/60)+":"+("0"+ms%60).slice(-2);}
 
@@ -152,6 +164,13 @@ function makeRoom(){
 }
 var skew=0;
 function hnow(){return Date.now()+skew;}
+/* 판 중간에 들어올 수 있나: 자리(8명)가 남았고 1분 넘게 남음 */
+function lateOk(){return !!(G&&!G.solo&&G.phase==="play"&&G.g&&G.players.length<MAXP&&G.g.end-hnow()>LATE_CUT);}
+/* 관전 중에 "중간 참가": 같은 배분을 처음부터 */
+function joinLate(){
+  if(!room||!G||myPi()>=0||!lateOk()) return;
+  room.o.late=true;lateWant=true;sayHold("중간 참가하는 중… 같은 판을 처음부터 시작해요.");room.sit();
+}
 function stopWatch(){if(watch){watch.close();watch=null;}}
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
 function startSolo(){
@@ -183,13 +202,13 @@ function joinRoom(code,late){
   nameOk().then(function(ok){
     if(!ok||room) return;
     stopWatch();if(late)lateJoin=true;room=makeRoom();room.join(code);location.hash=code;window.G3CHAT.setRoom(room);
-    $("home").hidden=true;say(late?"중간 참가하는 중… 같은 판을 처음부터 시작해요.":"방에 들어가는 중…");
+    $("home").hidden=true;lateWant=!!late;sayHold(late?"중간 참가하는 중… 같은 판을 처음부터 시작해요.":"방에 들어가는 중…");
   });
 }
 function leave(){
   if(room){room.leave();room=null;}
   window.G3CHAT.setRoom(null);
-  G=null;overFor=null;sheetOpen=false;viewSeat=-1;sel=null;$("modal").hidden=true;
+  G=null;overFor=null;sheetOpen=false;viewSeat=-1;sel=null;lateWant=false;unhold();$("modal").hidden=true;
   if(location.hash) history.replaceState(null,"",location.pathname+location.search);
   FV.demo();myTable();
   paint();startWatch();
@@ -243,7 +262,7 @@ function undo(){
 }
 function giveUp(){
   if(myDone()) return;
-  if(!my.arm||Date.now()-my.arm>3000){my.arm=Date.now();paintPlay();return;}
+  if(!my.arm||Date.now()-my.arm>3000){my.arm=Date.now();paintPlay();setTimeout(function(){if(my&&my.arm&&Date.now()-my.arm>=3000){my.arm=0;if(G&&G.g&&!$("play").hidden)paintPlay();}},3050);return;}
   my.gave=1;my.arm=0;sendProg(true);paintPlay();toast("여기까지 할게요 · "+FC.home(my.s)+"장","");
 }
 /* 방장에게 기록 보내기. 올린 장수가 바뀌면 바로, 그 밖에는 2초에 한 번까지 */
@@ -263,11 +282,13 @@ function sendProg(now){
 function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
-  if(room&&room.isHost()&&!G.solo){var lj=G.phase==="play"&&G.g&&G.g.end-hnow()>LATE_CUT?1:0;room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,lim:G.opts.lim,st:G.phase==="lobby"?0:1,lj:lj}:null);}
+  settleJoin();
+  /* 방 목록의 방 이름은 지금 방장 이름(방장이 바뀌면 따라 바뀜) */
+  if(room&&room.isHost()&&!G.solo){var lj=lateOk()?1:0,hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub?{code:G.code,name:hp.name||"",n:G.players.length,lim:G.opts.lim,st:G.phase==="lobby"?0:1,lj:lj}:null);}
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;viewSeat=-1;FV.demo();return;}
   show("play");FV.play();ensureMine();
   if(viewSeat<0||!G.g.P[viewSeat])viewSeat=Math.max(0,myPi());
-  paintBoard();paintPlay();
+  paintPlay();paintBoard();
 }
 function paintRoom(){
   var host=G.host===me,n=G.players.length;
@@ -306,17 +327,31 @@ function buildBoard(){
   board.addEventListener("pointerdown",down);
   addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
 }
-/* 크기 정하기: 여덟 줄이 화면 너비에 맞고, 가장 긴 줄이 아래까지 들어가게 겹침을 줄임 */
+/* 크기 정하기: 여덟 줄이 화면 너비에 맞고, 가장 긴 줄이 아래까지 들어가게 겹침을 줄임.
+   가로로 눕힌 휴대폰처럼 높이가 모자라면 빈칸(왼쪽)·올릴 칸(오른쪽)을 옆으로 빼서 줄마다 높이를 다 씀(겹친 카드 숫자가 잘리지 않게) */
 function layout(s){
-  var top=$("hud").getBoundingClientRect().bottom+6,bot=$("foot").getBoundingClientRect().height+6,W=innerWidth,H=innerHeight-top-bot;
-  var gap=W<500?4:8,cw=Math.min(96,Math.floor((Math.min(W,900)-gap*9)/8)),ch=Math.round(cw*1.4),x0=Math.round((W-(cw*8+gap*7))/2);
-  if(ch*3.2>H){ch=Math.max(40,Math.floor(H/3.2));cw=Math.round(ch/1.4);x0=Math.round((W-(cw*8+gap*7))/2);}
-  var rowY=top,colY=top+ch+gap*2,maxL=1;for(var i=0;i<8;i++)maxL=Math.max(maxL,s.c[i].length);
-  var oy=Math.min(Math.round(ch*.3),Math.floor((innerHeight-bot-colY-ch)/Math.max(1,maxL-1)));oy=Math.max(oy,Math.round(ch*.14));
-  return {cw:cw,ch:ch,gap:gap,x0:x0,rowY:rowY,colY:colY,oy:oy,top:top};
+  var top=$("hud").getBoundingClientRect().bottom+6,fb=$("foot").getBoundingClientRect().height+6,W=innerWidth,H=innerHeight-top-fb;
+  var gap=W<500?4:8,cw=Math.min(96,Math.floor((Math.min(W,900)-gap*9)/8)),ch=Math.round(cw*1.4),side=false;
+  if(ch*3.2>H){
+    ch=Math.max(40,Math.floor(H/3.2));cw=Math.round(ch/1.4);
+    if(W>innerHeight){
+      var cwS=Math.min(96,Math.floor((Math.min(W,1100)-gap*13-16)/12),Math.floor(Math.min(H/2.89,(H-gap)/2)/1.4));
+      if(cwS>=cw){side=true;cw=cwS;ch=Math.round(cw*1.4);}
+    }
+  }
+  var x0,cx,fx;
+  if(side){x0=Math.round((W-(cw*12+gap*13))/2);cx=x0+cw*2+gap*3;fx=cx+cw*8+gap*9;}
+  else{x0=cx=Math.round((W-(cw*8+gap*7))/2);fx=0;}
+  var rowY=top,colY=side?top:top+ch+gap*2,maxL=1;for(var i=0;i<8;i++)maxL=Math.max(maxL,s.c[i].length);
+  var oy=Math.min(Math.round(ch*.4),Math.floor((innerHeight-fb-colY-ch)/Math.max(1,maxL-1)));oy=Math.max(oy,Math.round(ch*.14));
+  return {side:side,cw:cw,ch:ch,gap:gap,x0:x0,cx:cx,fx:fx,rowY:rowY,colY:colY,oy:oy,top:top,bot:fb};
 }
-function slotXY(g,i){return [g.x0+i*(g.cw+g.gap),g.rowY];}
-function colXY(g,i,k){return [g.x0+i*(g.cw+g.gap),g.colY+k*g.oy];}
+/* 윗칸 자리: 0~3 빈칸, 4~7 올릴 칸 */
+function slotXY(g,i){
+  if(!g.side) return [g.x0+i*(g.cw+g.gap),g.rowY];
+  var j=i&3,x=(i<4?g.x0:g.fx)+(j&1)*(g.cw+g.gap);return [x,g.rowY+(j>>1)*(g.ch+g.gap)];
+}
+function colXY(g,i,k){return [g.cx+i*(g.cw+g.gap),g.colY+k*g.oy];}
 /* 지금 보여 줄 판: 내 판 또는 구경하는 사람의 판 */
 var viewCache={};
 function viewState(){
@@ -344,7 +379,18 @@ function paintBoard(){
   board.classList.toggle("ro",!canHi);
   /* 고른 카드가 갈 수 있는 곳 표시 */
   for(i=0;i<16;i++)sl[i].classList.remove("hint");
-  if(sel&&canHi){for(i=0;i<16;i++){var to=sl[i].dataset.to;if(FC.check(s,sel.fr,to,sel.n))sl[i].classList.add("hint");}}
+  for(c=0;c<52;c++)CEL[c].classList.remove("tgt");
+  if(sel&&canHi){
+    var mc=sel.fr>="a"?s.x["abcd".indexOf(sel.fr)]:s.c[+sel.fr][s.c[+sel.fr].length-sel.n];
+    for(i=0;i<16;i++){var to=sl[i].dataset.to;
+      if(i>=4&&i<8&&(sel.n!==1||FC.suit(mc)!==i-4))continue;           /* 올릴 칸은 그 무늬 칸만 */
+      if(!FC.check(s,sel.fr,to,sel.n))continue;
+      sl[i].classList.add("hint");
+      /* 카드가 쌓인 곳은 칸이 카드에 가려지므로 맨 위 카드에 표시 */
+      var tp=i<4?-1:i<8?(s.f[i-4]?(s.f[i-4]-1)*4+(i-4):-1):(s.c[i-8].length?s.c[i-8][s.c[i-8].length-1]:-1);
+      if(tp>=0&&!(drag&&drag.cards.indexOf(tp)>=0))CEL[tp].classList.add("tgt");
+    }
+  }
 }
 /* 누른 자리의 카드: 어디서(fr)·몇 장(n) */
 function hitCard(el){
@@ -355,6 +401,11 @@ function hitCard(el){
 }
 function dropAt(x,y){
   var g=geom;if(!g) return null;
+  if(g.side){
+    if(x<g.cx-g.gap){var j=x<g.x0+g.cw+g.gap/2?0:1,r=y<g.rowY+g.ch+g.gap/2?0:1;return "abcd"[r*2+j];}
+    if(x>=g.fx-g.gap) return "f";
+    var k=Math.floor((x-g.cx+g.gap/2)/(g.cw+g.gap));return String(Math.max(0,Math.min(7,k)));
+  }
   var i=Math.floor((x-g.x0+g.gap/2)/(g.cw+g.gap));if(i<0||i>7) return null;
   if(y<g.colY-g.gap) return i<4?"abcd"[i]:"f";
   return String(i);
@@ -396,7 +447,8 @@ var turnN=0;
 function paintPlay(){
   var g=G.g,mine=myPi(),now=hnow();
   var left=G.phase==="play"?Math.max(0,g.end-now):0;
-  $("hMode").innerHTML="프리셀 · #"+g.seed+" · "+(g.lim/60000)+"분"+(mine<0?' <span class="dim">(구경 중)</span>':"");
+  /* 휴대폰에서는 판 번호만(줄이 좁아 "프리셀 · #…"로 잘렸음). 판 시간은 아래 막대, 관전은 아래 글에 나옴 */
+  $("hMode").innerHTML='<span class="hmL">프리셀 · </span>판 #'+g.seed+'<span class="hmL"> · '+(g.lim/60000)+"분"+(mine<0?' <span class="dim">(구경 중)</span>':"")+"</span>";
   var rk=g.rk||FC.ranks(g.P.map(fin));
   $("hChips").innerHTML=g.P.map(function(p,i){
     var st=p.clr?"✔ "+mmss(p.ms):p.gave?"멈춤 "+p.h:p.h+"/52";
@@ -404,8 +456,8 @@ function paintPlay(){
   }).join("");
   var ft="";
   if(G.phase==="over") ft="판이 끝났습니다";
-  else if(viewSeat!==mine&&g.P[viewSeat]) ft=dnm(g.P[viewSeat].name,g.P[viewSeat].id)+"의 판을 보는 중"+(mine>=0?' <button class="btn sm" id="bMine">내 판으로</button>':"");
-  else if(mine<0) ft="관전 중 · 위쪽 이름을 누르면 그 사람의 판을 봐요";
+  else if(viewSeat!==mine&&g.P[viewSeat]) ft=dnm(g.P[viewSeat].name,g.P[viewSeat].id)+"의 판을 보는 중"+(mine>=0?' <button class="btn sm" id="bMine">내 판으로</button>':lateOk()?' <button class="btn sm pri" id="bLate">중간 참가</button>':"");
+  else if(mine<0) ft=lateOk()?'관전 중 <button class="btn sm pri" id="bLate">중간 참가</button>':"관전 중 · 위쪽 이름을 누르면 그 사람의 판을 봐요";
   else if(my&&my.clr) ft="다 맞췄어요! "+mmss(my.ms)+" · 다른 사람을 기다리는 중";
   else if(my&&my.gave) ft="여기서 멈췄어요 · "+FC.home(my.s)+"장 · 다른 사람을 기다리는 중";
   else ft=(my?FC.home(my.s):0)+"/52장 · 남은 시간 "+mmss(left);
@@ -417,8 +469,12 @@ function paintPlay(){
   if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;sel=null;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},700);SND.sfx("over");srvAfterGame();}
   else if(sheetOpen) openSheet(G.phase==="over");
   if(G.phase==="play"&&my&&!myDone()&&g.P[mine]&&(g.P[mine].clr||g.P[mine].gave)){my.clr=g.P[mine].clr;my.gave=g.P[mine].gave;}
+  lateShown=lateOk()&&mine<0;
   srvMine();
+  /* 이름표 줄 수·아래 줄 높이가 바뀌면 판 자리를 다시 잡음(첫 판에서 이름표가 윗줄 카드를 덮던 문제) */
+  if(geom&&board&&!board.hidden&&(Math.round($("hud").getBoundingClientRect().bottom)+6!==Math.round(geom.top)||Math.round($("foot").getBoundingClientRect().height)+6!==Math.round(geom.bot)))paintBoard();
 }
+var lateShown=false;
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1700);}
 function sheetHTML(){
   var g=G.g,mine=myPi(),rk=g.rk||FC.ranks(g.P.map(fin)),ord=g.P.map(function(p,i){return i;}).sort(function(a,b){return rk[a]-rk[b]||a-b;});
@@ -670,7 +726,7 @@ on("bCopy","click",function(){
 });
 on("bRec","click",recOpen);
 on("hChips","click",function(e){var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;viewSeat=+b.dataset.seat;sel=null;paintBoard();paintPlay();});
-on("fTurn","click",function(e){if(e.target.id==="bMine"){viewSeat=myPi();sel=null;paintBoard();paintPlay();}});
+on("fTurn","click",function(e){if(e.target.id==="bMine"){viewSeat=myPi();sel=null;paintBoard();paintPlay();}else if(e.target.id==="bLate")joinLate();});
 on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
 on("lkAct","click",lookAct);
@@ -700,7 +756,8 @@ setInterval(function(){
   el.firstChild.style.transform="scaleX("+f+")";el.classList.toggle("low",left<60000);
   if(G.phase==="play"){var mine=myPi();if(mine>=0&&viewSeat===mine&&my&&!myDone()){var ft=$("fTurn"),t=FC.home(my.s)+"/52장 · 남은 시간 "+mmss(left);if(ft._h!==t){ft._h=t;ft.textContent=t;}}
     /* 방장이 내 기록을 못 받았으면 다시 보냄 */
-    if(my&&mine>=0&&g.P[mine]&&g.P[mine].L!==my.L&&Date.now()-my.sentAt>4000){my.sentL=null;sendProg(true);}}
+    if(my&&mine>=0&&g.P[mine]&&g.P[mine].L!==my.L&&Date.now()-my.sentAt>4000){my.sentL=null;sendProg(true);}
+    if(mine<0&&lateShown!==lateOk())paintPlay();}
 },250);
 
 /* ───── 시작 ───── */

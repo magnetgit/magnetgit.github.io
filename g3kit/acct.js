@@ -356,7 +356,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)setT
    난입하기·관전하기는 친구 목록에서만: 친구가 공개방에 있을 때만 그 방 코드를 알립니다(비공개방·혼자 하기는 안 알림). ── */
 var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤"};
 var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1};
-var LATE={yacht:1,freecell:1};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임(새 점수판으로 1라운드부터) */
+var LATE={yacht:"새 점수판으로 1라운드부터 시작해요.",freecell:"같은 판을 처음부터 시작해요."};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임: 들어갈 때 보여 줄 안내 */
 var MAXG={ludo:4,yut:4,hockey:2,tabletennis:2,freecell:8};
 var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/",blackjack:"/blackjack/",holdem:"/holdem/"};
 var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],all:[],seen:{},first:true,last:"",open:false,ls:[],tm:0};
@@ -582,7 +582,7 @@ function frGo(u,k){
   var q=[];if(k==="j")q.push("fj=1");if(k==="w")q.push("w=1");
   ["t","hubns","net","debug"].forEach(function(n){var v=N.Q.get(n);if(v!==null&&/^[0-9a-zA-Z]{0,64}$/.test(v))q.push(n+(v?"="+v:""));});   /* 미리보기 열쇠·시험용 설정만 이어 감 */
   var url="../"+x.g+"/"+(q.length?"?"+q.join("&"):""),here=location.pathname.replace(/index\.html$/,"")+location.search;
-  if(k==="j"&&LATE[x.g]&&x.s3==="play") say("새 점수판으로 1라운드부터 시작해요.");
+  if(k==="j"&&LATE[x.g]&&x.s3==="play") say(LATE[x.g]);
   var a=document.createElement("a");a.href=url;
   if(a.pathname+a.search===here){location.hash=x.r3;location.reload();}else location.href=url+"#"+x.r3;
 }
