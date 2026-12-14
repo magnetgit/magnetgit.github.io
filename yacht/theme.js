@@ -2061,8 +2061,11 @@ SCENES.volcano={
       c.restore()}
   }
 };
+/* 테마 이름 맞추기: 3D 게임 보상 테마는 아이템 id 가 th_g3_pub 처럼 밑줄이 있어(장면 이름은 g3pub),
+   th_ 를 뗀 값에 없으면 밑줄을 빼고 한 번 더 찾습니다(받은 사람 데이터는 그대로) */
+function thKey(k){k=String(k||"");if(SITE_TH[k])return k;var j=k.replace(/_/g,"");return SITE_TH[j]?j:k;}
 function applyTheme(key){
-  var th=SITE_TH[key]||null;ST.key=th?key:"";
+  key=thKey(key);var th=SITE_TH[key]||null;ST.key=th?key:"";
   var root=document.documentElement;
   ["--acc","--acc2"].forEach(function(v){root.style.removeProperty(v);});
   if(th&&th.col){var c=th.col.d;root.style.setProperty("--acc",c.accent);root.style.setProperty("--acc2",c.accent2);}
@@ -2074,6 +2077,6 @@ function applyTheme(key){
   return !!ST.scene;
 }
 window.YTHEME={apply:applyTheme,
-  info:function(k){var th=SITE_TH[k];if(!th)return null;return {n:th.n,scene:!!(th.scene&&SCENES[th.scene]),bgm:th.bgm||null,felt:th.col?[th.col.d.felt,th.col.d.felt2]:null};},
+  info:function(k){var th=SITE_TH[thKey(k)];if(!th)return null;return {n:th.n,scene:!!(th.scene&&SCENES[th.scene]),bgm:th.bgm||null,felt:th.col?[th.col.d.felt,th.col.d.felt2]:null};},
   keys:function(){return Object.keys(SITE_TH);}};
 })();
