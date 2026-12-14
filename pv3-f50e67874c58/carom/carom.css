@@ -75,3 +75,11 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .spAng label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px}.spAng b{color:var(--acc)}.spAng input{width:100%;accent-color:var(--acc);height:28px}
 #spTip{font-size:12px;margin-top:-4px}
 .chip .s .cb{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;box-shadow:inset 0 -2px 3px #0005}
+
+/* 당점 시점(3D) 막대: 아래 조작 줄 위 */
+#sp3{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;max-width:min(780px,calc(100vw - 84px))}
+#sp3[hidden]{display:none}
+.sp3T{display:flex;flex-direction:column;line-height:1.25;font-size:13px;min-width:0}.sp3T small{color:var(--dim);font-size:11px}
+.sp3A{display:flex;align-items:center;gap:6px;font-size:13px}.sp3A b{color:var(--acc);min-width:64px;text-align:right;white-space:nowrap}.sp3A input{width:120px;accent-color:var(--acc);height:28px}
+#bSpin.on{box-shadow:0 0 0 3px var(--acc)}
+@media (max-width:600px){#sp3{align-self:flex-start;max-width:calc(100vw - 96px);gap:6px;padding:7px 8px}.sp3T small{display:none}.sp3A input{width:96px}.sp3A b{min-width:56px}}
