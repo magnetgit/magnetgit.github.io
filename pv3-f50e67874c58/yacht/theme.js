@@ -1927,6 +1927,79 @@ SCENES.g3room={
 
 // ----- 이름 등록 -----
 Object.assign(SITE_TH,{g3pub:{n:"선술집의 밤",scene:"g3pub",bgm:"autumn"},g3alley:{n:"달밤 볼링장",scene:"g3alley",bgm:"bossa"},g3hill:{n:"바람 언덕",scene:"g3hill",bgm:"spring"},g3pool:{n:"늦은 당구장",scene:"g3pool",bgm:"jazz"},g3room:{n:"거실의 오후",scene:"g3room",bgm:"sakura"}});
+// ----- 에어하키: 네온 오락실. 벽의 네온 줄이 천천히 숨 쉬고, 탁자 위 퍽이 오가며, 공기 방울이 떠오름 -----
+SCENES.g3rink={
+  init(w,h){const u=this.u=uOf(h),R=stRand(3131),nar=w<700;this.cx=w*.5;this.cy=h*.68;this.tw=(nar?.86:.6)*w;this.th=this.tw*.36;
+    this.air=many(Math.round(24*area(w,h)),()=>({x:rr(-.45,.45),y:rr(-.4,.4),v:rr(.02,.06),ph:rr(0,6)}));
+    this.L=stLayer(w,h,c=>{
+      let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,"#0d0a26");g.addColorStop(.6,"#160f33");g.addColorStop(1,"#07051a");c.fillStyle=g;c.fillRect(0,0,w,h);
+      // back wall panels and arcade cabinets as dark silhouettes
+      for(let x=0;x<w;x+=90*u){c.fillStyle=`rgba(${30+R(0,14)|0},${24+R(0,10)|0},${60+R(0,20)|0},.55)`;c.fillRect(x+4*u,h*.12,82*u,h*.42)}
+      for(let i=0;i<5;i++){const x=w*(.06+i*.22),y=h*.3,bw=60*u,bh=h*.28;c.fillStyle="#0a0818";rrect(c,x,y,bw,bh,8*u);c.fill();c.fillStyle=["#3ef0ff","#ff4fd8","#ffd766","#7fe0ff","#ff9f43"][i];c.globalAlpha=.35;c.fillRect(x+8*u,y+10*u,bw-16*u,bh*.32);c.globalAlpha=1}
+      // floor
+      g=c.createLinearGradient(0,h*.56,0,h);g.addColorStop(0,"#1b1438");g.addColorStop(1,"#0a0718");c.fillStyle=g;c.fillRect(0,h*.56,w,h*.44);
+      // the table: body, rail, white top, lines and goals
+      const cx=this.cx,cy=this.cy,tw=this.tw,th=this.th;
+      c.fillStyle="rgba(0,0,0,.45)";c.beginPath();c.ellipse(cx,cy+th*.62,tw*.56,th*.26,0,0,7);c.fill();
+      c.fillStyle="#22283a";c.fillRect(cx-tw/2-10*u,cy-th/2-10*u,tw+20*u,th+34*u);
+      c.fillStyle="#2a3a52";rrect(c,cx-tw/2-10*u,cy-th/2-10*u,tw+20*u,th+20*u,10*u);c.fill();
+      g=c.createLinearGradient(0,cy-th/2,0,cy+th/2);g.addColorStop(0,"#e6eef6");g.addColorStop(1,"#f6fafd");c.fillStyle=g;c.fillRect(cx-tw/2,cy-th/2,tw,th);
+      c.fillStyle="rgba(60,90,120,.18)";for(let x=cx-tw/2+8*u;x<cx+tw/2;x+=14*u)for(let y=cy-th/2+6*u;y<cy+th/2;y+=10*u){c.fillRect(x,y,1.6*u,1.6*u)}
+      c.strokeStyle="#d23c3c";c.lineWidth=3*u;c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx,cy+th/2);c.stroke();c.beginPath();c.ellipse(cx,cy,th*.22,th*.22,0,0,7);c.stroke();
+      c.strokeStyle="#2f6fd0";for(const k of[-.25,.25]){c.beginPath();c.moveTo(cx+k*tw,cy-th/2);c.lineTo(cx+k*tw,cy+th/2);c.stroke()}
+      c.fillStyle="#05070c";for(const s of[-1,1])c.fillRect(cx+s*(tw/2+2*u)-(s>0?0:8*u),cy-th*.16,8*u,th*.32);
+    });},
+  draw(c,t,dt,w,h){const u=this.u,cx=this.cx,cy=this.cy,tw=this.tw,th=this.th;c.drawImage(this.L,0,0,w,h);
+    // neon tubes on the wall: slow breathing, never flashing
+    c.save();c.globalCompositeOperation="lighter";
+    const tubes=[[.08,.08,.34,"255,79,216"],[.58,.06,.34,"62,240,255"],[.3,.2,.4,"255,215,102"]];
+    for(let i=0;i<3;i++){const p=tubes[i],b=.75+.25*Math.sin(t*.4+i*2),x=w*p[0],y=h*p[1],l=w*p[2];c.strokeStyle=`rgba(${p[3]},${.75*b})`;c.lineWidth=4*u;c.lineCap="round";c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke();g3wGlow(c,x+l/2,y,l*.45,p[3],.08*b)}
+    // air rising off the table
+    for(const a of this.air){a.y-=a.v*dt;if(a.y<-.5)a.y+=1;const x=cx+a.x*tw,y=cy+a.y*th-((a.y+.5)%1)*0;c.fillStyle=`rgba(200,235,255,${.18+.1*Math.sin(t+a.ph)})`;c.beginPath();c.arc(x,y,1.4*u,0,7);c.fill()}
+    c.restore();
+    // a puck gliding slowly between the two mallets
+    const k=(Math.sin(t*.55)+1)/2,px=cx-tw*.36+k*tw*.72,py=cy+Math.sin(t*1.1)*th*.25;
+    for(const s of[-1,1]){const mx=cx+s*tw*.4,my=cy+Math.sin(t*.55+(s>0?Math.PI:0))*th*.18,col=s<0?"#e8484a":"#2f7de1";c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(mx+2*u,my+3*u,14*u,9*u,0,0,7);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(mx,my,14*u,9*u,0,0,7);c.fill();c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.ellipse(mx,my-3*u,6*u,4*u,0,0,7);c.fill()}
+    c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(px+2*u,py+2*u,8*u,5*u,0,0,7);c.fill();c.fillStyle="#1b1e26";c.beginPath();c.ellipse(px,py,8*u,5*u,0,0,7);c.fill();c.fillStyle="#ffd766";c.beginPath();c.ellipse(px,py,4*u,2.5*u,0,0,7);c.fill();
+  }};
+
+// ----- 탁구: 오후의 체육관. 높은 창의 햇살, 나무 바닥, 탁구대 위로 공이 느리게 오감 -----
+SCENES.g3gym={
+  init(w,h){const u=this.u=uOf(h),R=stRand(2727),nar=w<700;this.cx=w*.5;this.cy=h*.7;this.tw=(nar?.84:.56)*w;this.th=this.tw*.3;
+    this.dust=many(Math.round(26*area(w,h)),()=>({x:rr(0,1),y:rr(0,1),v:rr(.008,.025),s:rr(.7,1.6),ph:rr(0,6)}));
+    this.L=stLayer(w,h,c=>{
+      let g=c.createLinearGradient(0,0,0,h*.58);g.addColorStop(0,"#2a3b55");g.addColorStop(1,"#3d5576");c.fillStyle=g;c.fillRect(0,0,w,h*.58);
+      // high windows
+      for(let i=0;i<6;i++){const x=w*(.04+i*.165),y=h*.05,ww=w*.12,wh=h*.16;c.fillStyle="#cfe9ff";c.fillRect(x,y,ww,wh);c.fillStyle="#e8f5ff";c.fillRect(x,y,ww,wh*.45);c.strokeStyle="#22324a";c.lineWidth=3*u;c.strokeRect(x,y,ww,wh);c.beginPath();c.moveTo(x+ww/2,y);c.lineTo(x+ww/2,y+wh);c.stroke()}
+      // padded wall band and blue barriers
+      c.fillStyle="#1f5fa8";c.fillRect(0,h*.46,w,h*.12);for(let x=0;x<w;x+=70*u){c.fillStyle="rgba(0,0,0,.15)";c.fillRect(x,h*.46,2*u,h*.12)}
+      // wooden floor with court lines
+      g=c.createLinearGradient(0,h*.58,0,h);g.addColorStop(0,"#b98552");g.addColorStop(1,"#8a5a34");c.fillStyle=g;c.fillRect(0,h*.58,w,h*.42);
+      for(let y=h*.58;y<h;y+=18*u){c.fillStyle="rgba(0,0,0,.09)";c.fillRect(0,y,w,1.2*u)}
+      c.strokeStyle="rgba(255,240,200,.55)";c.lineWidth=3*u;c.beginPath();c.moveTo(0,h*.92);c.lineTo(w,h*.86);c.stroke();
+      // the table: legs, blue top with white edges and centre line, net
+      const cx=this.cx,cy=this.cy,tw=this.tw,th=this.th;
+      c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.ellipse(cx,cy+th*.9,tw*.55,th*.3,0,0,7);c.fill();
+      c.fillStyle="#2c2f36";for(const s of[-1,1])for(const q of[0,1]){c.fillRect(cx+s*tw*.4-3*u,cy+(q?th*.35:-th*.2),6*u,th*.6)}
+      c.fillStyle="#1b2a3a";c.fillRect(cx-tw/2,cy+th/2,tw,6*u);
+      c.fillStyle="#1f5fa8";c.beginPath();c.moveTo(cx-tw*.42,cy-th/2);c.lineTo(cx+tw*.42,cy-th/2);c.lineTo(cx+tw/2,cy+th/2);c.lineTo(cx-tw/2,cy+th/2);c.closePath();c.fill();
+      c.strokeStyle="#fff";c.lineWidth=3*u;c.stroke();c.lineWidth=1.5*u;c.beginPath();c.moveTo(cx-tw*.46,cy);c.lineTo(cx+tw*.46,cy);c.stroke();
+      c.fillStyle="rgba(240,244,248,.75)";c.fillRect(cx-1.5*u,cy-th/2-12*u,3*u,th+12*u);
+      c.fillStyle="rgba(240,244,248,.5)";c.fillRect(cx-2*u,cy-th*.55,4*u,th*1.05);
+    });},
+  draw(c,t,dt,w,h){const u=this.u,cx=this.cx,cy=this.cy,tw=this.tw,th=this.th;c.drawImage(this.L,0,0,w,h);
+    // sunbeams from the windows, dust floating in them
+    c.save();c.globalCompositeOperation="lighter";c.fillStyle=`rgba(255,240,200,${.05+.015*Math.sin(t*.3)})`;
+    for(let i=0;i<3;i++){const x=w*(.04+i*.33);c.beginPath();c.moveTo(x,h*.05);c.lineTo(x+w*.12,h*.05);c.lineTo(x+w*.32,h*.95);c.lineTo(x+w*.2,h*.95);c.fill()}
+    c.fillStyle="rgba(255,248,225,.55)";for(const d of this.dust){d.y-=d.v*dt;if(d.y<0)d.y+=1;const x=w*d.x+Math.sin(t*.4+d.ph)*8*u,y=h*(.1+.8*d.y);c.beginPath();c.arc(x,y,d.s*u,0,7);c.fill()}
+    c.restore();
+    // paddles at each end and a ball arcing slowly across (one bounce on each side)
+    const k=(t*.35)%2,dir=k<1?1:-1,f=k<1?k:k-1,x=cx+dir*(-.5+f)*tw*.92,hop=Math.abs(Math.sin(f*Math.PI*2))*th*.9,y=cy-hop-th*.08;
+    for(const s of[-1,1]){const px=cx+s*tw*.56,py=cy-th*.25+Math.sin(t*.7+s)*4*u;c.fillStyle="#c9925a";c.fillRect(px-2*u,py,4*u,16*u);c.fillStyle=s<0?"#d8282d":"#1a1a1a";c.beginPath();c.ellipse(px,py,11*u,13*u,0,0,7);c.fill()}
+    c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,cy-th*.05,6*u,2.5*u,0,0,7);c.fill();
+    c.fillStyle="#fff6e8";c.beginPath();c.arc(x,y,5*u,0,7);c.fill();
+  }};
+Object.assign(SITE_TH,{g3rink:{n:"네온 오락실",scene:"g3rink",bgm:"casino"},g3gym:{n:"오후의 체육관",scene:"g3gym",bgm:"spring"}});
 /*UIK-JS-BEGIN*/
 // 테마별 UI 한 벌의 제목 글꼴: 그 테마를 쓸 때만 받아 온다 (skins/uikit_gen.py 가 만든 블록)
 const UIK_FONT={"lavender": "Gowun+Dodum", "mint": "Jua", "coral": "Bagel+Fat+One", "midnight": "Orbit", "mocha": "Gowun+Batang", "spring": "Gaegu", "summer": "Jua", "autumn": "Song+Myung", "winter": "Hi+Melody", "halloween": "Kirang+Haerang", "ocean": "Do+Hyeon", "cave": "Gugi", "deep": "Sunflower:wght@500", "sakura": "Yeon+Sung", "resort": "Bagel+Fat+One", "steam": "Stylish", "starobs": "Orbit", "nova": "Gugi", "noir": "Black+And+White+Picture", "galleon": "Song+Myung", "pirate": "Black+And+White+Picture", "blackhole": "Orbit", "bigbang": "Gugi"};

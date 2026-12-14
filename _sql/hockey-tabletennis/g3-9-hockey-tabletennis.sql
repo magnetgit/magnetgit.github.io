@@ -4,7 +4,9 @@
 --   · 사람끼리 한 판 기록: g3h_open / g3h_report / g3h_close (에어하키), g3t_open / g3t_report / g3t_close (탁구)
 --     포켓볼(g3p_*)과 같은 방식: 시작할 때 자리를 잡고, 끝나면 둘이 각자 결과를 알리고, 두 결과가 같을 때만 g3_results 에 남김.
 --   · 업적 받기: g3h_claim, g3t_claim (g3_results + g3_practice 로만 계산)
---   · 업적 24개(에어하키 12, 탁구 12, kind='auto'), 상점 품목(hboard·hmallet·ttable·tpaddle), 업적 보상 칭호 4·닉네임 효과 2
+--   · 업적 24개(에어하키 12, 탁구 12, kind='auto'), 상점 품목(hboard·hmallet·ttable·tpaddle), 업적 보상 칭호 4·닉네임 효과 2·테마 2
+--     테마: th_g3rink "네온 오락실"(업적 hk_comeback), th_g3gym "오후의 체육관"(업적 tt_ace20). 장면은 yacht/theme.js 의 SCENES.g3rink·g3gym.
+--     (아이템 id 에서 th_ 를 뗀 값이 장면 이름과 같아야 요트에서 적용됩니다)
 -- 바꾸는 것(값만 더함, 로직은 그대로) ★ 윷놀이(yut)·3구4구(carom)가 이미 적용된 운영 정의(2026-12-14 다시 읽음) 위에 두 게임만 더함
 --   · items_kind_check 에 'hboard','hmallet','ttable','tpaddle'
 --   · g3_seats / g3_results / g3_practice 의 game 체크에 'hockey','tabletennis'
@@ -412,7 +414,9 @@ insert into public.items (id, kind, name, price, data, sort) values
   ('t_g3_ttking', 'title', '탁구장의 주인', 0, '{"t":"탁구장의 주인","lv":999,"st":"g3ttking","ach":"tt_wins_10","tier":"legend"}', 977),
   ('t_g3_deuce', 'title', '듀스의 승자', 0, '{"t":"듀스의 승자","lv":999,"st":"g3deuce","ach":"tt_deuce","tier":"gold"}', 978),
   ('n_g3_ice', 'nick', '빙판 네온', 0, '{"fx":"g3ice","lv":999,"ach":"hk_goal100","tier":"legend"}', 970),
-  ('n_g3_spin', 'nick', '회전 탁구공', 0, '{"fx":"g3spin","lv":999,"ach":"tt_rally20","tier":"legend"}', 971)
+  ('n_g3_spin', 'nick', '회전 탁구공', 0, '{"fx":"g3spin","lv":999,"ach":"tt_rally20","tier":"legend"}', 971),
+  ('th_g3rink', 'theme', '네온 오락실', 0, '{"k":"g3rink","lv":999,"ach":"hk_comeback","tier":"legend"}', 966),
+  ('th_g3gym', 'theme', '오후의 체육관', 0, '{"k":"g3gym","lv":999,"ach":"tt_ace20","tier":"legend"}', 967)
 on conflict (id) do update set kind = excluded.kind, name = excluded.name, price = excluded.price, data = excluded.data, sort = excluded.sort;
 
 commit;
@@ -420,13 +424,14 @@ commit;
 -- 확인 -----------------------------------------------------------------------
 -- select game, count(*), sum(points) from public.achievements where game in ('hockey', 'tabletennis') group by 1;          -- hockey 12·300, tabletennis 12·270
 -- select kind, count(*) from public.items where kind in ('hboard', 'hmallet', 'ttable', 'tpaddle') group by 1;               -- 5·6·5·6
+-- select id, name, data from public.items where id in ('th_g3rink', 'th_g3gym');                                            -- 테마 2개
 -- select proname from pg_proc where proname ~ '^g3[ht]_' order by 1;                                                        -- 8개
 -- select pg_get_constraintdef(oid) from pg_constraint where conname in ('items_kind_check', 'g3_seats_game_check');
 
 -- 되돌리기 ---------------------------------------------------------------------
 -- begin;
 -- delete from public.items where id in ('hb_ice','hb_wood','hb_candy','hb_neon','hb_space','hm_glass','hm_wood','hm_neon','hm_chrome','hm_star','hm_gold',
---   'tb_green','tb_wood','tb_sakura','tb_night','tb_gold','tp_blue','tp_lime','tp_candy','tp_carbon','tp_star','tp_gold','t_g3_rink','t_g3_wall','t_g3_ttking','t_g3_deuce','n_g3_ice','n_g3_spin');
+--   'tb_green','tb_wood','tb_sakura','tb_night','tb_gold','tp_blue','tp_lime','tp_candy','tp_carbon','tp_star','tp_gold','t_g3_rink','t_g3_wall','t_g3_ttking','t_g3_deuce','n_g3_ice','n_g3_spin','th_g3rink','th_g3gym');
 -- delete from public.achievements where game in ('hockey', 'tabletennis');
 -- drop function public.g3h_open(text, text, text), public.g3h_report(text, text, uuid, jsonb), public.g3h_close(text, text, uuid), public.g3h_claim(),
 --   public.g3t_open(text, text, text), public.g3t_report(text, text, uuid, jsonb), public.g3t_close(text, text, uuid), public.g3t_claim();
