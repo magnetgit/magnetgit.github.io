@@ -6,6 +6,10 @@
 "use strict";
 var N=window.G3NET,NODB=!!(N&&N.Q&&N.Q.has("nodb")),C={},want={},T=0;
 var FX=/^[a-z0-9]{2,20}$/,HEX=/^#[0-9a-f]{6}$/i,TIERS={plain:1,silver:1,gold:1,legend:1,god:1};
+/* 불러온 모양은 기기에 적어 둠(최근 60명). 다음에 화면을 열면 서버 답을 기다리지 않고 바로 효과를 입혀 그림(뒤에서 새로 확인) */
+var LSK="g3-deco-c";
+try{var S0=JSON.parse(localStorage.getItem(LSK)||"{}");Object.keys(S0).forEach(function(u){var x=S0[u];if(x&&x.lk&&typeof x.t==="number")C[u]={lk:x.lk,s:JSON.stringify(x.lk),t:Math.min(x.t,Date.now())};});}catch(e){}
+function save(){try{var ks=Object.keys(C).filter(function(u){return C[u].lk;}).sort(function(a,b){return C[b].t-C[a].t;}).slice(0,60),o={};ks.forEach(function(u){o[u]={lk:C[u].lk,t:C[u].t};});localStorage.setItem(LSK,JSON.stringify(o));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function isU(u){return typeof u==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(u);}
 function look(u){
@@ -23,6 +27,7 @@ function load(){
       var lk={nick:x.nick||null,title:x.title||null},s=JSON.stringify(lk),c=C[x.user_id];
       if(!c||c.s!==s)ch=true;C[x.user_id]={lk:lk,s:s,t:Date.now()};
     });
+    save();
     if(ch){try{window.dispatchEvent(new Event("g3deco"));}catch(e){}}
   },function(){});
 }

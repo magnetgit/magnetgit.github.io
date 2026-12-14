@@ -22,13 +22,22 @@ function start(){
   inp.addEventListener("input",function(){if(inp.value.trim()){inp.classList.remove("g3nBad");if(hint.classList.contains("bad"))tell("");}});
   /* 잠김 살피기: 게임이 로그인 뒤에 잠그므로 잠깐씩 봅니다 */
   var share=N&&N.NS==="share",n=0;
-  var iv=setInterval(function(){
+  /* 지난번에 로그인해 있었으면(acct.js 가 적어 둔 계정 줄 모습) 서버 답을 기다리지 않고 바로 잠그고 안내를 보여 줌.
+     칸 아래 안내 줄이 늦게 생기며 첫 화면이 커지지 않게. 로그인이 풀렸으면 다시 풀어 줌 */
+  var snap=null;
+  try{if(!share&&N&&!(N.Q&&N.Q.has("nodb"))&&localStorage.getItem("yd-auth"))snap=JSON.parse(localStorage.getItem("g3-acct-snap")||"null");}catch(e){snap=null;}
+  if(snap&&typeof snap.name==="string"&&snap.name&&!inp.disabled){
+    inp.value=snap.name.slice(0,12);inp.disabled=true;inp.title="로그인한 계정의 별명입니다";
+    N.account().then(function(a){if(!a){inp.disabled=false;inp.title="";if(!hint.classList.contains("bad"))tell("");}},function(){});
+  }
+  function chk(){
     if(inp.disabled){
       if(share){inp.disabled=false;inp.title="";tell("시험판에서는 별명을 마음대로 바꿔도 돼요. 기록은 남지 않아요.");}
       else if(!hint.classList.contains("bad")) tell("로그인한 계정의 별명이에요. 바꾸려면 위쪽 마이페이지에서 바꿔요.");
     }
     if(++n>40) clearInterval(iv);
-  },250);
+  }
+  var iv=setInterval(chk,250);chk();
   /* 별명이 비었을 때 막기 */
   document.addEventListener("click",function(e){
     var b=e.target.closest("#bMake,#bJoin,#bSolo,#rooms [data-code]");if(!b||inp.disabled) return;
@@ -40,5 +49,5 @@ function start(){
     var t=msg.textContent||"";if(!msg.hidden&&/별명/.test(t)&&!/로그인한 계정/.test(t)) bad(t);
   }).observe(msg,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
 }
-if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
+if(document.readyState==="loading"&&!$("nick")) document.addEventListener("DOMContentLoaded",start); else start();
 })();

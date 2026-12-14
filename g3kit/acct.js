@@ -9,6 +9,11 @@ var N=window.G3NET,NODB=N.Q.has("nodb"),MAIL="@yacht-dice.local";
 var ME_SRC=(document.currentScript&&document.currentScript.src)||"",BASE=ME_SRC.replace(/acct\.js.*$/,""),VER=(/[?&]v=([^&#]+)/.exec(ME_SRC)||[])[1]||"1";
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var o={},acc=null,me={},box=null,ov=null,busy=false;
+/* 계정 줄을 처음부터 다 그린 크기로: 지난번 계정 줄 내용(이름·레벨·승수·알림 수)을 기기에 적어 두었다가
+   서버 답을 기다리지 않고 먼저 그리고, 답이 오면 같은 자리에서 바꿔 끼움(줄이 늦게 커지거나 바뀌어 보이지 않게). */
+var SNAP="g3-acct-snap",pre=null,LD=false;
+function snapRead(){if(NODB||!lsGet("yd-auth"))return null;try{var x=JSON.parse(lsGet(SNAP)||"null");return x&&typeof x.uid==="string"&&x.me?x:null;}catch(e){return null;}}
+function snapSave(){if(!acc)return;lsSet(SNAP,JSON.stringify({uid:acc.uid,name:acc.name||"",me:{username:me.username,level:me.level,wins:me.wins,admin:me.admin,admN:me.admN,qleft:me.qleft,frN:me.frN}}));}
 var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트"};
 var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",ludo:"../ludo/",darts:"../darts/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1"};
 var QGO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
@@ -21,15 +26,18 @@ function kst(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10);}
 function paint(){
   if(!box) return;
   if(NODB){box.innerHTML='<span class="g3aWho dim">서버를 쓰지 않는 시험 주소예요.</span>';return;}
-  var h;
+  var h,acc0=acc,me0=me;
+  if(!LD&&!acc&&pre){acc=pre;me=pre.me;}   /* 서버 답 전: 지난번 모습 */
   var opsL='<button class="g3aLink" data-a="board">게시판'+(window.G3OPS&&window.G3OPS.hasNews()?'<i class="g3aNew" aria-label="새 공지"></i>':'')+'</button><button class="g3aLink" data-a="opn">의견</button>';
   if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span><span class="g3aLinks">'+opsL+'</span></div><div class="g3aBtns g3aB4"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
   else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aAdm" data-a="adm">관리'+(me.admN?' <span class="g3aDot">'+(me.admN>9?"9+":me.admN)+'</span>':'')+'</button><button class="g3aLink" data-a="wrap">결산</button>':'')+opsL+'</span></div>'+
     '<div class="g3aBtns g3aB5"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
-  if(box._h!==h){box._h=h;box.innerHTML=h;}
+  acc=acc0;me=me0;
+  if(box._h!==h){box._h=h;box.innerHTML=h;if(LD)snapSave();}
 }
 function click(e){
   var b=e.target.closest("[data-a]");if(!b) return;var a=b.dataset.a;
+  if(!LD&&pre&&a!=="board"&&a!=="opn"){say("계정 불러오는 중이에요. 잠시만요.");return;}
   if(window.G3PVLOCK&&a!=="logout"){say("미리보기가 열린 뒤에 쓸 수 있어요.");return;}
   if(a==="login") openLogin();
   else if(a==="logout") N.sb().then(function(c){return c.auth.signOut();}).then(function(){location.reload();},function(){location.reload();});
@@ -318,7 +326,10 @@ function openRank(){
 function load(){
   if(NODB){paint();return;}
   N.account().then(function(a){
-    acc=a;paint();if(!a) return;
+    acc=a;LD=true;
+    if(!a){try{localStorage.removeItem(SNAP);}catch(e){}paint();return;}
+    if(pre&&pre.uid===a.uid)Object.keys(pre.me).forEach(function(k){if(me[k]==null&&pre.me[k]!=null)me[k]=pre.me[k];});
+    pre=null;paint();
     frLoad();lcStart();
     Promise.all([
       N.sb().then(function(c){return c.auth.getSession();}).then(function(r){var u=r.data.session.user;me.username=u.user_metadata&&u.user_metadata.username||(u.email||"").split("@")[0];},function(){}),
@@ -769,7 +780,9 @@ function useStart(){
 }
 window.G3ACCT={
   init:function(opt){o=opt||{};box=document.createElement("div");box.className="g3aBar";box.addEventListener("click",click);
-    if(o.mount)o.mount.parentNode.insertBefore(box,o.mount);load();useStart();shopLink();
+    pre=snapRead();paint();
+    /* 자리 잡아 둔 빈 칸(#acctBar·#acctMount, acct.css 가 미리 높이를 잡음) 안에 넣어 화면이 밀리지 않게 */
+    if(o.mount){if(/^(acctBar|acctMount)$/.test(o.mount.id)&&!o.mount.firstChild)o.mount.appendChild(box);else o.mount.parentNode.insertBefore(box,o.mount);}load();useStart();shopLink();
     if(!NODB&&!document.getElementById("g3opsJs")){var sc=document.createElement("script");sc.id="g3opsJs";sc.src=BASE+"ops.js?v="+VER;sc.onload=function(){if(window.G3OPS)window.G3OPS.start({ask:o.game==="lounge",mount:box});};document.head.appendChild(sc);}
     /* 친구 목록의 난입하기로 왔으면 주소의 표시(fj)는 지움(게임은 이미 읽었음) */
     if(N.Q.has("fj")){var q=new URLSearchParams(location.search);q.delete("fj");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}},

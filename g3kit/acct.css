@@ -1,4 +1,6 @@
 /* 계정 줄(acct.js) */
+/* 계정 줄이 그려지기 전에도 같은 높이를 잡아 둠(늦게 커지며 화면이 밀리지 않게) */
+#acctBar:empty{min-height:84px}
 .g3aBar{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .g3aTop{display:flex;align-items:center;gap:8px;min-height:24px}
 .g3aWho{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -211,6 +211,8 @@ window.G3HOW={
         },500);
       }
     };
+    /* 단추는 바로 붙임(첫 화면이 그려진 뒤 늦게 끼어들어 화면이 커지지 않게). 자동으로 여는 것은 다 읽은 뒤 */
+    try{mount();}catch(_){}
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
   }
 };

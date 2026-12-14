@@ -53,3 +53,7 @@ table.sheet td.void{color:#e0706a}
 /* 방 목록: 대기 중인 방은 들어가기 옆에 관전 */
 .rooms .rrow{display:flex;gap:6px}.rooms .rrow>button:first-child{flex:1;min-width:0}.rooms .rrow>button.rw{flex:none}
 .dim.mode{font-size:12px;margin-top:12px}.dim.mode a{color:var(--acc)}
+/* 첫 화면 상자는 계정 줄·HOW TO PLAY·별명 안내가 다 붙은 뒤(문서 다 읽음, net.js 가 g3rdy 를 붙임) 한 번에 보임.
+   늦게 끼어든 줄 때문에 상자가 커지며 움직여 보이지 않게. net.js 를 못 받아도 3초 뒤에는 보임 */
+html:not(.g3rdy) #home .panel{visibility:hidden;animation:g3show 0s linear 3s forwards}
+@keyframes g3show{to{visibility:visible}}

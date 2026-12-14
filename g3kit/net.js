@@ -223,5 +223,7 @@ function watchRooms(game,me,cb){
     cb(a);
   }},true);
 }
+/* 문서를 다 읽으면(뒤 스크립트들이 첫 화면에 단추·안내를 다 붙인 뒤) 첫 화면 상자를 보이게(kit.css) */
+(function(){var d=document.documentElement,f=function(){d.classList.add("g3rdy");};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();
 window.G3NET={cur:null,log:[],sb:sb,account:account,Room:Room,watchRooms:watchRooms,cid:cid,newCode:newCode,NS:NS,PV:PV,MODE:MODE,Q:Q};
 })();
