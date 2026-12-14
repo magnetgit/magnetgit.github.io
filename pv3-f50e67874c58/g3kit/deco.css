@@ -319,3 +319,6 @@ td.nm:has(.ttl){max-width:none;white-space:normal}
 .nk-g3spin{font-weight:800;color:#fff6e8;text-shadow:0 0 5px rgba(255,159,67,.75),0 1px 1px #5a2a00}
 @media (prefers-reduced-motion:reduce){.ttl.ts-g3rink,.ttl.ts-g3ttking,.nk-g3ice{animation:none}}
 /* ---------- /에어하키·탁구 업적 보상 ---------- */
+/* 에어하키·탁구 보상 테마 색 (장면은 yacht/theme.js) */
+html[data-site="g3rink"]{--accent:#4fc3ff;--accent2:#1f5f8a;--accent-ink:#04131f;--brass:#ff4fd8;--brass2:#ffe3f7}
+html[data-site="g3gym"]{--accent:#ff9f43;--accent2:#1f5fa8;--accent-ink:#2a1300;--brass:#7fc4ff;--brass2:#fff6e8}
