@@ -696,19 +696,36 @@ function banHTML(L){
       (x.active?'<div class="g3mActs"><button class="btn sm ghost" data-unban="'+x.id+'">제한 풀기</button></div>':'')+'</li>';
   }).join("")+'</ul>';
 }
+/* 오류 종류에 한글 설명(새로 남기는 튕김·화면 나감 기록) */
+var EKIND=[[/^WebGL context lost/,"그래픽 장치(WebGL) 끊김: 화면이 까매지거나 멈춤. 그래픽 메모리 부족·드라이버 재시작"],
+  [/^WebGL context creation error/,"3D 화면을 만들지 못함"],
+  [/^WebGL context not restored/,"그래픽 장치가 끊긴 뒤 돌아오지 않음: 화면이 까만 채로 멈춰 새로고침 안내를 띄움"],
+  [/^Page ended abnormally during a game/,"판 도중 페이지가 비정상으로 끝남: 탭 충돌·메모리 부족·강제 종료 (다음 방문 때 보내짐)"],
+  [/^Page ended during a game while in background/,"판 도중 다른 앱·탭에 가 있는 사이 브라우저가 페이지를 닫음 (다음 방문 때 보내짐)"],
+  [/^Room connection failed/,"방 연결이 끊겨 첫 화면으로 나가짐"],
+  [/^Unhandled rejection/,"처리하지 못한 비동기 오류"]];
+function ekind(m){for(var i=0;i<EKIND.length;i++)if(EKIND[i][0].test(m||""))return EKIND[i][1];return "";}
 function errHTML(d){
   var L=d.groups||[],E=d.by_env||[];
   if(!L.length)return note("최근 14일 동안 모인 오류가 없어요.");
   var env=function(a){return (a||[]).map(function(x){return '<span class="g3mEnv">'+esc(x.br||"모름")+' · '+esc(x.size||"")+' <b>'+x.n+'건</b>'+(x.devices>1?' (기기 '+x.devices+'대)':'')+'</span>';}).join("");};
-  return '<p class="dim g3mNote">최근 14일 · 같은 오류끼리 묶었어요. 보내기를 허락한 사람의 것만 모여요. 계정·별명·채팅·IP는 모으지 않아요.</p>'+
+  /* 게임별로 묶음: 많이 난 게임부터, 게임 안에서는 최근 것부터 */
+  var by={},order=[];
+  L.forEach(function(r){var g=r.game||"?";if(!by[g]){by[g]={n:0,k:0,dev:0,last:"",list:[]};order.push(g);}var b=by[g];b.n+=r.n;b.k++;b.dev+=r.devices||0;if(!b.last||r.last_at>b.last)b.last=r.last_at;b.list.push(r);});
+  order.sort(function(a,b){return by[b].n-by[a].n;});
+  var sum='<div class="g3mBox"><b>게임별 오류</b><div class="g3mEnvs">'+order.map(function(g){var b=by[g];return '<button type="button" class="g3mEnv g3mGo" data-ego="'+esc(g)+'">'+esc(OGN[g]||g)+' <b>'+b.n+'건</b> · '+b.k+'종류 · 최근 '+fmtD(b.last)+'</button>';}).join("")+'</div></div>';
+  var item=function(r){
+    var k=ekind(r.msg);
+    return '<li><div class="g3mH"><b class="g3mMsg">'+esc(k||r.msg)+'</b><span class="g3mWarn">'+r.n+'번 · 기기 '+r.devices+'대</span><span class="g3mD">'+fmtD(r.last_at)+'</span></div>'+
+      (k?'<div class="g3mSub">'+esc(r.msg)+'</div>':'')+
+      '<div class="g3mSub">'+esc(OSN[r.screen]||r.screen||"")+' · 버전 '+esc(r.ver||"")+' · 화면 '+(r.vw||"?")+'×'+(r.vh||"?")+' · '+esc(r.br||"")+'</div>'+
+      '<div class="g3mEnvs">'+env(r.envs)+'</div>'+((r.vers||[]).length>1?'<div class="g3mSub">난 버전: '+r.vers.map(esc).join(", ")+'</div>':'')+
+      ((r.envs||[]).length===1&&r.n>=3?'<div class="g3mSub"><b>이 환경에서만 났어요.</b></div>':'')+
+      (r.src?'<div class="g3mSub">'+esc(r.src)+'</div>':'')+(r.stack?'<details><summary>호출 위치</summary><pre>'+esc(r.stack)+'</pre></details>':'')+'</li>';
+  };
+  return '<p class="dim g3mNote">최근 14일 · 게임별로, 같은 오류끼리 묶었어요. 보내기를 허락한 사람의 것만 모여요. 계정·별명·채팅·IP는 모으지 않아요. 갑자기 튕기거나 화면이 나간 경우(그래픽 끊김·탭 충돌·방 연결 끊김)도 함께 모여요.</p>'+sum+
     (E.length?'<div class="g3mBox"><b>어떤 환경에서 오류가 많이 났나</b><div class="g3mEnvs">'+E.map(function(x){return '<span class="g3mEnv">'+esc(x.br||"모름")+' · '+esc(x.size||"")+' <b>'+x.n+'건</b> (기기 '+x.devices+'대, '+x.kinds+'종류)</span>';}).join("")+'</div></div>':'')+
-    '<ul class="g3mL">'+L.map(function(r){
-      return '<li><div class="g3mH"><b class="g3mMsg">'+esc(r.msg)+'</b><span class="g3mWarn">'+r.n+'번 · 기기 '+r.devices+'대</span><span class="g3mD">'+fmtD(r.last_at)+'</span></div>'+
-        '<div class="g3mSub">'+esc(OGN[r.game]||r.game)+' · '+esc(OSN[r.screen]||r.screen||"")+' · 버전 '+esc(r.ver||"")+' · 화면 '+(r.vw||"?")+'×'+(r.vh||"?")+' · '+esc(r.br||"")+'</div>'+
-        '<div class="g3mEnvs">'+env(r.envs)+'</div>'+((r.vers||[]).length>1?'<div class="g3mSub">난 버전: '+r.vers.map(esc).join(", ")+'</div>':'')+
-        ((r.envs||[]).length===1&&r.n>=3?'<div class="g3mSub"><b>이 환경에서만 났어요.</b></div>':'')+
-        (r.src?'<div class="g3mSub">'+esc(r.src)+'</div>':'')+(r.stack?'<details><summary>호출 위치</summary><pre>'+esc(r.stack)+'</pre></details>':'')+'</li>';
-    }).join("")+'</ul>';
+    order.map(function(g){var b=by[g];return '<h3 class="g3mG" data-eg="'+esc(g)+'">'+esc(OGN[g]||g)+' <span class="dim">'+b.n+'건 · '+b.k+'종류</span></h3><ul class="g3mL">'+b.list.map(item).join("")+'</ul>';}).join("");
 }
 function opHTML(L){
   if(!L.length)return note("아직 들어온 의견이 없어요.");
@@ -738,6 +755,7 @@ function admArm(btn,key,txt){
 function admAct(e,b){
   var btn=e.target.closest("button");if(!btn||btn.disabled)return;
   var d=btn.dataset,p,ok="처리했어요.";
+  if(d.ego){var h=b.querySelector('[data-eg="'+d.ego+'"]');if(h)h.scrollIntoView({block:"start",behavior:"smooth"});return;}   /* 오류: 게임별 목록으로 이동 */
   if(d.done) p=rpc("admin_report_done",{rep_id:+d.done});
   else if(d.opdone) p=rpc("admin_opinion_done",{op_id:+d.opdone});
   else if(d.unban){var k1=btn._k||(btn._k={});if(!admArm(btn,k1,"한 번 더 누르면 풀어요"))return;p=rpc("admin_unban",{ban_id:+d.unban});ok="제한을 풀었어요.";}
