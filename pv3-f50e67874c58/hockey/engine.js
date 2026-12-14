@@ -3,7 +3,7 @@
    단위는 대략 1 = 1m 로 생각합니다(탁자 1m × 2m). */
 (function(){
 "use strict";
-var HW=0.5,HL=1.0,GOAL=0.17,PR=0.04,MR=0.066,VMAX=6.2,MV=9,E_WALL=0.9,E_HIT=0.92,FRIC=0.16,H=1/240;
+var HW=0.5,HL=1.0,GOAL=0.17,PR=0.04,MR=0.066,VMAX=4.4,MV=9,E_WALL=0.88,E_HIT=0.86,FRIC=0.2,H=1/240;
 /* 퍽이 한쪽에 너무 오래 머물면(아무도 안 치면) 상대에게 넘어감 */
 var HOLD=9;
 
@@ -55,14 +55,23 @@ function step(p,dt,M,use,ev){
         p.x=m.x+nx*rr;p.y=m.y+ny*rr;
         var rvx=p.vx-m.vx,rvy=p.vy-m.vy;vn=rvx*nx+rvy*ny;
         if(vn<0){p.vx-=(1+E_HIT)*vn*nx;p.vy-=(1+E_HIT)*vn*ny;cap(p,VMAX);if(ev)ev("hit",k,-vn);}
-        /* 벽에 끼면 빠져나오게 */
+        /* 벽에 끼면: 퍽은 벽 안에 두고, 그래도 겹치면 말렛을 밀어냄(말렛이 퍽을 뚫고 덮지 않게) */
         if(p.x<-HW+PR)p.x=-HW+PR;if(p.x>HW-PR)p.x=HW-PR;
         if(!inMouth){if(p.y<-HL+PR)p.y=-HL+PR;if(p.y>HL-PR)p.y=HL-PR;}
+        dx=m.x-p.x;dy=m.y-p.y;d2=dx*dx+dy*dy;
+        if(d2<rr*rr*0.999){
+          d=Math.sqrt(d2);if(d<1e-6){dx=0;dy=k===0?-1:1;d=1;}
+          var q2=M[k];q2.x=p.x+dx/d*rr;q2.y=p.y+dy/d*rr;clampM(q2,k);q2.ox=q2.x;q2.oy=q2.y;m.x=q2.x;m.y=q2.y;
+          /* 구석에 갇힌 퍽은 벽을 따라 미끄러져 빠져나감 */
+          var tx=-ny,ty=nx,tv=p.vx*tx+p.vy*ty;if(Math.abs(tv)<0.3){var sg=(p.x*tx+p.y*ty)>0?-1:1;p.vx+=tx*0.3*sg;p.vy+=ty*0.3*sg;}
+        }
       }
     }
   }
   return -1;
 }
+/* 멈춰 있는 퍽(서브 기다리는 중 등)과 말렛이 겹치면 말렛만 밀어냄 */
+function sep(m,seat,p){var dx=m.x-p.x,dy=m.y-p.y,d=Math.sqrt(dx*dx+dy*dy),rr=PR+MR;if(d>=rr)return false;if(d<1e-6){dx=0;dy=seat===0?-1:1;d=1;}m.x=p.x+dx/d*rr;m.y=p.y+dy/d*rr;clampM(m,seat);return true;}
 /* 퍽이 어느 쪽에 있나(0 또는 1). 가운데 줄 바로 위면 지난 값 */
 function side(p,prev){if(p.y<-0.004)return 0;if(p.y>0.004)return 1;return prev==null?0:prev;}
 
@@ -120,7 +129,7 @@ function ranking(g){
   return g.P.map(function(p,i){return {s:i,score:g.sc[i],rank:g.over?(g.win===i?1:2):(g.sc[i]>=g.sc[1-i]?1:2)};}).sort(function(a,b){return a.rank-b.rank||b.score-a.score;});
 }
 /* 보이는 빠르기(km/h): 작은 탁자라 실제 오락실 탁자 크기로 늘려 보여 줌 */
-function kmh(v){return Math.round(v*9);}
+function kmh(v){return Math.round(v*10.3);}
 
-window.HK={HW:HW,HL:HL,GOAL:GOAL,PR:PR,MR:MR,VMAX:VMAX,MV:MV,HOLD:HOLD,puck:puck,mallet:mallet,clampM:clampM,moveM:moveM,step:step,side:side,speed:speed,bot:bot,newMatch:newMatch,goal:goal,ranking:ranking,kmh:kmh};
+window.HK={sep:sep,HW:HW,HL:HL,GOAL:GOAL,PR:PR,MR:MR,VMAX:VMAX,MV:MV,HOLD:HOLD,puck:puck,mallet:mallet,clampM:clampM,moveM:moveM,step:step,side:side,speed:speed,bot:bot,newMatch:newMatch,goal:goal,ranking:ranking,kmh:kmh};
 })();

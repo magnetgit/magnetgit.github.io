@@ -300,6 +300,8 @@ function rtFrame(dt,now){
       else{var o=K.bot(g.P[s].bot||2,s,R.P,R.M[s],R.mem[s],now);K.moveM(R.M[s],o.x,o.y,dt,s,o.v);}
     }else remMallet(s,now);
   }
+  /* 퍽을 움직이지 않는 동안(서브 준비·골 뒤)에도 말렛이 퍽을 덮지 않게 */
+  if(!(pl&&now>=R.kick)) for(s=0;s<2;s++) K.sep(R.M[s],s,R.P);
   /* 퍽 */
   if(pl&&now>=R.kick){
     if(R.wait){R.wait=false;if(R.pn===0)toast("시작!","good",900);}
