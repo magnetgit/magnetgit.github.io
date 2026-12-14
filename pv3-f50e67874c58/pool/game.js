@@ -4,8 +4,8 @@
 var D=window.POOL,PH=window.PPHYS,BOT=window.POOLBOT,N=window.G3NET,Q=N.Q,me=N.cid();
 var COLORS=["#ff5d5d","#4da3ff","#ffd24d","#5fd38a","#c58bff","#ff9b4d","#4fd6d6","#ff7fc0"];
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울","봇 바람","봇 솔","봇 누리","봇 가람"];
-var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={"8":"8볼","9":"9볼","4":"4구","3":"3구"}, TEAMN="AB", GOALK={s:1,m:1,l:1};
-function car(m){return m==="3"||m==="4";}           /* 3구·4구: 캐롬대, 두 편(흰 공 편 · 노란 공 편) */
+var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={"8":"8볼","9":"9볼"}, TEAMN="AB", GOALK={s:1,m:1,l:1};
+function car(m){return m==="3"||m==="4";}           /* 3구·4구는 따로 된 게임(../carom/). 같은 코드를 쓰므로 여기도 남겨 둠 */
 function twoSide(m){return m==="8"||car(m);}
 var TURN_MS=+Q.get("turn")||45000, BOT_MS=+Q.get("bot")||1100, NODB=Q.has("nodb");
 var acct=null,room=null,G=null,padFor=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,SND=window.G3SND;
@@ -195,14 +195,9 @@ function paintRoom(){
   $("rHost").hidden=!host;
   $("bBot").disabled=G.players.length>=8;
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
-  $("oGoalW").hidden=!car(md);
-  if(car(md))Array.prototype.forEach.call($("oGoal").children,function(b){b.textContent=D.GOALS[md][b.dataset.v]+"점";b.classList.toggle("on",b.dataset.v===gk);});
+
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  var gl=car(md)?D.GOALS[md][gk]:0;
-  $("oDesc").textContent=m8?"8볼: 민무늬(1~7)와 줄무늬(9~15) 가운데 먼저 넣은 쪽이 내 공이 됩니다. 내 공을 다 넣고 8번을 넣으면 이깁니다. 세 명 이상이면 두 팀으로 나눠 번갈아 칩니다."
-    :md==="9"?"9볼: 남은 공 가운데 가장 작은 번호를 먼저 맞혀야 합니다. 9번을 넣는 사람이 이깁니다. 2~8명이 차례로 칩니다."
-    :md==="4"?"4구: 구멍 없는 당구대. 내 공(흰 공 또는 노란 공)으로 빨간 공 두 개를 모두 맞히면 1점, 한 번 더 칩니다. 상대 공을 맞히면 파울(-1점). "+gl+"점을 먼저 내면 이깁니다. 셋 이상이면 두 팀."
-    :"3구(쓰리쿠션): 내 공으로 다른 두 공을 모두 맞히되, 두 번째 공에 닿기 전에 쿠션에 3번 이상 닿아야 1점. 점수를 내면 한 번 더 칩니다. "+gl+"점을 먼저 내면 이깁니다. 셋 이상이면 두 팀.";
+  $("oDesc").textContent=m8?"8볼: 민무늬(1~7)와 줄무늬(9~15) 가운데 먼저 넣은 쪽이 내 공이 됩니다. 내 공을 다 넣고 8번을 넣으면 이깁니다. 세 명 이상이면 두 팀으로 나눠 번갈아 칩니다.":"9볼: 남은 공 가운데 가장 작은 번호를 먼저 맞혀야 합니다. 9번을 넣는 사람이 이깁니다. 2~8명이 차례로 칩니다.";
   var ok=canStart(G);
   $("rInfo").textContent=G.players.length<2?"두 명부터 할 수 있습니다. 봇을 넣어도 됩니다.":!ok?"A팀과 B팀에 한 명씩은 있어야 합니다.":host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;$("bStart").disabled=!ok;
@@ -449,7 +444,6 @@ on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var t=e.target.closest("[data-team]");if(t){room.act({t:"team",id:t.dataset.team});return;}var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
 on("oMode","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",mode:b.dataset.v});});
-on("oGoal","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",goal:b.dataset.v});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;

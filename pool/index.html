@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,noai,noimageai">
 <title>포켓볼 · 게임 라운지</title>
-<meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 골프 · 루도"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 8종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 골프 · 루도"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 골프 · 루도"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 9종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../g3kit/kit.css?v=1214-snap">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops-live">
@@ -21,7 +21,7 @@
     <a class="back" href="../">← 게임 라운지</a>
     <div id="acctBar"></div>
     <h1>포켓볼</h1>
-    <p class="sub">흰 공을 쳐서 공을 구멍에 넣는 포켓볼(8볼·9볼)과, 구멍 없는 당구대에서 치는 3구·4구를 할 수 있어요. 2~8명.</p>
+    <p class="sub">흰 공을 쳐서 공을 구멍에 넣는 포켓볼. 8볼과 9볼을 할 수 있어요. 큐를 세워 휘어 치는 마세도 돼요. 3구·4구는 게임 라운지의 3구·4구에서 해요.</p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
@@ -44,8 +44,7 @@
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
       <h2>게임 종류</h2>
-      <div class="seg" id="oMode"><button data-v="8">8볼</button><button data-v="9">9볼</button><button data-v="4">4구</button><button data-v="3">3구</button></div>
-      <div id="oGoalW" hidden><h2>목표 점수</h2><div class="seg" id="oGoal"><button data-v="s"></button><button data-v="m"></button><button data-v="l"></button></div></div>
+      <div class="seg" id="oMode"><button data-v="8">8볼</button><button data-v="9">9볼</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
     </div>
     <p id="oDesc" class="dim"></p>
@@ -115,7 +114,7 @@
 <script src="../g3kit/ballfx.js?v=1209-bfx"></script>
 <script src="view.js?v=1214-carom"></script>
 <script src="game.js?v=1214-carom"></script>
-<script src="../g3kit/acct.js?v=1214-snap"></script>
+<script src="../g3kit/acct.js?v=1214-carom"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"pool",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script src="../g3kit/how.js?v=1214-carom"></script>

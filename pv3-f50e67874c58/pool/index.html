@@ -20,7 +20,7 @@
     <a class="back" href="../">← 게임 라운지</a>
     <div id="acctBar"></div>
     <h1>포켓볼</h1>
-    <p class="sub">흰 공을 쳐서 공을 구멍에 넣는 포켓볼(8볼·9볼)과, 구멍 없는 당구대에서 치는 3구·4구를 할 수 있어요. 2~8명.</p>
+    <p class="sub">흰 공을 쳐서 공을 구멍에 넣는 포켓볼. 8볼과 9볼을 할 수 있어요. 큐를 세워 휘어 치는 마세도 돼요. 3구·4구는 게임 라운지의 3구·4구에서 해요.</p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
@@ -43,8 +43,7 @@
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
       <h2>게임 종류</h2>
-      <div class="seg" id="oMode"><button data-v="8">8볼</button><button data-v="9">9볼</button><button data-v="4">4구</button><button data-v="3">3구</button></div>
-      <div id="oGoalW" hidden><h2>목표 점수</h2><div class="seg" id="oGoal"><button data-v="s"></button><button data-v="m"></button><button data-v="l"></button></div></div>
+      <div class="seg" id="oMode"><button data-v="8">8볼</button><button data-v="9">9볼</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
     </div>
     <p id="oDesc" class="dim"></p>
@@ -104,17 +103,17 @@
 <script src="../g3kit/pvgate.js?v=1214-ops"></script>
 <script src="../g3kit/nick.js?v=1214-snap"></script>
 <script src="../g3kit/snd.js?v=1208-0941"></script>
-<script src="bgm.js?v=1208-0941"></script>
+<script src="bgm.js?v=1208-1306"></script>
 <script src="../g3kit/stickers.js?v=1208-0941"></script>
 <script src="../g3kit/deco.js?v=1214-snap"></script>
 <script src="../g3kit/chat.js?v=1214-ops"></script>
-<script src="trail.js?v=1208-0941"></script>
-<script src="cue.js?v=1208-0941"></script>
+<script src="trail.js?v=1208-1306"></script>
+<script src="cue.js?v=1208-1306"></script>
 <script src="../g3kit/gpu.js?v=1209-gpu"></script>
 <script src="../g3kit/ballfx.js?v=1209-bfx"></script>
 <script src="view.js?v=1214-carom"></script>
 <script src="game.js?v=1214-carom"></script>
-<script src="../g3kit/acct.js?v=1214-snap"></script>
+<script src="../g3kit/acct.js?v=1214-carom"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"pool",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1214-carom"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
