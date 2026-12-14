@@ -289,3 +289,9 @@ table.sheet thead th .nk::before,table.sheet thead th .nk::after{display:none}
 .nk-g3chalk{font-weight:800;color:#dff3ff;text-shadow:0 0 4px rgba(79,176,255,.6),0 0 1px #1a4f8a;letter-spacing:.02em}
 .nk-g3petal{font-weight:800;color:transparent;background:linear-gradient(90deg,#e8604c 0 25%,#f0b429 25% 50%,#2fa58e 50% 75%,#6a6fd8 75% 100%);-webkit-background-clip:text;background-clip:text}
 @media (prefers-reduced-motion:reduce){.ttl.ts-g3180,.ttl.ts-g3perfect,.ttl.ts-g3ace,.ttl.ts-g3king,.nk-g3lane,.nk-g3breeze{animation:none}}
+
+/* ----- 윷놀이 업적 보상 (칭호 2 · 닉네임 효과 1) ----- */
+.ttl.ts-g3yard{color:#fff6e0;background:linear-gradient(100deg,#8c2a1e,#c8452f 30%,#e2a91c 50%,#2f6b55 70%,#8c2a1e) 0 0/200% 100%;border:1px solid #f6e7b8;text-shadow:0 1px 2px #2a0a06;animation:g3wDrift 12s linear infinite}
+.ttl.ts-g3yhunt{color:#fff;background:linear-gradient(90deg,#d9452f 0 25%,#2f6fd0 25% 50%,#e2a91c 50% 75%,#2a9a5e 75%);border:1px solid #fffaf0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.nk-g3ohbang{font-weight:800;color:transparent;background:linear-gradient(90deg,#2f6fd0,#d9452f,#e2a91c,#f4efe2,#3b3b3b,#2f6fd0) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 16s linear infinite}
+@media (prefers-reduced-motion:reduce){.ttl.ts-g3yard,.nk-g3ohbang{animation:none}}
