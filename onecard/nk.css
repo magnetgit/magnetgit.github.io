@@ -295,3 +295,14 @@ table.sheet thead th .nk::before,table.sheet thead th .nk::after{display:none}
 .ttl.ts-g3yhunt{color:#fff;background:linear-gradient(90deg,#d9452f 0 25%,#2f6fd0 25% 50%,#e2a91c 50% 75%,#2a9a5e 75%);border:1px solid #fffaf0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .nk-g3ohbang{font-weight:800;color:transparent;background:linear-gradient(90deg,#2f6fd0,#d9452f,#e2a91c,#f4efe2,#3b3b3b,#2f6fd0) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 16s linear infinite}
 @media (prefers-reduced-motion:reduce){.ttl.ts-g3yard,.nk-g3ohbang{animation:none}}
+
+/* ---------- 에어하키·탁구 업적 보상 (번쩍임 없음, 느린 흐름만) ---------- */
+.ttl.ts-g3rink{color:#eaf8ff;background:linear-gradient(100deg,#0b1a33,#1f5f8a 35%,#4fc3ff 50%,#1f5f8a 65%,#0b1a33) 0 0/200% 100%;border:1px solid #9fe3ff;text-shadow:0 1px 2px #04121f;animation:g3wDrift 11s linear infinite}
+.ttl.ts-g3wall{color:#f2f5f8;background:repeating-linear-gradient(0deg,#4a5563 0 7px,#3a4350 7px 8px),#4a5563;border:1px solid #c9d2dc;text-shadow:0 1px 2px #111}
+.ttl.ts-g3ttking{color:#fff;background:linear-gradient(90deg,transparent 49%,rgba(255,255,255,.85) 49% 51%,transparent 51%),linear-gradient(100deg,#13407a,#1f5fa8 45%,#2a73c8 55%,#13407a) 0 0/200% 100%;border:1px solid #ff9f43;text-shadow:0 1px 2px #0a1626;animation:g3wDrift 12s linear infinite}
+.ttl.ts-g3deuce{color:#2a1300;background:linear-gradient(90deg,#fff6e8 0 50%,#ffb36b 50%);border:1px solid #ff9f43}
+/* ----- 닉네임 효과 ----- */
+.nk-g3ice{font-weight:800;color:transparent;background:linear-gradient(90deg,#4fc3ff,#eaf8ff,#7fe7ff,#2f7de1,#4fc3ff) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 13s linear infinite}
+.nk-g3spin{font-weight:800;color:#fff6e8;text-shadow:0 0 5px rgba(255,159,67,.75),0 1px 1px #5a2a00}
+@media (prefers-reduced-motion:reduce){.ttl.ts-g3rink,.ttl.ts-g3ttking,.nk-g3ice{animation:none}}
+/* ---------- /에어하키·탁구 업적 보상 ---------- */
