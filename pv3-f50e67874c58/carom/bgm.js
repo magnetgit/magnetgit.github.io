@@ -1,4 +1,4 @@
-/* 3구·4구 소리. 배경음은 아래 코드 가락("오후의 캐롬", 직접 지은 것), 공·쿠션 효과음은 포켓볼 것(../assets/pool/sfx)을 같이 씁니다.
+/* 3구·4구 소리. 배경음은 음원 파일(../assets/carom/bgm, 출처.md)이고 못 받으면 아래 코드 가락("오후의 캐롬", 직접 지은 것)으로 대신합니다. 공·쿠션 효과음은 포켓볼 것(../assets/pool/sfx)을 같이 씁니다.
    포켓볼 가락의 짜임을 4도 올리고(Gm7 C7 Fmaj7 D7 | Gm7 B♭m6 Am7 D7) 조금 빠르게(104bpm), 첫 바퀴 멜로디는 한 옥타브 높게. */
 (function(){
 var S=window.G3SND,ev=[],w=[[38,41,45,47],[43,47,50,49],[36,40,43,46],[45,49,52,51],[38,41,45,42],[41,44,48,41],[40,43,47,46],[45,43,40,37]];
@@ -16,6 +16,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
 }
 S.tracks.carom={bpm:104,len:64,vol:.4,ev:ev};
 if(!/[?&]noassets/.test(location.search)){
+  S.tracks.carom.file="../assets/carom/bgm/carom.mp3";
   S.loadSfx("../assets/pool/sfx/",["pcue","pball","pball2","prail","ppot","pbreak","good","bust","over","click","turn"]);
 }
 /* 효과음: 파형과 잡음으로 만든 것 */

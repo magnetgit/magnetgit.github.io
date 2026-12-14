@@ -1,4 +1,4 @@
-/* 윷놀이 배경음 "마당 한 바퀴". 직접 지은 가락입니다(음원 파일·AI 생성 없음).
+/* 윷놀이 배경음. 음원 파일(../assets/yut/bgm, 출처.md)을 쓰고, 못 받으면 아래 직접 지은 가락 "마당 한 바퀴"로 대신합니다.
    다섯 음(도 레 미 솔 라)으로 된 가락을 세 박씩 흔들리게(굿거리처럼) 짰습니다. 8마디 두 바퀴, 92bpm. */
 (function(){
 var S=window.G3SND,ev=[];
@@ -24,6 +24,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   mel[b].forEach(function(n){ev.push([o+n[0],p?"vibe":"pluck",n[1]+(p&&b>3?0:0),n[2]]);});
 }
 S.tracks.yut={bpm:92,len:64,vol:.4,ev:ev};
+if(!/[?&]noassets/.test(location.search))S.tracks.yut.file="../assets/yut/bgm/yut.mp3";   /* 못 받으면 위 가락으로 대신 */
 /* 효과음: 나무 윷가락 소리, 말 걸음, 잡기, 나기 */
 S.def("ytoss",function(k){for(var i=0;i<4;i++){var t=k.t+i*.03;k.noise(t,"bandpass",900+i*180,500,3,.05,.2);}});
 S.def("yland",function(k){for(var i=0;i<4;i++){var t=k.t+i*.045+Math.random()*.02;k.tone(t,"triangle",520+Math.random()*180,260,.07,.22);k.noise(t,"bandpass",2200,900,2,.04,.25);}});
