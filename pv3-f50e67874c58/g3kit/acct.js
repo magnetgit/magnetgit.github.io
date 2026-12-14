@@ -346,7 +346,7 @@ var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골
 var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1};
 var LATE={yacht:1};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임(새 점수판으로 1라운드부터) */
 var MAXG={ludo:4};
-var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/old.html",blackjack:"/blackjack/",holdem:"/holdem/"};
+var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/",blackjack:"/blackjack/",holdem:"/holdem/"};
 var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],all:[],seen:{},first:true,last:"",open:false,ls:[],tm:0};
 try{FR.away=localStorage.getItem("yd-away")==="1";}catch(e){}
 var HNS=N.NS==="live"?"":N.NS;   /* 옛 라운지의 방 목록 구분과 같은 값(본 서버 "", 미리보기 "pv") */
