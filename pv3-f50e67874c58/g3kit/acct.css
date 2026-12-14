@@ -71,3 +71,37 @@
 .g3sGo .g3sN{display:none}@media(max-width:480px){.g3sGo .g3sW{display:none}.g3sGo .g3sN{display:inline}}
 
 .g3aRec td,.g3aRec th{padding:5px 6px}.g3aRec small{font-size:11px}.g3aRec tr.dim td{opacity:.55}
+
+/* 관리자 창(acct.js openAdm): 신고 · 이용 제한 · 오류 · 이용 통계 · 의견 */
+.g3aAdm{appearance:none;display:inline-flex;align-items:center;gap:3px;padding:2px 10px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc);font:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.5}
+.g3aAdm:hover,.g3aAdm:focus-visible{background:var(--acc);color:var(--acc-ink)}.g3aAdm:hover .g3aDot{background:var(--acc-ink);color:var(--acc)}
+.g3aLinks{align-items:center}
+.g3m{gap:10px}
+.g3mTabs{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.g3mPop{height:min(88vh,820px)}.g3mPop .g3aBody{flex:1}
+.g3mTabs .btn{flex:none;min-height:34px;padding:6px 11px;border-radius:999px;white-space:nowrap;color:var(--ink)}
+.g3mTabs .btn.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}.g3mTabs .btn.on .g3aDot{background:var(--acc-ink);color:var(--acc)}
+.g3mBody{display:flex;flex-direction:column;gap:8px;min-height:120px}
+.g3mNote{margin:0;font-size:12px}
+.g3mL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.g3mL li{display:flex;flex-direction:column;gap:5px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:var(--ink)}
+.g3mL li.done{opacity:.55}
+.g3mH{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.g3mH b{font-size:14px;min-width:0;overflow-wrap:anywhere}
+.g3mMsg{font-family:ui-monospace,Consolas,monospace;font-size:12.5px!important}
+.g3mD{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.g3mTag{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--acc-ink)}
+.g3mWarn{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid #e0855a;color:#f0a07a;white-space:nowrap}
+.g3mSub{font-size:12px;color:var(--dim)}
+.g3mTxt{white-space:pre-wrap;overflow-wrap:anywhere}
+.g3mActs{display:flex;gap:6px;flex-wrap:wrap}
+.g3mBan{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--line)}
+#g3a .g3mBan select,#g3a .g3mBan input[type=text]{background:rgba(0,0,0,.28);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;min-height:34px}
+.g3mBan input[type=text]{flex:1 1 160px;min-width:0}
+.g3mChk{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.g3mL details summary{cursor:pointer;color:var(--dim);font-size:12px}
+.g3mL pre{margin:6px 0 0;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(0,0,0,.28);border-radius:8px;padding:8px;font-size:12px;line-height:1.45}
+.g3mBox{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.g3mEnvs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.g3mEnv{font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--dim)}.g3mEnv b{color:var(--ink)}
+.g3mImgs{display:flex;flex-wrap:wrap;gap:6px}.g3mImgs img{max-width:140px;max-height:110px;border-radius:8px;border:1px solid var(--line);display:block}
+.g3m .g3uT td,.g3m .g3uT th{color:var(--ink)}.g3m .g3uT th{color:var(--dim)}
