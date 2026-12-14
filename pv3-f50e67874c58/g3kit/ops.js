@@ -239,10 +239,11 @@ function aliveTick(){
     else if(aliveOn){aliveOn=false;localStorage.removeItem(ALIVE);}
   }catch(e){}
 }
-function aliveCheck(){
+function aliveCheck(again){
   try{
     var d=JSON.parse(ls(ALIVE)||"null");
-    if(d&&d.t&&Date.now()-d.t<10e3)return;   /* 다른 탭에서 판이 진행 중(3초마다 표시를 고침): 건드리지 않음 */
+    /* 표시가 10초 안에 고쳐졌으면 다른 탭에서 판이 진행 중일 수 있음(3초마다 고침). 8초 뒤 다시 봐서 그대로면(충돌 직후 새로고침) 기록 */
+    if(d&&d.t&&Date.now()-d.t<10e3){if(!again){var t0=d.t;setTimeout(function(){var e=null;try{e=JSON.parse(ls(ALIVE)||"null");}catch(x){}if(e&&e.t===t0&&!aliveOn)aliveCheck(true);},8000);}if(!again)return;}
     localStorage.removeItem(ALIVE);
     if(!d||!d.g||!(Date.now()-d.t<30*60e3))return;
     errPut(d.h?"Page ended during a game while in background (closed by system or browser)":"Page ended abnormally during a game (tab crash, out of memory or forced close)",
