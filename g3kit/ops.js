@@ -190,12 +190,12 @@ function clean(s){
   return String(s==null?"":s).replace(/(https?:\/\/[^\s)?#]+)[?#][^\s):]*/g,"$1").replace(/https?:\/\/[^\/\s]+/g,"")
     .replace(/[ᄀ-ᇿ㄰-㆏가-힯]+/g,"□").replace(/(["'`])((?:(?!\1).){0,200})\1/g,function(m,q,x){return /^[A-Za-z0-9_$.\-]{1,40}$/.test(x)?m:q+"…"+q;});
 }
-function errPut(msg,src,stack){
+function errPut(msg,src,stack,o){
   try{
     if(ERR.n>=5)return;msg=clean(msg).slice(0,300).trim();src=clean(src).slice(0,200);
     if(!msg||(/^Script error\.?$/i.test(msg)&&!/\d/.test(src)))return;
     var k=msg+"|"+src;if(ERR.seen[k])return;ERR.seen[k]=1;ERR.n++;
-    ERR.q.push({p_game:game(),p_screen:screen(),p_ver:ver(),p_msg:msg,p_src:src||null,p_stack:clean(stack).split("\n").slice(0,6).map(function(x){return x.trim();}).join("\n").slice(0,600)||null,p_vw:innerWidth|0,p_vh:innerHeight|0,p_br:br(),p_dev:dev()});
+    o=o||{};ERR.q.push({p_game:o.game||game(),p_screen:o.screen||screen(),p_ver:o.ver||ver(),p_msg:msg,p_src:src||null,p_stack:clean(stack).split("\n").slice(0,6).map(function(x){return x.trim();}).join("\n").slice(0,600)||null,p_vw:innerWidth|0,p_vh:innerHeight|0,p_br:br(),p_dev:dev()});
     errFlush();
   }catch(e){}
 }
@@ -205,7 +205,55 @@ function errFlush(){
   var q=ERR.q.splice(0);sb().then(function(c){q.forEach(function(r){c.rpc("err_put",r).then(null,function(){});});},function(){});
 }
 window.addEventListener("error",function(e){if(e&&e.message)errPut(e.message,(e.filename||"")+":"+(e.lineno||0)+":"+(e.colno||0),e.error&&e.error.stack);});
-window.addEventListener("unhandledrejection",function(e){var r=e&&e.reason;if(r instanceof Error&&r.name!=="AbortError")errPut(r.name+": "+r.message,"",r.stack);});
+window.addEventListener("unhandledrejection",function(e){
+  var r=e&&e.reason;if(r instanceof Error){if(r.name!=="AbortError")errPut(r.name+": "+r.message,"",r.stack);return;}
+  /* Error 가 아닌 것으로 거절된 약속(글자·물건)도 남김. 예전에는 버려서 원인을 몰랐음 */
+  if(r==null)return;var t;try{t=typeof r==="string"?r:r.message||r.error_description||JSON.stringify(r);}catch(x){t=String(r);}
+  errPut("Unhandled rejection: "+String(t).slice(0,200),"","");
+});
+/* ── 갑자기 튕기거나 화면이 나가는 경우 ──
+   1) 그래픽 장치(WebGL)가 끊김: 그래픽 메모리 부족·드라이버 재시작. 캔버스에서 나는 일이라 window 에서 먼저(capture) 받음
+   2) 판 도중 페이지가 정상적으로 닫히지 않고 끝남(탭 충돌·메모리 부족·브라우저 강제 종료): 판 중에는 몇 초마다 표시를 남기고,
+      정상적으로 닫히면(pagehide) 지움. 다음에 열 때 표시가 남아 있으면 그때 기록(다음 방문 때 보내짐)
+   3) 방 연결이 끊겨 첫 화면으로 나가짐: net.js 가 G3OPS.err 로 알려 줌 */
+window.addEventListener("webglcontextlost",function(e){
+  var t=e&&e.target,id=t&&t.id?"#"+t.id:"canvas";errPut("WebGL context lost","webglcontextlost "+id+" "+(document.hidden?"hidden":"visible"),"");
+  /* 브라우저가 그래픽을 6초 안에 돌려주지 않으면 화면이 까만 채로 멈추므로 새로고침을 안내 */
+  if(t&&!t._g3lost){t._g3lost=1;setTimeout(function(){if(t._g3lost)glBar();},6000);}
+},true);
+window.addEventListener("webglcontextrestored",function(e){var t=e&&e.target;if(t)t._g3lost=0;var b=document.getElementById("g3glBar");if(b)b.remove();},true);
+function glBar(){
+  if(document.getElementById("g3glBar"))return;errPut("WebGL context not restored","webglcontextlost no-restore","");
+  var d=document.createElement("div");d.id="g3glBar";d.setAttribute("role","alert");
+  d.style.cssText="position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;display:flex;gap:8px;align-items:center;max-width:94vw;padding:8px 10px 8px 14px;border-radius:14px;background:#2a1f16;color:#fff3e0;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px #000a";
+  d.innerHTML='<span>화면(그래픽)이 끊겼어요. 새로고침하면 다시 그려요.</span><button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#f2b63c;color:#221a05;cursor:pointer">새로고침</button>';
+  d.querySelector("button").onclick=function(){location.reload();};document.body.appendChild(d);
+}
+window.addEventListener("webglcontextcreationerror",function(e){errPut("WebGL context creation error: "+String(e&&e.statusMessage||"").slice(0,120),"webglcontextcreationerror","");},true);
+var ALIVE="g3-alive",aliveOn=false,gone=false;   /* gone: 정상적으로 닫히는 중(pagehide 뒤에 오는 visibilitychange 가 표시를 다시 쓰지 않게) */
+function aliveTick(){
+  try{
+    if(gone||(TEST&&!N.Q.has("ops")))return;
+    var sc=screen();
+    if(sc==="game"){aliveOn=true;ls(ALIVE,JSON.stringify({g:game(),v:ver(),t:Date.now(),h:document.hidden?1:0,w:innerWidth|0}));}
+    else if(aliveOn){aliveOn=false;localStorage.removeItem(ALIVE);}
+  }catch(e){}
+}
+function aliveCheck(again){
+  try{
+    var d=JSON.parse(ls(ALIVE)||"null");
+    /* 표시가 10초 안에 고쳐졌으면 다른 탭에서 판이 진행 중일 수 있음(3초마다 고침). 8초 뒤 다시 봐서 그대로면(충돌 직후 새로고침) 기록 */
+    if(d&&d.t&&Date.now()-d.t<10e3){if(!again){var t0=d.t;setTimeout(function(){var e=null;try{e=JSON.parse(ls(ALIVE)||"null");}catch(x){}if(e&&e.t===t0&&!aliveOn)aliveCheck(true);},8000);}if(!again)return;}
+    localStorage.removeItem(ALIVE);
+    if(!d||!d.g||!(Date.now()-d.t<30*60e3))return;
+    errPut(d.h?"Page ended during a game while in background (closed by system or browser)":"Page ended abnormally during a game (tab crash, out of memory or forced close)",
+      "abnormal-end previous visit","",{game:String(d.g).slice(0,12),screen:"game",ver:String(d.v||"").slice(0,30)||undefined});
+  }catch(e){}
+}
+aliveCheck();setInterval(aliveTick,3000);
+document.addEventListener("visibilitychange",aliveTick);
+window.addEventListener("pagehide",function(){gone=true;aliveOn=false;try{localStorage.removeItem(ALIVE);}catch(e){}});
+window.addEventListener("pageshow",function(e){if(e&&e.persisted){gone=false;aliveTick();}});   /* 뒤로 가기로 되살아난 페이지 */
 function errOk(on){ls("yd-errok",on?"on":"off");var a=document.getElementById("g3oAsk");if(a)a.remove();if(!on)ERR.q.length=0;else errFlush();say(on?"고마워요! 오류가 나면 익명으로 보낼게요.":"오류 정보를 보내지 않아요. 마이페이지에서 바꿀 수 있어요.");}
 function errAsk(mount){
   if(ls("yd-errok")||!mount||document.getElementById("g3oAsk"))return;
@@ -216,5 +264,7 @@ function errAsk(mount){
 }
 
 window.G3OPS={opinion:function(){openOpinion(false);},board:openBoard,hasNews:hasNews,errOk:errOk,errState:function(){return ls("yd-errok");},
+  /* 게임이 스스로 알게 된 문제(예: 방 연결이 끊겨 나가짐). msg 는 영어로(한글은 지워짐) */
+  err:function(msg,src){errPut(msg,src||"","");},
   start:function(o){newsCheck();setInterval(newsCheck,10*60e3);if(o&&o.ask)errAsk(o.mount);}};
 })();

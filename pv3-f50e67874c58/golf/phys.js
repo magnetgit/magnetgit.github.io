@@ -12,6 +12,19 @@ var CLUBS=[
 var PUTT=8,DT=1/120,CUP=.12,G=9.8;
 /* 표면별: 구를 때 느려짐, 튀는 정도, 옆으로 남는 빠르기 */
 var DEC=[4.6,2.9,1.5,.95,13,9,2.9,4.6],RES=[.2,.34,.3,.26,0,0,.34,.2],KEEP=[.48,.6,.52,.45,.12,0,.6,.48];
+/* 날씨(판마다 하나, 바람 [x,z,날씨] 의 세 번째 칸). 실제 골프처럼:
+   비 = 젖은 공·무거운 공기로 덜 날고(drag), 떨어지면 덜 튀고(res) 덜 미끄러지며(keep), 젖은 땅·그린이 느림(dec)
+   맑고 건조 = 단단한 땅이라 잘 튀고 잘 구르며 그린이 빠름. 강풍 = 공 움직임은 그대로, 바람만 셈(바람 세기는 판을 만들 때 정함) */
+var WX=[
+ {k:"clear",n:"맑음",drag:1,res:1,keep:1,dec:1},
+ {k:"dry",n:"맑고 건조",drag:1,res:1.15,keep:1.12,dec:.8},
+ {k:"rain",n:"비",drag:1.12,res:.6,keep:.62,dec:1.4},
+ {k:"windy",n:"강풍",drag:1,res:1,keep:1,dec:1}
+];
+function wxOf(w){return WX[w&&w[2]|0]||WX[0];}
+/* 겨울 코스: 언 땅이라 크게 튀고(res) 덜 붙잡히고(keep) 멀리 구름(dec). 날씨 효과에 곱해짐 */
+var ICE={res:1.35,keep:1.15,dec:.7};
+function groundOf(C,w){var x=wxOf(w);if(!(C&&C.th==="winter"))return x;return {k:x.k,n:x.n,drag:x.drag,res:x.res*ICE.res,keep:x.keep*ICE.keep,dec:x.dec*ICE.dec};}
 function lieMul(sf,c){return c>=PUTT?1:sf===K.ROUGH?.86:sf===K.SAND?(c===6||c===7?.85:.6):sf===K.FRINGE?.97:1;}
 function clampIn(i){
   function n(v,a,b,d){v=+v;return isFinite(v)?Math.round(Math.max(a,Math.min(b,v))*1e5)/1e5:d;}
@@ -19,7 +32,7 @@ function clampIn(i){
 }
 /* 공 하나 시작. wind=[x,z] m/s */
 function start(C,from,in_,wind){
-  var c=CLUBS[in_.c],sf=C.surf(from.x,from.z),y=C.h(from.x,from.z),s={C:C,from:{x:from.x,z:from.z},x:from.x,y:y,z:from.z,vx:0,vy:0,vz:0,t:0,air:false,done:false,res:null,wx:wind?wind[0]:0,wz:wind?wind[1]:0,safe:{x:from.x,z:from.z},tree:-1,pole:false,ev:[],spin:0,side:0,a:0,land:null,putt:in_.c>=PUTT};
+  var c=CLUBS[in_.c],sf=C.surf(from.x,from.z),y=C.h(from.x,from.z),s={C:C,from:{x:from.x,z:from.z},x:from.x,y:y,z:from.z,vx:0,vy:0,vz:0,t:0,air:false,done:false,res:null,wx:wind?wind[0]:0,wz:wind?wind[1]:0,wt:groundOf(C,wind),safe:{x:from.x,z:from.z},tree:-1,pole:false,ev:[],spin:0,side:0,a:0,land:null,putt:in_.c>=PUTT};
   if(s.putt){
     var a=in_.a+in_.k*.022,v=Math.sqrt(2*DEC[K.GREEN]*c.r*in_.p);s.a=a;s.vx=Math.sin(a)*v;s.vz=-Math.cos(a)*v;
   }else{
@@ -50,7 +63,7 @@ function step(s){
   if(s.air){
     var rx=s.vx-s.wx,ry=s.vy,rz=s.vz-s.wz,v=Math.sqrt(rx*rx+ry*ry+rz*rz)||1e-6,hv=Math.hypot(rx,rz)||1e-6;
     var dec=Math.exp(-s.t/6),lf=.0024*s.spin*dec*v,sd=.0024*s.side*dec*v,ux=rx/hv,uz=rz/hv,sy=ry/v,cy=hv/v;
-    s.vx+=(-.0041*v*rx-lf*v*sy*ux-sd*v*uz)*DT;s.vz+=(-.0041*v*rz-lf*v*sy*uz+sd*v*ux)*DT;s.vy+=(-G-.0041*v*ry+lf*v*cy)*DT;
+    var cd=.0041*s.wt.drag;s.vx+=(-cd*v*rx-lf*v*sy*ux-sd*v*uz)*DT;s.vz+=(-cd*v*rz-lf*v*sy*uz+sd*v*ux)*DT;s.vy+=(-G-cd*v*ry+lf*v*cy)*DT;
     s.x+=s.vx*DT;s.y+=s.vy*DT;s.z+=s.vz*DT;
     h=C.h(s.x,s.z);
     if(!s.quick&&h>.4&&!C.out(s.x,s.z)&&C.surf(s.x,s.z)!==K.SAND){s.safe.x=s.x;s.safe.z=s.z;}
@@ -76,7 +89,7 @@ function step(s){
       s.y=h;
       var gr=C.grad(s.x,s.z),nl=Math.sqrt(gr[0]*gr[0]+1+gr[1]*gr[1]),n0=-gr[0]/nl,n1=1/nl,n2=-gr[1]/nl,vn=s.vx*n0+s.vy*n1+s.vz*n2;
       var tx=s.vx-vn*n0,ty=s.vy-vn*n1,tz=s.vz-vn*n2,kp=KEEP[sf]-(sf===K.GREEN||sf===K.FRINGE||sf===K.FAIR?.35*Math.max(0,s.spin-.85):0);
-      var up=-vn*RES[sf];s.spin*=.4;s.side=0;
+      kp=Math.min(.95,kp*s.wt.keep);var up=-vn*RES[sf]*s.wt.res;s.spin*=.4;s.side=0;
       s.ev.push(sf===K.SAND?"sand":"bounce");
       s.vx=tx*kp+n0*up;s.vy=ty*kp+n1*up;s.vz=tz*kp+n2*up;
       if(up<.9){s.air=false;s.vy=0;}
@@ -88,7 +101,7 @@ function step(s){
   if(sf===K.OB){fin(s,"ob");return;}
   if(sf===K.WATER){s.ev.push("splash");fin(s,"water");return;}
   if(sf!==K.SAND){s.safe.x=s.x;s.safe.z=s.z;}
-  var g=C.grad(s.x,s.z),sx=-7*g[0],sz=-7*g[1],sl=Math.hypot(sx,sz),sp=Math.hypot(s.vx,s.vz),mu=DEC[sf];
+  var g=C.grad(s.x,s.z),sx=-7*g[0],sz=-7*g[1],sl=Math.hypot(sx,sz),sp=Math.hypot(s.vx,s.vz),mu=DEC[sf]*s.wt.dec;
   if(sl>mu*.9){sx*=mu*.9/sl;sz*=mu*.9/sl;}
   if(sp<=mu*DT*1.2){s.vx=s.vz=0;fin(s,"ok");return;}
   s.vx+=(sx-mu*s.vx/sp)*DT;s.vz+=(sz-mu*s.vz/sp)*DT;
@@ -205,7 +218,7 @@ function think(b,r){
   var f=b.best.in;b.in=clampIn({c:f.c,a:f.a+gauss(r)*ea,p:f.p*(1+gauss(r)*ep),k:0});
   return true;
 }
-var API={CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,putterFor:putterFor,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
+var API={WX:WX,wxOf:wxOf,ICE:ICE,CLUBS:CLUBS,PUTT:PUTT,DT:DT,DIST:DIST,clampIn:clampIn,start:start,step:step,run:run,maxDist:maxDist,suggest:suggest,allowed:allowed,putterFor:putterFor,target:target,angTo:angTo,startBump:startBump,stepBump:stepBump,runBump:runBump,BALLR:BALLR,BCUP:BCUP,botStart:botStart,think:think,lieMul:lieMul};
 if(typeof module!=="undefined"&&module.exports)module.exports=API;
 root.GPHYS=API;
 })(typeof window!=="undefined"?window:globalThis);

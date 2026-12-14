@@ -115,7 +115,10 @@ Room.prototype._open=function(code){
     onMsg:function(p){self._msg(p);},
     onPresence:function(st){self.present=st;if(o.onPeers)o.onPeers(st);},
     onReady:function(){self.ready=true;if(self.G&&self.isHost())self._publish();else self._hello();},
-    onFail:function(w){if(o.onError)o.onError(w==="LOAD"?"연결 도구를 받지 못했습니다. 인터넷을 확인해 주세요.":"방 연결이 끊겼습니다.");}
+    onFail:function(w){
+      /* 방에서 튕겨 나가는 경우라 오류 기록에 남김(허락한 사람만 보내짐) */
+      try{if(window.G3OPS&&window.G3OPS.err)window.G3OPS.err("Room connection failed: "+w+(self.G&&self.G.phase?" ("+self.G.phase+")":""),"net "+o.game);}catch(e){}
+      if(o.onError)o.onError(w==="LOAD"?"연결 도구를 받지 못했습니다. 인터넷을 확인해 주세요.":"방 연결이 끊겼습니다.");}
   },true);
 };
 Room.prototype.solo_=function(G){this.solo=true;this.G=G;this.G.host=this.o.cid;this.G.v=1;this.present={};this.present[this.o.cid]=this._meta();this._emit();};
