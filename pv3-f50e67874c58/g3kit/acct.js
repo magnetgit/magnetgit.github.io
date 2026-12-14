@@ -134,7 +134,7 @@ function ptsRows(pt){
   return '<table class="sheet"><tbody>'+r.map(function(x){return '<tr><td style="text-align:left">'+x[0]+(x[1]?' <small class="dim">'+x[1]+'</small>':'')+'</td><td class="num">'+(x[2]<0?"":"+")+x[2]+'P</td></tr>';}).join("")+'</tbody></table>';
 }
 /* ── 게임별 전적 (서버 game_record): 승 = 1등. 대전(사람끼리) + 봇전을 합쳐 판·승·승률. 항해는 승패가 없어 출항 수·최고 스테이지 ── */
-var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
+var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구",1],["ludo","루도"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
 function pct(w,n){return n?Math.round(w*100/n)+"%":"-";}
 function recOf(gr,k){if(k==="raid"){var r=gr.raid||{};return {mg:+r.runs||0,mw:+r.wins||0,bg:0,bw:0};}var x=(gr.games||{})[k]||{};return {mg:+x.mg||0,mw:+x.mw||0,bg:+x.bg||0,bw:+x.bw||0};}
 function recTot(gr){var w=0,n=0;RECG.forEach(function(g){var x=recOf(gr,g[0]);w+=x.mw+x.bw;n+=x.mg+x.bg;});return {w:w,n:n};}
@@ -150,7 +150,7 @@ function recTable(gr){
 var MYT=[["rec","전적"],["ach","업적"],["att","출석"],["set","설정"]];
 var TTSV={basic:{n:"기본",p:1,r:1},low:{n:"낮고 굵은 목소리",p:.6,r:.95,g:"m"},high:{n:"높고 맑은 목소리",p:1.45,r:1.05,g:"f"},fast:{n:"빠른 말투",p:1.05,r:1.45},slow:{n:"느긋한 말투",p:.95,r:.78},
   anchor:{n:"아나운서",p:1,r:1.12,g:"f"},kid:{n:"아이",p:1.9,r:1.15,g:"f"},grandpa:{n:"할아버지",p:.45,r:.8,g:"m"},robot:{n:"로봇",p:.1,r:1.05}};
-var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
+var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구"],["ludo","루도"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
 var MY={ach:null};
 function myTabs(b){
   var t=b.querySelector("[data-mytabs]");if(!t)return;

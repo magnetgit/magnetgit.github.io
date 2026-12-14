@@ -15,7 +15,7 @@ var GOALS={"3":{s:3,m:5,l:10},"4":{s:5,m:10,l:20}};
 /* players: [{id,name,bot,team}], goal: 3구·4구 목표 "s","m","l" */
 function newGame(players,mode,rnd,goal){
   var car=carom(mode);PH.use(car?"carom":"pool");
-  var g={mode:mode,P:players.map(function(p){return {id:p.id,name:p.name,bot:p.bot||0,miss:0,out:false,pots:0,run:0,best:0,foul:0,shots:0,brk:0};}),
+  var g={mode:mode,P:players.map(function(p){return {id:p.id,name:p.name,bot:p.bot||0,miss:0,out:false,pots:0,run:0,best:0,foul:0,shots:0,brk:0,ms:0};}),
     S:[],cur:0,b:null,hand:car?0:2,brk:!car,n:0,over:false,win:-1,last:null,ev:0};
   if(mode==="8"||car){var A=[[],[]];players.forEach(function(p,i){A[p.team?1:0].push(i);});g.S=A.map(function(m){return {m:m,i:0,grp:0,lost:false,pts:0,inn:0};});}
   else g.S=players.map(function(p,i){return {m:[i],i:0,grp:0,lost:false};});
@@ -78,6 +78,7 @@ function shootCarom(g,q){
   if(j.foul){p.foul++;s.pts=Math.max(0,s.pts-1);}
   if(j.score){
     s.pts++;p.pots++;p.run++;p.best=Math.max(p.best,p.run);
+    if((q.e||0)>=.5&&Math.abs(q.a||0)>=.2){p.ms=(p.ms||0)+1;g.last.masse=true;}   /* 마세 득점: 큐 30° 이상 + 옆 당점 */
     if(s.pts>=g.goal){finish(g,si,g.goal+"점을 먼저 냄");return true;}
     return true;
   }

@@ -310,49 +310,50 @@ function openSheet(final){
 }
 
 /* ───── 서버 전적 ─────
-   (포켓볼에서 가져온 흐름. 3구·4구는 SRV=false 라 지금은 쓰지 않음) 사람이 둘 이상인 1:1: 시작할 때 자리를 잡고(g3p_open), 끝나면 각자 결과를 알립니다(g3p_report).
-   알린 결과가 서로 맞을 때만 서버가 기록합니다(g3p_close). 서버 기능이 없거나 안 되면 기록만 안 남습니다. 팀전은 기록하지 않습니다. */
-var SRV=false;   /* 3구·4구는 아직 서버 기록 함수가 없어 기록하지 않습니다(서버 SQL 을 더하면 켬) */
+   사람이 둘인 1:1 3구·4구: 시작할 때 자리를 잡고(g3c_open, 모드·목표 점수), 끝나면 각자 결과를 알립니다(g3c_report).
+   알린 결과가 서로 맞을 때만 서버가 기록합니다(g3c_close, game='carom'). 업적은 g3c_claim(포켓볼 업적과 따로).
+   서버 SQL(_sql/carom/g3-carom.sql)이 아직 없거나 안 되면 기록만 안 남습니다. 팀전은 기록하지 않습니다. */
+var SRV=!NODB&&(((N.NS==="live"||(N.PV&&N.NS==="pv"))&&!/^zz/i.test(me))||(Q.has("srv")&&!N.PV)),sv=null,pracFor=null;
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
 function scid(x){return String(x||me).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);}
 function humans(g){var n=0;for(var i=0;i<g.P.length;i++)if(!g.P[i].bot)n++;return n;}
 function isTeam(g){return g.S.some(function(s){return s.m.length>1;});}
-/* 모두의 기기에서 똑같이 나오는 결과: {자리: {r 등수, p 넣은 공, b 최다 연속, f 파울, k 첫 샷에 넣은 공}} */
-function resultOf(g){var o={};D.ranking(g).forEach(function(r){g.S[r.si].m.forEach(function(k){var p=g.P[k];o[scid(p.id)]={r:r.rank,p:p.pots,b:p.best,f:p.foul,k:p.brk};});});return o;}
+/* 모두의 기기에서 똑같이 나오는 결과: {자리: {r 등수(무승부면 둘 다 1), p 낸 점수, b 최다 연속 득점, f 파울, m 마세 득점}} */
+function resultOf(g){var o={};D.ranking(g).forEach(function(r){g.S[r.si].m.forEach(function(k){var p=g.P[k];o[scid(p.id)]={r:r.rank,p:p.pots,b:p.best,f:p.foul,m:p.ms||0};});});return o;}
 function srvSync(){
   if(!SRV||!G||!G.g||G.solo) return;
-  var g=G.g,mine=myPi(); if(mine<0||isTeam(g)||humans(g)<2||scid().length<8||car(g.mode)) return;     /* 3구·4구는 서버에 아직 자리가 없어 기록하지 않음 */
+  var g=G.g,mine=myPi(); if(mine<0||isTeam(g)||humans(g)<2||scid().length<8) return;
   var key=G.code+":"+G.gid,s=sv;
   if(!s||s.key!==key){
     s=sv={key:key,secret:null,dead:false,done:false};
-    rpc("g3p_open",{p_key:key,p_cid:scid(),p_mode:g.mode}).then(function(d){if(d&&d.secret){s.secret=d.secret;if(G&&G.g)srvSync();}else s.dead=true;},function(){s.dead=true;});
+    rpc("g3c_open",{p_key:key,p_cid:scid(),p_mode:g.mode,p_goal:g.goal}).then(function(d){if(d&&d.secret){s.secret=d.secret;if(G&&G.g)srvSync();}else s.dead=true;},function(){s.dead=true;});
     return;
   }
   if(G.phase==="over"&&s.secret&&!s.dead&&!s.done){s.done=true;
-    rpc("g3p_report",{p_key:s.key,p_cid:scid(),p_secret:s.secret,p_res:resultOf(g)}).then(function(){srvClose(s,0);},function(){});}
+    rpc("g3c_report",{p_key:s.key,p_cid:scid(),p_secret:s.secret,p_res:resultOf(g)}).then(function(){srvClose(s,0);},function(){});}
 }
 function srvClose(s,n){
-  rpc("g3p_close",{p_key:s.key,p_cid:scid(),p_secret:s.secret}).then(function(r){
+  rpc("g3c_close",{p_key:s.key,p_cid:scid(),p_secret:s.secret}).then(function(r){
     if(r&&r.wait&&n<30) setTimeout(function(){srvClose(s,n+1);},4000); else srvAfter(r&&r.saved>0);
   },function(){if(n<6)setTimeout(function(){srvClose(s,n+1);},5000);});
 }
 /* 판 도중에 스스로 나감 */
-function srvQuit(){var s=sv;if(s&&s.secret&&!s.done&&G&&G.phase==="play"&&s.key===G.code+":"+G.gid){s.done=true;rpc("g3p_report",{p_key:s.key,p_cid:scid(),p_secret:s.secret,p_res:null}).then(null,function(){});}}
+function srvQuit(){var s=sv;if(s&&s.secret&&!s.done&&G&&G.phase==="play"&&s.key===G.code+":"+G.gid){s.done=true;rpc("g3c_report",{p_key:s.key,p_cid:scid(),p_secret:s.secret,p_res:null}).then(null,function(){});}}
 /* 봇하고만 한 판: 로그인한 사람은 결과를 올립니다(적은 포인트, 하루 상한) */
-function stats(p){return {pots:p.pots,best:p.best,foul:p.foul,brk:p.brk,shots:p.shots};}
+function stats(p,g){return {pots:p.pots,best:p.best,foul:p.foul,ms:p.ms||0,shots:p.shots,draw:g.win<0?1:0};}
 function srvPractice(){
-  if(!SRV||!acct||!G||!G.g||isTeam(G.g)||pracFor===G.gid||car(G.g.mode)) return;
-  var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length<2) return;
+  if(!SRV||!acct||!G||!G.g||isTeam(G.g)||pracFor===G.gid) return;
+  var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length!==2) return;          /* 서버는 1:1 봇전만 받음 */
   pracFor=G.gid;
   var lv=3,i,si=D.sideOf(g,mine),r=D.ranking(g).filter(function(x){return x.si===si;})[0];
   for(i=0;i<g.P.length;i++) if(g.P[i].bot) lv=Math.min(lv,g.P[i].bot);
-  rpc("g3_practice_add",{p_game:"pool",p_mode:g.mode,p_key:(G.code||"solo")+"-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
-    p_bots:g.P.length-1,p_rank:r.rank,p_score:g.P[mine].pots,p_stat:stats(g.P[mine])}).then(function(){srvAfter(true);},function(){});
+  rpc("g3_practice_add",{p_game:"carom",p_mode:g.mode,p_key:(G.code||"solo")+"-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
+    p_bots:g.P.length-1,p_rank:r.rank,p_score:g.P[mine].pots,p_stat:stats(g.P[mine],g)}).then(function(){srvAfter(true);},function(){});
 }
 /* 기록이 남은 뒤: 새로 딴 업적·레벨 보상을 알립니다 */
 function srvAfter(saved){
   if(!acct||!saved) return;
-  rpc("g3p_claim",{}).then(function(a){
+  rpc("g3c_claim",{}).then(function(a){
     if(a&&a.length) say("업적 달성: "+a.map(function(x){return x.name+" (+"+x.points+"P)";}).join(", "));
     return rpc("claim_level_rewards",{});
   }).then(function(l){if(l&&l.length) setTimeout(function(){say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},2800);},function(){});
@@ -376,14 +377,14 @@ function recOpen(){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 판(로그인한 사람 2명 이상)이 순위에 들어갑니다.");
     put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>1등</th><th>판 수</th><th>평균 등수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.wins+'</td><td class="num">'+r.games+'</td><td class="num">'+r.avg_rank+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
-  else if(tab==="best") rpc("g3p_rate_board",{p_period:per}).then(dprep).then(function(a){
+  else if(tab==="best") rpc("g3c_rate_board",{p_period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 3판 이상 한 사람의 승률입니다.");
     put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>승률</th><th>판 수</th><th>최다 연속</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+(+r.rate)+'%</td><td class="num">'+(+r.games)+'</td><td class="num">'+(+r.best)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else if(tab==="hist") rpc("g3_my_history",{p_game:"carom",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");
     var BL={"bot:easy":"봇전 쉬움","bot:normal":"봇전 보통","bot:hard":"봇전 어려움",match:"대전"};
-    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>등수</th><th>넣은 공</th><th>최다 연속</th><th>파울</th></tr></thead><tbody>'+a.map(function(r){
+    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>등수</th><th>득점</th><th>최다 연속</th><th>파울</th></tr></thead><tbody>'+a.map(function(r){
       var d=new Date(r.at),st=r.stat||{};
       return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+(BL[r.kind]||"")+'</td><td class="num">'+(+r.rank)+"/"+(+r.players)+'</td><td class="big">'+(+r.score)+'</td><td class="num">'+(+st.best||0)+'</td><td class="num">'+(+st.foul||0)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
