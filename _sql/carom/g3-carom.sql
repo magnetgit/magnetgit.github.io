@@ -9,15 +9,23 @@
 --   4. 업적 13개 (achievements, game='carom', id 'cr_…', metric 'g3cr_…', 합계 315P)
 --
 -- ■ 바꾸는 것 (기존 것에 값 하나씩만 더함, 로직은 그대로)
---   5. 표 검사 조건 g3_seats_game_check · g3_results_game_check · g3_practice_game_check 에 'carom' 추가
+--   ★ 윷놀이 SQL(_sql/yut/g3-8-yut.sql)이 먼저 적용된 운영 정의(2026-12-14 04시에 다시 읽음, 'yut' 들어 있음) 위에 'carom' 만 더함.
+--     items_kind_check 는 3구·4구가 새 상점 종류를 안 써서 건드리지 않음(ystick·ytoken·yboard 그대로).
+--   5. 표 검사 조건 g3_seats_game_check · g3_results_game_check · g3_practice_game_check 에 'carom' 추가 ('yut' 은 그대로)
 --      (Postgres 는 검사 조건을 고칠 수 없어서 drop → 같은 이름으로 add. 기존 값은 그대로 다 들어 있음)
---   6. g3_practice_add : 받는 게임 목록에 'carom' + 3구·4구 값 검사 한 덩어리 추가 (다른 게임 부분은 지금 서버 정의 그대로)
---   7. stat_bump2      : 게임 이름 정규식에 carom 추가
---   8. wrap_g3         : 결산 게임 배열에 'carom' 추가
+--   6. g3_practice_add : 받는 게임 목록에 'carom' + 3구·4구 값 검사 한 덩어리 추가 (다트·윷놀이 값 검사 등 나머지는 운영 정의 그대로)
+--   7. stat_bump2      : 게임 이름 정규식에 carom 추가 (yut 그대로)
+--   8. wrap_g3         : 결산 게임 배열에 'carom' 추가 (yut 그대로)
 --   ※ g3_rank_board · g3_my_history 는 p_game 을 받는 공통 함수라 고칠 것 없음
 --
--- ■ 실행 순서: 이 파일 전체를 한 번에(트랜잭션). 실행 전 6~8 의 서버 현재 정의가 아래 "바꾸기 전"과 같은지 확인
---   (2026-12-14 에 읽은 정의를 바탕으로 함. 그 뒤 누가 고쳤으면 값만 다시 더할 것)
+-- ■ 실행 순서: 이 파일 전체를 한 번에(트랜잭션). 실행 전에 아래 "확인 1" 로 6~8 의 운영 정의가 이 파일이 바탕으로 한 것과 같은지 대조.
+--   파일 맨 앞의 "0. 안전장치" 도 같은 대조를 하고, 다르면 오류를 내서 아무것도 바뀌지 않게 함(트랜잭션 전체 취소).
+--   다르면: 운영 정의를 다시 읽어 그 위에 'carom' 만 다시 더한 뒤 길이 값을 고칠 것.
+--
+-- ■ 확인 1 (실행 전): 길이가 차례로 g3_practice_add 2468, stat_bump2 1423, wrap_g3 2620 이면 이 파일이 바탕으로 한 정의와 같음
+--   select proname, length(pg_get_functiondef(oid)) from pg_proc where proname in ('g3_practice_add','stat_bump2','wrap_g3') and pronamespace = 'public'::regnamespace order by 1;
+--   select conname, pg_get_constraintdef(oid) from pg_constraint where conname in ('g3_seats_game_check','g3_results_game_check','g3_practice_game_check');  -- 셋 다 …'golf'::text, 'yut'::text]
+--   (윷놀이 적용 전 길이는 1996, 1419, 2613 이었음)
 --
 -- ■ 되돌리기 (맨 아래 주석에 전체 문장)
 --   drop function g3c_*; delete from achievements where game='carom'; 검사 조건·g3_practice_add·stat_bump2·wrap_g3 를 이전 정의로.
@@ -26,13 +34,29 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 begin;
 
--- 5. 검사 조건에 'carom' ------------------------------------------------------
+-- 0. 안전장치: 운영 정의가 이 파일이 바탕으로 한 것과 다르면 멈춤 ----------------------
+do $$
+declare n_pa int; n_sb int; n_wr int; c text;
+begin
+  select length(pg_get_functiondef('public.g3_practice_add'::regproc)), length(pg_get_functiondef('public.stat_bump2'::regproc)), length(pg_get_functiondef('public.wrap_g3'::regproc))
+    into n_pa, n_sb, n_wr;
+  if (n_pa, n_sb, n_wr) <> (2468, 1423, 2620) then
+    raise exception '운영 정의가 바뀜: g3_practice_add %, stat_bump2 %, wrap_g3 % (기대 2468, 1423, 2620). 다시 읽어 carom 만 더할 것', n_pa, n_sb, n_wr;
+  end if;
+  for c in select pg_get_constraintdef(oid) from pg_constraint where conname in ('g3_seats_game_check', 'g3_results_game_check', 'g3_practice_game_check') loop
+    if c <> 'CHECK ((game = ANY (ARRAY[''darts''::text, ''bowling''::text, ''ludo''::text, ''pool''::text, ''golf''::text, ''yut''::text])))' then
+      raise exception '검사 조건이 바뀜: %', c;
+    end if;
+  end loop;
+end $$;
+
+-- 5. 검사 조건에 'carom' ('yut' 그대로) ----------------------------------------
 alter table public.g3_seats drop constraint g3_seats_game_check;
-alter table public.g3_seats add constraint g3_seats_game_check check (game = any (array['darts', 'bowling', 'ludo', 'pool', 'golf', 'carom']));
+alter table public.g3_seats add constraint g3_seats_game_check check (game = any (array['darts', 'bowling', 'ludo', 'pool', 'golf', 'yut', 'carom']));
 alter table public.g3_results drop constraint g3_results_game_check;
-alter table public.g3_results add constraint g3_results_game_check check (game = any (array['darts', 'bowling', 'ludo', 'pool', 'golf', 'carom']));
+alter table public.g3_results add constraint g3_results_game_check check (game = any (array['darts', 'bowling', 'ludo', 'pool', 'golf', 'yut', 'carom']));
 alter table public.g3_practice drop constraint g3_practice_game_check;
-alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts', 'bowling', 'ludo', 'pool', 'golf', 'carom']));
+alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts', 'bowling', 'ludo', 'pool', 'golf', 'yut', 'carom']));
 
 -- 1. 사람끼리 결과 -------------------------------------------------------------
 -- 자리 잡기. p_mode '4'(4구) / '3'(3구), p_goal 목표 점수(4구 5·10·20, 3구 3·5·10)
@@ -168,14 +192,14 @@ on conflict (id) do update set kind = excluded.kind, metric = excluded.metric, t
   descr = excluded.descr, hidden = excluded.hidden, points = excluded.points, sort = excluded.sort, game = excluded.game;
 
 -- 6. g3_practice_add: 'carom' 추가 + 3구·4구 값 검사 -------------------------------
--- 바꾸기 전과 다른 곳: ① 게임 목록에 'carom' ② "if p_game = 'carom'" 덩어리. 나머지는 2026-12-14 서버 정의 그대로.
+-- 바꾸기 전과 다른 곳: ① 게임 목록에 'carom' ② "if p_game = 'carom'" 덩어리. 나머지(윷놀이 값 검사 포함)는 운영 정의(길이 2468) 그대로.
 create or replace function public.g3_practice_add(p_game text, p_mode text, p_key text, p_level text, p_bots integer, p_rank integer, p_score integer, p_stat jsonb)
 returns json language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); st jsonb := coalesce(p_stat, '{}'::jsonb);
 begin
   if u is null or not exists (select 1 from public.profiles where id = u) then raise exception 'login required'; end if;
   if public.is_banned_now() then raise exception 'banned'; end if;
-  if p_game is null or p_game not in ('darts', 'bowling', 'ludo', 'pool', 'golf', 'carom') then raise exception 'bad result'; end if;
+  if p_game is null or p_game not in ('darts', 'bowling', 'ludo', 'pool', 'golf', 'yut', 'carom') then raise exception 'bad result'; end if;
   if p_key is null or p_key !~ '^[A-Za-z0-9:-]{4,60}$' or p_level not in ('easy', 'normal', 'hard')
      or p_bots is null or p_bots < 1 or p_bots > 7 or p_rank is null or p_rank < 1 or p_rank > p_bots + 1
      or p_score is null or p_score < 0 or p_score > 100000 or char_length(coalesce(p_mode, '')) > 12 or pg_column_size(st) > 600 then raise exception 'bad result'; end if;
@@ -183,6 +207,12 @@ begin
     if p_mode not in ('cu', '301', '501', '301d', '501d') or p_score > 1440
        or coalesce((st ->> 'best')::int, 0) not between 0 and 180 or coalesce((st ->> 'bulls')::int, 0) not between 0 and 45
        or coalesce((st ->> 'b3')::int, 0) not between 0 and 3 or coalesce((st ->> 'fin')::int, 6) not between 6 and 45 then raise exception 'bad result'; end if;
+  end if;
+  if p_game = 'yut' then
+    if coalesce(p_mode, '') !~ '^[ps]-[01]-[234]$' or p_bots > 3 or p_score > 4
+       or coalesce((st ->> 'home')::int, 0) not between 0 and 4 or coalesce((st ->> 'cap')::int, 0) not between 0 and 99
+       or coalesce((st ->> 'lost')::int, 0) not between 0 and 99 or coalesce((st ->> 'mo')::int, 0) not between 0 and 99
+       or coalesce((st ->> 'card')::int, 0) not between 0 and 99 then raise exception 'bad result'; end if;
   end if;
   if p_game = 'carom' then
     if p_mode not in ('3', '4') or p_bots <> 1 or p_score > 80
@@ -195,13 +225,13 @@ begin
   return json_build_object('ok', true);
 end $$;
 
--- 7. stat_bump2: 정규식에 carom ---------------------------------------------------
+-- 7. stat_bump2: 정규식에 carom (yut 그대로) ---------------------------------------
 create or replace function public.stat_bump2(p_game text, p_kind text, p_mode text, p_env text, p_size text, p_len text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare d date := (now() at time zone 'Asia/Seoul')::date;
         m text := coalesce(p_mode, '-'); e text := coalesce(p_env, 'other'); z text := coalesce(p_size, '-'); l text := coalesce(p_len, '-');
 begin
-  if p_game is null or p_game !~ '^(yacht|onecard|blackjack|holdem|bowling|golf|pool|carom|ludo|darts|lounge|zztest)$' then return; end if;
+  if p_game is null or p_game !~ '^(yacht|onecard|blackjack|holdem|bowling|golf|pool|ludo|darts|yut|carom|lounge|zztest)$' then return; end if;
   if p_kind is null or p_kind !~ '^(visit|start|finish)$' then return; end if;
   if m !~ '^(online|bot|solo|rogue|-)$' then m := '-'; end if;
   if e !~ '^(pc|android|ios|kakao|other)$' then e := 'other'; end if;
@@ -218,7 +248,7 @@ begin
   end;
 end $$;
 
--- 8. wrap_g3: 게임 배열에 'carom' -------------------------------------------------
+-- 8. wrap_g3: 게임 배열에 'carom' (yut 그대로) -------------------------------------
 create or replace function public.wrap_g3(yr integer)
 returns json language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -232,7 +262,7 @@ begin
              from public.g3_results x join public.profiles p on p.id = x.user_id where x.at >= t0 and x.at < t1),
        b as (select y.game, y.user_id, y.rank, y.created_at from public.g3_practice y where y.created_at >= t0 and y.created_at < t1),
        per as (select game, user_id, max(nm) as nm, count(*)::int as g, (count(*) filter (where rank = 1))::int as w from r group by 1, 2),
-       gl as (select unnest(array['bowling', 'golf', 'pool', 'carom', 'ludo', 'darts']) as game),
+       gl as (select unnest(array['bowling', 'golf', 'pool', 'ludo', 'darts', 'yut', 'carom']) as game),
        allg as (select game, at as ts from (select distinct on (game, game_key) game, game_key, at from r order by game, game_key, at) q
                 union all select game, created_at from b)
   select json_build_object(
@@ -282,5 +312,6 @@ commit;
 -- drop function public.g3c_close(text, text, uuid); drop function public.g3c_claim(); drop function public.g3c_rate_board(text);
 -- delete from public.achievements where game = 'carom';            -- user_achievements 는 on delete cascade 로 같이 지워짐
 -- delete from public.g3_results where game = 'carom'; delete from public.g3_practice where game = 'carom'; delete from public.g3_seats where game = 'carom';
--- 검사 조건 3개를 'carom' 없이 다시 drop/add, g3_practice_add · stat_bump2 · wrap_g3 는 이 파일 6~8 에서 'carom' 만 뺀 정의로 다시 create or replace.
+-- 검사 조건 3개·g3_practice_add·stat_bump2·wrap_g3 는 'carom' 이 더 있어도 다른 게임에 영향이 없으므로 그대로 둬도 됨.
+-- 꼭 되돌리려면 'yut' 은 남기고 'carom' 만 빼서 다시 drop/add·create or replace (윷놀이 값이 빠지지 않게 주의).
 -- commit;
