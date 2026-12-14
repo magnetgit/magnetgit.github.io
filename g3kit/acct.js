@@ -14,8 +14,8 @@ var o={},acc=null,me={},box=null,ov=null,busy=false;
 var SNAP="g3-acct-snap",pre=null,LD=false;
 function snapRead(){if(NODB||!lsGet("yd-auth"))return null;try{var x=JSON.parse(lsGet(SNAP)||"null");return x&&typeof x.uid==="string"&&x.me?x:null;}catch(e){return null;}}
 function snapSave(){if(!acc)return;lsSet(SNAP,JSON.stringify({uid:acc.uid,name:acc.name||"",me:{username:me.username,level:me.level,wins:me.wins,admin:me.admin,admN:me.admN,qleft:me.qleft,frN:me.frN}}));}
-var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트"};
-var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",ludo:"../ludo/",darts:"../darts/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1"};
+var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",yut:"윷놀이"};
+var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",ludo:"../ludo/",darts:"../darts/",yut:"../yut/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1"};
 var QGO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a||{});}).then(function(r){if(r.error)throw r.error;return r.data;});}
@@ -134,7 +134,7 @@ function ptsRows(pt){
   return '<table class="sheet"><tbody>'+r.map(function(x){return '<tr><td style="text-align:left">'+x[0]+(x[1]?' <small class="dim">'+x[1]+'</small>':'')+'</td><td class="num">'+(x[2]<0?"":"+")+x[2]+'P</td></tr>';}).join("")+'</tbody></table>';
 }
 /* ── 게임별 전적 (서버 game_record): 승 = 1등. 대전(사람끼리) + 봇전을 합쳐 판·승·승률. 항해는 승패가 없어 출항 수·최고 스테이지 ── */
-var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
+var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["yut","윷놀이"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
 function pct(w,n){return n?Math.round(w*100/n)+"%":"-";}
 function recOf(gr,k){if(k==="raid"){var r=gr.raid||{};return {mg:+r.runs||0,mw:+r.wins||0,bg:0,bw:0};}var x=(gr.games||{})[k]||{};return {mg:+x.mg||0,mw:+x.mw||0,bg:+x.bg||0,bw:+x.bw||0};}
 function recTot(gr){var w=0,n=0;RECG.forEach(function(g){var x=recOf(gr,g[0]);w+=x.mw+x.bw;n+=x.mg+x.bg;});return {w:w,n:n};}
@@ -150,7 +150,7 @@ function recTable(gr){
 var MYT=[["rec","전적"],["ach","업적"],["att","출석"],["set","설정"]];
 var TTSV={basic:{n:"기본",p:1,r:1},low:{n:"낮고 굵은 목소리",p:.6,r:.95,g:"m"},high:{n:"높고 맑은 목소리",p:1.45,r:1.05,g:"f"},fast:{n:"빠른 말투",p:1.05,r:1.45},slow:{n:"느긋한 말투",p:.95,r:.78},
   anchor:{n:"아나운서",p:1,r:1.12,g:"f"},kid:{n:"아이",p:1.9,r:1.15,g:"f"},grandpa:{n:"할아버지",p:.45,r:.8,g:"m"},robot:{n:"로봇",p:.1,r:1.05}};
-var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
+var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["ludo","루도"],["yut","윷놀이"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
 var MY={ach:null};
 function myTabs(b){
   var t=b.querySelector("[data-mytabs]");if(!t)return;
@@ -353,10 +353,10 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)setT
    접속 상태는 라운지와 같은 "lounge" 실시간 채널로 서로 알립니다(옛 라운지 화면과도 서로 보임).
    친구 요청이 오면 그 채널로 바로 알림이 오고(freq), 놓친 요청은 30초마다 목록을 다시 읽어 알려 줍니다.
    난입하기·관전하기는 친구 목록에서만: 친구가 공개방에 있을 때만 그 방 코드를 알립니다(비공개방·혼자 하기는 안 알림). ── */
-var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤"};
-var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1};
+var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",yut:"윷놀이",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤"};
+var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1,yut:1};
 var LATE={yacht:1};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임(새 점수판으로 1라운드부터) */
-var MAXG={ludo:4};
+var MAXG={ludo:4,yut:4};
 var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/",blackjack:"/blackjack/",holdem:"/holdem/"};
 var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],all:[],seen:{},first:true,last:"",open:false,ls:[],tm:0};
 try{FR.away=localStorage.getItem("yd-away")==="1";}catch(e){}
@@ -422,7 +422,7 @@ function lcStart(){
   setInterval(function(){if(FR.open)frRender();},5000);
 }
 /* ── 지금 게임 중인 사람 수(첫 화면 게임 카드용). 친구가 아니어도, 손님이어도(옛 화면은 손님도 알림) 셉니다.
-   카드 키: yacht·onecard·darts·bowling·golf·pool·ludo, 그리고 rogue(요트 로그라이크 혼자)·raid(주사위 원정대).
+   카드 키: yacht·onecard·darts·bowling·golf·pool·ludo·yut, 그리고 rogue(요트 로그라이크 혼자)·raid(주사위 원정대).
    play = 판을 하는 중(혼자·봇전 포함), wait = 방에서 시작을 기다리는 중. 같은 사람(계정, 없으면 기기)은 한 번만. ── */
 function liveOf(x){
   var w=x.where||"",k,st=null;
@@ -607,7 +607,7 @@ function nickEdit(b){
 }
 
 /* ── 관리자: 이용 통계(최근 14일, 모든 게임). admin_usage2 는 관리자만 읽을 수 있음 ── */
-var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",blackjack:"블랙잭",holdem:"홀덤"};
+var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",yut:"윷놀이",blackjack:"블랙잭",holdem:"홀덤"};
 /* 관리자: 연말 결산을 기간(12/20~1/15) 전에도 지금 데이터로 열어 봄. 첫 화면이 아니면 첫 화면 ?wrap=연도 로 이동 */
 function openWrapEarly(){
   var d=new Date(),yr=d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
@@ -639,7 +639,7 @@ function useHTML(L){
 var ADM={tab:"rep",seq:0,arm:null,n:{rep:0,op:0}};
 var ADT=[["rep","신고"],["ban","이용 제한"],["err","오류"],["usage","이용 통계"],["op","의견"]];
 var REASON={abuse:"욕설·비매너",spam:"광고·스팸",cheat:"부정행위",nickname:"부적절한 닉네임",other:"기타"};
-var OGN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",raid:"주사위 원정대",rogue:"요트 로그라이크",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",lounge:"첫 화면",zztest:"테스트"};
+var OGN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",raid:"주사위 원정대",rogue:"요트 로그라이크",bowling:"볼링",golf:"골프",pool:"포켓볼",ludo:"루도",darts:"다트",yut:"윷놀이",lounge:"첫 화면",zztest:"테스트"};
 var OSN={home:"첫 화면",lobby:"대기실",game:"게임 중",over:"결과 화면",rogue:"로그라이크"};
 function fmtD(s){var d=new Date(s),p=function(n){return String(n).padStart(2,"0");};return isNaN(d)?"":(d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
 function devTag(c){return c?'<span class="dim">기기 '+esc(String(c).slice(-6))+'</span>':"";}
@@ -773,7 +773,7 @@ function admAct(e,b){
    방문 = 하루에 한 번(게임마다, 첫 화면은 lounge). 시작/끝 = 그 판을 돌리는 기기(방장, 혼자 하기는 나)만 한 번씩.
    미리보기·내 컴퓨터에서 연 화면은 zztest 로 셈(관리 통계에서 빠짐). */
 var USE={r:null,ph:"",t0:0};
-var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1,lounge:1};
+var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,ludo:1,darts:1,yut:1,lounge:1};
 function useEnv(){try{var u=navigator.userAgent||"";return /KAKAOTALK/i.test(u)?"kakao":/Android/i.test(u)?"android":/iPhone|iPad|iPod/.test(u)?"ios":/Windows|Macintosh|Mac OS X|Linux|CrOS/.test(u)?"pc":"other";}catch(e){return "other";}}
 function useGame(){return N.NS==="live"&&!/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?o.game:"zztest";}
 function bump(kind,x){x=x||{};if(NODB||!USEG[o.game])return;

@@ -302,3 +302,9 @@ html[data-site="g3room"]{--accent:#e8604c;--accent2:#a93a2a;--accent-ink:#ffffff
 
 /* 칭호가 붙은 이름은 표 칸에서 잘리지 않게 */
 td.nm:has(.ttl){max-width:none;white-space:normal}
+
+/* ----- 윷놀이 업적 보상 (칭호 2 · 닉네임 효과 1) ----- */
+.ttl.ts-g3yard{color:#fff6e0;background:linear-gradient(100deg,#8c2a1e,#c8452f 30%,#e2a91c 50%,#2f6b55 70%,#8c2a1e) 0 0/200% 100%;border:1px solid #f6e7b8;text-shadow:0 1px 2px #2a0a06;animation:g3wDrift 12s linear infinite}
+.ttl.ts-g3yhunt{color:#fff;background:linear-gradient(90deg,#d9452f 0 25%,#2f6fd0 25% 50%,#e2a91c 50% 75%,#2a9a5e 75%);border:1px solid #fffaf0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.nk-g3ohbang{font-weight:800;color:transparent;background:linear-gradient(90deg,#2f6fd0,#d9452f,#e2a91c,#f4efe2,#3b3b3b,#2f6fd0) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:g3wDrift 16s linear infinite}
+@media (prefers-reduced-motion:reduce){.ttl.ts-g3yard,.nk-g3ohbang{animation:none}}
