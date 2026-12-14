@@ -56,7 +56,7 @@ function shot(L,sw,off){
   var fwd=sw.z||0,p=Math.max(0,Math.min(1,fwd/4.2)),chop=fwd<-0.8;
   var aim=Math.max(-0.66,Math.min(0.66,(sw.x||0)*0.22+off*1.5)),dz=0.38+1.05*p+Math.abs(off)*0.55;
   if(chop){p=0.1;dz=0.55;}
-  var vh=3.3+7.2*p+(L.y>0.32&&p>0.6?1.2:0),tx=aim,tz=dz,dx=tx-L.x,dzz=tz-L.z,d=Math.sqrt(dx*dx+dzz*dzz)||1,t=d/vh;
+  var vh=3.0+4.6*p+(L.y>0.32&&p>0.6?0.9:0),tx=aim,tz=dz,dx=tx-L.x,dzz=tz-L.z,d=Math.sqrt(dx*dx+dzz*dzz)||1,t=d/vh;
   var vy=(R-L.y+0.5*GR*t*t)/t;
   return {x:L.x,y:L.y,z:L.z,vx:dx/d*vh,vy:vy,vz:dzz/d*vh,sp:chop?-0.7:p*0.8,smash:L.y>0.3&&p>0.72};
 }
@@ -110,6 +110,12 @@ function lands(S){
   for(var t=0;t<2&&!res;t+=1/120) step(b,1/120,function(e,s){if(res)return;if(e==="bounce")res=s===1?(b.z<=HL?1:-1):-1;else if(e==="net"||e==="floor")res=-1;});
   return res>0;
 }
+/* 아직 내 쪽에 튀지 않은 공이 그대로 가면 내 쪽 탁구대에 떨어지나(라켓을 탁구대 위로 내밀었을 때 받아치기 판단) */
+function landsOn(b,seat){
+  var c=copy(b),res=-1;
+  for(var t=0;t<1.5&&res<0;t+=1/120) step(c,1/120,function(e,s){if(res>=0)return;if(e==="bounce")res=s;else if(e==="net"||e==="floor")res=9;});
+  return res===seat;
+}
 /* 봇이 칠 공: 고른 휘두르기로 안 들어가면 조금씩 약하게 다시 생각함(어려울수록 잘 고름). 내 쪽 좌표 */
 function botShot(lv,L,off,rnd){
   var r=rnd||Math.random,a=botAim(lv,r),tries=lv===1?1:lv===2?3:6,S=null;
@@ -155,5 +161,5 @@ function ranking(g){
 }
 function kmh(b){return Math.round(Math.sqrt(b.vx*b.vx+b.vy*b.vy+b.vz*b.vz)*3.6);}
 window.TT={HL:HL,HW:HW,NH:NH,R:R,GR:GR,FLOOR:FLOOR,REACH:REACH,sg:sg,ball:ball,copy:copy,toLocal:toLocal,toWorld:toWorld,step:step,referee:referee,canHit:canHit,
-  shot:shot,serve:serve,predict:predict,botAim:botAim,botShot:botShot,lands:lands,BV:BV,newMatch:newMatch,server:server,point:point,ranking:ranking,kmh:kmh};
+  shot:shot,serve:serve,predict:predict,landsOn:landsOn,botAim:botAim,botShot:botShot,lands:lands,BV:BV,newMatch:newMatch,server:server,point:point,ranking:ranking,kmh:kmh};
 })();
