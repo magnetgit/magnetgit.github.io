@@ -237,19 +237,20 @@ function openMy(){
   },function(){b.innerHTML=note("불러오지 못했어요. 잠시 후 다시 해 주세요.");});
 }
 
-/* ── 공통 상점: 칭호·닉네임 효과. 어느 게임에서든 보이는 꾸미기라 게임 상점이 아니라 여기서 사고 끼웁니다.
-   라운지 요트 다이스 상점과 같은 상품·서버 기능(items kind title·nick, owned, my_points, buy_item, equip_item slot title|nick). ── */
-var SH={kind:"title",items:null,owned:{},eq:{},pts:null,ask:null},SHK={title:"칭호",nick:"닉네임 효과"},SHC={title:"eq_title",nick:"eq_nick"};
+/* ── 공통 상점: 칭호·닉네임 효과·테마. 어느 게임에서든 쓰는 꾸미기라 게임 상점이 아니라 여기서 사고 끼웁니다.
+   라운지 요트 다이스 상점과 같은 상품·서버 기능(items kind title·nick·theme, owned, my_points, buy_item, equip_item slot title|nick|theme).
+   테마는 요트 다이스 화면의 배경 장면·색·배경음을 바꿉니다(profiles.eq_theme 를 요트가 읽음). ── */
+var SH={kind:"title",items:null,owned:{},eq:{},pts:null,ask:null},SHK={title:"칭호",nick:"닉네임 효과",theme:"테마"},SHC={title:"eq_title",nick:"eq_nick",theme:"eq_theme"};
 var TIER={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
 function tierOf(it){var t=it.data&&it.data.tier;if(TIER[t])return t;var p=+it.price||0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common";}
 function openShop(){
-  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
+  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 요트 다이스 화면의 배경과 음악을 바꿔요. 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
     '<div class="g3sPts" id="g3sPts"></div><div class="seg" id="g3sTabs">'+Object.keys(SHK).map(function(k){return '<button data-k="'+k+'"'+(SH.kind===k?' class="on"':'')+'>'+SHK[k]+'</button>';}).join("")+'</div><div id="g3sList" class="g3sGrid">'+note("불러오는 중…")+'</div>');
   b.onclick=shopClick;SH.ask=null;
   if(NODB){b.querySelector("#g3sList").innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
   N.sb().then(function(c){
-    var j=[SH.items?null:c.from("items").select("id,kind,name,price,data,sort").in("kind",["title","nick"]).order("sort")];
-    if(acc)j.push(c.from("owned").select("item_id").eq("user_id",acc.uid),rpc("my_points").then(null,function(){return null;}),c.from("profiles").select("eq_nick,eq_title").eq("id",acc.uid).single());
+    var j=[SH.items?null:c.from("items").select("id,kind,name,price,data,sort").in("kind",["title","nick","theme"]).order("sort")];
+    if(acc)j.push(c.from("owned").select("item_id").eq("user_id",acc.uid),rpc("my_points").then(null,function(){return null;}),c.from("profiles").select("eq_nick,eq_title,eq_theme").eq("id",acc.uid).single());
     return Promise.all(j);
   }).then(function(r){
     if(r[0]){if(r[0].error)throw r[0].error;SH.items=r[0].data||[];}
@@ -267,7 +268,7 @@ function shopDraw(){
   if(!list.length){L.innerHTML=note("아직 상품이 없어요.");return;}
   L.innerHTML=list.map(function(it){
     var d=it.data||{},own=!!SH.owned[it.id],on=cur===it.id,lv=+d.lv||0,rg=+d.rg||0,ach=typeof d.ach==="string"&&d.ach,tr=tierOf(it),price=+it.price||0,btn,tag;
-    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
+    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):SH.kind==="theme"?'<span style="display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-size:12px;opacity:.8">요트 배경</span>':(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
     if(own||on) btn=!acc?"":on?'<button class="btn sm" data-eq="">해제</button>':'<button class="btn sm pri" data-eq="'+esc(it.id)+'">장착</button>';
     else if(ach) btn='<button class="btn sm ghost" disabled>업적 보상</button>';
     else if(rg) btn='<button class="btn sm ghost" disabled>⚓ '+rg+'스테이지 돌파</button>';
@@ -291,7 +292,7 @@ function shopClick(e){
     return;}
   if(x.dataset.eq!==undefined){var v=x.dataset.eq||null,k=SH.kind;busy=true;x.disabled=true;
     rpc("equip_item",{slot:k,item:v}).then(function(){busy=false;SH.eq[SHC[k]]=v;shopDraw();
-      say(v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
+      say(k==="theme"?(v?"테마를 바꿨어요. 요트 다이스 화면에서 보여요.":"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
       if(window.G3DECO)window.G3DECO.refresh(acc.uid);
       try{if(FR.ch&&FR.ready)FR.ch.send({type:"broadcast",event:"look",payload:{uid:acc.uid}});}catch(er){}
     },function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");shopDraw();});}
