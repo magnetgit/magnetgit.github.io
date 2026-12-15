@@ -466,7 +466,7 @@ function paintPlay(){
   var g=G.g,mine=myPi(),now=hnow();
   var left=G.phase==="play"?Math.max(0,g.end-now):0;
   /* 휴대폰에서는 판 번호만(줄이 좁아 "프리셀 · #…"로 잘렸음). 판 시간은 아래 막대, 관전은 아래 글에 나옴 */
-  $("hMode").innerHTML='<span class="hmL">스파이더 · </span>'+g.ns+'무늬 · 판 #'+g.seed+'<span class="hmL"> · '+(g.lim/60000)+"분"+(mine<0?' <span class="dim">(구경 중)</span>':"")+"</span>";
+  $("hMode").innerHTML='스파이더 · '+g.ns+'무늬<span class="hmL"> · 판 #'+g.seed+' · '+(g.lim/60000)+"분</span>"+(mine<0?' <span class="dim">(구경 중)</span>':"");
   var rk=g.rk||SP.ranks(g.P.map(fin));
   $("hChips").innerHTML=g.P.map(function(p,i){
     var st=p.clr?"✔ "+mmss(p.ms):p.gave?"멈춤 "+p.rn+"줄":p.rn+"/8줄 · "+p.up;
@@ -500,7 +500,7 @@ function footText(left){var s=my&&my.s;return s?"완성 "+SP.runs(s)+"/8줄 · �
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1700);}
 function sheetHTML(){
   var g=G.g,mine=myPi(),rk=g.rk||SP.ranks(g.P.map(fin)),ord=g.P.map(function(p,i){return i;}).sort(function(a,b){return rk[a]-rk[b]||a-b;});
-  return '<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>완성 줄</th><th>뒤집은 카드</th><th>시간</th><th>이동</th><th>점수</th></tr></thead><tbody>'+ord.map(function(i){
+  return '<div class="sheetwrap spsheet"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th title="완성한 줄">줄</th><th title="뒤집은 카드">뒤집기</th><th>시간</th><th>이동</th><th>점수</th></tr></thead><tbody>'+ord.map(function(i){
     var p=g.P[i];
     return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%8]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="big">'+p.rn+'/8</td><td class="num">'+p.up+'</td><td class="num">'+(p.clr?mmss(p.ms):p.gave?"멈춤":"-")+'</td><td class="num">'+p.mv+'</td><td class="num">'+SP.points(fin(p),g.lim)+'</td></tr>';
   }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">다 맞춘 사람이 먼저(빨리 맞춘 순), 그다음은 완성한 줄이 많은 순, 같으면 뒤집은 카드가 많은 순이에요(그것도 같으면 같은 등수). 중간에 들어온 사람의 시간은 들어온 때부터 셉니다.</p>';

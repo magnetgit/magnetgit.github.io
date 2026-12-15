@@ -4,9 +4,9 @@
 (function(){
 "use strict";
 var N=window.G3NET,W={yr:0,i:0,S:[],seq:0},ov=null,btn=null;
-var DOW=["일","월","화","수","목","금","토"],GN={bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀"},
-    GE={bowling:"🎳",golf:"⛳",pool:"🎱",carom:"🔴",ludo:"🎲",darts:"🎯",yut:"🪵",hockey:"🏒",tabletennis:"🏓",freecell:"🃏"},
-    GBG={bowling:"linear-gradient(160deg,#3b2a6b,#120c26)",golf:"linear-gradient(160deg,#2f6b33,#0b230c)",pool:"linear-gradient(160deg,#1f7a52,#06261a)",carom:"linear-gradient(160deg,#2a62a8,#071a33)",ludo:"linear-gradient(160deg,#a93a2a,#2a0c08)",darts:"linear-gradient(160deg,#7a3b1f,#1f0d05)",yut:"linear-gradient(160deg,#c8452f,#2a120a)",hockey:"linear-gradient(160deg,#1f5f8a,#06121f)",tabletennis:"linear-gradient(160deg,#1f5fa8,#0a1626)",freecell:"linear-gradient(160deg,#2f7a4a,#08200f)"};
+var DOW=["일","월","화","수","목","금","토"],GN={bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더"},
+    GE={bowling:"🎳",golf:"⛳",pool:"🎱",carom:"🔴",ludo:"🎲",darts:"🎯",yut:"🪵",hockey:"🏒",tabletennis:"🏓",freecell:"🃏",spider:"🕸️"},
+    GBG={bowling:"linear-gradient(160deg,#3b2a6b,#120c26)",golf:"linear-gradient(160deg,#2f6b33,#0b230c)",pool:"linear-gradient(160deg,#1f7a52,#06261a)",carom:"linear-gradient(160deg,#2a62a8,#071a33)",ludo:"linear-gradient(160deg,#a93a2a,#2a0c08)",darts:"linear-gradient(160deg,#7a3b1f,#1f0d05)",yut:"linear-gradient(160deg,#c8452f,#2a120a)",hockey:"linear-gradient(160deg,#1f5f8a,#06121f)",tabletennis:"linear-gradient(160deg,#1f5fa8,#0a1626)",freecell:"linear-gradient(160deg,#2f7a4a,#08200f)",spider:"linear-gradient(160deg,#3b3f6b,#0b0c1f)"};
 /* 받침 있으면 '이었어요', 없으면 '였어요' */
 function iera(w){var c=String(w||"").charCodeAt(String(w||"").length-1)-0xAC00;return c>=0&&c<11172&&c%28?"이":"여";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
