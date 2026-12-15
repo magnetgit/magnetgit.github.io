@@ -68,7 +68,8 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (prefers-reduced-motion:reduce){#party{display:none}#toast{transition:none}}
 
 /* 관전 띠(공통)가 위에 뜰 때 */
-body.wbar #hud{padding-top:calc(46px + env(safe-area-inset-top))!important}
+/* 관전 띠(공통)가 위에 뜰 때: 공통 perf.js 의 #hud 여백(!important)보다 앞서도록(알까기와 같은 값) */
+body.wbar #hud{padding-top:calc(48px + env(safe-area-inset-top))!important}
 body.wbar #mini{top:158px}
 @media (min-width:700px){body.wbar #mini{top:152px}}
 @media (max-height:520px){body.wbar #mini{top:136px}body.wbar.playing #g3cBtn{bottom:30px}}
