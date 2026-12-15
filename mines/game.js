@@ -432,7 +432,11 @@ function buildBoard(){
   board.addEventListener("contextmenu",function(e){e.preventDefault();});
 }
 function layout(s){
-  var top=$("hud").getBoundingClientRect().bottom+4,fb=$("foot").getBoundingClientRect().height+4,W=innerWidth-12,H=innerHeight-top-fb;
+  var top=$("hud").getBoundingClientRect().bottom+4,fb=$("foot").getBoundingClientRect().height+4;
+  /* 공통 채팅 단추(오른쪽 아래 고정)가 판의 아래 줄 칸을 가리지 않게, 판 아래 끝을 단추 위로 올림 */
+  var cb=document.getElementById("g3cBtn"),cr=cb&&cb.getClientRects().length?cb.getBoundingClientRect():null;
+  if(cr&&cr.height){var need=innerHeight-cr.top+4;if(need>fb)fb=need;}
+  var W=innerWidth-12,H=innerHeight-top-fb;
   rot=s.w>s.h&&innerHeight>innerWidth;
   var cols=rot?s.h:s.w,rows=rot?s.w:s.h;
   /* 판 둘레 여백(#board 6+6, #grid 6+6)과 칸 사이 2px 를 뺀 자리에 맞춤. 18px 까지 줄여 360px 휴대폰에서도 16칸이 옆으로 넘치지 않게 */
