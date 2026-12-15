@@ -64,3 +64,5 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
   #modal table.sheet td{padding:6px 3px}
   #modal table.sheet td.nm{max-width:86px}
 }
+/* 관전 띠(공통)가 위에 뜰 때: 공통 perf.js 의 #hud 여백(!important)보다 앞서도록 body.wbar 를 붙임 */
+body.wbar #hud{padding-top:calc(48px + env(safe-area-inset-top))!important}
