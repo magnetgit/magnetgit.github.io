@@ -430,7 +430,7 @@ function openSheet(final){
 /* ───── 서버 전적 ─────
    로그인한 사람이 둘 이상인 판(1:1, 2:2): 시작할 때 자리를 잡고(g3cu_open), 끝나면 각자 결과를 알립니다(g3cu_report).
    알린 결과가 서로 맞을 때만 서버가 기록합니다(g3cu_close, game='curling'). 업적은 g3cu_claim.
-   서버 SQL(_sql/curling/g3-13-curling.sql)이 아직 없거나 안 되면 기록만 안 남습니다. */
+   서버 SQL(_sql/curling/g3-14-curling.sql)이 아직 없거나 안 되면 기록만 안 남습니다. */
 var SRV=!NODB&&(((N.NS==="live"||(N.PV&&N.NS==="pv"))&&!/^zz/i.test(me))||(Q.has("srv")&&!N.PV)),sv=null,pracFor=null;
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
 function scid(x){return String(x||me).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);}
