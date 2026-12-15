@@ -87,3 +87,5 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (max-width:520px){.hmL{display:none}}
 @media (min-width:700px){.chips{grid-template-columns:repeat(8,1fr);max-width:980px;margin-left:auto;margin-right:auto}}
 @media (max-height:520px){.chip{height:30px}.chip .bar{display:none}#hud>.bar{min-height:30px}}
+/* 아래 오른쪽 채팅 단추(높이 44px, 바닥에서 14px)가 마지막 방 줄의 관전 단추를 가리지 않게 방 목록 아래를 비움 */
+#rooms::after{content:"";display:block;height:52px}
