@@ -58,3 +58,9 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 /* 위 줄 모드 글이 좁은 화면에서 글자 단위로 꺾이지 않게 */
 #hMode{word-break:keep-all;white-space:nowrap}
 @media (max-width:420px){#hMode{font-size:12px}}
+/* 결과 표: 좁은 화면에서 칸 머리를 두 줄로, 여백을 줄여 6칸이 다 보이게 */
+@media (max-width:480px){
+  #modal table.sheet th{white-space:normal;word-break:keep-all;font-size:11px;line-height:1.25;padding:6px 3px}
+  #modal table.sheet td{padding:6px 3px}
+  #modal table.sheet td.nm{max-width:86px}
+}
