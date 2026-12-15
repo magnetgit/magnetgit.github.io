@@ -71,7 +71,7 @@ function build(){
   var l=new T.DirectionalLight(0xfff6e8,1.1);l.position.set(-3,8,4);scene.add(l);grp.sun=l;
   blob=bas({map:blobTex(),transparent:true,depthWrite:false});
   hMats=[std({color:TEAMC[0],roughness:.35}),std({color:TEAMC[1],roughness:.35})];
-  tMats.ice=std({roughness:.18,metalness:0});tMats.white=bas({color:"#ffffff"});tMats.outer=bas({color:sd.o});tMats.inner=bas({color:sd.i});
+  tMats.ice=std({roughness:.18,metalness:0});tMats.white=bas({color:"#ffffff"});tMats.outer=bas({color:sd.o});tMats.inner=bas({color:sd.i});["white","outer","inner"].forEach(function(k){var m=tMats[k];m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-4;});
   var len=Y1-Y0,ice=new T.Mesh(new T.PlaneGeometry(2*C.W,len),tMats.ice);ice.rotation.x=-Math.PI/2;ice.position.set(0,0,-(Y0+len/2));scene.add(ice);
   /* 바깥 바닥과 벽 */
   var fl=new T.Mesh(new T.PlaneGeometry(30,70),std({color:"#2a3140",roughness:.9}));fl.rotation.x=-Math.PI/2;fl.position.set(0,-.12,-12);scene.add(fl);grp.floor=fl;
@@ -150,7 +150,22 @@ function moveCam(dt){
   var k=1-Math.exp(-dt*(sim?3.2:5));
   if(camPos.distanceTo(wantPos)+camAt.distanceTo(wantAt)+(Math.abs(off.x-wantOff.x)+Math.abs(off.y-wantOff.y))/300>.003){camPos.lerp(wantPos,k);camAt.lerp(wantAt,k);off.x+=(wantOff.x-off.x)*k;off.y+=(wantOff.y-off.y)*k;dirty=true;}
 }
-function applyCam(){cam.position.copy(camPos);cam.lookAt(camAt);cam.setViewOffset(W,H,off.x,off.y,W,H);cam.updateMatrixWorld();}
+function applyCam(){
+  /* 멀리서 내려다볼수록 near 를 키워 고리 깊이 겹침(깨져 보임)을 막고, 안개도 카메라 거리만큼 밀어 어두워지지 않게 */
+  var d=camPos.distanceTo(camAt),nr=Math.max(.05,Math.min(2,camPos.y*.08));
+  if(Math.abs(cam.near-nr)>.01){cam.near=nr;cam.updateProjectionMatrix();}
+  if(scene.fog){scene.fog.near=Math.max(20,d*.95);scene.fog.far=Math.max(46,d+30);}
+  cam.position.copy(camPos);cam.lookAt(camAt);cam.setViewOffset(W,H,off.x,off.y,W,H);cam.updateMatrixWorld();
+}
+/* 따라가던 시점에서 위 시점으로 옮겨 가는 사이 던진 돌이 화면 밖(아래)으로 빠지지 않게 바라보는 곳을 돌 쪽으로 당김 */
+var kv=null,kp=null;
+function keepIn(){
+  var st=sim&&sim.st;if(!st||!sim.top||camPos.distanceTo(wantPos)<.25)return;
+  var th=st.s[st.i];if(!th||th.out)return;
+  if(!kv){kv=new T.Vector3();kp=new T.Vector3();}
+  var lo=-1+2*Math.min(.45,(pad.bot+24)/H),hi=1-2*Math.min(.3,(pad.top+24)/H);
+  for(var n=0;n<8;n++){applyCam();kv.set(th.x,0,-th.y).project(cam);if(kv.z<1&&kv.y>lo&&kv.y<hi&&Math.abs(kv.x)<.95)break;camAt.lerp(kp.set(th.x,0,-th.y),.25);}
+}
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
   ren.setPixelRatio(G3GPU.ratio(W,H));ren.setSize(W,H,false);cam.aspect=W/H;cam.fov=W/H<.8?52:40;cam.updateProjectionMatrix();aimCam(true);
@@ -205,7 +220,7 @@ function frame(now){
   var dt=Math.min(.1,(now-lastT)/1000)||0;lastT=now;
   if(sim){frameSim(now);dirty=true;}
   if(show&&showG){showG.rotation.y+=dt*.5;dirty=true;}
-  moveCam(dt);
+  moveCam(dt);if(sim)keepIn();
   if(dirty&&G3GPU.go(now)){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
 }
 /* ── 손짓: 시트를 눌러 브룸 자리 고르기 ── */
