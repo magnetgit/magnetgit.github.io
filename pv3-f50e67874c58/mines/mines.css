@@ -1,0 +1,95 @@
+/* 지뢰찾기 대전: 들판 위 칸 판(스파이더와 같은 틀). 공통 화면(첫 화면·대기실·결과·상점)은 kit.css 그대로 */
+:root{--acc:#ffd35a}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#play{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;z-index:3;padding:calc(6px + env(safe-area-inset-top)) 8px 4px;background:linear-gradient(#101a0cf2,#101a0cc0 80%,#101a0c00);pointer-events:auto}
+/* 공통 줄. 이름표 안의 진행 막대(.chip .bar)까지 잡히지 않게 바로 아래 것만 */
+#hud>.bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+#hMode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow{flex:1}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}
+.chip{appearance:none;border:1px solid var(--line);background:rgba(24,36,18,.92);color:inherit;font:inherit;border-radius:8px;padding:3px 6px;text-align:left;cursor:pointer;min-width:0;height:38px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-left:4px solid var(--c)}
+.chip .n{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.chip .st{font-size:10px;color:var(--dim);line-height:1;white-space:nowrap;overflow:hidden}
+.chip .bar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.chip .bar i{display:block;height:100%;background:var(--c)}
+.chip.me .n{color:var(--ink);font-weight:700}.chip.view{background:rgba(255,211,90,.16);border-color:var(--acc);border-left-color:var(--c)}.chip.done .st{color:#8fe0a6}
+#toast{position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:4;width:max-content;max-width:92%;text-align:center;font-size:22px;font-weight:800;background:rgba(18,28,12,.92);border-radius:14px;padding:8px 18px;color:#fff8ea;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}#toast.on.good{color:#ffd46b}#toast.on.bad{color:#ffb0a0}
+#foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#101a0c00,#101a0ce8 45%);display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none}
+#foot .row{display:flex;gap:8px;justify-content:center;pointer-events:auto}
+#foot .btn{pointer-events:auto;width:auto;min-width:96px}
+#fTurn{font-size:14px;font-weight:700;text-align:center;min-height:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%;pointer-events:auto}
+#fTimer{width:min(300px,76%);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#fTimer span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;transition:transform .25s linear}
+#fTimer.low span{background:#ff7b6e}
+body.playing #g3cBtn{bottom:calc(96px + env(safe-area-inset-bottom))}
+.rmRow{display:flex;gap:6px}.rmRow>.btn:first-child{flex:1}.rmRow .rmW{width:auto;flex:0 0 auto}
+/* ── 칸 판 ── 판이 화면보다 크면 손가락으로 밀어서 봄(누르기는 짧게 톡, 깃발은 길게 꾹) */
+#board{position:absolute;left:0;right:0;top:110px;bottom:120px;z-index:2;pointer-events:auto;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;display:flex;padding:4px 6px}
+#board[hidden]{display:none}
+#grid{display:grid;gap:2px;margin:auto;padding:6px;border-radius:12px;background:rgba(10,16,8,.55);box-shadow:0 6px 24px rgba(0,0,0,.35);--cs:30px;grid-auto-rows:var(--cs)}
+#grid .c,.mngrid .c{width:var(--cs);height:var(--cs);box-sizing:border-box;border-radius:calc(var(--cs)*.18);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--cs)*.6);line-height:1;position:relative;cursor:pointer;
+  background:var(--cv,linear-gradient(160deg,#9cc98a,#6fa25d));box-shadow:inset 0 -3px 0 var(--cvd,rgba(30,60,20,.45)),inset 0 2px 0 rgba(255,255,255,.28);color:#1b1d22;font-family:"IBM Plex Sans KR",system-ui,sans-serif}
+#grid .c.op,.mngrid .c.op{background:var(--opn,#e9e0c8);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:default}
+#grid .c.op.n1,#grid .c.op.n2,#grid .c.op.n3,#grid .c.op.n4,#grid .c.op.n5,#grid .c.op.n6,#grid .c.op.n7,#grid .c.op.n8{cursor:pointer}
+.c.n1{color:#2459c9}.c.n2{color:#2a8236}.c.n3{color:#cc3328}.c.n4{color:#4a2f9c}.c.n5{color:#8a2a12}.c.n6{color:#127a7a}.c.n7{color:#222}.c.n8{color:#6d6d6d}
+#grid .c.st{box-shadow:inset 0 0 0 2px rgba(255,211,90,.55)}
+/* 지뢰(그림은 코드로): 검은 공에 작은 돌기. 밟은 칸은 흙빛 붉은 바탕(번쩍이지 않음) */
+.c.mine::after{content:"";width:52%;height:52%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#6b6f78 0 14%,#1b1d22 15%);box-shadow:0 0 0 calc(var(--cs)*.05) rgba(27,29,34,.85)}
+#grid .c.boom,.mngrid .c.boom{background:#e07a62}
+#grid .c.wrong::before{content:"";position:absolute;inset:18%;background:linear-gradient(45deg,transparent 44%,#c8322a 45% 55%,transparent 56%),linear-gradient(-45deg,transparent 44%,#c8322a 45% 55%,transparent 56%);z-index:2}
+/* 깃발(상점에서 바꿈, 내 화면에만): 막대 + 천 */
+.c.fl::before{content:"";position:absolute;left:38%;top:18%;width:calc(var(--cs)*.07);height:64%;background:#3a3028;border-radius:2px}
+.c.fl::after{content:"";position:absolute;left:43%;top:18%;width:40%;height:34%;background:var(--flc,#e0483a);clip-path:var(--flp,polygon(0 0,100% 50%,0 100%))}
+.c.fl.ok::after{outline:0}
+body[data-flag="blue"] .c.fl,.flmini[data-flag="blue"]{--flc:#2f6fe0}
+body[data-flag="star"] .c.fl,.flmini[data-flag="star"]{--flc:#f2b52a;--flp:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+body[data-flag="leaf"] .c.fl,.flmini[data-flag="leaf"]{--flc:#3c9a46;--flp:polygon(0 50%,20% 15%,60% 0,100% 30%,80% 80%,40% 100%)}
+body[data-flag="heart"] .c.fl,.flmini[data-flag="heart"]{--flc:#e2557e;--flp:polygon(50% 100%,8% 55%,0 30%,12% 6%,32% 2%,50% 20%,68% 2%,88% 6%,100% 30%,92% 55%)}
+body[data-flag="crown"] .c.fl,.flmini[data-flag="crown"]{--flc:#d8a62a;--flp:polygon(0 100%,0 20%,25% 55%,50% 0,75% 55%,100% 20%,100% 100%)}
+body[data-flag="gold"] .c.fl,.flmini[data-flag="gold"]{--flc:linear-gradient(135deg,#fff1a8,#d6a52a 60%,#9c7414)}
+/* 칸 덮개(상점에서 바꿈, 내 화면에만) */
+body[data-cover="mint"] .c,.cvmini[data-cover="mint"]{--cv:linear-gradient(160deg,#a9ead6,#62c4a6);--cvd:rgba(20,80,60,.45)}
+body[data-cover="brick"] .c,.cvmini[data-cover="brick"]{--cv:linear-gradient(#0000 46%,rgba(80,30,20,.35) 46% 54%,#0000 54%),linear-gradient(160deg,#d27a5a,#a5523a);--cvd:rgba(80,30,20,.5)}
+body[data-cover="wood"] .c,.cvmini[data-cover="wood"]{--cv:repeating-linear-gradient(100deg,#c48a52 0 4px,#b37944 4px 7px,#c99158 7px 11px);--cvd:rgba(70,40,15,.5)}
+body[data-cover="candy"] .c,.cvmini[data-cover="candy"]{--cv:repeating-linear-gradient(45deg,#ffd0e2 0 5px,#ffffff 5px 10px);--cvd:rgba(200,80,130,.4)}
+body[data-cover="stone"] .c,.cvmini[data-cover="stone"]{--cv:radial-gradient(circle at 30% 30%,#c9c9c4 0 12%,transparent 13%),radial-gradient(circle at 70% 70%,#a5a59f 0 10%,transparent 11%),linear-gradient(160deg,#b9b9b2,#8a8a84);--cvd:rgba(40,40,36,.5)}
+body[data-cover="jewel"] .c,.cvmini[data-cover="jewel"]{--cv:conic-gradient(from 45deg,#7a5cff,#3fb6ff,#7a5cff,#c25cff,#7a5cff);--cvd:rgba(40,20,90,.55)}
+#board.ro .c{cursor:default}
+#board.flagm #grid{box-shadow:0 0 0 3px rgba(255,211,90,.6),0 6px 24px rgba(0,0,0,.35)}
+.c.no{animation:mnno .26s}
+@keyframes mnno{30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.c.no{animation:none}}
+/* 상점 */
+#look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look[hidden]{display:none}#look>*{pointer-events:auto}
+.lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0d150ae6,#0d150a00)}
+.lkTop b{font-size:16px}.lkTop .dim{flex:1;font-size:12px;min-width:0}
+.lkSheet{background:#18240f;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.lkTabs{display:flex;gap:6px}
+.lkTabs button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;min-height:40px}
+.lkTabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.lkList{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lkList button{flex:0 0 auto;width:92px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#121c0c;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lkList button.on{border-color:var(--acc)}
+.lkList i{width:46px;height:46px;border-radius:50%;display:block}
+.lkList small{opacity:.65;font-size:10px}
+.lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
+.lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+@media (max-width:520px){.hmL{display:none}}
+@media (min-width:700px){.chips{grid-template-columns:repeat(8,1fr);max-width:980px;margin-left:auto;margin-right:auto}}
+@media (max-height:520px){.chip{height:30px}.chip .bar{display:none}#hud>.bar{min-height:30px}}
+/* 좁은 화면(휴대폰 세로): 결과 표가 옆으로 밀리지 않게 */
+@media (max-width:430px){.mnsheet table.sheet{font-size:12px}.mnsheet table.sheet th,.mnsheet table.sheet td{padding:6px 3px}.mnsheet table.sheet td.nm{max-width:78px}.mnsheet table.sheet td.big{font-size:14px}}
+.lkDemo{display:flex;justify-content:center;pointer-events:none}
+.mngrid{display:grid;grid-template-columns:repeat(6,var(--cs));gap:2px;--cs:34px;padding:6px;border-radius:10px;background:rgba(10,16,8,.55)}
+.lkList i.cvmini{width:40px;height:40px;border-radius:8px;background:var(--cv,linear-gradient(160deg,#9cc98a,#6fa25d));box-shadow:inset 0 -3px 0 var(--cvd,rgba(30,60,20,.45))}
+.lkList i.flmini{width:40px;height:40px;border-radius:8px;background:#e9e0c8;position:relative}
+.lkList i.flmini::before{content:"";position:absolute;left:38%;top:18%;width:3px;height:64%;background:#3a3028}
+.lkList i.flmini::after{content:"";position:absolute;left:43%;top:18%;width:40%;height:34%;background:var(--flc,#e0483a);clip-path:var(--flp,polygon(0 0,100% 50%,0 100%))}
+/* 차례 모드 */
+.chip.out{opacity:.5}.chip.out .n{text-decoration:line-through}
+#fTurn .myturn{color:var(--acc)}
+#grid .c.pk{box-shadow:inset 0 0 0 3px var(--acc)}
