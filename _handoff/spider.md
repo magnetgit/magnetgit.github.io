@@ -9,6 +9,7 @@
 - 서버 SQL: `_sql/spider/g3-12-spider.sql`(프리셀 무제한 g3-11 운영 정의 위에 맞춤, 2026-12-15 운영 적용·확인 완료). 안전장치: 운영의 g3_practice_add·stat_bump2·wrap_g3 본문 md5 와 items_kind_check md5, 체크 조건에 freecell 있고 spider 없음, g3s_ 함수 없음을 확인하고 다르면 전체 취소. 손님(anon)도 g3s_best_board 실행 가능.
 
 ## 정식 공개 때 할 일
+- 준비된 브랜치: `claude/spider-live`(2026-12-15). 아래 일을 이미 해 둠, 버전 표시 1215-sp-live. PC 화면 시험 뒤 사용자 승인이 나면 main 최신과 맞춰 합치기(NEW 날짜는 공개하는 날로).
 - `spider/` 를 저장소 루트로 복사하고 `pv3-` 표시(G3PREVIEW, pvgate)를 뺌. 공통 파일(g3kit/acct.js·how.js·wrap.js)에 spider 줄 추가, 그림 `assets/spider/how/*` 와 `assets/spider/출처.md` 복사.
 - 본 라운지(루트 index.html) 카드(NEW) 추가, 모든 페이지 소개 문구(meta description 끝 "· 프리셀" 뒤에 "· 스파이더", og:title "웹게임 13종" → "14종") 고치기, 공통 파일 버전 올리기.
 
