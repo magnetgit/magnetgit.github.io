@@ -1,0 +1,74 @@
+/* 컬링: 3구·4구 화면 규격 그대로, 강조색은 얼음빛 청록 */
+:root{--acc:#5fd6e6;--acc-ink:#03262c}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#play{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#0d1420f2,#0d1420b0 80%,#0d142000);pointer-events:auto}
+#hud .bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+.grow{flex:1}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;max-width:720px;margin-left:auto;margin-right:auto}
+.chip{border:1px solid var(--line);background:rgba(16,24,36,.88);border-radius:9px;padding:4px 7px;min-width:0;height:44px;display:flex;flex-direction:column;justify-content:center;border-left:5px solid var(--c)}
+.chip .n{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.chip .s{font-family:var(--score-font);font-size:17px;font-weight:700;line-height:1.15;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.chip .s small{font-family:var(--f);font-size:10px;font-weight:500;color:var(--dim)}
+.chip .dots{font-size:9px;letter-spacing:1px;color:var(--c)}
+.chip .ham{font:700 9px/1 var(--f);padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.14);color:var(--ink)}
+.chip.me .n{color:var(--ink);font-weight:700}.chip.view{background:rgba(95,214,230,.16);border-color:var(--acc);border-left-color:var(--c)}
+#mini{position:absolute;right:8px;top:118px;width:92px;height:184px;border-radius:10px;border:1px solid var(--line);background:#dfe8ef;pointer-events:auto;touch-action:none;box-shadow:0 2px 10px #0006}
+#mini.off{pointer-events:none;opacity:.86}
+#toast{position:absolute;left:0;right:0;top:36%;padding:0 104px 0 10px;text-align:center;font-size:27px;font-weight:800;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}#toast.bad{color:#ff8a80}#toast.good{color:var(--acc)}
+#bSweep{position:absolute;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:2px solid var(--acc);background:rgba(13,20,32,.86);color:var(--ink);font:800 18px/1.1 var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#bSweep small{font-size:10px;font-weight:500;color:var(--dim)}#bSweep[hidden]{display:none}
+#bSweep.on{background:var(--acc);color:var(--acc-ink)}#bSweep.on small{color:var(--acc-ink)}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#0d142000,#0d1420ee 34%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#ctl{display:flex;flex-direction:column;gap:6px;pointer-events:auto;width:min(560px,100%)}
+#ctl.off{display:none}
+.crow{display:flex;gap:6px;align-items:center;justify-content:center}
+.crow .seg{flex:1;margin:0}.crow .seg button{min-height:40px;font-size:13px}
+.wt .btn{min-width:40px;min-height:42px}
+.wtBox{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wtBox span{font-size:12px;color:var(--ink);text-shadow:0 1px 3px #000d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.wtBox input{width:100%;accent-color:var(--acc);height:26px}
+#bThrow{width:auto;min-width:84px;min-height:46px}
+#fTurn{font-size:14px;text-align:center;min-height:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%}
+#fTurn button{pointer-events:auto}
+#fTimer{width:min(260px,70%);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#fTimer span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left}
+#fTimer.low span{background:#ff7b6e}
+.tm{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;min-height:34px;cursor:pointer;color:inherit}
+.ends td,.ends th{text-align:center}.ends td.nm{text-align:left}
+.ends .hm{font-size:10px;color:var(--dim)}
+/* 채팅 단추: 휨·힘 줄과 쓸기 단추 위로 */
+body.playing #g3cBtn{bottom:calc(200px + env(safe-area-inset-bottom))}
+body.playing #g3cFloat{bottom:calc(250px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#mini{top:112px;width:130px;height:260px;right:14px}#bSweep{right:24px;width:110px;height:110px}body.playing #g3cBtn{bottom:calc(216px + env(safe-area-inset-bottom))}}
+@media (max-height:520px){.chip{height:36px}.chip .s{font-size:14px}#toast{font-size:22px}#hud .bar{min-height:30px}#mini{top:96px;width:70px;height:140px}
+  #ctl{flex-direction:row;width:auto}#bSweep{bottom:12px;width:80px;height:80px}body.playing #g3cBtn{bottom:100px}body.playing #g3cFloat{bottom:100px}}
+/* 상점 */
+#look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look[hidden]{display:none}#look>*{pointer-events:auto}
+.lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0b1016e6,#0b101600)}
+.lkTop b{font-size:16px}.lkTop .dim{flex:1;font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkSheet{background:#111a26;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.lkTabs{display:flex;gap:6px}
+.lkTabs button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;min-height:40px}
+.lkTabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.lkList{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lkList button{flex:0 0 auto;width:92px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#0b121c;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lkList button.on{border-color:var(--acc)}
+.lkList i{width:46px;height:46px;border-radius:50%;display:block}
+.lkList small{opacity:.65;font-size:10px}
+.lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}.lkNote{flex:1;font-size:12px}
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+.lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
+#party{position:fixed;inset:0;pointer-events:none;z-index:7;background:
+ radial-gradient(circle,#e0453d 0 3px,transparent 4px) 0 0/70px 90px,radial-gradient(circle,#f2c230 0 3px,transparent 4px) 30px 40px/80px 100px,radial-gradient(circle,#5fd6e6 0 3px,transparent 4px) 50px 10px/90px 80px;
+ animation:cuParty 3.4s linear forwards;opacity:.9}
+@keyframes cuParty{from{background-position:0 -120px,30px -80px,50px -110px}to{background-position:0 110vh,30px 115vh,50px 105vh;opacity:0}}
+@media (prefers-reduced-motion:reduce){#party{display:none}#toast{transition:none}}
+
+/* 관전 띠(공통)가 위에 뜰 때 */
+body.wbar #hud{padding-top:calc(46px + env(safe-area-inset-top))}
+body.wbar #mini{top:158px}
+@media (min-width:700px){body.wbar #mini{top:152px}}
+@media (max-height:520px){body.wbar #mini{top:136px}body.wbar.playing #g3cBtn{bottom:30px}}
