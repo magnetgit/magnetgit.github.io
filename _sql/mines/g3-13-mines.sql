@@ -1,3 +1,4 @@
+-- 실행됨 2026-12-15 (운영 적용·확인 완료)
 -- g3-13: 지뢰찾기 대전(mines) 서버 기능 · 2026-12-15 · 아직 운영에 적용 안 함(사용자 승인 뒤 적용)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
@@ -467,7 +468,7 @@ commit;
 -- select kind, count(*) from public.items where kind in ('mntable', 'mncover', 'mnflag') group by 1;        -- 6 · 6 · 6
 -- select id from public.items where id in ('t_g3_mnking', 't_g3_mnsafe');                                    -- 2줄
 -- select proname from pg_proc where proname ~ '^g3m_' order by 1;                                            -- 8개
--- select public.g3m_replay(1, 1, '');                                                                        -- {"op": 30, "bm": 0, "clr": false, "mv": 0}
+-- select public.g3m_replay(1, 1, '');                                                                        -- {"op": 46, "bm": 0, "clr": false, "mv": 0}
 -- select public.g3m_replay(1, 1, '0000');                                                                    -- null (같은 칸 두 번)
 -- select public.g3m_treplay(7, 11, 4, '');                                                                   -- dead [-1,-1,-1,-1], over false
 -- select has_function_privilege('anon', 'public.g3m_best_board(text, integer)', 'execute');                  -- true
