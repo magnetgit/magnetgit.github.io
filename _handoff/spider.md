@@ -6,7 +6,7 @@
 - 순위: 다 맞춘 사람(빠른 시간 → 적은 이동) → 완성한 줄 많은 순 → 뒤집은 카드 많은 순(같으면 같은 등수). 점수 = 줄×100 + 뒤집은 카드×5 (+다 맞추면 200 + 남긴 초).
 - 되돌리기는 카드를 뒤집거나 줄을 완성하거나 더미를 나누면 그 앞으로는 못 감(뒷면을 보고 되돌리기 막음).
 - 봇: 단계별 빔 탐색(`engine.js` 의 Solver, 쉬움·보통·어려움). 시험 결과(10판씩): 어려움 1무늬 10/10, 2무늬 10/10(판마다 약 3초, 최대 5초), 4무늬 1/10. 방장이 판을 시작할 때 1·2무늬는 풀리는 판을 고르고(배분 번호 3개까지), 4무늬는 2개 중 더 멀리 간 판.
-- 서버 SQL: `_sql/spider/g3-11-spider.sql`(아직 실행 안 함, 사용자 승인 뒤). 안전장치: 운영의 g3_practice_add·stat_bump2·wrap_g3 본문 md5 와 items_kind_check md5, 체크 조건에 freecell 있고 spider 없음, g3s_ 함수 없음을 확인하고 다르면 전체 취소. 손님(anon)도 g3s_best_board 실행 가능.
+- 서버 SQL: `_sql/spider/g3-12-spider.sql`(프리셀 무제한 g3-11 운영 정의 위에 맞춤). 안전장치: 운영의 g3_practice_add·stat_bump2·wrap_g3 본문 md5 와 items_kind_check md5, 체크 조건에 freecell 있고 spider 없음, g3s_ 함수 없음을 확인하고 다르면 전체 취소. 손님(anon)도 g3s_best_board 실행 가능.
 
 ## 정식 공개 때 할 일
 - `spider/` 를 저장소 루트로 복사하고 `pv3-` 표시(G3PREVIEW, pvgate)를 뺌. 공통 파일(g3kit/acct.js·how.js·wrap.js)에 spider 줄 추가, 그림 `assets/spider/how/*` 와 `assets/spider/출처.md` 복사.
