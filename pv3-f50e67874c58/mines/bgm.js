@@ -1,4 +1,4 @@
-/* 지뢰찾기 대전 배경음 "들판의 깃발". 직접 지은 가락입니다(음원 파일·AI 생성 없음). 8마디 두 바퀴, 96bpm, 생각을 방해하지 않게 조용하고 가볍게.
+/* 지뢰찾기 대전 배경음. 음원 파일(../assets/mines/bgm, 출처.md)을 쓰고, 못 받으면 아래 직접 지은 가락 "들판의 깃발"로 대신합니다. 8마디 두 바퀴, 96bpm, 생각을 방해하지 않게 조용하고 가볍게.
    Dmaj7 Bm7 Gmaj7 A7 | F#m7 Bm7 Em7 A7sus4-A7 */
 (function(){
 var S=window.G3SND,ev=[];
@@ -13,6 +13,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   lead[b].forEach(function(n){ev.push([o+n[0],p?"vibe":"pluck",n[1],n[2]]);});
 }
 S.tracks.mines={bpm:96,len:64,vol:.3,ev:ev};
+if(!/[?&]noassets/.test(location.search))S.tracks.mines.file="../assets/mines/bgm/mines.mp3";   /* 못 받으면 위 가락으로 대신 */
 /* 칸 열기(작은 톡), 넓게 열림(흙 쓸리는 소리), 깃발(천 펄럭), 지뢰(낮은 둥 + 흙 튐, 번쩍임 없음), 안 됨(낮은 툭) */
 S.def("mnopen",function(k){k.tone(k.t,"triangle",620,420,.05,.08);k.noise(k.t,"bandpass",3200,1400,1.4,.03,.06);});
 S.def("mnwide",function(k){k.noise(k.t,"bandpass",1800,900,1.2,.18,.14);[74,78,81].forEach(function(m,i){k.tone(k.t+i*.04,"sine",k.hz(m),0,.12,.05);});});
