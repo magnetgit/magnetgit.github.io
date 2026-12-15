@@ -1,4 +1,4 @@
--- g3-13: 알까기(alkkagi) 서버 기능 · 2026-12-15 · 아직 실행 안 함(사용자 승인 뒤에 실행)
+-- g3-14: 알까기(alkkagi) 서버 기능 · 2026-12-15 · 아직 실행 안 함(사용자 승인 뒤에 실행)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · 사람끼리 1:1 한 판 기록: g3a_open(자리 잡기, 2자리) / g3a_report(각자 결과 알리기) / g3a_close(두 사람 알린 결과가 같을 때만 g3_results 에 남김,
@@ -7,183 +7,84 @@
 --     무승부(정한 80수를 다 치고 남은 알이 같음)는 두 사람 모두 r=1, s 가 같아야 함.
 --   · g3a_claim(업적)
 --   · 업적 13개(합계 320P, kind='auto'), 상점 품목(akboard 6 · akstone 7), 업적 보상 칭호 2
--- 바꾸는 것(값만 더함, 로직은 그대로) ★ 2026-12-15 운영 정의(spider g3-12 적용 뒤) 위에 alkkagi 만 더함
+-- 바꾸는 것(값만 더함, 로직은 그대로)
 --   · items_kind_check 에 'akboard','akstone'
 --   · g3_seats / g3_results / g3_practice 의 game 체크에 'alkkagi'
 --   · g3_practice_add 의 게임 목록에 'alkkagi' (+ 알까기 결과 범위 확인 몇 줄)
 --   · stat_bump2 의 게임 정규식에 alkkagi
 --   · wrap_g3 의 게임 배열에 'alkkagi'
--- 순서: 이 파일을 위에서부터 한 번에 실행(한 트랜잭션). 맨 앞 "0) 안전장치"가 운영 정의가 바탕과 글자 하나까지 같은지(md5) 대조하고, 다르면 오류로 전체 취소.
---   (바탕: g3_practice_add·stat_bump2·wrap_g3 본문 md5 d46f0f3a…·db29d416…·0ce8f637… / items_kind_check 78e37345… / 게임 체크 3개 fb04667c…,
---    체크에 'spider'·'spface' 있고 'alkkagi'·'akboard' 없음, g3a_ 함수 없음.)
--- ★ 같은 날 오목·컬링·지뢰찾기 SQL 도 같은 바탕 위에 만들어지고 있음. 그중 하나가 먼저 적용되면 이 파일은 안전장치에서 멈춤(다른 게임 값이 사라지지 않게).
---   그때는 운영 정의를 다시 읽어 그 위에 'alkkagi' 만 더해 다시 만들 것.
+--   ★ 오목(g3-13, 운영 적용됨)·컬링·지뢰찾기 대전 SQL 도 같은 곳을 바꾸므로, 이 파일은 운영 정의를 "실행할 때 읽어서" 그 자리에 값만 끼워 넣음
+--     (통째로 다시 쓰지 않음 → 먼저 적용된 다른 게임 값이 지워지지 않음). 오목 g3-13 과 같은 방식.
+--     끼워 넣을 자리가 정확히 한 곳이 아니거나 'alkkagi'·'akboard' 가 이미 있으면 오류로 전체 취소(아무것도 안 바뀜).
+-- 순서: 이 파일을 위에서부터 한 번에 실행(한 트랜잭션). 다른 새 게임 SQL 과는 하나씩 차례로(동시에 실행하지 말 것).
 -- 되돌리기: 맨 아래 "되돌리기" 주석. 확인: 맨 아래 "확인" select.
 -- ─────────────────────────────────────────────────────────────────────────────
-
 begin;
 
--- 0) 안전장치: 이 파일이 바탕으로 한 운영 정의와 같은지 ------------------------------
+-- 0) 안전장치 ---------------------------------------------------------------------
 do $$
-declare m_pa text; m_sb text; m_wr text; c text; nm text; n int := 0;
 begin
-  select md5(prosrc) into m_pa from pg_proc where oid = 'public.g3_practice_add'::regproc;
-  select md5(prosrc) into m_sb from pg_proc where oid = 'public.stat_bump2'::regproc;
-  select md5(prosrc) into m_wr from pg_proc where oid = 'public.wrap_g3'::regproc;
-  if m_pa <> 'd46f0f3a6be3c9448e53767dd873cf6f' or m_sb <> 'db29d416bc3b26948f12c66a840aad05' or m_wr <> '0ce8f6375dc969b3be4027244a6bd7df' then
-    raise exception '운영 정의가 바뀜: g3_practice_add %, stat_bump2 %, wrap_g3 %. 다시 읽어 alkkagi 만 더할 것', m_pa, m_sb, m_wr;
-  end if;
-  for nm, c in select conname, pg_get_constraintdef(oid) from pg_constraint where conname in ('g3_seats_game_check', 'g3_results_game_check', 'g3_practice_game_check', 'items_kind_check') loop
-    n := n + 1;
-    if (nm = 'items_kind_check' and (c not like '%spface%' or md5(c) <> '78e37345d6265214e3b1c5eb6f1d6c0b'))
-       or (nm <> 'items_kind_check' and (c not like '%spider%' or md5(c) <> 'fb04667ce7087cd82f0374565493d79e'))
-       or c like '%alkkagi%' or c like '%akboard%' then
-      raise exception '체크 조건이 바탕과 다름(다시 읽어 alkkagi·akboard·akstone 만 더할 것): % %', nm, c;
-    end if;
-  end loop;
-  if n <> 4 then raise exception '체크 조건 4개 중 % 개만 있음', n; end if;
-  if exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname ~ '^g3a_') then raise exception 'g3a_ 함수가 이미 있음(다른 게임이 같은 이름을 쓰는지 확인)'; end if;
+  if exists (select 1 from pg_proc where pronamespace = 'public'::regnamespace and proname ~ '^g3a_') then raise exception 'g3a_ 함수가 이미 있음(다른 게임이 같은 접두어를 쓰는지 확인)'; end if;
+  if exists (select 1 from public.items where kind in ('akboard', 'akstone')) then raise exception 'akboard·akstone 종류가 이미 있음'; end if;
+  if exists (select 1 from public.items where id in ('ab_walnut','ab_maple','ab_bamboo','ab_slate','ab_night','ab_gold','as_jade','as_candy','as_ember','as_ocean','as_moon','as_gold','as_crystal','t_g3_akking','t_g3_aksnipe'))
+    then raise exception '알까기 품목 id 를 이미 다른 품목이 쓰고 있음'; end if;
   if exists (select 1 from public.achievements where id like 'ak\_%' or game = 'alkkagi') then raise exception '알까기 업적이 이미 있음'; end if;
 end $$;
 
--- 1) 종류·게임 목록에 값 더하기 (2026-12-15 운영 값 + 새 값) ----------------------------
-alter table public.items drop constraint items_kind_check;
-alter table public.items add constraint items_kind_check check (kind = any (array['nick','title','dice','felt','cback','cface','theme','bgm','rhat','dboard','ddart','dfont','blane','bball','bpin','bsign','bfx','pball','pcue','ptable','gball','gtrail','gclub','lboard','ltoken','ystick','ytoken','yboard','hboard','hmallet','ttable','tpaddle','fctable','fcface','sptable','spback','spface','akboard','akstone']));
-alter table public.g3_seats drop constraint g3_seats_game_check;
-alter table public.g3_seats add constraint g3_seats_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis','freecell','spider','alkkagi']));
-alter table public.g3_results drop constraint g3_results_game_check;
-alter table public.g3_results add constraint g3_results_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis','freecell','spider','alkkagi']));
-alter table public.g3_practice drop constraint g3_practice_game_check;
-alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis','freecell','spider','alkkagi']));
-
--- 2) g3_practice_add: 게임 목록 + 알까기 범위 확인 (나머지는 2026-12-15 운영 정의, 스파이더 g3-12 적용 뒤 그대로) ------
-create or replace function public.g3_practice_add(p_game text, p_mode text, p_key text, p_level text, p_bots integer, p_rank integer, p_score integer, p_stat jsonb)
- returns json language plpgsql security definer set search_path to ''
-as $function$
-declare u uuid := auth.uid(); st jsonb := coalesce(p_stat, '{}'::jsonb);
+-- 1) 종류·게임 체크에 값 끼워 넣기 (지금 운영 값을 읽어 끝에 더함) ---------------------------
+do $$
+declare r record; def text; add text; nd text; n int;
 begin
-  if u is null or not exists (select 1 from public.profiles where id = u) then raise exception 'login required'; end if;
-  if public.is_banned_now() then raise exception 'banned'; end if;
-  if p_game is null or p_game not in ('darts', 'bowling', 'ludo', 'pool', 'golf', 'yut', 'carom', 'hockey', 'tabletennis', 'freecell', 'spider', 'alkkagi') then raise exception 'bad result'; end if;
-  if p_key is null or p_key !~ '^[A-Za-z0-9:-]{4,60}$' or p_level not in ('easy', 'normal', 'hard')
-     or p_bots is null or p_bots < 1 or p_bots > 7 or p_rank is null or p_rank < 1 or p_rank > p_bots + 1
-     or p_score is null or p_score < 0 or p_score > 100000 or char_length(coalesce(p_mode, '')) > 12 or pg_column_size(st) > 600 then raise exception 'bad result'; end if;
-  if p_game = 'darts' then
-    if p_mode not in ('cu', '301', '501', '301d', '501d') or p_score > 1440
-       or coalesce((st ->> 'best')::int, 0) not between 0 and 180 or coalesce((st ->> 'bulls')::int, 0) not between 0 and 45
-       or coalesce((st ->> 'b3')::int, 0) not between 0 and 3 or coalesce((st ->> 'fin')::int, 6) not between 6 and 45 then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'yut' then
-    if coalesce(p_mode, '') !~ '^[ps]-[01]-[234]$' or p_bots > 3 or p_score > 4
-       or coalesce((st ->> 'home')::int, 0) not between 0 and 4 or coalesce((st ->> 'cap')::int, 0) not between 0 and 99
-       or coalesce((st ->> 'lost')::int, 0) not between 0 and 99 or coalesce((st ->> 'mo')::int, 0) not between 0 and 99
-       or coalesce((st ->> 'card')::int, 0) not between 0 and 99 then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'carom' then
-    if p_mode not in ('3', '4') or p_bots <> 1 or p_score > 80
-       or coalesce((st ->> 'best')::int, 0) not between 0 and 20 or coalesce((st ->> 'ms')::int, 0) not between 0 and p_score
-       or coalesce((st ->> 'foul')::int, 0) not between 0 and 300 or coalesce((st ->> 'draw')::int, 0) not between 0 and 1 then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'hockey' then
-    if p_mode not in ('5', '7', '11') or p_bots <> 1 or p_score > p_mode::int
-       or coalesce((st ->> 'a')::int, 0) not between 0 and p_mode::int or coalesce((st ->> 'v')::int, 0) not between 0 and 60
-       or coalesce((st ->> 'c')::int, 0) not between 0 and 1 then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'tabletennis' then
-    if p_mode not in ('7', '11', '7x3', '11x3') or p_bots <> 1 or p_score > 99
-       or coalesce((st ->> 'g')::int, 0) not between 0 and 2 or coalesce((st ->> 'a')::int, 0) not between 0 and 99
-       or coalesce((st ->> 'm')::int, 0) not between 0 and 99 or coalesce((st ->> 'b')::int, 0) not between 0 and 999
-       or coalesce((st ->> 'd')::int, 0) not between 0 and 3 then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'freecell' then
-    if p_mode not in ('0', '5', '10', '15') or p_score > 1520
-       or coalesce(st ->> 'home', '') !~ '^[0-9]{1,2}$' or (st ->> 'home')::int > 52
-       or coalesce(st ->> 'clr', '') not in ('0', '1') or ((st ->> 'clr') = '1') <> ((st ->> 'home')::int = 52)
-       or coalesce(st ->> 'ms', '') !~ '^[0-9]{1,7}$' or coalesce(st ->> 'mv', '') !~ '^[0-9]{1,4}$'
-       or ((st ->> 'clr') = '1' and (st ->> 'ms')::int not between 15000 and case when p_mode = '0' then 3600000 else p_mode::int * 60000 end) then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'spider' then
-    if coalesce(p_mode, '') !~ '^[124]-(10|15|20)$' or p_score > 2420
-       or coalesce(st ->> 'ns', '') <> split_part(p_mode, '-', 1)
-       or coalesce(st ->> 'runs', '') !~ '^[0-8]$' or coalesce(st ->> 'up', '') !~ '^[0-9]{1,2}$' or (st ->> 'up')::int > 44
-       or coalesce(st ->> 'clr', '') not in ('0', '1') or ((st ->> 'clr') = '1') <> ((st ->> 'runs')::int = 8)
-       or coalesce(st ->> 'ms', '') !~ '^[0-9]{1,7}$' or coalesce(st ->> 'mv', '') !~ '^[0-9]{1,4}$'
-       or ((st ->> 'clr') = '1' and (st ->> 'ms')::int not between 15000 and split_part(p_mode, '-', 2)::int * 60000) then raise exception 'bad result'; end if;
-  end if;
-  if p_game = 'alkkagi' then
+  n := 0;
+  for r in select conname, conrelid::regclass::text tbl, pg_get_constraintdef(oid) c from pg_constraint
+           where conname in ('items_kind_check', 'g3_seats_game_check', 'g3_results_game_check', 'g3_practice_game_check') loop
+    n := n + 1;
+    def := r.c;
+    add := case when r.conname = 'items_kind_check' then ', ''akboard''::text, ''akstone''::text' else ', ''alkkagi''::text' end;
+    if def like '%''alkkagi''%' or def like '%''akboard''%' or def like '%''akstone''%' then raise exception '이미 들어 있음: % %', r.conname, def; end if;
+    if (length(def) - length(replace(def, '::text])', ''))) / length('::text])') <> 1 then raise exception '끼워 넣을 자리가 한 곳이 아님: % %', r.conname, def; end if;
+    nd := replace(def, '::text])', '::text' || add || '])');
+    execute format('alter table %s drop constraint %I, add constraint %I %s', r.tbl, r.conname, r.conname, nd);
+  end loop;
+  if n <> 4 then raise exception '체크 조건 4개 중 % 개만 있음', n; end if;
+end $$;
+
+-- 2) g3_practice_add / stat_bump2 / wrap_g3 에 값 끼워 넣기 ------------------------------
+do $$
+declare def text; anchor text; blk text; n int;
+begin
+  -- g3_practice_add: 게임 목록 + 알까기 범위 확인
+  def := pg_get_functiondef('public.g3_practice_add'::regproc);
+  if def like '%''alkkagi''%' then raise exception 'g3_practice_add 에 alkkagi 가 이미 있음'; end if;
+  select count(*) into n from regexp_matches(def, 'p_game not in \(([^)]*)\) then raise exception', 'g');
+  if n <> 1 then raise exception 'g3_practice_add 게임 목록 자리가 % 곳', n; end if;
+  def := regexp_replace(def, '(p_game not in \([^)]*)\) then raise exception', '\1, ''alkkagi'') then raise exception');
+  anchor := '  if exists (select 1 from public.g3_practice r where r.user_id = u and r.game = p_game and r.game_key = p_key)';
+  if (length(def) - length(replace(def, anchor, ''))) / length(anchor) <> 1 then raise exception 'g3_practice_add 끼워 넣을 자리가 한 곳이 아님'; end if;
+  blk := $b$  if p_game = 'alkkagi' then
     if p_mode not in ('5', '8', '10', '5a', '8a', '10a') or p_bots <> 1 or p_rank > 2 or p_score > rtrim(p_mode, 'a')::int
        or coalesce(st ->> 'k', '') <> p_score::text or coalesce(st ->> 'l', '') !~ '^[0-9]{1,2}$' or (st ->> 'l')::int > rtrim(p_mode, 'a')::int
        or coalesce(st ->> 's', '') !~ '^[0-9]{1,2}$' or (st ->> 's')::int <> rtrim(p_mode, 'a')::int - (st ->> 'l')::int
        or coalesce(st ->> 'm', '') !~ '^[0-9]{1,2}$' or (st ->> 'm')::int > p_score
        or coalesce(st ->> 'draw', '') not in ('0', '1') or ((st ->> 'draw') = '1' and p_rank <> 1) then raise exception 'bad result'; end if;
   end if;
-  if exists (select 1 from public.g3_practice r where r.user_id = u and r.game = p_game and r.game_key = p_key) then return json_build_object('ok', true, 'dup', true); end if;
-  if exists (select 1 from public.g3_practice r where r.user_id = u and r.created_at > now() - interval '30 seconds') then raise exception 'too fast'; end if;
-  insert into public.g3_practice (user_id, game, mode, game_key, level, bots, rank, score, stat) values (u, p_game, coalesce(p_mode, ''), p_key, p_level, p_bots, p_rank, p_score, st);
-  return json_build_object('ok', true);
-end $function$;
+$b$;
+  def := replace(def, anchor, blk || anchor);
+  execute def;
 
--- 3) stat_bump2: 게임 정규식에 alkkagi --------------------------------------------
-create or replace function public.stat_bump2(p_game text, p_kind text, p_mode text, p_env text, p_size text, p_len text)
- returns void language plpgsql security definer set search_path to ''
-as $function$
-declare d date := (now() at time zone 'Asia/Seoul')::date;
-        m text := coalesce(p_mode, '-'); e text := coalesce(p_env, 'other'); z text := coalesce(p_size, '-'); l text := coalesce(p_len, '-');
-begin
-  if p_game is null or p_game !~ '^(yacht|onecard|blackjack|holdem|bowling|golf|pool|ludo|darts|yut|carom|hockey|tabletennis|freecell|spider|alkkagi|lounge|zztest)$' then return; end if;
-  if p_kind is null or p_kind !~ '^(visit|start|finish)$' then return; end if;
-  if m !~ '^(online|bot|solo|rogue|-)$' then m := '-'; end if;
-  if e !~ '^(pc|android|ios|kakao|other)$' then e := 'other'; end if;
-  if z !~ '^(1|2|3|4|5\+|-)$' then z := '-'; end if;
-  if l !~ '^(s|m|l|-)$' then l := '-'; end if;
-  if p_kind = 'visit' then m := '-'; z := '-'; end if;
-  if p_kind <> 'finish' then l := '-'; end if;
-  insert into public.usage_detail (day, game, kind, mode, env, size, len, n) values (d, p_game, p_kind, m, e, z, l, 1)
-  on conflict (day, game, kind, mode, env, size, len) do update set n = public.usage_detail.n + 1;
-  begin
-    insert into public.usage_daily (day, game, kind, n) values (d, p_game, p_kind, 1)
-    on conflict (day, game, kind) do update set n = public.usage_daily.n + 1;
-  exception when check_violation then null;
-  end;
-end $function$;
+  -- stat_bump2: 게임 정규식
+  def := pg_get_functiondef('public.stat_bump2'::regproc);
+  if def like '%|alkkagi|%' then raise exception 'stat_bump2 에 alkkagi 가 이미 있음'; end if;
+  if (length(def) - length(replace(def, '|lounge|', ''))) / length('|lounge|') <> 1 then raise exception 'stat_bump2 끼워 넣을 자리가 한 곳이 아님'; end if;
+  execute replace(def, '|lounge|', '|alkkagi|lounge|');
 
--- 4) wrap_g3: 연말 결산 게임 배열에 alkkagi -----------------------------------------
-create or replace function public.wrap_g3(yr integer)
- returns json language plpgsql stable security definer set search_path to ''
-as $function$
-declare
-  t0 timestamptz := make_timestamptz(yr, 1, 1, 0, 0, 0, 'Asia/Seoul');
-  t1 timestamptz := make_timestamptz(yr + 1, 1, 1, 0, 0, 0, 'Asia/Seoul');
-  u uuid := auth.uid();
-  res json;
-begin
-  if yr < 2026 or yr > 2100 then return null; end if;
-  with r as (select x.game, x.game_key, x.user_id, x.rank, x.score, x.players, x.at, coalesce(p.nick, p.username) as nm
-             from public.g3_results x join public.profiles p on p.id = x.user_id where x.at >= t0 and x.at < t1),
-       b as (select y.game, y.user_id, y.rank, y.created_at from public.g3_practice y where y.created_at >= t0 and y.created_at < t1),
-       per as (select game, user_id, max(nm) as nm, count(*)::int as g, (count(*) filter (where rank = 1))::int as w from r group by 1, 2),
-       gl as (select unnest(array['bowling', 'golf', 'pool', 'ludo', 'darts', 'yut', 'carom', 'hockey', 'tabletennis', 'freecell', 'spider', 'alkkagi']) as game),
-       allg as (select game, at as ts from (select distinct on (game, game_key) game, game_key, at from r order by game, game_key, at) q
-                union all select game, created_at from b)
-  select json_build_object(
-    'year', yr,
-    'games', (select coalesce(json_object_agg(gl.game, json_build_object(
-        'g', (select count(distinct game_key) from r where r.game = gl.game),
-        'bot', (select count(*) from b where b.game = gl.game),
-        'people', (select count(*) from per where per.game = gl.game),
-        'king', (select row_to_json(t) from (select user_id, nm, w, g from per where per.game = gl.game and w > 0 order by w desc, g asc limit 1) t),
-        'top', (select row_to_json(t) from (select user_id, nm, g, w from per where per.game = gl.game order by g desc, w desc limit 1) t))), '{}'::json) from gl),
-    'total', (select count(*) from allg),
-    'fav', (select row_to_json(t) from (select game, count(*)::int as n from allg group by 1 order by 2 desc, 1 limit 1) t),
-    'me', case when u is null or not exists (select 1 from public.profiles where id = u) then null else (
-        select coalesce(json_object_agg(gl.game, json_build_object(
-          'g', (select count(*) from r where r.game = gl.game and r.user_id = u),
-          'w', (select count(*) from r where r.game = gl.game and r.user_id = u and r.rank = 1),
-          'bot_g', (select count(*) from b where b.game = gl.game and b.user_id = u),
-          'bot_w', (select count(*) from b where b.game = gl.game and b.user_id = u and b.rank = 1))), '{}'::json) from gl) end
-  ) into res;
-  return res;
-end $function$;
+  -- wrap_g3: 연말 결산 게임 배열
+  def := pg_get_functiondef('public.wrap_g3'::regproc);
+  if def like '%''alkkagi''%' then raise exception 'wrap_g3 에 alkkagi 가 이미 있음'; end if;
+  select count(*) into n from regexp_matches(def, 'unnest\(array\[[^\]]*\]\) as game\)', 'g');
+  if n <> 1 then raise exception 'wrap_g3 게임 배열 자리가 % 곳', n; end if;
+  execute regexp_replace(def, '(unnest\(array\[[^\]]*)\]\) as game\)', '\1, ''alkkagi'']) as game)');
+end $$;
 
 -- 5) 알까기: 자리 잡기 · 결과 알리기 · 기록 · 업적 ---------------------------------
 create or replace function public.g3a_open(p_key text, p_cid text, p_mode text)
@@ -342,7 +243,7 @@ commit;
 -- select kind, count(*) from public.items where kind in ('akboard', 'akstone') group by 1;                          -- akboard 6 · akstone 7
 -- select id, name from public.items where id in ('t_g3_akking', 't_g3_aksnipe');                                     -- 칭호 2
 -- select proname from pg_proc where proname ~ '^g3a_' order by 1;                                                    -- 4개
--- select md5(prosrc) from pg_proc where proname = 'g3_practice_add';                                                 -- 다음 새 게임 SQL 의 바탕 값
+-- select count(*) from pg_proc where proname = 'g3_practice_add' and prosrc like '%alkkagi%' and prosrc like '%omok%';           -- 1 (알까기 더해지고 오목 등 기존 값 유지)
 -- select conname, pg_get_constraintdef(oid) from pg_constraint where conname in ('items_kind_check', 'g3_seats_game_check'); -- alkkagi·akboard·akstone 있고 spider 등 기존 값 그대로
 
 -- 되돌리기 ---------------------------------------------------------------------
