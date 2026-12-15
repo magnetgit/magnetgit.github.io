@@ -117,11 +117,30 @@ function setStones(b){
   dirty=true;
 }
 /* ── 카메라 ── */
+/* 위에서 보기: 호그 선 바로 뒤(가드 자리)부터 하우스 뒤 줄까지가 위·아래 단추 사이에 다 들어오는 높이를 찾음 */
+var TOPC=26.45,topK="",topV=6.6,tcam=null,tv=null;
+function topH(){
+  var k=W+"x"+H+":"+pad.top+":"+pad.bot+":"+pad.side;if(k===topK)return topV;
+  if(!tcam){tcam=new T.PerspectiveCamera(40,1,.05,200);tv=new T.Vector3();}
+  tcam.fov=cam.fov;tcam.aspect=W/H;tcam.setViewOffset(W,H,pad.side/2,(pad.bot-pad.top)/2,W,H);tcam.updateProjectionMatrix();
+  var y0=pad.top+6,y1=H-pad.bot-6,h=6;
+  if(y1-y0<60){topK=k;topV=14;return topV;}
+  for(;h<44;h+=.5){
+    tcam.position.set(0,h,-(TOPC-h*.22));tcam.lookAt(0,0,-TOPC);tcam.updateMatrixWorld();
+    var ok=true;
+    [[0,C.HOG-.5],[0,C.TEE+1.83+.4],[C.W,C.TEE],[-C.W,C.TEE]].forEach(function(q){
+      tv.set(q[0],0,-q[1]).project(tcam);var sy=(1-tv.y)/2*H,sx=(tv.x+1)/2*W;
+      if(sy<y0||sy>y1||sx<2||sx>W-2)ok=false;
+    });
+    if(ok)break;
+  }
+  topK=k;topV=h;return h;
+}
 function aimCam(snap){
   var s=sim&&sim.st&&sim.st.s[sim.st.i];
   if(show){wantPos.set(.42,.34,-(show.y-.72));wantAt.set(0,.06,-show.y);if(show.top){wantPos.set(0,6.4,-(C.TEE-3.6));wantAt.set(0,0,-(C.TEE+.2));}}
   else if(sim&&s&&!s.out&&s.y<C.HOG-3&&!sim.top){wantPos.set(s.x*.55,1.35,-(s.y-3.3));wantAt.set(s.x*.8,.05,-(s.y+7));}
-  else if(sim||mode==="top"){wantPos.set(0,6.6,-(C.TEE-4.1));wantAt.set(0,0,-(C.TEE+.25));}
+  else if(sim||mode==="top"){var th=topH();wantPos.set(0,th,-(TOPC-th*.22));wantAt.set(0,0,-TOPC);}
   else{wantPos.set(0,2.5,5.2);wantAt.set(0,0,-(C.TEE*.62));}
   wantOff.x=pad.side/2;wantOff.y=(pad.bot-pad.top)/2;
   if(snap){camPos.copy(wantPos);camAt.copy(wantAt);off.x=wantOff.x;off.y=wantOff.y;}
