@@ -435,8 +435,9 @@ function layout(s){
   var top=$("hud").getBoundingClientRect().bottom+4,fb=$("foot").getBoundingClientRect().height+4,W=innerWidth-12,H=innerHeight-top-fb;
   rot=s.w>s.h&&innerHeight>innerWidth;
   var cols=rot?s.h:s.w,rows=rot?s.w:s.h;
-  var cs=Math.floor(Math.min((W-16)/cols-2,(H-20)/rows-2,innerWidth>700?38:34));
-  cs=Math.max(cs,innerWidth>700?18:24);
+  /* 판 둘레 여백(#board 6+6, #grid 6+6)과 칸 사이 2px 를 뺀 자리에 맞춤. 휴대폰은 21px 까지 줄여 390px 에서 16칸이 옆으로 넘치지 않게 */
+  var cs=Math.floor(Math.min((innerWidth-24+2)/cols-2,(H-20)/rows-2,innerWidth>700?38:34));
+  cs=Math.max(cs,innerWidth>700?18:21);
   var key=s.w+"x"+s.h+":"+(rot?1:0)+":"+cs;
   wrap.style.top=top+"px";wrap.style.bottom=fb+"px";
   if(key===geomKey) return;

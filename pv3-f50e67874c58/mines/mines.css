@@ -33,7 +33,8 @@ body.playing #g3cBtn{bottom:calc(96px + env(safe-area-inset-bottom))}
   background:var(--cv,linear-gradient(160deg,#9cc98a,#6fa25d));box-shadow:inset 0 -3px 0 var(--cvd,rgba(30,60,20,.45)),inset 0 2px 0 rgba(255,255,255,.28);color:#1b1d22;font-family:"IBM Plex Sans KR",system-ui,sans-serif}
 #grid .c.op,.mngrid .c.op{background:var(--opn,#e9e0c8);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:default}
 #grid .c.op.n1,#grid .c.op.n2,#grid .c.op.n3,#grid .c.op.n4,#grid .c.op.n5,#grid .c.op.n6,#grid .c.op.n7,#grid .c.op.n8{cursor:pointer}
-.c.n1{color:#2459c9}.c.n2{color:#2a8236}.c.n3{color:#cc3328}.c.n4{color:#4a2f9c}.c.n5{color:#8a2a12}.c.n6{color:#127a7a}.c.n7{color:#222}.c.n8{color:#6d6d6d}
+/* 숫자 색: #grid .c 의 기본 글자색보다 우선하도록 같은 앞부분을 붙임 */
+#grid .c.n1,.mngrid .c.n1{color:#2459c9}#grid .c.n2,.mngrid .c.n2{color:#2a8236}#grid .c.n3,.mngrid .c.n3{color:#cc3328}#grid .c.n4,.mngrid .c.n4{color:#4a2f9c}#grid .c.n5,.mngrid .c.n5{color:#8a2a12}#grid .c.n6,.mngrid .c.n6{color:#127a7a}#grid .c.n7,.mngrid .c.n7{color:#222}#grid .c.n8,.mngrid .c.n8{color:#6d6d6d}
 #grid .c.st{box-shadow:inset 0 0 0 2px rgba(255,211,90,.55)}
 /* 지뢰(그림은 코드로): 검은 공에 작은 돌기. 밟은 칸은 흙빛 붉은 바탕(번쩍이지 않음) */
 .c.mine::after{content:"";width:52%;height:52%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#6b6f78 0 14%,#1b1d22 15%);box-shadow:0 0 0 calc(var(--cs)*.05) rgba(27,29,34,.85)}
