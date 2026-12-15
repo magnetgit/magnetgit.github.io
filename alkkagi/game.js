@@ -552,6 +552,8 @@ PV.init($("cv")).then(function(){myLook();fitPad();vg=null;paint();if(Q.has("loo
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vg:vg,shown:shown,ack:ack,aimKey:aimKey,pv:PV.state()};},srv:function(){return sv;},me:me,shot:function(q){PV.onShoot(q);},resultOf:resultOf};
+/* 관전 띠(공통)가 위에 뜨면 위 공통 줄을 그만큼 내려서 소리·나가기 단추를 가리지 않게 */
+setInterval(function(){var w=document.getElementById("g3watch"),on=!!(w&&!w.hidden&&!$("play").hidden);if(document.body.classList.contains("wbar")!==on){document.body.classList.toggle("wbar",on);fitPad();}},400);
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
