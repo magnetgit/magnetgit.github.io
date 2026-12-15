@@ -38,9 +38,12 @@
 .tm{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;min-height:34px;cursor:pointer;color:inherit}
 .ends td,.ends th{text-align:center}.ends td.nm{text-align:left}
 .ends .hm{font-size:10px;color:var(--dim)}
-@media (min-width:700px){#mini{top:112px;width:130px;height:260px;right:14px}#bSweep{right:24px;width:110px;height:110px}}
+/* 채팅 단추: 휨·힘 줄과 쓸기 단추 위로 */
+body.playing #g3cBtn{bottom:calc(200px + env(safe-area-inset-bottom))}
+body.playing #g3cFloat{bottom:calc(250px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#mini{top:112px;width:130px;height:260px;right:14px}#bSweep{right:24px;width:110px;height:110px}body.playing #g3cBtn{bottom:calc(216px + env(safe-area-inset-bottom))}}
 @media (max-height:520px){.chip{height:36px}.chip .s{font-size:14px}#toast{font-size:22px}#hud .bar{min-height:30px}#mini{top:84px;width:70px;height:140px}
-  #ctl{flex-direction:row;width:auto}#bSweep{bottom:12px;width:80px;height:80px}}
+  #ctl{flex-direction:row;width:auto}#bSweep{bottom:12px;width:80px;height:80px}body.playing #g3cBtn{right:auto;left:10px;bottom:30px}body.playing #g3cFloat{bottom:80px}}
 /* 상점 */
 #look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
 #look[hidden]{display:none}#look>*{pointer-events:auto}
