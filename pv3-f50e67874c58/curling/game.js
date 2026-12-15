@@ -681,6 +681,10 @@ N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")r
 SND.play("curling");sndLabel();
 PV.init($("cv")).then(function(){if(store("g3cu-view")==="top")PV.setMode("top");viewLabel();myLook();fitPad();vg=null;paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(function(){fitPad();miniDraw();},50);});
+/* 관전 띠가 뜨면 위 공통 줄을 그만큼 내려서 단추를 가리지 않게 */
+setInterval(function(){var w=document.getElementById("g3watch"),on=!!(w&&!w.hidden&&!$("play").hidden);if(document.body.classList.contains("wbar")!==on){document.body.classList.toggle("wbar",on);fitPad();}},400);
+/* 힘 막대에 초점이 있어도 엔터로 던지기 */
+on("wt","keydown",function(e){if(e.key==="Enter"&&canAim()){e.preventDefault();doThrow();}});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vg:vg,shown:shown,playN:playN,sent:sent,endShow:endShow,aim:aim};},srv:function(){return sv;},me:me,throw:doThrow,sweep:sweep,resultOf:resultOf,setAim:function(x,y,s,c){if(c)aim.c=c;if(s!=null)aim.s=s;setBroom(x,y);aimApply();}};
 var h0=location.hash.replace("#","");

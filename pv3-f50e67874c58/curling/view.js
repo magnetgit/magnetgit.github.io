@@ -119,8 +119,8 @@ function setStones(b){
 /* ── 카메라 ── */
 /* 위에서 보기: 호그 선 바로 뒤(가드 자리)부터 하우스 뒤 줄까지가 위·아래 단추 사이에 다 들어오는 높이를 찾음 */
 var TOPC=26.45,topK="",topV=6.6,tcam=null,tv=null;
-function topH(){
-  var k=W+"x"+H+":"+pad.top+":"+pad.bot+":"+pad.side;if(k===topK)return topV;
+function topH(near){
+  var k=W+"x"+H+":"+pad.top+":"+pad.bot+":"+pad.side+":"+near;if(k===topK)return topV;
   if(!tcam){tcam=new T.PerspectiveCamera(40,1,.05,200);tv=new T.Vector3();}
   tcam.fov=cam.fov;tcam.aspect=W/H;tcam.setViewOffset(W,H,pad.side/2,(pad.bot-pad.top)/2,W,H);tcam.updateProjectionMatrix();
   var y0=pad.top+6,y1=H-pad.bot-6,h=6;
@@ -128,7 +128,7 @@ function topH(){
   for(;h<44;h+=.5){
     tcam.position.set(0,h,-(TOPC-h*.22));tcam.lookAt(0,0,-TOPC);tcam.updateMatrixWorld();
     var ok=true;
-    [[0,C.HOG-.5],[0,C.TEE+1.83+.4],[C.W,C.TEE],[-C.W,C.TEE]].forEach(function(q){
+    [[0,near],[0,C.TEE+1.83+.4],[C.W,C.TEE],[-C.W,C.TEE]].forEach(function(q){
       tv.set(q[0],0,-q[1]).project(tcam);var sy=(1-tv.y)/2*H,sx=(tv.x+1)/2*W;
       if(sy<y0||sy>y1||sx<2||sx>W-2)ok=false;
     });
@@ -139,8 +139,8 @@ function topH(){
 function aimCam(snap){
   var s=sim&&sim.st&&sim.st.s[sim.st.i];
   if(show){wantPos.set(.42,.34,-(show.y-.72));wantAt.set(0,.06,-show.y);if(show.top){wantPos.set(0,6.4,-(C.TEE-3.6));wantAt.set(0,0,-(C.TEE+.2));}}
-  else if(sim&&s&&!s.out&&s.y<C.HOG-3&&!sim.top){wantPos.set(s.x*.55,1.35,-(s.y-3.3));wantAt.set(s.x*.8,.05,-(s.y+7));}
-  else if(sim||mode==="top"){var th=topH();wantPos.set(0,th,-(TOPC-th*.22));wantAt.set(0,0,-TOPC);}
+  else if(sim&&s&&!s.out&&s.y<C.HOG-1.5&&!sim.top){wantPos.set(s.x*.55,1.35,-(s.y-3.3));wantAt.set(s.x*.8,.05,-(s.y+7));}
+  else if(sim||mode==="top"){var th=topH(sim?C.HOG-2:C.HOG-.5);wantPos.set(0,th,-(TOPC-th*.22));wantAt.set(0,0,-TOPC);}
   else{wantPos.set(0,2.5,5.2);wantAt.set(0,0,-(C.TEE*.62));}
   wantOff.x=pad.side/2;wantOff.y=(pad.bot-pad.top)/2;
   if(snap){camPos.copy(wantPos);camAt.copy(wantAt);off.x=wantOff.x;off.y=wantOff.y;}
@@ -196,7 +196,7 @@ function frameSim(now){
   var th=st.s[st.i],sw=!st.done&&E.swAt(log,st.k)&&th.m;
   swB.forEach(function(b,j){b.visible=!!sw;if(sw){var w=Math.sin(now/70+j*2)*.16;b.position.set(th.x+w,0,-(th.y+.55+j*.3));b.rotation.y=w*2;}});
   if(sw&&now-s.swAt>260){s.swAt=now;ev("sweep",1);}
-  if(!th.out&&th.y>C.HOG-3)s.top=true;
+  if(!th.out&&th.y>C.HOG-1.5)s.top=true;
   if(st.done){if(!s.end)s.end=now;if(now-s.end>450){var cb=s.cb,res=E.simEnd(st);sim=null;swB.forEach(function(b){b.visible=false;});aimCam(false);if(cb)cb(res);}}
   aimCam(false);
 }
@@ -214,8 +214,9 @@ function pick(e){
   var r=cv.getBoundingClientRect(),v=new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(v,cam);var p=new T.Vector3();if(!ray.ray.intersectPlane(pl,p))return null;return [p.x,-p.z];
 }
-function down(e){if(!aim.on||sim||show)return;var p=pick(e);if(!p||p[1]<C.HOG-2)return;pt={on:true,id:e.pointerId};try{cv.setPointerCapture(e.pointerId);}catch(_){}if(PV.onPick)PV.onPick(p[0],p[1]);}
-function move(e){if(!pt.on||pt.id!==e.pointerId)return;var p=pick(e);if(p&&PV.onPick)PV.onPick(p[0],p[1]);}
+/* 누른 곳으로 바로 옮기고, 끌 때는 움직인 만큼의 0.4배만(멀리 있는 하우스라 손 떨림에 덜 예민하게) */
+function down(e){if(!aim.on||sim||show)return;var p=pick(e);if(!p||p[1]<C.HOG-2)return;pt={on:true,id:e.pointerId,p0:p,b0:p};try{cv.setPointerCapture(e.pointerId);}catch(_){}if(PV.onPick)PV.onPick(p[0],p[1]);}
+function move(e){if(!pt.on||pt.id!==e.pointerId)return;var p=pick(e);if(p&&PV.onPick)PV.onPick(pt.b0[0]+(p[0]-pt.p0[0])*.4,pt.b0[1]+(p[1]-pt.p0[1])*.4);}
 function up(e){if(pt.id===e.pointerId)pt={on:false};}
 var PV={
   frames:0,onEvent:null,onPick:null,STONES:STONES,BROOMS:BROOMS,SHEETS:SHEETS,TEAMC:TEAMC,TEAMN:TEAMN,SPD:SPD,
