@@ -462,8 +462,8 @@ var turnN=0;
 function paintPlay(){
   var g=G.g,mine=myPi(),now=hnow();
   var left=G.phase==="play"?Math.max(0,g.end-now):0;
-  /* 휴대폰에서는 판 번호만(줄이 좁아 "프리셀 · #…"로 잘렸음). 판 시간은 아래 막대, 관전은 아래 글에 나옴 */
-  $("hMode").innerHTML='<span class="hmL">프리셀 · </span>판 #'+g.seed+'<span class="hmL"> · '+limName(g.lim/60000)+(mine<0?' <span class="dim">(구경 중)</span>':"")+"</span>";
+  /* 휴대폰에서는 게임 이름만(판 번호까지 넣으면 줄이 좁아 잘렸음). 판 시간은 아래 막대, 관전은 아래 글에도 나옴 */
+  $("hMode").innerHTML='프리셀<span class="hmL"> · 판 #'+g.seed+' · '+limName(g.lim/60000)+"</span>"+(mine<0?' <span class="dim">(구경 중)</span>':"");
   var rk=g.rk||FC.ranks(g.P.map(fin));
   $("hChips").innerHTML=g.P.map(function(p,i){
     var st=p.clr?"✔ "+mmss(p.ms):p.gave?"멈춤 "+p.h:p.h+"/52";
