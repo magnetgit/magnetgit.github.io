@@ -246,10 +246,19 @@ function ensureMine(){
   if(!s&&P.L){s=FC.replay(g.seed,P.L);if(s){L=P.L;mv=P.mv;t0=Date.now()-(hnow()-P.j);}}
   if(!s){s=FC.deal(g.seed);L=FC.autoAll(s).join("");}
   my={gid:G.gid,s:s,L:L,mv:mv,t0:t0,und:[],clr:P.clr||FC.home(s)===52,gave:!!P.gave,ms:P.ms||0,sentL:null,sentAt:0,arm:0};
-  viewSeat=mine;sel=null;save();
+  viewSeat=mine;sel=null;save();stuckCheck(false);
 }
 function save(){if(my)store(runKey(),JSON.stringify({gid:my.gid,code:G&&G.code||"solo",L:my.L,mv:my.mv,t0:my.t0}));}
 function myDone(){return !my||my.clr||my.gave||!G||G.phase!=="play";}
+/* 더 옮길 카드가 없음. 멀티는 그 자리에서 내 판이 끝나고 그때 점수로 순위에 들어감.
+   혼자 하기는 알림만 띄우고 되돌리기·그만하기를 고르게 함(되돌릴 기록도 없으면 저절로 멈춤) */
+function playStuck(){return !!(my&&!myDone()&&viewSeat===myPi()&&FC.stuck(my.s));}
+function stuckCheck(moved){
+  if(!playStuck()) return;
+  if(!G.solo){my.gave=1;my.arm=0;sendProg(true);SND.sfx("fcno");toast("더 옮길 카드가 없어 여기서 끝났어요 · "+FC.home(my.s)+"장","");return;}
+  if(!my.und.length){my.gave=1;my.arm=0;sendProg(true);toast("옮길 카드도 되돌릴 수도 없어 여기서 멈췄어요 · "+FC.home(my.s)+"장","");return;}
+  if(moved){SND.sfx("fcno");toast("더 옮길 수 있는 카드가 없어요","");}
+}
 /* 한 수 두기. 묶음(n장)은 빈칸·빈 줄 수만큼만 */
 function tryMove(fr,to,n){
   if(myDone()||viewSeat!==myPi()) return false;
@@ -259,7 +268,7 @@ function tryMove(fr,to,n){
   var au=FC.autoAll(s);my.L+=fr+to+n.toString(36)+au.join("");my.mv++;sel=null;
   SND.sfx(to==="f"?"fchome":"fcplace");if(au.length)setTimeout(function(){SND.sfx("fchome");},160);
   if(FC.home(s)===52){my.clr=1;my.ms=Date.now()-my.t0;SND.sfx("over");toast("다 맞췄어요! "+mmss(my.ms),"good");}
-  save();sendProg(true);paintBoard();paintPlay();return true;
+  save();sendProg(true);stuckCheck(true);paintBoard();paintPlay();return true;
 }
 function undo(){
   if(myDone()||!my.und.length) return;
@@ -465,12 +474,14 @@ function paintPlay(){
   else if(viewSeat!==mine&&g.P[viewSeat]) ft=dnm(g.P[viewSeat].name,g.P[viewSeat].id)+"의 판을 보는 중"+(mine>=0?' <button class="btn sm" id="bMine">내 판으로</button>':lateOk()?' <button class="btn sm pri" id="bLate">중간 참가</button>':"");
   else if(mine<0) ft=lateOk()?'관전 중 <button class="btn sm pri" id="bLate">중간 참가</button>':"관전 중 · 위쪽 이름을 누르면 그 사람의 판을 봐요";
   else if(my&&my.clr) ft="다 맞췄어요! "+mmss(my.ms)+" · 다른 사람을 기다리는 중";
-  else if(my&&my.gave) ft="여기서 멈췄어요 · "+FC.home(my.s)+"장 · 다른 사람을 기다리는 중";
+  else if(my&&my.gave) ft=(FC.stuck(my.s)?"더 옮길 카드가 없어 끝났어요 · ":"여기서 멈췄어요 · ")+FC.home(my.s)+"장 · 다른 사람을 기다리는 중";
+  else if(playStuck()) ft='<b class="stuck">더 옮길 수 있는 카드가 없어요</b> · 되돌리기나 그만하기를 눌러 주세요';
   else ft=timeText(left);
   var el=$("fTurn");if(el._h!==ft){el._h=ft;el.innerHTML=ft;}
   var playing=mine>=0&&viewSeat===mine&&!myDone();
   $("bUndo").hidden=$("bGive").hidden=!playing;
   $("bUndo").disabled=!my||!my.und.length;
+  $("bUndo").classList.toggle("pri",playing&&playStuck());
   $("bGive").textContent=my&&my.arm&&Date.now()-my.arm<3000?"한 번 더 누르면 멈춰요":"그만하기";
   if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;sel=null;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},700);SND.sfx("over");srvAfterGame();}
   else if(sheetOpen) openSheet(G.phase==="over");
@@ -766,7 +777,7 @@ setInterval(function(){
   if(!G||!G.g||$("play").hidden) return;
   var g=G.g,el=$("fTimer"),left=G.phase==="play"?Math.max(0,g.end-hnow()):0,f=g.lim?left/g.lim:G.phase!=="play"?0:Math.min(1,left/300000);
   el.firstChild.style.transform="scaleX("+f+")";el.classList.toggle("low",left<60000);
-  if(G.phase==="play"){var mine=myPi();if(mine>=0&&viewSeat===mine&&my&&!myDone()){var ft=$("fTurn"),t=timeText(left);if(ft._h!==t){ft._h=t;ft.textContent=t;}}
+  if(G.phase==="play"){var mine=myPi();if(mine>=0&&viewSeat===mine&&my&&!myDone()&&!playStuck()){var ft=$("fTurn"),t=timeText(left);if(ft._h!==t){ft._h=t;ft.textContent=t;}}
     /* 방장이 내 기록을 못 받았으면 다시 보냄 */
     if(my&&mine>=0&&g.P[mine]&&g.P[mine].L!==my.L&&Date.now()-my.sentAt>4000){my.sentL=null;sendProg(true);}
     if(mine<0&&lateShown!==lateOk())paintPlay();}
