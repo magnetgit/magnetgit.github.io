@@ -1,4 +1,4 @@
-/* 컬링 소리. 배경음은 아래 코드 가락("얼음 위의 오후", 직접 지은 것). 효과음도 파형과 잡음으로 만듭니다(파일 없음).
+/* 컬링 소리. 배경음은 음원 파일(../assets/curling/bgm, 출처.md)이고 못 받으면 아래 코드 가락("얼음 위의 오후", 직접 지은 것)으로 대신합니다. 효과음은 파형과 잡음으로 만듭니다(파일 없음).
    D장조 92bpm: D  Bm  G  A | D  F#m G  A. 부드러운 패드 위에 퉁기는 아르페지오, 비브라폰 멜로디. */
 (function(){
 var S=window.G3SND,ev=[];
@@ -15,6 +15,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   if(p===1||b%2===0)lead[b].forEach(function(n){ev.push([o+n[0],"vibe",n[1]+(p?0:-12),n[2]]);});
 }
 S.tracks.curling={bpm:92,len:64,vol:.36,ev:ev};
+if(!/[?&]noassets/.test(location.search))S.tracks.curling.file="../assets/curling/bgm/curling.mp3";   /* 못 받으면 위 가락으로 대신 */
 if(S.def){
 /* 돌이 미끄러져 나감 */
 S.def("cthrow",function(k){k.noise(k.t,"lowpass",420,180,.7,.9,.22);k.tone(k.t,"sine",90,70,.5,.12);});

@@ -1,4 +1,4 @@
-/* 오목 배경음 "툇마루의 한 수". 직접 지은 가락입니다(음원 파일·AI 생성 없음). 오음 음계, 8마디 두 바퀴, 78bpm. D Bm G A | D F#m G A */
+/* 오목 배경음. 음원 파일(../assets/omok/bgm, 출처.md)을 쓰고, 못 받으면 아래 직접 지은 가락 "툇마루의 한 수"로 대신합니다. 오음 음계, 8마디 두 바퀴, 78bpm. D Bm G A | D F#m G A */
 (function(){
 var S=window.G3SND,ev=[],root=[38,35,43,45,38,42,43,45],pad=[[62,66,69],[59,62,66],[59,62,67],[61,64,69],[62,66,69],[61,66,69],[59,62,67],[61,64,69]];
 /* 가락: [박, 음, 길이] (D 오음: D E F# A B) */
@@ -13,6 +13,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   if(p===0||b>1)lead[b].forEach(function(n){ev.push([o+n[0],p?"vibe":"pluck",n[1]-(p?0:12),n[2]]);});
 }
 S.tracks.omok={bpm:78,len:64,vol:.36,ev:ev};
+if(!/[?&]noassets/.test(location.search))S.tracks.omok.file="../assets/omok/bgm/omok.mp3";   /* 못 받으면 위 가락으로 대신 */
 /* 효과음: 돌 놓는 소리(딱), 금지된 자리, 다섯 줄, 이김·짐 */
 S.def("put",function(k){k.noise(k.t,"bandpass",3200,1800,3,.03,.5);k.tone(k.t,"triangle",1150,620,.05,.28);k.tone(k.t,"sine",210,140,.09,.2);});
 S.def("ban",function(k){k.tone(k.t,"square",k.hz(57),k.hz(55),.12,.05);k.tone(k.t+.1,"square",k.hz(55),k.hz(52),.14,.05);});
