@@ -36,6 +36,11 @@
   · PC 에서 뒷줄 알을 앞으로 끌면 힘이 71%에서 멈춤(판 끝에 막혀 끌 거리 부족) → 끄는 방향으로 화면에 남은 거리에 맞춰 최대 힘 거리를 줄임(view.js fullAt).
 - 같은 시험에서 본 '옵션을 빨리 바꾸면 방이 목록에서 사라짐'은 공통 부품 문제라 '새로 보고된 게임 오류' 작업이 맡음. 알까기에서 손대지 않음.
 
+## 정식 공개 (2026-12-15, 사용자 승인)
+- pv3/alkkagi → alkkagi/, assets/alkkagi 복사. G3PREVIEW="", 게임 파일 ?v=1215-ak3-live, net.js 는 공통 방 목록 수정(PR #110)이 바로 받히게 ?v=1215-room.
+- 루트 g3kit 등록 줄(acct.js GN·URL_·RECG·ACHG·GN2·G3G·MAXG·UGN·OGN·USEG, how.js D.alkkagi, wrap.js GN·GE·GBG)에 알까기만 더함. 버전 1215-ak-live, 모든 루트 페이지 공유 meta 15종.
+- 첫 화면 카드는 스파이더 뒤(NEW 2026-12-15, 7일 뒤 자동 숨김). 미리보기판 pv3/alkkagi 는 그대로 둠.
+
 ## 확인 못 함
 - 실제 GPU·실제 휴대폰에서의 손맛, 소리.
 - 실제 서버(Supabase 실시간) 2인 대전, 로그인한 상태의 기록·업적·상점 구매.
