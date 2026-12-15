@@ -224,10 +224,13 @@ function stoneLooks(){
   for(var s=0;s<2;s++){var l=lookOf(s);if(l&&l.stone)k[g.P[s].c]=l.stone;}
   OV.setStones(k[0],k[1]);
 }
+/* 돌·다섯 줄 움직임이 끝나면 다시 그림(끝난 판의 결과 창·기록이 움직임에 막혀 빠지지 않게) */
+var idleT=0;
+function waitIdle(){if(idleT)return;idleT=setInterval(function(){if(OV.busy())return;clearInterval(idleT);idleT=0;try{paint();}catch(e){}},120);}
 /* 판 그림을 방 상태에 맞춤. 한 수만 늘었으면 떨어뜨리기, 아니면 통째로 */
 function catchUp(){
   var g=G.g;if(!OV.ready()) return false;
-  if(OV.busy()) return false;
+  if(OV.busy()){waitIdle();return false;}
   if(vg!==G.gid){vg=G.gid;vm=g.mv.slice();vline=g.line;OV.sync(g.b,g.mv,g.line);return true;}
   var same=vm.length<=g.mv.length;for(var i=0;same&&i<vm.length;i++)if(vm[i]!==g.mv[i])same=false;
   if(same&&g.mv.length===vm.length+1){
