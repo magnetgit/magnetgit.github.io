@@ -1,4 +1,4 @@
--- g3-11: 스파이더(spider) 서버 기능 · 2026-12-15 · 아직 실행 안 함 (미리보기용, 사용자 승인 뒤에 실행)
+-- g3-12: 스파이더(spider) 서버 기능 · 2026-12-15 · 아직 실행 안 함 (미리보기용, 사용자 승인 뒤에 실행)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · g3s_replay: 배분 번호 + 무늬 수 + 이동 기록을 처음부터 다시 둬 보고 (완성한 줄×100 + 뒤집은 카드)를 돌려줌(틀린 이동이 있으면 -1).
@@ -16,7 +16,7 @@
 --   · stat_bump2 의 게임 정규식에 spider
 --   · wrap_g3 의 게임 배열에 'spider'
 -- 순서: 이 파일을 위에서부터 한 번에 실행(한 트랜잭션). 맨 앞 "0) 안전장치"가 운영 정의가 바탕과 글자 하나까지 같은지(md5) 대조하고, 다르면 오류로 전체 취소.
---   (바탕: g3_practice_add·stat_bump2·wrap_g3 본문 md5 be8766a2…·2237d348…·a05d45e0… / 체크에 'freecell'·'fcface' 있고 'spider' 없음.
+--   (바탕: g3_practice_add·stat_bump2·wrap_g3 본문 md5 c54a8465…(프리셀 무제한 g3-11 적용 뒤)·2237d348…·a05d45e0… / 체크에 'freecell'·'fcface' 있고 'spider' 없음.
 --    다르면 운영 정의를 다시 읽어 spider 만 다시 더할 것)
 -- 되돌리기: 맨 아래 "되돌리기" 주석. 확인: 맨 아래 "확인" select.
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ begin
   select md5(prosrc) into m_pa from pg_proc where oid = 'public.g3_practice_add'::regproc;
   select md5(prosrc) into m_sb from pg_proc where oid = 'public.stat_bump2'::regproc;
   select md5(prosrc) into m_wr from pg_proc where oid = 'public.wrap_g3'::regproc;
-  if m_pa <> 'be8766a2dda3674a13cc6c51fbedd3dd' or m_sb <> '2237d3486c3f84c622b11d30ec83c26a' or m_wr <> 'a05d45e02ad6f4ff8ab19d2aaf1f0438' then
+  if m_pa <> 'c54a8465143283eecaf16edeb3a75bed' or m_sb <> '2237d3486c3f84c622b11d30ec83c26a' or m_wr <> 'a05d45e02ad6f4ff8ab19d2aaf1f0438' then
     raise exception '운영 정의가 바뀜: g3_practice_add %, stat_bump2 %, wrap_g3 %. 다시 읽어 spider 만 더할 것', m_pa, m_sb, m_wr;
   end if;
   for nm, c in select conname, pg_get_constraintdef(oid) from pg_constraint where conname in ('g3_seats_game_check', 'g3_results_game_check', 'g3_practice_game_check', 'items_kind_check') loop
@@ -55,7 +55,7 @@ alter table public.g3_results add constraint g3_results_game_check check (game =
 alter table public.g3_practice drop constraint g3_practice_game_check;
 alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis','freecell','spider']));
 
--- 2) g3_practice_add: 게임 목록 + 스파이더 범위 확인 (나머지는 2026-12-15 운영 정의 그대로) ------
+-- 2) g3_practice_add: 게임 목록 + 스파이더 범위 확인 (나머지는 2026-12-15 운영 정의, 프리셀 무제한 g3-11 적용 뒤 그대로) ------
 create or replace function public.g3_practice_add(p_game text, p_mode text, p_key text, p_level text, p_bots integer, p_rank integer, p_score integer, p_stat jsonb)
  returns json language plpgsql security definer set search_path to ''
 as $function$
@@ -95,11 +95,11 @@ begin
        or coalesce((st ->> 'd')::int, 0) not between 0 and 3 then raise exception 'bad result'; end if;
   end if;
   if p_game = 'freecell' then
-    if p_mode not in ('5', '10', '15') or p_score > 1520
+    if p_mode not in ('0', '5', '10', '15') or p_score > 1520
        or coalesce(st ->> 'home', '') !~ '^[0-9]{1,2}$' or (st ->> 'home')::int > 52
        or coalesce(st ->> 'clr', '') not in ('0', '1') or ((st ->> 'clr') = '1') <> ((st ->> 'home')::int = 52)
        or coalesce(st ->> 'ms', '') !~ '^[0-9]{1,7}$' or coalesce(st ->> 'mv', '') !~ '^[0-9]{1,4}$'
-       or ((st ->> 'clr') = '1' and (st ->> 'ms')::int not between 15000 and p_mode::int * 60000) then raise exception 'bad result'; end if;
+       or ((st ->> 'clr') = '1' and (st ->> 'ms')::int not between 15000 and case when p_mode = '0' then 3600000 else p_mode::int * 60000 end) then raise exception 'bad result'; end if;
   end if;
   if p_game = 'spider' then
     if coalesce(p_mode, '') !~ '^[124]-(10|15|20)$' or p_score > 2420
