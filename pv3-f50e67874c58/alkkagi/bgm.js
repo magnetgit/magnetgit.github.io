@@ -1,4 +1,4 @@
-/* 알까기 소리. 배경음은 아래 코드 가락("툇마루 오후", 직접 지은 것, 음원 파일 없음)이고 효과음도 파형·잡음으로 만듭니다.
+/* 알까기 소리. 배경음은 음원 파일(../assets/alkkagi/bgm, 출처.md)이고 못 받으면 아래 코드 가락("툇마루 오후", 직접 지은 것)으로 대신합니다. 효과음은 파형·잡음으로 만듭니다.
    라 장조 5음(레 미 파# 라 시)으로 쓴 느린 가락: 뜯는 소리(pluck) 멜로디 + 부드러운 화음(pad) + 가벼운 장단(rim·brush). */
 (function(){
 var S=window.G3SND,ev=[];
@@ -18,6 +18,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   mel[b].forEach(function(n){ev.push([o+n[0],"pluck",n[1]-(p?0:12),n[2]]);});
 }
 S.tracks.alkkagi={bpm:92,len:64,vol:.38,ev:ev};
+if(!/[?&]noassets/.test(location.search))S.tracks.alkkagi.file="../assets/alkkagi/bgm/alkkagi.mp3";   /* 못 받으면 위 가락으로 대신 */
 /* 효과음: 손가락으로 튕김, 알끼리 딱, 판 밖으로 떨어짐 */
 if(S.def){
 S.def("akflick",function(k){k.noise(k.t,"bandpass",2600,1200,2,.03,.32);k.tone(k.t,"triangle",900,520,.04,.18);});
