@@ -1,0 +1,60 @@
+/* 알까기: 공통 화면 규격 그대로(3구·4구와 같은 짜임), 강조색만 호박색 */
+:root{--acc:#f2b84b;--acc-ink:#2a1a04}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#play{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#16100af2,#16100ab0 80%,#16100a00);pointer-events:auto}
+#hud .bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+.grow{flex:1}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px auto 0;max-width:720px}
+.chip{border:1px solid var(--line);background:rgba(30,22,14,.88);border-radius:10px;padding:4px 8px;min-width:0;height:44px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--c)}
+.chip .n{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.chip .s{font-family:var(--score-font);font-size:16px;font-weight:700;line-height:1.15;display:flex;align-items:center;gap:6px;min-height:20px}
+.chip .s small{font-family:var(--f);font-size:10px;font-weight:500;color:var(--dim)}
+.chip.me .n{color:var(--ink);font-weight:700}.chip.view{background:rgba(242,184,75,.16);border-color:var(--acc);border-left-color:var(--c)}.chip.done{opacity:.72}
+.st{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 3px #0006}
+.st.b{background:radial-gradient(circle at 35% 30%,#666,#111 60%)}.st.w{background:radial-gradient(circle at 35% 30%,#fff,#d8d3c6 70%)}
+.pips{display:flex;gap:2px;flex-wrap:wrap}.pips i{width:7px;height:7px;border-radius:50%;background:var(--c)}.pips i.gone{opacity:.18}
+#toast{position:absolute;left:0;right:0;top:34%;padding:0 10px;text-align:center;font-size:28px;font-weight:800;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}#toast.bad{color:#ff8a80}#toast.good{color:var(--acc)}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#16100a00,#16100aee 40%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#fTurn{font-size:14px;text-align:center;min-height:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%}
+#fTurn button{pointer-events:auto}
+#fTimer{width:min(260px,70%);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#fTimer span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left}
+#fTimer.low span{background:#ff7b6e}
+/* 당기는 힘 */
+#fPow{width:min(260px,70%);height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;visibility:hidden}
+#fPow span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5fd38a,#f2b63c 55%,#ff5d4d);transform-origin:left;transform:scaleX(0)}
+#fPow.on{visibility:visible}
+@media (max-height:520px){.chip{height:36px}.chip .s{font-size:13px}#toast{font-size:24px}#hud .bar{min-height:30px}
+  #foot{flex-direction:row;justify-content:center;gap:14px;padding-top:4px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}#fTimer,#fPow{width:90px}
+  #hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:2px}#hud .bar{order:3;flex:none;min-height:34px}#hud .grow{display:none}#hud .chips{flex:1 1 200px;margin:0}
+  body.playing #g3cBtn{right:auto;left:8px}}
+/* 상점 */
+#look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look[hidden]{display:none}#look>*{pointer-events:auto}
+.lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#140e08e6,#140e0800)}
+.lkTop b{font-size:16px}.lkTop .dim{flex:1;font-size:12px;min-width:0}
+.lkSheet{background:#20170e;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.lkTabs{display:flex;gap:6px}
+.lkTabs button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;min-height:40px}
+.lkTabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.lkList{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lkList button{flex:0 0 auto;width:92px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#150f09;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lkList button.on{border-color:var(--acc)}
+.lkList i{width:46px;height:46px;border-radius:50%;display:block}
+.lkList i.bd{border-radius:8px}
+.lkList small{opacity:.65;font-size:10px}
+.lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
+.lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
+.lkNote{font-size:12px;margin-right:auto;align-self:center}
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+/* 이겼을 때: 색종이 대신 천천히 내려오는 꽃잎(번쩍임 없음) */
+#party{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+#party i{position:absolute;top:-20px;width:10px;height:7px;border-radius:50% 0;background:#f6c7d2;opacity:.85;animation:petal 3.4s linear forwards}
+@keyframes petal{to{transform:translate(var(--dx),105vh) rotate(300deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#party{display:none}}
+
+/* 위 줄 모드 글이 좁은 화면에서 글자 단위로 꺾이지 않게 */
+#hMode{word-break:keep-all;white-space:nowrap}
+@media (max-width:420px){#hMode{font-size:12px}}
