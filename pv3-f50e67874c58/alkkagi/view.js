@@ -154,6 +154,12 @@ function world(e){
 }
 function screenOf(x,y){applyCam();var v=new T.Vector3(x,HT,-y).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
 function full(){return Math.max(110,Math.min(W,H)*.36);}   /* 이만큼(화면 px) 당기면 가장 셈 */
+/* 당기는 쪽으로 화면 끝까지 남은 길이. 알이 화면 가장자리 가까이 있으면 그만큼 짧게 당겨도 가장 세게 */
+function room(sx,sy,ux,uy){var t=1e9;
+  if(ux>1e-3)t=Math.min(t,(W-sx)/ux);else if(ux<-1e-3)t=Math.min(t,sx/-ux);
+  if(uy>1e-3)t=Math.min(t,(H-sy)/uy);else if(uy<-1e-3)t=Math.min(t,sy/-uy);
+  return t;}
+function fullAt(sx,sy,ux,uy){return Math.max(60,Math.min(full(),room(sx,sy,ux,uy)-20));}
 function down(e){
   if(!aim.on||sim||pt.on) return;
   var w=world(e),r=cv.getBoundingClientRect(),best=-1,bd=1e9,lim=e.pointerType==="mouse"?26:40,k;
@@ -178,7 +184,7 @@ function move(e){
   var w=world(e),c=aim.b[pt.k];if(!w||!c) return;
   var vx=c[0]-w[0],vy=c[1]-w[1],l=Math.hypot(vx,vy);
   if(l<1e-4||dist<8){pt.p=0;paintAim();return;}
-  pt.dx=vx/l;pt.dy=vy/l;pt.p=Math.min(1,(dist-8)/full());paintAim();
+  pt.dx=vx/l;pt.dy=vy/l;pt.p=Math.min(1,Math.max(0,(dist-8)/(fullAt(pt.sx,pt.sy,(mx-pt.sx)/dist,(my-pt.sy)/dist)-8)));paintAim();
   if(PV.onPower)PV.onPower(pt.p);
 }
 function up(e){
