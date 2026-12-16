@@ -15,6 +15,7 @@ var SHEETS={classic:{o:"#2c6fd1",i:"#d23b3b",ice:"#eef3f7",bg:"#1a2230",lt:"#fff
   violet:{o:"#7652c8",i:"#e05a9c",ice:"#f1eff8",bg:"#1f1a2e",lt:"#f6efff"},sunset:{o:"#e0703a",i:"#8a3fb0",ice:"#f7f1ec",bg:"#2a1c1a",lt:"#ffe9d6"},night:{o:"#3a5fa8",i:"#c9d6ff",ice:"#dfe6f0",bg:"#0c1020",lt:"#cdd8ff"},
   rink:{o:"#e0453d",i:"#33c3d6",ice:"#eef6f8",bg:"#141a26",lt:"#e8fbff"}};
 var look={sheet:"classic"},LKS={};         /* LKS[사람 번호] = {stone, broom} */
+var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}   /* 움직임 줄이기 설정이면 상점 미리보기를 돌리지 않음 */
 var stones=[],blob=null,gMats={},hMats=[],tMats={},ringMs=[],grp={},aimG=null,pathM=null,stopM=null,broomM=null,swB=[],showG=null;
 var sim=null,aim={on:false,x:0,y:C.TEE,c:1,v:3,pk:""},pt={on:false};
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
@@ -219,7 +220,7 @@ function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.1,(now-lastT)/1000)||0;lastT=now;
   if(sim){frameSim(now);dirty=true;}
-  if(show&&showG){showG.rotation.y+=dt*.5;dirty=true;}
+  if(show&&showG&&!calm){showG.rotation.y+=dt*.5;dirty=true;}
   moveCam(dt);if(sim)keepIn();
   if(dirty&&G3GPU.go(now)){dirty=false;applyCam();ren.render(scene,cam);PV.frames++;}
 }
