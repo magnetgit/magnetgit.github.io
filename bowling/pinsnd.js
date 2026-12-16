@@ -85,12 +85,14 @@ function events(rec,ST,SPOT){
   /* 소리가 너무 많이 겹치지 않게 큰 것부터 46개 */
   return out.slice().sort(function(a,b){return b.a-a.a;}).slice(0,46).sort(function(a,b){return a.t-b.t;});
 }
-function quiet(){return window.G3SND&&window.G3SND.mode()>=2;}
+function quiet(){return window.G3SND&&(window.G3SND.mode()>=2||(window.G3SND.vol&&window.G3SND.vol("sfx")<=0));}
+function level(){return window.G3SND&&window.G3SND.vol?window.G3SND.vol("sfx")/100:1;}   /* 효과음 조절바(0~100)를 따름 */
 function stop(){live.forEach(function(s){try{s.stop();}catch(e){}});live=[];}
 function go(list){
   stop();
   if(quiet()||document.hidden||!ensure()) return;
   if(AC.state==="suspended") AC.resume();
+  out.gain.value=1.5*level();
   if(!buf){if(window.G3SND&&list.length)window.G3SND.sfx("bhit");return;}      /* 녹음을 아직 못 받았으면 예전 소리 */
   live=put(AC,out,buf,list,AC.currentTime+.005);
 }
