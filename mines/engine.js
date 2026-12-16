@@ -174,29 +174,32 @@ function points(a,lv,limMs){
    - 지뢰 아닌 칸을 다 열었는데 2명 이상 살아 있으면 살아남은 사람끼리 새 판(다음 판)으로 이어감. 차례는 이어서.
      새 판 번호 = rseed(처음 번호, 판 수). 5판째까지 다 열면 그때 살아 있는 사람 모두 공동 1등
    - 끝: 살아남은 사람이 1명 이하
-   - 순위: 살아남은 사람이 1등, 탈락한 사람은 늦게 탈락할수록 높음 */
+   - 순위: 살아남은 사람이 1등, 탈락한 사람은 늦게 탈락할수록 높음
+   - 연 칸(oc): 자리마다 자기 차례에 연 안전한 칸 수. 숫자 0 칸이라 둘레까지 저절로 열린 칸도 그 사람 몫,
+     판마다 처음부터 열려 있는 가운데 칸(과 저절로 열린 둘레)은 누구 몫도 아님, 지뢰를 연 차례는 0칸 */
 var TROUND=5;
 function okT(lv){return lv===11||lv===12||lv===13;}
 function rseed(seed,r){return r?((seed*7+r*7919)%32000)+1:seed;}
 function tplay(seed,lv,n,log){
   if(!okT(lv)||!(n>=2&&n<=8)||typeof log!=="string"||log.length%2||log.length>2*size(lv)*TROUND||!RE.test(log)) return null;
-  var rd=0,s=deal(seed,lv),dead=[],alive=n,cur=0,i,rs=0;
-  for(i=0;i<n;i++)dead.push(-1);
+  var rd=0,s=deal(seed,lv),dead=[],oc=[],alive=n,cur=0,i,rs=0;
+  for(i=0;i<n;i++){dead.push(-1);oc.push(0);}
   function done(){return alive<=1||(clr(s)&&rd>=TROUND-1);}
   for(var k=0;k<log.length;k+=2){
     if(done()) return null;
     var r=open(s,dec(log.substr(k,2)));if(r===null) return null;
-    if(r==="b"){dead[cur]=k/2;alive--;}
+    if(r==="b"){dead[cur]=k/2;alive--;}else oc[cur]+=r;
     for(i=1;i<=n;i++){var c=(cur+i)%n;if(dead[c]<0){cur=c;break;}}
     if(clr(s)&&alive>1&&rd<TROUND-1){rd++;s=deal(rseed(seed,rd),lv);rs=k/2+1;}
   }
-  return {s:s,dead:dead,alive:alive,cur:cur,mv:log.length/2,rd:rd,rs:rs,over:done()};
+  return {s:s,dead:dead,oc:oc,alive:alive,cur:cur,mv:log.length/2,rd:rd,rs:rs,over:done()};
 }
 function tranks(dead){
   return dead.map(function(d){var k=1;dead.forEach(function(e){if(d>=0&&(e<0||e>d))k++;});return k;});
 }
-/* 차례 모드 점수(순위표용): (인원-등수)×60, 1등이면 100 더 */
-function tpoints(rank,n){return Math.max(0,(n-rank)*60)+(rank===1?100:0);}
+/* 차례 모드 점수(순위표용): 등수 점수 (인원-등수)×60 (1등이면 100 더) + 내가 연 안전한 칸 수×10 */
+function trank(rank,n){return Math.max(0,(n-rank)*60)+(rank===1?100:0);}
+function tpoints(rank,n,oc){return trank(rank,n)+Math.max(0,oc|0)*10;}
 /* 차례 모드 봇: 보이는 숫자만으로 확실한 칸을 찾고(수준이 낮으면 가끔 못 찾은 셈), 없으면 가장 덜 위험해 보이는 칸을 찍음 */
 function tbot(s,lv,rnd){
   var v=Object.create(Solver.prototype);v.s=clone(s);v.km=new Uint8Array(s.w*s.h);
@@ -213,5 +216,5 @@ function tbot(s,lv,rnd){
   return cand[Math.floor(rnd()*cand.length)];
 }
 root.MS={LV:LV,PEN:PEN,okLv:okLv,size:size,startCell:startCell,nbrs:nbrs,mines:mines,deal:deal,clone:clone,open:open,clr:clr,enc:enc,dec:dec,replay:replay,chord:chord,
-  Solver:Solver,noGuess:noGuess,botPlan:botPlan,pickSeed:pickSeed,tot:tot,cmp:cmp,ranks:ranks,points:points,okT:okT,rseed:rseed,TROUND:TROUND,tplay:tplay,tranks:tranks,tpoints:tpoints,tbot:tbot};
+  Solver:Solver,noGuess:noGuess,botPlan:botPlan,pickSeed:pickSeed,tot:tot,cmp:cmp,ranks:ranks,points:points,okT:okT,rseed:rseed,TROUND:TROUND,tplay:tplay,tranks:tranks,trank:trank,tpoints:tpoints,tbot:tbot};
 })(typeof window!=="undefined"?window:globalThis);
