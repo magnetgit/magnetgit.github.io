@@ -554,10 +554,10 @@ function footText(left){
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1700);}
 function tsheetHTML(){
   var g=G.g,st=tview(),mine=myPi(),rk=g.rk||MS.tranks(st.dead),ord=g.P.map(function(p,i){return i;}).sort(function(a,b){return rk[a]-rk[b]||a-b;});
-  return '<div class="sheetwrap mnsheet"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>순서</th><th>결과</th><th>점수</th></tr></thead><tbody>'+ord.map(function(i){
+  return '<div class="sheetwrap mnsheet"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>순서</th><th>결과</th><th title="내 차례에 연 안전한 칸">연 칸</th><th>점수</th></tr></thead><tbody>'+ord.map(function(i){
     var p=g.P[i],d=st.dead[i];
-    return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%8]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="num">'+(i+1)+'</td><td>'+(d<0?(G.phase==="over"?"살아남음":"살아 있음"):(d+1)+"번째 수에 탈락")+'</td><td class="num">'+MS.tpoints(rk[i],g.n)+'</td></tr>';
-  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">마지막까지 살아남은 사람이 1등, 탈락한 사람은 늦게 탈락할수록 높은 등수예요. '+(st.rd?"판을 "+st.rd+"번 다 열어 "+(st.rd+1)+"판째까지 갔어요.":"")+'</p>';
+    return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%8]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="num">'+(i+1)+'</td><td>'+(d<0?(G.phase==="over"?"살아남음":"살아 있음"):(d+1)+"번째 수에 탈락")+'</td><td class="num">'+(st.oc[i]||0)+'</td><td class="num">'+MS.tpoints(rk[i],g.n,st.oc[i])+'</td></tr>';
+  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">마지막까지 살아남은 사람이 1등, 탈락한 사람은 늦게 탈락할수록 높은 등수예요. 점수는 등수 점수에 내가 연 안전한 칸×10을 더해요. '+(st.rd?"판을 "+st.rd+"번 다 열어 "+(st.rd+1)+"판째까지 갔어요.":"")+'</p>';
 }
 function sheetHTML(){
   if(isT()) return tsheetHTML();
@@ -638,7 +638,7 @@ function srvPractice(){
   if(g.md==="turn"){
     var st=tview(),trk=g.rk||MS.tranks(st.dead);
     rpc("g3_practice_add",{p_game:"mines",p_mode:"t"+(g.lv-10),p_key:"solo-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
-      p_bots:g.P.length-1,p_rank:trk[mine],p_score:MS.tpoints(trk[mine],g.n),p_stat:{md:"t",lv:g.lv-10,n:g.n,alive:st.dead[mine]<0?1:0,rd:st.rd,mv:st.mv}}).then(function(){srvAfter(true);},function(){});
+      p_bots:g.P.length-1,p_rank:trk[mine],p_score:MS.tpoints(trk[mine],g.n,st.oc[mine]),p_stat:{md:"t",lv:g.lv-10,n:g.n,alive:st.dead[mine]<0?1:0,rd:st.rd,mv:st.mv,oc:st.oc[mine]}}).then(function(){srvAfter(true);},function(){});
     return;
   }
   var rk=g.rk||MS.ranks(g.P.map(fin));
