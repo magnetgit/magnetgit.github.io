@@ -3,7 +3,8 @@
 #acctBar:empty{min-height:84px}
 .g3aBar{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .g3aTop{display:flex;align-items:center;gap:8px;min-height:24px}
-.g3aWho{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 이름이 길면 줄을 바꿈(…로 자르면 크롬이 칭호 본체만 숨기고 날개·불꽃 같은 꾸밈은 그대로 그려 이상하게 보임) */
+.g3aWho{flex:1;min-width:0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 .g3aLv{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#3a4a5c;color:#dfe8f2}
 .g3aLinks{display:flex;gap:10px;font-size:12px}.g3aLinks a,.g3aLink{color:var(--dim);background:none;border:0;padding:0;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 .g3aBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g3aBtns .btn{padding:7px 4px;white-space:nowrap}
