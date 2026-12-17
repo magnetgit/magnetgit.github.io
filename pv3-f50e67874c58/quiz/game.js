@@ -233,7 +233,7 @@ function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
   settleJoin();
-  if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub?{code:G.code,name:hp.name||"",n:G.players.length,md:G.opts.md==="surv"?"surv":"full",qt:G.opts.qt,st:G.phase==="lobby"?0:1}:null);}
+  if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,md:G.opts.md==="surv"?"surv":"full",qt:G.opts.qt,st:G.phase==="lobby"?0:1}:null);}
   fetchLooks();seenTrack();seenSend();
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
   show("play");FV.play();FV.seats(G.g.P.length,myPi());
