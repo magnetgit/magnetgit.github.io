@@ -351,7 +351,7 @@ function recOpen(){
 }
 
 /* ───── 꾸미기 (카드 뒷면·앞면). 지금 원카드 상점과 같은 물건·같은 장착 자리 ───── */
-var roomLookKey=null,lookFor=null,SHOP={tab:"cback",items:[],owned:{},eq:{cback:null,cface:null},bal:null,busy:false,arm:null,sel:{}};
+var roomLookKey=null,lookFor=null,SHOP={tab:"cback",items:[],map:{items:[],byId:{}},owned:{},eq:{cback:null,cface:null},bal:null,busy:false,arm:null,sel:{}};
 function rowsToLooks(rows){(rows||[]).forEach(function(r){var ob=function(x){return x&&typeof x==="object"?x:null;};LK[r.user_id]={back:ob(r.cback),face:ob(r.cface),nick:ob(r.nick),title:ob(r.title)};});}
 /* 칭호·닉네임 효과: 라운지와 같은 모양(nk.css). 값은 서버 물건 data 그대로 */
 var HEXC=/^#[0-9a-f]{6}$/i,TIERS={plain:1,silver:1,gold:1,legend:1,god:1};
@@ -369,34 +369,24 @@ function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
   return rpc("oc_looks_of",{ids:[acct.uid]}).then(function(rows){rowsToLooks(rows);},function(){});
 }
-function itemsOf(k){return SHOP.items.filter(function(i){return i.kind===k;});}
+function itemsOf(k){return SHOP.items.filter(function(i){return i.slot===k;});}
 function shopLoad(){
   if(NODB) return Promise.resolve();
   return N.sb().then(function(c){
-    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["cback","cface"]).order("sort")];
-    if(acct) jobs.push(rpc("claim_level_rewards",{}).then(null,function(){}).then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;}),
+    var jobs=[c.from("items").select("id,kind,name,price,sort,data").in("kind",G3CL.KINDS)];
+    if(acct) jobs.push(rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{});}).then(null,function(){}).then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;}),
       c.from("profiles").select("eq_cback,eq_cface").eq("id",acct.uid).single()]);}));
     return Promise.all(jobs);
   }).then(function(r){
-    SHOP.items=(r[0]&&r[0].data)||[];
+    SHOP.map=G3CL.build((r[0]&&r[0].data)||[]);SHOP.items=SHOP.map.items.filter(function(i){return i.slot!=="cdtable";});
     if(r[1]){SHOP.owned={};((r[1][0]&&r[1][0].data)||[]).forEach(function(o){SHOP.owned[o.item_id]=true;});
       var p=r[1][1];SHOP.bal=p&&typeof p.balance==="number"?p.balance:null;
-      var e=r[1][2]&&r[1][2].data;if(e){SHOP.eq.cback=e.eq_cback||null;SHOP.eq.cface=e.eq_cface||null;}}
+      var e=r[1][2]&&r[1][2].data;if(e){SHOP.eq.cback=G3CL.canon(SHOP.map,e.eq_cback);SHOP.eq.cface=G3CL.canon(SHOP.map,e.eq_cface);}}
   },function(){});
 }
-function itemById(id){for(var i=0;i<SHOP.items.length;i++)if(SHOP.items[i].id===id)return SHOP.items[i];return null;}
-function shopState(id){
-  var eq=SHOP.eq[SHOP.tab]===id;
-  if(!id) return {st:eq?"eq":"own",txt:"기본",def:true};
-  var it=itemById(id);if(!it) return {st:"none",txt:""};
-  if(SHOP.owned[it.id]) return {st:eq?"eq":"own",txt:eq?"장착 중":"가진 것",it:it};
-  var d=it.data||{};
-  if(+d.rg) return {st:"rew",txt:"요트 로그라이크 "+d.rg+"스테이지",it:it};
-  if(+d.lv) return {st:"rew",txt:"레벨 "+d.lv+" 보상",it:it};
-  if(d.rd) return {st:"rew",txt:"원정대 보상",it:it};
-  if(!(it.price>0)) return {st:"rew",txt:"특별 보상",it:it};
-  return {st:"buy",txt:it.price+"P",it:it};
-}
+function itemById(id){return id&&SHOP.map.byId[id]||null;}
+/* 사기·보상·가진 것 판단은 공용 목록(g3kit/cardlook.js)이 합친 무늬 기준으로 */
+function shopState(id){return G3CL.state(SHOP.map,SHOP.owned,id,SHOP.eq[SHOP.tab]);}
 var thumbs={};
 function thumbOf(k,it){var key=k+":"+(it?it.id:"-");if(!thumbs[key])thumbs[key]=window.OCARD.thumb(k,it?it.data:null);return thumbs[key];}
 function lookPaint(){
@@ -411,8 +401,8 @@ function lookPaint(){
   var can=acct&&!NODB&&!SHOP.busy;b.hidden=false;
   if(s.st==="eq"){b.textContent="장착 중";b.disabled=true;}
   else if(s.st==="own"){b.textContent="장착";b.disabled=!can;}
-  else if(s.st==="buy"){var short=SHOP.bal!=null&&SHOP.bal<s.it.price;b.textContent=short?"포인트 부족 ("+s.it.price+"P)":SHOP.arm===s.it.id?"한 번 더 누르면 삽니다":"사기 "+s.it.price+"P";b.disabled=!can||short;}
-  else{b.textContent=s.txt||"준비 중";b.disabled=true;}
+  else if(s.st==="buy"){var short=SHOP.bal!=null&&SHOP.bal<s.price;b.textContent=short?"포인트 부족 ("+s.price+"P)":SHOP.arm===s.buy?"한 번 더 누르면 삽니다":"사기 "+s.price+"P";b.disabled=!can||short;}
+  else{b.textContent=s.full||s.txt||"준비 중";b.disabled=true;}
 }
 function lookPreview(){
   var bi=itemById(SHOP.sel.cback||""),fi=itemById(SHOP.sel.cface||"");
@@ -421,14 +411,14 @@ function lookPreview(){
 function lookAct(){
   var id=SHOP.sel[SHOP.tab]||"",s=shopState(id);if(!acct||SHOP.busy)return;
   if(s.st==="buy"){
-    if(SHOP.arm!==s.it.id){SHOP.arm=s.it.id;lookPaint();return;}
+    if(SHOP.arm!==s.buy){SHOP.arm=s.buy;lookPaint();return;}
     SHOP.busy=true;SHOP.arm=null;lookPaint();
-    rpc("buy_item",{item:s.it.id}).then(function(p){SHOP.owned[s.it.id]=true;SND.sfx("good");if(p&&typeof p.balance==="number")SHOP.bal=p.balance;say("'"+s.it.name+"'을(를) 샀어요! 장착을 눌러 써 보세요.");},
+    rpc("buy_item",{item:s.buy}).then(function(p){SHOP.owned[s.buy]=true;SND.sfx("good");if(p&&typeof p.balance==="number")SHOP.bal=p.balance;say("'"+s.it.name+"'을(를) 샀어요! 장착을 눌러 써 보세요.");},
       function(e){say(/enough/.test(e&&e.message||"")?"포인트가 모자라요.":"사지 못했습니다. 잠시 후 다시 해 주세요.");})
       .then(function(){SHOP.busy=false;lookPaint();});
   }else if(s.st==="own"){
     SHOP.busy=true;lookPaint();var tab=SHOP.tab;
-    rpc("equip_item",{slot:tab,item:id||null}).then(function(){SHOP.eq[tab]=id||null;var l=LK[acct.uid]=LK[acct.uid]||{};l[tab==="cback"?"back":"face"]=s.it?s.it.data:null;SND.sfx("click");},function(){say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");})
+    rpc("equip_item",{slot:tab,item:s.own||null}).then(function(){SHOP.eq[tab]=id||null;var l=LK[acct.uid]=LK[acct.uid]||{};l[tab==="cback"?"back":"face"]=s.it?s.it.data:null;SND.sfx("click");},function(){say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");})
       .then(function(){SHOP.busy=false;lookPaint();});
   }
 }
