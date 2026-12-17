@@ -15,9 +15,14 @@ var LET=["A","B","C","D"];
 function bank(){return W.QZB||[];}
 function rint(r,n){return Math.floor(r()*n)%n;}
 function shuf(a,r){for(var i=a.length-1;i>0;i--){var j=rint(r,i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-/* 30문제 고르기. r = 0~1 난수, seen = 최근에 나온 문제 번호(되도록 피함) */
+/* 문제마다 바뀌지 않는 번호: 문제 글로 만든 6글자(문제를 더하거나 순서를 바꿔도 그대로). */
+var IDS=null,IDX=null;
+function hid(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ("00000"+h.toString(36)).slice(-6);}
+function ids(){var B=bank();if(!IDS||IDS.length!==B.length){IDS=B.map(function(b){return hid(b[2]);});IDX={};IDS.forEach(function(x,i){IDX[x]=i;});}return IDS;}
+/* 30문제 고르기. r = 0~1 난수, seen = {문제 번호(6글자): 이 판 사람 가운데 본 사람 수}.
+   칸마다 본 사람이 가장 적은 문제를 고르고(같으면 맞는 난이도 먼저, 그다음 무작위), 모두 본 분야에서만 본 문제가 다시 나옴. */
 function pick(r,seen){
-  var B=bank(),by={},used={},i,j;seen=seen||{};
+  var B=bank(),I=ids(),by={},used={},i,j;seen=seen||{};
   for(i=0;i<B.length;i++){var k=B[i][0]*3+(B[i][1]-1);(by[k]=by[k]||[]).push(i);}
   var cats=[];for(i=0;i<CAT.length;i++)cats.push(i,i);
   var extra=shuf(CAT.map(function(c,i){return i;}),r).slice(0,NQ-cats.length);cats=shuf(cats.concat(extra),r);
@@ -25,11 +30,14 @@ function pick(r,seen){
   BANDS.forEach(function(b){
     var band=[];
     for(var n=0;n<b[1];n++){
-      var c=cats[out.length+band.length],q=-1,tries=[b[0],b[0]===1?2:b[0]===3?2:1,b[0]===2?3:b[0]===1?3:1];
-      for(var t=0;t<2&&q<0;t++)for(var x=0;x<tries.length&&q<0;x++){
-        var L=(by[c*3+tries[x]-1]||[]).filter(function(id){return !used[id]&&(t||!seen[id]);});
-        if(L.length)q=L[rint(r,L.length)];
+      var c=cats[out.length+band.length],q=-1,tries=[b[0],b[0]===1?2:b[0]===3?2:1,b[0]===2?3:b[0]===1?3:1],best=1e9,L=[];
+      for(var x=0;x<tries.length;x++){
+        (by[c*3+tries[x]-1]||[]).forEach(function(id){
+          if(used[id])return;var sc=(seen[I[id]]||0)*10+x;
+          if(sc<best){best=sc;L=[id];}else if(sc===best)L.push(id);
+        });
       }
+      if(L.length)q=L[rint(r,L.length)];
       if(q<0){var all=[];for(j=0;j<B.length;j++)if(!used[j])all.push(j);q=all[rint(r,all.length)];}
       used[q]=1;band.push(q);
     }
@@ -66,5 +74,5 @@ function bot(qq,lv,r,qt){
   if(r()<(lv===1?.05:.02))k=-1;               /* 아주 가끔 시간 안에 못 고름 */
   return {k:k,ms:ms};
 }
-W.QZ={CAT:CAT,NQ:NQ,PERM:PERM,LET:LET,pick:pick,q:q,ans:ans,ranks:ranks,bot:bot,size:function(){return bank().length;}};
+W.QZ={CAT:CAT,NQ:NQ,PERM:PERM,LET:LET,pick:pick,id:function(i){return ids()[i];},idx:function(h){ids();return IDX.hasOwnProperty(h)?IDX[h]:-1;},hid:hid,q:q,ans:ans,ranks:ranks,bot:bot,size:function(){return bank().length;}};
 })();
