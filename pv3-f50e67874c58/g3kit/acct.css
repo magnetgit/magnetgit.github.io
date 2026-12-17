@@ -13,6 +13,8 @@
 #g3a[hidden]{display:none}
 .g3aPop{max-height:92vh}.g3aHead{display:flex;align-items:center;gap:8px}.g3aHead h1{flex:1}
 .g3aBody{display:flex;flex-direction:column;gap:8px;overflow:auto}
+/* 창 안 내용이 길어도 탭(.seg)·목록 상자가 줄어들어 사라지지 않게: 넘치면 창 본문이 스크롤 */
+.g3aBody>*{flex-shrink:0}
 .g3aBody a{color:var(--acc)}
 .g3aQh{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
 .g3aQ{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
