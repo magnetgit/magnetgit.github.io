@@ -424,7 +424,7 @@ function set(k){
   if(S.T){patch(S.T);poke();return;}
   import("three").then(function(T){S.T=T;V3=new T.Vector3();V3b=new T.Vector3();BX=new T.Box3();BX2=new T.Box3();patch(T);poke();},function(){S.on=false;});
 }
-window.G3TH3D={_S:S,set:set,key:function(){return S.key;},list:function(){return Object.keys(THEMES).map(function(k){return {k:k,n:THEMES[k].n};});},has:function(k){return !!THEMES[String(k||"").replace(/^th_/,"")];},
+window.G3TH3D={set:set,key:function(){return S.key;},list:function(){return Object.keys(THEMES).map(function(k){return {k:k,n:THEMES[k].n};});},has:function(k){return !!THEMES[String(k||"").replace(/^th_/,"")];},
   stat:function(){var m=S.main;return {key:S.key,on:S.on,attached:!!m,props:m?m.props.length:0,ground:!!(m&&m.ground),floor:!!(m&&m.floorObj),reps:S.stat.reps,upd:S.stat.upd,updMsAvg:S.stat.upd?+(S.stat.updMs/S.stat.upd).toFixed(3):0,info:m&&m.info?{R:m.info.R,rad:+m.info.rad.toFixed(2),dist:+m.info.dist.toFixed(2),gy:+m.info.gy.toFixed(3)}:null};},
   relayout:function(){layout(true);}};
 
