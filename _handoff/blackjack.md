@@ -39,3 +39,6 @@
 ## 정식으로 열 때 할 일 (사용자 승인 뒤)
 - 두 index.html 에서 `#closed`·`body.closed`·닫힘 style·`closed.js`·`pvgate.js` 를 빼고 G3PREVIEW="", 제목을 "게임 이름 · 게임 라운지" 로.
 - 루트 g3kit `acct.js`·`wrap.js` 등록 줄, 루트 첫 화면 카드의 `display:none` 빼기와 새 설명·NEW 날짜·`data-live`, 공유 문구의 게임 목록, 버전 올리기.
+
+## 꾸미기 함께 쓰기 (2026-12-17)
+- 카드 앞면·뒷면·탁자 상점은 공용으로 바뀜(미리보기). `_handoff/cardlook.md` 먼저 읽기.
