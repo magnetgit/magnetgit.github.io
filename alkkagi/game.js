@@ -168,7 +168,7 @@ function resetView(){vg=null;ack=null;aimKey=ballKey="";hudG=null;PV.stop();PV.a
 function idleBoard(n){if(PV.ready()){PV.setSide(0);PV.setStones(A.rack(n||8),n||8);}}
 function paint(){
   if(!G){if($("look").hidden){show("home");if(vg!=="home"&&PV.ready()){resetView();vg="home";PV.setMode("show");idleBoard(8);}}return;}
-  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:modeName(G.opts.n,G.opts.again),st:G.phase==="lobby"?0:1}:null);
+  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:modeName(G.opts.n,G.opts.again),st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg!=="lobby"&&PV.ready()){resetView();vg="lobby";PV.setMode("show");}if(PV.ready()&&!PV.busy())idleBoard(G.opts.n);return;}
   show("play");paintPlay();
 }

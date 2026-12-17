@@ -385,7 +385,7 @@ function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
   settleJoin();
-  if(room&&room.isHost()&&!G.solo){var lj=lateOk()?1:0,hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub?{code:G.code,name:hp.name||"",n:G.players.length,lim:G.opts.lim,lv:G.opts.lv||2,md:G.opts.md==="turn"?"turn":"race",st:G.phase==="lobby"?0:1,lj:lj}:null);}
+  if(room&&room.isHost()&&!G.solo){var lj=lateOk()?1:0,hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,lim:G.opts.lim,lv:G.opts.lv||2,md:G.opts.md==="turn"?"turn":"race",st:G.phase==="lobby"?0:1,lj:lj}:null);}
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;viewSeat=-1;FV.demo();return;}
   show("play");FV.play();if(isT()){my=null;tsync();}else ensureMine();
   if(viewSeat<0||!G.g.P[viewSeat])viewSeat=Math.max(0,myPi());

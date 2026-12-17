@@ -44,5 +44,5 @@
 ## 4차 확인과 방 목록 버그 (2026-12-17)
 - 3차 때 웹 자료로 대조 못 한 557문제(어려움 전부 등)를 자료를 열어 다시 확인: /mnt/project-files/quiz-bank/v4/ (chk-*·res-*). 고친 것 22개 중 글·정답·보기가 바뀐 문제 20개, 나머지는 근거(s)만 연 자료로 바꿈. 480 '마수걸이' 하나는 자료를 끝내 못 열어 그대로 둠(뜻은 맞는 것으로 보임).
 - 방 목록: 판이 끝나도(phase "over") 방장 화면이 열려 있으면 '게임 중 · 관전'으로 계속 알리던 것. game.js 그리기에서 `G.pub&&G.phase!=="over"` 일 때만 advertise, 끝나면 내림. 한 판 더로 대기실에 오면 다시 보임. 방장이 나가면 net.js leave 가 목록 채널을 닫음(원래 됨).
-- 같은 `st:G.phase==="lobby"?0:1` 꼴은 ludo·omok 등에도 있음(결과 화면 머무는 동안 '게임 중'으로 보일 수 있음). 이번엔 퀴즈만 고침.
+- 같은 꼴이던 다른 대전 게임 17종과 tablekit(홀덤·블랙잭)도 같은 방식으로 고침(PR, game.js·tgame.js ?v=1217-rl(-live), news5). 새 게임도 advertise 조건에 `G.phase!=="over"` 넣을 것.
 - 버전: bank.js ?v=1217-qzw(-live), game.js ?v=1217-qzr(-live), news.js ?v=1217-news4(-live).
