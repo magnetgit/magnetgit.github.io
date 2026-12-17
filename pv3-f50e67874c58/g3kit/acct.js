@@ -244,7 +244,7 @@ var SH={kind:"title",items:null,owned:{},eq:{},pts:null,ask:null},SHK={title:"�
 var TIER={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
 function tierOf(it){var t=it.data&&it.data.tier;if(TIER[t])return t;var p=+it.price||0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common";}
 function openShop(){
-  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 요트 다이스 화면의 배경과 음악을 바꿔요. 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
+  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 요트 다이스 화면의 배경과 음악을 바꿔요. 벚꽃 바람·겨울 눈밤·수정 동굴은 3D 게임 배경도 바꿔요(내 화면에서만). 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
     '<div class="g3sPts" id="g3sPts"></div><div class="seg" id="g3sTabs">'+Object.keys(SHK).map(function(k){return '<button data-k="'+k+'"'+(SH.kind===k?' class="on"':'')+'>'+SHK[k]+'</button>';}).join("")+'</div><div id="g3sList" class="g3sGrid">'+note("불러오는 중…")+'</div>');
   b.onclick=shopClick;SH.ask=null;
   if(NODB){b.querySelector("#g3sList").innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
@@ -292,7 +292,8 @@ function shopClick(e){
     return;}
   if(x.dataset.eq!==undefined){var v=x.dataset.eq||null,k=SH.kind;busy=true;x.disabled=true;
     rpc("equip_item",{slot:k,item:v}).then(function(){busy=false;SH.eq[SHC[k]]=v;shopDraw();
-      say(k==="theme"?(v?"테마를 바꿨어요. 요트 다이스 화면에서 보여요.":"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
+      if(k==="theme"){try{window.dispatchEvent(new CustomEvent("g3theme",{detail:{key:v||""}}));}catch(e){}}   /* 3D 게임 테마 층(theme3d.js)이 바로 바꿈 */
+      say(k==="theme"?(v?(window.G3TH3D&&G3TH3D.has(v)?"테마를 바꿨어요. 요트 다이스와 3D 게임 배경에서 보여요.":"테마를 바꿨어요. 요트 다이스 화면에서 보여요."):"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
       if(window.G3DECO)window.G3DECO.refresh(acc.uid);
       try{if(FR.ch&&FR.ready)FR.ch.send({type:"broadcast",event:"look",payload:{uid:acc.uid}});}catch(er){}
     },function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");shopDraw();});}
