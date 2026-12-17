@@ -300,12 +300,12 @@ function paintPlay(){
   }).join("");
   var ft=$("fTurn"),h,sw=sweepable();
   $("bSweep").hidden=!sw;
-  if(sw) h="같은 편 돌이에요 · 쓸기를 꾹 누르면 더 멀리, 덜 휘어요";
+  if(sw) h="같은 편 돌이에요 · 화면을 문질러 쓸면 더 멀리, 덜 휘어요";
   else if(PV.busy()){var pp=g.P[playPi()];h=pp?dnm(pp.name,pp.id)+"의 돌":"&nbsp;";}
   else if(endShow) h="엔드 끝";
   else if(!caught) h=sent?"보내는 중…":"&nbsp;";
   else if(G.phase==="over") h='<span>판이 끝났습니다</span><button class="btn sm" id="bRes">결과 보기</button>';
-  else if(can) h="내 차례 · 파란 고리(브룸)를 옮겨 겨누고 힘을 고르세요";
+  else if(can) h="내 차례 · 방향·회전·힘을 고르고 던지세요";
   else h=dnm(g.P[w].name,g.P[w].id)+"의 차례"+(mine<0?" (구경 중)":"");
   if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
   fitPad();miniDraw();
@@ -327,9 +327,17 @@ function aimReset(){if(!aim.moved)aim.x=-1.2*aim.c;aimApply();}
 function aimApply(){
   var v=s2v(aim.s);$("wt").value=aim.s;$("wtL").textContent="힘 "+Math.round(aim.s/10)+" · "+zone(v);
   Array.prototype.forEach.call($("oCurl").children,function(b){b.classList.toggle("on",+b.dataset.c===aim.c);});
+  drPaint();
   PV.aimOn({x:aim.x,y:aim.y,c:aim.c,v:v,broom:(SHOP.eq.broom||"classic")});miniDraw();
 }
-function setBroom(x,y){aim.x=Math.max(-C.W+.1,Math.min(C.W-.1,x));aim.y=Math.max(C.HOG,Math.min(C.BACK+2,y));aim.moved=true;PV.setAim({x:aim.x,y:aim.y});miniDraw();}
+function setBroom(x,y){aim.x=Math.max(-C.W+.1,Math.min(C.W-.1,x));aim.y=Math.max(C.HOG,Math.min(C.BACK+2,y));aim.moved=true;PV.setAim({x:aim.x,y:aim.y});drPaint();miniDraw();}
+/* 방향 막대: 던지는 각도(옆으로/앞으로 ×1000). 브룸은 같은 깊이에서 그 방향으로 옮김 */
+function drPaint(){
+  var u=Math.round(aim.x/aim.y*1000),el=$("dr");if(+el.value!==u)el.value=u;
+  var deg=Math.abs(Math.atan(aim.x/aim.y)*180/Math.PI);
+  $("drL").textContent="방향 "+(deg<.05?"가운데":(aim.x<0?"왼쪽 ":"오른쪽 ")+deg.toFixed(1)+"°");
+}
+function setDir(u){u=Math.max(-.08,Math.min(.08,u));setBroom(u*aim.y,aim.y);}
 PV.onPick=function(x,y){if(canAim())setBroom(x,y);};
 function canAim(){return !$("ctl").classList.contains("off");}
 function doThrow(){
@@ -353,22 +361,35 @@ function sweep(onp){
   if(playN>=0&&s>=0){var last=myLog.length?myLog[myLog.length-1][0]:0;myLog.push([Math.max(last,s),onp?1:0]);}
   if(room&&playN>=0&&s>=0)room.act({t:"sw",n:playN,on:onp?1:0,s:s});
 }
-(function(){
-  var el=$("bSweep"),id=null;
-  el.addEventListener("pointerdown",function(e){e.preventDefault();id=e.pointerId;try{el.setPointerCapture(id);}catch(_){}sweep(true);});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(function(k){el.addEventListener(k,function(e){if(id!==null&&e.pointerId===id){id=null;sweep(false);}});});
-  el.addEventListener("contextmenu",function(e){e.preventDefault();});
-})();
+/* 손가락·마우스로 화면(얼음이나 쓸기 판)을 문지르면 쓸기. 문지르기를 멈추고 잠깐 지나면 멈춤.
+   키보드는 스페이스를 누르고 있는 동안 쓸기 */
+var rub={id:null,x:0,y:0,acc:0,t:0,last:0},swKey=false,RUB_ON=46,RUB_OFF=260;
+function rubDown(e){if(!sweepable()||rub.id!==null)return;e.preventDefault();rub.id=e.pointerId;rub.x=e.clientX;rub.y=e.clientY;rub.acc=0;rub.t=performance.now();try{e.target.setPointerCapture(rub.id);}catch(_){}}
+function rubMove(e){
+  if(rub.id!==e.pointerId)return;
+  var now=performance.now(),dx=e.clientX-rub.x,dy=e.clientY-rub.y;rub.x=e.clientX;rub.y=e.clientY;
+  rub.acc=Math.max(0,rub.acc-(now-rub.t)*.18)+Math.sqrt(dx*dx+dy*dy);rub.t=now;   /* 최근에 움직인 거리 */
+  if(rub.acc>=RUB_ON){rub.last=now;if(!swOn)sweep(true);}
+  if(swOn&&!swKey&&PV.rub)PV.rub(dx/36);
+}
+function rubUp(e){if(rub.id!==e.pointerId)return;rub.id=null;rub.acc=0;if(swOn&&!swKey)sweep(false);}
+function rubTick(){if(swOn&&!swKey&&performance.now()-rub.last>RUB_OFF)sweep(false);}
+[$("bSweep"),$("cv")].forEach(function(el){
+  el.addEventListener("pointerdown",rubDown);el.addEventListener("pointermove",rubMove);
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(k){el.addEventListener(k,rubUp);});
+});
+$("bSweep").addEventListener("contextmenu",function(e){e.preventDefault();});
+setInterval(function(){if(swOn)rubTick();},80);
 window.addEventListener("keydown",function(e){
   if(!G||G.phase!=="play"||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||""))return;
-  if(e.code==="Space"){e.preventDefault();if(!e.repeat)sweep(true);return;}
+  if(e.code==="Space"){e.preventDefault();if(!e.repeat){swKey=true;sweep(true);}return;}
   if(!canAim())return;
   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();setBroom(aim.x+(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?.02:.1),aim.y);}
   else if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();aim.s=Math.max(0,Math.min(1000,aim.s+(e.key==="ArrowUp"?1:-1)*(e.shiftKey?1:5)));aimApply();}
   else if(e.key==="Enter")doThrow();
 });
-window.addEventListener("keyup",function(e){if(e.code==="Space")sweep(false);});
-window.addEventListener("blur",function(){sweep(false);});
+window.addEventListener("keyup",function(e){if(e.code==="Space"){swKey=false;sweep(false);}});
+window.addEventListener("blur",function(){swKey=false;rub.id=null;sweep(false);});
 
 /* ───── 하우스 지도 ───── */
 var MY0=C.HOG-.5,MY1=C.BACK+1.2;
@@ -636,6 +657,9 @@ on("bCopy","click",function(){
 on("fTurn","click",function(e){if(e.target.id==="bRes")openSheet(true);});
 on("bThrow","click",doThrow);
 on("wt","input",function(e){aim.s=+e.target.value;aimApply();});
+on("dr","input",function(e){setDir(+e.target.value/1000);});
+on("drM","click",function(){setDir(Math.round(aim.x/aim.y*1000-2)/1000);});
+on("drP","click",function(){setDir(Math.round(aim.x/aim.y*1000+2)/1000);});
 on("wtM","click",function(){aim.s=Math.max(0,aim.s-5);aimApply();});
 on("wtP","click",function(){aim.s=Math.min(1000,aim.s+5);aimApply();});
 on("oCurl","click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var c=+b.dataset.c;if(c!==aim.c){aim.c=c;if(!aim.moved)aim.x=-1.2*c;else aim.x=-aim.x;}aimApply();});
