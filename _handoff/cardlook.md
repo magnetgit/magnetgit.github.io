@@ -12,10 +12,10 @@
 - 원카드·홀덤·블랙잭(onecard/game.js, tablekit/tgame.js): 상점이 G3CL 목록을 씀, g3_claim_items 도 부름(업적 보상 받기).
 - 프리셀·스파이더 game.js 상점 부분 새로 씀: 앞면·뒷면은 equip_item('cface'/'cback'), 탁자는 g3_equip_set('cdtable'). 읽기는 oc_looks_of + g3_looks(cdtable 없으면 예전 fctable/sptable).
   원카드 쪽 앞면은 OCARD.plain 그림을 --cbg 바탕으로, 글자색은 OCARD.colors. 네 가지 색은 cardHTML 의 k0~k3 클래스 + body[data-four]. 뒷면은 OCARD.back 그림을 --bk 로.
-- 서버: `_sql/cards/g3-19-card-share.sql` (equip_item·g3_equip_set 넓히기 + 예전 장착 옮겨 적기, md5 안전장치). **운영 미적용** — 미리보기도 운영 DB 를 쓰므로 이걸 적용해야 프리셀·스파이더 물건 장착이 됨.
+- 서버: `_sql/cards/g3-19-card-share.sql` (equip_item·g3_equip_set 넓히기 + 예전 장착 옮겨 적기, md5 안전장치). **운영 적용됨(2026-12-17 11:27 UTC)**, 적용 뒤 md5 equip_item c481a439…, g3_equip_set 03c37e81…. zz 시험 계정으로 장착·거부를 확인하고 되돌림.
 
 ## 남은 일 / 확인 못 한 것
-- 운영 SQL g3-19 적용(사용자 승인 필요) → 그다음 미리보기에서 로그인 장착·구매 확인.
+- 운영 SQL g3-19 적용 끝. 다음은 미리보기에서 로그인 장착·구매 화면 확인, 그 뒤 사용자 승인 받고 정식 공개(루트 복사·루트 news.json 한 줄·?v).
 - 실제 브라우저 화면 확인 못 함(이 클라우드에 크롬 없음). 프리셀·스파이더에서 원카드 앞면(벚꽃·사이버·네 가지 색 등)이 글자와 잘 어울리는지, 390px 상점 줄을 PC Playwright 로 볼 것.
 - 정식 공개 때: 같은 파일을 루트로 복사, 루트 news.json 에도 같은 줄, ?v 올리기.
 - 옛 2D 원카드(onecard/app.*.js, old.html)는 data.k 무늬를 모름 → 그 화면에선 기본 그림으로 보일 것(옮겨 적기는 비어 있을 때만이라 영향 적음).
