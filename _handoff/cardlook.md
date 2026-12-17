@@ -15,7 +15,6 @@
 - 서버: `_sql/cards/g3-19-card-share.sql` (equip_item·g3_equip_set 넓히기 + 예전 장착 옮겨 적기, md5 안전장치). **운영 적용됨(2026-12-17 11:27 UTC)**, 적용 뒤 md5 equip_item c481a439…, g3_equip_set 03c37e81…. zz 시험 계정으로 장착·거부를 확인하고 되돌림.
 
 ## 남은 일 / 확인 못 한 것
-- 운영 SQL g3-19 적용 끝. 정식판 공개(12-17 21:20 KST): 루트 onecard·holdem·blackjack·freecell·spider·tablekit·g3kit/cardlook.js 에 같은 변경, ?v 1217-cdshare-live·1217-rl-cd-live, 루트 news.json 3줄, news7-live.
+- 운영 SQL g3-19 적용 끝. 정식판 공개(12-17 21:20 KST, 사용자 "카드 꾸미기도 올려"): 루트 onecard·holdem·blackjack·freecell·spider·tablekit·g3kit/cardlook.js 에 같은 변경, ?v 1217-cdshare-live·1217-rl-cd-live, 루트 news.json 3줄, news7-live.
 - 실제 브라우저 화면 확인 못 함(이 클라우드에 크롬 없음). 프리셀·스파이더에서 원카드 앞면(벚꽃·사이버·네 가지 색 등)이 글자와 잘 어울리는지, 390px 상점 줄을 PC Playwright 로 볼 것.
-- 정식판 공개(12-17 21:20 KST, 사용자 "카드 꾸미기도 올려"): 루트 onecard·holdem·blackjack·freecell·spider·tablekit·g3kit/cardlook.js 에 같은 변경, ?v 1217-cdshare-live·1217-rl-cd-live, 루트 news.json 3줄, news7-live.
 - 옛 2D 원카드(onecard/app.*.js, old.html)는 data.k 무늬를 모름 → 그 화면에선 기본 그림으로 보일 것(옮겨 적기는 비어 있을 때만이라 영향 적음).
