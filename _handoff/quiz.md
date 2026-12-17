@@ -22,3 +22,9 @@
 
 ## 정식 공개 때 할 일
 - `quiz/` 를 루트로 복사, G3PREVIEW="" , 게임 파일 ?v=…-live, 루트 g3kit 등록 줄에 quiz 만 더함, 루트 첫 화면 카드, 공유 meta 게임 목록, assets/quiz 복사.
+
+## 2026-12-17 정식 공개
+- 운영 SQL g3-17 적용(12/17 00:08 UTC, 수한님 "실행해"). 업적 13/355P, 꾸미기 22, 칭호 2, g3q_ 함수 5 확인.
+- 정식판: pv3/quiz → quiz/, assets/quiz/, G3PREVIEW="", ?v=1217-qz-live. 루트 g3kit acct.js·how.js·wrap.js에 quiz 등록 줄만 더함(?v=1217-qz-live), 첫 화면 카드(NEW 2026-12-17), 공유 meta 19종(· 퀴즈쇼).
+- blackjack/holdem 루트 페이지의 meta는 PR #137과 겹치지 않게 이번에 건드리지 않음(그 PR이 공개될 때 맞추기).
+- 앞으로 고칠 때는 루트 quiz/ 와 pv3 quiz/ 를 같이 맞춤.
