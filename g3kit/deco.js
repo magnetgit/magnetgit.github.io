@@ -36,9 +36,12 @@ function nick(name,lk){
   if(typeof n.fx==="string"&&FX.test(n.fx))return '<span class="nk nk-'+n.fx+'">'+esc(name)+'</span>';
   return typeof n.c==="string"&&HEX.test(n.c)?'<span class="nk" style="color:'+n.c+'">'+esc(name)+'</span>':esc(name);
 }
+/* 꾸밈(st)이 따로 없던 업적 보상 칭호는 업적 id 로 게임별 꾸밈을 붙임(서버 데이터는 그대로) */
+var ACH={fc_wins_10:"g3fcking",fc_fast2:"g3fcfast",sp_wins_10:"g3spking",sp_four_clear:"g3sp4",mn_wins_10:"g3mnking",mn_noboom:"g3mnsafe",ak_wins_10:"g3akking",ak_triple:"g3aksnipe",cu_wins10:"g3cuking",cu_button10:"g3cubtn",qz_wins10:"g3qzking",qz_perfect:"g3qzgenius"};
 function title(t){
   if(!t||typeof t.t!=="string"||!t.t)return "";var tx=esc(t.t.slice(0,16));
-  return '<span class="ttl t-'+(TIERS[t.tier]?t.tier:"plain")+(typeof t.st==="string"&&FX.test(t.st)?" ts-"+t.st:"")+'" data-t="'+tx+'">'+tx+'</span>';
+  var st=typeof t.st==="string"&&FX.test(t.st)?t.st:(typeof t.ach==="string"&&ACH.hasOwnProperty(t.ach)?ACH[t.ach]:"");
+  return '<span class="ttl t-'+(TIERS[t.tier]?t.tier:"plain")+(st?" ts-"+st:"")+'" data-t="'+tx+'">'+tx+'</span>';
 }
 window.G3DECO={
   look:look,
