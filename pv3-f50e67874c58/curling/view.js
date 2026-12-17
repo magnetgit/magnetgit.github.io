@@ -17,6 +17,7 @@ var SHEETS={classic:{o:"#2c6fd1",i:"#d23b3b",ice:"#eef3f7",bg:"#1a2230",lt:"#fff
 var look={sheet:"classic"},LKS={};         /* LKS[사람 번호] = {stone, broom} */
 var calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}   /* 움직임 줄이기 설정이면 상점 미리보기를 돌리지 않음 */
 var stones=[],blob=null,gMats={},hMats=[],tMats={},ringMs=[],grp={},aimG=null,pathM=null,stopM=null,broomM=null,swB=[],showG=null;
+var rubX=0,rubT=0;
 var sim=null,aim={on:false,x:0,y:C.TEE,c:1,v:3,pk:""},pt={on:false};
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());return t;}
@@ -210,7 +211,8 @@ function frameSim(now){
   for(i=0;i<st.s.length;i++){var a=st.s[i],m=stones[i];if(!m)continue;if(a.out){m.visible=false;continue;}paintStone(m,a.t,a.o);put(m,a.x,a.y);if(a.m)m.rotation.y+=a.c*.016*SPD*(Math.sqrt(a.vx*a.vx+a.vy*a.vy)+.4);}
   for(i=st.s.length;i<stones.length;i++)stones[i].visible=false;
   var th=st.s[st.i],sw=!st.done&&E.swAt(log,st.k)&&th.m;
-  swB.forEach(function(b,j){b.visible=!!sw;if(sw){var w=Math.sin(now/70+j*2)*.16;b.position.set(th.x+w,0,-(th.y+.55+j*.3));b.rotation.y=w*2;}});
+  var mine=now-rubT<220;   /* 내 손가락·마우스로 문지르는 중이면 브룸이 그 움직임을 따라감 */
+  swB.forEach(function(b,j){b.visible=!!sw;if(sw){var w=mine?rubX*(j?-.16:.16):Math.sin(now/70+j*2)*.16;b.position.set(th.x+w,0,-(th.y+.55+j*.3));b.rotation.y=w*2;}});
   if(sw&&now-s.swAt>260){s.swAt=now;ev("sweep",1);}
   if(!th.out&&th.y>C.HOG-1.5)s.top=true;
   if(st.done){if(!s.end)s.end=now;if(now-s.end>450){var cb=s.cb,res=E.simEnd(st);sim=null;swB.forEach(function(b){b.visible=false;});aimCam(false);if(cb)cb(res);}}
@@ -268,6 +270,7 @@ var PV={
   busy:function(){return !!sim;},
   /* 지금 보여 주는 걸음(스위핑을 누른 때를 알릴 때) */
   step:function(){return sim?sim.st.k:-1;},
+  rub:function(dx){rubX=Math.max(-1,Math.min(1,rubX+dx));rubT=performance.now();},
   thrown:function(){var a=sim&&sim.st.s[sim.st.i];return a&&!a.out?[a.x,a.y,a.m]:null;},
   sim:function(){return sim?sim.st:null;},
   stop:function(){sim=null;swB.forEach(function(b){b.visible=false;});aimCam(false);},
