@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops-live">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl-live">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1217-shoptab">
-<link rel="stylesheet" href="freecell.css?v=1215-fcst-live">
+<link rel="stylesheet" href="freecell.css?v=1217-cdshare-live">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -78,9 +78,9 @@
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
     <div id="lkDemo" class="lkDemo"></div>
-    <div id="lkTabs" class="lkTabs"><button data-t="table">탁자</button><button data-t="face">카드 무늬</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="table">탁자</button><button data-t="face">카드 앞면</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">탁자와 카드 무늬는 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">카드 앞면은 모든 카드 게임이, 탁자는 스파이더와 같이 써요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
 </section>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
@@ -98,14 +98,16 @@
 <script src="../g3kit/deco.js?v=1217-ttl-live"></script>
 <script src="../g3kit/chat.js?v=1214-ops-live"></script>
 <script src="../g3kit/gpu.js?v=1209-gpu-live"></script>
+<script src="../onecard/cards.js?v=1217-cdshare-live"></script>
+<script src="../g3kit/cardlook.js?v=1217-cdshare-live"></script>
 <script src="view.js?v=1214-fc-live"></script>
-<script src="game.js?v=1217-rl-live"></script>
+<script src="game.js?v=1217-rl-cd-live"></script>
 <script src="../g3kit/acct.js?v=1217-qz-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"freecell",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1217-qz-live"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"freecell"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1217-news6-live"></script>
+<script src="../g3kit/news.js?v=1217-news7-live"></script>
 </body>
 </html>
