@@ -90,6 +90,9 @@ function reduce0(G,from,a){
       p.k=a.k;p.ms=Math.round(Math.max(Math.max(100,el-3000),Math.min(g.qt,el+300,+a.ms||el)));delete absent[from];
       if(allIn(G,null)) reveal(G,now);
       return true;
+    case "sn":                                     /* 본 문제 번호: 방장만 따로 들고 있고 판에는 넣지 않음 */
+      if(G.players.some(function(p){return p.id===from;})) seenTake(from,a.s);
+      return false;
     case "again":
       if(!host||G.phase!=="over") return false;
       G.phase="lobby"; G.g=null;
@@ -231,7 +234,7 @@ function paint(){
   if(!G){if($("look").hidden)show("home");return;}
   settleJoin();
   if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub?{code:G.code,name:hp.name||"",n:G.players.length,md:G.opts.md==="surv"?"surv":"full",qt:G.opts.qt,st:G.phase==="lobby"?0:1}:null);}
-  fetchLooks();
+  fetchLooks();seenTrack();seenSend();
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
   show("play");FV.play();FV.seats(G.g.P.length,myPi());
   paintPlay();
@@ -382,12 +385,58 @@ function openSheet(final){
   $("mBtns").innerHTML=b;$("modal").hidden=false;
 }
 
-/* ───── 방장: 시작 ───── 최근에 이 기기에서 나온 문제는 되도록 피함 */
-function seenMap(){var o={};(store("qz-seen")||"").split(",").forEach(function(x){if(x!=="")o[+x]=1;});return o;}
+/* ───── 본 문제 덜 내기 ─────
+   문제마다 바뀌지 않는 6글자 번호(QZ.id)로, 내가 본 문제를 이 기기(qz-seen2)와 로그인한 계정(g3q_seen)에 남깁니다.
+   대기실에서 사람마다 최근에 본 번호를 방장에게 보내고(판에는 넣지 않음), 방장은 문제마다 "이 방에서 본 사람 수"가
+   가장 적은 문제부터 고릅니다. 모두가 다 본 분야만 본 문제가 다시 나옵니다. */
+try{localStorage.removeItem("qz-seen");}catch(e){}
+var SEEN_SEND=1500,seenBy={},snKey=null,seenRec={},seenPend=[],seenSrv=!NODB,seenBusy=false;
+function seenCap(){return Math.max(200,Math.min(1500,Math.floor(QZ.size()*0.6)));}
+function seenList(){return (store("qz-seen2")||"").split(",").filter(function(x){return /^[0-9a-z]{6}$/.test(x);});}
+function seenSave(L){var o={},out=[];for(var i=L.length-1;i>=0;i--)if(!o[L[i]]){o[L[i]]=1;out.push(L[i]);}out.reverse();store("qz-seen2",out.slice(-seenCap()).join(","));}
+function seenAdd(ids){if(!ids.length)return;seenSave(seenList().concat(ids));if(acct&&seenSrv){seenPend=seenPend.concat(ids);}}
+function seenPush(){
+  if(!acct||!seenSrv||seenBusy||!seenPend.length) return;
+  var b=seenPend.slice(0,60);seenBusy=true;
+  rpc("g3q_seen_add",{p_ids:b.join(",")}).then(function(){seenPend=seenPend.slice(b.length);seenBusy=false;if(seenPend.length)seenPush();},
+    function(e){seenBusy=false;if(e&&/function|not exist|PGRST202|404/i.test((e.message||"")+(e.code||"")))seenSrv=false;});
+}
+function seenPull(){
+  if(!acct||!seenSrv) return;
+  rpc("g3q_seen_get",{}).then(function(t){
+    var L=String(t||"").split(",").filter(function(x){return /^[0-9a-z]{6}$/.test(x);});
+    var mine=seenList(),has={};L.forEach(function(x){has[x]=1;});
+    seenPend=seenPend.concat(mine.filter(function(x){return !has[x];})).slice(-300);
+    seenSave(L.concat(mine));snKey=null;if(G)paint();seenPush();
+  },function(e){if(e&&/function|not exist|PGRST202|404/i.test((e.message||"")+(e.code||"")))seenSrv=false;});
+}
+/* 화면에 나온 문제를 남김(앉아 있는 사람만, 문제가 나올 때마다) */
+function seenTrack(){
+  if(!G||G.phase==="lobby"||!G.g||myPi()<0) return;
+  var g=G.g,k=G.gid,add=[];if(!seenRec.hasOwnProperty(k)){seenRec={};seenRec[k]=-1;}var r=seenRec[k];
+  var top=g.st==="pre"?-1:Math.min(g.i,g.qs.length-1);
+  for(var i=r+1;i<=top;i++){var id=QZ.id(g.qs[i]);if(id)add.push(id);}
+  if(add.length){seenRec[k]=top;seenAdd(add);}
+  if(G.phase==="over") seenPush();
+}
+/* 대기실에서 방장에게 내가 본 번호 보내기(방장·판·라운드가 바뀔 때마다 한 번) */
+function seenSend(){
+  if(!room||!G||G.phase!=="lobby"||room.isHost()||room.watchOnly||!G.players.some(function(p){return p.id===me;})) return;
+  var key=G.code+"|"+G.host+"|"+(G.gid||"");if(key===snKey) return;snKey=key;
+  room.act({t:"sn",s:seenList().slice(-SEEN_SEND).join(",")});
+}
+function seenTake(from,s){
+  if(typeof s!=="string"||s.length>SEEN_SEND*7+10) return;
+  var o={};s.split(",").forEach(function(x){if(/^[0-9a-z]{6}$/.test(x))o[x]=1;});seenBy[from]=o;
+}
+function seenCount(){
+  var c={},mine={};seenList().forEach(function(x){mine[x]=1;});
+  G.players.forEach(function(p){if(p.bot)return;var o=p.id===me?mine:seenBy[p.id];if(!o)return;for(var x in o)c[x]=(c[x]||0)+1;});
+  return c;
+}
 function hostStart(){
   var rm=room;if(!rm||!G) return;
-  var p=QZ.pick(rnd,seenMap()),old=(store("qz-seen")||"").split(",").filter(function(x){return x!=="";});
-  store("qz-seen",old.concat(p.qs.map(String)).slice(-360).join(","));
+  var p=QZ.pick(rnd,seenCount());
   rm.act({t:"start",qs:p.qs,pm:p.pm,srv:SRV&&!G.solo&&users()>=2?1:0});
 }
 
@@ -668,7 +717,7 @@ window.addEventListener("resize",function(){if(G&&G.g&&!$("play").hidden){$("sea
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});myLookLoad().then(function(){if($("look").hidden)myLook();});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){if(!a)return;acct=a;seenPull();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});myLookLoad().then(function(){if($("look").hidden)myLook();});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("quiz");sndLabel();
 FV.init($("cv")).then(function(){myLook();paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");paint();});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},me:me,pick:pick,can:canPick,vol:VS};
