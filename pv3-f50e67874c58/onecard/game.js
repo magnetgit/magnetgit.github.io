@@ -307,7 +307,7 @@ function seatList(){var o=G.s.order,i=o.indexOf(me);return i<0?o.slice():o.slice
 function inGame(){return G&&G.s&&G.s.order.indexOf(me)>=0;}
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
-  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,st:G.phase==="lobby"?0:1}:null);
+  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;sheetFor=null;if(vg){vg=null;homeDemo();}return;}
   show("play");paintPlay();
 }

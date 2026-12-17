@@ -204,7 +204,7 @@ function resetView(){vg=null;playN=-1;aimKey=ballKey="";endShow=null;sent=null;s
 function idleIce(){if(PV.ready()){PV.setStones(DEMO);}}
 function paint(){
   if(!G){if($("look").hidden){show("home");if(vg!=="home"&&PV.ready()){resetView();vg="home";idleIce();}}return;}
-  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,ends:G.opts.ends,st:G.phase==="lobby"?0:1}:null);
+  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,ends:G.opts.ends,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg!=="lobby"&&PV.ready()){resetView();vg="lobby";idleIce();}return;}
   show("play");paintPlay();
 }

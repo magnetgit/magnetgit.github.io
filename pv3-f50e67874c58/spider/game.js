@@ -285,7 +285,7 @@ function paint(){
   if(!G){if($("look").hidden)show("home");return;}
   settleJoin();
   /* 방 목록의 방 이름은 지금 방장 이름(방장이 바뀌면 따라 바뀜) */
-  if(room&&room.isHost()&&!G.solo){var lj=lateOk()?1:0,hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub?{code:G.code,name:hp.name||"",n:G.players.length,lim:G.opts.lim,ns:G.opts.ns||1,st:G.phase==="lobby"?0:1,lj:lj}:null);}
+  if(room&&room.isHost()&&!G.solo){var lj=lateOk()?1:0,hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,lim:G.opts.lim,ns:G.opts.ns||1,st:G.phase==="lobby"?0:1,lj:lj}:null);}
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;viewSeat=-1;FV.demo();return;}
   show("play");FV.play();ensureMine();
   if(viewSeat<0||!G.g.P[viewSeat])viewSeat=Math.max(0,myPi());
