@@ -32,5 +32,11 @@
 - 로그인한 상태의 기록 저장·업적·구매와 장착(시험 계정 필요).
 - 서로 다른 두 기기의 실제 네트워크, 실제 휴대폰, 귀로 듣는 소리 크기와 느낌.
 
-## 정식 공개 때 할 일 (사용자 승인 뒤)
-- `holdem/`, `tablekit/`, `assets/holdem/` 를 루트로 복사, G3PREVIEW="" 와 pvgate 빼기, 루트 g3kit 등록 줄, 루트 카드 링크, 버전 올리기. 두 게임은 같은 틀을 쓰니 같이 공개하는 편이 안전함.
+## 정식 경로에 올리되 닫아 둠 (2026-12-17, 사용자 지시)
+- 루트 `holdem/`, `tablekit/`, `assets/holdem/` 에 미리보기와 같은 3D판을 둠. 일반 사용자에게는 예전과 같은 "잠시 닫았습니다" 안내만 보이고, 관리자 로그인이나 친구용 열쇠 링크일 때만 열림(`pvgate.js` + `tablekit/closed.js`, G3PREVIEW="closed").
+- 첫 화면 카드는 숨긴 그대로. 루트 `acct.js`·`wrap.js` 에는 **일부러 등록하지 않음**: GN 에 넣으면 모든 사람의 공통 순위 창에 탭이 생김. 루트 `how.js` 에는 설명서 항목만 더함(다른 화면에 안 보임).
+- 예전 판 파일(app.*.js, app.*.css, notes, version.txt)은 지우지 않고 둠. 쓰이지 않음.
+
+## 정식으로 열 때 할 일 (사용자 승인 뒤)
+- 두 index.html 에서 `#closed`·`body.closed`·닫힘 style·`closed.js`·`pvgate.js` 를 빼고 G3PREVIEW="", 제목을 "게임 이름 · 게임 라운지" 로.
+- 루트 g3kit `acct.js`·`wrap.js` 등록 줄, 루트 첫 화면 카드의 `display:none` 빼기와 새 설명·NEW 날짜·`data-live`, 공유 문구의 게임 목록, 버전 올리기.
