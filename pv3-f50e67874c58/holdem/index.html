@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>텍사스 홀덤 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1214-snap">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1214-crash3">
+<link rel="stylesheet" href="../onecard/nk.css?v=1214-hktt">
+<link rel="stylesheet" href="../onecard/onecard.css?v=1213-rep">
+<link rel="stylesheet" href="../tablekit/table.css?v=1217-tbl">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>텍사스 홀덤</h1>
+    <p class="sub">내 카드 두 장과 바닥 카드 다섯 장으로 가장 센 다섯 장을 만듭니다. 10판 뒤 칩이 많은 사람이 1등. 2~4명.<br><small>칩은 판마다 새로 받는 놀이용 숫자이며 현금 가치가 없습니다.</small></p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+  </header>
+  <div id="tags"></div>
+  <div id="log"></div>
+  <div id="toast"></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div class="fset">
+      <div class="frow" id="quickRow"><input type="range" id="rng" aria-label="올릴 금액"><button id="bHand" class="btn sm ghost" style="flex:none;padding:6px 12px">족보</button></div>
+      <div class="frow" id="quick"><button class="btn sm ghost" data-q="min">최소</button><button class="btn sm ghost" data-q="half">팟 절반</button><button class="btn sm ghost" data-q="pot">팟</button><button class="btn sm ghost" data-q="all">올인</button></div>
+      <div class="frow"><button id="bFold" class="btn red">폴드</button><button id="bCall" class="btn">체크</button><button id="bRaise" class="btn pri big">레이즈</button></div>
+    </div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="cback">카드 뒷면</button><button data-t="cface">카드 앞면</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">눌러서 입혀 보기. 뒷면·앞면은 다른 사람 화면에도 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1216-2100";</script>
+<script src="engine.js?v=1217-tbl"></script>
+<script src="../onecard/cards.js?v=1208-1330"></script>
+<script src="../onecard/seal.js?v=1208-1330"></script>
+<script src="../g3kit/net.js?v=1214-crash3"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1214-snap"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
+<script src="../tablekit/sfx.js?v=1217-tbl"></script>
+<script src="bgm.js?v=1217-tbl"></script>
+<script src="../g3kit/stickers.js?v=1208-1330"></script>
+<script src="../g3kit/chat.js?v=1214-ops"></script>
+<script src="../g3kit/report.js?v=1213-rep"></script>
+<script src="../g3kit/deco.js?v=1214-snap"></script>
+<script src="../g3kit/acct.js?v=1217-tbl"></script>
+<script src="../g3kit/gpu.js?v=1209-gpu"></script>
+<script src="../tablekit/view.js?v=1217-tbl"></script>
+<script src="../tablekit/tgame.js?v=1217-tbl"></script>
+<script src="game.js?v=1217-tbl"></script>
+<script src="../g3kit/how.js?v=1217-tbl"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"holdem"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+</body>
+</html>
