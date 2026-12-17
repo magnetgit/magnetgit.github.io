@@ -187,7 +187,7 @@ function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=
 function myPi(){if(!G||!G.g)return -1;return seatOf(G,me);}
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
-  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,block:G.opts.block,st:G.phase==="lobby"?0:1}:null);
+  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,block:G.opts.block,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg){vg=null;sent=null;LV.demo();}return;}
   show("play");paintPlay();
 }

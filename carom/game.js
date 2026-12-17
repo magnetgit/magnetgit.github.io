@@ -175,7 +175,7 @@ function resetView(){vg=null;ack=null;aimKey=ballKey="";hudG=null;spinOff();PV.s
 function idleTable(){if(PV.ready()){PV.setTable("carom");PV.setBalls(PH.rackCarom("4",0));}}
 function paint(){
   if(!G){if($("look").hidden){show("home");if(vg!=="home"&&PV.ready()){resetView();vg="home";idleTable();}}return;}
-  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.mode,st:G.phase==="lobby"?0:1}:null);
+  if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.mode,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg!=="lobby"&&PV.ready()){resetView();vg="lobby";idleTable();}return;}
   show("play");paintPlay();
 }
