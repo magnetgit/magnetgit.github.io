@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>업적 보상 칭호 전·후 비교 (미리보기)</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0f1418;color:#e8eef0;font:14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{padding:16px 16px 6px}h1{font-size:18px;margin:0 0 4px}p.s{margin:0;color:#9aa8ad;font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px}.bar button{background:#1c252b;color:#e8eef0;border:1px solid #2e3a41;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}.bar button.on{background:#f0b429;color:#2a1a00;border-color:#f0b429}
+.grid{display:grid;grid-template-columns:minmax(90px,140px) 1fr 1fr;gap:0;margin:0 12px 40px;border:1px solid #24303a;border-radius:12px;overflow:hidden}
+.grid>div{padding:8px 10px;border-top:1px solid #1d2830;display:flex;align-items:center;min-width:0}
+.hd{background:#151d23;font-weight:700;color:#9aa8ad;font-size:12px}.hd.n{border-top:0}
+.g{font-size:12px;color:#9aa8ad;flex-direction:column;align-items:flex-start!important}.g b{color:#e8eef0;font-size:13px}.g i{font-style:normal;font-size:11px;color:#f0c35a}
+.cell{justify-content:center}
+@media (max-width:560px){.grid{grid-template-columns:1fr 1fr}.grid>.g{grid-column:1/-1;flex-direction:row;gap:8px;align-items:baseline!important;background:#131a1f;padding:6px 10px}.grid>.hd.c0{display:none}}
+</style></head><body>
+<header><h1>업적 보상 칭호 전·후 비교</h1><p class="s">왼쪽은 지금 정식판, 오른쪽은 미리보기판 새 꾸밈이에요. 위 단추로 크기를 바꿔 볼 수 있어요.</p></header>
+<div class="bar" id="bar"><button data-m="shop" class="on">상점 미리보기 크기</button><button data-m="name">이름 옆 크기</button><button data-m="light">밝은 바탕</button></div>
+<div class="grid" id="g"></div>
+<script>
+(function(){
+var OLD="/g3kit/deco.css?v=cmp1217",NEW="../g3kit/deco.css?v=1217-ttl2";
+var ACH={fc_wins_10:"g3fcking",fc_fast2:"g3fcfast",sp_wins_10:"g3spking",sp_four_clear:"g3sp4",mn_wins_10:"g3mnking",mn_noboom:"g3mnsafe",ak_wins_10:"g3akking",ak_triple:"g3aksnipe",cu_wins10:"g3cuking",cu_button10:"g3cubtn",qz_wins10:"g3qzking",qz_perfect:"g3qzgenius"};
+var T=[["다트","한가운데 사수","gold","g3bull"],["다트","백팔십 클럽","legend","g3180"],["볼링","칠면조 사냥꾼","silver","g3turkey"],["볼링","퍼펙트를 꿈꾸는","legend","g3perfect"],["골프","버디 메이커","silver","g3birdie"],["골프","홀인원의 주인","legend","g3ace"],["포켓볼","큐의 마술사","gold","g3cue"],["포켓볼","브레이크 장인","silver","g3break"],["루도","말판 사냥꾼","gold","g3chase"],["루도","거실의 왕","legend","g3king"],["윷놀이","마당의 왕","legend","g3yard"],["윷놀이","윷판 사냥꾼","gold","g3yhunt"],["에어하키","링크의 주인","legend","g3rink"],["에어하키","철벽 수비","gold","g3wall"],["탁구","탁구장의 주인","legend","g3ttking"],["탁구","듀스의 승자","gold","g3deuce"],["프리셀","카드 탁자의 주인","legend","","fc_wins_10"],["프리셀","번개 손","gold","","fc_fast2"],["스파이더","거미줄의 주인","legend","","sp_wins_10"],["스파이더","네 무늬 정복자","gold","","sp_four_clear"],["컬링","빙판의 주인","legend","","cu_wins10"],["컬링","버튼 장인","gold","","cu_button10"],["알까기","알까기 고수","legend","","ak_wins_10"],["알까기","한 번에 셋","gold","","ak_triple"],["지뢰찾기","지뢰밭의 주인","legend","","mn_wins_10"],["지뢰찾기","깨끗한 발걸음","gold","","mn_noboom"],["퀴즈쇼","퀴즈 왕","legend","","qz_wins10"],["퀴즈쇼","만점왕","gold","","qz_perfect"],["원정대","멧돼지 사냥꾼","silver","rdhunt"],["원정대","용 사냥꾼","legend","rdslay"]];
+var TN={silver:"일반",gold:"일반",legend:"전설"},mode="shop",g=document.getElementById("g");
+function ttl(t,st){return '<span class="ttl t-'+t[2]+(st?" ts-"+st:"")+'" data-t="'+t[1]+'">'+t[1]+'</span>';}
+function cell(css,html){var d=document.createElement("div");d.className="cell";var r=d.attachShadow({mode:"open"});
+  var bg=mode==="light"?"#f3f5f6":mode==="name"?"#18231f":"rgba(0,0,0,.22)";
+  r.innerHTML='<link rel="stylesheet" href="'+css+'"><style>:host{display:block;width:100%}.w{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 4px;border-radius:8px;background:'+bg+';overflow:hidden;font:700 16px system-ui,sans-serif;color:#e8eef0}.w.name{justify-content:flex-start;font-size:13px;font-weight:600;min-height:32px;padding:4px 8px}.w.name .ttl{margin-left:6px}.w.shop .ttl{margin:0}.w.light{color:#222}</style><div class="w '+(mode==="name"?"name":"shop")+(mode==="light"?" light":"")+'">'+(mode==="name"?'<span>닉네임</span>':'')+html+'</div>';
+  return d;}
+function draw(){g.innerHTML='<div class="hd n c0">게임</div><div class="hd n">지금 (정식판)</div><div class="hd n">새 꾸밈 (미리보기)</div>';
+  T.forEach(function(t){var a=document.createElement("div");a.className="g";a.innerHTML='<i>'+t[0]+' · '+TN[t[2]]+'</i><b>'+t[1]+'</b>';g.appendChild(a);
+    g.appendChild(cell(OLD,ttl(t,t[3])));g.appendChild(cell(NEW,ttl(t,t[3]||ACH[t[4]])));});}
+document.getElementById("bar").onclick=function(e){var b=e.target.closest("button");if(!b)return;mode=b.dataset.m;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b);});draw();};
+draw();
+})();
+</script>
+</body></html>
