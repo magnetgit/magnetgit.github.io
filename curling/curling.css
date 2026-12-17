@@ -39,9 +39,9 @@
 .ends td,.ends th{text-align:center}.ends td.nm{text-align:left}
 .ends .hm{font-size:10px;color:var(--dim)}
 /* 채팅 단추: 휨·힘 줄과 쓸기 단추 위로 */
-body.playing #g3cBtn{bottom:calc(200px + env(safe-area-inset-bottom))}
-body.playing #g3cFloat{bottom:calc(250px + env(safe-area-inset-bottom))}
-@media (min-width:700px){#mini{top:112px;width:130px;height:260px;right:14px}#bSweep{right:24px;width:110px;height:110px}body.playing #g3cBtn{bottom:calc(216px + env(safe-area-inset-bottom))}}
+body.playing #g3cBtn{bottom:calc(248px + env(safe-area-inset-bottom))}
+body.playing #g3cFloat{bottom:calc(298px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#mini{top:112px;width:130px;height:260px;right:14px}#bSweep{right:24px;width:110px;height:110px}body.playing #g3cBtn{bottom:calc(264px + env(safe-area-inset-bottom))}}
 @media (max-height:520px){.chip{height:36px}.chip .s{font-size:14px}#toast{font-size:22px}#hud .bar{min-height:30px}#mini{top:96px;width:70px;height:140px}
   #ctl{flex-direction:row;width:auto}#bSweep{bottom:12px;width:80px;height:80px}body.playing #g3cBtn{bottom:100px}body.playing #g3cFloat{bottom:100px}}
 /* 상점 */
@@ -73,3 +73,6 @@ body.wbar #hud{padding-top:calc(48px + env(safe-area-inset-top))!important}
 body.wbar #mini{top:158px}
 @media (min-width:700px){body.wbar #mini{top:152px}}
 @media (max-height:520px){body.wbar #mini{top:136px}body.wbar.playing #g3cBtn{bottom:30px}}
+/* 방향 막대 줄: 힘 줄과 같은 모양, 조금 낮게 */
+.dr .wtBox input{height:22px}.dr .btn{min-height:38px}
+@media (max-height:520px){#ctl{flex-wrap:wrap;justify-content:center}.crow.dr{min-width:200px}}
