@@ -1,11 +1,11 @@
 /* 업데이트 내역. 내역은 이 파일 옆 news.json 한 곳에만 적습니다(위가 최신).
    - 첫 화면(게임 라운지): 소개 글 아래에 "업데이트 소식" 한 줄 → 누르면 모든 게임의 내역을 게임별로 걸러 보는 창.
-   - 게임 화면: 첫 화면 단추 줄(순위·상점 옆)에 "업데이트 내역" 단추 → 그 게임 + 공통 내역만 먼저 보여 줌(전체로 바꿔 볼 수 있음).
+   - 게임 화면: 첫 화면 단추 줄(순위·상점 옆)에 "업데이트 내역" 단추 → 그 게임 내역만 먼저 보여 줌(전체·공통으로 바꿔 볼 수 있음).
    - 어느 페이지인지는 주소의 폴더 이름(omok/, quiz/ …)으로 정합니다. 쓰는 법: <script src="../g3kit/news.js?v=…"></script> 한 줄.
    - 안 본 새 내역이 있으면 단추에 작은 점. 본 기록은 이 기기에만(g3-upd-seen-<게임>).
    - news.json 은 페이지가 뜨고 조금 뒤(한가할 때) 한 번만 받습니다. 번쩍이는 효과 없음.
    news.json 한 줄 = {"d":"2026-12-17","t":"13:18","g":"quiz","items":["…"]}  (+ 고를 수 있는 것: "v" 버전, "old":1 옛 2D판, "shots":[{cap,before,after}])
-   g 는 아래 GAMES 의 키. "all" = 모든 게임 공통(게임마다 보이는 창에도 함께 나옴). */
+   g 는 아래 GAMES 의 키. "all" = 모든 게임 공통(공통 탭과 전체에서만 보임). */
 (function(){
 "use strict";
 if(window.G3NEWS) return;
@@ -18,20 +18,20 @@ var me=document.currentScript,SRC=me&&me.src?me.src.replace(/news\.js(\?.*)?$/,"
 var parts=location.pathname.split("/").filter(function(x){return x&&!/\.html?$/.test(x);});
 var dir=parts.length?parts[parts.length-1]:"";
 var PAGE=NAME[dir]&&dir!=="all"?dir:"lounge";
-var DATA=null,loading=null,FIRST={};
+var DATA=null,loading=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function load(){
   if(DATA) return Promise.resolve(DATA);
   if(!loading) loading=fetch(SRC).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){
     DATA=(Array.isArray(a)?a:[]).filter(function(e){return e&&e.d&&NAME[e.g]&&Array.isArray(e.items);});
-    DATA.forEach(function(e,i){e._k=e.d+" "+(e.t||"00:00");e._i=i;if(e.g!=="all"&&(!FIRST[e.g]||e.d<FIRST[e.g]))FIRST[e.g]=e.d;});
+    DATA.forEach(function(e,i){e._k=e.d+" "+(e.t||"00:00");e._i=i;});
     return DATA;
   }).catch(function(){loading=null;return null;});
   return loading;
 }
-/* 공통(all)은 3D 게임 쪽 공통이라 2D 앱(로그라이크·원정대)에는 끼우지 않고, 그 게임이 나오기 전 공통 내역도 빼요 */
-function mine(e,g){return g==="*"||e.g===g||(e.g==="all"&&g!=="all"&&g!=="rogue"&&g!=="raid"&&(!FIRST[g]||e.d>=FIRST[g]));}
+/* 공통(all) 내역은 '공통' 탭(과 '전체')에서만 보이고, 게임 탭·게임 안 창에는 그 게임 내역만 나와요(사용자 요청 12-17) */
+function mine(e,g){return g==="*"||e.g===g;}
 function seenKey(){return "g3-upd-seen-"+PAGE;}
 function newest(){if(!DATA)return null;var g=PAGE==="lounge"?"*":PAGE;for(var i=0;i<DATA.length;i++)if(mine(DATA[i],g))return DATA[i];return null;}
 function unseen(){var n=newest();return !!n&&(ls(seenKey())||"")<n._k;}
