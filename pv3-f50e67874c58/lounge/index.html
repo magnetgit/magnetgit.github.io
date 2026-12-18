@@ -5,11 +5,12 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1217-shoptab">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-thpv">
 <link rel="stylesheet" href="../g3kit/wrap.css?v=1208-use">
 <link rel="stylesheet" href="lounge.css?v=1214-snap">
 <meta name="description" content="친구들과 가입 없이 바로 하는 요트 다이스, 원카드, 다트, 주사위 원정대">
 <script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <style>
@@ -61,6 +62,13 @@ span.live.wait::before{background:#e6b85c;box-shadow:0 0 0 3px rgba(230,184,92,.
 .new{z-index:1}
 /* 넓은 화면: 화면 너비에 맞춰 게임을 가로로 더 많이 놓음(3열부터, 빈칸은 뒤 카드가 채움) */
 @media (min-width:981px){main{max-width:2240px;padding-left:32px;padding-right:32px}.games{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));grid-auto-flow:row dense}.game.duo{grid-column:span 2}}
+/* 산 테마 배경(장착한 사람 화면에서만, ../g3kit/loungeth.js): 배경은 테마가 그리고, 제목 글자는 반투명 바탕에 올려 읽기 쉽게 */
+html.lth main>.eyebrow,html.lth main>h1,html.lth main>.lead{width:fit-content;max-width:100%;background:color-mix(in srgb,var(--panel) 86%,transparent);box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
+html.lth main>.eyebrow{padding:5px 12px;border-radius:999px}
+html.lth main>h1{padding:2px 18px 6px;border-radius:16px}
+html.lth main>.lead{padding:8px 14px;border-radius:14px}
+html.lth .note{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+html.lth .game{background:color-mix(in srgb,var(--panel) 90%,transparent)}
 </style>
 </head>
 <body>
@@ -446,8 +454,9 @@ span.live.wait::before{background:#e6b85c;box-shadow:0 0 0 3px rgba(230,184,92,.
 <script src="../g3kit/stickers.js?v=1208-1000"></script>
 <script src="../g3kit/chat.js?v=1214-ops"></script>
 <script src="../g3kit/deco.js?v=1217-ttl2"></script>
-<script src="../g3kit/acct.js?v=1217-tbl"></script>
+<script src="../g3kit/acct.js?v=1218-thpv"></script>
 <script src="../g3kit/wrap.js?v=1217-tbl"></script>
+<script src="../g3kit/loungeth.js?v=1218-lth"></script>
 <script>/* 게임 고르는 첫 화면에도 게임 안과 같은 계정 줄과 채팅 */
 (function(){
 var N=window.G3NET,me=N.cid(),name="손님";try{name=localStorage.getItem("g3-name")||name;}catch(e){}
@@ -474,6 +483,6 @@ window.G3ACCT.onLive(function(r){
 })();</script>
 <div id="lgMsg" hidden></div>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1217-news8"></script>
+<script src="../g3kit/news.js?v=1218-news9"></script>
 <script>/* NEW 배지: 출시일(한국 시간)부터 7일이 지나면 숨김 */document.querySelectorAll(".new[data-new]").forEach(function(e){if(Date.now()>=Date.parse(e.dataset.new+"T00:00:00+09:00")+7*864e5)e.remove()});</script>
 </body></html>

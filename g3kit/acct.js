@@ -244,7 +244,7 @@ var SH={kind:"title",items:null,owned:{},eq:{},pts:null,ask:null},SHK={title:"�
 var TIER={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
 function tierOf(it){var t=it.data&&it.data.tier;if(TIER[t])return t;var p=+it.price||0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common";}
 function openShop(){
-  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 요트 다이스 화면의 배경과 음악, 3D 게임의 하늘·바닥·주변 소품을 바꿔요(내 화면에서만). 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
+  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 게임 라운지 첫 화면과 모든 3D 게임의 하늘·바닥·주변 소품, 요트 다이스의 배경과 음악을 바꿔요(내 화면에서만). 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
     '<div class="g3sPts" id="g3sPts"></div><div class="seg" id="g3sTabs">'+Object.keys(SHK).map(function(k){return '<button data-k="'+k+'"'+(SH.kind===k?' class="on"':'')+'>'+SHK[k]+'</button>';}).join("")+'</div><div id="g3sList" class="g3sGrid">'+note("불러오는 중…")+'</div>');
   b.onclick=shopClick;SH.ask=null;
   if(NODB){b.querySelector("#g3sList").innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
@@ -259,6 +259,11 @@ function openShop(){
     shopDraw();
   }).catch(function(){var l=document.getElementById("g3sList");if(l)l.innerHTML=note("상점을 불러오지 못했어요. 잠시 후 다시 해 주세요.");});
 }
+/* 테마 상품 미리보기: 작은 풍경(하늘 위·지평선·바닥·떠다니는 효과 색, theme3d.js 테마 색에서 뽑음) + "모든 게임 배경" */
+var THSW={"sakura":["#9fd3ff","#fff3e6","#86c46f","#ffc2d8"],"winter":["#070d24","#3b5288","#2c3d6a","#ffffff"],"cave":["#05030c","#1d1238","#241d33","#7ef5e6"],"spring":["#6fb8ff","#f2f8e4","#8dcc6c","#ffffff"],"summer":["#2f97ff","#eaf8ff","#edd8a4","#ffffff"],"autumn":["#79abe0","#ffe6c0","#9a8a4c","#e8572a"],"halloween":["#0e0820","#552838","#2a2230","#ff9a2a"],"ocean":["#46679e","#ffe3c0","#c7b289","#ffffff"],"casino":["#160408","#621a1e","#5a0f1a","#ffd45a"],"deep":["#8ae6ff","#0b4a6e","#cdbf8c","#e6fbff"],"resort":["#28a4ff","#fff0d0","#f3e3b8","#ff6f91"],"steam":["#1c120a","#684420","#6a4a26","#d9d2c8"],"starobs":["#040920","#283a6e","#3a3f55","#ffffff"],"nova":["#04020c","#2e1048","#120a1e","#ff8ad8"],"noir":["#0a0508","#560e18","#1a0a0c","#d81e2c"],"galleon":["#3a8ee8","#eaf6ff","#6aa2c4","#ffffff"],"pirate":["#03050c","#203048","#141c2a","#ffd45a"],"blackhole":["#000000","#0a0812","#08060c","#ffb060"],"bigbang":["#14052a","#c86a6a","#1a0a2e","#ffd25a"],"volcano":["#0e0404","#8a2a0a","#1e1414","#ffb040"],"g3pub":["#120a05","#482c16","#28180c","#ffd08a"],"g3alley":["#060a1e","#363a6a","#1e2240","#fff2a0"],"g3hill":["#56b2ff","#eef8e6","#7cc062","#9ad86a"],"g3pool":["#050e0a","#183222","#1c3628","#ffe8b0"],"g3room":["#eed6b4","#fff2e0","#e6cfac","#fff6dc"],"g3rink":["#05020e","#200e3a","#0c0818","#ff4fd8"],"g3gym":["#d6c6a6","#f6ecd8","#dec698","#fff8e4"],"lavender":["#4a3488","#efeaf6","#9a86c8","#dcc8ff"],"mint":["#1a7a64","#e8f4ef","#6cbfa4","#9cebd6"],"coral":["#a8402e","#f8ece7","#d98a70","#ffc1aa"],"midnight":["#050a1a","#2c47bd","#24346e","#b9c8ff"],"mocha":["#3a2418","#f1ebe4","#a8835e","#ecc89a"]};
+function thPv(id){var c=THSW[String(id||"").replace(/^th_/,"").replace(/_/g,"")];
+  if(!c)return '<span style="display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-size:12px;opacity:.8">모든 게임 배경</span>';
+  return '<span class="g3sTh" style="--a:'+c[0]+';--b:'+c[1]+';--g:'+c[2]+';--f:'+c[3]+'"><i>모든 게임 배경</i></span>';}
 function shopDraw(){
   var L=document.getElementById("g3sList"),P=document.getElementById("g3sPts");if(!L)return;
   var D=window.G3DECO,bal=SH.pts?+SH.pts.balance||0:0,cur=SH.eq[SHC[SH.kind]]||null,nm=acc&&acc.name||(o.nick&&o.nick())||"닉네임";
@@ -268,7 +273,7 @@ function shopDraw(){
   if(!list.length){L.innerHTML=note("아직 상품이 없어요.");return;}
   L.innerHTML=list.map(function(it){
     var d=it.data||{},own=!!SH.owned[it.id],on=cur===it.id,lv=+d.lv||0,rg=+d.rg||0,ach=typeof d.ach==="string"&&d.ach,tr=tierOf(it),price=+it.price||0,btn,tag;
-    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):SH.kind==="theme"?'<span style="display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-size:12px;opacity:.8">요트 배경</span>':(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
+    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):SH.kind==="theme"?thPv(it.id):(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
     if(own||on) btn=!acc?"":on?'<button class="btn sm" data-eq="">해제</button>':'<button class="btn sm pri" data-eq="'+esc(it.id)+'">장착</button>';
     else if(ach) btn='<button class="btn sm ghost" disabled>업적 보상</button>';
     else if(rg) btn='<button class="btn sm ghost" disabled>⚓ '+rg+'스테이지 돌파</button>';
@@ -293,7 +298,7 @@ function shopClick(e){
   if(x.dataset.eq!==undefined){var v=x.dataset.eq||null,k=SH.kind;busy=true;x.disabled=true;
     rpc("equip_item",{slot:k,item:v}).then(function(){busy=false;SH.eq[SHC[k]]=v;shopDraw();
       if(k==="theme"){try{window.dispatchEvent(new CustomEvent("g3theme",{detail:{key:v||""}}));}catch(e){}}   /* 3D 게임 테마 층(theme3d.js)이 바로 바꿈 */
-      say(k==="theme"?(v?(window.G3TH3D&&G3TH3D.has(v)?"테마를 바꿨어요. 요트 다이스와 3D 게임 배경에서 보여요.":"테마를 바꿨어요. 요트 다이스 화면에서 보여요."):"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
+      say(k==="theme"?(v?(THSW[String(v).replace(/^th_/,"").replace(/_/g,"")]||window.G3TH3D&&G3TH3D.has(v)?"테마를 바꿨어요. 라운지 첫 화면과 모든 게임 배경에서 보여요.":"테마를 바꿨어요. 요트 다이스 화면에서 보여요."):"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
       if(window.G3DECO)window.G3DECO.refresh(acc.uid);
       try{if(FR.ch&&FR.ready)FR.ch.send({type:"broadcast",event:"look",payload:{uid:acc.uid}});}catch(er){}
     },function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");shopDraw();});}
