@@ -258,7 +258,8 @@ def chk_new_game(pre, key):
             say("warning", f"새 게임 {key}({sidename}): {what}이 안 보여요", f)
     g = root + f"{key}/game.js"
     gt = txt(read(g))
-    if "advertise" in gt and not re.search(r'phase\s*!==?\s*"over"', gt):
+    adv = [l for l in gt.splitlines() if "advertise(" in l and "function" not in l]
+    if adv and not any(re.search(r'phase\s*!==?\s*"over"', l) for l in adv):
         say("warning", f"새 게임 {key}: 방 목록 알림(advertise)에 G.phase!==\"over\" 가 없어요. 끝난 방이 목록에 남아요", g)
     page = root + f"{key}/index.html"
     pt = txt(read(page))
