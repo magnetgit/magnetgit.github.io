@@ -18,7 +18,7 @@ var VAR={bg:"--bg",accent:"--accent",brass:"--brass",felt:"--felt",felt2:"--felt
 function loadYT(cb){
   if(window.YTHEME)return cb();
   S.q.push(cb);if(S.busy)return;S.busy=true;
-  var s=document.createElement("script");s.src=me.replace(/g3kit\/loungeth\.js.*$/,"yacht/theme.js?v=1218-lsc");
+  var s=document.createElement("script");s.src=me.replace(/g3kit\/loungeth\.js.*$/,"yacht/theme.js?v=1218-p3d");
   s.onload=function(){S.busy=false;var q=S.q;S.q=[];q.forEach(function(f){try{f();}catch(e){}});};
   s.onerror=function(){S.busy=false;S.q=[];};
   document.head.appendChild(s);
