@@ -113,13 +113,27 @@ function openQuest(){
   rpc("quests").then(function(d){
     if(!d||!Array.isArray(d.list)||!d.list.length){b.innerHTML=note("지금은 퀘스트가 없어요.");return;}
     var day=d.list.filter(function(q){return q.scope==="d";}),wk=d.list.filter(function(q){return q.scope==="w";});
-    me.qleft=acc?d.list.filter(function(q){return !q.claimed&&(+q.cur||0)>=q.goal;}).length:0;paint();
-    b.innerHTML='<div class="g3aQh"><b>오늘의 퀘스트</b><small class="dim">매일 0시에 바뀌어요</small></div><ul class="g3aQ">'+day.map(qRow).join("")+'</ul>'+
+    var can=acc?d.list.filter(function(q){return !q.claimed&&(+q.cur||0)>=q.goal;}):[],canP=can.reduce(function(s,q){return s+(+q.pts||0);},0);
+    me.qleft=can.length;paint();
+    b.innerHTML=(can.length>1?'<div class="g3aQall"><span>받을 보상 <b>'+can.length+'개</b> · +'+canP+'P</span><button class="btn sm pri" data-qall>모두 받기</button></div>':'')+
+      '<div class="g3aQh"><b>오늘의 퀘스트</b><small class="dim">매일 0시에 바뀌어요</small></div><ul class="g3aQ">'+day.map(qRow).join("")+'</ul>'+
       '<div class="g3aQh"><b>이번 주 퀘스트</b><small class="dim">월요일 0시에 바뀌어요</small></div><ul class="g3aQ">'+wk.map(qRow).join("")+'</ul>'+
       note(acc?"다 채운 퀘스트는 받기를 눌러야 포인트가 들어와요. 판이 끝난 뒤 조금 있다가 반영돼요.":"로그인하면 퀘스트를 채우고 포인트를 받을 수 있어요.");
-    b.onclick=function(e){var t=e.target.closest("[data-qc]");if(!t||busy)return;busy=true;t.disabled=true;
+    b.onclick=function(e){var t=e.target.closest("[data-qc]");if(e.target.closest("[data-qall]")){if(!busy)qAll(b,can);return;}if(!t||busy)return;busy=true;t.disabled=true;
       rpc("quest_claim",{p_id:t.dataset.qc}).then(function(r){busy=false;say(r&&r.ok?(r.dup?"이미 받은 퀘스트예요.":"퀘스트 완료! +"+r.pts+"P"):"아직 받을 수 없어요. 잠시 뒤에 다시 눌러 주세요.");openQuest();},function(){busy=false;say("아직 받을 수 없어요. 잠시 뒤에 다시 눌러 주세요.");openQuest();});};
   },function(){b.innerHTML=note("퀘스트를 불러오지 못했어요. 잠시 후 다시 해 주세요.");});
+}
+
+/* 모두 받기: 다 채운 퀘스트를 기존 quest_claim 으로 하나씩 차례로 받는다(서버가 한 번만 주므로 두 번 눌러도 안전) */
+function qAll(b,can){
+  busy=true;b.querySelectorAll("[data-qc],[data-qall]").forEach(function(x){x.disabled=true;});
+  var got=0,pts=0,bad=0,i=0;
+  (function next(){
+    if(i>=can.length){busy=false;
+      say(got?(bad?"퀘스트 "+got+"개를 받았어요! +"+pts+"P · "+bad+"개는 잠시 뒤에 다시 받아 주세요.":"퀘스트 "+got+"개 완료! +"+pts+"P"):bad?"아직 받을 수 없어요. 잠시 뒤에 다시 눌러 주세요.":"이미 받은 퀘스트예요.");
+      openQuest();return;}
+    rpc("quest_claim",{p_id:can[i++].id}).then(function(r){if(r&&r.ok){if(!r.dup){got++;pts+=+r.pts||0;}}else bad++;next();},function(){bad++;next();});
+  })();
 }
 
 /* ── 마이페이지: 전적 · 포인트 · 레벨 · 칭호 ── */

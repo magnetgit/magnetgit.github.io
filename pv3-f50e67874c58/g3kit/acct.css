@@ -159,3 +159,6 @@ button.g3mGo{border:0;font:inherit;cursor:pointer}
   background:radial-gradient(circle at 18% 26%,var(--f) 0 1.6px,transparent 2.6px),radial-gradient(circle at 46% 12%,var(--f) 0 1.2px,transparent 2.2px),radial-gradient(circle at 74% 30%,var(--f) 0 1.6px,transparent 2.6px),radial-gradient(circle at 90% 14%,var(--f) 0 1.1px,transparent 2px),
   linear-gradient(var(--a),var(--b) 56%,var(--g) 56%,color-mix(in srgb,var(--g) 72%,#000))}
 .g3sTh i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;line-height:1.5;padding:0 8px;border-radius:999px;background:rgba(0,0,0,.58);color:#fff;white-space:nowrap}
+/* 퀘스트 모두 받기 줄 (12-18) */
+.g3aQall{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--acc);border-radius:10px;background:rgba(255,255,255,.05);font-size:13px}
+.g3aQall span{min-width:0}.g3aQall .btn{flex:none}
