@@ -2,6 +2,7 @@
 #play{position:fixed;inset:0;pointer-events:none}
 #hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#1d130df2,#1d130db0 80%,#1d130d00);pointer-events:auto}
 #hud .bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+#hMode{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow{flex:1}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
 .chip{appearance:none;border:1px solid var(--line);background:rgba(44,30,22,.9);border-radius:9px;padding:4px 6px;text-align:left;cursor:pointer;min-width:0;height:44px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--c)}

@@ -1,4 +1,6 @@
-# 퀴즈쇼 인계 (미리보기 /pv3-f50e67874c58/quiz/ 만, 정식 공개 전)
+# 퀴즈쇼 인계 (정식 /quiz/ 공개됨 2026-12-17, 미리보기 /pv3-f50e67874c58/quiz/)
+
+> 2026-12-18: 아래 "공개 전·SQL 실행 안 함" 말은 옛 기록일 수 있음(정식 공개 news.json 12-17 13:18). 휴대폰 가로에서 문제 카드가 접혀 안 보이던 것 고침(quiz.css `#stage>*{flex-shrink:0}`) → `_handoff/browser-check.md`.
 
 ## 지금 상태 (2026-12-16)
 - 미리보기판만 만듦: `pv3-f50e67874c58/quiz/`(bank.js 문제 773개, engine.js 문제 고르기·순위·봇, view.js 3D 무대, game.js 방·서버·상점, bgm.js, quiz.css). 미리보기 첫 화면·라운지에 카드(NEW 2026-12-16, data-pv).
