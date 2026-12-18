@@ -3,7 +3,8 @@
    - 즐겨찾기·최근은 이 기기에 저장합니다(localStorage g3-fav·g3-recent, 로그인 안 해도 됨).
    - 열린 방은 계정 줄(acct.js)이 이미 듣는 "lounge" 접속 자료를 씁니다. 새 채널·서버 요청은 없습니다.
      로그인한 사람이 있는 공개방만 보입니다(손님만 있는 방은 접속 자료에 위치가 없음). 끝난 방·혼자 하기·비공개 방은 빠집니다.
-   - 둘 다 비어 있으면 그 줄은 아예 안 보입니다.
+   - "같이 하기" 줄 맨 앞에는 늘 "빠른 매칭" 단추(qmatch.js 가 게임 고르는 창을 엶). 열린 방은 그 뒤에 이어 붙습니다.
+   - 내 게임이 비어 있으면 그 줄은 아예 안 보입니다.
    쓰는 법: 첫 화면 .lead 와 .games 사이에 <div id="g3quick" hidden></div>, 계정 줄 스크립트 뒤에 이 파일. */
 (function(){
 "use strict";
@@ -42,6 +43,9 @@ css.textContent=
 ".g3qR small{font-weight:400;font-size:12px;color:var(--muted)}"+
 ".g3qGo{margin-left:4px;padding:5px 11px;border-radius:10px;background:var(--accent);color:#fff;font-size:13px}"+
 ".g3qGo.w{background:transparent;color:var(--ink2);border:1px solid var(--line)}"+
+/* 빠른 매칭 단추: 다른 칩과 같은 모양, 그림 칸만 강조색 */
+"button.g3qC{font:inherit;font-weight:700;font-size:14px;cursor:pointer}"+
+".g3qM .g3qA{background:var(--accent);color:#fff}.g3qM .g3qA svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"+
 /* 카드 위 즐겨찾기 단추: 카드 오른쪽 아래(새 게임 표시·사람 수 표시와 안 겹침) */
 ".g3qF{position:absolute;right:14px;bottom:16px;z-index:2;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s}"+
 ".g3qF svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}"+
@@ -72,9 +76,17 @@ function roomHTML(){
       '<span class="g3qT"><span>'+esc(it.name)+'</span><small>'+who+" · "+st+'</small></span><b class="g3qGo'+(r.j3?"":" w")+'">'+(r.j3?"들어가기":"관전")+'</b></a>';
   }).join("");
 }
+var QM=!(window.G3NET&&window.G3NET.Q&&window.G3NET.Q.has("nodb"));
+function qmHTML(){
+  if(!QM)return "";
+  var w=0;Object.keys(live).forEach(function(k){if(IT[k])w+=(live[k]&&live[k].wait)||0;});
+  return '<button type="button" class="g3qC g3qR g3qM" data-g3qm="1" title="기다리는 방에 바로 들어가요. 없으면 새 방을 만들어 기다려요.">'+
+    '<i class="g3qA" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></i>'+
+    '<span class="g3qT"><span>빠른 매칭</span><small>'+(w?"지금 "+w+"명 대기":"빈 방 찾아 들어가기")+'</small></span></button>';
+}
 function row(id,label,html){return html?'<div class="g3qRow" id="'+id+'"><span class="g3qL">'+label+'</span><div class="g3qS">'+html+'</div></div>':"";}
 function paint(){
-  var h=row("g3qMine","내 게임",mine())+row("g3qRooms","열린 방",roomHTML());
+  var h=row("g3qMine","내 게임",mine())+row("g3qRooms","같이 하기",qmHTML()+roomHTML());
   if(box._h===h)return;box._h=h;box.innerHTML=h;box.hidden=!h;
 }
 
