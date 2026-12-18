@@ -40,7 +40,7 @@ function start(){
   var iv=setInterval(chk,250);chk();
   /* 별명이 비었을 때 막기 */
   document.addEventListener("click",function(e){
-    var b=e.target.closest("#bMake,#bJoin,#bSolo,#rooms [data-code]");if(!b||inp.disabled) return;
+    var b=e.target.closest("#bMake,#bQuick,#bJoin,#bSolo,#rooms [data-code]");if(!b||inp.disabled) return;
     if(!inp.value.trim()){e.preventDefault();e.stopImmediatePropagation();bad("별명을 먼저 적어 주세요. 방에서 다른 사람에게 이 이름으로 보여요.");}
   },true);
   /* 게임 알림에 별명 문제가 나오면 칸 강조 */
