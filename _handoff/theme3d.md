@@ -46,3 +46,6 @@
   - 시험: `G3TH3D.fly()` 로 바로 한 번, `G3TH3D.fly("dragon",0,0)` 은 화면 가운데 붙잡아 둠(모양 확인용). `G3TH3D.stat()` 에 fly·band·sig.
   - 벚꽃·가을은 13초마다 4초쯤 바람이 불어 꽃잎·낙엽이 옆으로 쓸림(셰이더 uG). 깜빡임 없음.
 - 새 테마를 더하면: sig·fly 도 고르고, 없는 모양은 B·AN·FL 표에 더할 것.
+
+## 첫 로딩 (12-18, PWA 작업 _handoff/pwa.md)
+- `loungeth.js`: 저장한 테마(`g3-th3d`)도 `?theme=` 도 없으면 `theme3d.js` 를 바로 안 받고 첫 화면 load 뒤 쉬는 시간(requestIdleCallback, 최대 2.5초)에 받음. 테마를 장착하면(`g3theme` 이벤트) 바로 받음.
