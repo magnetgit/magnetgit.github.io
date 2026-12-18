@@ -143,7 +143,7 @@ function ptsRows(pt){
   if(pt.g3_games)r.push(["3D 게임 대전",n(pt.g3_games)+"판",n(pt.g3_win_pts)]);
   r.push(["매일 첫 판","",n(pt.daily_pts)],["봇전","",n(pt.bot_pts)+n(pt.oc_bot_pts)+n(pt.tg_bot_pts)+n(pt.g3_bot_pts)]);
   if(pt.rg_pts)r.push(["요트 로그라이크","",n(pt.rg_pts)]);if(pt.q_pts)r.push(["퀘스트","",n(pt.q_pts)]);if(pt.rk_pts)r.push(["순위 보상","",n(pt.rk_pts)]);
-  if(pt.ach_pts)r.push(["업적","",n(pt.ach_pts)]);if(pt.att_days)r.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.lv_pts)r.push(["레벨 보상","",n(pt.lv_pts)]);
+  if(pt.ach_pts)r.push(["업적","",n(pt.ach_pts)]);if(pt.att_days)r.push(["출석",pt.att_days+"일",n(pt.att_pts)]);if(pt.att_day_pts)r.push(["매일 출석","",n(pt.att_day_pts)]);if(pt.ls_pts)r.push(["주간·시즌 보상","",n(pt.ls_pts)]);if(pt.lv_pts)r.push(["레벨 보상","",n(pt.lv_pts)]);
   if(pt.spent)r.push(["상점에서 사용","",-pt.spent]);
   return '<table class="sheet"><tbody>'+r.map(function(x){return '<tr><td style="text-align:left">'+x[0]+(x[1]?' <small class="dim">'+x[1]+'</small>':'')+'</td><td class="num">'+(x[2]<0?"":"+")+x[2]+'P</td></tr>';}).join("")+'</tbody></table>';
 }
@@ -186,6 +186,7 @@ function myAch(p){
     p.innerHTML=h;
   }).catch(function(){p.innerHTML=note("업적을 불러오지 못했어요. 잠시 후 다시 해 주세요.");});
 }
+var LS_ATT=5;   /* 매일 출석 포인트: 서버 _ls_cfg() 의 att 와 같게(g3-21) */
 function attBonusAt(n){var m={3:30,7:70,15:150,30:300,50:400,100:800};return m[n]||(n>100&&n%50===0?400:0);}
 function attNext(n){for(var x=n+1;x<n+60;x++)if(attBonusAt(x))return x;return 0;}
 function myAtt(p){
@@ -198,7 +199,7 @@ function myAtt(p){
     p.innerHTML='<div class="g3aQh"><b>누적 출석 '+n+'일</b>'+(nx?'<small class="dim">'+(nx-n)+'일 더 오면 +'+attBonusAt(nx)+'P 보너스</small>':'')+'</div>'+
       '<div class="g3myCal"><div class="g3myCm">'+M+'월</div>'+["일","월","화","수","목","금","토"].map(function(x){return '<em>'+x+'</em>';}).join("")+cal+'</div>'+
       '<div class="g3myMs">'+[3,7,15,30,50,100,150,200].map(function(x){return '<span class="'+(n>=x?"got":"")+'">'+x+'일<b>+'+attBonusAt(x)+'P</b></span>';}).join("")+'</div>'+
-      note("로그인하고 들어오면 하루 한 번 자동으로 출석돼요. 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요. 100일 뒤로는 50일마다 +400P예요.");
+      note("로그인하고 들어오면 하루 한 번 자동으로 출석되고, 그날 +"+LS_ATT+"P를 받아요. 위의 보너스는 연속이 아니라 누적이라 빠진 날이 있어도 괜찮아요. 100일 뒤로는 50일마다 +400P예요.");
   }).catch(function(){p.innerHTML=note("출석 기록을 불러오지 못했어요.");});
 }
 function vSay(t,k){
@@ -283,7 +284,7 @@ function shopDraw(){
   var D=window.G3DECO,bal=SH.pts?+SH.pts.balance||0:0,cur=SH.eq[SHC[SH.kind]]||null,nm=acc&&acc.name||(o.nick&&o.nick())||"닉네임";
   P.innerHTML=!acc?'<span class="dim">로그인하면 포인트로 사고 장착할 수 있어요.</span> <button class="btn sm pri" data-a2="login">로그인 / 가입</button>':SH.pts?'내 포인트 <b>'+bal+'P</b>':'<span class="dim">포인트를 불러오지 못했어요.</span>';
   Array.prototype.forEach.call(document.querySelectorAll("#g3sTabs [data-k]"),function(x){x.classList.toggle("on",x.dataset.k===SH.kind);});
-  var list=(SH.items||[]).filter(function(it){return it.kind===SH.kind;});
+  var list=(SH.items||[]).filter(function(it){return it.kind===SH.kind&&!(it.data&&it.data.ss&&!SH.owned[it.id]);});   /* 시즌 칭호는 받은 사람에게만 */
   if(!list.length){L.innerHTML=note("아직 상품이 없어요.");return;}
   L.innerHTML=list.map(function(it){
     var d=it.data||{},own=!!SH.owned[it.id],on=cur===it.id,lv=+d.lv||0,rg=+d.rg||0,ach=typeof d.ach==="string"&&d.ach,tr=tierOf(it),price=+it.price||0,btn,tag;
@@ -326,13 +327,28 @@ function shopLink(){
 }
 
 /* ── 순위: 게임마다 1등 횟수 ── */
-var RK={g:null,p:"week"},PER={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
+var RK={g:null,p:"week",m:null},RKM={week:"주간 랭킹",season:"시즌",game:"게임별"},PER={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
+/* 라운지 전체 주간 랭킹·시즌은 lrank.js(처음 열 때 불러옴) */
+function lrGo(f){if(window.G3LRANK){f(window.G3LRANK);return;}if(NODB)return;var s=document.getElementById("g3lrJs");
+  if(!s){s=document.createElement("script");s.id="g3lrJs";s.src=BASE+"lrank.js?v="+VER;document.head.appendChild(s);}
+  s.addEventListener("load",function(){if(window.G3LRANK)f(window.G3LRANK);});}
 function openRank(){
   if(!RK.g) RK.g=GN[o.game]?o.game:"yacht";
-  var b=pop("순위",'<div class="g3aTabs">'+Object.keys(GN).map(function(g){return '<button class="btn sm'+(RK.g===g?" pri":"")+'" data-g="'+g+'">'+GN[g]+'</button>';}).join("")+'</div>'+
+  if(!RK.m) RK.m=GN[o.game]?"game":"week";
+  var top='<div class="seg">'+Object.keys(RKM).map(function(m){return '<button data-m="'+m+'"'+(RK.m===m?' class="on"':'')+'>'+RKM[m]+'</button>';}).join("")+'</div>';
+  if(RK.m!=="game"){
+    var lb=pop("순위",top+'<div class="sheetwrap" id="g3aRk" style="margin-top:8px;min-height:120px">'+note("불러오는 중…")+'</div>');
+    lb.onclick=function(e){var f=e.target.closest("[data-fadd],[data-facc]");if(f){f.disabled=true;var u=f.dataset.fadd||f.dataset.facc;(f.dataset.fadd?frRequest(u):frRespond(u,true)).then(function(){if(f.isConnected)f.outerHTML=addBtn(u);});return;}
+      var x=e.target.closest("[data-m]");if(x){RK.m=x.dataset.m;openRank();}};
+    var m=RK.m,el=lb.querySelector("#g3aRk");RK.re=null;
+    if(NODB){el.innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
+    lrGo(function(L){if(RK.m===m&&el.isConnected)RK.re=L.draw(el,m,{dn:dn,addBtn:addBtn,uid:acc&&acc.uid});});
+    return;
+  }
+  var b=pop("순위",top+'<div class="g3aTabs" style="margin-top:8px">'+Object.keys(GN).map(function(g){return '<button class="btn sm'+(RK.g===g?" pri":"")+'" data-g="'+g+'">'+GN[g]+'</button>';}).join("")+'</div>'+
     '<div class="seg" style="margin-top:6px">'+Object.keys(PER).map(function(p){return '<button data-p="'+p+'"'+(RK.p===p?' class="on"':'')+'>'+PER[p]+'</button>';}).join("")+'</div><div class="sheetwrap" id="g3aRk" style="margin-top:8px;min-height:120px">'+note("불러오는 중…")+'</div>');
   b.onclick=function(e){var f=e.target.closest("[data-fadd],[data-facc]");if(f){f.disabled=true;var u=f.dataset.fadd||f.dataset.facc;(f.dataset.fadd?frRequest(u):frRespond(u,true)).then(function(){if(f.isConnected)f.outerHTML=addBtn(u);});return;}
-    var x=e.target.closest("[data-g],[data-p]");if(!x)return;if(x.dataset.g)RK.g=x.dataset.g;else RK.p=x.dataset.p;openRank();};
+    var x=e.target.closest("[data-g],[data-p],[data-m]");if(!x)return;if(x.dataset.m)RK.m=x.dataset.m;else if(x.dataset.g)RK.g=x.dataset.g;else RK.p=x.dataset.p;openRank();};
   var g=RK.g,p=RK.p,el=b.querySelector("#g3aRk");
   if(NODB){el.innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
   (g==="yacht"?rpc("leaderboard",{period:p}):g==="onecard"?rpc("oc_leaderboard",{period:p}):rpc("g3_rank_board",{p_game:g,p_period:p,p_friends:false})).then(function(a){var D=window.G3DECO;return D&&D.prep&&Array.isArray(a)?D.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}).then(function(a){
@@ -366,7 +382,10 @@ function load(){
 var attKey=null;
 function attend(){
   if(!acc||document.hidden) return;var k=acc.uid+":"+kst();if(attKey===k) return;attKey=k;
-  rpc("attend").then(function(d){if(d&&d.new)say(d.bonus>0?"누적 출석 "+d.days+"일! +"+d.bonus+"P":"출석 "+d.days+"일째예요!");},function(){attKey=null;});
+  rpc("attend").then(function(d){
+    if(d&&(d.new||+d.day_pts>0)){var dp=+d.day_pts||0;say((dp?"출석 +"+dp+"P":"출석")+(d.bonus>0?" · 누적 "+d.days+"일 보너스 +"+d.bonus+"P":" · "+d.days+"일째"));}
+    setTimeout(function(){lrGo(function(L){L.claim(say);});},d&&d.new?3500:0);   /* 지난 주·시즌 보상(출석 알림과 겹치지 않게 조금 뒤) */
+  },function(){attKey=null;});
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(attend,800);});
 
