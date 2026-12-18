@@ -1,5 +1,7 @@
 # 첫 화면 바로가기 줄 인계 (내 게임·열린 방, 2026-12-18)
 
+> 12-18 빠른 매칭: 둘째 줄 이름이 "같이 하기"로 바뀌고 맨 앞에 "빠른 매칭" 칩이 생김 → `_handoff/quickmatch.md`.
+
 ## 지금 상태
 - 브랜치 `claude/lounge-quick`. 미리보기판(`pv3-f50e67874c58/lounge/`)에만 넣음. 정식판(루트 `index.html`·`g3kit/quick.js`)도 12-18 수한님 "다 올려"로 공개(브랜치 `claude/lounge-quick-live`, ?v `1218-qk-live`, news12-live). 실제 브라우저 화면 시험은 수한님 말씀대로 생략.
 - 새 공용 파일 `g3kit/quick.js`(루트에 올릴 때 같은 파일 복사). 첫 화면 `.lead` 와 `.games` 사이 `<div id="g3quick" hidden></div>`, 계정 줄 스크립트들 뒤에 `quick.js`.
