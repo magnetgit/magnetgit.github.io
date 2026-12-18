@@ -15,7 +15,7 @@ PRI = (".html", ".js", ".css", ".json")
 
 
 def git(*a):
-    return subprocess.run(["git", *a], capture_output=True).stdout
+    return subprocess.run(["git", "-c", "core.quotePath=false", *a], capture_output=True).stdout
 
 
 def public(p):
