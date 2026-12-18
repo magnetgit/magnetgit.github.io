@@ -57,6 +57,12 @@
 #g3fPop{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel,#1c2530);color:var(--ink,#eef);border:1px solid var(--acc,#f2b63c);border-radius:12px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px;transition:opacity .5s}
 #g3fPop span{flex:1}#g3fPop.out{opacity:0}
 .g3fN small.g3fWhy{color:var(--dim);font-size:11px;white-space:normal}.g3fB .btn:disabled{opacity:.4;cursor:default}
+/* 방 초대 (acct.js invPopup·invBtnTick·frRender) */
+#g3iPop{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel,#1c2530);color:var(--ink,#eef);border:1px solid var(--acc,#f2b63c);border-radius:12px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px;transition:opacity .5s}
+#g3iPop span{flex:1;min-width:0}#g3iPop .btn{flex:none}#g3iPop.out{opacity:0}
+#g3iBtn{position:fixed;right:84px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;appearance:none;border:1px solid var(--acc,#f2b63c);background:rgba(16,22,30,.92);color:var(--ink,#eef);border-radius:999px;padding:0 14px;height:44px;font:700 14px var(--f,system-ui);cursor:pointer}
+#g3iBtn[hidden]{display:none}#g3iBtn:disabled{opacity:.45;cursor:default}
+.g3iTip{margin:6px 2px 2px;padding:7px 10px;border-radius:10px;background:rgba(242,182,60,.1);border:1px solid rgba(242,182,60,.35);font-size:12.5px;line-height:1.45}.g3iTip.no{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--dim)}
 
 /* 관리자 이용 통계 */
 .g3uW{overflow-x:auto}.g3uT{border-collapse:collapse;font-size:12px;width:100%}.g3uT th,.g3uT td{padding:4px 6px;border-bottom:1px solid var(--line,#3a2c22);text-align:left;white-space:nowrap}.g3uT th{color:var(--dim,#a99)}
@@ -162,3 +168,7 @@ button.g3mGo{border:0;font:inherit;cursor:pointer}
 /* 퀘스트 모두 받기 줄 (12-18) */
 .g3aQall{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--acc);border-radius:10px;background:rgba(255,255,255,.05);font-size:13px}
 .g3aQall span{min-width:0}.g3aQall .btn{flex:none}
+/* 로그아웃: 계정 줄 이름 옆 링크 줄 끝에 작은 테두리 단추로 (12-18, 설정 탭 맨 아래에만 있어 찾기 어려웠음) */
+.g3aLinks .g3aOut{color:var(--ink);opacity:.85;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 9px;line-height:1.6}
+.g3aLinks .g3aOut:hover,.g3aLinks .g3aOut:focus-visible{opacity:1;border-color:var(--dim)}
+@media (max-width:420px){.g3aLinks{gap:8px}}
