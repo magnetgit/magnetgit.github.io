@@ -40,3 +40,11 @@ body.playing #g3cFloat{bottom:calc(132px + env(safe-area-inset-bottom))}
 .stkw svg.stk{width:92px;height:auto;display:block;margin-top:4px}
 .stkpop .stkb{font-size:11.5px;padding:3px 7px}
 .g3c-bub .stkw svg.stk,.g3c-ln .stkw svg.stk{width:70px}
+/* 이름 메뉴: 방 초대·친구 추가·신고 (chat.js menuOpen) */
+#g3cMenu{position:absolute;z-index:3;min-width:180px;max-width:min(260px,calc(100% - 16px));box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:8px;background:#1b2430;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#g3cMenu .g3c-mn{font-size:13px;padding:0 2px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#g3cMenu button{appearance:none;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:8px;padding:8px 10px;font:600 13px var(--f);cursor:pointer}
+#g3cMenu button[data-k="inv"]:not(:disabled){border-color:var(--acc,#f2b63c);background:rgba(242,182,60,.14)}
+#g3cMenu button:disabled{opacity:.45;cursor:default}
+#g3cMenu .g3c-mrep{color:#f2a1a1}#g3cMenu .g3c-mx{background:none;color:var(--dim,#9aa);text-align:center}
+#g3cMenu small{font-size:11.5px;color:var(--dim,#9aa);padding:0 2px;line-height:1.4}
