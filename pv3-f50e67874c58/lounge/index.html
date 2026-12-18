@@ -77,6 +77,7 @@ html.lth .game{background:color-mix(in srgb,var(--panel) 90%,transparent)}
   <h1>게임 라운지</h1>
   <div id="acctMount"></div>
   <p class="lead">가입 없이 바로, 친구들과 같이 하는 테이블 게임. 하고 싶은 게임을 골라 주세요.</p>
+  <div id="g3quick" hidden></div>
   <div class="games">
     <a class="game" href="../yacht/" data-pv data-live="yacht">
       <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
@@ -481,8 +482,9 @@ window.G3ACCT.onLive(function(r){
   });
 });
 })();</script>
+<script src="../g3kit/quick.js?v=1218-qk"></script>
 <div id="lgMsg" hidden></div>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1218-news11"></script>
+<script src="../g3kit/news.js?v=1218-news12"></script>
 <script>/* NEW 배지: 출시일(한국 시간)부터 7일이 지나면 숨김 */document.querySelectorAll(".new[data-new]").forEach(function(e){if(Date.now()>=Date.parse(e.dataset.new+"T00:00:00+09:00")+7*864e5)e.remove()});</script>
 </body></html>
