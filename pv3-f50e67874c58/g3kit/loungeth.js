@@ -18,11 +18,14 @@ var VAR={bg:"--bg",accent:"--accent",brass:"--brass",felt:"--felt",felt2:"--felt
 function loadYT(cb){
   if(window.YTHEME)return cb();
   S.q.push(cb);if(S.busy)return;S.busy=true;
-  var s=document.createElement("script");s.src=me.replace(/g3kit\/loungeth\.js.*$/,"yacht/theme.js?v=1218-lsc");
+  var s=document.createElement("script");s.src=me.replace(/g3kit\/loungeth\.js.*$/,"yacht/theme.js?v=1218-p3d");
   s.onload=function(){S.busy=false;var q=S.q;S.q=[];q.forEach(function(f){try{f();}catch(e){}});};
   s.onerror=function(){S.busy=false;S.q=[];};
   document.head.appendChild(s);
 }
+/* 3D 풍경(pano3d.js): 그 테마의 3D 장면이 있으면 2D 그림 대신. 불러오지 못하면(오래된 기기 등) 2D 그림 그대로 */
+var PANO=me.replace(/loungeth\.js.*$/,"pano3d.js?v=1218-p3d");
+function loadPano(){if(!S.pano)S.pano=import(PANO).then(function(){return window.G3PANO;},function(){return null;});return S.pano;}
 function css(o){var a=[];for(var k in VAR)if(o[k])a.push(VAR[k]+":"+o[k]);return a.join(";");}
 function colors(c){
   var st=document.getElementById("g3lthc");
@@ -41,13 +44,18 @@ function scene(on){
 }
 function apply(k){
   if(k===S.cur)return;S.cur=k;
-  if(!k){if(window.YTHEME)YTHEME.apply("");scene(false);colors(null);return;}
+  if(!k){if(window.G3PANO)G3PANO.apply("");if(window.YTHEME)YTHEME.apply("");scene(false);colors(null);return;}
   loadYT(function(){
     if(S.cur!==k)return;
     var info=YTHEME.info(k)||{};
-    var hasScene=YTHEME.apply(info.scene?k:"");
-    scene(hasScene);
-    colors(!hasScene&&info.col?info.col:null);
+    if(!info.scene){if(window.G3PANO)G3PANO.apply("");YTHEME.apply("");scene(false);colors(info.col||null);return;}
+    loadPano().then(function(P){
+      if(S.cur!==k)return;
+      var three=!!(P&&P.has(k));
+      if(three){YTHEME.apply(k,{noScene:true});three=P.apply(k);}
+      if(!three){if(P)P.apply("");YTHEME.apply(k);}
+      scene(true);colors(null);
+    });
   });
 }
 function check(){apply(window.G3TH3D&&G3TH3D.key()||"");}

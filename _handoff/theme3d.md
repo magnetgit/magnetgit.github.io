@@ -49,3 +49,10 @@
 
 ## 첫 로딩 (12-18, PWA 작업 _handoff/pwa.md)
 - `loungeth.js`: 저장한 테마(`g3-th3d`)도 `?theme=` 도 없으면 `theme3d.js` 를 바로 안 받고 첫 화면 load 뒤 쉬는 시간(requestIdleCallback, 최대 2.5초)에 받음. 테마를 장착하면(`g3theme` 이벤트) 바로 받음.
+
+## 2D 테마 그림 → 3D 풍경 (12-18, 미리보기, 사용자 "그 2d 화면을 3d로 좀 더 디테일을 넣어서" / "최대한 디테일을 살려서")
+- 새 파일 `pv3-f50e67874c58/g3kit/pano3d.js` (`window.G3PANO`: has·apply·keys·seek). 요트 시절 2D 장면 27종(yacht/theme.js SCENES)을 같은 구도·요소로 3D 로 다시 만듦.
+- 쓰는 곳: 라운지 첫 화면 배경(`loungeth.js` 가 장면 테마면 pano3d 를 불러 씀, 색·글꼴은 `YTHEME.apply(k,{noScene:true})`), 3D 요트 판 뒤 배경(`yacht/game.js` siteApply). pano3d 에 없는 키이거나 불러오기 실패면 예전 2D 그림 그대로.
+- 규칙: 번쩍임 없음(빛은 모두 천천히 숨 쉼), 30fps 상한·게임 중 15fps·숨은 탭 멈춤·움직임 줄이기 설정이면 한 장만. 카메라는 모든 장면 공통이고 실내(당구장·카지노·공방·거실·오락실·체육관)만 `F.cam` 으로 조금 높임.
+- 시험(이 클라우드, swiftshader): 27종 × PC 1280×800·390×844 세로·844×390 가로 그림 확인, 콘솔 오류 없음, 그리기 호출 7~217회·삼각형 0~83k. 라운지(?nodb&theme=steam 등)·요트(?nodb&site=casino) 실제 페이지에서 확인.
+- 남은 일 / 확인 못 한 것: 실제 휴대폰 GPU 에서 프레임(이 컨테이너는 소프트웨어 그리기라 숫자가 의미 없음) — 사용자 PC·휴대폰에서 미리보기로 볼 것. 정식 공개(루트 g3kit 복사, 루트 loungeth·yacht ?v -live)는 사용자 승인 뒤.
