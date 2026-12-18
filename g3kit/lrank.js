@@ -49,11 +49,11 @@ function draw(el,kind,opt){
       h+='<div class="g3lr-sub"><button class="btn sm'+(k==="week"?" pri":"")+'" data-lk="week">이번 주</button><button class="btn sm'+(k==="lastweek"?" pri":"")+'" data-lk="lastweek">지난주</button></div>';
       h+='<div class="g3lr-hd"><b>'+(k==="week"?"이번 주":"지난주")+' '+md(d.start)+'~'+md(d.end)+'</b><small>'+(+d.players||0)+'명 · 한 판 1점, 1등 +2점</small></div>';
       if(k==="week") h+='<div class="g3lr-me">'+(me?'내 순위 <b>'+me.rank+'위</b> · '+me.score+'점 <small class="dim">('+me.games+'판 · 1등 '+me.wins+'번)</small>'+(pay?'<br><small class="dim">지금 순위면 보상 +'+wkPts(cfg,me.rank)+'P</small>':'')
-        :'<small class="dim">이번 주 기록이 아직 없어요. 로그인한 사람과 온라인으로 한 판 하면 들어가요.</small>')+'</div>';
+        :'<small class="dim">'+(uid?'이번 주 기록이 아직 없어요. 로그인한 사람과 온라인으로 한 판 하면 들어가요.':'로그인하면 내 순위가 여기 보여요.')+'</small>')+'</div>';
     }else{
       var sc=me?+me.score:0,top=(cfg.tiers||[]).slice(-1)[0],mx=top?Math.max(+top.at*1.15,sc):1,cur=tierOf(cfg,sc),nx=(cfg.tiers||[]).filter(function(t){return +t.at>sc;})[0],left=dleft(d.end,d.today);
       h+='<div class="g3lr-hd"><b>시즌 '+d.season+' · '+md(d.start)+'~'+md(d.end)+'</b><small>'+(left>0?left+'일 남음':'오늘 끝나요')+' · '+(+d.players||0)+'명</small></div>';
-      h+='<div class="g3lr-me">'+(me?'내 점수 <b>'+sc+'점</b> · '+me.rank+'위'+(cur?' <span class="g3lr-t '+cur.k+'">'+esc(cur.n)+'</span>':''):'<small class="dim">이번 시즌 기록이 아직 없어요.</small>')+
+      h+='<div class="g3lr-me">'+(me?'내 점수 <b>'+sc+'점</b> · '+me.rank+'위'+(cur?' <span class="g3lr-t '+cur.k+'">'+esc(cur.n)+'</span>':''):'<small class="dim">'+(uid?'이번 시즌 기록이 아직 없어요.':'로그인하면 내 점수가 여기 보여요.')+'</small>')+
         (nx?'<br><small class="dim">'+esc(nx.n)+'까지 '+(+nx.at-sc)+'점</small>':me?'<br><small class="dim">가장 높은 단계예요. 1위면 챔피언 칭호도 받아요.</small>':'')+
         '<div class="g3lr-bar"><i style="width:'+Math.min(100,sc*100/mx).toFixed(1)+'%"></i>'+(cfg.tiers||[]).map(function(t){return '<em style="left:'+(+t.at*100/mx).toFixed(1)+'%"><span>'+esc(t.n)+'</span></em>';}).join("")+'</div></div>';
       h+='<div class="g3lr-tr">'+(cfg.tiers||[]).map(function(t){return '<span class="'+(sc>=+t.at?"got":"")+'"><b>'+esc(t.n)+' '+t.at+'점</b>'+(+t.pts?'+'+t.pts+'P':'')+(t.title?(+t.pts?' · ':'')+'칭호':'')+'</span>';}).join("")+
