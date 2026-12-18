@@ -57,3 +57,6 @@ table.sheet td.void{color:#e0706a}
    늦게 끼어든 줄 때문에 상자가 커지며 움직여 보이지 않게. net.js 를 못 받아도 3초 뒤에는 보임 */
 html:not(.g3rdy) #home .panel{visibility:hidden;animation:g3show 0s linear 3s forwards}
 @keyframes g3show{to{visibility:visible}}
+/* 휴대폰(좁은 화면, 12-18): 오른쪽 아래에 떠 있는 채팅·친구 초대 단추가 창 맨 아래 칸(시작·나가기 등)을
+   가리지 않게, 창을 그 단추 높이만큼 위로 띄움. 넓은 화면에선 창이 가운데라 겹치지 않아 그대로 */
+@media (max-width:799px){.scr{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
