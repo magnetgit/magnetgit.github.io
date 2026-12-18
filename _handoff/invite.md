@@ -14,7 +14,7 @@
 - 비공개 방도 코드로 들어갈 수 있어 초대가 됨. 시작된 뒤 들어가면 그 게임의 원래 규칙대로(대개 관전).
 
 ## 파일
-- pv3: `g3kit/acct.js`(INV 묶음·친구 창·창구 `G3ACCT.inv/fr/add`), `g3kit/acct.css`(#g3iPop·#g3iBtn·.g3iTip), `g3kit/chat.js`(menuOpen), `g3kit/chat.css`(#g3cMenu), `g3kit/news.json`. 모든 pv3 페이지 `acct/chat ?v=1218-inv`, `news.js?v=1218-news10`.
+- pv3: `g3kit/acct.js`(INV 묶음·친구 창·창구 `G3ACCT.inv/fr/add`), `g3kit/acct.css`(#g3iPop·#g3iBtn·.g3iTip), `g3kit/chat.js`(menuOpen), `g3kit/chat.css`(#g3cMenu), `g3kit/news.json`. 모든 pv3 페이지 `acct ?v=1218-qinv`(퀘스트 모두 받기와 합친 판), `chat ?v=1218-inv`, `news.js?v=1218-news11`.
 - 정식 반영 때: 같은 바뀐 부분을 루트 g3kit 에 옮김(루트 acct.js 는 블랙잭·홀덤 목록만 pv3 와 다름 — 그 줄은 건드리지 말 것), 루트 news.json 맨 위에 같은 줄, 루트 페이지 ?v `…-live`.
 
 ## 확인한 것 (2026-12-18)
