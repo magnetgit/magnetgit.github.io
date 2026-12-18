@@ -1,7 +1,7 @@
 # 첫 화면 바로가기 줄 인계 (내 게임·열린 방, 2026-12-18)
 
 ## 지금 상태
-- 브랜치 `claude/lounge-quick`. 미리보기판(`pv3-f50e67874c58/lounge/`)에만 넣음. 정식판(루트 `index.html`)은 수한님 허락 뒤.
+- 브랜치 `claude/lounge-quick`. 미리보기판(`pv3-f50e67874c58/lounge/`)에만 넣음. 정식판(루트 `index.html`·`g3kit/quick.js`)도 12-18 수한님 "다 올려"로 공개(브랜치 `claude/lounge-quick-live`, ?v `1218-qk-live`, news12-live). 실제 브라우저 화면 시험은 수한님 말씀대로 생략.
 - 새 공용 파일 `g3kit/quick.js`(루트에 올릴 때 같은 파일 복사). 첫 화면 `.lead` 와 `.games` 사이 `<div id="g3quick" hidden></div>`, 계정 줄 스크립트들 뒤에 `quick.js`.
 - 줄 두 개, 비어 있으면 안 보임:
   - 내 게임: 즐겨찾기(★, 넣은 순서) 다음 최근 고른 게임 4개. 이 기기 localStorage `g3-fav`·`g3-recent`(카드 data-live 키). 최근은 첫 화면에서 누른 카드·바로가기만 기록.
@@ -20,4 +20,3 @@
 ## 남은 일 / 확인 못 한 것
 - 실제 브라우저 화면(PC 1280·390px 세로·가로, 어두운 화면, 테마 켠 화면): 이 클라우드엔 크롬이 없음 → PC 세션 Playwright 나 합친 뒤 미리보기 주소에서.
 - 실제 공개방이 열린 방 줄에 뜨는지(로그인한 zz 계정 두 개로).
-- 정식 공개: 루트 `g3kit/quick.js` 복사, 루트 `index.html` 에 같은 두 줄(`?v=…-live`), 루트 news.json 같은 줄 + 루트 news.js ?v.
