@@ -26,6 +26,7 @@ body.playing #msg{bottom:calc(100px + env(safe-area-inset-bottom));pointer-event
 .cd.capno{outline:3px dashed rgba(255,255,255,.8);outline-offset:3px}
 #board .slot.capno{border-color:rgba(255,255,255,.7)}
 #fTurn{font-size:14px;font-weight:700;text-align:center;min-height:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%;pointer-events:auto}
+#fTurn b.stuck{color:#ffb36b}
 #fTimer{width:min(300px,76%);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 #fTimer span{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;transition:transform .25s linear}
 #fTimer.low span{background:#ff7b6e}
@@ -92,3 +93,12 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (max-width:520px){.hmL{display:none}}
 @media (min-width:700px){.chips{grid-template-columns:repeat(8,1fr);max-width:980px;margin-left:auto;margin-right:auto}}
 @media (max-height:520px){.chip{height:30px}.chip .bar{display:none}#hud>.bar{min-height:30px}}
+/* 아래 오른쪽 채팅 단추(높이 44px, 바닥에서 14px)가 마지막 방 줄의 관전 단추를 가리지 않게 방 목록 아래를 비움 */
+#rooms::after{content:"";display:block;height:52px}
+
+/* 원카드 쪽 카드 앞면(바탕 그림은 OCARD)·네 가지 색·빛 글씨, 상점 작은 그림 */
+body[data-four] .cd .k0{color:#1d8a4a}body[data-four] .cd .k1{color:#1f6fd1}
+body[data-glow] .cd .r,body[data-glow] .cd .big{text-shadow:0 0 6px currentColor}
+.lkList img.th{width:80px;height:56px;display:block}
+.lkList span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkList small{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

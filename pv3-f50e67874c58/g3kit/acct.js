@@ -14,8 +14,8 @@ var o={},acc=null,me={},box=null,ov=null,busy=false;
 var SNAP="g3-acct-snap",pre=null,LD=false;
 function snapRead(){if(NODB||!lsGet("yd-auth"))return null;try{var x=JSON.parse(lsGet(SNAP)||"null");return x&&typeof x.uid==="string"&&x.me?x:null;}catch(e){return null;}}
 function snapSave(){if(!acc)return;lsSet(SNAP,JSON.stringify({uid:acc.uid,name:acc.name||"",me:{username:me.username,level:me.level,wins:me.wins,admin:me.admin,admN:me.admN,qleft:me.qleft,frN:me.frN}}));}
-var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀"};
-var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",carom:"../carom/",ludo:"../ludo/",darts:"../darts/",yut:"../yut/",hockey:"../hockey/",tabletennis:"../tabletennis/",freecell:"../freecell/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1"};
+var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",blackjack:"블랙잭",holdem:"텍사스 홀덤"};
+var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",carom:"../carom/",ludo:"../ludo/",darts:"../darts/",yut:"../yut/",hockey:"../hockey/",tabletennis:"../tabletennis/",freecell:"../freecell/",spider:"../spider/",mines:"../mines/",alkkagi:"../alkkagi/",omok:"../omok/",curling:"../curling/",quiz:"../quiz/",blackjack:"../blackjack/",holdem:"../holdem/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1"};
 var QGO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a||{});}).then(function(r){if(r.error)throw r.error;return r.data;});}
@@ -134,7 +134,7 @@ function ptsRows(pt){
   return '<table class="sheet"><tbody>'+r.map(function(x){return '<tr><td style="text-align:left">'+x[0]+(x[1]?' <small class="dim">'+x[1]+'</small>':'')+'</td><td class="num">'+(x[2]<0?"":"+")+x[2]+'P</td></tr>';}).join("")+'</tbody></table>';
 }
 /* ── 게임별 전적 (서버 game_record): 승 = 1등. 대전(사람끼리) + 봇전을 합쳐 판·승·승률. 항해는 승패가 없어 출항 수·최고 스테이지 ── */
-var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구",1],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
+var RECG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구",1],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],["spider","스파이더"],["mines","지뢰찾기 대전"],["omok","오목"],["alkkagi","알까기",1],["curling","컬링"],["quiz","퀴즈쇼"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
 function pct(w,n){return n?Math.round(w*100/n)+"%":"-";}
 function recOf(gr,k){if(k==="raid"){var r=gr.raid||{};return {mg:+r.runs||0,mw:+r.wins||0,bg:0,bw:0};}var x=(gr.games||{})[k]||{};return {mg:+x.mg||0,mw:+x.mw||0,bg:+x.bg||0,bw:+x.bw||0};}
 function recTot(gr){var w=0,n=0;RECG.forEach(function(g){var x=recOf(gr,g[0]);w+=x.mw+x.bw;n+=x.mg+x.bg;});return {w:w,n:n};}
@@ -150,7 +150,7 @@ function recTable(gr){
 var MYT=[["rec","전적"],["ach","업적"],["att","출석"],["set","설정"]];
 var TTSV={basic:{n:"기본",p:1,r:1},low:{n:"낮고 굵은 목소리",p:.6,r:.95,g:"m"},high:{n:"높고 맑은 목소리",p:1.45,r:1.05,g:"f"},fast:{n:"빠른 말투",p:1.05,r:1.45},slow:{n:"느긋한 말투",p:.95,r:.78},
   anchor:{n:"아나운서",p:1,r:1.12,g:"f"},kid:{n:"아이",p:1.9,r:1.15,g:"f"},grandpa:{n:"할아버지",p:.45,r:.8,g:"m"},robot:{n:"로봇",p:.1,r:1.05}};
-var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구"],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
+var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구"],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],["spider","스파이더"],["mines","지뢰찾기 대전"],["omok","오목"],["alkkagi","알까기"],["curling","컬링"],["quiz","퀴즈쇼"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
 var MY={ach:null};
 function myTabs(b){
   var t=b.querySelector("[data-mytabs]");if(!t)return;
@@ -244,7 +244,7 @@ var SH={kind:"title",items:null,owned:{},eq:{},pts:null,ask:null},SHK={title:"�
 var TIER={common:"일반",rare:"고급",epic:"희귀",legend:"전설"};
 function tierOf(it){var t=it.data&&it.data.tier;if(TIER[t])return t;var p=+it.price||0;return p>=250?"legend":p>=110?"epic":p>=50?"rare":"common";}
 function openShop(){
-  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 요트 다이스 화면의 배경과 음악을 바꿔요. 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
+  var b=pop("공통 상점",'<p class="dim" style="margin:0">칭호와 닉네임 효과는 모든 게임과 첫 화면, 친구 목록, 순위, 채팅에서 내 이름에 보여요. 테마는 게임 라운지 첫 화면과 모든 3D 게임의 하늘·바닥·주변 소품, 요트 다이스의 배경과 음악을 바꿔요(내 화면에서만). 게임마다 있는 상점에는 그 게임 꾸미기만 있어요.</p>'+
     '<div class="g3sPts" id="g3sPts"></div><div class="seg" id="g3sTabs">'+Object.keys(SHK).map(function(k){return '<button data-k="'+k+'"'+(SH.kind===k?' class="on"':'')+'>'+SHK[k]+'</button>';}).join("")+'</div><div id="g3sList" class="g3sGrid">'+note("불러오는 중…")+'</div>');
   b.onclick=shopClick;SH.ask=null;
   if(NODB){b.querySelector("#g3sList").innerHTML=note("서버를 쓰지 않는 시험 주소예요.");return;}
@@ -259,6 +259,11 @@ function openShop(){
     shopDraw();
   }).catch(function(){var l=document.getElementById("g3sList");if(l)l.innerHTML=note("상점을 불러오지 못했어요. 잠시 후 다시 해 주세요.");});
 }
+/* 테마 상품 미리보기: 작은 풍경(하늘 위·지평선·바닥·떠다니는 효과 색, theme3d.js 테마 색에서 뽑음) + "모든 게임 배경" */
+var THSW={"sakura":["#9fd3ff","#fff3e6","#86c46f","#ffc2d8"],"winter":["#070d24","#3b5288","#2c3d6a","#ffffff"],"cave":["#05030c","#1d1238","#241d33","#7ef5e6"],"spring":["#6fb8ff","#f2f8e4","#8dcc6c","#ffffff"],"summer":["#2f97ff","#eaf8ff","#edd8a4","#ffffff"],"autumn":["#79abe0","#ffe6c0","#9a8a4c","#e8572a"],"halloween":["#0e0820","#552838","#2a2230","#ff9a2a"],"ocean":["#46679e","#ffe3c0","#c7b289","#ffffff"],"casino":["#160408","#621a1e","#5a0f1a","#ffd45a"],"deep":["#8ae6ff","#0b4a6e","#cdbf8c","#e6fbff"],"resort":["#28a4ff","#fff0d0","#f3e3b8","#ff6f91"],"steam":["#1c120a","#684420","#6a4a26","#d9d2c8"],"starobs":["#040920","#283a6e","#3a3f55","#ffffff"],"nova":["#04020c","#2e1048","#120a1e","#ff8ad8"],"noir":["#0a0508","#560e18","#1a0a0c","#d81e2c"],"galleon":["#3a8ee8","#eaf6ff","#6aa2c4","#ffffff"],"pirate":["#03050c","#203048","#141c2a","#ffd45a"],"blackhole":["#000000","#0a0812","#08060c","#ffb060"],"bigbang":["#14052a","#c86a6a","#1a0a2e","#ffd25a"],"volcano":["#0e0404","#8a2a0a","#1e1414","#ffb040"],"g3pub":["#120a05","#482c16","#28180c","#ffd08a"],"g3alley":["#060a1e","#363a6a","#1e2240","#fff2a0"],"g3hill":["#56b2ff","#eef8e6","#7cc062","#9ad86a"],"g3pool":["#050e0a","#183222","#1c3628","#ffe8b0"],"g3room":["#eed6b4","#fff2e0","#e6cfac","#fff6dc"],"g3rink":["#05020e","#200e3a","#0c0818","#ff4fd8"],"g3gym":["#d6c6a6","#f6ecd8","#dec698","#fff8e4"],"lavender":["#4a3488","#efeaf6","#9a86c8","#dcc8ff"],"mint":["#1a7a64","#e8f4ef","#6cbfa4","#9cebd6"],"coral":["#a8402e","#f8ece7","#d98a70","#ffc1aa"],"midnight":["#050a1a","#2c47bd","#24346e","#b9c8ff"],"mocha":["#3a2418","#f1ebe4","#a8835e","#ecc89a"]};
+function thPv(id){var c=THSW[String(id||"").replace(/^th_/,"").replace(/_/g,"")];
+  if(!c)return '<span style="display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-size:12px;opacity:.8">모든 게임 배경</span>';
+  return '<span class="g3sTh" style="--a:'+c[0]+';--b:'+c[1]+';--g:'+c[2]+';--f:'+c[3]+'"><i>모든 게임 배경</i></span>';}
 function shopDraw(){
   var L=document.getElementById("g3sList"),P=document.getElementById("g3sPts");if(!L)return;
   var D=window.G3DECO,bal=SH.pts?+SH.pts.balance||0:0,cur=SH.eq[SHC[SH.kind]]||null,nm=acc&&acc.name||(o.nick&&o.nick())||"닉네임";
@@ -268,7 +273,7 @@ function shopDraw(){
   if(!list.length){L.innerHTML=note("아직 상품이 없어요.");return;}
   L.innerHTML=list.map(function(it){
     var d=it.data||{},own=!!SH.owned[it.id],on=cur===it.id,lv=+d.lv||0,rg=+d.rg||0,ach=typeof d.ach==="string"&&d.ach,tr=tierOf(it),price=+it.price||0,btn,tag;
-    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):SH.kind==="theme"?'<span style="display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-size:12px;opacity:.8">요트 배경</span>':(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
+    var pv=SH.kind==="title"?(D?D.titleOf(d):esc(d.t||it.name)):SH.kind==="theme"?thPv(it.id):(D&&D.nickOf?D.nickOf(nm,d):esc(nm));
     if(own||on) btn=!acc?"":on?'<button class="btn sm" data-eq="">해제</button>':'<button class="btn sm pri" data-eq="'+esc(it.id)+'">장착</button>';
     else if(ach) btn='<button class="btn sm ghost" disabled>업적 보상</button>';
     else if(rg) btn='<button class="btn sm ghost" disabled>⚓ '+rg+'스테이지 돌파</button>';
@@ -292,7 +297,8 @@ function shopClick(e){
     return;}
   if(x.dataset.eq!==undefined){var v=x.dataset.eq||null,k=SH.kind;busy=true;x.disabled=true;
     rpc("equip_item",{slot:k,item:v}).then(function(){busy=false;SH.eq[SHC[k]]=v;shopDraw();
-      say(k==="theme"?(v?"테마를 바꿨어요. 요트 다이스 화면에서 보여요.":"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
+      if(k==="theme"){try{window.dispatchEvent(new CustomEvent("g3theme",{detail:{key:v||""}}));}catch(e){}}   /* 3D 게임 테마 층(theme3d.js)이 바로 바꿈 */
+      say(k==="theme"?(v?(THSW[String(v).replace(/^th_/,"").replace(/_/g,"")]||window.G3TH3D&&G3TH3D.has(v)?"테마를 바꿨어요. 라운지 첫 화면과 모든 게임 배경에서 보여요.":"테마를 바꿨어요. 요트 다이스 화면에서 보여요."):"테마를 껐어요."):v?(k==="title"?"칭호를 달았어요.":"닉네임 효과를 입혔어요."):(k==="title"?"칭호를 뗐어요.":"닉네임 효과를 껐어요."));
       if(window.G3DECO)window.G3DECO.refresh(acc.uid);
       try{if(FR.ch&&FR.ready)FR.ch.send({type:"broadcast",event:"look",payload:{uid:acc.uid}});}catch(er){}
     },function(){busy=false;say("바꾸지 못했어요. 잠시 후 다시 해 주세요.");shopDraw();});}
@@ -354,10 +360,10 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)setT
    접속 상태는 라운지와 같은 "lounge" 실시간 채널로 서로 알립니다(옛 라운지 화면과도 서로 보임).
    친구 요청이 오면 그 채널로 바로 알림이 오고(freq), 놓친 요청은 30초마다 목록을 다시 읽어 알려 줍니다.
    난입하기·관전하기는 친구 목록에서만: 친구가 공개방에 있을 때만 그 방 코드를 알립니다(비공개방·혼자 하기는 안 알림). ── */
-var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤"};
-var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1};
-var LATE={yacht:"새 점수판으로 1라운드부터 시작해요.",freecell:"같은 판을 처음부터 시작해요."};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임: 들어갈 때 보여 줄 안내 */
-var MAXG={ludo:4,yut:4,hockey:2,tabletennis:2,freecell:8};
+var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤"};
+var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,spider:1,mines:1,omok:1,alkkagi:1,curling:1,quiz:1,blackjack:1,holdem:1};
+var LATE={yacht:"새 점수판으로 1라운드부터 시작해요.",freecell:"같은 판을 처음부터 시작해요.",spider:"같은 판을 처음부터 시작해요.",mines:"같은 판을 처음부터 시작해요."};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임: 들어갈 때 보여 줄 안내 */
+var MAXG={ludo:4,yut:4,hockey:2,tabletennis:2,freecell:8,spider:8,mines:8,omok:2,alkkagi:2,curling:4,quiz:20,blackjack:4,holdem:4};
 var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/",blackjack:"/blackjack/",holdem:"/holdem/"};
 var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],all:[],seen:{},first:true,last:"",open:false,ls:[],tm:0};
 try{FR.away=localStorage.getItem("yd-away")==="1";}catch(e){}
@@ -608,7 +614,7 @@ function nickEdit(b){
 }
 
 /* ── 관리자: 이용 통계(최근 14일, 모든 게임). admin_usage2 는 관리자만 읽을 수 있음 ── */
-var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",blackjack:"블랙잭",holdem:"홀덤"};
+var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",mines:"지뢰찾기",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",blackjack:"블랙잭",holdem:"홀덤"};
 /* 관리자: 연말 결산을 기간(12/20~1/15) 전에도 지금 데이터로 열어 봄. 첫 화면이 아니면 첫 화면 ?wrap=연도 로 이동 */
 function openWrapEarly(){
   var d=new Date(),yr=d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
@@ -640,7 +646,7 @@ function useHTML(L){
 var ADM={tab:"rep",seq:0,arm:null,n:{rep:0,op:0}};
 var ADT=[["rep","신고"],["ban","이용 제한"],["err","오류"],["usage","이용 통계"],["op","의견"]];
 var REASON={abuse:"욕설·비매너",spam:"광고·스팸",cheat:"부정행위",nickname:"부적절한 닉네임",other:"기타"};
-var OGN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",raid:"주사위 원정대",rogue:"요트 로그라이크",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",lounge:"첫 화면",zztest:"테스트"};
+var OGN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",raid:"주사위 원정대",rogue:"요트 로그라이크",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",lounge:"첫 화면",zztest:"테스트"};
 var OSN={home:"첫 화면",lobby:"대기실",game:"게임 중",over:"결과 화면",rogue:"로그라이크"};
 function fmtD(s){var d=new Date(s),p=function(n){return String(n).padStart(2,"0");};return isNaN(d)?"":(d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
 function devTag(c){return c?'<span class="dim">기기 '+esc(String(c).slice(-6))+'</span>':"";}
@@ -774,7 +780,7 @@ function admAct(e,b){
    방문 = 하루에 한 번(게임마다, 첫 화면은 lounge). 시작/끝 = 그 판을 돌리는 기기(방장, 혼자 하기는 나)만 한 번씩.
    미리보기·내 컴퓨터에서 연 화면은 zztest 로 셈(관리 통계에서 빠짐). */
 var USE={r:null,ph:"",t0:0};
-var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,lounge:1};
+var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,spider:1,mines:1,omok:1,alkkagi:1,curling:1,quiz:1,blackjack:1,holdem:1,lounge:1};
 function useEnv(){try{var u=navigator.userAgent||"";return /KAKAOTALK/i.test(u)?"kakao":/Android/i.test(u)?"android":/iPhone|iPad|iPod/.test(u)?"ios":/Windows|Macintosh|Mac OS X|Linux|CrOS/.test(u)?"pc":"other";}catch(e){return "other";}}
 function useGame(){return N.NS==="live"&&!/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?o.game:"zztest";}
 function bump(kind,x){x=x||{};if(NODB||!USEG[o.game])return;

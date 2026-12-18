@@ -46,31 +46,65 @@ function account(){
     });
   }).catch(function(){return null;});
 }
-/* 연결 하나. h: {onMsg(p), onPresence({cid:meta}), onReady(), onFail(why)} */
+/* 연결 하나. h: {onMsg(p), onPresence({cid:meta}), onReady(), onFail(why)}
+   - 내 정보 알리기(track)는 2.5초에 한 번까지만 보냅니다. 방 옵션을 빠르게 여러 번 바꾸면 서버가
+     "Client presence rate limit exceeded"로 연결을 닫아 방이 목록에서 사라졌기 때문입니다(마지막 정보만 보냄).
+   - 서버가 연결을 닫거나(CLOSED) 오류가 이어지면 채널을 새로 만들어 다시 붙습니다(3초→6초→…최대 30초 간격). */
+var TRACK_GAP=2500;
 function openRT(chan,me,meta,h,track){
-  var ch=null,client=null,closed=false,cur=meta,failT=0;
-  sb().then(function(c){
-    if(closed) return; client=c;
+  var ch=null,client=null,closed=false,cur=meta,failT=0,subOK=false,rejT=0,rejN=0,gen=0;
+  var lastTrack=0,trackT=0,sentMeta=null;
+  function sendTrack(){
+    clearTimeout(trackT);trackT=0;
+    if(closed||!ch||!track||!subOK) return;
+    var wait=lastTrack+TRACK_GAP-Date.now();
+    if(wait>0){trackT=setTimeout(sendTrack,wait);return;}
+    if(sentMeta===cur) return;
+    lastTrack=Date.now();sentMeta=cur;
+    try{ch.track(cur);}catch(e){}
+  }
+  function rejoin(){
+    if(closed||rejT) return;
+    var d=Math.min(30000,3000*Math.pow(2,rejN++));
+    rejT=setTimeout(function(){
+      rejT=0; if(closed||subOK) return;
+      var old=ch; ch=null;
+      try{if(old&&client)client.removeChannel(old);}catch(e){}
+      connect();
+    },d);
+  }
+  function connect(){
+    if(closed||!client) return;
+    var my=++gen,c=client;
+    subOK=false;sentMeta=null;
     ch=c.channel(chan,{config:{broadcast:{self:false},presence:{key:me}}});
-    ch.on("broadcast",{event:"m"},function(e){if(!closed&&h.onMsg)h.onMsg(e.payload);});
+    var mine=ch;
+    ch.on("broadcast",{event:"m"},function(e){if(!closed&&my===gen&&h.onMsg)h.onMsg(e.payload);});
     ch.on("presence",{event:"sync"},function(){
-      if(closed||!h.onPresence) return;
-      var st=ch.presenceState(),out={};
+      if(closed||my!==gen||!h.onPresence) return;
+      var st=mine.presenceState(),out={};
       for(var k in st) if(st[k]&&st[k][0]) out[k]=st[k][0];
       h.onPresence(out);
     });
-    /* 연결이 잠깐 실패해도 도구가 스스로 다시 붙습니다. 12초 안에 못 붙을 때만 실패로 알립니다 */
+    /* 연결이 잠깐 실패해도 다시 붙습니다. 12초 안에 못 붙을 때만 실패로 알립니다 */
     ch.subscribe(function(s){
-      if(closed) return;
+      if(closed||my!==gen) return;
       if(window.G3NET&&G3NET.log) G3NET.log.push(chan.slice(-12)+" "+s);
-      if(s==="SUBSCRIBED"){clearTimeout(failT);failT=0;if(track)ch.track(cur);if(h.onReady)h.onReady();}
-      else if((s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED")&&!failT){failT=setTimeout(function(){if(!closed&&h.onFail)h.onFail(s);},12000);}
+      if(s==="SUBSCRIBED"){subOK=true;rejN=0;clearTimeout(rejT);rejT=0;clearTimeout(failT);failT=0;sendTrack();if(h.onReady)h.onReady();}
+      else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){
+        subOK=false;
+        if(!failT) failT=setTimeout(function(){if(!closed&&!subOK&&h.onFail)h.onFail(s);},12000);   /* 한 번 알린 뒤에는 다시 붙을 때까지 또 알리지 않음 */
+        rejoin();
+      }
     });
+  }
+  sb().then(function(c){
+    if(closed) return; client=c; connect();
   }).catch(function(){if(h.onFail)h.onFail("LOAD");});
   return {
     send:function(p){if(ch)ch.send({type:"broadcast",event:"m",payload:p});},
-    setMeta:function(m){cur=m;if(ch&&track)ch.track(m);},
-    close:function(){closed=true;clearTimeout(failT);try{if(ch){if(track)ch.untrack();ch.unsubscribe();}}catch(e){}}
+    setMeta:function(m){cur=m;sendTrack();},
+    close:function(){closed=true;clearTimeout(failT);clearTimeout(rejT);clearTimeout(trackT);try{if(ch){if(track&&subOK)ch.untrack();if(client)client.removeChannel(ch);else ch.unsubscribe();}}catch(e){}}
   };
 }
 function openBC(chan,me,meta,h,track){
@@ -116,8 +150,8 @@ Room.prototype._open=function(code){
     onPresence:function(st){self.present=st;if(o.onPeers)o.onPeers(st);},
     onReady:function(){self.ready=true;if(self.G&&self.isHost())self._publish();else self._hello();},
     onFail:function(w){
-      /* 방에서 튕겨 나가는 경우라 오류 기록에 남김(허락한 사람만 보내짐) */
-      try{if(window.G3OPS&&window.G3OPS.err)window.G3OPS.err("Room connection failed: "+w+(self.G&&self.G.phase?" ("+self.G.phase+")":""),"net "+o.game);}catch(e){}
+      /* 방에서 튕겨 나가는 경우라 오류 기록에 남김(허락한 사람만 보내짐). 다른 앱에 가 있었는지(hidden)·인터넷이 끊겼는지(offline)도 붙여 원인을 가림 */
+      try{if(window.G3OPS&&window.G3OPS.err)window.G3OPS.err("Room connection failed: "+w+(self.G&&self.G.phase?" ("+self.G.phase+")":""),"net "+o.game+(document.hidden?" hidden":"")+(navigator.onLine===false?" offline":""));}catch(e){}
       if(o.onError)o.onError(w==="LOAD"?"연결 도구를 받지 못했습니다. 인터넷을 확인해 주세요.":"방 연결이 끊겼습니다.");}
   },true);
 };

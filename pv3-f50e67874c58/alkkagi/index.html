@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>알까기 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1214-snap">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-thpv">
+<link rel="stylesheet" href="alkkagi.css?v=1215-ak4">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>알까기</h1>
+    <p class="sub">바둑판 위의 내 알을 손가락으로 튕겨 상대 알을 판 밖으로 떨어뜨리는 놀이. 상대 알을 먼저 다 떨어뜨리면 이겨요. 1:1(봇전 가능).</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>한 사람 알 수</h2>
+      <div class="seg" id="oN"><button data-v="5">5알</button><button data-v="8">8알</button><button data-v="10">10알</button></div>
+      <h2>떨어뜨리면 한 번 더</h2>
+      <div class="seg" id="oAgain"><button data-v="0">없음</button><button data-v="1">한 번 더</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">점수표</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="toast"></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div id="fPow"><span></span></div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="stone">알</button><button data-t="board">바둑판</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim lkNote">알은 상대에게도 보여요 · 바둑판은 내 화면에만</span><button id="lkThrow" class="btn sm ghost">튕겨 보기</button><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1215-1800";</script>
+<script src="engine.js?v=1215-ak3"></script>
+<script src="../g3kit/net.js?v=1214-crash3"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1214-snap"></script>
+<script src="../g3kit/snd.js?v=1208-0217"></script>
+<script src="bgm.js?v=1216-bgm"></script>
+<script src="../g3kit/stickers.js?v=1208-0217"></script>
+<script src="../g3kit/deco.js?v=1217-ttl2"></script>
+<script src="../g3kit/chat.js?v=1214-ops"></script>
+<script src="../g3kit/gpu.js?v=1217-th2"></script>
+<script src="../g3kit/ballfx.js?v=1209-bfx"></script>
+<script src="view.js?v=1215-ak3"></script>
+<script src="game.js?v=1217-rl"></script>
+<script src="../g3kit/acct.js?v=1218-thpv"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"alkkagi",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1215-cumn"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"alkkagi"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1218-news9"></script>
+</body>
+</html>

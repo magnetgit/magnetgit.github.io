@@ -1,0 +1,22 @@
+# main 에 합쳐진 뒤 바뀐 파일이 실사이트에 실제로 올라갔는지 확인한다(경고만).
+name: 실사이트 반영 확인 (경고만)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live-check
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: 실사이트와 비교
+        run: python3 _ops/live.py --before "${{ github.event.before || 'HEAD^1' }}" --after "${{ github.sha }}"

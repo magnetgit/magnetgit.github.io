@@ -1,0 +1,21 @@
+# 게임 라운지 PR 점검: 경고만 띄우고 합치기는 막지 않는다. 무엇을 보는지는 _ops/README.md.
+name: 라운지 PR 점검 (경고만)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: 점검
+        run: python3 _ops/check.py --base "origin/${{ github.base_ref }}"

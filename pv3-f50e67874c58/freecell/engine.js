@@ -114,6 +114,9 @@ function moves(s){
   }
   return out;
 }
+/* 더 옮길 수 있는 카드가 없음(다 맞춘 판은 빼고). moves 는 쓸모없는 이동(빈칸↔빈칸, 한 장짜리 줄을 빈 줄로)만 빼므로
+   moves 가 비면 올리기·이어 붙이기·빈칸·빈 줄 어느 것도 안 됨 */
+function stuck(s){return home(s)<52&&!moves(s).length;}
 /* 작은 우선순위 큐 */
 function Heap(){this.a=[];}
 Heap.prototype.push=function(p,v){var a=this.a;a.push([p,v]);var i=a.length-1;while(i){var q=(i-1)>>1;if(a[q][0]<=a[i][0])break;var t=a[q];a[q]=a[i];a[i]=t;i=q;}};
@@ -160,9 +163,13 @@ function cmp(a,b){
   return (a.mv||0)-(b.mv||0);
 }
 function ranks(r){return r.map(function(a){var k=1;r.forEach(function(b){if(cmp(b,a)<0)k++;});return k;});}
-/* 점수(순위표용): 올린 카드 10점씩, 다 맞추면 100점과 시간 제한에서 남긴 초 */
-function points(a,limMs){return a.home*10+(a.clr?100+Math.max(0,Math.floor((limMs-a.ms)/1000)):0);}
+/* 점수(순위표용): 올린 카드 10점씩, 다 맞추면 100점과 시간 제한에서 남긴 초.
+   시간제한 없음(limMs 0): 다 맞추면 100점 + 빠르기 점수(1시간에서 남긴 초 ÷ 4, 최대 900점). 점수 순서 = 등수 순서(같은 점수면 빠른 사람이 앞) */
+function points(a,limMs){
+  if(!limMs) return a.home*10+(a.clr?100+Math.max(0,Math.floor((3600000-a.ms)/4000)):0);
+  return a.home*10+(a.clr?100+Math.max(0,Math.floor((limMs-a.ms)/1000)):0);
+}
 function name(c){return RK[rank(c)]+SU[suit(c)];}
 root.FC={deal:deal,clone:clone,home:home,cap:cap,run:run,check:check,apply:apply,safe:safe,autoOne:autoOne,autoAll:autoAll,replay:replay,best:best,freeCell:freeCell,
-  moves:moves,Solver:Solver,solve:solve,pickSeed:pickSeed,ranks:ranks,cmp:cmp,points:points,rank:rank,suit:suit,red:red,name:name,RK:RK,SU:SU,SUL:SUL,emptyCols:emptyCols,freeCells:freeCells};
+  moves:moves,stuck:stuck,Solver:Solver,solve:solve,pickSeed:pickSeed,ranks:ranks,cmp:cmp,points:points,rank:rank,suit:suit,red:red,name:name,RK:RK,SU:SU,SUL:SUL,emptyCols:emptyCols,freeCells:freeCells};
 })(typeof window!=="undefined"?window:globalThis);

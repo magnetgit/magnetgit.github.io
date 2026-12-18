@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,noai,noimageai">
 <title>프리셀 · 게임 라운지</title>
-<meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 13종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 19종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../g3kit/kit.css?v=1214-snap">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1214-ops-live">
-<link rel="stylesheet" href="../g3kit/deco.css?v=1214-hktt-live">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1214-crash3">
-<link rel="stylesheet" href="freecell.css?v=1215-fcfix-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl-live">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-thpv-live">
+<link rel="stylesheet" href="freecell.css?v=1217-cdshare-live">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -44,7 +44,7 @@
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
       <h2>판 시간</h2>
-      <div class="seg" id="oLim"><button data-v="5">5분</button><button data-v="10">10분</button><button data-v="15">15분</button></div>
+      <div class="seg" id="oLim"><button data-v="5">5분</button><button data-v="10">10분</button><button data-v="15">15분</button><button data-v="0">제한 없음</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
     </div>
     <p id="oDesc" class="dim"></p>
@@ -78,9 +78,9 @@
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
     <div id="lkDemo" class="lkDemo"></div>
-    <div id="lkTabs" class="lkTabs"><button data-t="table">탁자</button><button data-t="face">카드 무늬</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="table">탁자</button><button data-t="face">카드 앞면</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">탁자와 카드 무늬는 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">카드 앞면은 모든 카드 게임이, 탁자는 스파이더와 같이 써요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
 </section>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
@@ -88,23 +88,26 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="engine.js?v=1214-fc-live"></script>
+<script src="engine.js?v=1215-fcst-live"></script>
 <script src="../g3kit/net.js?v=1214-crash3"></script>
 <script src="../g3kit/pvgate.js?v=1214-ops"></script>
 <script src="../g3kit/nick.js?v=1214-snap"></script>
-<script src="../g3kit/snd.js?v=1208-0252"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
 <script src="bgm.js?v=1214-fc-live"></script>
 <script src="../g3kit/stickers.js?v=1208-0252"></script>
-<script src="../g3kit/deco.js?v=1214-snap"></script>
+<script src="../g3kit/deco.js?v=1217-ttl-live"></script>
 <script src="../g3kit/chat.js?v=1214-ops-live"></script>
-<script src="../g3kit/gpu.js?v=1209-gpu-live"></script>
+<script src="../g3kit/gpu.js?v=1217-th2-live"></script>
+<script src="../onecard/cards.js?v=1217-cdshare-live"></script>
+<script src="../g3kit/cardlook.js?v=1217-cdshare-live"></script>
 <script src="view.js?v=1214-fc-live"></script>
-<script src="game.js?v=1215-fcfix-live"></script>
-<script src="../g3kit/acct.js?v=1215-fcfix-live"></script>
+<script src="game.js?v=1217-rl-cd-live"></script>
+<script src="../g3kit/acct.js?v=1218-thpv-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"freecell",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1215-fcfix-live"></script>
+<script src="../g3kit/how.js?v=1217-qz-live"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"freecell"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1218-news9-live"></script>
 </body>
 </html>
