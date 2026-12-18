@@ -90,7 +90,10 @@ function openLogin(){
   var b=pop("로그인 / 가입",'<p class="dim">라운지의 모든 게임이 같은 계정을 써요. 이메일 없이 아이디와 비밀번호로 가입해요. 비밀번호를 잊으면 스스로 찾을 수 없으니, 그럴 땐 운영자에게 바꿔 달라고 해 주세요.</p>'+
     '<label class="fld"><span>아이디</span><input id="g3aId" maxlength="16" autocomplete="username" autocapitalize="off"></label>'+
     '<label class="fld"><span>비밀번호</span><input id="g3aPw" type="password" autocomplete="current-password"></label>'+
+    '<label class="fld"><span>별명</span><input id="g3aNk" maxlength="12" autocomplete="nickname" placeholder="새로 가입할 때만 써요"></label>'+
     '<p id="g3aMsg" class="dim"></p><div class="row"><button class="btn pri" id="g3aIn" style="flex:1">로그인</button><button class="btn" id="g3aUp" style="flex:1">새로 가입하기</button></div>');
+  /* 가입 별명: 지금 쓰는 별명을 미리 넣어 둠. 라운지 첫 화면의 기본값 "손님"은 이미 쓰는 사람이 있어 가입이 막히므로 비워 둠 */
+  var nk=o.nick?String(o.nick()||"").trim().slice(0,12):"";if(nk&&nk!=="손님")b.querySelector("#g3aNk").value=nk;
   b.querySelector("#g3aIn").onclick=function(){go(false);};b.querySelector("#g3aUp").onclick=function(){go(true);};
   b.querySelector("#g3aPw").addEventListener("keydown",function(e){if(e.key==="Enter")go(false);});
   setTimeout(function(){var i=document.getElementById("g3aId");if(i)i.focus();},30);
@@ -110,16 +113,18 @@ function go(sign){
   if(!/^[a-z0-9_]{3,16}$/.test(id)){msg.textContent="아이디는 영문 소문자, 숫자, _ 로 3~16자예요.";return;}
   if(pw.length<6){msg.textContent="비밀번호는 6자 이상이어야 해요.";return;}
   busy=true;msg.textContent=sign?"가입하는 중…":"로그인하는 중…";
-  var nick=o.nick?String(o.nick()||"").slice(0,12):"";
+  var nkI=document.getElementById("g3aNk"),nick=nkI?nkI.value.replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,12):(o.nick?String(o.nick()||"").slice(0,12):"");
+  if(sign&&!nick){busy=false;msg.textContent="별명을 적어 주세요. 가입하면 이 별명으로 보여요.";if(nkI)nkI.focus();return;}
   N.sb().then(function(c){
     if(!sign) return c.auth.signInWithPassword({email:id+MAIL,password:pw});
     return Promise.all([rpc("nick_taken",{n:id}).then(null,function(){return false;}),nick?rpc("nick_taken",{n:nick}).then(null,function(){return false;}):false]).then(function(t){
       if(t[0]===true) throw new Error("이미 쓰이고 있는 아이디예요. 다른 아이디를 써 주세요.");
-      if(t[1]===true) throw new Error("별명이 이미 사용 중이에요. 첫 화면에서 별명을 바꾼 뒤 가입해 주세요.");
+      if(t[1]===true){var ni=document.getElementById("g3aNk");if(ni){ni.focus();ni.select();}throw new Error("별명이 이미 사용 중이에요. 다른 별명을 적어 주세요.");}
       return c.auth.signUp({email:id+MAIL,password:pw,options:{data:{username:id,nick:nick||null}}});
     });
   }).then(function(r){
     if(r.error) throw r.error;if(!r.data||!r.data.session) throw new Error("x");
+    if(sign&&nick){try{localStorage.setItem("g3-name",nick);}catch(e){}}
     msg.textContent=sign?"가입했어요!":"로그인했어요.";setTimeout(function(){location.reload();},400);
   }).catch(function(e){busy=false;msg.textContent=/아이디|별명/.test(e&&e.message||"")?e.message:errText(e);});
 }
