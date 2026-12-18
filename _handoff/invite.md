@@ -16,6 +16,7 @@
 ## 파일
 - pv3: `g3kit/acct.js`(INV 묶음·친구 창·창구 `G3ACCT.inv/fr/add`), `g3kit/acct.css`(#g3iPop·#g3iBtn·.g3iTip), `g3kit/chat.js`(menuOpen), `g3kit/chat.css`(#g3cMenu), `g3kit/news.json`. 모든 pv3 페이지 `acct ?v=1218-qinv`(퀘스트 모두 받기와 합친 판), `chat ?v=1218-inv`, `news.js?v=1218-news11`.
 - 정식 반영 때: 같은 바뀐 부분을 루트 g3kit 에 옮김(루트 acct.js 는 블랙잭·홀덤 목록만 pv3 와 다름 — 그 줄은 건드리지 말 것), 루트 news.json 맨 위에 같은 줄, 루트 페이지 ?v `…-live`.
+- 정식판 반영(12-18, 수한님 "그냥 올려"): 루트 g3kit acct·chat 네 파일에 같은 변경, 루트 news.json 맨 위 한 줄, 루트 21쪽 `acct/chat ?v=1218-inv-live`, `news.js?v=1218-news10-live`. 실제 두 계정 시험은 하지 않고 올림(재확인 필요).
 
 ## 확인한 것 (2026-12-18)
 - jsdom 시험(가짜 실시간 채널로 4~5명): 위 막기·거르기 전부, 친구 창·대기실 단추·채팅 메뉴·신고 그대로·'들어오는 중' 답.
