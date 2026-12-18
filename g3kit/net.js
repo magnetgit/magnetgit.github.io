@@ -172,7 +172,9 @@ Room.prototype._inG=function(){var G=this.G,me=this.o.cid;return !!(G&&G.players
 Room.prototype._hello=function(){
   var self=this; if(this.closed) return;
   if(this.G&&(this.watchOnly||this._inG()||(this.G.phase!=="lobby"&&!this.o.late))) return;
-  if(this.helloN++>=12){if(!this.G&&this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
+  /* 방에 나 말고 아무도 없으면(접속 명단이 비었으면) 약 5초 만에 알림. 누가 있는데 답이 늦으면 예전처럼 12번(약 14초)까지 기다림 */
+  var alone=!this.G&&this.helloN>=4&&!Object.keys(this.present||{}).some(function(k){return k!==self.o.cid;});
+  if(alone||this.helloN++>=12){if(!this.G&&this.o.onError)this.o.onError("방을 찾지 못했습니다. 코드를 확인해 주세요.");return;}
   this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0,w:this.watchOnly?1:0});
   setTimeout(function(){self._hello();},1200);
 };
