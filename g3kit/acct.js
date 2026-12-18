@@ -30,17 +30,17 @@ function paint(){
   if(!LD&&!acc&&pre){acc=pre;me=pre.me;}   /* 서버 답 전: 지난번 모습 */
   var opsL='<button class="g3aLink" data-a="board">게시판'+(window.G3OPS&&window.G3OPS.hasNews()?'<i class="g3aNew" aria-label="새 공지"></i>':'')+'</button><button class="g3aLink" data-a="opn">의견</button>';
   if(!acc) h='<div class="g3aTop"><span class="g3aWho dim">로그인하면 전적·순위·포인트가 남아요.</span><span class="g3aLinks">'+opsL+'</span></div><div class="g3aBtns g3aB4"><button class="btn sm pri" data-a="login">로그인 / 가입</button><button class="btn sm" data-a="quest">퀘스트</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
-  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aAdm" data-a="adm">관리'+(me.admN?' <span class="g3aDot">'+(me.admN>9?"9+":me.admN)+'</span>':'')+'</button><button class="g3aLink" data-a="wrap">결산</button>':'')+opsL+'</span></div>'+
+  else h='<div class="g3aTop"><span class="g3aWho"><b>'+(window.G3DECO?window.G3DECO.nameHTML(acc.name||me.username,acc.uid):esc(acc.name||me.username))+'</b>'+(me.level?'<span class="g3aLv">Lv'+me.level+'</span>':'')+(me.wins!=null?'<span class="dim"> · 통산 '+me.wins+'승</span>':'')+'</span><span class="g3aLinks">'+(me.admin?'<button class="g3aAdm" data-a="adm">관리'+(me.admN?' <span class="g3aDot">'+(me.admN>9?"9+":me.admN)+'</span>':'')+'</button><button class="g3aLink" data-a="wrap">결산</button>':'')+opsL+'<button class="g3aLink g3aOut" data-a="logout">로그아웃</button></span></div>'+
     '<div class="g3aBtns g3aB5"><button class="btn sm" data-a="quest">퀘스트'+(me.qleft?' <span class="g3aDot">'+me.qleft+'</span>':'')+'</button><button class="btn sm" data-a="fr">친구'+(me.frN?' <span class="g3aDot">'+(me.frN>9?"9+":me.frN)+'</span>':'')+'</button><button class="btn sm" data-a="my">마이페이지</button><button class="btn sm" data-a="shop">공통 상점</button><button class="btn sm" data-a="rank">순위</button></div>';
   acc=acc0;me=me0;
   if(box._h!==h){box._h=h;box.innerHTML=h;if(LD)snapSave();}
 }
 function click(e){
   var b=e.target.closest("[data-a]");if(!b) return;var a=b.dataset.a;
-  if(!LD&&pre&&a!=="board"&&a!=="opn"){say("계정 불러오는 중이에요. 잠시만요.");return;}
+  if(!LD&&pre&&a!=="board"&&a!=="opn"&&a!=="logout"){say("계정 불러오는 중이에요. 잠시만요.");return;}
   if(window.G3PVLOCK&&a!=="logout"){say("미리보기가 열린 뒤에 쓸 수 있어요.");return;}
   if(a==="login") openLogin();
-  else if(a==="logout") N.sb().then(function(c){return c.auth.signOut();}).then(function(){location.reload();},function(){location.reload();});
+  else if(a==="logout") logout();
   else if(a==="quest") openQuest();
   else if(a==="my") openMy();
   else if(a==="fr") openFriends();
@@ -51,6 +51,29 @@ function click(e){
   else if(a==="board"){if(window.G3OPS)window.G3OPS.board();}
   else if(a==="opn"){if(window.G3OPS)window.G3OPS.opinion();}
   else if(a==="wrap") openWrapEarly();
+}
+/* ── 로그아웃 (12-18) ──
+   이 기기에서만 끝내고(scope local), 서버 답이 어떻든 기기에 남은 로그인 정보를 지운 뒤 새로고침한다.
+   전에는 '모든 기기 로그아웃'(global)이라 한 브라우저에서 로그아웃하면 다른 브라우저의 세션이 서버에서 사라졌고,
+   그 브라우저에서 다시 로그아웃을 누르면 supabase-js 2.45 가 session_not_found 를 오류로만 돌려주고 기기 정보를 지우지 않아
+   새로고침해도 로그인 상태로 남았다. 서버가 4초 안에 답하지 않아도 지우고 새로고침한다. */
+var outGo=false;
+function logout(){
+  if(outGo) return;outGo=true;say("로그아웃하는 중이에요…");
+  var done=false;
+  function fin(){if(done)return;done=true;["yd-auth","yd-auth-code-verifier",SNAP].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});location.reload();}
+  setTimeout(fin,4000);
+  N.sb().then(function(c){return c.auth.signOut({scope:"local"});}).then(fin,fin);
+}
+/* 다른 곳에서 세션이 끝났는데 이 기기에는 남아 로그인처럼 보이는 경우: 열 때 한 번 서버에 물어 보고,
+   끝난 세션이면(getUser 가 기기 정보를 지워 줌) 알리고 새로고침해서 손님 화면으로 바꾼다. */
+function aliveCheck(){
+  N.sb().then(function(c){return c.auth.getUser();}).then(function(r){
+    var e=r&&r.error;if(!e||e.name!=="AuthSessionMissingError"||outGo) return;outGo=true;
+    try{localStorage.removeItem(SNAP);}catch(x){}
+    say("다른 곳에서 로그아웃되어 이 기기도 로그아웃했어요.");
+    setTimeout(function(){location.reload();},1500);
+  },function(){});
 }
 /* ── 팝업 틀 ── */
 function pop(title,body){
@@ -209,7 +232,7 @@ function mySet(p){
 }
 function myClick(e,b){
   var v=e.target.closest("[data-vtry]");if(v){vSay("안녕하세요, 이 목소리로 읽어 줄게요.",v.dataset.vtry);return true;}
-  if(e.target.closest('[data-a2="logout"]')){N.sb().then(function(c){return c.auth.signOut();}).then(function(){location.reload();},function(){location.reload();});return true;}
+  if(e.target.closest('[data-a2="logout"]')){logout();return true;}
   return false;
 }
 function openMy(){
@@ -336,10 +359,10 @@ function load(){
     acc=a;LD=true;
     if(!a){try{localStorage.removeItem(SNAP);}catch(e){}paint();return;}
     if(pre&&pre.uid===a.uid)Object.keys(pre.me).forEach(function(k){if(me[k]==null&&pre.me[k]!=null)me[k]=pre.me[k];});
-    pre=null;paint();
+    pre=null;paint();aliveCheck();
     frLoad();lcStart();
     Promise.all([
-      N.sb().then(function(c){return c.auth.getSession();}).then(function(r){var u=r.data.session.user;me.username=u.user_metadata&&u.user_metadata.username||(u.email||"").split("@")[0];},function(){}),
+      N.sb().then(function(c){return c.auth.getSession();}).then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;if(!u)return;me.username=u.user_metadata&&u.user_metadata.username||(u.email||"").split("@")[0];},function(){}),
       rpc("game_record",{uid:a.uid}).then(function(d){me.wins=recTot(d||{}).w;},function(){return rpc("profile_of",{uid:a.uid}).then(function(d){me.wins=d&&+d.wins||0;},function(){});}),
       rpc("my_level").then(function(d){me.level=d&&d.level||a.level||0;},function(){}),
       rpc("is_admin").then(function(d){me.admin=d===true;if(me.admin)return admCount();},function(){}),
