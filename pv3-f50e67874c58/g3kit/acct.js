@@ -418,13 +418,15 @@ function lcJoin(){
     });
     FR.ch.on("broadcast",{event:"freq"},function(m){frOnSay("freq",m&&m.payload);});
     FR.ch.on("broadcast",{event:"fok"},function(m){frOnSay("fok",m&&m.payload);});
+    FR.ch.on("broadcast",{event:"finv"},function(m){invOn(m&&m.payload);});
+    FR.ch.on("broadcast",{event:"finva"},function(m){invAnsOn(m&&m.payload);});
     FR.ch.subscribe(function(s){if(s==="SUBSCRIBED"){FR.ready=true;FR.last="";lcTrack();}});
   },function(){FR.ch=null;});
 }
 function lcStart(){
   if(!frOk()||FR.tm) return;FR.tm=1;
   lcJoin();FR.last="";lcTrack();
-  setInterval(lcTrack,1000);
+  setInterval(function(){lcTrack();invBtnTick();},1000);
   setInterval(function(){if(!document.hidden&&Date.now()-FR.loaded>30000)frLoad();},10000);
   setInterval(function(){if(FR.open)frRender();},5000);
 }
@@ -518,13 +520,21 @@ function frRender(){
   if(!acc){b.innerHTML=note("로그인하면 친구를 추가하고 접속 상태를 볼 수 있어요.");return;}
   var h='',order={on:0,away:1,off:2};
   if(FR.inc.length) h+='<div class="g3aQh"><b>받은 친구 요청</b></div><ul class="g3fL">'+FR.inc.map(function(r){return '<li><span class="g3fN"><b>'+dn(r.name||"?",r.id)+'</b></span><span class="g3fB"><button class="btn sm pri" data-facc="'+r.id+'">수락</button><button class="btn sm ghost" data-fdec="'+r.id+'">거절</button></span></li>';}).join("")+'</ul>';
+  var now=Date.now(),ir=invRoom(),iwm=ir?invWhyMe():"";INV.got=INV.got.filter(function(x){return now-x.t<INV_KEEP;});
+  if(INV.got.length) h+='<div class="g3aQh"><b>받은 초대</b></div><ul class="g3fL">'+INV.got.map(function(it){var m=Math.floor((now-it.t)/60000);return '<li><span class="g3fN"><b>'+dn(it.name,it.from)+'</b>'+(it.memo?'<em class="g3fMemo">'+esc(it.memo)+'</em>':'')+'<small>'+esc(GN2[it.g]||"")+' 방 · '+(m<1?"방금":m+"분 전")+'</small></span><span class="g3fB"><button class="btn sm pri" data-igo="'+it.from+'">들어가기</button><button class="btn sm ghost" data-ino="'+it.from+'">지우기</button></span></li>';}).join("")+'</ul>';
+  if(ir) h+='<p class="g3iTip'+(iwm?' no':'')+'">'+esc(iwm||("지금 "+(GN2[o.game]||"")+" 방("+ir.code+")에 있어요. 온라인인 친구 옆 '초대하기'를 누르면 이 방으로 불러요."))+'</p>';
   var fl=FR.list.map(function(f){return {f:f,s:frStatus(f.id)};}).sort(function(a,c){return order[a.s.k]-order[c.s.k]||String(a.f.name).localeCompare(String(c.f.name),"ko");});
   h+='<div class="g3aQh"><b>친구 '+FR.list.length+'명</b><label class="g3fAway"><input type="checkbox" id="g3fAway"'+(FR.away?" checked":"")+'> 나를 자리비움으로 보이기</label></div>';
   if(!fl.length) h+=note("아직 친구가 없어요. 아래 '지금 접속 중' 목록이나 순위에서 친구 추가를 누를 수 있어요.");
   else h+='<ul class="g3fL">'+fl.map(function(z){
     var f=z.f,s=z.s,x=s.x,btn="",why=frWhy(s,x);
     /* 난입하기·관전하기는 늘 보이고, 못 누를 때는 흐리게 + 이유를 이름 아래에 */
-    if(x&&!x.v3&&x.rg&&!x.rc){   /* 요트 로그라이크(혼자 항해): 관전만 */
+    if(ir){   /* 내가 방에 있으면: 난입·관전 대신 초대하기 */
+      var iw=invWhy(f.id),sent=INV.sent[f.id]&&now-INV.sent[f.id]<INV_GAP;
+      btn+='<button class="btn sm'+(iw?'':' pri')+'" data-finv="'+f.id+'"'+(iw?' disabled title="'+esc(iw)+'"':' title="이 방으로 불러요"')+'>'+(sent?"초대 보냄":"초대하기")+'</button>';
+      why=iwm||s.k!=="on"||sent?"":iw;
+    }
+    else if(x&&!x.v3&&x.rg&&!x.rc){   /* 요트 로그라이크(혼자 항해): 관전만 */
       var okw=x.ns===HNS&&s.k==="on";
       btn+='<button class="btn sm" data-fgo="'+f.id+'" data-k="j" disabled>난입하기</button><button class="btn sm" data-fgo="'+f.id+'" data-k="rg"'+(okw?' title="친구의 항해를 지켜봐요"':' disabled')+'>관전하기</button>';
     }
@@ -555,6 +565,8 @@ function openFriends(){
     else if(t.dataset.fdec){t.disabled=true;frRespond(t.dataset.fdec,false);}
     else if(t.dataset.fadd){t.disabled=true;frRequest(t.dataset.fadd).then(frRender);}
     else if(t.dataset.fgo) frGo(t.dataset.fgo,t.dataset.k);
+    else if(t.dataset.finv){invSend(t.dataset.finv);frRender();}
+    else if(t.dataset.igo||t.dataset.ino){var it=INV.got.filter(function(x){return x.from===(t.dataset.igo||t.dataset.ino);})[0];if(!it)return;if(t.dataset.igo)invGo(it);else{invAns(it,0);invDrop(it);}}
     else if(t.dataset.fmemo) frMemoEdit(t);
     else if(t.dataset.fdel) frDel(t);
   };
@@ -591,6 +603,114 @@ function frGo(u,k){
   if(k==="j"&&LATE[x.g]&&x.s3==="play") say(LATE[x.g]);
   var a=document.createElement("a");a.href=url;
   if(a.pathname+a.search===here){location.hash=x.r3;location.reload();}else location.href=url+"#"+x.r3;
+}
+
+/* ── 방 초대: 방을 만든 사람(방장)이 온라인인 친구에게 "이 방으로 와" 알림을 보냅니다.
+   서버 표 없이 친구 기능과 같은 "lounge" 실시간 채널로 보냅니다(finv = 초대, finva = 받은 사람의 답).
+   보내기: 방장 + 대기실 + 빈자리 + 친구가 온라인(자리비움 아님)·새 화면·같은 서버일 때만. 같은 친구에게 30초에 한 번, 모두 합쳐 1분에 6번까지.
+   받기: 내 친구 목록에 있는 사람이 보낸 것만, 같은 서버(ns)·아는 게임·코드 모양이 맞을 때만, 보낸 사람마다 20초에 한 번만 띄움.
+   띄운 초대는 화면 위에 12초, 그 뒤 친구 창 '받은 초대'에 3분 남아요. 비공개 방도 초대받은 사람은 코드로 들어갈 수 있어요. ── */
+var INV={sent:{},log:[],got:[],last:{},btn:null};
+var INV_GAP=30000,INV_KEEP=180000;
+function invRoom(){var r=N.cur;return r&&!r.closed&&r.G&&!r.solo&&!r.G.solo&&r.code&&G3G[o.game]?r:null;}
+/* 내 쪽에서 지금 초대를 못 보내는 이유(없으면 "") */
+function invWhyMe(){
+  if(!acc) return "로그인하면 친구를 초대할 수 있어요.";
+  var r=invRoom();
+  if(!r) return "방을 만든 뒤에 초대할 수 있어요.";
+  if(!(r.isHost&&r.isHost())) return "방을 만든 사람만 초대할 수 있어요.";
+  if(r.G.phase!=="lobby") return "게임이 시작돼서 지금은 초대할 수 없어요.";
+  if((r.G.players||[]).length>=(MAXG[o.game]||8)) return "방이 꽉 차서 초대할 수 없어요.";
+  if(!FR.ready||!FR.ch||FR.ch===true) return "연결 중이에요. 잠시 후 다시 눌러 주세요.";
+  return "";
+}
+/* 이 친구를 초대할 수 없는 이유(없으면 "") */
+function invWhy(u){
+  var w=invWhyMe();if(w) return w;
+  if(!isU(u)||u===acc.uid) return "초대할 수 없는 사람이에요.";
+  if(!frIs(u)) return "친구에게만 초대를 보낼 수 있어요.";
+  var r=invRoom();
+  if((r.G.players||[]).some(function(p){return p&&p.u===u;})) return "이미 같은 방에 있어요.";
+  var here=FR.people.filter(function(x){return x.uid===u;});
+  if(!here.length) return "오프라인이라 초대할 수 없어요.";
+  var on=here.filter(function(x){return !x.away;});
+  if(!on.length) return "자리비움 중이라 초대할 수 없어요.";
+  var ok=on.filter(function(x){return x.v3;});
+  if(!ok.length) return "예전 화면에 있어서 초대를 받을 수 없어요.";
+  if(!ok.some(function(x){return x.ns===HNS;})) return HNS?"본 서버에 있어서 미리보기 방으로 초대할 수 없어요.":"미리보기에 있어서 초대할 수 없어요.";
+  var t=INV.sent[u];if(t&&Date.now()-t<INV_GAP) return "방금 초대했어요. 30초 뒤에 다시 보낼 수 있어요.";
+  return "";
+}
+function invSend(u){
+  var w=invWhy(u);if(w){say(w);return false;}
+  var now=Date.now();INV.log=INV.log.filter(function(t){return now-t<60000;});
+  if(INV.log.length>=6){say("초대를 너무 많이 보냈어요. 잠시 후 다시 해 주세요.");return false;}
+  var r=invRoom(),f=FR.list.filter(function(x){return x.id===u;})[0]||{};
+  try{FR.ch.send({type:"broadcast",event:"finv",payload:{to:u,from:acc.uid,name:String(acc.name||"").slice(0,12),g:o.game,c:r.code,ns:HNS,n:(r.G.players||[]).length,m:MAXG[o.game]||8,pub:r.G.pub?1:0}});}
+  catch(e){say("초대를 보내지 못했어요. 잠시 후 다시 해 주세요.");return false;}
+  INV.sent[u]=now;INV.log.push(now);
+  say((f.memo||f.name||"친구")+"님에게 "+(GN2[o.game]||"")+" 방 초대를 보냈어요.");
+  if(FR.open)frRender();
+  return true;
+}
+/* 받은 초대 */
+function invOn(p){
+  if(!p||!acc||p.to!==acc.uid||!isU(p.from)||p.from===acc.uid) return;
+  if(p.ns!==HNS||!G3G[p.g]||typeof p.c!=="string"||!/^[A-Z0-9]{5}$/.test(p.c)) return;
+  var now=Date.now();if(INV.last[p.from]&&now-INV.last[p.from]<20000) return;
+  function go(){
+    if(!frIs(p.from)) return;                       /* 친구가 아닌 사람의 초대는 버림 */
+    if(N.cur&&!N.cur.closed&&N.cur.code===p.c) return;   /* 이미 그 방에 있음 */
+    INV.last[p.from]=now;
+    var f=FR.list.filter(function(x){return x.id===p.from;})[0]||{};
+    var it={from:p.from,name:String(f.name||p.name||"친구").slice(0,12),memo:f.memo||"",g:p.g,c:p.c,t:now};
+    INV.got=INV.got.filter(function(x){return x.from!==p.from&&now-x.t<INV_KEEP;});INV.got.unshift(it);INV.got=INV.got.slice(0,5);
+    invPopup(it);if(FR.open)frRender();
+  }
+  if(frIs(p.from)) go();else frLoad().then(go);   /* 방금 친구가 됐으면 목록을 새로 읽고 확인 */
+}
+function invPopup(it){
+  var old=document.getElementById("g3iPop");if(old)old.remove();
+  var d=document.createElement("div");d.id="g3iPop";d.setAttribute("role","alert");
+  d.innerHTML='<span><b>'+dn(it.name,it.from)+'</b>님이 <b>'+esc(GN2[it.g]||"")+'</b> 방에 초대했어요</span><button class="btn sm pri" data-y="1">들어가기</button><button class="btn sm ghost" data-y="0">나중에</button>';
+  d.addEventListener("click",function(e){var b=e.target.closest("[data-y]");if(!b)return;d.remove();if(b.dataset.y==="1")invGo(it);else{invAns(it,0);}});
+  document.body.appendChild(d);
+  setTimeout(function(){if(d.isConnected){d.classList.add("out");setTimeout(function(){d.remove();},600);}},12000);
+}
+function invAns(it,ok){
+  if(it.ans) return;it.ans=1;
+  try{if(FR.ch&&FR.ch!==true)FR.ch.send({type:"broadcast",event:"finva",payload:{to:it.from,from:acc.uid,name:String(acc.name||"").slice(0,12),ok:ok?1:0,c:it.c}});}catch(e){}
+}
+function invGo(it){
+  if(Date.now()-it.t>INV_KEEP){say("시간이 지난 초대예요. 친구에게 다시 보내 달라고 해 주세요.");invDrop(it);return;}
+  var r=N.cur;if(r&&!r.closed&&r.G){say("지금 있는 방에서 나간 뒤에 친구 창의 '받은 초대'에서 들어갈 수 있어요.");return;}
+  invAns(it,1);invDrop(it);
+  var q=[];["t","hubns","net","debug"].forEach(function(n){var v=N.Q.get(n);if(v!==null&&/^[0-9a-zA-Z]{0,64}$/.test(v))q.push(n+(v?"="+v:""));});   /* 미리보기 열쇠·시험용 설정만 이어 감 */
+  var url="../"+it.g+"/"+(q.length?"?"+q.join("&"):""),here=location.pathname.replace(/index\.html$/,"")+location.search;
+  var a=document.createElement("a");a.href=url;
+  if(a.pathname+a.search===here){location.hash=it.c;location.reload();}else location.href=url+"#"+it.c;
+}
+function invDrop(it){INV.got=INV.got.filter(function(x){return x!==it;});if(FR.open)frRender();}
+/* 받은 사람의 답(들어가는 중 / 나중에) */
+function invAnsOn(p){
+  if(!p||!acc||p.to!==acc.uid||!isU(p.from)||!frIs(p.from)) return;
+  var t=INV.sent[p.from];if(!t||Date.now()-t>INV_KEEP) return;
+  delete INV.sent[p.from];
+  var f=FR.list.filter(function(x){return x.id===p.from;})[0]||{};
+  say((f.memo||f.name||"친구")+(p.ok?"님이 초대를 받고 들어오는 중이에요.":"님이 지금은 못 온대요."));
+  if(FR.open)frRender();
+}
+/* 방 대기실의 방장에게만 보이는 '친구 초대' 단추(계정 줄은 첫 화면에만 있어서) */
+function invBtnTick(){
+  var r=invRoom(),on=!!(acc&&frOk()&&r&&r.isHost&&r.isHost()&&r.G.phase==="lobby");
+  if(!on){if(INV.btn)INV.btn.hidden=true;return;}
+  if(!INV.btn){
+    var b=document.createElement("button");b.id="g3iBtn";b.type="button";b.textContent="친구 초대";b.title="온라인인 친구를 이 방으로 불러요";
+    b.onclick=function(){if(window.G3PVLOCK){say("미리보기가 열린 뒤에 쓸 수 있어요.");return;}openFriends();};
+    document.body.appendChild(b);INV.btn=b;
+  }
+  var full=(r.G.players||[]).length>=(MAXG[o.game]||8);
+  INV.btn.hidden=false;INV.btn.disabled=full;INV.btn.title=full?"방이 꽉 찼어요":"온라인인 친구를 이 방으로 불러요";
 }
 
 /* ── 내 별명 바꾸기(마이페이지): 라운지와 같이 profiles.nick, 다른 회원과 겹치면 안 됨 ── */
@@ -813,6 +933,10 @@ window.G3ACCT={
     if(N.Q.has("fj")){var q=new URLSearchParams(location.search);q.delete("fj");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}},
   _k:{esc:esc,note:note,pop:pop,rpc:rpc,say:say,acc:function(){return acc;},me:function(){return me;},game:function(){return o.game;},live:function(){return useGame()!=="zztest";},
     close:function(){if(ov)ov.hidden=true;},repaint:function(){if(box){box._h="";paint();}}},
+  /* 채팅 이름 메뉴: inv.why(uid) 초대 못 하는 이유("" 면 가능, null 이면 초대 단추 안 보임), inv.send(uid), fr(uid) 친구 상태, add(uid) 친구 요청 */
+  inv:{why:function(u){if(!acc||!frOk()||!invRoom()||!frIs(u))return null;return invWhy(u);},send:function(u){return invSend(u);}},
+  fr:function(u){if(!acc||!frOk()||!isU(u))return "";if(u===acc.uid)return "me";if(frIs(u))return "friend";if(FR.out[u])return "out";if(FR.inc.some(function(r){return r.id===u;}))return "inc";return "none";},
+  add:function(u){return FR.inc.some(function(r){return r.id===u;})?frRespond(u,true):frRequest(u);},
   quest:openQuest,my:openMy,admin:function(t){if(me.admin)openAdm(t);},shop:openShop,friends:openFriends,_fr:FR,
   /* 첫 화면 카드: f(r) 를 접속 상태가 바뀔 때마다 부름. r = {yacht:{play,wait,names},...} */
   onLive:function(f){FR.ls.push(f);lcJoin();f(liveCount());},rank:openRank,login:openLogin,refresh:load
