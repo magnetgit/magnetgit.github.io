@@ -12,7 +12,7 @@
 "use strict";
 if(window.G3TH3D) return;
 var N=window.G3NET||{},Q=N.Q||new URLSearchParams(location.search),PV=!!N.PV;
-var GAME=(location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/)||[])[1]||"";
+var GAME=window.G3TH3D_GAME||(location.pathname.match(/\/([a-z0-9]+)\/(?:index\.html)?$/)||[])[1]||"";   /* 라운지는 loungeth.js 가 "lounge" 로 알려 줌 */
 if(GAME==="yacht") return;   /* 요트는 자기 테마 배경(theme.js)을 이미 씀 */
 var RM=false;try{RM=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
 var GPU=window.G3GPU||{soft:false};
@@ -26,7 +26,8 @@ var PROF={
   spider:{back:true,avoid:"#board,#tab,#tableau,#cols"},
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
-  bowling:{fx:.7},curling:{fx:.7},darts:{ground:false}
+  bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
+  lounge:{fx:.85,avoid:"#acctMount,main>h1,main>.eyebrow,main>.lead,#g3nw,.games>.game,.g3aBar"}   /* 라운지: 소품은 글자·카드에 안 가리는 빈자리에만 */
 };
 var PF=PROF[GAME]||{};
 

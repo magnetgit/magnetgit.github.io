@@ -155,3 +155,7 @@
 .g3aQh b{white-space:nowrap;margin-right:8px}
 .g3mG{margin:12px 0 6px;font-size:15px}.g3mG .dim{font-size:12px;font-weight:400}
 button.g3mGo{border:0;font:inherit;cursor:pointer}
+.g3sTh{position:relative;display:block;width:calc(100% + 8px);height:44px;margin:-6px -4px;border-radius:8px;overflow:hidden;
+  background:radial-gradient(circle at 18% 26%,var(--f) 0 1.6px,transparent 2.6px),radial-gradient(circle at 46% 12%,var(--f) 0 1.2px,transparent 2.2px),radial-gradient(circle at 74% 30%,var(--f) 0 1.6px,transparent 2.6px),radial-gradient(circle at 90% 14%,var(--f) 0 1.1px,transparent 2px),
+  linear-gradient(var(--a),var(--b) 56%,var(--g) 56%,color-mix(in srgb,var(--g) 72%,#000))}
+.g3sTh i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;line-height:1.5;padding:0 8px;border-radius:999px;background:rgba(0,0,0,.58);color:#fff;white-space:nowrap}
