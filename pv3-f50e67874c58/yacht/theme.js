@@ -2077,6 +2077,6 @@ function applyTheme(key){
   return !!ST.scene;
 }
 window.YTHEME={apply:applyTheme,
-  info:function(k){var th=SITE_TH[thKey(k)];if(!th)return null;return {n:th.n,scene:!!(th.scene&&SCENES[th.scene]),bgm:th.bgm||null,felt:th.col?[th.col.d.felt,th.col.d.felt2]:null};},
+  info:function(k){var th=SITE_TH[thKey(k)];if(!th)return null;return {n:th.n,scene:!!(th.scene&&SCENES[th.scene]),bgm:th.bgm||null,felt:th.col?[th.col.d.felt,th.col.d.felt2]:null,col:th.col||null};},
   keys:function(){return Object.keys(SITE_TH);}};
 })();
