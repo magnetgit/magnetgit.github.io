@@ -19,7 +19,7 @@ CONF = re.compile(r"충돌|main.{0,20}합치기|합치기.{0,20}main|main 병합
 
 
 def git(*a):
-    return subprocess.run(["git", *a], capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-c", "core.quotePath=false", *a], capture_output=True, text=True).stdout
 
 
 def merges():
