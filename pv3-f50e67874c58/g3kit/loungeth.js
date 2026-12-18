@@ -1,65 +1,62 @@
-/* 라운지(게임 고르는 첫 화면)에도 산 테마를 입힘. 3D 게임과 같은 테마 층(theme3d.js)을 그대로 씁니다.
-   - 장착한 테마가 있을 때만 three.js 를 불러 화면 맨 뒤에 하늘·먼 바닥·소품·떠다니는 효과를 그립니다(내 화면에서만).
-   - 테마가 없으면 지금 라운지 그대로(three.js 를 받지 않음).
-   - 게임 카드·계정 줄·글자는 그대로 위에 놓이고, 배경은 스크롤해도 제자리(고정)입니다.
-   - 그리기는 테마 층이 효과를 움직일 때만 초당 30장 이하, 탭을 숨기면 멈춤, 움직임 줄이기를 켜면 한 장만.
-   쓰는 법: 라운지 페이지에 importmap(three) 과 이 파일만 넣으면 됩니다. 이 파일이 theme3d.js 를 불러옵니다. */
+/* 라운지(게임 고르는 첫 화면)에 산 테마를 입힘.
+   - 장면 테마(용의 화산·겨울 눈밤 등 27종): 요트 시절부터 쓰던 원래 테마 그림(yacht/theme.js 의 장면)을 화면 맨 뒤에 그대로 깝니다.
+     날아가는 용·산타 썰매·벚나무·등대 같은 그 테마만의 장면이 그대로 나옵니다.
+   - 색 테마(라벤더·민트·코랄·미드나잇·모카): 라운지 색(바탕·금색 글자·펠트·단추)을 그 테마 색으로 바꿉니다.
+   - 테마가 없으면 지금 라운지 그대로(아무 파일도 더 받지 않음). 내 화면에서만 보입니다.
+   - 장면 그림은 초당 30장 이하, 탭을 숨기면 멈춤, 움직임 줄이기를 켜면 한 장만(요트 theme.js 의 규칙 그대로).
+   테마 이름(장착·미리보기 주소)은 theme3d.js 가 정하고, 라운지에서는 3D 를 그리지 않습니다(PROF.lounge.no3d).
+   쓰는 법: 라운지 페이지에 이 파일만 넣으면 됩니다. 이 파일이 theme3d.js 와 yacht/theme.js 를 불러옵니다. */
 (function(){
 "use strict";
 if(window.G3LTH)return;
-window.G3TH3D_GAME="lounge";   /* theme3d.js 가 라운지용 손질(PROF.lounge)을 쓰게 */
+window.G3TH3D_GAME="lounge";
 var me=document.currentScript&&document.currentScript.src||"";
-var MOB=Math.min(innerWidth,innerHeight)<600||/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-var S={T:null,ren:null,sc:null,cam:null,cv:null,on:false,busy:false};
+var S={cur:null,busy:false,q:[]};
+var VAR={bg:"--bg",accent:"--accent",brass:"--brass",felt:"--felt",felt2:"--felt2"};
 
-function size(){
-  var r=S.ren,c=S.cam;if(!r)return;var w=innerWidth,h=innerHeight;
-  r.setSize(w,h,false);c.aspect=w/h;
-  /* 지평선이 화면 위쪽 약 30% 에 오도록: 넓은 화면은 조금 더 높게, 휴대폰 세로는 조금 낮게 */
-  c.fov=w/h<.8?58:46;c.updateProjectionMatrix();
+function loadYT(cb){
+  if(window.YTHEME)return cb();
+  S.q.push(cb);if(S.busy)return;S.busy=true;
+  var s=document.createElement("script");s.src=me.replace(/g3kit\/loungeth\.js.*$/,"yacht/theme.js?v=1218-lsc");
+  s.onload=function(){S.busy=false;var q=S.q;S.q=[];q.forEach(function(f){try{f();}catch(e){}});};
+  s.onerror=function(){S.busy=false;S.q=[];};
+  document.head.appendChild(s);
 }
-function draw(){if(!S.ren||!S.on)return;S.ren.render(S.sc,S.cam);}
-function build(T){
-  var cv=document.createElement("canvas");cv.id="g3lth";cv.setAttribute("aria-hidden","true");
-  cv.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease";
-  document.body.insertBefore(cv,document.body.firstChild);
-  var ren=new T.WebGLRenderer({canvas:cv,antialias:!MOB,powerPreference:"low-power"});
-  ren.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.5:1.75));
-  ren.outputColorSpace=T.SRGBColorSpace;
-  var sc=new T.Scene();sc.background=new T.Color("#808890");
-  var cam=new T.PerspectiveCamera(46,innerWidth/innerHeight,.1,600);
-  cam.position.set(0,2.1,7.5);cam.lookAt(0,0,-1.3);   /* 지평선이 화면 위에서 약 22~28% */
-  /* 넓은 바닥 한 장: 테마 층이 이 위에 테마 바닥 무늬를 덧그림 */
-  var fl=new T.Mesh(new T.PlaneGeometry(260,260),new T.MeshStandardMaterial({color:0x8a8f88,roughness:1}));
-  fl.rotation.x=-Math.PI/2;fl.position.z=-40;fl.receiveShadow=true;sc.add(fl);
-  sc.add(new T.AmbientLight(0xffffff,.55));
-  var d=new T.DirectionalLight(0xffffff,1.25);d.position.set(4,9,6);sc.add(d);
-  S.T=T;S.ren=ren;S.sc=sc;S.cam=cam;S.cv=cv;
-  size();
-  addEventListener("resize",function(){if(!S.ren)return;size();if(S.on){draw();draw();}});
+function css(o){var a=[];for(var k in VAR)if(o[k])a.push(VAR[k]+":"+o[k]);return a.join(";");}
+function colors(c){
+  var st=document.getElementById("g3lthc");
+  if(!c){if(st)st.remove();document.documentElement.classList.remove("lthc");return;}
+  if(!st){st=document.createElement("style");st.id="g3lthc";document.head.appendChild(st);}
+  /* 밝은 화면·어두운 화면(기기 설정, 또는 라운지의 밝게/어둡게 고름) 각각 */
+  st.textContent="html.lthc{"+css(c.l)+"}@media (prefers-color-scheme:dark){html.lthc:not([data-theme=\"light\"]){"+css(c.d)+"}}html.lthc[data-theme=\"dark\"]{"+css(c.d)+"}";
+  document.documentElement.classList.add("lthc");
 }
-function on(){
-  if(S.on||S.busy)return;S.busy=true;
-  import("three").then(function(T){
-    S.busy=false;if(!(window.G3TH3D&&G3TH3D.key()))return;
-    if(!S.ren)build(T);
-    S.on=true;document.documentElement.classList.add("lth");
-    draw();draw();   /* 첫 장에서 테마 층이 붙고, 둘째 장부터 테마 층이 다시 그리기 순서를 기억함 */
-    setTimeout(function(){draw();if(S.cv)S.cv.style.opacity="1";},120);
-  },function(){S.busy=false;});
+function scene(on){
+  var cv=document.getElementById("siteBg");
+  document.documentElement.classList.toggle("lth",!!(on&&cv));
+  if(!cv)return;
+  cv.style.zIndex="-1";cv.style.transition="opacity .9s ease";
+  if(!cv.__lth){cv.__lth=1;cv.style.opacity="0";requestAnimationFrame(function(){requestAnimationFrame(function(){cv.style.opacity="1";});});}
 }
-function off(){
-  S.on=false;document.documentElement.classList.remove("lth");
-  if(S.cv)S.cv.style.opacity="0";
+function apply(k){
+  if(k===S.cur)return;S.cur=k;
+  if(!k){if(window.YTHEME)YTHEME.apply("");scene(false);colors(null);return;}
+  loadYT(function(){
+    if(S.cur!==k)return;
+    var info=YTHEME.info(k)||{};
+    var hasScene=YTHEME.apply(info.scene?k:"");
+    scene(hasScene);
+    colors(!hasScene&&info.col?info.col:null);
+  });
 }
-function check(){var k=window.G3TH3D&&G3TH3D.key();if(k)on();else off();}
+function check(){apply(window.G3TH3D&&G3TH3D.key()||"");}
 /* theme3d 는 테마를 바꿀 때마다 resize 이벤트를 한 번 보냄 → 그때 켜고 끔 */
 addEventListener("resize",function(){setTimeout(check,0);});
 addEventListener("g3theme",function(){setTimeout(check,60);});
-window.G3LTH={check:check,draw:draw};
-/* 테마 층 불러오기(3D 게임과 같은 파일) */
+window.G3LTH={check:check};
+/* 테마 이름 정하기(3D 게임과 같은 파일) */
 if(!document.getElementById("g3th3dJs")&&me){
-  var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/loungeth\.js.*$/,"theme3d.js?v=1218-lth");
+  var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/loungeth\.js.*$/,"theme3d.js?v=1218-sig");
   s.onload=function(){setTimeout(check,30);};document.head.appendChild(s);
 }
 })();
