@@ -23,7 +23,7 @@ def say(level, msg, file=None, line=None):
 
 
 def git(*a, check=True):
-    r = subprocess.run(["git", *a], capture_output=True)
+    r = subprocess.run(["git", "-c", "core.quotePath=false", *a], capture_output=True)
     if check and r.returncode != 0:
         raise RuntimeError(r.stderr.decode("utf-8", "replace"))
     return r.stdout
@@ -97,8 +97,8 @@ SECRET = re.compile(r"sb_secret_[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za
 
 def chk_public(path, added_lines):
     low = path.lower()
-    if low.endswith((".bak", ".env", ".pem", ".key")) or "/.env" in low or low.endswith("~"):
-        say("warning", "공개 저장소에 올리면 안 되는 종류의 파일이에요(.bak·.env·키)", path)
+    if low.endswith((".bak", ".env", ".pem", ".key", ".pyc")) or "/.env" in low or low.endswith("~"):
+        say("warning", "공개 저장소에 올리면 안 되는 종류의 파일이에요(.bak·.env·키·.pyc)", path)
     for i, l in added_lines:
         for m in MAIL.finditer(l):
             if not any(ok in m.group(0) for ok in MAIL_OK):
