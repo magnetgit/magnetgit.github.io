@@ -1,5 +1,13 @@
 -- g3-21 적용 전 운영 정의(2026-12-18 확인, 본문 md5: _points 00fbc74841e108adb71be69dd1d3b987, attend 798912721dc891ed844f7c91f68aeddb)
 -- g3-21 을 되돌릴 때만 씀: 이 두 함수를 먼저 다시 만든 뒤 새 테이블·함수를 지움.
+-- 0) 안전장치: 지금 운영 정의가 g3-21 적용 직후와 같을 때만(다르면 다른 SQL 이 그 뒤에 고친 것이니 다시 읽고 정할 것)
+do $$
+begin
+  if (select md5(prosrc) from pg_proc where oid = 'public.attend()'::regprocedure) <> '551539196337e2c39c8ca602051055b4'
+     or (select md5(prosrc) from pg_proc where oid = 'public._points(uuid)'::regprocedure) <> '9405b654f694b20265b5f65399fe1603' then
+    raise exception '운영 정의가 g3-21 직후와 다름. 되돌리기 전에 다시 읽을 것';
+  end if;
+end $$;
 create or replace function public.attend()
  returns json
  language plpgsql

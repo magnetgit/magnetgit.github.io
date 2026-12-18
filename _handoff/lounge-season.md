@@ -27,5 +27,6 @@
 - 적용 뒤 확인: 세 테이블 RLS·권한 없음, lounge_board 는 anon·authenticated, lounge_claim 은 authenticated, 내부 함수 실행 권한 없음.
 - 서버가 먼저 바뀌어서 정식판 화면에서도 출석하면 +5P 가 쌓임(알림은 정식판 공개 뒤). 주간·시즌 정산은 새 화면이 lounge_claim 을 불러야 일어남.
 
-## 남은 일
-- PR #164 합치기(사용자) → 미리보기 화면 확인 → 정식판(루트 acct.js·lrank.js, ?v -live, 두 news.json)은 사용자 허락 뒤.
+## 정식판 (2026-12-18, 사용자 "테스트 하지말고 그냥 올려"·"다 올려")
+- 미리보기 확인 없이 정식판도 함께: 루트 g3kit/lrank.js 복사, 루트 acct.js 에 미리보기와 같은 연결(같은 줄만), 루트 페이지 acct ?v=1218-lsn-live, news.js ?v=1218-news14-live, 루트 news.json 맨 위 같은 줄.
+- 실제 브라우저 화면(PC·390px)은 아직 못 봄. 공개 뒤 실사이트에서 볼 것.

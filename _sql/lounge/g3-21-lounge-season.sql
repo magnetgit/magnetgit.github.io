@@ -353,7 +353,7 @@ $function$;
 -- 8) 실행 권한: 서버 안 함수는 막고, 화면이 부르는 둘만 ---------------------------
 revoke all on function public._ls_cfg(), public._ls_season_no(date), public._ls_scores(timestamptz, timestamptz),
   public._ls_ranked(date, date), public._ls_settle(text, date), public.lounge_board(text), public.lounge_claim() from public, anon, authenticated;
-grant execute on function public.lounge_board(text) to anon, authenticated;
+grant execute on function public.lounge_board(text) to anon, authenticated;   -- 순위표는 로그인 안 한 사람도 봄(이름·점수만, 시험 계정 숨김)
 grant execute on function public.lounge_claim() to authenticated;
 
 commit;
