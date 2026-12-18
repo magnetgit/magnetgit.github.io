@@ -2,17 +2,22 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>게임 라운지</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#efebe2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1311" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/app/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="라운지 미리보기">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
-<link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
-<link rel="stylesheet" href="../g3kit/acct.css?v=1218-logout">
-<link rel="stylesheet" href="../g3kit/wrap.css?v=1208-use">
 <link rel="stylesheet" href="lounge.css?v=1214-snap">
 <meta name="description" content="친구들과 가입 없이 바로 하는 요트 다이스, 원카드, 다트, 주사위 원정대">
 <script>try{var t=localStorage.getItem("yd-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 본문 글꼴 목록은 그리기를 막지 않게 따로 받음(글꼴은 원래도 받는 대로 바뀜: display=swap). 제목 글꼴은 </main> 뒤에서 제목 글자만 받음 -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap"></noscript>
 <style>
 :root{--bg:#efebe2;--panel:#fffdf8;--ink:#1c2420;--ink2:#38433e;--muted:#6c7570;--line:#e3ddd0;--accent:#c6442f;--brass:#ad7f24;
   --felt:#165a4d;--felt2:#0c3a32;--rim:#5c3d22;--shadow:0 2px 6px rgba(50,36,10,.06),0 24px 60px -24px rgba(50,36,10,.35);
@@ -447,6 +452,15 @@ html.lth .game{background:color-mix(in srgb,var(--panel) 90%,transparent)}
   </div>
   <p class="note"><b>계정 하나로 모든 게임.</b> 한 번 만든 아이디로 모든 게임에 그대로 로그인돼요. 포인트·친구·테마·BGM은 함께 쓰고, 카드 게임(원카드·블랙잭·홀덤)은 카드 앞·뒷면 꾸미기도 함께 써요.</p>
 </main>
+<script>/* 제목 글꼴(Black Han Sans)은 이 화면 제목(h1·게임 이름)에 쓰인 글자만 받습니다(약 110KB → 4KB). 게임 이름이 바뀌어도 저절로 맞음 */
+(function(){var t="",u="",seen={};document.querySelectorAll("h1,.body h2").forEach(function(e){t+=e.textContent;});
+t.replace(/\S/g,function(c){if(!seen[c]){seen[c]=1;u+=c;}});
+var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap&text="+encodeURIComponent(u.split("").sort().join(""));document.head.appendChild(l);})();</script>
+<!-- 계정 줄·채팅·꾸미기 모양: 위 게임 카드에는 안 쓰여서 카드부터 그리고, 아래 스크립트는 이것을 다 받은 뒤 돌아감 -->
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-logout">
+<link rel="stylesheet" href="../g3kit/wrap.css?v=1208-use">
 <script>/* 첫 화면을 친구용 열쇠(?t=)로 열었으면 시험판 카드에도 그 열쇠를 이어 줍니다. 열쇠 자체는 여기에 적지 않습니다. */
 (function(){var t=new URLSearchParams(location.search).get("t");if(t&&/^[0-9a-z]{8,64}$/i.test(t))document.querySelectorAll("a[data-pv]").forEach(function(a){a.href+="?t="+t;});})();</script>
 <script>window.G3PREVIEW="1208-1000";</script>
@@ -457,7 +471,7 @@ html.lth .game{background:color-mix(in srgb,var(--panel) 90%,transparent)}
 <script src="../g3kit/deco.js?v=1217-ttl2"></script>
 <script src="../g3kit/acct.js?v=1218-lsn5"></script>
 <script src="../g3kit/wrap.js?v=1217-tbl"></script>
-<script src="../g3kit/loungeth.js?v=1218-lsc"></script>
+<script src="../g3kit/loungeth.js?v=1218-pwa"></script>
 <script>/* 게임 고르는 첫 화면에도 게임 안과 같은 계정 줄과 채팅 */
 (function(){
 var N=window.G3NET,me=N.cid(),name="손님";try{name=localStorage.getItem("g3-name")||name;}catch(e){}
@@ -485,6 +499,7 @@ window.G3ACCT.onLive(function(r){
 <script src="../g3kit/quick.js?v=1218-qk"></script>
 <div id="lgMsg" hidden></div>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1218-news18"></script>
+<script src="../g3kit/news.js?v=1218-news19"></script>
+<script src="../g3kit/pwa.js?v=1218-pwa"></script>
 <script>/* NEW 배지: 출시일(한국 시간)부터 7일이 지나면 숨김 */document.querySelectorAll(".new[data-new]").forEach(function(e){if(Date.now()>=Date.parse(e.dataset.new+"T00:00:00+09:00")+7*864e5)e.remove()});</script>
 </body></html>
