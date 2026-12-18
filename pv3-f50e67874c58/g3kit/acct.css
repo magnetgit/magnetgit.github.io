@@ -172,3 +172,7 @@ button.g3mGo{border:0;font:inherit;cursor:pointer}
 .g3aLinks .g3aOut{color:var(--ink);opacity:.85;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 9px;line-height:1.6}
 .g3aLinks .g3aOut:hover,.g3aLinks .g3aOut:focus-visible{opacity:1;border-color:var(--dim)}
 @media (max-width:420px){.g3aLinks{gap:8px}}
+/* 휴대폰(좁은 화면, 12-18): 계정 줄 이름 옆 글자 단추(관리·결산·게시판·의견·로그아웃)가 길면 이름을 짓누르지
+   않고 아랫줄 오른쪽으로 내려감. 400px 아래에선 단추 글씨를 줄이고, 로그인한 단추 다섯 개는 3+2 두 줄로 */
+.g3aTop{flex-wrap:wrap;row-gap:2px}.g3aWho{flex:1 1 150px}.g3aLinks{margin-left:auto}
+@media (max-width:400px){.g3aBtns .btn{padding:7px 2px;font-size:12.5px;letter-spacing:-.02em}.g3aBtns.g3aB5{grid-template-columns:repeat(6,1fr)}.g3aBtns.g3aB5 .btn:nth-child(-n+3){grid-column:span 2}.g3aBtns.g3aB5 .btn:nth-child(n+4){grid-column:span 3}}
