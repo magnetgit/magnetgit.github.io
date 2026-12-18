@@ -10,7 +10,7 @@
 .grow{flex:1}
 /* ── 문제 무대 ── 세로로 쌓고, 넘치면 밀어서 봄 */
 #stage{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;padding:4px 10px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center}
-#stage>*{width:min(760px,100%)}
+#stage>*{width:min(760px,100%);flex-shrink:0}
 #qcard{background:rgba(12,18,36,.88);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px 14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
 .qtop{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
 .qtop .cat{color:#111;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
