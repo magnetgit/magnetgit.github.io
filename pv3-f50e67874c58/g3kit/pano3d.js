@@ -125,8 +125,11 @@ P.volcano=function(S,F,up){
   S.add(ridge({z:-420,w:700,base:-2,h:34,col:"#1c0708",col2:"#120405",seed:8,jag:1,fog:false}));
   /* 화산 */
   const vz=-210,vx=F.port?0:F.W(vz)*.24,VR=F.port?80:100,VH=72,cr=.12;
-  const g=radial(VR,MOB?30:46,MOB?72:120,(r,a,x,z)=>{let h;if(r<cr)h=VH-9*(1-r/cr)*(1-r/cr);else h=VH*Math.pow(1-(r-cr)/(1-cr),1.35);
-      const n=fbm(x*.06+9,z*.06,4);const gully=Math.pow(Math.abs(Math.sin(a*9+fbm(x*.03,z*.03)*3)),3);return Math.max(0,h+(n-.5)*9*(r>cr?1:.3)-gully*5*r*(1-r)*4+(fbm(x*.25,z*.25,2)-.5)*1.6);},
+  const vf=(r,a,x,z)=>{let h;if(r<cr)h=VH-9*(1-r/cr)*(1-r/cr);else h=VH*Math.pow(1-(r-cr)/(1-cr),1.35);
+      const n=fbm(x*.06+9,z*.06,4);const gully=Math.pow(Math.abs(Math.sin(a*9+fbm(x*.03,z*.03)*3)),3);return Math.max(0,h+(n-.5)*9*(r>cr?1:.3)-gully*5*r*(1-r)*4+(fbm(x*.25,z*.25,2)-.5)*1.6);};
+  /* 화산 위 (x,z) 자리의 높이(세계 좌표) */
+  const vh=(X,Z)=>{const x=X-vx,z=Z-vz,r=Math.hypot(x,z)/VR;return vf(Math.min(r,1),Math.atan2(z,x),x,z)-1;};
+  const g=radial(VR,MOB?30:46,MOB?72:120,vf,
     (y,sl,r,x,z)=>{const k=clamp(y/VH,0,1),n=fbm(x*.09,z*.09+y*.12,3),band=.5+.5*Math.sin(y*.55+n*4);const glow=Math.pow(k,5)*.5;const b=lerp(.55,1.15,n)*lerp(.85,1.1,band);
       return [(lerp(.09,.2,k)+glow)*b,(lerp(.035,.06,k)+glow*.3)*b,(lerp(.035,.055,k)+glow*.08)*b];});
   const vm=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));vm.position.set(vx,-1,vz);S.add(vm);
@@ -137,18 +140,46 @@ P.volcano=function(S,F,up){
   const big=sprite("#ff5a18",260,.22,true);big.position.set(vx,VH-10,vz-30);S.add(big);
   const pl=new T.PointLight(C("#ff7a2a"),60,0,1);pl.position.set(vx,VH+10,vz+10);S.add(pl);
   up.push((t)=>{const k=.8+.2*Math.sin(t*1.1);cg1.material.opacity=.5*k;cg2.material.opacity=.55*k;pl.intensity=60*k;big.material.opacity=.2+.04*Math.sin(t*.7);});
-  /* 용암 줄기: 화구 가장자리에서 골을 따라 흘러내림. 밝은 알갱이가 천천히 아래로 */
-  const lavaTex=canvasTex(256,8,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);[[0,"#a82a08"],[.35,"#ff5a14"],[.48,"#ffe6a0"],[.56,"#ff8a2a"],[.8,"#c2380c"],[1,"#a82a08"]].forEach(q=>g.addColorStop(q[0],q[1]));c.fillStyle=g;c.fillRect(0,0,w,h);});
-  lavaTex.wrapS=lavaTex.wrapT=T.RepeatWrapping;
-  const rivers=[];
-  [[-.3,1.05],[.28,1.2],[-.95,.95],[.85,1]].forEach(([a0,len],ri)=>{if(MOB&&ri>2)return;const pts=[];let a=a0+Math.PI*.5;
-    for(let k=0;k<=20;k++){const r=cr*.95+(len*.82-cr)*(k/20);a+=Math.sin(k*.9+ri)*.035;const x=Math.cos(a)*r*VR,z=Math.sin(a)*r*VR;
-      let h;if(r<cr)h=VH;else h=VH*Math.pow(Math.max(0,1-(r-cr)/(1-cr)),1.35);pts.push(new T.Vector3(vx+x,h-1+.6+(fbm(x*.06+9,z*.06,4)-.5)*7,vz+z));}
-    const tex=lavaTex.clone();tex.needsUpdate=true;tex.repeat.set(5+ri,1);
-    const tube=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,.9,6,false),new T.MeshBasicMaterial({map:tex,color:C("#ffffff"),toneMapped:false}));
-    tube.scale.y=1;S.add(tube);rivers.push(tex);
-    const halo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,2.6,6,false),new T.MeshBasicMaterial({color:C("#ff4a10"),transparent:true,opacity:.14,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));S.add(halo);});
-  up.push((t,dt)=>{rivers.forEach((tx,i)=>{tx.offset.x=(tx.offset.x-dt*(.06+i*.01))%1;});});
+  /* 용암 줄기: 화구 가장자리에서 넘쳐 골을 따라 흘러내림. 비탈에 붙은 띠(가운데는 뜨겁고 밝게, 가장자리·아래쪽은 식어 검은 껍질),
+     껍질 사이 갈라진 틈으로 빛이 비치고, 무늬가 천천히 아래로 흘러감. 기슭에서는 넓게 퍼져 호수로 들어가며 김이 오름 */
+  const LV="uniform float t;varying vec2 vU;varying float vL;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}"+
+    "float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.07+vec2(1.7,9.2);a*=.5;}return v;}";
+  const lavaM=new T.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
+    vertexShader:"attribute float aL;varying vec2 vU;varying float vL;void main(){vU=uv;vL=aL;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:LV+"void main(){float x=abs(vU.x*2.-1.);float y=vU.y;"+
+      /* 흐르는 무늬: 길이 방향으로 천천히 내려감, 가운데가 더 빨리 */
+      "float sp=.22*(1.-x*x*.7);vec2 p=vec2(vU.x*2.6,y*.55-t*sp);float q=fb(p*vec2(1.,1.6));float r=fb(p*vec2(2.2,3.)+q*1.8+vec2(0.,-t*.05));"+
+      /* 식는 정도: 가장자리·아래쪽·껍질 무늬 */
+      "float cool=x*x*.85+vL*.62+(r-.5)*1.35+.04;float crust=smoothstep(.42,.56,cool);"+
+      "vec3 hot=mix(vec3(1.,.88,.5),vec3(1.,.38,.05),smoothstep(-.1,.3,cool));hot=mix(hot,vec3(.7,.1,.02),smoothstep(.28,.46,cool));"+
+      "float crack=1.-smoothstep(.0,.045,abs(fb(p*vec2(5.,6.)+q*3.)-.5));vec3 rock=vec3(.045,.02,.018)*(.7+.6*q)+vec3(1.,.3,.04)*crack*(1.-smoothstep(.6,1.,cool))*.95;"+
+      "vec3 c=mix(hot*1.25,rock,crust);float a=1.-smoothstep(.82,1.,x+ (r-.5)*.25);c=c*c*1.15;"+
+      "gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}"});
+  const glowM=new T.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,blending:T.AdditiveBlending,
+    vertexShader:"attribute float aL;varying vec2 vU;varying float vL;void main(){vU=uv;vL=aL;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:LV+"void main(){float x=abs(vU.x*2.-1.);float a=pow(1.-x,2.)*(1.-vL*.55)*(.85+.15*sin(t*.8+vU.y*.3));gl_FragColor=vec4(vec3(1.,.32,.06)*a*.5,1.);}"});
+  up.push(t=>{lavaM.uniforms.t.value=t;glowM.uniforms.t.value=t;});
+  /* 비탈에 붙인 띠: 중심선 pts, 폭 ws. 가로로 6칸 나눠 각 칸 높이를 비탈에서 다시 읽음 */
+  const strip=(pts,ws,lift,m,wm)=>{const NX=6,pos=[],uv=[],al=[],idx=[];let L=0;const tot=pts.length-1;
+    for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[Math.min(tot,i+1)],o=pts[Math.max(0,i-1)];const dx=q.x-o.x,dz=q.z-o.z,dl=Math.hypot(dx,dz)||1;const sx=-dz/dl,sz=dx/dl;
+      if(i)L+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);const w=ws[i]*(wm||1);
+      for(let j=0;j<=NX;j++){const f=j/NX*2-1,X=p.x+sx*f*w,Z=p.z+sz*f*w;pos.push(X,vh(X,Z)+lift*(1-Math.abs(f)*.6),Z);uv.push(j/NX,L*.12);al.push(i/tot);}}
+    for(let i=0;i<tot;i++)for(let j=0;j<NX;j++){const a=i*(NX+1)+j,b=a+1,c=a+NX+1,d=c+1;idx.push(a,c,b,b,c,d);}
+    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("aL",new T.Float32BufferAttribute(al,1));g.setIndex(idx);
+    const me=new T.Mesh(g,m);me.renderOrder=1;return me;};
+  const steamAt=[];
+  [[-.32,0],[.3,1],[-1.0,2],[.95,3],[.02,4]].forEach(([a0,ri])=>{if(MOB&&ri>2)return;
+    /* 비탈을 따라 내려가는 길: 옆으로 조금씩 굽이치며, 낮은 쪽(골)으로 끌림 */
+    const pts=[],ws=[];let a=a0+Math.PI*.5;const N=46;
+    for(let k=0;k<=N;k++){const f=k/N,r=cr*.98+(1.02-cr)*Math.pow(f,.92);
+      const x0=Math.cos(a)*r*VR,z0=Math.sin(a)*r*VR;const e=.012,hl=vh(vx+Math.cos(a-e)*r*VR,vz+Math.sin(a-e)*r*VR),hr=vh(vx+Math.cos(a+e)*r*VR,vz+Math.sin(a+e)*r*VR);
+      a+=clamp((hl-hr)*.004,-.012,.012)+Math.sin(k*.45+ri*2.1)*.006;
+      pts.push(new T.Vector3(vx+x0,0,vz+z0));ws.push((1.6+f*f*6.5+Math.sin(k*.7+ri)*.35*f)*(1+fbm(k*.2,ri,2)*.5));}
+    S.add(strip(pts,ws,1.2,glowM,2.6));S.add(strip(pts,ws,1.5,lavaM,1));
+    steamAt.push(pts[N]);});
+  /* 용암이 호수에 닿는 자리: 김 */
+  const stm=[];steamAt.forEach((p,i)=>{for(let k=0;k<4;k++){const s=sprite("#d8b0a0",6,.3,false,puffTex());S.add(s);stm.push({s,p,k:(k/4+i*.13)%1});}});
+  up.push(t=>{for(const m of stm){const k=(m.k+t*.07)%1;m.s.position.set(m.p.x+k*8,vh(m.p.x,m.p.z)+1+k*22,m.p.z);const z=6+k*22;m.s.scale.set(z,z,1);m.s.material.opacity=(1-k)*.28*Math.min(1,k*6);}});
   /* 연기: 화구에서 올라와 바람에 눕는 덩어리 */
   const smoke=[];const SN=MOB?10:18;
   for(let i=0;i<SN;i++){const s=sprite("#2a1618",20,.5,false,puffTex());S.add(s);smoke.push({s,k:i/SN,o:R(-1,1),sz:R(.8,1.3)});}
