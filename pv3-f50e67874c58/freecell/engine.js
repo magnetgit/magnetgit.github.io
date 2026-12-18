@@ -124,8 +124,8 @@ Heap.prototype.pop=function(){var a=this.a,top=a[0],last=a.pop();if(a.length){a[
 Heap.prototype.size=function(){return this.a.length;};
 /* 풀이 찾기. 나누어 돌리도록 step(n) 을 부르면 n 개씩 넓혀 보고, 끝나면 done=true, log=이동 글자(저절로 올리기 포함).
    다 못 풀면 가장 많이 올린 데까지의 길을 줍니다 */
-function Solver(seed,limit){
-  var s0=deal(seed),a0=autoAll(s0).join("");
+function Solver(seed,limit,start){   /* start: 지금 판에서부터 찾기(힌트). 없으면 배분 번호의 처음 판(봇) */
+  var s0=start?clone(start):deal(seed),a0=autoAll(s0).join("");
   this.limit=limit||150000;this.n=0;this.done=false;this.log=null;this.solved=false;
   this.seen=new Map();this.q=new Heap();
   var root={s:s0,m:a0,p:null,g:0};

@@ -19,6 +19,12 @@
 #foot{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#0d1a1200,#0d1a12e8 45%);display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none}
 #foot .row{display:flex;gap:8px;justify-content:center;pointer-events:auto}
 #foot .btn{pointer-events:auto;width:auto;min-width:110px}
+@media (max-width:420px){#foot .btn{min-width:96px}}
+/* 게임 중 안내 글은 아래 단추 줄 위에 띄우고, 눌러도 아래로 통과(되돌리기·힌트·그만하기를 가리지 않게) */
+body.playing #msg{bottom:calc(100px + env(safe-area-inset-bottom));pointer-events:none}/* 힌트로 옮길 카드(파란 테두리, 깜빡이지 않음) · 장수가 모자라 못 놓는 줄(회색 점선) */
+.cd.hsrc{box-shadow:0 0 0 3px #7fd0ff,0 0 10px rgba(127,208,255,.6)}
+.cd.capno{outline:3px dashed rgba(255,255,255,.8);outline-offset:3px}
+#board .slot.capno{border-color:rgba(255,255,255,.7)}
 #fTurn{font-size:14px;font-weight:700;text-align:center;min-height:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:100%;pointer-events:auto}
 #fTurn b.stuck{color:#ffb36b}
 #fTimer{width:min(300px,76%);height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}

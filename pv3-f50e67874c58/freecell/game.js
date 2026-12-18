@@ -13,6 +13,7 @@ function limName(l){return l?l+"분":"시간제한 없음";}
 /* 봇이 한 수 두는 데 걸리는 대략의 초(수준별). 보통 봇은 한 판을 4분쯤에 풉니다 */
 var BOT_SEC={1:6,2:3.6,3:2.2};
 var NODB=Q.has("nodb"),MAXP=8,LATE_CUT=60000,MAXLOG=4500;
+var HINTS=3,HINT_NODES=40000;   /* 힌트: 한 판에 3번. 한 번에 넓혀 보는 판 수(휴대폰에서 1~2초) */
 var lateWant=false,lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0;
 var solo={n:+store("fc-bn")||3,lv:+store("fc-lv")||2,lim:store("fc-lim")==null?10:+store("fc-lim")};
 if(!(solo.n>=0&&solo.n<=7))solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(LIMS.indexOf(solo.lim)<0)solo.lim=10;
@@ -241,14 +242,64 @@ function ensureMine(){
   if(my&&my.gid===G.gid) return;
   var g=G.g,P=g.P[mine],saved=null;
   try{saved=JSON.parse(store(runKey())||"null");}catch(e){}
-  var s=null,L="",mv=0,t0=Date.now();
-  if(saved&&saved.gid===G.gid&&saved.code===(G.code||"solo")){s=FC.replay(g.seed,saved.L);if(s){L=saved.L;mv=saved.mv|0;t0=saved.t0||t0;}}
+  var s=null,L="",mv=0,t0=Date.now(),hl=HINTS;
+  if(saved&&saved.gid===G.gid&&saved.code===(G.code||"solo")){
+    if(saved.hl>=0&&saved.hl<=HINTS)hl=saved.hl|0;   /* 새로고침해도 힌트 남은 수는 그대로 */
+    s=FC.replay(g.seed,saved.L);if(s){L=saved.L;mv=saved.mv|0;t0=saved.t0||t0;}}
   if(!s&&P.L){s=FC.replay(g.seed,P.L);if(s){L=P.L;mv=P.mv;t0=Date.now()-(hnow()-P.j);}}
   if(!s){s=FC.deal(g.seed);L=FC.autoAll(s).join("");}
-  my={gid:G.gid,s:s,L:L,mv:mv,t0:t0,und:[],clr:P.clr||FC.home(s)===52,gave:!!P.gave,ms:P.ms||0,sentL:null,sentAt:0,arm:0};
-  viewSeat=mine;sel=null;save();stuckCheck(false);
+  my={gid:G.gid,s:s,L:L,mv:mv,t0:t0,und:[],clr:P.clr||FC.home(s)===52,gave:!!P.gave,ms:P.ms||0,sentL:null,sentAt:0,arm:0,hl:hl};
+  viewSeat=mine;sel=null;hintMv=null;hintJob=null;save();stuckCheck(false);
 }
-function save(){if(my)store(runKey(),JSON.stringify({gid:my.gid,code:G&&G.code||"solo",L:my.L,mv:my.mv,t0:my.t0}));}
+function save(){if(my)store(runKey(),JSON.stringify({gid:my.gid,code:G&&G.code||"solo",L:my.L,mv:my.mv,t0:my.t0,hl:my.hl}));}
+
+/* ───── 힌트(한 판에 3번) ─────
+   봇이 쓰는 풀이 찾기를 "지금 내 판"에서 돌려 다음 한 수를 보여 줌. 옮기지는 않음(내가 직접 옮김).
+   좋은 수를 못 찾으면 횟수를 쓰지 않음. 힌트는 내 화면에만 보이고 판 기록·순위와는 상관없음 */
+var hintMv=null,hintJob=null;
+function cardName(c){return FC.name(c).replace("T","10");}
+function srcCard(s,fr,n){return fr>="a"?s.x["abcd".indexOf(fr)]:s.c[+fr][s.c[+fr].length-n];}
+function hintText(s,h){
+  var c=srcCard(s,h.fr,h.n),a=cardName(c)+(h.n>1?" 묶음("+h.n+"장)을":" 카드를"),to;
+  if(h.to==="f") to="올릴 칸으로";
+  else if(h.to>="a") to="빈칸으로";
+  else{var d=s.c[+h.to];to=d.length?cardName(d[d.length-1])+" 위로":"빈 줄로";}
+  return a+" "+to;
+}
+/* 풀이를 못 찾았을 때 고를 만한 한 수: 올리기 > 카드 위에 붙이기 */
+function hintFallback(s){
+  var ms=FC.moves(s),i;
+  for(i=0;i<ms.length;i++)if(ms[i][1]==="f")return ms[i];
+  for(i=0;i<ms.length;i++){var t=ms[i][1];if(t>="0"&&t<="7"&&s.c[+t].length)return ms[i];}
+  return "";
+}
+function askHint(){
+  if(myDone()||viewSeat!==myPi()||hintJob) return;
+  if(my.hl<=0){say("이번 판 힌트를 다 썼어요.");return;}
+  var L0=my.L,gid=my.gid,v=new FC.Solver(G.g.seed,HINT_NODES,my.s),job=hintJob={};
+  sel=null;hintMv=null;paintBoard();paintPlay();
+  (function step(){
+    if(hintJob!==job) return;
+    if(!my||my.gid!==gid||my.L!==L0||myDone()){hintJob=null;if(G&&G.g&&!$("play").hidden)paintPlay();return;}
+    if(!v.step(1500)){setTimeout(step,0);return;}
+    hintJob=null;
+    var st=v.steps||[],m=st.length>1?st[1].slice(0,3):hintFallback(my.s);
+    if(!m||!FC.check(my.s,m[0],m[1],parseInt(m[2],36))){say("지금은 좋은 수를 찾지 못했어요. 되돌리기로 몇 수 물러나 보세요. (힌트는 쓰지 않았어요)");paintPlay();return;}
+    my.hl--;save();
+    var h=hintMv={L:L0,fr:m[0],to:m[1],n:parseInt(m[2],36),t:Date.now()};
+    say("힌트: "+hintText(my.s,h)+" 옮겨 보세요");SND.sfx("click");
+    paintBoard();paintPlay();
+    setTimeout(function(){if(hintMv===h){hintMv=null;if(board&&!board.hidden)paintBoard();}},9000);
+  })();
+}
+/* 모양(색 번갈아·하나 작은 수)은 맞는데 한 번에 옮길 장수가 모자라서 못 놓는 곳인지 */
+function capBlocked(s,fr,to,n){
+  if(n<2||!(to>="0"&&to<="7")||to===fr) return false;
+  var b=srcCard(s,fr,n),d=s.c[+to];
+  if(d.length){var top=d[d.length-1];if(FC.rank(top)!==FC.rank(b)+1||FC.red(top)===FC.red(b))return false;}
+  return n>FC.cap(s,+to);
+}
+function capSay(s,to){say("빈칸·빈 줄이 모자라요. 지금은 "+FC.cap(s,+to)+"장까지 한 번에 옮길 수 있어요. (빈칸 수+1)×2^(빈 줄 수)");}
 function myDone(){return !my||my.clr||my.gave||!G||G.phase!=="play";}
 /* 더 옮길 카드가 없음. 멀티는 그 자리에서 내 판이 끝나고 그때 점수로 순위에 들어감.
    혼자 하기는 알림만 띄우고 되돌리기·그만하기를 고르게 함(되돌릴 기록도 없으면 저절로 멈춤) */
@@ -265,6 +316,7 @@ function tryMove(fr,to,n){
   var s=my.s,before=FC.clone(s);
   if(!FC.apply(s,fr,to,n)){SND.sfx("fcno");return false;}
   my.und.push({s:before,L:my.L});if(my.und.length>200)my.und.shift();
+  hintMv=null;hintJob=null;
   var au=FC.autoAll(s);my.L+=fr+to+n.toString(36)+au.join("");my.mv++;sel=null;
   SND.sfx(to==="f"?"fchome":"fcplace");if(au.length)setTimeout(function(){SND.sfx("fchome");},160);
   if(FC.home(s)===52){my.clr=1;my.ms=Date.now()-my.t0;SND.sfx("over");toast("다 맞췄어요! "+mmss(my.ms),"good");}
@@ -272,7 +324,7 @@ function tryMove(fr,to,n){
 }
 function undo(){
   if(myDone()||!my.und.length) return;
-  var u=my.und.pop();my.s=u.s;my.L=u.L;my.mv++;sel=null;SND.sfx("click");save();sendProg(false);paintBoard();paintPlay();
+  var u=my.und.pop();my.s=u.s;my.L=u.L;my.mv++;sel=null;hintMv=null;hintJob=null;SND.sfx("click");save();sendProg(false);paintBoard();paintPlay();
 }
 function giveUp(){
   if(myDone()) return;
@@ -405,6 +457,21 @@ function paintBoard(){
       var tp=i<4?-1:i<8?(s.f[i-4]?(s.f[i-4]-1)*4+(i-4):-1):(s.c[i-8].length?s.c[i-8][s.c[i-8].length-1]:-1);
       if(tp>=0&&!(drag&&drag.cards.indexOf(tp)>=0))CEL[tp].classList.add("tgt");
     }
+    /* 모양은 맞는데 장수가 모자라 못 놓는 줄: 회색 점선(왜 안 되는지 보이게) */
+    for(i=0;i<8;i++){
+      if(!capBlocked(s,sel.fr,String(i),sel.n))continue;
+      var d8=s.c[i];if(d8.length)CEL[d8[d8.length-1]].classList.add("capno");else sl[8+i].classList.add("capno");
+    }
+  }
+  for(i=8;i<16;i++)if(!(sel&&canHi&&capBlocked(s,sel.fr,String(i-8),sel.n)))sl[i].classList.remove("capno");
+  /* 힌트: 옮길 카드(파란 테두리)와 놓을 곳(노란 표시). 깜빡이지 않음 */
+  if(hintMv&&canHi&&!sel&&hintMv.L===my.L){
+    var hs=hintMv.fr>="a"?[s.x["abcd".indexOf(hintMv.fr)]]:s.c[+hintMv.fr].slice(s.c[+hintMv.fr].length-hintMv.n);
+    hs.forEach(function(c){CEL[c].classList.add("hsrc");});
+    var hc=srcCard(s,hintMv.fr,hintMv.n),ti=hintMv.to==="f"?4+FC.suit(hc):hintMv.to>="a"?"abcd".indexOf(hintMv.to):8+(+hintMv.to);
+    sl[ti].classList.add("hint");
+    var tp2=ti<4?-1:ti<8?(s.f[ti-4]?(s.f[ti-4]-1)*4+(ti-4):-1):(s.c[ti-8].length?s.c[ti-8][s.c[ti-8].length-1]:-1);
+    if(tp2>=0)CEL[tp2].classList.add("tgt");
   }
 }
 /* 누른 자리의 카드: 어디서(fr)·몇 장(n) */
@@ -449,13 +516,15 @@ function up(e){
   var d=drag;drag=null;d.cards.forEach(function(c){CEL[c].classList.remove("drag");});
   if(d.on){
     var g=geom,cx=e.clientX-d.dx+g.cw/2,cy=e.clientY-d.dy+g.ch/3,to=dropAt(cx,cy);
-    sel=null;if(!(to&&to!==d.h.fr&&tryMove(d.h.fr,to,d.h.n)))paintBoard();
+    sel=null;
+    if(!(to&&to!==d.h.fr&&tryMove(d.h.fr,to,d.h.n))){if(to&&capBlocked(my.s,d.h.fr,to,d.h.n))capSay(my.s,to);paintBoard();}
     return;
   }
   /* 톡 누르기: 갈 만한 곳으로 바로. 갈 곳이 없으면 골라 두고 다음에 누른 곳으로 */
   if(sel&&sel.fr===d.h.fr&&sel.n===d.h.n){sel=null;paintBoard();return;}
   var to2=FC.best(my.s,d.h.fr,d.h.n);
   if(to2&&tryMove(d.h.fr,to2,d.h.n)) return;
+  for(var ci=0;ci<8;ci++)if(my.s.c[ci].length&&capBlocked(my.s,d.h.fr,String(ci),d.h.n)){capSay(my.s,String(ci));break;}
   sel={fr:d.h.fr,n:d.h.n};SND.sfx("click");paintBoard();
 }
 var turnN=0;
@@ -479,8 +548,10 @@ function paintPlay(){
   else ft=timeText(left);
   var el=$("fTurn");if(el._h!==ft){el._h=ft;el.innerHTML=ft;}
   var playing=mine>=0&&viewSeat===mine&&!myDone();
-  $("bUndo").hidden=$("bGive").hidden=!playing;
+  $("bUndo").hidden=$("bGive").hidden=$("bHint").hidden=!playing;
   $("bUndo").disabled=!my||!my.und.length;
+  $("bHint").textContent=hintJob?"찾는 중…":"힌트 "+(my?my.hl:0);
+  $("bHint").disabled=!my||my.hl<=0||!!hintJob;
   $("bUndo").classList.toggle("pri",playing&&playStuck());
   $("bGive").textContent=my&&my.arm&&Date.now()-my.arm<3000?"한 번 더 누르면 멈춰요":"그만하기";
   if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;sel=null;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},700);SND.sfx("over");srvAfterGame();}
@@ -762,8 +833,8 @@ on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&myPi()>=0&&!myDone()&&!confirm("판에서 나갈까요? 지금까지 올린 카드로 순위가 정해져요."))return;leave();});
 on("bStart","click",hostStart);
-on("bUndo","click",undo);on("bGive","click",giveUp);
-window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")&&!$("play").hidden){e.preventDefault();undo();}if(e.key==="Escape"&&sel){sel=null;paintBoard();}});
+on("bUndo","click",undo);on("bGive","click",giveUp);on("bHint","click",askHint);
+window.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")&&!$("play").hidden){e.preventDefault();undo();}if(e.key==="Escape"&&(sel||hintMv)){sel=null;hintMv=null;paintBoard();}});
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
