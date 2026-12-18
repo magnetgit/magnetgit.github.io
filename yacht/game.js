@@ -529,8 +529,16 @@ function myLook(){var l=acct&&LK[acct.uid],o=l?{dice:l.dice||null,felt:l.felt||n
 var SITE={theme:"",bgm:"",felt:null};
 function siteApply(){
   var info=window.YTHEME&&SITE.theme?window.YTHEME.info(SITE.theme):null;
-  var scene=window.YTHEME?window.YTHEME.apply(info?SITE.theme:""):false;
-  YV.setBackdrop(scene);
+  var k=info?SITE.theme:"";
+  /* 3D 풍경(g3kit/pano3d.js)이 있는 테마는 판 뒤를 3D 로, 없으면 2D 그림 */
+  var done=function(scene){YV.setBackdrop(scene);};
+  if(info&&info.scene&&window.YTHEME){
+    import(new URL("../g3kit/pano3d.js?v=1218-p3d-live",location.href).href).then(function(){
+      if((SITE.theme||"")!==k)return;var P=window.G3PANO;
+      if(P&&P.has(k)){window.YTHEME.apply(k,{noScene:true});if(P.apply(k))return done(true);}
+      if(P)P.apply("");done(window.YTHEME.apply(k));
+    },function(){done(window.YTHEME.apply(k));});
+  }else{if(window.G3PANO)G3PANO.apply("");done(window.YTHEME?window.YTHEME.apply(k):false);}
   SITE.felt=info&&info.felt?{a:info.felt[0],b:info.felt[1]}:null;
   var B=window.YBGM,k=SITE.bgm&&B&&B.has(SITE.bgm)?SITE.bgm:info&&info.bgm&&B&&B.has(info.bgm)?info.bgm:"";
   SND.play(k?"lg_"+k:"yacht");
