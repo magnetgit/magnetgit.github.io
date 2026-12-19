@@ -101,6 +101,8 @@ function hit(rec,before,ST,SPOT){var ev=events(rec,ST,SPOT).filter(function(e){r
 function rough(n){go(plan(n,[{t:0,a:.8,x:0,k:"knock"}]));}
 window.addEventListener("pointerdown",function(){if(ensure()&&AC.state==="suspended")AC.resume();},{passive:true});
 document.addEventListener("visibilitychange",function(){if(document.hidden){stop();if(AC)AC.suspend();}else if(AC)AC.resume();});
+/* 다른 페이지로 넘어가면 소리 장치를 닫음(뒤로 가기용으로 얼려 둔 페이지에서 소리가 계속 나지 않게). 받아 둔 녹음(buf)은 새 장치에서도 그대로 씀 */
+window.addEventListener("pagehide",function(){stop();if(!AC)return;try{out.disconnect();}catch(e){}try{AC.close();}catch(e){}AC=null;out=null;});
 window.PINSND={hit:hit,rough:rough,stop:stop,events:events,plan:plan,CUT:CUT,
   bake:function(list,sec){var C=new OfflineAudioContext(2,Math.floor(44100*sec),44100);return fetch(URL).then(function(r){return r.arrayBuffer();}).then(function(a){return C.decodeAudioData(a);}).then(function(b){put(C,chain(C),b,list,.02);return C.startRendering();});}};
 })();
