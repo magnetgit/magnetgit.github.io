@@ -144,17 +144,6 @@ document.addEventListener("visibilitychange",function(){
   if(document.hidden){AC.suspend();}
   else{AC.resume().then(function(){if(cur&&!cur.src&&cur.ev){cur.t0=AC.currentTime+0.1-(cur.ev[cur.i][0])*cur.beat;}});}
 });
-/* 다른 페이지로 넘어갈 때(라운지로 돌아가기 등): 소리 장치를 닫습니다. 브라우저가 이 페이지를 뒤로 가기용으로 얼려 두어도
-   되풀이 중인 배경음은 계속 나기 때문에(같은 게임에 다시 들어가면 두 곡이 겹치고, 조절바는 새 페이지 것만 움직임) 여기서 끊습니다.
-   뒤로 가기로 되살아나면(pageshow persisted) 새 소리 장치로 같은 곡을 다시 틉니다. 받아 둔 음원(AudioBuffer)은 그대로 씁니다. */
-window.addEventListener("pagehide",function(){
-  var w=want;stop();want=w;
-  if(!AC) return;
-  try{bgmG.disconnect();sfxG.disconnect();master.disconnect();lim.disconnect();}catch(e){}
-  try{AC.close();}catch(e){}
-  AC=null;
-});
-window.addEventListener("pageshow",function(e){if(e&&e.persisted&&want&&!document.hidden)play(want);});
 /* 첫 손짓 뒤에야 소리가 납니다(브라우저 규칙) */
 function unlock(){if(ensure()&&AC.state==="suspended")AC.resume();for(var k in FILES)decode(FILES[k]);if(want&&!cur)play(want);}
 window.addEventListener("pointerdown",unlock,{passive:true});window.addEventListener("keydown",unlock);
