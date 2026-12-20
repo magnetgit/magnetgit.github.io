@@ -723,6 +723,20 @@ function moveShots(R,dt){
 /* ── 레벨 업 카드 ──
    조합 카드(c:레시피 번호)가 가능하면 맨 앞에 하나 넣습니다. 그다음 새 마법·마법 올리기·도구 */
 function comboLv(h){return cat(h).combo||3;}
+/* 언제든 조합(레벨 업을 기다리지 않음). 재료 둘이 사라지고 상위 마법 하나 */
+function combine(R,s,ri){
+  var h=R.H[s],r=RC[ri];if(!h||!r||h.down||h.gone)return false;if(combos(h).indexOf("c:"+ri)<0)return false;
+  delete h.W[r.a];delete h.W[r.b];h.W[r.o]=1;h.made.push(+ri);R.ev.push({k:"combo",s:s,r:+ri,o:r.o,hid:r.hid?1:0});
+  if(h.offer)h.offer=offer(R,h);
+  return true;
+}
+/* 재료는 둘 다 있는데 레벨이 모자란 조합: [번호, 모자란 재료 키들] */
+function nearCombos(h){
+  var need=comboLv(h),out=[];
+  RC.forEach(function(r,i){if(!h.W[r.a]||!h.W[r.b])return;var na=Math.min(need,MAXLV[SP[r.a].tier]),nb=Math.min(need,MAXLV[SP[r.b].tier]);
+    if(h.W[r.a]<na||h.W[r.b]<nb)out.push([i,need]);});
+  return out;
+}
 function combos(h){
   var need=comboLv(h),out=[];
   RC.forEach(function(r,i){
@@ -823,6 +837,6 @@ function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Ob
 function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
 window.SV={places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
-  newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,botMove:botMove,score:score,ranking:ranking,
+  newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,nearCombos:nearCombos,comboLv:comboLv,botMove:botMove,score:score,ranking:ranking,
   stat:stat,need:need,props:props,solid:solid,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
 })();
