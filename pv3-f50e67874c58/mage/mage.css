@@ -242,3 +242,19 @@ body.mgcards #dock{display:none}
 .dx.can{box-shadow:0 0 0 2px rgba(127,224,196,.45)}.dx .cn{font-size:10px;color:#7fe0c4;font-weight:700}
 .dx .ing{font-size:12px}
 body.vnOn .hsp,body.vnOn #dock{display:none}
+/* 설명 풍선 */
+#tip{position:fixed;z-index:90;max-width:min(300px,86vw);background:rgba(20,14,36,.97);border:1px solid #8a6ad0;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#tip[hidden]{display:none}#tip b{font-size:13px;color:#ffe7c4}#tip span{font-size:12px;line-height:1.4;color:#d8cff0}
+.hsp .sl{pointer-events:auto;cursor:help;-webkit-touch-callout:none;user-select:none}
+[data-tip]{-webkit-touch-callout:none}
+/* 조합 단추·창 */
+#bMix{position:relative}#bMix b{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:#7fe0c4;color:#10281f;font-size:10px;line-height:16px;text-align:center}
+#bMix b:empty{display:none}
+#bMix.ready{border-color:#7fe0c4;box-shadow:0 0 0 2px rgba(127,224,196,.25)}
+#mixP .panel{max-width:620px}
+.mx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:6px 0}
+.mx.no{opacity:.7}.mx>b{color:var(--dim)}
+.mxI,.mxO{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:10px;border:2px solid var(--tc);background:rgba(20,14,36,.8);font-size:12px;cursor:help}
+.mxI u{text-decoration:none;font-size:10px;color:var(--tc);font-weight:800}
+.mxO{flex-direction:column;align-items:flex-start;gap:0;font-weight:700}.mxO small{font-size:9.5px;color:var(--tc);font-weight:800}.mxO.q{border-style:dashed}
+.mx .btn{margin-left:auto;width:auto}
