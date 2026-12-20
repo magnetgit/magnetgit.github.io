@@ -11,7 +11,7 @@
 if(window.G3NEWS) return;
 var GAMES=[["all","공통"],["yacht","요트 다이스"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],
   ["golf","골프"],["pool","포켓볼"],["carom","3구·4구"],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],
-  ["spider","스파이더"],["alkkagi","알까기"],["omok","오목"],["curling","컬링"],["mines","지뢰찾기 대전"],["quiz","퀴즈쇼"]];
+  ["spider","스파이더"],["alkkagi","알까기"],["omok","오목"],["curling","컬링"],["mines","지뢰찾기 대전"],["quiz","퀴즈쇼"],["mage","견습 마법사"]];
 var NAME={};GAMES.forEach(function(g){NAME[g[0]]=g[1];});
 var me=document.currentScript,SRC=me&&me.src?me.src.replace(/news\.js(\?.*)?$/,"news.json"+((me.src.split("?")[1])?"?"+me.src.split("?")[1]:"")):"";
 /* 어느 페이지인가: 폴더 이름. 게임 폴더가 아니면 첫 화면으로 봄 */
