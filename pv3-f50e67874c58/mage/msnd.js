@@ -8,9 +8,9 @@
 (function(){
 var S=window.G3SND,K=window.SV;if(!S||!K)return;
 var BASE="../assets/mage/sfx/",HAVE={},NOF=/[?&]noassets/.test(location.search);
-if(!NOF)fetch(BASE+"list.json?v=1220-mgx").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
+if(!NOF)fetch(BASE+"list.json?v=1221-mgd").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
   /* 몹·마법 소리는 바로 받고, 목소리는 그 고양이를 고를 때 받음(데이터 아끼기) */
-  S.loadSfx(BASE,a.filter(function(n){return !/^v-\d/.test(n);}));prepQ.forEach(prep);prepQ=[];}).catch(function(){});
+  S.loadSfx(BASE,a.filter(function(n){return !/^v-\d/.test(n)&&!/^s-(?!base-)/.test(n);}));   /* 마법별 소리(s-<키>)는 처음 쓸 때 받음 */prepQ.forEach(prep);prepQ=[];}).catch(function(){});
 var prepped={},prepQ=[],listOk=false;
 function prep(hk){hk=+hk;if(prepped[hk])return;if(!Object.keys(HAVE).length){if(prepQ.indexOf(hk)<0)prepQ.push(hk);return;}prepped[hk]=1;S.loadSfx(BASE,Object.keys(HAVE).filter(function(n){return n==="v-"+hk||n.indexOf("v-"+hk+"-")===0;}));}
 var R=function(a,b){return a+Math.random()*(b-a);};
@@ -73,7 +73,8 @@ Object.keys(ELT).forEach(function(el){
     if(b===2)k.tone(k.t+.12,"triangle",e.f*1.5,0,.35,v*.25);});});});
   S.def("s-base-"+el,function(k){var e=ELT[el];k.tone(k.t,"sine",e.f*1.4,e.f*.9,.05,.03);});
 });
-function spName(k){if(HAVE["s-"+k])return "s-"+k;var Sp=K.SP[k];if(!Sp)return null;if(Sp.base)return HAVE["s-base-"+Sp.el[0]]?"s-base-"+Sp.el[0]:"s-base-"+Sp.el[0];
+var spReq={};
+function spName(k){if(HAVE["s-"+k]){var fl=S.files&&S.files()["sfx:s-"+k];if(fl==="ok"||fl==="got")return "s-"+k;if(!spReq[k]){spReq[k]=1;S.loadSfx(BASE,["s-"+k]);}}var Sp=K.SP[k];if(!Sp)return null;if(Sp.base)return HAVE["s-base-"+Sp.el[0]]?"s-base-"+Sp.el[0]:"s-base-"+Sp.el[0];
   var ty=TY[Sp.t]?Sp.t:"nova",b=Sp.tier>=5?2:Sp.tier>=2?1:0;return "s-"+Sp.el[0]+"-"+ty+"-"+b;}
 
 /* ── 몰림 막기 ── */

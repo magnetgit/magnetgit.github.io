@@ -273,10 +273,14 @@ function draw(st,now,dt){
   ["cyl","cone","sph","box","ring","fill","eb","loot"].forEach(function(k){M[k].count=cnt[k]||0;M[k].instanceMatrix.needsUpdate=true;if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;});
   /* 핑: 땅 고리 + 머리 위 그림(DOM) */
   pingL=pingL.filter(function(p){return now-p.at<6000;});
-  if(pingEl.childElementCount!==pingL.length)pingEl.innerHTML=pingL.map(function(p){return '<span class="pg">'+p.e+'</span>';}).join("");
+  if(pingEl.childElementCount!==pingL.length)pingEl.innerHTML=pingL.map(function(p){return '<span class="pg">'+pingPic(p.k,p.e)+'</span>';}).join("");
   pingL.forEach(function(p,i){var s=V.screen(p.x,p.y,1.6),d=pingEl.children[i];if(!s||!d)return;d.style.left=s.x+"px";d.style.top=s.y+"px";d.style.opacity=Math.min(1,(6000-(now-p.at))/1200);
     if(((now-p.at)/1000|0)!==p.lr){p.lr=(now-p.at)/1000|0;rings.push({x:p.x,y:p.y,r:1.6,c:p.c,t:0,d:1,grow:1});}});
 }
+/* 핑 그림(노트북 그림 assets/mage/ping/<종류>.webp, 없으면 이모지) */
+var PIMG={here:1,nogo:1,help:1,danger:1,item:1,gather:1};
+function pingPic(k,e){return PIMG[k]&&!/[?&]noassets/.test(location.search)?'<img src="../assets/mage/ping/'+k+'.webp?v=1221-mgd" alt="'+e+'" onerror="this.replaceWith(this.alt)">':e;}
+window.MPINGPIC=pingPic;
 var me=0,PE={here:"🐾",nogo:"😾",help:"😿",danger:"⚠️",item:"🍬",gather:"🎩"};
 var prevDraw=V.onDraw;
 V.onDraw=function(st,now,dt){if(prevDraw)prevDraw(st,now,dt);try{draw(st,now,dt);}catch(e){if(!draw.err){draw.err=1;console.warn("spellfx",e);}}};
@@ -296,7 +300,7 @@ function pulseFx(I,x,y,r){var n=Math.min(34,10+r*3.5);
 window.MFX={ok:function(){return ok;},
   reset:function(){rings=[];lines=[];pingL=[];PS=[];FX=[];BOLTS=[];if(pingEl)pingEl.innerHTML="";},
   draw:function(st,mi){me=mi|0;},
-  ping:function(k,x,y,c){pingL.push({e:PE[k]||"❗",x:x,y:y,c:c||"#ffffff",at:performance.now(),lr:-1});if(pingL.length>6)pingL.shift();},
+  ping:function(k,x,y,c){pingL.push({k:k,e:PE[k]||"❗",x:x,y:y,c:c||"#ffffff",at:performance.now(),lr:-1});if(pingL.length>6)pingL.shift();},
   ev:function(e){
     if(!ok)return;
     switch(e.k){
