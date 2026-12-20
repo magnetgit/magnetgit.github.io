@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="mage.css?v=1220-mga">
+<link rel="stylesheet" href="mage.css?v=1220-mgb">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -20,11 +20,13 @@
     <a class="back" href="../">← 게임 라운지</a>
     <div id="acctBar"></div>
     <h1>견습 마법사의 할로윈 밤</h1>
-    <p class="sub">심술 마녀가 마법학교 호박밭에 장난 주문을 걸었어요. 동물 견습생이 되어 저절로 나가는 마법으로 몰려오는 호박 꼬마·박쥐·유령을 막고, 사탕을 모아 새 마법을 배우며 새벽까지 버텨요. 혼자 또는 2~4명이 힘을 모아요.</p>
+    <p class="sub">고양이 마법학교 견습생이 되어 저절로 나가는 마법으로 몰려오는 할로윈 몹을 막고, 사탕을 모아 마법을 배우고 섞으며 새벽까지 버텨요. 혼자 또는 2~4명이 힘을 모아요.</p>
+    <details id="storyT" class="story" open><summary>📜 이야기</summary><p></p></details>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
       <button id="bLook" class="btn sm ghost">상점</button>
+      <button id="bDex0" class="btn sm ghost">조합식</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기</button>
@@ -40,14 +42,18 @@
     <h1>대기실 <span id="rCode" class="code"></span></h1>
     <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
     <div id="rPlayers" class="plist"></div>
-    <h2>내 견습생</h2>
-    <div class="seg" id="oHero"></div>
+    <h2>내 고양이</h2>
+    <div id="oHero"></div>
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 견습생 넣기</button>
       <h2>버틸 시간</h2>
       <div class="seg" id="oMin"><button data-v="5">5분</button><button data-v="10">10분</button></div>
       <h2>난이도</h2>
       <div class="seg" id="oLv"><button data-v="1">쉬움</button><button data-v="2">보통</button><button data-v="3">어려움</button></div>
+      <h2>맵</h2>
+      <div id="oMap"></div>
+      <h2 id="oFFL">팀킬</h2>
+      <div class="seg" id="oFF"><button data-v="0">끄기</button><button data-v="1">허용</button></div>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
     </div>
     <p id="oDesc" class="dim"></p>
@@ -62,13 +68,20 @@
     <div class="bar">
       <span id="hMode"></span>
       <span class="grow"></span>
+      <button id="bDex" class="btn sm ghost" title="조합식 (R)">조합식</button>
+      <button id="bMap" class="btn sm ghost" title="지도 (M)">지도</button>
+      <button id="bPing" class="btn sm ghost" title="핑 (T)" hidden>핑</button>
       <button id="bSnd" class="btn sm ghost"></button>
       <button id="bPause" class="btn sm ghost">멈춤</button>
       <button id="bQuit" class="btn sm ghost">나가기</button>
     </div>
     <div id="xpBar"><i></i><span id="xpTxt"></span></div>
     <div id="hChips" class="chips"></div>
+    <div id="hSp" class="hsp"></div>
   </header>
+  <canvas id="mini" width="96" height="96" hidden></canvas>
+  <div id="pingW" hidden><button data-p="here">🐾 이쪽이야</button><button data-p="nogo">😾 오지마</button><button data-p="help">😿 도와줘</button><button data-p="danger">⚠️ 위험!</button><button data-p="item">🍬 아이템 발견</button><button data-p="gather">🎩 모여!</button></div>
+  <div id="pauseP" hidden><div class="box"><h2>멈춤</h2><p class="dim">소리도 함께 꺼졌어요. Esc·P 또는 아래 단추로 이어서 해요.</p><button id="pauseGo" class="btn pri">이어서 하기</button><button id="pauseQuit" class="btn ghost">그만하고 나가기</button></div></div>
   <div id="labels"></div>
   <div id="toast"></div>
   <div id="stick" hidden><i></i></div>
@@ -87,12 +100,15 @@
     <div class="lkFoot"><span class="dim" style="flex:1">망토 색은 같이 하는 사람 모두에게 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
 </section>
+<div id="dexP" class="ovl" hidden><div class="panel wide"><h1>조합식 · 도감</h1><div id="dexB"></div><button id="dexX" class="btn">닫기 (R)</button></div></div>
+<div id="mapP" class="ovl" hidden><div class="panel mapbox"><h1>지도</h1><canvas id="mapC" width="400" height="400"></canvas><p class="dim">● 견습생 · ○ 들어갈 수 있는 건물(가 본 곳은 진하게) · 🎁📜🔮🍬 찾은 물건 · 가운데 노란 점은 표지물</p><button id="mapX" class="btn">닫기 (M)</button></div></div>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1220-mg";</script>
-<script src="engine.js?v=1220-mg2"></script>
+<script src="engine.js?v=1220-mgb"></script>
+<script src="story.js?v=1220-mgb"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1214-ops"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
@@ -103,11 +119,13 @@
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1220-hl2"></script>
 <script src="view.js?v=1220-mga"></script>
-<script src="game.js?v=1220-mga"></script>
+<script src="spellfx.js?v=1220-mgb"></script>
+<script src="meta.js?v=1220-mgb"></script>
+<script src="game.js?v=1220-mgb"></script>
 <script src="../g3kit/acct.js?v=1220-hl2"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"mage",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
-<script src="../g3kit/how.js?v=1220-hl3"></script>
+<script src="../g3kit/how.js?v=1220-mgb"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"mage"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
 <script src="../g3kit/news.js?v=1220-hl2"></script>

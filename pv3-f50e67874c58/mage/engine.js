@@ -1,20 +1,122 @@
 /* 견습 마법사의 할로윈 밤 · 규칙(로그라이크 생존). 그림·소리 없이 계산만 합니다. window.SV
    ── 판 하나(R) ──
-   끝없는 들판 위에서 영웅(1~4명)이 움직이면, 무기는 저절로 나갑니다. 적은 영웅 둘레 바깥에서 계속 몰려오고,
-   쓰러진 적이 떨군 사탕(경험치)을 모으면 다 같이 레벨이 오르고, 레벨마다 강화 카드 3장 중 하나를 고릅니다.
+   끝없는 들판 위에서 고양이 견습생(1~4명)이 움직이면, 마법은 저절로 나갑니다. 적은 둘레 바깥에서 계속 몰려오고,
+   쓰러진 적이 떨군 사탕(경험치)을 모으면 다 같이 레벨이 오르고, 레벨마다 카드 3장(라떼는 4장) 중 하나를 고릅니다.
    정한 시간(5분·10분)을 버티면 이깁니다. 같이 하기에서는 쓰러진 동료 곁에 3초 서 있으면 다시 일으킵니다.
-   같이 하기에서는 방장 기기만 이 계산을 돌리고(적·무기·조각), 각 영웅의 위치는 그 사람 기기가 정해 보냅니다. */
+   ── 마법 ──
+   속성 5개(불·얼음·바람·별·숲) × 기본 마법 3개 = 일반 15종. 마법 칸은 4개, 도구 칸은 4개.
+   조합: 재료 마법이 모두 Lv3(슈크림은 Lv2) 이상이면 레벨 업 카드에 '조합' 카드가 나오고, 고르면 재료가 합쳐져 한 칸으로 줄어듭니다.
+     같은 속성 둘 → 희귀, 다른 속성 둘 → 영웅, 희귀 + 같은 속성 남은 하나 → 전설, 전설 둘 → 신화.
+   같은 속성 마법을 2개 이상 가지면 그 속성 마법 피해 +15%(속성 보너스).
+   같이 하기에서는 방장 기기만 이 계산을 돌리고, 각 견습생의 위치는 그 사람 기기가 정해 보냅니다. */
 (function(){
 "use strict";
 var TAU=Math.PI*2;
-/* 마법 5종 · 마법 도구 7종 */
-var WEAP={
-  bolt :{n:"불꽃 화살",d:"가장 가까운 적에게 불꽃을 쏴요",max:5},
-  orbit:{n:"별 구슬",d:"내 둘레를 도는 별이 닿은 적을 쳐요",max:5},
-  pulse:{n:"바람 고리",d:"잠깐마다 둘레로 바람이 퍼져 적을 밀어내요",max:5},
-  swarm:{n:"종이새",d:"적을 따라 날아가는 종이새를 접어 날려요",max:5},
-  trail:{n:"얼음 발자국",d:"지나간 자리에 차가운 얼음이 남아 적을 다치게 해요",max:5}
+var EL={fire:{n:"불",ic:"🔥",c:"#ff8a3d"},ice:{n:"얼음",ic:"❄️",c:"#8fdcff"},wind:{n:"바람",ic:"🌀",c:"#a9f0cf"},star:{n:"별",ic:"⭐",c:"#ffe27a"},leaf:{n:"숲",ic:"🌿",c:"#8fe07a"}};
+var TIER=[{n:"일반",c:"#c9c3d8"},{n:"고급",c:"#7fe0a0"},{n:"희귀",c:"#6fb8ff"},{n:"영웅",c:"#c58bff"},{n:"전설",c:"#ffb347"},{n:"신화",c:"#ff7fb0"},{n:"고대",c:"#e0c080"},{n:"천상",c:"#9ff0ff"},{n:"태초",c:"#ffd0f0"},{n:"초월",c:"#fff4b0"}];
+/* 레벨에 따라 커지는 값: a 에서 시작해 레벨마다 g 배(곱) */
+function up(a,l,g){return a*Math.pow(g||1.22,l-1);}
+function dn(a,l,g){return a*Math.pow(g||.93,l-1);}
+function nstep(a,l,every){return a+Math.floor((l-1)/(every||2));}
+/* ── 마법 표 ──
+   t 종류: shot 쏘기 · homing 따라가기 · boomer 돌아오는 칼날 · tornado 회오리 · orbit 둘레 돌기 · nova 둘레로 퍼짐 · aura 둘레 장판
+           trail 발자국 장판 · rain 떨어지기(자리 표시 뒤) · chain 줄줄이 튀기 · roots 적 발밑 장판
+   상태: burn 불붙음(초당) · slow 느려짐(배율) · frz 얼어붙음(초) · mark 별 표식(받는 피해 +25%) · pois 독(초당, 쌓임) · kb 밀어내기 */
+var SP={
+ /* 일반 · 불 */
+ fb:{n:"불꽃 화살",el:["fire"],tier:0,d:"가장 가까운 적에게 불꽃을 쏴요. 맞으면 불이 붙어요",t:"shot",v:"bolt",p:function(l){return {cd:dn(.85,l),dmg:up(11,l),n:nstep(1,l),sp:13,pierce:1,life:1.1,burn:3+l};}},
+ fr:{n:"불씨 비",el:["fire"],tier:0,d:"적 머리 위로 불씨가 떨어져 둘레에 불을 붙여요",t:"rain",p:function(l){return {cd:dn(2.2,l),n:nstep(1,l),r:1.3+.1*l,dmg:up(15,l),burn:4+l,delay:.6};}},
+ fc:{n:"불 망토",el:["fire"],tier:0,d:"내 둘레가 뜨거워져 가까이 온 적이 타요",t:"aura",p:function(l){return {r:1.5+.15*l,dps:up(7,l),burn:2};}},
+ /* 일반 · 얼음 */
+ is:{n:"얼음 가시",el:["ice"],tier:0,d:"적을 뚫고 지나가는 얼음 가시. 맞은 적은 느려져요",t:"shot",v:"bolt",p:function(l){return {cd:dn(1.05,l),dmg:up(10,l),n:nstep(1,l,3),sp:11,pierce:2+Math.floor(l/2),life:1.3,slow:.55,st:1.6};}},
+ it:{n:"얼음 발자국",el:["ice"],tier:0,d:"지나간 자리에 얼음이 남아 적을 다치게 하고 느리게 해요",t:"trail",p:function(l){return {every:.5,life:2.4+.3*l,r:.9+.12*l,dps:up(11,l),slow:.6};}},
+ ib:{n:"서리 숨결",el:["ice"],tier:0,d:"잠깐마다 둘레로 찬바람이 퍼져 적을 얼려요",t:"nova",p:function(l){return {cd:dn(3,l),r:2.5+.25*l,dmg:up(9,l),slow:.5,st:2,frz:l>=4?.6:0};}},
+ /* 일반 · 바람 */
+ wr:{n:"바람 고리",el:["wind"],tier:0,d:"잠깐마다 둘레로 바람이 퍼져 적을 밀어내요",t:"nova",p:function(l){return {cd:dn(2.6,l,.92),r:2.5+.3*l,dmg:up(13,l),kb:2.2};}},
+ wp:{n:"종이새",el:["wind"],tier:0,d:"적을 따라 날아가는 종이새를 접어 날려요",t:"homing",v:"swarm",p:function(l){return {cd:dn(1.4,l),n:nstep(2,l),dmg:up(8,l),sp:7.2,life:3};}},
+ wt:{n:"회오리",el:["wind"],tier:0,d:"적 사이를 휘젓고 다니는 작은 회오리를 만들어요",t:"tornado",v:"swarm",p:function(l){return {cd:dn(3,l),n:nstep(1,l,3),dmg:up(6,l),sp:2.6,life:3+.3*l,hit:.4,size:1.4};}},
+ /* 일반 · 별 */
+ so:{n:"별 구슬",el:["star"],tier:0,d:"내 둘레를 도는 별이 닿은 적을 쳐요",t:"orbit",p:function(l){return {n:nstep(2,l),r:1.7+.1*l,dmg:up(7,l),w:2.6+.2*l,hit:.45};}},
+ sm:{n:"별똥별",el:["star"],tier:0,d:"커다란 별똥별이 떨어져 넓게 쳐요",t:"rain",p:function(l){return {cd:dn(3.2,l),n:1,r:2.1+.1*l,dmg:up(34,l),delay:.8,kb:1.5};}},
+ sc:{n:"별빛 줄기",el:["star"],tier:0,d:"별빛이 적에서 적으로 튀며 표식을 남겨요(표식: 받는 피해 +25%)",t:"chain",p:function(l){return {cd:dn(1.6,l),dmg:up(11,l),jumps:2+l,range:4,mark:3};}},
+ /* 일반 · 숲 */
+ lv:{n:"가시 덩굴",el:["leaf"],tier:0,d:"적 발밑에서 가시 덩굴이 솟아 붙잡고 찔러요",t:"roots",p:function(l){return {cd:dn(2.6,l),n:nstep(1,l,3),r:1.1+.1*l,dps:up(10,l),life:2.5,frz:.7};}},
+ lp:{n:"독버섯 포자",el:["leaf"],tier:0,d:"맞은 자리에 독 안개를 남기는 포자를 던져요",t:"shot",v:"swarm",p:function(l){return {cd:dn(1.5,l),dmg:up(6,l),n:nstep(1,l,3),sp:8,pierce:1,life:1.4,spore:{r:1+.1*l,dps:up(6,l),life:2.6,pois:2}};}},
+ ll:{n:"나뭇잎 칼날",el:["leaf"],tier:0,d:"날아갔다 돌아오는 나뭇잎 칼날. 오가며 여러 번 베요",t:"boomer",v:"swarm",p:function(l){return {cd:dn(1.4,l),dmg:up(9,l),n:nstep(1,l),sp:10,life:1.6,hit:.35};}},
+ /* 역할 전용(그 역할 고양이에게만 카드가 나옴, 조합 재료는 아님) */
+ rm1:{n:"발톱 휘두르기",el:["fire"],tier:1,role:"melee",d:"둘레를 크게 할퀴어 가까운 적에게 큰 피해",t:"nova",p:function(l){return {cd:dn(1.3,l),r:2.1+.12*l,dmg:up(26,l),kb:1.2};}},
+ rm2:{n:"꼬리 회오리",el:["wind"],tier:1,role:"melee",d:"꼬리를 휘둘러 바로 곁을 빠르게 도는 바람 칼날",t:"orbit",p:function(l){return {n:nstep(2,l),r:1.25,dmg:up(14,l),w:5.5,hit:.3};}},
+ rr1:{n:"저격 별화살",el:["star"],tier:1,role:"range",d:"멀리 있는 적까지 꿰뚫는 굵은 별화살",t:"shot",v:"bolt",p:function(l){return {cd:dn(1.6,l),dmg:up(38,l),n:nstep(1,l,3),sp:20,pierce:4+l,life:1.2,mark:2,size:1.6};}},
+ rr2:{n:"포격 마법진",el:["star"],tier:1,role:"range",d:"멀리 적 무리에 마법 포탄을 떨어뜨려요",t:"rain",p:function(l){return {cd:dn(2.2,l),n:nstep(2,l),r:1.8,dmg:up(30,l),delay:.6,kb:1};}},
+ rh1:{n:"치유의 빛",el:["ice"],tier:1,role:"heal",d:"빛이 퍼져 적은 다치고 둘레 친구와 나는 체력이 차요",t:"nova",p:function(l){return {cd:dn(2.4,l),r:3+.2*l,dmg:up(16,l),healAll:4+2*l,slow:.6,st:1.2};}},
+ rh2:{n:"생명의 꽃밭",el:["leaf"],tier:1,role:"heal",d:"내 둘레에 꽃이 피어 적을 깎고 친구를 계속 치유해요",t:"aura",p:function(l){return {r:2.6+.2*l,dps:up(10,l),pois:1,healAll:.8+.3*l};}},
+ rt1:{n:"가시 털",el:["leaf"],tier:1,role:"tank",d:"곁에 붙은 적이 가시에 찔려요. 최대 체력이 클수록 아파요",t:"aura",p:function(l){return {r:1.5+.1*l,dps:up(6,l),hpScale:.06+.015*l};}},
+ rt2:{n:"땅울림",el:["star"],tier:1,role:"tank",d:"땅을 굴러 둘레 적을 멀리 밀치고 잠깐 묶어요. 최대 체력이 클수록 세요",t:"nova",p:function(l){return {cd:dn(3.4,l),r:3+.25*l,dmg:up(12,l),kb:3.2,frz:.5,hpScale:.12+.03*l};}},
+ /* 희귀 (같은 속성 둘) */
+ fx1:{n:"불꽃 폭죽",el:["fire"],tier:1,d:"맞으면 펑 터져 둘레에 불을 붙이는 불꽃",t:"shot",v:"bolt",p:function(l){return {cd:dn(.8,l),dmg:up(18,l),n:nstep(2,l),sp:13,pierce:1,life:1.1,burn:6+l,boom:1.6};}},
+ ix1:{n:"고드름 폭풍",el:["ice"],tier:1,d:"찬바람과 함께 고드름이 사방으로 날아가요",t:"nova",p:function(l){return {cd:dn(2.6,l),r:3+.25*l,dmg:up(14,l),slow:.45,st:2.2,frz:.5,shards:6+l,sdmg:up(10,l)};}},
+ wx1:{n:"돌개바람",el:["wind"],tier:1,d:"적을 끌어당기는 큰 회오리 둘",t:"tornado",v:"swarm",p:function(l){return {cd:dn(2.6,l),n:2,dmg:up(10,l),sp:2.8,life:4+.3*l,hit:.35,pull:1.2,size:2};}},
+ sx1:{n:"별자리",el:["star"],tier:1,d:"별 구슬이 별자리처럼 이어져 돌며 표식을 남겨요",t:"orbit",p:function(l){return {n:nstep(4,l),r:2.1+.1*l,dmg:up(12,l),w:2.8+.2*l,hit:.4,mark:2.5};}},
+ lx1:{n:"독가시 덩굴",el:["leaf"],tier:1,d:"독이 밴 덩굴이 여러 곳에서 솟아요",t:"roots",p:function(l){return {cd:dn(2.3,l),n:nstep(2,l),r:1.3+.1*l,dps:up(14,l),life:3,frz:.8,pois:3};}},
+ /* 영웅 (다른 속성 둘) */
+ h_fw:{n:"불바람",el:["fire","wind"],tier:2,d:"불붙은 바람이 퍼지며 적을 밀어내고 태워요",t:"nova",p:function(l){return {cd:dn(2.2,l),r:3.2+.3*l,dmg:up(22,l),kb:2.6,burn:7+l};}},
+ h_is:{n:"얼음별",el:["ice","star"],tier:2,d:"닿은 적을 얼려 버리는 차가운 별들이 돌아요",t:"orbit",p:function(l){return {n:nstep(3,l),r:2+.1*l,dmg:up(14,l),w:3,hit:.4,frz:.6,slow:.5,st:1.5};}},
+ h_wf:{n:"불새 떼",el:["wind","fire"],tier:2,d:"적을 따라가 펑 터지는 불새들",t:"homing",v:"swarm",p:function(l){return {cd:dn(1.3,l),n:nstep(3,l),dmg:up(14,l),sp:8,life:3,boom:1.4,burn:6};}},
+ h_wl:{n:"가시 폭풍",el:["wind","leaf"],tier:2,d:"가시를 품은 회오리가 독을 뿌리며 돌아다녀요",t:"tornado",v:"swarm",p:function(l){return {cd:dn(2.6,l),n:2,dmg:up(11,l),sp:3,life:4.5,hit:.35,pois:3,size:1.8};}},
+ h_si:{n:"얼음 운석",el:["star","ice"],tier:2,d:"얼음 운석이 떨어져 넓게 얼려요",t:"rain",p:function(l){return {cd:dn(2.8,l),n:nstep(1,l),r:2.6+.1*l,dmg:up(44,l),delay:.8,frz:1.2,slow:.5,st:2};}},
+ h_lw:{n:"독안개",el:["leaf","wind"],tier:2,d:"내 둘레에 독안개가 퍼져 적을 약하게 해요",t:"aura",p:function(l){return {r:2.6+.2*l,dps:up(10,l),pois:2,slow:.75};}},
+ h_fi:{n:"김 서린 길",el:["fire","ice"],tier:2,d:"뜨겁고 차가운 김이 지나간 자리를 덮어요",t:"trail",p:function(l){return {every:.4,life:3.4,r:1.4+.12*l,dps:up(18,l),slow:.55,burn:4};}},
+ h_sw:{n:"번개 새",el:["star","wind"],tier:2,d:"종이새가 별빛 번개를 품어 맞은 적 둘레로 튀어요",t:"homing",v:"swarm",p:function(l){return {cd:dn(1.3,l),n:nstep(2,l),dmg:up(12,l),sp:8,life:3,chain:3,mark:2};}},
+ h_ls:{n:"꽃잎 별무리",el:["leaf","star"],tier:2,d:"꽃잎과 별이 넓게 돌며 적을 베어요",t:"orbit",p:function(l){return {n:nstep(6,l),r:2.6+.15*l,dmg:up(11,l),w:2.2,hit:.35,pois:1};}},
+ h_if:{n:"증기 화살",el:["ice","fire"],tier:2,d:"얼음과 불이 섞인 화살이 꿰뚫으며 태우고 느리게 해요",t:"shot",v:"bolt",p:function(l){return {cd:dn(.75,l),dmg:up(16,l),n:nstep(2,l),sp:14,pierce:3,life:1.2,burn:5,slow:.6,st:1.5};}},
+ /* 전설 (희귀 + 같은 속성 남은 하나) */
+ L_fire:{n:"불사조",el:["fire"],tier:3,d:"모든 적을 꿰뚫으며 날아다니는 불사조",t:"homing",v:"bolt",p:function(l){return {cd:dn(1.8,l),n:nstep(1,l),dmg:up(40,l),sp:9,life:3.5,pierce:99,hit:.3,burn:12+2*l,size:2.4};}},
+ L_ice:{n:"눈보라",el:["ice"],tier:3,d:"넓은 눈보라가 나를 감싸 적을 얼리고 깎아요",t:"aura",p:function(l){return {r:4+.3*l,dps:up(22,l),slow:.4,frzEvery:3,frz:.8};}},
+ L_wind:{n:"큰 회오리",el:["wind"],tier:3,d:"거대한 회오리 셋이 적을 끌어모아요",t:"tornado",v:"swarm",p:function(l){return {cd:dn(3,l),n:3,dmg:up(20,l),sp:3,life:5,hit:.3,pull:2,size:3};}},
+ L_star:{n:"유성우",el:["star"],tier:3,d:"별똥별이 비처럼 쏟아져요",t:"rain",p:function(l){return {cd:dn(2.6,l),n:5+l,r:2.2,dmg:up(48,l),delay:.7,mark:3,kb:1};}},
+ L_leaf:{n:"세계수",el:["leaf"],tier:3,d:"내 둘레에 숲이 자라 나를 치유하고 적을 붙잡아요",t:"aura",p:function(l){return {r:3.2+.2*l,dps:up(16,l),pois:3,heal:1+.3*l,frzEvery:4,frz:1};}},
+ /* 신화 (전설 둘) */
+ M_dragon:{n:"서리불 용",el:["fire","ice"],tier:4,d:"불과 얼음을 함께 내뿜는 용이 날아다녀요",t:"homing",v:"bolt",p:function(l){return {cd:dn(1.4,l),n:2,dmg:up(80,l),sp:10,life:3.5,pierce:99,hit:.25,burn:18,frz:.6,slow:.5,st:2,size:3};}},
+ M_storm:{n:"별 폭풍",el:["star","wind"],tier:4,d:"회오리에 실린 별똥별이 쉬지 않고 쏟아져요",t:"rain",p:function(l){return {cd:dn(1.6,l),n:8,r:2.6,dmg:up(70,l),delay:.6,kb:2,mark:3};}},
+ M_grove:{n:"별빛 숲",el:["leaf","star"],tier:4,d:"별빛이 내린 숲이 넓게 퍼져 치유하고 적을 줄줄이 쳐요",t:"aura",p:function(l){return {r:5,dps:up(30,l),pois:4,heal:2.5,mark:2,frzEvery:3,frz:1};}},
+ /* 신화~초월 (깊은 조합) */
+ S5_sun:{n:"태양 불새",el:["fire","star"],tier:5,d:"태양처럼 타오르는 불새 떼가 적을 따라가 크게 터져요",t:"homing",v:"bolt",p:function(l){return {cd:dn(1.1,l),n:4,dmg:up(110,l),sp:10,life:3.5,boom:2.4,burn:25,size:2};}},
+ S5_comet:{n:"혜성 폭풍",el:["star","wind","ice"],tier:5,d:"얼음 혜성이 바람을 타고 쉬지 않고 쏟아져요",t:"rain",p:function(l){return {cd:dn(1.2,l),n:10,r:3,dmg:up(105,l),delay:.5,kb:2,frz:.8,mark:3};}},
+ S5_wild:{n:"야생의 숲",el:["leaf","wind","star"],tier:5,d:"넓은 숲이 나를 따라다니며 적을 묶고 친구를 치유해요",t:"aura",p:function(l){return {r:6,dps:up(48,l),pois:6,healAll:3,frzEvery:2.5,frz:1.2,mark:2};}},
+ S6_star:{n:"별의 심장",el:["fire","star","ice","wind"],tier:6,d:"별의 심장이 고동칠 때마다 화면 가득 별빛이 퍼져요",t:"nova",p:function(l){return {cd:dn(1.4,l),r:8,dmg:up(160,l),kb:2.5,mark:4,burn:20,frz:.6};}},
+ S6_winter:{n:"고대 겨울숲",el:["leaf","ice"],tier:6,d:"얼어붙은 고대 숲이 둘레를 덮어 적을 멈추게 해요",t:"aura",p:function(l){return {r:7,dps:up(70,l),slow:.3,frzEvery:2,frz:1.4,pois:8,healAll:3};}},
+ S7_halo:{n:"천상의 고리",el:["star","fire","ice","wind"],tier:7,d:"빛나는 고리 여덟 개가 넓게 돌며 모두 쓸어요",t:"orbit",p:function(l){return {n:8,r:3.4,dmg:up(220,l),w:3.2,hit:.25,mark:3,burn:20};}},
+ S7_mist:{n:"천상의 안개",el:["leaf","ice","fire"],tier:7,d:"지나간 자리마다 하늘빛 안개가 오래 남아요",t:"trail",p:function(l){return {every:.25,life:6,r:2.6,dps:up(200,l),slow:.35,burn:12,pois:8};}},
+ S8_origin:{n:"태초의 빛",el:["star","leaf","ice","fire","wind"],tier:8,d:"세상이 처음 밝던 빛. 퍼질 때마다 적을 쓸고 모두를 치유해요",t:"nova",p:function(l){return {cd:dn(1.2,l),r:10,dmg:up(320,l),kb:3,healAll:20,mark:4,frz:.8};}},
+ S9_dawn:{n:"할로윈의 새벽",el:["fire","ice","wind","star","leaf"],tier:9,d:"새벽빛이 비처럼 쏟아져 밤의 모든 저주를 걷어 내요",t:"rain",p:function(l){return {cd:.7,n:14,r:3.4,dmg:440,delay:.4,kb:2,mark:4,burn:30,frz:1};}},
+ /* 숨은 조합(높은 등급 · 도감에 안 보이다가 한 번 만들면 보임) */
+ Hx_candy:{n:"별사탕 폭풍",el:["star","leaf"],tier:4,hid:1,d:"별 구슬이 별사탕으로 변해 넓게 돌며 적을 두드려요",t:"orbit",p:function(l){return {n:nstep(7,l),r:2.8,dmg:up(60,l),w:3.4,hit:.3,mark:3,pois:2};}},
+ Hx_shroom:{n:"구운 버섯 비",el:["leaf","fire","wind"],tier:4,hid:1,d:"불새가 구운 독버섯이 비처럼 쏟아져요",t:"rain",p:function(l){return {cd:dn(1.2,l),n:nstep(5,l),r:2.2,dmg:up(62,l),delay:.6,burn:14,pois:6};}},
+ Hx_snow:{n:"눈사람 회오리",el:["ice","wind"],tier:4,hid:1,d:"큰 회오리가 눈을 뭉쳐 굴러다니며 적을 얼려요",t:"tornado",v:"swarm",p:function(l){return {cd:dn(2,l),n:3,dmg:up(40,l),sp:2.8,life:5,hit:.3,frz:.8,slow:.4,st:2,pull:1.5,size:2.6};}},
+ Hx_maple:{n:"단풍 종이비행기",el:["leaf","wind"],tier:4,hid:1,d:"단풍잎 비행기 떼가 줄지어 날며 적을 베어요",t:"homing",v:"swarm",p:function(l){return {cd:dn(.8,l),n:nstep(6,l),dmg:up(44,l),sp:9,life:3,pois:4,pierce:4};}},
+ Hx_snipe:{n:"별자리 저격",el:["star"],tier:5,hid:1,role:"range",d:"별자리를 이어 그린 화살이 화면 끝까지 꿰뚫어요",t:"shot",v:"bolt",p:function(l){return {cd:dn(1,l),dmg:up(130,l),n:3,sp:24,pierce:99,hit:.5,life:1.4,mark:4,size:2.2};}},
+ Hx_spring:{n:"봄의 기적",el:["leaf","ice"],tier:5,hid:1,role:"heal",d:"한겨울에 봄이 피어 모두를 크게 치유하고 적을 묶어요",t:"aura",p:function(l){return {r:6,dps:up(70,l),healAll:6+2*l,frzEvery:2.5,frz:1.2,pois:6};}},
+ Hx_quake:{n:"별 떨어지는 땅울림",el:["star","leaf"],tier:5,hid:1,role:"tank",d:"땅을 구르면 별이 떨어져 둘레를 부숴요. 체력이 클수록 세요",t:"nova",p:function(l){return {cd:dn(1.8,l),r:5.5,dmg:up(90,l),kb:3.5,frz:1,mark:3,hpScale:.5};}},
+ Hx_claw:{n:"불사조 발톱",el:["fire"],tier:5,hid:1,role:"melee",d:"불사조의 발톱으로 둘레를 할퀴어 모두 태워요",t:"nova",p:function(l){return {cd:dn(.8,l),r:3.6,dmg:up(140,l),kb:1.5,burn:30};}},
+ Hx_witch:{n:"대마녀의 비술",el:["star","leaf","fire"],tier:7,hid:1,d:"밤의 대마녀에게 배운 비밀 주문. 별빛 덩굴이 사방에서 솟아요",t:"roots",p:function(l){return {cd:dn(.9,l),n:8,r:2.6,dps:up(180,l),life:3,frz:1,pois:10};}}
 };
+/* 조합 레시피: 재료 a, b → 결과 */
+var RC=[
+ {a:"fb",b:"fr",o:"fx1"},{a:"is",b:"ib",o:"ix1"},{a:"wr",b:"wt",o:"wx1"},{a:"so",b:"sc",o:"sx1"},{a:"lv",b:"lp",o:"lx1"},
+ {a:"fb",b:"wr",o:"h_fw"},{a:"is",b:"so",o:"h_is"},{a:"wp",b:"fr",o:"h_wf"},{a:"wt",b:"lv",o:"h_wl"},{a:"sm",b:"ib",o:"h_si"},
+ {a:"lp",b:"wr",o:"h_lw"},{a:"fc",b:"it",o:"h_fi"},{a:"sc",b:"wp",o:"h_sw"},{a:"ll",b:"so",o:"h_ls"},{a:"is",b:"fb",o:"h_if"},
+ {a:"fx1",b:"fc",o:"L_fire"},{a:"ix1",b:"it",o:"L_ice"},{a:"wx1",b:"wp",o:"L_wind"},{a:"sx1",b:"sm",o:"L_star"},{a:"lx1",b:"ll",o:"L_leaf"},
+ {a:"L_fire",b:"L_ice",o:"M_dragon"},{a:"L_star",b:"L_wind",o:"M_storm"},{a:"L_leaf",b:"L_star",o:"M_grove"},
+ {a:"M_dragon",b:"h_wf",o:"S5_sun"},{a:"M_storm",b:"h_si",o:"S5_comet"},{a:"M_grove",b:"h_lw",o:"S5_wild"},
+ {a:"S5_sun",b:"S5_comet",o:"S6_star"},{a:"S5_wild",b:"L_ice",o:"S6_winter"},
+ {a:"S6_star",b:"sx1",o:"S7_halo"},{a:"S6_winter",b:"h_fi",o:"S7_mist"},
+ {a:"S7_halo",b:"S7_mist",o:"S8_origin"},
+ {a:"S8_origin",b:"L_fire",o:"S9_dawn",hid:1},
+ {a:"L_star",b:"h_ls",o:"Hx_candy",hid:1},{a:"L_leaf",b:"h_wf",o:"Hx_shroom",hid:1},{a:"L_ice",b:"wx1",o:"Hx_snow",hid:1},{a:"L_wind",b:"lx1",o:"Hx_maple",hid:1},
+ {a:"rr1",b:"L_star",o:"Hx_snipe",hid:1},{a:"rh1",b:"M_grove",o:"Hx_spring",hid:1},{a:"rt2",b:"M_storm",o:"Hx_quake",hid:1},{a:"rm1",b:"M_dragon",o:"Hx_claw",hid:1},
+ {a:"S6_star",b:"L_leaf",o:"Hx_witch",hid:1}
+];
+var MAXLV=[5,5,5,5,4,3,3,3,2,1];
 var PASS={
   might:{n:"반짝 지팡이",d:"모든 마법 피해 +12%",max:5},
   haste:{n:"모래시계",d:"마법 대기 시간 −8%",max:5},
@@ -25,66 +127,198 @@ var PASS={
   armor:{n:"두꺼운 망토",d:"받는 피해 −8%",max:5}
 };
 var MAXW=4,MAXPS=4;
-/* 적: a 호박 꼬마, b 박쥐, c 허수아비, e 유령 대장(강한 적), z 심술 마녀(우두머리). r 반지름, hp, sp 속도, dm 닿으면 초당 피해, xp, sc 점수 */
-var FOE={
-  a:{r:.45,hp:8,sp:2.0,dm:10,xp:1,sc:1},
-  b:{r:.35,hp:6,sp:3.3,dm:7,xp:1,sc:1},
-  c:{r:.75,hp:46,sp:1.35,dm:16,xp:4,sc:4},
-  e:{r:1.1,hp:420,sp:1.8,dm:22,xp:30,sc:30},
-  z:{r:1.6,hp:3600,sp:2.1,dm:30,xp:0,sc:300}
+/* 고양이 견습생 8: 처음 마법·특성·해금(견습 등급) */
+var CATS=[
+ {n:"호떡",slots:4,br:"코숏 치즈태비",el:"fire",w:"fc",role:"melee",un:0,tr:"열혈",td:"최대 체력 +20, 불 마법 피해 +15%",hp:20,elb:{fire:.15},look:{fur:"#f2a65a",str:"#d9772f",belly:"#fff3e0",eye:"#e8a02a"}},
+ {n:"단추",slots:4,br:"턱시도",el:"wind",w:"wr",role:"melee",un:0,tr:"번개 발",td:"이동 속도 +12%, 바람 마법 대기 시간 −10%",spd:.12,elc:{wind:.9},look:{fur:"#25222b",belly:"#ffffff",paws:"#ffffff",eye:"#7fd36b"}},
+ {n:"서리",slots:5,br:"러시안블루",el:"ice",w:"is",role:"heal",un:2,tr:"소심한 천재",td:"받는 피해 −10%, 둔화·얼림 시간 +50%",arm:.9,stx:1.5,look:{fur:"#8a9bb3",eye:"#7fd36b"}},
+ {n:"라떼",slots:4,br:"샴",el:"star",w:"sc",role:"range",un:3,tr:"별 보는 눈",td:"레벨 업 카드를 4장 보고 골라요",cards:4,look:{fur:"#f3e6cf",point:"#6b4a35",eye:"#5aa8ff"}},
+ {n:"찹쌀",slots:5,br:"스코티시폴드",el:"leaf",w:"lp",role:"tank",un:4,tr:"잠꾸러기 고수",td:"초당 체력 +0.6, 사탕 줍는 거리 +30%",regen:.6,pick:.3,look:{fur:"#e9e4dc",str:"#b9b0a6",eye:"#f0a030",fold:true}},
+ {n:"밤송이",slots:3,br:"메인쿤",el:"leaf",w:"lv",role:"tank",un:6,tr:"다정한 거인",td:"최대 체력 +50, 이동 −8%, 받는 피해 −10%",hp:50,spd:-.08,arm:.9,look:{fur:"#8a5a34",str:"#5a3a22",belly:"#e8d2b0",eye:"#d9b23a",big:true,tuft:true}},
+ {n:"슈크림",slots:5,br:"페르시안",el:"wind",w:"wp",role:"heal",un:8,tr:"우아한 전략가",td:"조합 재료가 Lv2 만 돼도 조합할 수 있어요",combo:2,look:{fur:"#fbf8f4",eye:"#d9813a",long:true,flat:true}},
+ {n:"그믐",slots:4,br:"검은 고양이",el:"fire",w:"fr",role:"range",un:10,tr:"아홉 목숨",td:"한 판에 한 번, 쓰러질 때 체력 50%로 버텨요. 모든 마법 피해 +10%",nine:1,dmg:.1,look:{fur:"#16131c",eye:"#ffd23a"}}
+];
+/* 역할 4: 같이 하기 4명을 생각해 둘씩 */
+var ROLE={
+  melee:{n:"근거리 돌격",ic:"⚔️",d:"가까이 쓰는 마법(망토·고리·구슬·발자국·칼날) 피해 +20%, 최대 체력 +10",t:{aura:1,nova:1,orbit:1,trail:1,boomer:1}},
+  range:{n:"원거리 포격",ic:"🏹",d:"멀리 쓰는 마법(쏘기·따라가기·떨어지기·줄기) 피해 +20%, 사거리 +15%",t:{shot:1,homing:1,rain:1,chain:1}},
+  heal:{n:"치유·지원",ic:"💚",d:"둘레 4.5 안 친구 체력을 초당 1.2 채워요(나는 0.6). 쓰러진 친구를 두 배 빨리 일으켜요",t:{}},
+  tank:{n:"방어·몹몰이",ic:"🛡️",d:"받는 피해 −15%, 최대 체력 +30. 둘레 몹이 나를 먼저 노려요",t:{}}
 };
+/* 견습 등급(이 기기에 쌓이는 별가루): 판마다 점수/5 */
+function rankNeed(L){return 50*L*(L-1);}               /* L 등급이 되는 데 필요한 누적 별가루 */
+function rankOf(xp){var L=1;while(L<30&&xp>=rankNeed(L+1))L++;return L;}
+
+/* ── 적 ──
+   r 반지름, hp, sp 속도, dm 닿으면 초당 피해, xp, b 행동 */
+var FOE={
+  a:{n:"호박 꼬마",ai:"flank",r:.45,hp:8,sp:2.0,dm:10,xp:1,b:"chase"},
+  b:{n:"박쥐",ai:"weak",r:.35,hp:6,sp:3.3,dm:7,xp:1,b:"zig"},
+  c:{n:"허수아비",r:.75,hp:46,sp:1.35,dm:16,xp:4,b:"sweep"},
+  d:{n:"해골 병정",ai:"flank",ret:1,r:.45,hp:14,sp:2.2,dm:11,xp:2,b:"lunge"},
+  x:{n:"해골 궁수",ret:1,r:.45,hp:12,sp:2.0,dm:8,xp:2,b:"archer"},
+  h:{n:"꼬마 마녀",ret:1,ai:"weak",r:.45,hp:16,sp:2.1,dm:8,xp:2,b:"hexer"},
+  p:{n:"호박 폭탄병",ret:1,r:.5,hp:18,sp:1.7,dm:9,xp:2,b:"bomber"},
+  g:{n:"꼬마 유령",r:.42,hp:10,sp:2.4,dm:9,xp:1,b:"blink"},
+  j:{n:"젤리 슬라임",ai:"flank",r:.55,hp:18,sp:1.8,dm:10,xp:1,b:"chase",split:"j2"},
+  j2:{n:"꼬마 젤리",ai:"flank",r:.32,hp:6,sp:2.4,dm:6,xp:1,b:"chase"},
+  s:{n:"거미",ret:1,r:.5,hp:16,sp:2.0,dm:8,xp:2,b:"ranged"},
+  w:{n:"빗자루",r:.45,hp:12,sp:2.2,dm:12,xp:2,b:"dash"},
+  m:{n:"붕대 미라",r:.55,hp:28,sp:1.5,dm:14,xp:3,b:"chase",revive:1,grab:1},
+  f:{n:"날아다니는 책",ai:"weak",r:.38,hp:7,sp:3.0,dm:6,xp:1,b:"zig"},
+  k:{n:"마녀 솥",r:.8,hp:140,sp:.5,dm:10,xp:12,b:"spawner"},
+  e:{n:"유령 대장",r:1.1,hp:420,sp:1.8,dm:22,xp:30,b:"ghost"},
+  z1:{n:"호박 대왕",r:1.7,hp:3600,sp:1.9,dm:30,xp:0,b:"boss",boss:1},
+  z2:{n:"심술 마녀",r:1.5,hp:3400,sp:2.1,dm:28,xp:0,b:"boss",boss:1},
+  z3:{n:"묘지기 유령",r:1.6,hp:3800,sp:1.8,dm:30,xp:0,b:"boss",boss:1},
+  z4:{n:"밤의 대마녀",r:1.7,hp:4600,sp:2.2,dm:34,xp:0,b:"boss",boss:1}
+};
+FOE.z=FOE.z2;   /* 화면(view.js) 호환: 옛 이름 z = 우두머리 그림 */
+/* 맵: 몹 섞임(시간이 지나며 뒤쪽이 열림)과 우두머리. un 해금 = 앞 맵을 이기거나 견습 등급 */
+var MAPS=[
+ {n:"호박밭",d:"달빛 아래 호박등이 켜진 들판",mix:["a","b","j","p","c","k"],boss:"z1",un:{win:-1,rank:1}},
+ {n:"마녀의 숲",d:"보라 안개 속 버섯과 물약 웅덩이",mix:["a","b","s","h","w","j","k"],boss:"z2",un:{win:0,rank:3}},
+ {n:"달빛 묘지",d:"묘비 사이로 푸른 안개가 흐르는 곳",mix:["d","g","x","b","m","c"],boss:"z3",un:{win:1,rank:5}},
+ {n:"마법학교 뒤뜰",d:"촛불이 떠다니는 무너진 학교 마당",mix:["f","a","d","x","h","s","w","g","m","p","k"],boss:"z4",un:{win:2,rank:8}}
+];
 var DIFF={1:{hp:.75,n:.8,dm:.7},2:{hp:1,n:1,dm:1},3:{hp:1.35,n:1.25,dm:1.3}};
 var HERO_R=.45,HP0=100,SPD0=4.4,PICK0=2.3,MAXE=230,MAXX=320;
 
 function rnd(R){R.sd=(R.sd*1664525+1013904223)>>>0;return R.sd/4294967296;}
 function need(lv){return Math.floor(4+lv*2.4+Math.pow(lv,1.38));}
 
-/* 새 판. P: [{id,name,bot,hero}], o: {min 시간(분), lv 난이도, seed} */
+/* 새 판. P: [{id,name,bot,hero}], o: {min 시간(분), lv 난이도, map, seed} */
+function rhp(c){return c.role==='melee'?10:c.role==='tank'?30:0;}
 function newRun(P,o){
   o=o||{};
-  var R={t:0,end:(o.min||10)*60,lv:DIFF[o.lv]?o.lv:2,sd:(o.seed>>>0)||12345,
-    H:[],E:[],B:[],Z:[],X:[],eid:1,spawnAcc:0,xp:0,tlv:1,need:need(1),kills:0,over:false,win:false,elites:{},boss:false,ev:[]};
+  var R={t:0,end:(o.min||10)*60,lv:DIFF[o.lv]?o.lv:2,map:MAPS[o.map]?+o.map:0,ff:!!o.ff,PL:places(MAPS[o.map]?+o.map:0,o.seed|0),got:{},sd:(o.seed>>>0)||12345,
+    H:[],E:[],B:[],EB:[],Z:[],X:[],W:[],eid:1,bid:1,spawnAcc:0,xp:0,tlv:1,need:need(1),kills:0,over:false,win:false,elites:{},boss:false,ev:[]};
   P.forEach(function(p,i){
-    var a=i/Math.max(1,P.length)*TAU,h={id:p.id,name:p.name,bot:p.bot||0,x:Math.cos(a)*1.2,y:Math.sin(a)*1.2,mx:0,my:0,fx:1,fy:0,
-      hp:HP0,mhp:HP0,down:false,rev:0,W:{},Ps:{},cd:{},pend:0,offer:null,kills:0,dmg:0,inv:0,trailAcc:0,hurtT:0,gone:false};
-    h.W[STARTW[p.hero]||"bolt"]=1;
+    var a=i/Math.max(1,P.length)*TAU,c=CATS[p.hero]||CATS[0];
+    var h={id:p.id,name:p.name,bot:p.bot||0,cat:CATS[p.hero]?+p.hero:0,x:Math.cos(a)*1.2,y:Math.sin(a)*1.2,mx:0,my:0,fx:1,fy:0,
+      hp:HP0+(c.hp||0)+rhp(c),mhp:HP0+(c.hp||0)+rhp(c),down:false,rev:0,W:{},Ps:{},cd:{},pend:0,offer:null,kills:0,dmg:0,inv:0,trailAcc:{},hurtT:0,gone:false,nine:c.nine||0,slowT:0,fz:{},made:[]};
+    h.W[c.w]=1;
     R.H.push(h);
   });
   return R;
 }
-var STARTW={0:"bolt",1:"pulse",2:"swarm"};
 
-/* 영웅 능력치 */
+/* 견습생 능력치 */
+function cat(h){return CATS[h.cat]||CATS[0];}
 function stat(h,k){
-  var p=h.Ps;
+  var p=h.Ps,c=cat(h);
   switch(k){
-    case "dmg":return 1+.12*(p.might||0);
+    case "dmg":return (1+.12*(p.might||0))*(1+(c.dmg||0))*(h.rel&&h.rel.bell?1.08:1);
     case "cd":return Math.pow(.92,p.haste||0);
-    case "spd":return SPD0*(1+.08*(p.swift||0));
-    case "pick":return PICK0*(1+.3*(p.magnet||0));
-    case "regen":return .4*(p.regen||0);
-    case "arm":return Math.pow(.92,p.armor||0);
+    case "spd":return SPD0*(1+.08*(p.swift||0)+(c.spd||0)+(h.rel&&h.rel.broom?.08:0))*(h.slowT>0?.6:1);
+    case "pick":return PICK0*(1+.3*(p.magnet||0)+(c.pick||0)+(h.rel&&h.rel.glass?.3:0));
+    case "regen":return .4*(p.regen||0)+(c.regen||0);
+    case "arm":return Math.pow(.92,p.armor||0)*(c.arm||1)*(c.role==="tank"?.85:1);
   }
   return 1;
 }
-/* 무기 레벨별 수치 */
-function wv(k,l){
-  switch(k){
-    case "bolt":return {cd:[.85,.78,.7,.6,.5][l-1],dmg:[11,13,15,18,22][l-1],n:[1,2,2,3,3][l-1],pierce:[1,1,1,2,2][l-1],sp:13};
-    case "orbit":return {n:[2,2,3,4,5][l-1],r:[1.7,1.8,1.9,2.0,2.2][l-1],dmg:[7,9,10,12,15][l-1],w:[2.6,2.8,3,3.2,3.5][l-1],hit:.45};
-    case "pulse":return {cd:[2.6,2.4,2.2,2,1.7][l-1],r:[2.5,2.8,3.1,3.5,4][l-1],dmg:[13,16,20,24,30][l-1],kb:2.2};
-    case "swarm":return {cd:[1.4,1.3,1.2,1.05,.9][l-1],n:[2,3,3,4,5][l-1],dmg:[8,9,11,13,16][l-1],sp:7.2,life:3};
-    case "trail":return {every:.55,life:[2.6,2.9,3.2,3.5,4][l-1],r:[.9,1,1.15,1.3,1.5][l-1],dps:[12,15,18,22,27][l-1]};
-  }
+/* 속성 보너스: 같은 속성 마법 2개 이상이면 +15% */
+function elCount(h){var o={};Object.keys(h.W).forEach(function(k){SP[k].el.forEach(function(e){o[e]=(o[e]||0)+1;});});return o;}
+function spellMul(h,k){
+  var c=cat(h),ec=elCount(h),m=stat(h,"dmg");
+  SP[k].el.forEach(function(e){if(ec[e]>=2)m*=1.15;if(c.elb&&c.elb[e])m*=1+c.elb[e];});
+  if(c.role&&ROLE[c.role].t[SP[k].t])m*=1.2;
+  return m;
+}
+function spellCd(h,k){var c=cat(h),m=stat(h,"cd");SP[k].el.forEach(function(e){if(c.elc&&c.elc[e])m*=c.elc[e];});return m;}
+
+
+/* ── 맵 물체(부딪힘) ──
+   들판을 12칸 크기 구역으로 나누고, 구역마다 (맵, 구역 x, 구역 y) 로 정해지는 수(해시)로 물체 0~3개를 놓습니다.
+   같은 맵이면 어느 기기에서나 같은 자리에 같은 물체가 생겨서 같이 하기에서도 따로 주고받을 필요가 없습니다.
+   물체 하나: {k:종류, x, y, r:부딪히는 반지름, a:돌린 각도(그림용), s:크기(그림용)}. 출발점 둘레(반지름 5)는 비워 둡니다. */
+var PCH=12,PROPK=[
+  [["pumpkin",.65],["hay",.85],["lantern",.35],["scarecrowpost",.4]],   /* 호박밭: 큰 호박·건초 더미·호박등 기둥·허수아비 말뚝 */
+  [["tree",.7],["mushroom",.55],["cauldron",.6],["stump",.5]],          /* 마녀의 숲: 나무·큰 버섯·물약 솥·그루터기 */
+  [["tomb",.55],["deadtree",.6],["statue",.7],["crypt",1.1]],           /* 달빛 묘지: 묘비·마른 나무·천사 석상·작은 납골당 */
+  [["pillar",.6],["well",.95],["tree",.7],["bookpile",.55]]             /* 학교 뒤뜰: 부서진 기둥·우물·나무·책 더미 */
+],pcache={};
+function hash3(a,b,c){var h=(a*73856093)^(b*19349663)^(c*83492791);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return h>>>0;}
+function chunk(map,cx,cy){
+  var key=map+":"+cx+":"+cy,c=pcache[key];if(c)return c;
+  var sd=hash3(map+1,cx,cy)||1,r=function(){sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;},K=PROPK[map]||PROPK[0];
+  c=[];var n=Math.floor(r()*3.2);
+  for(var i=0;i<n;i++){var t=K[Math.floor(r()*K.length)],x=(cx+.12+r()*.76)*PCH,y=(cy+.12+r()*.76)*PCH,sc=.85+r()*.35;
+    if(x*x+y*y<25||Math.abs(x)>MAPHALF-1.5||Math.abs(y)>MAPHALF-1.5)continue;
+    if(placeSpots(map).some(function(p){return Math.hypot(p.x-x,p.y-y)<p.r+2.4;})||Math.hypot(x,y+9)<5)continue;
+    if(c.some(function(o){return Math.hypot(o.x-x,o.y-y)<o.r+t[1]*sc+1.6;}))continue;
+    c.push({k:t[0],x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:Math.round(t[1]*sc*100)/100,a:Math.round(r()*628)/100,s:Math.round(sc*100)/100});}
+  var ks=Object.keys(pcache);if(ks.length>600)pcache={};
+  return pcache[key]=c;
+}
+/* (x,y) 둘레 w 안의 물체들(그림용) */
+function props(map,x,y,w){
+  var o=[],c0=Math.floor((x-w)/PCH),c1=Math.floor((x+w)/PCH),d0=Math.floor((y-w)/PCH),d1=Math.floor((y+w)/PCH);
+  for(var i=c0;i<=c1;i++)for(var j=d0;j<=d1;j++)Array.prototype.push.apply(o,chunk(map,i,j));
+  var L=landmark(map);if(Math.abs(L.x-x)<w+3&&Math.abs(L.y-y)<w+3)o.push(L);
+  return o;
+}
+/* 반지름 r 짜리가 물체와 겹치면 밖으로 밀어냄. 고친 자리를 o 에 씀 */
+function solid(map,o,r){
+  var cx=Math.floor(o.x/PCH),cy=Math.floor(o.y/PCH),hit=false;
+  for(var i=cx-1;i<=cx+1;i++)for(var j=cy-1;j<=cy+1;j++){var a=chunk(map,i,j);
+    for(var q=0;q<a.length;q++){var p=a[q],dx=o.x-p.x,dy=o.y-p.y,rr=p.r+r;
+      if(dx*dx+dy*dy<rr*rr){var d=Math.sqrt(dx*dx+dy*dy)||.01;o.x=p.x+dx/d*rr;o.y=p.y+dy/d*rr;hit=true;}}}
+  var L=landmark(map),lx=o.x-L.x,ly=o.y-L.y,lr=L.r+r;if(lx*lx+ly*ly<lr*lr){var ld=Math.sqrt(lx*lx+ly*ly)||.01;o.x=L.x+lx/ld*lr;o.y=L.y+ly/ld*lr;hit=true;}
+  clampMap(o);
+  return hit;
+}
+
+/* ── 들어갈 수 있는 곳(오두막·납골당 등) ──
+   판마다(씨앗 seed) 맵마다 정해지는 자리 7곳. 둥근 벽(반지름 r)에 문 하나(각도 door, 폭 ±0.55)가 있고, 견습생도 몹도 문으로 드나듭니다.
+   안 가운데에 숨은 것 하나: chest 보물 상자(그 자리에서 카드 한 번 더) · page 이야기 쪽지(모으면 도감에 남음) · relic 유물(이번 판 동안 작은 힘) · pile 사탕 더미
+   같이 하기: 방장과 손님이 같은 씨앗(판 번호)으로 같은 자리를 만들고, 누가 무엇을 주웠는지는 방장이 알려 줍니다. */
+var PLACEK=[["hut","barn"],["hollow","witchhut"],["crypthouse","chapel"],["classroom","greenhouse"]];
+var RELIC={bell:{n:"은방울",d:"마법 피해 +8%"},broom:{n:"낡은 빗자루",d:"이동 속도 +8%"},cookie:{n:"마녀 쿠키",d:"최대 체력 +25"},glass:{n:"별 돋보기",d:"사탕 줍는 거리 +30%"}};
+var MAPHALF=90,LANDK=["lanterntower","bigcauldron","belltower","clocktower"];
+/* 자리(건물 7곳)는 맵마다 늘 같고(지도), 안에 든 것은 판마다(seed) 섞입니다 */
+var placeCache={};
+function placeSpots(map){
+  if(placeCache[map])return placeCache[map];
+  var sd=hash3(map+7,4242,99)||3,r=function(){sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;},K=PLACEK[map]||PLACEK[0],o=[];
+  for(var i=0;i<10;i++){var a=i/10*TAU*3.1+r()*.6,d=16+i*6.2+r()*6;
+    o.push({id:i,k:K[i%K.length],x:Math.round(Math.cos(a)*d*10)/10,y:Math.round(Math.sin(a)*d*10)/10,r:2.6,door:Math.round((a+Math.PI+(r()-.5)*1.2)*100)/100});}
+  return placeCache[map]=o;
+}
+function places(map,seed){
+  var sd=hash3(map+11,seed|0,7)||5,r=function(){sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  var loot=["page","page","chest","chest","chest","relic","relic","pile","pile","pile"],rk=Object.keys(RELIC);
+  for(var i=loot.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=loot[i];loot[i]=loot[j];loot[j]=t;}
+  var pi=0;
+  return placeSpots(map).map(function(p,i){var it=loot[i];return {id:p.id,k:p.k,x:p.x,y:p.y,r:p.r,door:p.door,it:it,rel:it==="relic"?rk[Math.floor(r()*rk.length)]:null,pg:it==="page"?map*2+(pi++):null};});
+}
+/* 맵 한가운데 큰 표지물(부딪힘 있음) */
+function landmark(map){return {k:LANDK[map]||LANDK[0],x:0,y:-9,r:2.2,a:0,s:1};}
+function clampMap(o){var m=MAPHALF-.6;if(o.x>m)o.x=m;else if(o.x<-m)o.x=-m;if(o.y>m)o.y=m;else if(o.y<-m)o.y=-m;}
+function wallPush(P,o,rad){
+  if(!P)return false;var hit=false;
+  for(var i=0;i<P.length;i++){var p=P[i],dx=o.x-p.x,dy=o.y-p.y,d=Math.sqrt(dx*dx+dy*dy)||.01;
+    if(d>p.r+rad+.3||d<p.r-rad-.3)continue;
+    var a=Math.atan2(dy,dx),da=Math.atan2(Math.sin(a-p.door),Math.cos(a-p.door));if(Math.abs(da)<.55)continue;   /* 문 */
+    var w=.25+rad;if(d<p.r){if(d>p.r-w){o.x=p.x+dx/d*(p.r-w);o.y=p.y+dy/d*(p.r-w);hit=true;}}else if(d<p.r+w){o.x=p.x+dx/d*(p.r+w);o.y=p.y+dy/d*(p.r+w);hit=true;}}
+  return hit;
+}
+var RNG={s:1,x:1,h:1,p:1};
+var FLY={b:1,f:1,g:1,e:1,w:1,h:1,z2:1,z4:1};   /* 날거나 떠다녀서 물체를 넘는 몹 */
+/* 팀킬(방 옵션): 견습생 마법이 다른 견습생에게도 맞음(피해 25%, 같은 사람에게 0.5초에 한 번) */
+var FFM=.25;
+function ffHit(R,x,y,r,s,d){
+  if(!R.ff||!(d>0))return false;var any=false;
+  R.H.forEach(function(h,i){if(i===s||h.down||h.gone||h.inv>0||(h.ffT||0)>R.t)return;
+    if(Math.hypot(h.x-x,h.y-y)<r+HERO_R){h.ffT=R.t+.5;ouch(R,h,i,d*FFM);R.ev.push({k:"ff",s:i,by:s});any=true;}});
+  return any;
 }
 
 /* ── 격자: 적 찾기를 빠르게 ── */
 var CELL=2;
-function grid(R){
-  var g={};R.E.forEach(function(e,i){var k=Math.floor(e.x/CELL)+","+Math.floor(e.y/CELL);(g[k]||(g[k]=[])).push(e);});R.grid=g;
-}
+function grid(R){var g={};R.E.forEach(function(e){var k=Math.floor(e.x/CELL)+","+Math.floor(e.y/CELL);(g[k]||(g[k]=[])).push(e);});R.grid=g;}
 function near(R,x,y,r,f){
-  var g=R.grid,x0=Math.floor((x-r)/CELL),x1=Math.floor((x+r)/CELL),y0=Math.floor((y-r)/CELL),y1=Math.floor((y+r)/CELL),i,j,k,a,e;
+  var g=R.grid,x0=Math.floor((x-r-1.7)/CELL),x1=Math.floor((x+r+1.7)/CELL),y0=Math.floor((y-r-1.7)/CELL),y1=Math.floor((y+r+1.7)/CELL),i,j,k,a,e;
   for(i=x0;i<=x1;i++)for(j=y0;j<=y1;j++){a=g[i+","+j];if(!a)continue;for(k=0;k<a.length;k++){e=a[k];if(e.hp>0){var dx=e.x-x,dy=e.y-y,rr=r+e.r;if(dx*dx+dy*dy<=rr*rr)f(e);}}}
 }
 function nearest(R,x,y,max,skip){
@@ -92,116 +326,209 @@ function nearest(R,x,y,max,skip){
   R.E.forEach(function(e){if(e.hp<=0||(skip&&skip[e.id]))return;var dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e;}});
   return best;
 }
+/* 상태 걸기. o: 마법 수치, s: 견습생 자리 */
+function status(R,e,o,s){
+  var h=R.H[s],sx=h?(cat(h).stx||1):1;
+  if(o.burn){e.burn=Math.max(e.burn||0,o.burn*(h?spellMulCache(h):1));e.burnT=2.5;e.burnS=s;}
+  if(o.pois){e.pois=Math.min((e.pois||0)+o.pois*(h?spellMulCache(h):1),40);e.poisT=3;e.poisS=s;}
+  if(o.slow){e.slow=Math.min(e.slow||1,o.slow);e.slowT=Math.max(e.slowT||0,(o.st||1.5)*sx);}
+  if(o.frz&&!FOE[e.k].boss){e.frz=Math.max(e.frz||0,o.frz*sx);}
+  if(o.mark){e.mark=Math.max(e.mark||0,o.mark);}
+}
+function spellMulCache(h){return stat(h,"dmg");}
 function hurt(R,e,d,s,kx,ky){
   if(e.hp<=0)return;
+  if(e.mark>0)d*=1.25;
   e.hp-=d;e.hf=.18;
   var h=R.H[s];if(h)h.dmg+=d;
-  if(kx||ky){var m=FOE[e.k].r>1?.25:1;e.kx=(e.kx||0)+kx*m;e.ky=(e.ky||0)+ky*m;}
+  if(kx||ky){var m=FOE[e.k].boss?.15:FOE[e.k].r>1?.25:1;e.kx=(e.kx||0)+kx*m;e.ky=(e.ky||0)+ky*m;}
   if(e.hp<=0){
+    var F=FOE[e.k];
+    if(F.revive&&!e.rv){e.rv=1;e.hp=e.mhp*.5;e.frz=1;R.ev.push({k:"rise",x:e.x,y:e.y});return;}
     R.kills++;if(h)h.kills++;
     R.ev.push({k:"die",x:e.x,y:e.y,t:e.k});
-    var xp=FOE[e.k].xp;
-    if(xp)dropXP(R,e.x,e.y,xp);
-    if(e.k==="z"){R.ev.push({k:"boss"});R.bossDown=true;}
+    if(F.xp)dropXP(R,e.x,e.y,F.xp);
+    if(F.split){for(var q=0;q<2;q++){var a=rnd(R)*TAU;R.E.push(mkFoe(R,F.split,e.x+Math.cos(a)*.4,e.y+Math.sin(a)*.4,e.mhp/F.hp));}}
+    if(F.boss){R.ev.push({k:"boss"});R.bossDown=true;}
   }
 }
 function dropXP(R,x,y,v){
-  if(R.X.length>=MAXX){/* 너무 많으면 가장 가까운 조각에 합침 */
-    var b=R.X[0],bd=1e9;R.X.forEach(function(g){var d=(g.x-x)*(g.x-x)+(g.y-y)*(g.y-y);if(d<bd){bd=d;b=g;}});b.v+=v;return;}
+  if(R.X.length>=MAXX){var b=R.X[0],bd=1e9;R.X.forEach(function(g){var d=(g.x-x)*(g.x-x)+(g.y-y)*(g.y-y);if(d<bd){bd=d;b=g;}});b.v+=v;return;}
   R.X.push({x:x,y:y,v:v,m:0});
 }
 function alive(R){return R.H.filter(function(h){return !h.down&&!h.gone;});}
 
 /* ── 적 나오기 ── */
+function mkFoe(R,k,x,y,hpm){var F=FOE[k];return {id:R.eid++,k:k,x:x,y:y,hp:F.hp*hpm,mhp:F.hp*hpm,r:F.r,kx:0,ky:0,hf:0,oh:{},ph:rnd(R)*TAU,st:0,t:0};}
 function spawn(R,dt){
   var t=R.t,D=DIFF[R.lv],live=alive(R);if(!live.length)return;
   var np=R.H.filter(function(h){return !h.gone;}).length,mul=D.n*(1+.55*(np-1));
-  var rate=(.9+t/40+Math.pow(t/60,1.7)*.22)*mul;            /* 1초에 나오는 수 */
+  var rate=(.9+t/40+Math.pow(t/60,1.7)*.22)*mul;
   R.spawnAcc+=rate*dt;
-  var hpm=D.hp*(1+t/170+Math.pow(t/300,2)*.6)*(1+.3*(np-1));
+  var hpm=D.hp*(1+t/170+Math.pow(t/300,2)*.6)*(1+.3*(np-1)),mx=MAPS[R.map].mix;
+  /* 시간에 따라 열리는 몹: 앞쪽부터, 끝 몹(솥 등)은 1/2 지점 뒤 */
+  var open=Math.min(mx.length,1+Math.floor(t/(R.end/(mx.length+1))));
   while(R.spawnAcc>=1){
     R.spawnAcc-=1;if(R.E.length>=MAXE)break;
-    var r=rnd(R),k=t<40?"a":r<.16&&t>70?"c":r<.45&&t>25?"b":"a";
+    var r=rnd(R),k=mx[Math.min(open-1,Math.floor(Math.pow(r,1.6)*open))];
+    if(k==="k"&&R.E.filter(function(e){return e.k==="k";}).length>=2)k=mx[0];
+    if(RNG[k]&&R.E.filter(function(e){return RNG[e.k];}).length>=14+4*np)k=mx[0];   /* 원거리 몹은 너무 많아지지 않게 */
     put(R,k,live[Math.floor(rnd(R)*live.length)],hpm);
   }
-  /* 강한 적: 시간의 1/3, 2/3 쯤. 마지막 90초 전에는 우두머리 */
+  /* 둘러싸기 물결: 1분마다 한 번 꼬마 몹이 둥글게 */
+  if(t>45&&Math.floor(t/60)!==Math.floor((t-dt)/60)){var h=live[0],kk=mx[0];for(var i=0;i<14&&R.E.length<MAXE;i++){var a=i/14*TAU,re=mkFoe(R,kk,h.x+Math.cos(a)*13,h.y+Math.sin(a)*13,hpm);clampMap(re);R.E.push(re);}R.ev.push({k:"ring"});}
   [1/3,2/3].forEach(function(f,i){var at=Math.floor(R.end*f);if(t>=at&&!R.elites[i]){R.elites[i]=1;put(R,"e",live[0],hpm);R.ev.push({k:"elite"});}});
-  if(!R.boss&&t>=R.end-90){R.boss=true;put(R,"z",live[0],D.hp*(1+.5*(np-1)));R.ev.push({k:"bossin"});}
+  if(!R.boss&&t>=R.end-90){R.boss=true;put(R,MAPS[R.map].boss,live[0],D.hp*(1+.5*(np-1)));R.ev.push({k:"bossin",b:MAPS[R.map].boss});}
 }
-function put(R,k,h,hpm){
-  var a=rnd(R)*TAU,d=15+rnd(R)*3,F=FOE[k];
-  R.E.push({id:R.eid++,k:k,x:h.x+Math.cos(a)*d,y:h.y+Math.sin(a)*d,hp:F.hp*hpm,mhp:F.hp*hpm,r:F.r,kx:0,ky:0,hf:0,oh:{}});
+function put(R,k,h,hpm){var a=rnd(R)*TAU,d=15+rnd(R)*3,e=mkFoe(R,k,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,hpm);clampMap(e);R.E.push(e);}
+
+/* ── 적 움직임 ── */
+function foeMove(R,e,dt,live){
+  var F=FOE[e.k],tg=null,bd=1e9;
+  /* 행동 원칙: 노릴 견습생은 0.4~0.7초마다 다시 고름(가벼움).
+     기본 = 가까운 쪽(방어 고양이가 가까우면 그쪽) · weak = 체력이 적은 쪽이나 치유 고양이를 괴롭힘 */
+  e.tgT=(e.tgT||0)-dt;
+  if(e.tgT<=0||!e.tg||e.tg.down||e.tg.gone){e.tgT=.4+rnd(R)*.3;e.tg=null;var bw=1e9;
+    live.forEach(function(h){var d=(h.x-e.x)*(h.x-e.x)+(h.y-e.y)*(h.y-e.y),w;
+      if(F.ai==="weak"&&d<196)w=(h.hp/h.mhp)*40+Math.sqrt(d)*.8-(cat(h).role==="heal"?6:0);
+      else w=cat(h).role==="tank"&&d<49?d*.3:d;
+      if(w<bw){bw=w;e.tg=h;}});}
+  tg=e.tg;if(tg)bd=(tg.x-e.x)*(tg.x-e.x)+(tg.y-e.y)*(tg.y-e.y);
+  e.t+=dt;
+  if(e.frz>0){e.frz-=dt;return;}
+  if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slow=1;}
+  var sp=F.sp*(e.slow||1)*(e.hf>0?.6:1);
+  if(!tg)return;
+  var dx=tg.x-e.x,dy=tg.y-e.y,d=Math.sqrt(bd)||1,ux=dx/d,uy=dy/d;
+  /* 체력이 1/4 아래로 떨어지면 한 번 2초 물러남 */
+  if(F.ret&&!e.fled&&e.hp<e.mhp*.25){e.fled=1;e.flee=2;}
+  if(e.flee>0){e.flee-=dt;e.x-=ux*sp*1.1*dt;e.y-=uy*sp*1.1*dt;return;}
+  /* 둘러싸기: 멀리서는 옆으로 비껴 다가와 에워쌈 */
+  if(F.ai==="flank"&&d>2.2){var fa=Math.sin(e.ph*3)*.75*Math.min(1,(d-2)/6),ca=Math.cos(fa),sa=Math.sin(fa),nx=ux*ca-uy*sa;uy=ux*sa+uy*ca;ux=nx;}
+  switch(F.b){
+    case "zig":var z=Math.sin(e.t*4+e.ph)*.9;e.x+=(ux-uy*z)*sp*dt;e.y+=(uy+ux*z)*sp*dt;break;
+    case "ranged":
+      if(d>6)e.x+=ux*sp*dt,e.y+=uy*sp*dt;else if(d<4.5)e.x-=ux*sp*.7*dt,e.y-=uy*sp*.7*dt;
+      e.st-=dt;if(e.st<=0&&d<9){e.st=2.6+rnd(R);R.EB.push({id:R.bid++,x:e.x,y:e.y,vx:ux*6,vy:uy*6,life:1.8,dmg:8,slow:1,k:"web"});}
+      break;
+    case "archer":                               /* 해골 궁수: 거리 두고 빠른 뼈 화살 */
+      if(d>7.5)e.x+=ux*sp*dt,e.y+=uy*sp*dt;else if(d<5.5)e.x-=ux*sp*(d<3?1.25:.8)*dt,e.y-=uy*sp*(d<3?1.25:.8)*dt;
+      e.st-=dt;if(e.st<=0&&d<11){e.st=2.2+rnd(R)*.8;R.EB.push({id:R.bid++,x:e.x,y:e.y,vx:ux*9,vy:uy*9,life:1.6,dmg:7,k:"bone"});}
+      break;
+    case "hexer":                                /* 꼬마 마녀: 세 갈래 저주 구슬 */
+      if(d>6.5)e.x+=ux*sp*dt,e.y+=uy*sp*dt;else if(d<4.5)e.x-=ux*sp*.7*dt,e.y-=uy*sp*.7*dt;
+      e.st-=dt;if(e.st<=0&&d<9){e.st=3.2+rnd(R);var a0=Math.atan2(uy,ux);for(var hq=-1;hq<=1;hq++){var ha=a0+hq*.3;R.EB.push({id:R.bid++,x:e.x,y:e.y,vx:Math.cos(ha)*4.6,vy:Math.sin(ha)*4.6,life:2.4,dmg:7,k:"hex"});}}
+      break;
+    case "bomber":                               /* 호박 폭탄병: 발밑을 노려 던지고(표시 뒤) 펑 */
+      if(d>7)e.x+=ux*sp*dt,e.y+=uy*sp*dt;else if(d<5)e.x-=ux*sp*.6*dt,e.y-=uy*sp*.6*dt;
+      e.st-=dt;if(e.st<=0&&d<10&&R.EB.filter(function(q){return q.k==="bomb";}).length<4){e.st=5+rnd(R)*1.5;R.EB.push({id:R.bid++,x:e.x,y:e.y,sx:e.x,sy:e.y,tx:tg.x+(tg.mx||0)*1.2,ty:tg.y+(tg.my||0)*1.2,vx:0,vy:0,life:1.1,max:1.1,dmg:10,r:1.4,k:"bomb"});}
+      break;
+    case "lunge":                                /* 해골 병정: 가까우면 잠깐 멈췄다 휙 찌르기 */
+      if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;}
+      else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.dash=.25;e.dvx=ux*sp*4.5;e.dvy=uy*sp*4.5;}}
+      else if(d<2.6&&e.st<=0){e.wind=.4;e.st=2.4;}
+      else{e.st-=dt;e.x+=ux*sp*dt;e.y+=uy*sp*dt;}
+      break;
+    case "sweep":                                /* 허수아비: 가까우면 낫을 휘둘러 둘레를 침(표시 뒤) */
+      if(e.wind>0){e.wind-=dt;if(e.wind<=0){live.forEach(function(h){if(Math.hypot(h.x-e.x,h.y-e.y)<2+HERO_R)ouch(R,h,R.H.indexOf(h),11*DIFF[R.lv].dm);});R.ev.push({k:"swing",x:e.x,y:e.y,r:2});}}
+      else if(d<2.2&&e.st<=0){e.wind=.7;e.st=3;R.ev.push({k:"warn",x:e.x,y:e.y,r:2,t:.7});}
+      else{e.st-=dt;e.x+=ux*sp*dt;e.y+=uy*sp*dt;}
+      break;
+    case "blink":                                /* 꼬마 유령: 부끄럼쟁이. 노리는 견습생이 바라보면 얼굴을 가리고 멈추고, 등을 보이면 따라옴. 멀면 사라졌다가 곁에 나타남 */
+      e.st-=dt;
+      var look=-(tg.fx*ux+tg.fy*uy);e.shy=look>.45&&d<10?1:0;
+      if(e.shy)break;
+      sp*=1.3;
+      if(e.st<=0&&d>3&&d<14){e.st=4+rnd(R)*2;var ba=rnd(R)*TAU;R.ev.push({k:"blink",x:e.x,y:e.y});e.x=tg.x+Math.cos(ba)*2.6;e.y=tg.y+Math.sin(ba)*2.6;e.frz=.35;R.ev.push({k:"blink",x:e.x,y:e.y});}
+      else{e.x+=ux*sp*dt;e.y+=uy*sp*dt;}
+      break;
+    case "dash":
+      if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;}
+      else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.dash=1;e.dvx=ux*sp*4;e.dvy=uy*sp*4;}}
+      else if(d<7&&e.st<=0){e.wind=.7;e.st=3;R.ev.push({k:"warn",x:e.x,y:e.y});}
+      else{e.st-=dt;e.x+=ux*sp*dt;e.y+=uy*sp*dt;}
+      break;
+    case "spawner":
+      if(d>9)e.x+=ux*sp*dt,e.y+=uy*sp*dt;else if(d<7)e.x-=ux*sp*dt,e.y-=uy*sp*dt;   /* 뒤에 숨어서 */
+      e.st-=dt;
+      if(e.st<=0&&R.E.length<MAXE){e.st=3;var a=rnd(R)*TAU;R.E.push(mkFoe(R,"a",e.x+Math.cos(a)*1.2,e.y+Math.sin(a)*1.2,e.mhp/FOE.k.hp*.6));R.ev.push({k:"brew",x:e.x,y:e.y});}
+      break;
+    case "boss":
+      e.x+=ux*sp*dt;e.y+=uy*sp*dt;e.st-=dt;
+      if(e.st<=0){e.st=4.2;
+        if(e.k==="z1"){e.kx=ux*7;e.ky=uy*7;R.ev.push({k:"warn",x:e.x,y:e.y});}                      /* 굴러 돌진 */
+        else{var n=e.k==="z4"?14:10;for(var i=0;i<n;i++){var b=i/n*TAU+e.t;R.EB.push({id:R.bid++,x:e.x,y:e.y,vx:Math.cos(b)*4.5,vy:Math.sin(b)*4.5,life:3.2,dmg:14,k:"hex"});}}
+        if(e.k==="z3"||e.k==="z4"){for(var q=0;q<4&&R.E.length<MAXE;q++){var c=rnd(R)*TAU;R.E.push(mkFoe(R,e.k==="z3"?"d":"b",e.x+Math.cos(c)*2,e.y+Math.sin(c)*2,e.mhp/FOE[e.k].hp*.5));}}
+      }
+      break;
+    default:e.x+=ux*sp*dt;e.y+=uy*sp*dt;
+  }
+  if(d>26&&!F.boss&&e.k!=="e"&&e.k!=="k"){var an=Math.atan2(tg.my||dy,tg.mx||dx)+(rnd(R)-.5)*1.4;e.x=tg.x+Math.cos(an)*15;e.y=tg.y+Math.sin(an)*15;clampMap(e);}
 }
 
 /* ── 한 걸음 ── */
 function step(R,dt){
   if(R.over)return R.ev;
   R.t+=dt;var D=DIFF[R.lv],i,j;
-  /* 영웅 움직임(mx,my 는 -1~1). 원격 영웅은 바깥에서 x,y 를 직접 넣고 mx=my=0 */
   R.H.forEach(function(h){
     if(h.gone)return;
-    if(h.inv>0)h.inv-=dt;if(h.hurtT>0)h.hurtT-=dt;
+    if(h.inv>0)h.inv-=dt;if(h.hurtT>0)h.hurtT-=dt;if(h.slowT>0)h.slowT-=dt;
     if(h.down)return;
     var l=Math.hypot(h.mx,h.my);
-    if(l>.05){var k=Math.min(1,l)/l,sp=stat(h,"spd");h.x+=h.mx*k*sp*dt;h.y+=h.my*k*sp*dt;h.fx=h.mx/l;h.fy=h.my/l;}
+    if(l>.05){var k=Math.min(1,l)/l,sp=stat(h,"spd");h.x+=h.mx*k*sp*dt;h.y+=h.my*k*sp*dt;h.fx=h.mx/l;h.fy=h.my/l;solid(R.map,h,HERO_R);wallPush(R.PL,h,HERO_R);}
     var rg=stat(h,"regen");if(rg)h.hp=Math.min(h.mhp,h.hp+rg*dt);
   });
+  R.H.forEach(function(h){if(h.down||h.gone||cat(h).role!=="heal")return;R.H.forEach(function(o){if(o.down||o.gone)return;if(o===h)o.hp=Math.min(o.mhp,o.hp+.6*dt);else if(Math.hypot(o.x-h.x,o.y-h.y)<4.5)o.hp=Math.min(o.mhp,o.hp+1.2*dt);});});
   spawn(R,dt);
   grid(R);
-  /* 적: 가장 가까운 서 있는 영웅에게 감. 서로 겹치지 않게 살짝 밀어냄 */
   var live=alive(R);
-  R.E.forEach(function(e){
-    if(e.hp<=0)return;
-    var tg=null,bd=1e9;live.forEach(function(h){var d=(h.x-e.x)*(h.x-e.x)+(h.y-e.y)*(h.y-e.y);if(d<bd){bd=d;tg=h;}});
-    var F=FOE[e.k],sp=F.sp*(e.hf>0?.55:1);
-    if(tg){var dx=tg.x-e.x,dy=tg.y-e.y,d=Math.sqrt(bd)||1;e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;
-      /* 너무 멀어진 적은 앞쪽으로 다시 데려옴 */
-      if(d>26&&e.k!=="z"&&e.k!=="e"){var a=Math.atan2(tg.my||dy,tg.mx||dx)+(rnd(R)-.5)*1.4;e.x=tg.x+Math.cos(a)*15;e.y=tg.y+Math.sin(a)*15;}
-    }
+  R.E.forEach(function(e){if(e.hp<=0)return;foeMove(R,e,dt,live);
     if(e.kx||e.ky){e.x+=e.kx*dt*6;e.y+=e.ky*dt*6;var f=Math.exp(-dt*8);e.kx*=f;e.ky*=f;if(Math.abs(e.kx)<.01)e.kx=0;if(Math.abs(e.ky)<.01)e.ky=0;}
-    if(e.hf>0)e.hf-=dt;
+    if(e.hf>0)e.hf-=dt;if(e.mark>0)e.mark-=dt;
+    /* 불·독: 0.25초마다 */
+    e.tk=(e.tk||0)-dt;if(e.tk<=0){e.tk=.25;
+      if(e.burnT>0){e.burnT-=.25;hurt(R,e,e.burn*.25,e.burnS,0,0);if(e.burnT<=0)e.burn=0;}
+      if(e.poisT>0&&e.hp>0){e.poisT-=.25;hurt(R,e,e.pois*.25,e.poisS,0,0);if(e.poisT<=0)e.pois=0;}}
   });
-  /* 밀어내기 (격자 이웃끼리) */
+  /* 밀어내기 (유령은 통과) */
   R.E.forEach(function(e){
-    if(e.hp<=0)return;
+    if(e.hp<=0||FOE[e.k].b==="ghost"||FOE[e.k].b==="blink")return;
     near(R,e.x,e.y,e.r,function(o){
-      if(o===e)return;var dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy)||.01,ov=e.r+o.r-d;
+      if(o===e||FOE[o.k].b==="ghost"||FOE[o.k].b==="blink")return;var dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy)||.01,ov=e.r+o.r-d;
       if(ov>0){var w=FOE[o.k].r/(FOE[o.k].r+FOE[e.k].r)*.5;e.x+=dx/d*ov*w;e.y+=dy/d*ov*w;}
     });
   });
-  /* 적이 영웅에 닿으면 피해 */
-  live.forEach(function(h,si){
+  /* 맵 물체에 부딪힘(나는 몹은 넘어감) */
+  R.E.forEach(function(e){if(e.hp<=0)return;if(!FLY[e.k]){solid(R.map,e,e.r*.8);wallPush(R.PL,e,e.r*.8);}else clampMap(e);});
+  /* 숨은 것 줍기 */
+  R.PL.forEach(function(p){if(R.got[p.id])return;for(var j=0;j<live.length;j++){var h=live[j];if(Math.hypot(h.x-p.x,h.y-p.y)<1.1){loot(R,h,R.H.indexOf(h),p);break;}}});
+  /* 적이 닿으면 피해 */
+  live.forEach(function(h){
     var s=R.H.indexOf(h),tot=0;
-    near(R,h.x,h.y,HERO_R,function(e){tot+=FOE[e.k].dm;});
-    if(tot>0&&h.inv<=0){
-      var d=tot*dt*D.dm*stat(h,"arm");h.hp-=d;if(h.hurtT<=0){h.hurtT=.35;R.ev.push({k:"hurt",s:s});}
-      if(h.hp<=0){h.hp=0;h.down=true;h.rev=0;R.ev.push({k:"down",s:s});}
-    }
+    near(R,h.x,h.y,HERO_R,function(e){if(!(e.frz>0)){tot+=FOE[e.k].dm;if(FOE[e.k].grab)h.slowT=Math.max(h.slowT,.8);}});
+    if(tot>0)ouch(R,h,s,tot*dt*D.dm);
   });
-  /* 무기 */
-  R.H.forEach(function(h,s){if(!h.down&&!h.gone)fire(R,h,s,dt);});
-  /* 날아가는 것 */
-  for(i=R.B.length-1;i>=0;i--){
-    var b=R.B[i];b.life-=dt;
-    if(b.k==="swarm"){
-      var tg=b.tg&&b.tg.hp>0?b.tg:(b.tg=nearest(R,b.x,b.y,9));
-      if(tg){var ax=tg.x-b.x,ay=tg.y-b.y,al=Math.hypot(ax,ay)||1,tv=b.sp;b.vx+=(ax/al*tv-b.vx)*Math.min(1,dt*5);b.vy+=(ay/al*tv-b.vy)*Math.min(1,dt*5);}
-    }
-    b.x+=b.vx*dt;b.y+=b.vy*dt;
-    var hitOne=null;
-    near(R,b.x,b.y,.25,function(e){if(!hitOne&&!b.hit[e.id])hitOne=e;});
-    if(hitOne){b.hit[hitOne.id]=1;var bl=Math.hypot(b.vx,b.vy)||1;hurt(R,hitOne,b.dmg,b.s,b.vx/bl*.6,b.vy/bl*.6);R.ev.push({k:"hit",x:b.x,y:b.y});b.pierce--;}
-    if(b.life<=0||b.pierce<=0)R.B.splice(i,1);
-  }
-  /* 덩굴 자리 */
+  /* 적 탄 */
+  for(i=R.EB.length-1;i>=0;i--){var q=R.EB[i];
+    if(q.k==="bomb"){q.life-=dt;var f=1-Math.max(0,q.life)/q.max;q.x=q.sx+(q.tx-q.sx)*f;q.y=q.sy+(q.ty-q.sy)*f;
+      if(q.life<=0){live.forEach(function(h){if(Math.hypot(h.x-q.tx,h.y-q.ty)<q.r+HERO_R)ouch(R,h,R.H.indexOf(h),q.dmg*D.dm);});R.ev.push({k:"bomb",x:q.tx,y:q.ty,r:q.r});R.EB.splice(i,1);}
+      continue;}
+    q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;
+    for(j=0;j<live.length;j++){var hh=live[j];if(Math.hypot(hh.x-q.x,hh.y-q.y)<HERO_R+.2){ouch(R,hh,R.H.indexOf(hh),q.dmg*D.dm);if(q.slow)hh.slowT=1.6;q.life=0;break;}}
+    if(q.life<=0)R.EB.splice(i,1);}
+  /* 마법 */
+  R.H.forEach(function(h,s){if(!h.down&&!h.gone)cast(R,h,s,dt);});
+  moveShots(R,dt);
+  /* 떨어질 자리(별똥별 등) */
+  for(i=R.W.length-1;i>=0;i--){var w=R.W[i];w.t-=dt;if(w.t<=0){R.W.splice(i,1);boom(R,w.x,w.y,w.r,w.o,w.s,w.kb);R.ev.push({k:"impact",x:w.x,y:w.y,r:w.r,sp:w.sp});}}
+  /* 장판 */
   for(i=R.Z.length-1;i>=0;i--){
     var z=R.Z[i];z.life-=dt;z.tick-=dt;
-    if(z.tick<=0){z.tick=.25;near(R,z.x,z.y,z.r,function(e){hurt(R,e,z.dps*.25,z.s,0,0);});}
+    if(z.tick<=0){z.tick=.25;near(R,z.x,z.y,z.r,function(e){hurt(R,e,z.dps*.25,z.s,0,0);status(R,e,z.o,z.s);});}
     if(z.life<=0)R.Z.splice(i,1);
   }
-  /* 죽은 적 치우기 */
   if(R.E.some(function(e){return e.hp<=0;}))R.E=R.E.filter(function(e){return e.hp>0;});
-  /* 사탕: 가까우면 끌려옴 → 닿으면 경험치 */
+  /* 사탕 */
   for(i=R.X.length-1;i>=0;i--){
     var g=R.X[i],got=false;
     for(j=0;j<live.length;j++){
@@ -211,83 +538,185 @@ function step(R,dt){
     }
     if(got){R.X.splice(i,1);gainXP(R,g.v);}
   }
-  /* 쓰러진 동료 일으키기 */
+  /* 일으키기 */
   R.H.forEach(function(h,s){
     if(!h.down||h.gone)return;
-    var by=live.some(function(o){return Math.hypot(o.x-h.x,o.y-h.y)<1.6;});
-    h.rev=by?h.rev+dt:Math.max(0,h.rev-dt*.5);
+    var by=0;live.forEach(function(o){if(Math.hypot(o.x-h.x,o.y-h.y)<1.6)by=Math.max(by,cat(o).role==="heal"?2:1);});
+    h.rev=by?h.rev+dt*by:Math.max(0,h.rev-dt*.5);
     if(h.rev>=3){h.down=false;h.hp=h.mhp*.4;h.inv=2;h.rev=0;R.ev.push({k:"up",s:s});}
   });
-  /* 끝 */
   if(!alive(R).length){R.over=true;R.win=false;R.ev.push({k:"over"});}
   else if(R.t>=R.end){R.over=true;R.win=true;R.ev.push({k:"over"});}
   return R.ev;
+}
+function loot(R,h,s,p){
+  R.got[p.id]=s+1;
+  if(p.it==="chest"){h.pend++;if(!h.offer)h.offer=offer(R,h);}
+  else if(p.it==="relic"){h.rel=h.rel||{};h.rel[p.rel]=1;if(p.rel==="cookie"){h.mhp+=25;h.hp+=25;}}
+  else if(p.it==="pile"){gainXP(R,8+Math.floor(R.tlv*1.5));}
+  R.ev.push({k:"loot",s:s,id:p.id,it:p.it,rel:p.rel,pg:p.pg,x:p.x,y:p.y});
+}
+function ouch(R,h,s,d){
+  if(h.inv>0||h.down)return;
+  h.hp-=d*stat(h,"arm");if(h.hurtT<=0){h.hurtT=.35;R.ev.push({k:"hurt",s:s});}
+  if(h.hp<=0){
+    if(h.nine>0){h.nine--;h.hp=h.mhp*.5;h.inv=2;R.ev.push({k:"nine",s:s});return;}
+    h.hp=0;h.down=true;h.rev=0;R.ev.push({k:"down",s:s});
+  }
 }
 function gainXP(R,v){
   R.xp+=v;
   while(R.xp>=R.need){
     R.xp-=R.need;R.tlv++;R.need=need(R.tlv);
-    R.H.forEach(function(h,s){if(!h.gone){h.pend++;if(!h.offer)h.offer=offer(R,h);}});
+    R.H.forEach(function(h){if(!h.gone){h.pend++;if(!h.offer)h.offer=offer(R,h);}});
     R.ev.push({k:"lv"});
   }
 }
-function fire(R,h,s,dt){
-  var cdm=stat(h,"cd"),dm=stat(h,"dmg");
+/* 터지기: 둘레 r 안 적에게 피해 + 상태 */
+function boom(R,x,y,r,o,s,kb){
+  ffHit(R,x,y,r,s,o.dmg);
+  near(R,x,y,r,function(e){var dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1;hurt(R,e,o.dmg,s,kb?dx/d*kb:0,kb?dy/d*kb:0);status(R,e,o,s);});
+}
+function shoot(R,h,s,k,o,dx,dy,extra){
+  var d=Math.hypot(dx,dy)||1,b={id:R.bid++,k:k,v:SP[k].v||"bolt",x:h.x,y:h.y,vx:dx/d*o.sp,vy:dy/d*o.sp,dmg:o.dmg,o:o,pierce:o.pierce||1,life:o.life||1.2,max:o.life||1.2,s:s,hit:{},size:o.size||1};
+  if(extra)for(var q in extra)b[q]=extra[q];
+  R.B.push(b);return b;
+}
+/* 마법 쓰기 */
+function cast(R,h,s,dt){
   Object.keys(h.W).forEach(function(k){
-    var l=h.W[k],v=wv(k,l);
-    if(k==="orbit"){
-      var a0=R.t*v.w;
-      for(var i=0;i<v.n;i++){
-        var a=a0+i/v.n*TAU,ox=h.x+Math.cos(a)*v.r,oy=h.y+Math.sin(a)*v.r;
-        near(R,ox,oy,.35,function(e){var last=e.oh[s]||-9;if(R.t-last>=v.hit){e.oh[s]=R.t;hurt(R,e,v.dmg*dm,s,(e.x-h.x)*.15,(e.y-h.y)*.15);R.ev.push({k:"hit",x:ox,y:oy});}});
-      }
-      return;
-    }
-    if(k==="trail"){
-      h.trailAcc+=dt;
-      if(h.trailAcc>=v.every){h.trailAcc=0;R.Z.push({x:h.x,y:h.y,r:v.r,dps:v.dps*dm,life:v.life,max:v.life,tick:0,s:s});}
-      return;
+    var S=SP[k],l=h.W[k],o=S.p(l),m=spellMul(h,k);
+    if(o.hpScale){o.dmg=(o.dmg||0)+h.mhp*o.hpScale;if(o.dps)o.dps+=h.mhp*o.hpScale;}
+    o.dmg=(o.dmg||0)*m;if(o.dps)o.dps*=m;if(o.sdmg)o.sdmg*=m;
+    var cd=(o.cd||0)*spellCd(h,k);
+    switch(S.t){
+      case "orbit":
+        var a0=R.t*o.w;
+        for(var i=0;i<o.n;i++){
+          var a=a0+i/o.n*TAU,ox=h.x+Math.cos(a)*o.r,oy=h.y+Math.sin(a)*o.r;
+          near(R,ox,oy,.35,function(e){var key=s+k,last=e.oh[key]||-9;if(R.t-last>=o.hit){e.oh[key]=R.t;hurt(R,e,o.dmg,s,(e.x-h.x)*.15,(e.y-h.y)*.15);status(R,e,o,s);R.ev.push({k:"hit",x:ox,y:oy});}});
+        }
+        return;
+      case "aura":
+        h.cd[k]=(h.cd[k]||0)-dt;
+        if(h.cd[k]<=0){h.cd[k]=.25;near(R,h.x,h.y,o.r,function(e){hurt(R,e,o.dps*.25,s,0,0);status(R,e,{burn:o.burn,pois:o.pois,slow:o.slow,st:.6,mark:o.mark},s);});
+          if(o.heal)h.hp=Math.min(h.mhp,h.hp+o.heal*.25);
+          if(o.healAll)healNear(R,h,o.r+1,o.healAll*.25);}
+        if(o.frzEvery){h.fz[k]=(h.fz[k]||0)-dt;if(h.fz[k]<=0){h.fz[k]=o.frzEvery;near(R,h.x,h.y,o.r,function(e){status(R,e,{frz:o.frz},s);});R.ev.push({k:"pulse",x:h.x,y:h.y,r:o.r,s:s,sp:k});}}
+        return;
+      case "trail":
+        h.trailAcc[k]=(h.trailAcc[k]||0)+dt;
+        if(h.trailAcc[k]>=o.every){h.trailAcc[k]=0;R.Z.push({x:h.x,y:h.y,r:o.r,dps:o.dps,life:o.life,max:o.life,tick:0,s:s,sp:k,o:{slow:o.slow,st:1,burn:o.burn,pois:o.pois}});}
+        return;
     }
     h.cd[k]=(h.cd[k]||0)-dt;
     if(h.cd[k]>0)return;
-    if(k==="bolt"){
-      var skip={},shot=0;
-      for(var n=0;n<v.n;n++){
-        var e=nearest(R,h.x,h.y,12,skip);
-        var dx,dy;
-        if(e){skip[e.id]=1;dx=e.x-h.x;dy=e.y-h.y;}else if(n===0&&R.E.length){dx=h.fx;dy=h.fy;}else break;
-        var d=Math.hypot(dx,dy)||1;
-        R.B.push({k:"bolt",x:h.x,y:h.y,vx:dx/d*v.sp,vy:dy/d*v.sp,dmg:v.dmg*dm,pierce:v.pierce,life:1.1,s:s,hit:{}});shot++;
-      }
-      h.cd[k]=shot?v.cd*cdm:.2;
-    }else if(k==="pulse"){
-      if(!nearest(R,h.x,h.y,v.r+1)){h.cd[k]=.25;return;}
-      near(R,h.x,h.y,v.r,function(e){var dx=e.x-h.x,dy=e.y-h.y,d=Math.hypot(dx,dy)||1;hurt(R,e,v.dmg*dm,s,dx/d*v.kb,dy/d*v.kb);});
-      R.ev.push({k:"pulse",x:h.x,y:h.y,r:v.r,s:s});
-      h.cd[k]=v.cd*cdm;
-    }else if(k==="swarm"){
-      if(!R.E.length){h.cd[k]=.3;return;}
-      for(var m=0;m<v.n;m++){var a=rnd(R)*TAU;R.B.push({k:"swarm",x:h.x,y:h.y,vx:Math.cos(a)*4,vy:Math.sin(a)*4,sp:v.sp,dmg:v.dmg*dm,pierce:1,life:v.life,s:s,hit:{}});}
-      h.cd[k]=v.cd*cdm;
+    var e,n,q;
+    switch(S.t){
+      case "shot":
+        var skip={},shot=0,rng=cat(h).role==="range"?1.15:1;o.life*=rng;
+        for(n=0;n<o.n;n++){e=nearest(R,h.x,h.y,12*rng,skip);if(!e){if(n===0&&R.E.length){shoot(R,h,s,k,o,h.fx,h.fy);shot++;}break;}skip[e.id]=1;shoot(R,h,s,k,o,e.x-h.x,e.y-h.y);shot++;}
+        h.cd[k]=shot?cd:.2;break;
+      case "homing":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        for(n=0;n<o.n;n++){var a1=rnd(R)*TAU;shoot(R,h,s,k,o,Math.cos(a1),Math.sin(a1),{home:1,vx:Math.cos(a1)*4,vy:Math.sin(a1)*4});}
+        h.cd[k]=cd;break;
+      case "boomer":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        for(n=0;n<o.n;n++){e=nearest(R,h.x,h.y,10)||{x:h.x+h.fx,y:h.y+h.fy};var aa=Math.atan2(e.y-h.y,e.x-h.x)+(n-(o.n-1)/2)*.5;shoot(R,h,s,k,o,Math.cos(aa),Math.sin(aa),{ret:1,pierce:99});}
+        h.cd[k]=cd;break;
+      case "tornado":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        for(n=0;n<o.n;n++){var a2=rnd(R)*TAU;shoot(R,h,s,k,o,Math.cos(a2),Math.sin(a2),{wander:1,pierce:99});}
+        h.cd[k]=cd;break;
+      case "nova":
+        if(!nearest(R,h.x,h.y,o.r+1)){h.cd[k]=.25;return;}
+        boom(R,h.x,h.y,o.r,o,s,o.kb);if(o.healAll)healNear(R,h,o.r,o.healAll);
+        if(o.shards)for(n=0;n<o.shards;n++){var a3=n/o.shards*TAU+R.t;shoot(R,h,s,"is",{sp:11,dmg:o.sdmg,pierce:2,life:1,slow:.5,st:1.5},Math.cos(a3),Math.sin(a3));}
+        R.ev.push({k:"pulse",x:h.x,y:h.y,r:o.r,s:s,sp:k});
+        h.cd[k]=cd;break;
+      case "rain":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        var cand=R.E.filter(function(x){return Math.abs(x.x-h.x)<11&&Math.abs(x.y-h.y)<9;});if(!cand.length){h.cd[k]=.3;return;}
+        for(n=0;n<o.n;n++){q=cand[Math.floor(rnd(R)*cand.length)];R.W.push({x:q.x+(rnd(R)-.5),y:q.y+(rnd(R)-.5),r:o.r,t:o.delay,max:o.delay,o:o,s:s,kb:o.kb,sp:k});}
+        h.cd[k]=cd;break;
+      case "chain":
+        e=nearest(R,h.x,h.y,9);if(!e){h.cd[k]=.25;return;}
+        chain(R,h.x,h.y,e,o,s,o.jumps,k);h.cd[k]=cd;break;
+      case "roots":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        var c2=R.E.filter(function(x){return Math.abs(x.x-h.x)<10&&Math.abs(x.y-h.y)<8;});if(!c2.length){h.cd[k]=.3;return;}
+        for(n=0;n<o.n;n++){q=c2[Math.floor(rnd(R)*c2.length)];R.Z.push({x:q.x,y:q.y,r:o.r,dps:o.dps,life:o.life,max:o.life,tick:0,s:s,sp:k,o:{frz:o.frz,pois:o.pois}});}
+        h.cd[k]=cd;break;
     }
   });
 }
+function healNear(R,h,r,v){R.H.forEach(function(o){if(o.down||o.gone)return;if(o===h||Math.hypot(o.x-h.x,o.y-h.y)<r)o.hp=Math.min(o.mhp,o.hp+v);});}
+function chain(R,x0,y0,e,o,s,jumps,k){
+  var pts=[[r1(x0),r1(y0)]],seen={},cur=e;
+  for(var j=0;j<=jumps&&cur;j++){
+    seen[cur.id]=1;pts.push([r1(cur.x),r1(cur.y)]);hurt(R,cur,o.dmg,s,0,0);status(R,cur,{mark:o.mark,burn:o.burn,slow:o.slow,st:o.st},s);
+    var nx=null,bd=(o.range||4)*(o.range||4);R.E.forEach(function(q){if(q.hp<=0||seen[q.id])return;var d=(q.x-cur.x)*(q.x-cur.x)+(q.y-cur.y)*(q.y-cur.y);if(d<bd){bd=d;nx=q;}});cur=nx;
+  }
+  R.ev.push({k:"line",pts:pts,sp:k});
+}
+function r1(v){return Math.round(v*10)/10;}
+function moveShots(R,dt){
+  for(var i=R.B.length-1;i>=0;i--){
+    var b=R.B[i],h=R.H[b.s];b.life-=dt;
+    if(b.home){var tg=b.tg&&b.tg.hp>0?b.tg:(b.tg=nearest(R,b.x,b.y,9));
+      if(tg){var ax=tg.x-b.x,ay=tg.y-b.y,al=Math.hypot(ax,ay)||1;b.vx+=(ax/al*b.o.sp-b.vx)*Math.min(1,dt*5);b.vy+=(ay/al*b.o.sp-b.vy)*Math.min(1,dt*5);}}
+    else if(b.ret&&h&&b.life<b.max/2){var rx=h.x-b.x,ry=h.y-b.y,rl=Math.hypot(rx,ry)||1;b.vx=rx/rl*b.o.sp*1.1;b.vy=ry/rl*b.o.sp*1.1;if(rl<.5)b.life=0;}
+    else if(b.wander){var wa=Math.atan2(b.vy,b.vx)+(rnd(R)-.5)*dt*5,tg2=nearest(R,b.x,b.y,6);if(tg2){var ta=Math.atan2(tg2.y-b.y,tg2.x-b.x);wa+=Math.sin(ta-wa)*dt*1.5;}b.vx=Math.cos(wa)*b.o.sp;b.vy=Math.sin(wa)*b.o.sp;
+      if(b.o.pull)near(R,b.x,b.y,b.o.size*1.2,function(e){if(FOE[e.k].boss)return;var dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*b.o.pull*dt;e.y+=dy/d*b.o.pull*dt;});}
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    var multi=b.pierce>=99,rr=.25*b.size;
+    if(multi){near(R,b.x,b.y,rr,function(e){var last=e.oh["b"+b.id]||-9;if(R.t-last>=(b.o.hit||.4)){e.oh["b"+b.id]=R.t;hurt(R,e,b.dmg,b.s,b.vx*.03,b.vy*.03);status(R,e,b.o,b.s);}});}
+    else{
+      if(R.ff&&b.life<b.max-.12&&ffHit(R,b.x,b.y,rr,b.s,b.dmg)){b.life=0;}
+      var hitOne=null;near(R,b.x,b.y,rr,function(e){if(!hitOne&&!b.hit[e.id])hitOne=e;});
+      if(hitOne){b.hit[hitOne.id]=1;var bl=Math.hypot(b.vx,b.vy)||1;hurt(R,hitOne,b.dmg,b.s,b.vx/bl*.6,b.vy/bl*.6);status(R,hitOne,b.o,b.s);R.ev.push({k:"hit",x:b.x,y:b.y});b.pierce--;
+        if(b.o.boom){boom(R,b.x,b.y,b.o.boom,{dmg:b.dmg*.6,burn:b.o.burn},b.s,0);R.ev.push({k:"pop",x:b.x,y:b.y,r:b.o.boom,sp:b.k});}
+        if(b.o.spore){var sp=b.o.spore;R.Z.push({x:b.x,y:b.y,r:sp.r,dps:sp.dps*spellMul(R.H[b.s],b.k),life:sp.life,max:sp.life,tick:0,s:b.s,sp:b.k,o:{pois:sp.pois}});}
+        if(b.o.chain)chain(R,b.x,b.y,hitOne,{dmg:b.dmg*.6,mark:b.o.mark,range:3.5},b.s,b.o.chain,b.k);}
+    }
+    if(b.life<=0||b.pierce<=0)R.B.splice(i,1);
+  }
+}
 
-/* ── 강화 카드 ── */
+/* ── 레벨 업 카드 ──
+   조합 카드(c:레시피 번호)가 가능하면 맨 앞에 하나 넣습니다. 그다음 새 마법·마법 올리기·도구 */
+function comboLv(h){return cat(h).combo||3;}
+function combos(h){
+  var need=comboLv(h),out=[];
+  RC.forEach(function(r,i){
+    var la=h.W[r.a]||0,lb=h.W[r.b]||0,ta=SP[r.a].tier,tb=SP[r.b].tier;
+    var na=Math.min(need,MAXLV[ta]),nb=Math.min(need,MAXLV[tb]);
+    if(la>=na&&lb>=nb)out.push("c:"+i);
+  });
+  return out;
+}
 function offer(R,h){
-  var pool=[];
-  var nw=Object.keys(h.W).length,np=Object.keys(h.Ps).length;
-  Object.keys(WEAP).forEach(function(k){var l=h.W[k]||0;if(l?l<WEAP[k].max:nw<MAXW)pool.push("w:"+k);});
+  var pool=[],nw=Object.keys(h.W).length,MW=cat(h).slots||MAXW,np=Object.keys(h.Ps).length,ncard=cat(h).cards||3;
+  Object.keys(h.W).forEach(function(k){if(h.W[k]<MAXLV[SP[k].tier])pool.push("w:"+k);});
+  if(nw<MW)Object.keys(SP).forEach(function(k){if((SP[k].role?SP[k].role===cat(h).role&&!SP[k].hid&&SP[k].tier===1:SP[k].tier===0)&&!h.W[k])pool.push("w:"+k);});
   Object.keys(PASS).forEach(function(k){var l=h.Ps[k]||0;if(l?l<PASS[k].max:np<MAXPS)pool.push("p:"+k);});
-  var out=[];
-  while(out.length<3&&pool.length){var i=Math.floor(rnd(R)*pool.length);out.push(pool.splice(i,1)[0]);}
-  while(out.length<3)out.push(out.indexOf("x:heal")<0?"x:heal":"x:gold");
+  var out=[],cb=combos(h);
+  if(cb.length)out.push(cb[Math.floor(rnd(R)*cb.length)]);
+  /* 가진 마법 올리기를 조금 더 자주 */
+  while(out.length<ncard&&pool.length){
+    var i=Math.floor(rnd(R)*pool.length);
+    if(pool[i].slice(0,2)==="w:"&&!h.W[pool[i].slice(2)]&&rnd(R)<.35&&pool.some(function(x){return x.slice(0,2)==="w:"&&h.W[x.slice(2)];}))continue;
+    out.push(pool.splice(i,1)[0]);
+  }
+  while(out.length<ncard)out.push(out.indexOf("x:heal")<0?"x:heal":"x:gold");
   return out;
 }
 function pick(R,s,id){
   var h=R.H[s];if(!h||!h.offer||h.offer.indexOf(id)<0)return false;
   var p=id.split(":");
   if(p[0]==="w")h.W[p[1]]=(h.W[p[1]]||0)+1;
+  else if(p[0]==="c"){var r=RC[+p[1]];if(!r||!h.W[r.a]||!h.W[r.b])return false;delete h.W[r.a];delete h.W[r.b];h.W[r.o]=1;h.made.push(+p[1]);R.ev.push({k:"combo",s:s,r:+p[1],o:r.o,hid:r.hid?1:0});}
   else if(p[0]==="p"){h.Ps[p[1]]=(h.Ps[p[1]]||0)+1;if(p[1]==="vigor"){h.mhp+=20;h.hp+=20;}}
   else if(p[1]==="heal")h.hp=Math.min(h.mhp,h.hp+h.mhp*.3);
   else if(p[1]==="gold")h.bonus=(h.bonus||0)+25;
@@ -295,39 +724,51 @@ function pick(R,s,id){
   return true;
 }
 function cardInfo(id,h){
-  var p=id.split(":"),T=p[0]==="w"?WEAP:p[0]==="p"?PASS:null;
-  if(!T)return p[1]==="heal"?{n:"호박 파이",d:"체력 30% 회복",lv:0,kind:"x"}:{n:"사탕 주머니",d:"점수 +25",lv:0,kind:"x"};
-  var cur=h?(p[0]==="w"?h.W[p[1]]:h.Ps[p[1]])||0:0;
-  return {n:T[p[1]].n,d:T[p[1]].d,lv:cur+1,max:T[p[1]].max,kind:p[0],key:p[1],isNew:!cur};
+  var p=id.split(":");
+  if(p[0]==="c"){var r=RC[+p[1]],o=SP[r.o];return {kind:"c",hid:!!r.hid,n:o.n,d:SP[r.a].n+" + "+SP[r.b].n+" → "+o.d,tier:o.tier,key:r.o,el:o.el,lv:1,isNew:true};}
+  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",n:S.n,d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur+1,max:MAXLV[S.tier],isNew:!cur};}
+  if(p[0]==="p"){var P=PASS[p[1]],c2=h?h.Ps[p[1]]||0:0;return {kind:"p",n:P.n,d:P.d,key:p[1],lv:c2+1,max:P.max,isNew:!c2};}
+  return p[1]==="heal"?{kind:"x",key:"heal",n:"호박 파이",d:"체력 30% 회복",lv:0}:{kind:"x",key:"gold",n:"사탕 주머니",d:"점수 +25",lv:0};
 }
-/* 봇 영웅(같이 하기에서 봇 자리): 가장 가까운 적 무리에서 떨어지고, 사탕 쪽으로 감 */
+/* 봇 견습생: 적 무리에서 떨어지고 사탕 쪽으로, 동료 곁으로 */
 function botMove(R,h){
   var ax=0,ay=0;
-  R.E.forEach(function(e){var dx=h.x-e.x,dy=h.y-e.y,d2=dx*dx+dy*dy;if(d2<36){var w=1/(d2+.3);ax+=dx*w;ay+=dy*w;}});
+  var rl=cat(h).role,close=rl==="melee"||rl==="tank",rr=close?(h.hp<h.mhp*.35?16:5):36;
+  R.E.forEach(function(e){var dx=h.x-e.x,dy=h.y-e.y,d2=dx*dx+dy*dy;if(d2<rr){var w=1/(d2+.3);ax+=dx*w;ay+=dy*w;}});
+  if(close&&h.hp>h.mhp*.35){var ne=nearest(R,h.x,h.y,9);if(ne){var nd=Math.hypot(ne.x-h.x,ne.y-h.y)||1;if(nd>1.6){ax+=(ne.x-h.x)/nd*.8;ay+=(ne.y-h.y)/nd*.8;}}}
   var g=null,bd=196;R.X.forEach(function(x){var d=(x.x-h.x)*(x.x-h.x)+(x.y-h.y)*(x.y-h.y);if(d<bd){bd=d;g=x;}});
   if(g){var gd=Math.sqrt(bd)||1;ax+=(g.x-h.x)/gd*1.1;ay+=(g.y-h.y)/gd*1.1;}
+  R.EB.forEach(function(q){var tx=q.k==="bomb"?q.tx:q.x,ty=q.k==="bomb"?q.ty:q.y,dx=h.x-tx,dy=h.y-ty,d2=dx*dx+dy*dy,rr=q.k==="bomb"?4.5:2.5;if(d2<rr*rr){var w=3/(d2+.4);ax+=dx*w;ay+=dy*w;}});
   var down=R.H.filter(function(o){return o.down&&!o.gone;})[0];
   if(down){var dd=Math.hypot(down.x-h.x,down.y-h.y)||1;ax+=(down.x-h.x)/dd*1.2;ay+=(down.y-h.y)/dd*1.2;}
-  /* 동료와 너무 떨어지지 않게 */
   var mates=R.H.filter(function(o){return o!==h&&!o.gone&&!o.down&&!o.bot;});
   if(mates.length){var cx=0,cy=0;mates.forEach(function(o){cx+=o.x;cy+=o.y;});cx/=mates.length;cy/=mates.length;var md=Math.hypot(cx-h.x,cy-h.y);if(md>5){ax+=(cx-h.x)/md*(md-5)*.3;ay+=(cy-h.y)/md*(md-5)*.3;}}
+  var em=MAPHALF-8;if(h.x>em)ax-=(h.x-em)*.5;if(h.x<-em)ax+=(-em-h.x)*.5;if(h.y>em)ay-=(h.y-em)*.5;if(h.y<-em)ay+=(-em-h.y)*.5;
   var l=Math.hypot(ax,ay);
   if(l<.05){var t=R.t*.4+R.H.indexOf(h);ax=Math.cos(t);ay=Math.sin(t);l=1;}
   h.mx=ax/l;h.my=ay/l;
 }
-/* 결과: 점수 = 쓰러뜨린 수 + 버틴 초/2 + 레벨×10 (+이기면 200, 우두머리 쓰러뜨리면 300) */
-function score(R,s){
-  var h=R.H[s];return Math.round(h.kills+Math.min(R.t,R.end)/2+R.tlv*10+(R.win?200:0)+(R.bossDown?300:0)+(h.bonus||0));
+/* 봇의 카드 고르기: 조합 > 가진 마법 올리기 > 새 마법 > 나머지 */
+function botPick(R,s){
+  var h=R.H[s];if(!h||!h.offer)return;
+  var o=h.offer,c=o.filter(function(x){return x[0]==="c";})[0]||o.filter(function(x){return x[0]==="w"&&h.W[x.slice(2)];})[0]||o.filter(function(x){return x[0]==="w";})[0]||o[0];
+  pick(R,s,c);
 }
+function score(R,s){var h=R.H[s];return Math.round(h.kills+Math.min(R.t,R.end)/2+R.tlv*10+(R.win?200:0)+(R.bossDown?300:0)+(h.bonus||0)+h.made.length*20);}
 function ranking(R){
   var a=R.H.map(function(h,s){return {s:s,sc:score(R,s)};}).sort(function(x,y){return y.sc-x.sc;});
   a.forEach(function(r,i){r.rank=i&&a[i-1].sc===r.sc?a[i-1].rank:i+1;});return a;
 }
-/* 화면에 줄 모양(별 구슬 자리 포함) */
+/* 화면용: 별 구슬 자리 */
 function orbs(R){
-  var o=[];R.H.forEach(function(h){if(h.down||h.gone||!h.W.orbit)return;var v=wv("orbit",h.W.orbit),a0=R.t*v.w;for(var i=0;i<v.n;i++){var a=a0+i/v.n*TAU;o.push([h.x+Math.cos(a)*v.r,h.y+Math.sin(a)*v.r]);}});
+  var o=[];R.H.forEach(function(h){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){var S=SP[k];if(S.t!=="orbit")return;var v=S.p(h.W[k]),a0=R.t*v.w;for(var i=0;i<v.n;i++){var a=a0+i/v.n*TAU;o.push([h.x+Math.cos(a)*v.r,h.y+Math.sin(a)*v.r,k]);}});});
   return o;
 }
-window.SV={orbs:orbs,WEAP:WEAP,PASS:PASS,FOE:FOE,DIFF:DIFF,HERO_R:HERO_R,STARTW:STARTW,newRun:newRun,step:step,pick:pick,offer:offer,cardInfo:cardInfo,
-  botMove:botMove,score:score,ranking:ranking,wv:wv,stat:stat,need:need};
+/* 화면용: 둘레 장판(불 망토·눈보라 등) */
+function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){if(SP[k].t==="aura")o.push({s:s,x:h.x,y:h.y,r:SP[k].p(h.W[k]).r,sp:k});});});return o;}
+function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
+window.SV={places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
+  WEAP:SP,  /* 예전 이름 */
+  newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,botMove:botMove,score:score,ranking:ranking,
+  stat:stat,need:need,props:props,solid:solid,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
 })();
