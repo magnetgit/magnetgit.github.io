@@ -22,6 +22,7 @@ function nstep(a,l,every){return a+Math.floor((l-1)/(every||2));}
    t 종류: shot 쏘기 · homing 따라가기 · boomer 돌아오는 칼날 · tornado 회오리 · orbit 둘레 돌기 · nova 둘레로 퍼짐 · aura 둘레 장판
            trail 발자국 장판 · rain 떨어지기(자리 표시 뒤) · chain 줄줄이 튀기 · roots 적 발밑 장판
    상태: burn 불붙음(초당) · slow 느려짐(배율) · frz 얼어붙음(초) · mark 별 표식(받는 피해 +25%) · pois 독(초당, 쌓임) · kb 밀어내기 */
+function basep(l){return {cd:1.0,dmg:6+2.2*(l-1),n:1,sp:12,pierce:1,life:.85};}
 var SP={
  /* 일반 · 불 */
  fb:{n:"불꽃 화살",el:["fire"],tier:0,d:"가장 가까운 적에게 불꽃을 쏴요. 맞으면 불이 붙어요",t:"shot",v:"bolt",p:function(l){return {cd:dn(.85,l),dmg:up(11,l),n:nstep(1,l),sp:13,pierce:1,life:1.1,burn:3+l};}},
@@ -43,15 +44,21 @@ var SP={
  lv:{n:"가시 덩굴",el:["leaf"],tier:0,d:"적 발밑에서 가시 덩굴이 솟아 붙잡고 찔러요",t:"roots",p:function(l){return {cd:dn(2.6,l),n:nstep(1,l,3),r:1.1+.1*l,dps:up(10,l),life:2.5,frz:.7};}},
  lp:{n:"독버섯 포자",el:["leaf"],tier:0,d:"맞은 자리에 독 안개를 남기는 포자를 던져요",t:"shot",v:"swarm",p:function(l){return {cd:dn(1.5,l),dmg:up(6,l),n:nstep(1,l,3),sp:8,pierce:1,life:1.4,spore:{r:1+.1*l,dps:up(6,l),life:2.6,pois:2}};}},
  ll:{n:"나뭇잎 칼날",el:["leaf"],tier:0,d:"날아갔다 돌아오는 나뭇잎 칼날. 오가며 여러 번 베요",t:"boomer",v:"swarm",p:function(l){return {cd:dn(1.4,l),dmg:up(9,l),n:nstep(1,l),sp:10,life:1.6,hit:.35};}},
- /* 역할 전용(그 역할 고양이에게만 카드가 나옴, 조합 재료는 아님) */
- rm1:{n:"발톱 휘두르기",el:["fire"],tier:1,role:"melee",d:"둘레를 크게 할퀴어 가까운 적에게 큰 피해",t:"nova",p:function(l){return {cd:dn(1.3,l),r:2.1+.12*l,dmg:up(26,l),kb:1.2};}},
- rm2:{n:"꼬리 회오리",el:["wind"],tier:1,role:"melee",d:"꼬리를 휘둘러 바로 곁을 빠르게 도는 바람 칼날",t:"orbit",p:function(l){return {n:nstep(2,l),r:1.25,dmg:up(14,l),w:5.5,hit:.3};}},
- rr1:{n:"저격 별화살",el:["star"],tier:1,role:"range",d:"멀리 있는 적까지 꿰뚫는 굵은 별화살",t:"shot",v:"bolt",p:function(l){return {cd:dn(1.6,l),dmg:up(38,l),n:nstep(1,l,3),sp:20,pierce:4+l,life:1.2,mark:2,size:1.6};}},
- rr2:{n:"포격 마법진",el:["star"],tier:1,role:"range",d:"멀리 적 무리에 마법 포탄을 떨어뜨려요",t:"rain",p:function(l){return {cd:dn(2.2,l),n:nstep(2,l),r:1.8,dmg:up(30,l),delay:.6,kb:1};}},
- rh1:{n:"치유의 빛",el:["ice"],tier:1,role:"heal",d:"빛이 퍼져 적은 다치고 둘레 친구와 나는 체력이 차요",t:"nova",p:function(l){return {cd:dn(2.4,l),r:3+.2*l,dmg:up(16,l),healAll:4+2*l,slow:.6,st:1.2};}},
- rh2:{n:"생명의 꽃밭",el:["leaf"],tier:1,role:"heal",d:"내 둘레에 꽃이 피어 적을 깎고 친구를 계속 치유해요",t:"aura",p:function(l){return {r:2.6+.2*l,dps:up(10,l),pois:1,healAll:.8+.3*l};}},
- rt1:{n:"가시 털",el:["leaf"],tier:1,role:"tank",d:"곁에 붙은 적이 가시에 찔려요. 최대 체력이 클수록 아파요",t:"aura",p:function(l){return {r:1.5+.1*l,dps:up(6,l),hpScale:.06+.015*l};}},
- rt2:{n:"땅울림",el:["star"],tier:1,role:"tank",d:"땅을 굴러 둘레 적을 멀리 밀치고 잠깐 묶어요. 최대 체력이 클수록 세요",t:"nova",p:function(l){return {cd:dn(3.4,l),r:3+.25*l,dmg:up(12,l),kb:3.2,frz:.5,hpScale:.12+.03*l};}},
+/* 기본 마법탄: 모든 고양이가 칸 없이 늘 쏘는 원거리 공격(내 속성 색). 레벨 5마다 세짐 */
+ b_fire:{n:"기본 마법탄",el:["fire"],tier:0,base:1,d:"모든 고양이가 늘 쏘는 기본 공격",t:"shot",v:"bolt",p:basep},
+ b_ice:{n:"기본 마법탄",el:["ice"],tier:0,base:1,d:"모든 고양이가 늘 쏘는 기본 공격",t:"shot",v:"bolt",p:basep},
+ b_wind:{n:"기본 마법탄",el:["wind"],tier:0,base:1,d:"모든 고양이가 늘 쏘는 기본 공격",t:"shot",v:"bolt",p:basep},
+ b_star:{n:"기본 마법탄",el:["star"],tier:0,base:1,d:"모든 고양이가 늘 쏘는 기본 공격",t:"shot",v:"bolt",p:basep},
+ b_leaf:{n:"기본 마법탄",el:["leaf"],tier:0,base:1,d:"모든 고양이가 늘 쏘는 기본 공격",t:"shot",v:"bolt",p:basep},
+ /* 역할 마법: 누구나 배울 수 있지만, 그 역할 고양이가 쓰면 추가 옵션(rd)이 붙어요 */
+ rm1:{n:"발톱 휘두르기",el:["fire"],tier:1,role:"melee",d:"둘레를 크게 할퀴어 가까운 적에게 큰 피해",rd:"근거리 특화: 맞은 적에 불이 붙고 넉백 2배",nr:function(o){o.kb=1.2;delete o.burn;},t:"nova",p:function(l){return {cd:dn(1.3,l),r:2.1+.12*l,dmg:up(26,l),kb:2.4,burn:4};}},
+ rm2:{n:"꼬리 회오리",el:["wind"],tier:1,role:"melee",d:"꼬리를 휘둘러 바로 곁을 빠르게 도는 바람 칼날",rd:"근거리 특화: 칼날 +1, 맞은 적 느려짐",nr:function(o){o.n=Math.max(1,o.n-1);delete o.slow;},t:"orbit",p:function(l){return {n:nstep(2,l)+1,r:1.25,dmg:up(14,l),w:5.5,hit:.3,slow:.6,st:.8};}},
+ rr1:{n:"저격 별화살",el:["star"],tier:1,role:"range",d:"멀리 있는 적까지 꿰뚫는 굵은 별화살",rd:"원거리 특화: 화살 +1, 표식(받는 피해 +25%)",nr:function(o){o.n=Math.max(1,o.n-1);delete o.mark;},t:"shot",v:"bolt",p:function(l){return {cd:dn(1.6,l),dmg:up(38,l),n:nstep(1,l,3),sp:20,pierce:4+l,life:1.2,mark:2,size:1.6};}},
+ rr2:{n:"포격 마법진",el:["star"],tier:1,role:"range",d:"멀리 적 무리에 마법 포탄을 떨어뜨려요",rd:"원거리 특화: 포탄 +2",nr:function(o){o.n=Math.max(1,o.n-2);},t:"rain",p:function(l){return {cd:dn(2.2,l),n:nstep(2,l)+2,r:1.8,dmg:up(30,l),delay:.6,kb:1};}},
+ rh1:{n:"치유의 빛",el:["ice"],tier:1,role:"heal",d:"빛이 퍼져 둘레 친구와 나의 체력을 채워요",rd:"치유 특화: 적에게도 피해를 주고 느리게 해요",nr:function(o){o.dmg=0;delete o.slow;},t:"nova",p:function(l){return {cd:dn(2.4,l),r:3+.2*l,dmg:up(16,l),healAll:4+2*l,slow:.6,st:1.2};}},
+ rh2:{n:"생명의 꽃밭",el:["leaf"],tier:1,role:"heal",d:"내 둘레에 꽃이 피어 친구를 계속 치유해요",rd:"치유 특화: 꽃이 적을 깎고 독을 묻혀요",nr:function(o){o.dps=0;delete o.pois;},t:"aura",p:function(l){return {r:2.6+.2*l,dps:up(10,l),pois:1,healAll:.8+.3*l};}},
+ rt1:{n:"가시 털",el:["leaf"],tier:1,role:"tank",d:"곁에 붙은 적이 가시에 찔려요",rd:"방어 특화: 최대 체력이 클수록 아파요",nr:function(o){o.hpScale=0;},t:"aura",p:function(l){return {r:1.5+.1*l,dps:up(6,l),hpScale:.06+.015*l};}},
+ rt2:{n:"땅울림",el:["star"],tier:1,role:"tank",d:"땅을 굴러 둘레 적을 멀리 밀쳐요",rd:"방어 특화: 적을 잠깐 묶고, 최대 체력이 클수록 세요",nr:function(o){o.hpScale=0;o.frz=0;},t:"nova",p:function(l){return {cd:dn(3.4,l),r:3+.25*l,dmg:up(12,l),kb:3.2,frz:.5,hpScale:.12+.03*l};}},
  /* 희귀 (같은 속성 둘) */
  fx1:{n:"불꽃 폭죽",el:["fire"],tier:1,d:"맞으면 펑 터져 둘레에 불을 붙이는 불꽃",t:"shot",v:"bolt",p:function(l){return {cd:dn(.8,l),dmg:up(18,l),n:nstep(2,l),sp:13,pierce:1,life:1.1,burn:6+l,boom:1.6};}},
  ix1:{n:"고드름 폭풍",el:["ice"],tier:1,d:"찬바람과 함께 고드름이 사방으로 날아가요",t:"nova",p:function(l){return {cd:dn(2.6,l),r:3+.25*l,dmg:up(14,l),slow:.45,st:2.2,frz:.5,shards:6+l,sdmg:up(10,l)};}},
@@ -94,10 +101,10 @@ var SP={
  Hx_shroom:{n:"구운 버섯 비",el:["leaf","fire","wind"],tier:4,hid:1,d:"불새가 구운 독버섯이 비처럼 쏟아져요",t:"rain",p:function(l){return {cd:dn(1.2,l),n:nstep(5,l),r:2.2,dmg:up(62,l),delay:.6,burn:14,pois:6};}},
  Hx_snow:{n:"눈사람 회오리",el:["ice","wind"],tier:4,hid:1,d:"큰 회오리가 눈을 뭉쳐 굴러다니며 적을 얼려요",t:"tornado",v:"swarm",p:function(l){return {cd:dn(2,l),n:3,dmg:up(40,l),sp:2.8,life:5,hit:.3,frz:.8,slow:.4,st:2,pull:1.5,size:2.6};}},
  Hx_maple:{n:"단풍 종이비행기",el:["leaf","wind"],tier:4,hid:1,d:"단풍잎 비행기 떼가 줄지어 날며 적을 베어요",t:"homing",v:"swarm",p:function(l){return {cd:dn(.8,l),n:nstep(6,l),dmg:up(44,l),sp:9,life:3,pois:4,pierce:4};}},
- Hx_snipe:{n:"별자리 저격",el:["star"],tier:5,hid:1,role:"range",d:"별자리를 이어 그린 화살이 화면 끝까지 꿰뚫어요",t:"shot",v:"bolt",p:function(l){return {cd:dn(1,l),dmg:up(130,l),n:3,sp:24,pierce:99,hit:.5,life:1.4,mark:4,size:2.2};}},
- Hx_spring:{n:"봄의 기적",el:["leaf","ice"],tier:5,hid:1,role:"heal",d:"한겨울에 봄이 피어 모두를 크게 치유하고 적을 묶어요",t:"aura",p:function(l){return {r:6,dps:up(70,l),healAll:6+2*l,frzEvery:2.5,frz:1.2,pois:6};}},
- Hx_quake:{n:"별 떨어지는 땅울림",el:["star","leaf"],tier:5,hid:1,role:"tank",d:"땅을 구르면 별이 떨어져 둘레를 부숴요. 체력이 클수록 세요",t:"nova",p:function(l){return {cd:dn(1.8,l),r:5.5,dmg:up(90,l),kb:3.5,frz:1,mark:3,hpScale:.5};}},
- Hx_claw:{n:"불사조 발톱",el:["fire"],tier:5,hid:1,role:"melee",d:"불사조의 발톱으로 둘레를 할퀴어 모두 태워요",t:"nova",p:function(l){return {cd:dn(.8,l),r:3.6,dmg:up(140,l),kb:1.5,burn:30};}},
+ Hx_snipe:{n:"별자리 저격",el:["star"],tier:5,hid:1,role:"range",d:"별자리를 이어 그린 화살이 화면 끝까지 꿰뚫어요",rd:"원거리 특화: 화살 3개(아니면 1개)",nr:function(o){o.n=1;},t:"shot",v:"bolt",p:function(l){return {cd:dn(1,l),dmg:up(130,l),n:3,sp:24,pierce:99,hit:.5,life:1.4,mark:4,size:2.2};}},
+ Hx_spring:{n:"봄의 기적",el:["leaf","ice"],tier:5,hid:1,role:"heal",d:"한겨울에 봄이 피어 모두를 크게 치유하고 적을 묶어요",rd:"치유 특화: 적에게도 큰 피해와 독",nr:function(o){o.dps=0;o.pois=0;},t:"aura",p:function(l){return {r:6,dps:up(70,l),healAll:6+2*l,frzEvery:2.5,frz:1.2,pois:6};}},
+ Hx_quake:{n:"별 떨어지는 땅울림",el:["star","leaf"],tier:5,hid:1,role:"tank",d:"땅을 구르면 별이 떨어져 둘레를 부숴요. 체력이 클수록 세요",rd:"방어 특화: 체력이 클수록 세요",nr:function(o){o.hpScale=0;},t:"nova",p:function(l){return {cd:dn(1.8,l),r:5.5,dmg:up(90,l),kb:3.5,frz:1,mark:3,hpScale:.5};}},
+ Hx_claw:{n:"불사조 발톱",el:["fire"],tier:5,hid:1,role:"melee",d:"불사조의 발톱으로 둘레를 할퀴어 모두 태워요",rd:"근거리 특화: 30초 동안 타는 불",nr:function(o){o.burn=0;},t:"nova",p:function(l){return {cd:dn(.8,l),r:3.6,dmg:up(140,l),kb:1.5,burn:30};}},
  Hx_witch:{n:"대마녀의 비술",el:["star","leaf","fire"],tier:7,hid:1,d:"밤의 대마녀에게 배운 비밀 주문. 별빛 덩굴이 사방에서 솟아요",t:"roots",p:function(l){return {cd:dn(.9,l),n:8,r:2.6,dps:up(180,l),life:3,frz:1,pois:10};}}
 };
 /* 조합 레시피: 재료 a, b → 결과 */
@@ -129,20 +136,31 @@ var PASS={
 var MAXW=4,MAXPS=4;
 /* 고양이 견습생 8: 처음 마법·특성·해금(견습 등급) */
 var CATS=[
- {n:"호떡",slots:4,br:"코숏 치즈태비",el:"fire",w:"fc",role:"melee",un:0,tr:"열혈",td:"최대 체력 +20, 불 마법 피해 +15%",hp:20,elb:{fire:.15},look:{fur:"#f2a65a",str:"#d9772f",belly:"#fff3e0",eye:"#e8a02a"}},
- {n:"단추",slots:4,br:"턱시도",el:"wind",w:"wr",role:"melee",un:0,tr:"번개 발",td:"이동 속도 +12%, 바람 마법 대기 시간 −10%",spd:.12,elc:{wind:.9},look:{fur:"#25222b",belly:"#ffffff",paws:"#ffffff",eye:"#7fd36b"}},
- {n:"서리",slots:5,br:"러시안블루",el:"ice",w:"is",role:"heal",un:2,tr:"소심한 천재",td:"받는 피해 −10%, 둔화·얼림 시간 +50%",arm:.9,stx:1.5,look:{fur:"#8a9bb3",eye:"#7fd36b"}},
- {n:"라떼",slots:4,br:"샴",el:"star",w:"sc",role:"range",un:3,tr:"별 보는 눈",td:"레벨 업 카드를 4장 보고 골라요",cards:4,look:{fur:"#f3e6cf",point:"#6b4a35",eye:"#5aa8ff"}},
- {n:"찹쌀",slots:5,br:"스코티시폴드",el:"leaf",w:"lp",role:"tank",un:4,tr:"잠꾸러기 고수",td:"초당 체력 +0.6, 사탕 줍는 거리 +30%",regen:.6,pick:.3,look:{fur:"#e9e4dc",str:"#b9b0a6",eye:"#f0a030",fold:true}},
- {n:"밤송이",slots:3,br:"메인쿤",el:"leaf",w:"lv",role:"tank",un:6,tr:"다정한 거인",td:"최대 체력 +50, 이동 −8%, 받는 피해 −10%",hp:50,spd:-.08,arm:.9,look:{fur:"#8a5a34",str:"#5a3a22",belly:"#e8d2b0",eye:"#d9b23a",big:true,tuft:true}},
- {n:"슈크림",slots:5,br:"페르시안",el:"wind",w:"wp",role:"heal",un:8,tr:"우아한 전략가",td:"조합 재료가 Lv2 만 돼도 조합할 수 있어요",combo:2,look:{fur:"#fbf8f4",eye:"#d9813a",long:true,flat:true}},
- {n:"그믐",slots:4,br:"검은 고양이",el:"fire",w:"fr",role:"range",un:10,tr:"아홉 목숨",td:"한 판에 한 번, 쓰러질 때 체력 50%로 버텨요. 모든 마법 피해 +10%",nine:1,dmg:.1,look:{fur:"#16131c",eye:"#ffd23a"}}
+ {n:"호떡",af:0,slots:4,br:"코숏 치즈태비",el:"fire",w:"fc",role:"melee",un:0,tr:"열혈",td:"최대 체력 +20, 불 마법 피해 +15%",hp:20,elb:{fire:.15},look:{fur:"#f2a65a",str:"#d9772f",belly:"#fff3e0",eye:"#e8a02a"}},
+ {n:"단추",af:1,slots:4,br:"턱시도",el:"wind",w:"wr",role:"melee",un:0,tr:"번개 발",td:"이동 속도 +12%, 바람 마법 대기 시간 −10%",spd:.12,elc:{wind:.9},look:{fur:"#25222b",belly:"#ffffff",paws:"#ffffff",eye:"#7fd36b"}},
+ {n:"서리",af:2,slots:5,br:"러시안블루",el:"ice",w:"is",role:"heal",un:2,tr:"소심한 천재",td:"받는 피해 −10%, 둔화·얼림 시간 +50%",arm:.9,stx:1.5,look:{fur:"#8a9bb3",eye:"#7fd36b"}},
+ {n:"라떼",af:3,slots:4,br:"샴",el:"star",w:"sc",role:"range",un:3,tr:"별 보는 눈",td:"레벨 업 카드를 4장 보고 골라요",cards:4,look:{fur:"#f3e6cf",point:"#6b4a35",eye:"#5aa8ff"}},
+ {n:"찹쌀",af:4,slots:5,br:"스코티시폴드",el:"leaf",w:"lp",role:"tank",un:4,tr:"잠꾸러기 고수",td:"초당 체력 +0.6, 사탕 줍는 거리 +30%",regen:.6,pick:.3,look:{fur:"#e9e4dc",str:"#b9b0a6",eye:"#f0a030",fold:true}},
+ {n:"밤송이",af:5,slots:3,br:"메인쿤",el:"leaf",w:"lv",role:"tank",un:6,tr:"다정한 거인",td:"최대 체력 +50, 이동 −8%, 받는 피해 −10%",hp:50,spd:-.08,arm:.9,look:{fur:"#8a5a34",str:"#5a3a22",belly:"#e8d2b0",eye:"#d9b23a",big:true,tuft:true}},
+ {n:"슈크림",af:6,slots:5,br:"페르시안",el:"wind",w:"wp",role:"heal",un:8,tr:"우아한 전략가",td:"조합 재료가 Lv2 만 돼도 조합할 수 있어요",combo:2,look:{fur:"#fbf8f4",eye:"#d9813a",long:true,flat:true}},
+ {n:"그믐",af:7,slots:4,br:"검은 고양이",el:"fire",w:"fr",role:"range",un:10,tr:"아홉 목숨",td:"한 판에 한 번, 쓰러질 때 체력 50%로 버텨요. 모든 마법 피해 +10%",nine:1,dmg:.1,look:{fur:"#16131c",eye:"#ffd23a"}}
+];
+/* 잘 맞는 마법: 고양이 속성과 같은 속성 마법은 피해 +15% 에 고양이마다 추가 옵션이 붙어요 */
+var AFF=[
+ {n:"불씨 번짐",d:"불이 4초 더 오래 타고, 범위가 15% 넓어져요",f:function(o){o.burn=(o.burn||0)+4;if(o.r)o.r*=1.15;}},
+ {n:"질풍",d:"대기 시간 −15%, 밀어내기 +50%, 따라가는 마법 빠르기 +20%",f:function(o){if(o.cd)o.cd*=.85;if(o.kb)o.kb*=1.5;if(o.sp)o.sp*=1.2;}},
+ {n:"꽁꽁",d:"맞은 적이 0.4초 얼어붙어요",f:function(o){o.frz=Math.max(o.frz||0,.4);}},
+ {n:"꿰뚫는 별빛",d:"꿰뚫기 +1, 별빛 튐 +1, 도는 별 +1",f:function(o,t){if(t==="shot")o.pierce=(o.pierce||1)+1;if(o.jumps)o.jumps++;if(t==="orbit")o.n++;}},
+ {n:"독 가득",d:"맞은 적에 독 3초, 장판이 30% 더 오래 남아요",f:function(o){o.pois=(o.pois||0)+3;if(o.life&&o.dps)o.life*=1.3;}},
+ {n:"가시 갑옷",d:"최대 체력의 4% 만큼 피해가 더해져요",f:function(o){o.hpScale=(o.hpScale||0)+.04;}},
+ {n:"치유 바람",d:"바람 마법을 쓸 때마다 둘레 친구 체력 +3",f:function(o){o.windHeal=3;}},
+ {n:"그림자 불꽃",d:"불꽃이 1개 더 나가요",f:function(o,t){if(o.n&&t!=="orbit")o.n++;else if(t==="aura")o.dps*=1.25;}}
 ];
 /* 역할 4: 같이 하기 4명을 생각해 둘씩 */
 var ROLE={
-  melee:{n:"근거리 돌격",ic:"⚔️",d:"가까이 쓰는 마법(망토·고리·구슬·발자국·칼날) 피해 +20%, 최대 체력 +10",t:{aura:1,nova:1,orbit:1,trail:1,boomer:1}},
-  range:{n:"원거리 포격",ic:"🏹",d:"멀리 쓰는 마법(쏘기·따라가기·떨어지기·줄기) 피해 +20%, 사거리 +15%",t:{shot:1,homing:1,rain:1,chain:1}},
-  heal:{n:"치유·지원",ic:"💚",d:"둘레 4.5 안 친구 체력을 초당 1.2 채워요(나는 0.6). 쓰러진 친구를 두 배 빨리 일으켜요",t:{}},
+  melee:{n:"근거리 마법 특화",ic:"⚔️",d:"가까이 쓰는 마법(망토·고리·구슬·발자국·칼날·퍼짐) 피해 +30%, 범위 +15%, 최대 체력 +10",t:{aura:1,nova:1,orbit:1,trail:1,boomer:1},rb:.15,mb:.3},
+  range:{n:"원거리 마법 특화",ic:"🏹",d:"멀리 쓰는 마법(쏘기·따라가기·떨어지기·줄기) 피해 +20%, 사거리 +15%, 기본 마법탄이 1발 더",t:{shot:1,homing:1,rain:1,chain:1},mb:.2},
+  heal:{n:"치유·지원",ic:"💚",d:"둘레 4.5 안 친구 체력을 초당 1.2 채워요(나는 0.6). 치유 마법 효과 +40%. 쓰러진 친구를 두 배 빨리 일으켜요",t:{}},
   tank:{n:"방어·몹몰이",ic:"🛡️",d:"받는 피해 −15%, 최대 체력 +30. 둘레 몹이 나를 먼저 노려요",t:{}}
 };
 /* 견습 등급(이 기기에 쌓이는 별가루): 판마다 점수/5 */
@@ -222,9 +240,12 @@ function elCount(h){var o={};Object.keys(h.W).forEach(function(k){SP[k].el.forEa
 function spellMul(h,k){
   var c=cat(h),ec=elCount(h),m=stat(h,"dmg");
   SP[k].el.forEach(function(e){if(ec[e]>=2)m*=1.15;if(c.elb&&c.elb[e])m*=1+c.elb[e];});
-  if(c.role&&ROLE[c.role].t[SP[k].t])m*=1.2;
+  if(isAff(c,k))m*=1.15;
+  if(c.role&&ROLE[c.role].t[SP[k].t])m*=1+(ROLE[c.role].mb||.2);
   return m;
 }
+function isAff(c,k){return SP[k].el.indexOf(c.el)>=0;}
+function roleFit(c,k){return !!(c.role&&(SP[k].role?SP[k].role===c.role:ROLE[c.role].t[SP[k].t]));}
 function spellCd(h,k){var c=cat(h),m=stat(h,"cd");SP[k].el.forEach(function(e){if(c.elc&&c.elc[e])m*=c.elc[e];});return m;}
 
 
@@ -583,9 +604,20 @@ function shoot(R,h,s,k,o,dx,dy,extra){
   R.B.push(b);return b;
 }
 /* 마법 쓰기 */
+function spellOpt(h,k,l){
+  var S=SP[k],o=S.p(l),c=cat(h),rl=ROLE[c.role]||{};
+  if(S.role&&S.role!==c.role&&S.nr)S.nr(o);
+  if(isAff(c,k)&&AFF[c.af])AFF[c.af].f(o,S.t);
+  if(rl.rb&&rl.t[S.t]&&o.r)o.r*=1+rl.rb;
+  if(c.role==="heal"){if(o.heal)o.heal*=1.4;if(o.healAll)o.healAll*=1.4;}
+  if(S.base&&c.role==="range")o.n=(o.n||1)+1;
+  return o;
+}
+function baseKey(h){return "b_"+cat(h).el;}
+function castKeys(R,h){var a=Object.keys(h.W);a.push(baseKey(h));return a;}
 function cast(R,h,s,dt){
-  Object.keys(h.W).forEach(function(k){
-    var S=SP[k],l=h.W[k],o=S.p(l),m=spellMul(h,k);
+  castKeys(R,h).forEach(function(k){
+    var S=SP[k],l=S.base?Math.min(6,1+Math.floor((R.tlv-1)/5)):h.W[k],o=spellOpt(h,k,l),m=spellMul(h,k);
     if(o.hpScale){o.dmg=(o.dmg||0)+h.mhp*o.hpScale;if(o.dps)o.dps+=h.mhp*o.hpScale;}
     o.dmg=(o.dmg||0)*m;if(o.dps)o.dps*=m;if(o.sdmg)o.sdmg*=m;
     var cd=(o.cd||0)*spellCd(h,k);
@@ -649,6 +681,7 @@ function cast(R,h,s,dt){
         for(n=0;n<o.n;n++){q=c2[Math.floor(rnd(R)*c2.length)];R.Z.push({x:q.x,y:q.y,r:o.r,dps:o.dps,life:o.life,max:o.life,tick:0,s:s,sp:k,o:{frz:o.frz,pois:o.pois}});}
         h.cd[k]=cd;break;
     }
+    if(o.windHeal&&cd>.5&&h.cd[k]>=cd*.99)healNear(R,h,4.5,o.windHeal);
   });
 }
 function healNear(R,h,r,v){R.H.forEach(function(o){if(o.down||o.gone)return;if(o===h||Math.hypot(o.x-h.x,o.y-h.y)<r)o.hp=Math.min(o.mhp,o.hp+v);});}
@@ -699,7 +732,7 @@ function combos(h){
 function offer(R,h){
   var pool=[],nw=Object.keys(h.W).length,MW=cat(h).slots||MAXW,np=Object.keys(h.Ps).length,ncard=cat(h).cards||3;
   Object.keys(h.W).forEach(function(k){if(h.W[k]<MAXLV[SP[k].tier])pool.push("w:"+k);});
-  if(nw<MW)Object.keys(SP).forEach(function(k){if((SP[k].role?SP[k].role===cat(h).role&&!SP[k].hid&&SP[k].tier===1:SP[k].tier===0)&&!h.W[k])pool.push("w:"+k);});
+  if(nw<MW)Object.keys(SP).forEach(function(k){if((SP[k].role?!SP[k].hid&&SP[k].tier===1:SP[k].tier===0&&!SP[k].base)&&!h.W[k])pool.push("w:"+k);});
   Object.keys(PASS).forEach(function(k){var l=h.Ps[k]||0;if(l?l<PASS[k].max:np<MAXPS)pool.push("p:"+k);});
   var out=[],cb=combos(h);
   if(cb.length)out.push(cb[Math.floor(rnd(R)*cb.length)]);
@@ -725,8 +758,9 @@ function pick(R,s,id){
 }
 function cardInfo(id,h){
   var p=id.split(":");
-  if(p[0]==="c"){var r=RC[+p[1]],o=SP[r.o];return {kind:"c",hid:!!r.hid,n:o.n,d:SP[r.a].n+" + "+SP[r.b].n+" → "+o.d,tier:o.tier,key:r.o,el:o.el,lv:1,isNew:true};}
-  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",n:S.n,d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur+1,max:MAXLV[S.tier],isNew:!cur};}
+  var cc=h?cat(h):null;
+  if(p[0]==="c"){var r=RC[+p[1]],o=SP[r.o];return {kind:"c",aff:cc&&isAff(cc,r.o)?AFF[cc.af].n:"",fit:cc&&roleFit(cc,r.o),hid:!!r.hid,n:o.n,d:SP[r.a].n+" + "+SP[r.b].n+" → "+o.d,tier:o.tier,key:r.o,el:o.el,lv:1,isNew:true};}
+  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",aff:cc&&isAff(cc,p[1])?AFF[cc.af].n:"",fit:cc&&roleFit(cc,p[1]),n:S.n,d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur+1,max:MAXLV[S.tier],isNew:!cur};}
   if(p[0]==="p"){var P=PASS[p[1]],c2=h?h.Ps[p[1]]||0:0;return {kind:"p",n:P.n,d:P.d,key:p[1],lv:c2+1,max:P.max,isNew:!c2};}
   return p[1]==="heal"?{kind:"x",key:"heal",n:"호박 파이",d:"체력 30% 회복",lv:0}:{kind:"x",key:"gold",n:"사탕 주머니",d:"점수 +25",lv:0};
 }
@@ -746,7 +780,10 @@ function botMove(R,h){
   var em=MAPHALF-8;if(h.x>em)ax-=(h.x-em)*.5;if(h.x<-em)ax+=(-em-h.x)*.5;if(h.y>em)ay-=(h.y-em)*.5;if(h.y<-em)ay+=(-em-h.y)*.5;
   var l=Math.hypot(ax,ay);
   if(l<.05){var t=R.t*.4+R.H.indexOf(h);ax=Math.cos(t);ay=Math.sin(t);l=1;}
-  h.mx=ax/l;h.my=ay/l;
+  /* 방향을 부드럽게(매 걸음 홱홱 돌지 않게) */
+  h.bvx=(h.bvx||0)*.86+ax/l*.14;h.bvy=(h.bvy||0)*.86+ay/l*.14;
+  var bl=Math.hypot(h.bvx,h.bvy);
+  if(bl<.25){h.mx=0;h.my=0;}else{h.mx=h.bvx/bl*Math.min(1,bl*1.4);h.my=h.bvy/bl*Math.min(1,bl*1.4);}
 }
 /* 봇의 카드 고르기: 조합 > 가진 마법 올리기 > 새 마법 > 나머지 */
 function botPick(R,s){
@@ -761,14 +798,14 @@ function ranking(R){
 }
 /* 화면용: 별 구슬 자리 */
 function orbs(R){
-  var o=[];R.H.forEach(function(h){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){var S=SP[k];if(S.t!=="orbit")return;var v=S.p(h.W[k]),a0=R.t*v.w;for(var i=0;i<v.n;i++){var a=a0+i/v.n*TAU;o.push([h.x+Math.cos(a)*v.r,h.y+Math.sin(a)*v.r,k]);}});});
+  var o=[];R.H.forEach(function(h){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){var S=SP[k];if(S.t!=="orbit")return;var v=spellOpt(h,k,h.W[k]),a0=R.t*v.w;for(var i=0;i<v.n;i++){var a=a0+i/v.n*TAU;o.push([h.x+Math.cos(a)*v.r,h.y+Math.sin(a)*v.r,k]);}});});
   return o;
 }
 /* 화면용: 둘레 장판(불 망토·눈보라 등) */
-function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){if(SP[k].t==="aura")o.push({s:s,x:h.x,y:h.y,r:SP[k].p(h.W[k]).r,sp:k});});});return o;}
+function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){if(SP[k].t==="aura")o.push({s:s,x:h.x,y:h.y,r:spellOpt(h,k,h.W[k]).r,sp:k});});});return o;}
 function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
 window.SV={places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
   newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,botMove:botMove,score:score,ranking:ranking,
-  stat:stat,need:need,props:props,solid:solid,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
+  stat:stat,need:need,props:props,solid:solid,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
 })();

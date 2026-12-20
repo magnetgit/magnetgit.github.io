@@ -82,6 +82,9 @@ function draw(st,now,dt){
       if(Math.abs(my.y+H)<24&&Math.abs(u)<=H)bump("box",u,.6,-H-.3,2.8,1.2,.25,0,ec);
       if(Math.abs(my.x-H)<26&&Math.abs(v)<=H)bump("box",H+.3,.6,v,.25,1.2,2.8,0,ec);
       if(Math.abs(my.x+H)<26&&Math.abs(v)<=H)bump("box",-H-.3,.6,v,.25,1.2,2.8,0,ec);}}
+  /* 둘레 장판 마법(불 망토·가시 털·꽃밭…): 은은한 원 + 천천히 숨쉬는 테두리 */
+  if(st.H&&K.auras)K.auras({H:st.H}).forEach(function(a){var c=K.spellColor(a.sp),r=a.r*(1+.04*Math.sin(t*2.2+a.s));
+    bump("fill",a.x,.05,a.y,a.r,1,a.r,0,c);bump("ring",a.x,.065,a.y,r,1,r,t*.6,c);});
   /* 떨어질 자리(내 마법): 안쪽이 차오름 */
   (st.W||[]).forEach(function(w){var f=1-Math.max(0,w.t)/(w.max||1),c=K.spellColor(w.sp);bump("ring",w.x,.07,w.y,w.r,1,w.r,0,c);bump("fill",w.x,.06,w.y,w.r*f,1,w.r*f,0,c);});
   /* 적 탄 · 폭탄 떨어질 자리 */
@@ -114,6 +117,7 @@ window.MFX={
     if(!ok)return;
     switch(e.k){
       case "line":lines.push({pts:e.pts,c:K.spellColor(e.sp),t:0});if(lines.length>20)lines.shift();break;
+      case "pulse":rings.push({x:e.x,y:e.y,r:e.r,c:K.spellColor(e.sp),t:0,d:.55,grow:1});break;
       case "impact":rings.push({x:e.x,y:e.y,r:e.r,c:K.spellColor(e.sp),t:0,d:.45,grow:1});break;
       case "pop":rings.push({x:e.x,y:e.y,r:e.r,c:K.spellColor(e.sp),t:0,d:.35,grow:1});break;
       case "bomb":rings.push({x:e.x,y:e.y,r:e.r,c:"#ff8a4a",t:0,d:.45,grow:1});break;

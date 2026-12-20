@@ -394,10 +394,18 @@ function frame(dt,now){
   var mine=myPi();V.show(st,mine<0?0:mine);L.st=st;
   if(now-lastHud>120){lastHud=now;hud(st,mine);mini(st,mine);if(!$("mapP").hidden)mapDraw();}
 }
+function affHTML(c,h){
+  var S=K.SP[c.key];if(S&&S.rd&&!c.fit&&!c.aff)return '<span class="aff off">'+esc(K.ROLE[S.role].n.replace(" 특화","").replace("·지원","")+" 고양이가 들면 "+S.rd.replace(/^[^:]*: /,""))+'</span>';
+  if(!S||(!c.aff&&!c.fit))return "";var o=[],rl=K.ROLE[(K.CATS[h&&h.cat]||K.CATS[0]).role]||{};
+  if(c.aff)o.push('⭐ 잘 맞음 · '+esc(c.aff));
+  if(!c.fit&&S.rd)o.push('<span class="off">'+esc(K.ROLE[S.role].n+" 고양이가 들면 "+S.rd.replace(/^[^:]*: /,""))+'</span>');
+  if(c.fit)o.push(S.rd?'🎯 '+esc(S.rd):'🎯 '+esc(rl.n||"특화")+' 피해 +'+Math.round((rl.mb||.2)*100)+'%');
+  return '<span class="aff">'+o.join('<br>')+'</span>';
+}
 function cardHTML(id,h,i){
   var c=K.cardInfo(id,h),T=c.tier!=null?K.TIER[c.tier]:null,ic=c.el?MM.elTag(c.el):ICON[c.key]||"✨";
   var lv=c.kind==="x"?"":c.kind==="c"?(c.hid?"숨은 조합!":"조합!"):c.isNew?"새로 배움":"Lv "+c.lv+(c.lv>=c.max?" (최대)":"");
-  return '<button data-card="'+esc(id)+'" class="k-'+c.kind+(c.hid?" hid":"")+'"'+(T?' style="--tc:'+T.c+'"':'')+'>'+(T?'<span class="tier">'+T.n+'</span>':'')+'<span class="ic">'+ic+'</span><b>'+esc(c.n)+'</b><span class="lv'+(c.isNew&&c.kind!=="c"?" nw":"")+'">'+lv+'</span><small>'+esc(c.d)+'</small><kbd>'+(i+1)+'</kbd></button>';
+  return '<button data-card="'+esc(id)+'" class="k-'+c.kind+(c.hid?" hid":"")+'"'+(T?' style="--tc:'+T.c+'"':'')+'>'+(T?'<span class="tier">'+T.n+'</span>':'')+'<span class="ic">'+ic+'</span><b>'+esc(c.n)+'</b><span class="lv'+(c.isNew&&c.kind!=="c"?" nw":"")+'">'+lv+'</span><small>'+esc(c.d)+'</small>'+affHTML(c,h)+'<kbd>'+(i+1)+'</kbd></button>';
 }
 function hud(st,mine){
   var left=st.end-st.t;
@@ -464,7 +472,7 @@ function demoOn(){if(demo)return;demo={R:K.newRun([{id:"d0",hero:0},{id:"d1",her
 function demoStop(){demo=null;}
 function demoFrame(dt){
   var R=demo.R;demo.acc+=Math.min(dt,.1);
-  while(demo.acc>=STEP){demo.acc-=STEP;R.H.forEach(function(h,s){K.botMove(R,h);h.mx*=.6;h.my*=.6;h.mv=true;var g=0;while(h.offer&&g++<8)K.botPick(R,s);});R.ev=[];K.step(R,STEP);R.ev.forEach(function(e){if(window.MFX)MFX.ev(e,-1);if(e.k==="pulse")V.pulse(e.x,e.y,e.r);else if(e.k==="die")V.puff(e.x,e.y,DIECOL[e.t]);});}
+  while(demo.acc>=STEP){demo.acc-=STEP;R.H.forEach(function(h,s){K.botMove(R,h);h.mx*=.7;h.my*=.7;h.mv=Math.hypot(h.mx,h.my)>.1;var g=0;while(h.offer&&g++<8)K.botPick(R,s);});R.ev=[];K.step(R,STEP);R.ev.forEach(function(e){if(window.MFX)MFX.ev(e,-1);if(e.k==="pulse")V.pulse(e.x,e.y,e.r);else if(e.k==="die")V.puff(e.x,e.y,DIECOL[e.t]);});}
   if(R.over||R.t>150){demo=null;demoOn();return;}
   var st={t:R.t,map:0,H:R.H.map(function(h){return {x:h.x,y:h.y,fx:h.fx,fy:h.fy,hp:h.hp,mhp:h.mhp,down:h.down,inv:0,mv:true,W:h.W,cat:h.cat};}),E:R.E,B:R.B,Z:R.Z,X:R.X,EB:R.EB,W:R.W};
   st.O=K.orbs(st);V.show(st,0);
@@ -603,11 +611,16 @@ on("nick","change",function(){store("g3-name",myName());});
 
 /* 겉모습: 지금은 내 화면에서만 입혀 보기(상점 공개 전) */
 /* 3D 화면에 넘길 때: 새 몹·고양이는 그림이 올 때까지 비슷한 옛 모양으로(진짜 종류는 kk·cat 에 같이 줌) */
+var faceA=[],faceT=[];
 var VK={a:"a",j:"a",j2:"a",p:"a",k:"a",b:"b",f:"b",w:"b",h:"b",g:"b",c:"c",d:"c",x:"c",m:"c",s:"c",e:"e",z1:"z",z2:"z",z3:"z",z4:"z"},vNew=null;
 var _show=V.show;V.show=function(st,mi){
   if(vNew==null)vNew=!!V.KINDS;          /* 노트북 쪽 view 가 새 종류를 알면 V.KINDS 를 둠 */
   var o={t:st.t,map:st.map||0,O:st.O,X:st.X,EB:st.EB||[],W:st.W||[]};
-  o.H=st.H.map(function(h,s){var c=h.cat!=null?h.cat:(G&&G.g&&L?G.g.P[s].hero:s),q=Object.assign({},h);q.cat=c;q.cl=(CATS[c]||CATS[0]).look;q.hk=vNew?c:0;q.look=(L?s===mi:s===0)?myLook:"classic";return q;});
+  o.H=st.H.map(function(h,s){var c=h.cat!=null?h.cat:(G&&G.g&&L?G.g.P[s].hero:s),q=Object.assign({},h);q.cat=c;q.cl=(CATS[c]||CATS[0]).look;q.hk=vNew?c:0;q.look=(L?s===mi:s===0)?myLook:"classic";
+    /* 보는 방향은 화면에서만 부드럽게 돌림 */
+    var a=Math.atan2(h.fy||0,h.fx||1),pa=faceA[s];if(pa==null||Math.abs(st.t-(faceT[s]||0))>1)pa=a;
+    var da=Math.atan2(Math.sin(a-pa),Math.cos(a-pa)),dt_=Math.max(0,Math.min(.1,st.t-(faceT[s]||st.t)));pa+=da*Math.min(1,dt_*12);faceA[s]=pa;faceT[s]=st.t;
+    q.fx=Math.cos(pa);q.fy=Math.sin(pa);return q;});
   o.E=vNew?st.E:st.E.map(function(e){return {id:e.id,k:VK[e.k]||"a",kk:e.k,x:e.x,y:e.y,hf:e.hf,shy:e.shy,frz:e.frz};});
   o.B=st.B.map(function(b){var v=b.v||(K.SP[b.k]||{}).v||"bolt";return {k:vNew?b.k:v,v:v,sp:b.k,x:b.x,y:b.y,vx:b.vx,vy:b.vy,c:K.spellColor(b.k),s:Math.min(2.2,b.size||1)};});
   o.Z=st.Z.map(function(z){return {x:z.x,y:z.y,r:z.r,life:z.life,max:z.max,sp:z.sp,c:K.spellColor(z.sp)};});
