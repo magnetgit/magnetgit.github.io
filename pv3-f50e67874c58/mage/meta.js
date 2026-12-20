@@ -51,18 +51,37 @@ function bars(c){
   return v.map(function(x){var w=Math.max(.12,Math.min(1,x[1]));return '<div class="sb"><span>'+x[0]+'</span><i><b style="width:'+Math.round(w*100)+'%"></b></i></div>';}).join("");
 }
 function catCard(i,sel,attr){
-  var c=K.CATS[i],S=window.MSTORY,pr=S&&S.PERS[i],sp=K.SP[c.w],el=K.EL[c.el],open=catOpen(i);
-  return '<button class="cc'+(sel===i?" on":"")+(open?"":" lock")+'" data-'+attr+'="'+i+'"'+(open?"":' aria-disabled="true"')+'>'+
-    '<div class="ccPic" style="--fur:'+c.look.fur+'">'+(S?S.face(c.look,open?"n":"z",72):"")+(open?"":'<span class="lk">🔒</span>')+'</div>'+
-    '<div class="ccTx"><b>'+esc(c.n)+' <small>'+esc(c.br)+'</small></b>'+
-    '<span class="rl" title="'+esc(K.ROLE[c.role].d)+'">'+K.ROLE[c.role].ic+' '+esc(K.ROLE[c.role].n)+'</span><span class="ty">'+esc(pr?pr.ty:c.tr)+'</span>'+
-    '<span class="sk">'+el.ic+' '+esc(sp.n)+' · <em>'+esc(c.tr)+'</em> · 마법 칸 <b>'+(c.slots||K.MAXW)+'</b></span>'+
-    '<small class="td">'+esc(c.td)+'</small><small class="td rd">'+esc(K.ROLE[c.role].d)+'</small>'+
-    (pr?'<small class="qt">"'+esc(pr.say)+'"</small>':"")+
-    '<div class="sbs">'+bars(c)+'</div>'+
-    (open?"":'<small class="un">'+esc(catLock(i))+'</small>')+'</div></button>';
+  var c=K.CATS[i],S=window.MSTORY,open=catOpen(i),R=K.ROLE[c.role];
+  return '<button class="cc'+(sel===i?" on":"")+(open?"":" lock")+'" data-'+attr+'="'+i+'"'+(open?"":' aria-disabled="true"')+' title="'+esc(c.n+" · "+c.br)+'">'+
+    '<span class="ccPic" style="--fur:'+c.look.fur+'">'+(S?S.face(c.look,open?"n":"z",64):"")+(open?"":'<span class="lk">🔒</span>')+'</span>'+
+    '<b class="ccN">'+esc(c.n)+'</b><small class="ccB">'+esc(c.br)+'</small>'+
+    '<span class="ccR r-'+c.role+'">'+R.ic+'<span class="ccS">칸 '+(c.slots||K.MAXW)+'</span></span>'+
+    (open?"":'<small class="ccU">'+esc(lockShort(i))+'</small>')+'</button>';
 }
-function catCards(sel,attr){return '<div class="ccs">'+K.CATS.map(function(_,i){return catCard(i,sel,attr);}).join("")+'</div>';}
+function lockShort(i){var c=K.CATS[i];return c.un?"등급 "+c.un:"잠김";}
+function catDetail(i){
+  var c=K.CATS[i],S=window.MSTORY,pr=S&&S.PERS[i],sp=K.SP[c.w],el=K.EL[c.el],open=catOpen(i),R=K.ROLE[c.role];
+  return '<div class="cdH"><span class="cdPic" style="--fur:'+c.look.fur+'">'+(S?S.face(c.look,open?"h":"z",96):"")+'</span>'+
+    '<div class="cdT"><b>'+esc(c.n)+' <small>'+esc(c.br)+'</small></b><span class="ty">'+esc(pr?pr.ty:c.tr)+'</span>'+
+    '<span class="cdChips"><span class="chip r-'+c.role+'">'+R.ic+' '+esc(R.n)+'</span><span class="chip">마법 칸 '+(c.slots||K.MAXW)+'</span></span>'+
+    (pr?'<small class="qt">"'+esc(pr.say)+'"</small>':"")+'</div></div>'+
+    '<dl class="cdL"><dt>시작 마법</dt><dd>'+el.ic+' '+esc(sp.n)+'</dd>'+
+    '<dt>특성</dt><dd><em>'+esc(c.tr)+'</em> · '+esc(c.td)+'</dd>'+
+    '<dt>역할</dt><dd>'+esc(R.d)+'</dd>'+
+    '<dt>잘 맞는 마법</dt><dd>'+el.ic+' '+esc(el.n)+' 속성 피해 +15% · <em>'+esc(K.AFF[c.af].n)+'</em>: '+esc(K.AFF[c.af].d)+'</dd>'+
+    '<dt>기본 공격</dt><dd>'+el.ic+' 기본 마법탄 (칸 안 차지)</dd></dl>'+
+    '<div class="sbs">'+bars(c)+'</div>'+
+    (open?"":'<p class="un">🔒 '+esc(catLock(i))+'</p>');
+}
+function catCards(sel,attr){
+  sel=sel|0;
+  return '<div class="ccBox"><div class="ccW"><div class="ccs">'+K.CATS.map(function(_,i){return catCard(i,sel,attr);}).join("")+'</div><div class="ccD" data-sel="'+sel+'">'+catDetail(sel)+'</div></div></div>';
+}
+/* 잠긴 고양이를 누르면 고르지는 않고 자세히 칸에 보여 줌 */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".cc");if(!b)return;var w=b.closest(".ccW");if(!w)return;
+  var at=[].filter.call(b.attributes,function(a){return /^data-/.test(a.name);})[0];if(!at)return;var i=+at.value;
+  var d=w.querySelector(".ccD");if(d){d.innerHTML=catDetail(i);d.dataset.sel=i;}
+  [].forEach.call(w.querySelectorAll(".cc.peek"),function(x){x.classList.remove("peek");});if(b.getAttribute("aria-disabled"))b.classList.add("peek");});
 function mapCards(sel,attr){
   var S=window.MSTORY;
   return '<div class="mcs">'+K.MAPS.map(function(m,i){var open=mapOpen(i);return '<button class="mc m'+i+(sel===i?" on":"")+(open?"":" lock")+'" data-'+attr+'="'+i+'"'+(open?"":' aria-disabled="true"')+'><b>'+(open?"":"🔒 ")+esc(m.n)+'</b><small>'+esc(open?(S?S.MAP1[i]:m.d):mapLock(i))+'</small>'+(P.wins[i]?'<span class="wn">이김 '+P.wins[i]+'</span>':"")+'</button>';}).join("")+'</div>';
