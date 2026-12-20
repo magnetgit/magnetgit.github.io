@@ -125,9 +125,18 @@ function lightning(pts){
 var tv2=null;
 function seg(x0,y0,h0,x1,y1,h1,w,col){var dx=x1-x0,dy=y1-y0,dh=h1-h0,hz=Math.hypot(dx,dy),L=Math.hypot(hz,dh)||.01;
   bump("seg",(x0+x1)/2,(h0+h1)/2,(y0+y1)/2,w,w,L,Math.atan2(dx,-dy),col,-Math.asin(dh/L),0);}
+/* 발자국 빛 종류: [색들, 알갱이 모양(0 빛·2 잎·3 눈), 초당 수, 위로, 수명, 크기, 무게] */
+var TRK={ember:[["#ff9a3a","#ffc46a"],0,16,.7,.7,.07,0],frost:[["#d8f2ff","#9fdcff"],3,12,.15,.9,.07,.1],petal:[["#ffc8e4","#ffe6f2"],2,7,.35,1.1,.09,.25],
+  candy:[["#ff8fb8","#8fe3ff","#ffd25a"],0,14,.35,.8,.07,0],star:[["#ffe68a","#fff2c0"],0,14,.5,.9,.06,0],bat:[["#6a4a8a","#3a2a52"],2,7,.5,.9,.1,0],
+  moon:[["#eef2ff","#c8d0ff"],0,12,.45,1,.07,0],dawn:[["#ffcf7a","#ff9f7a","#ffe6a0"],0,16,.6,.9,.08,0]},TRP=[];
 function drawFx(st,t,dt){
   dtc=Math.min(dt,.05);
   var my=st.H&&(st.H[me]||st.H[0]);if(my){cx=my.x;cy=my.y;}
+  /* 발자국 빛(상점 꾸미기, 보이기만): 걷는 고양이 발밑에 은은한 알갱이 */
+  (st.H||[]).forEach(function(h,i){var tr=h.tr&&TRK[h.tr],o=TRP[i];TRP[i]={x:h.x,y:h.y};
+    if(!tr||!o||h.down||!vis(h.x,h.y))return;var mv=Math.hypot(h.x-o.x,h.y-o.y);if(mv<.004||mv>2)return;
+    for(var n=rate(tr[2]);n-->0;){var j=(Math.random()-.5)*.5,q=(Math.random()-.5)*.5;
+      pe(h.x+j,h.y+q,.06+Math.random()*.12,(Math.random()-.5)*.3,(Math.random()-.5)*.3,tr[3],tr[4],tr[5],pk(tr[0]),tr[1],tr[6]);}});
   /* 날아가는 마법 */
   (st.B||[]).forEach(function(b){
     if(!vis(b.x,b.y))return;
