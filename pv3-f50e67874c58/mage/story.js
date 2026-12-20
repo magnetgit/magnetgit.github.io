@@ -148,7 +148,7 @@ function el(){
     if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter"){e.preventDefault();next();}else if(e.code==="Escape"){end();}},true);
   return box;
 }
-var VNV="?v=1221-mgd";
+var VNV="?v=1221-mge";
 function picFor(hk,e,look){
   var base="../assets/mage/vn/"+hk+"-",d=document.createElement("div");d.className="vnFace";d.innerHTML=face(look,e,200);
   if(window.MSTORY.noImg)return d;
