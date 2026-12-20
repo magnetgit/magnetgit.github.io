@@ -5,7 +5,8 @@
    - 고정 시간(1/60초) 걸음이라 입력 기록(누름/뗌 바뀐 걸음 번호 + 고른 강화)만 있으면 처음부터 똑같이 다시 달려 볼 수 있음. */
 (function(root){
 "use strict";
-var DT=1/60,G=15,HOLDK=3.2,EPS=.06,UPG_EVERY=400,MAXSTEP=60*60*10;
+var DT=1/60,G=15,HOLDK=3.2,AIRG=.8,LAUNCHK=.7,POP=.16,POPMAX=4.5,   /* AIRG: 안 누를 때 공중 중력 배수, LAUNCHK: 떼고 있을 때 날아오르는 문턱, POP: 꼭대기에서 튀어 오르는 힘(속도 비례) */
+    EPS=.06,UPG_EVERY=400,MAXSTEP=60*60*10;
 function rng(s){s=(s>>>0)||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 
 /* ── 언덕: 꼭대기·골짜기 점을 이어 부드러운 코사인 곡선으로. 멀리 갈수록 높낮이가 커짐 ── */
@@ -92,7 +93,7 @@ function onLake(c,x){var L=c.lakes;for(var i=L.length-1;i>=0;i--){if(x>=L[i][0]&
 function step(R,hold){
   R.ev.length=0;
   if(R.dead||R.ch) return R;
-  var c=R.c,g=G*(hold?HOLDK*(1+.2*lv(R,"dive")):1);
+  var c=R.c,g=G*(hold?HOLDK*(1+.2*lv(R,"dive")):(R.gnd?1:AIRG));
   if(!hold&&lv(R,"glide")&&!R.gnd&&R.vy<0) g*=Math.pow(.72,lv(R,"glide"));
   R.f++;
   if(R.gnd){
@@ -105,7 +106,7 @@ function step(R,hold){
     R.vx=sp*cs;R.vy=sp*sn;
     var nx=R.x+R.vx*DT,ny=c.y(nx),k=c.ddy(R.x);
     /* 볼록한 꼭대기에서 빠르면 땅이 발밑에서 떨어져 나가 날아오름(누르면 중력이 커서 덜 뜸) */
-    if(k<0&&sp*sp*(-k)*cs*cs>g){R.gnd=0;R.air=0;if(lv(R,"air")&&R.vy>0)R.vy*=1+.15*lv(R,"air");ny=R.y+R.vy*DT;R.ev.push("jump");}
+    if(k<0&&sp*sp*(-k)*cs*cs>g*(hold?1:LAUNCHK)){R.gnd=0;R.air=0;if(!hold)R.vy+=Math.min(POPMAX,POP*sp);if(lv(R,"air")&&R.vy>0)R.vy*=1+.15*lv(R,"air");ny=R.y+R.vy*DT;R.ev.push("jump");}
     R.x=nx;R.y=ny;
   }else{
     R.vy-=g*DT;R.vx=Math.max(R.vx,vmin(R.x)*.6);
@@ -182,8 +183,8 @@ function bot(R,lvl,rand){
   var c=R.c,look=[.25,.12,.05][lvl-1]||.12,x=R.x+R.vx*look,s=c.dy(x);
   var h;
   if(R.gnd) h=s<-.05;
-  else{var gx=R.x+R.vx*.3,O=c.obs,clear=true;
-    for(var i=R.oi;i<O.length&&O[i].x<R.x+R.vx*1.2;i++)if(O[i].x>R.x&&!O[i].hit)clear=false;   /* 앞에 장애물이 있으면 더 날아가려고 뗌 */
+  else{var gx=R.x+R.vx*.3,O=c.obs,clear=true,see=rand()<[.04,.2,1][lvl-1];
+    for(var i=R.oi;i<O.length&&O[i].x<R.x+R.vx*1.2;i++)if(see&&O[i].x>R.x&&!O[i].hit)clear=false;   /* 앞에 장애물이 있으면 더 날아가려고 뗌 */
     h=clear&&R.vy<0&&c.dy(gx)<-.05;}
   if(rand()<[.12,.05,.01][lvl-1])h=!h;
   return h;
