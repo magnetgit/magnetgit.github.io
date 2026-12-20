@@ -39,7 +39,7 @@ var SP={
  /* 일반 · 별 */
  so:{n:"별 구슬",el:["star"],tier:0,d:"내 둘레를 도는 별이 닿은 적을 쳐요",t:"orbit",p:function(l){return {n:nstep(2,l),r:1.7+.1*l,dmg:up(7,l),w:2.6+.2*l,hit:.45};}},
  sm:{n:"별똥별",el:["star"],tier:0,d:"커다란 별똥별이 떨어져 넓게 쳐요",t:"rain",p:function(l){return {cd:dn(3.2,l),n:1,r:2.1+.1*l,dmg:up(34,l),delay:.8,kb:1.5};}},
- sc:{n:"별빛 줄기",el:["star"],tier:0,d:"별빛이 적에서 적으로 튀며 표식을 남겨요(표식: 받는 피해 +25%)",t:"chain",p:function(l){return {cd:dn(1.6,l),dmg:up(11,l),jumps:2+l,range:4,mark:3};}},
+ sc:{n:"체인 라이트닝",el:["star"],tier:0,d:"번개가 적에서 적으로 줄줄이 튀며 표식을 남겨요(표식: 받는 피해 +25%)",t:"chain",p:function(l){return {cd:dn(1.6,l),dmg:up(11,l),jumps:2+l,range:4,mark:3};}},
  /* 일반 · 숲 */
  lv:{n:"가시 덩굴",el:["leaf"],tier:0,d:"적 발밑에서 가시 덩굴이 솟아 붙잡고 찔러요",t:"roots",p:function(l){return {cd:dn(2.6,l),n:nstep(1,l,3),r:1.1+.1*l,dps:up(10,l),life:2.5,frz:.7};}},
  lp:{n:"독버섯 포자",el:["leaf"],tier:0,d:"맞은 자리에 독 안개를 남기는 포자를 던져요",t:"shot",v:"swarm",p:function(l){return {cd:dn(1.5,l),dmg:up(6,l),n:nstep(1,l,3),sp:8,pierce:1,life:1.4,spore:{r:1+.1*l,dps:up(6,l),life:2.6,pois:2}};}},
