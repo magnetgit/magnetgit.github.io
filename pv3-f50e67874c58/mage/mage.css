@@ -258,3 +258,9 @@ body.vnOn .hsp,body.vnOn #dock{display:none}
 .mxI u{text-decoration:none;font-size:10px;color:var(--tc);font-weight:800}
 .mxO{flex-direction:column;align-items:flex-start;gap:0;font-weight:700}.mxO small{font-size:9.5px;color:var(--tc);font-weight:800}.mxO.q{border-style:dashed}
 .mx .btn{margin-left:auto;width:auto}
+/* 고양이 그림(노트북 그림 있으면 그림, 없으면 코드 그림) + 잠긴 고양이 실루엣 */
+.ccPic .catI,.cdPic .catI{position:absolute;inset:-6% -4% 0;width:108%;height:106%;object-fit:contain;object-position:50% 20%;opacity:0;border-radius:14px}
+.ccPic.hasI .catI,.cdPic.hasI .catI{opacity:1}.ccPic.hasI svg,.cdPic.hasI svg{visibility:hidden}
+.cdPic{position:relative}
+.cc.lock .ccPic{opacity:1}.cc.lock .ccPic svg,.cc.lock .ccPic .catI,.cdPic.lk svg,.cdPic.lk .catI{filter:brightness(0) drop-shadow(0 0 2px rgba(190,160,255,.75)) drop-shadow(0 0 6px rgba(150,110,255,.35));opacity:.85}
+.cc.lock .ccPic .lk{z-index:2}
