@@ -19,7 +19,7 @@
 - 로그인한 사람만 해금·도감·기록 저장(meta.js → rpc `mage_prog_get`, `mage_run_end`). 서버 함수가 없으면 이 기기(localStorage)에 임시 저장. 손님·친구 링크는 저장 안 함.
 
 ## 승인 필요
-- `_sql/mage/mage-1-prog.sql` (표 mage_prog + 함수 2개, 새로 더하기만) 실행. 사용자 승인 전 실행 안 함.
+- `_sql/mage/mage-1-prog.sql` 실행됨(2026-12-20, 사용자 승인). 로그인한 사람 해금·도감·기록이 서버에 저장됨.
 - 정식 공개.
 
 ## 시험한 것 (클라우드, 소리 끔, ?nodb&allcats)
