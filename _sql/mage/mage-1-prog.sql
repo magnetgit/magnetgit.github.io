@@ -9,7 +9,7 @@
 --       점수 0~2000 만, 별가루 = 점수/5 (한 판 최대 400), 맵 0~3, 조합 번호 0~40, 버틴 시간 30초 미만이면 별가루 없음,
 --       앞 판에서 30초 안에 또 부르면 무시(빠른 반복 막기)
 --   손님(로그인 안 함)은 함수를 부를 수 없음(authenticated 만). 포인트·경험치·순위와는 아직 연결하지 않음(정식 공개 SQL 에서).
--- 순서: 위에서부터 한 번에 실행. 되돌리기·확인: 맨 아래.
+-- 순서: 위에서부터 한 번에 실행(한 트랜잭션). 새 함수라 "create function"(이미 있으면 오류로 전체 취소). 되돌리기·확인: 맨 아래.
 -- ─────────────────────────────────────────────────────────────────────────────
 begin;
 
@@ -26,7 +26,7 @@ create table if not exists public.mage_prog(
 alter table public.mage_prog enable row level security;
 revoke all on public.mage_prog from public, anon, authenticated;
 
-create or replace function public.mage_prog_get() returns jsonb
+create function public.mage_prog_get() returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare r public.mage_prog;
 begin
@@ -36,7 +36,7 @@ begin
   return jsonb_build_object('dust',r.dust,'wins',to_jsonb(r.wins),'dex',to_jsonb(r.dex),'lore',to_jsonb(r.lore),'best',r.best,'runs',r.runs);
 end $$;
 
-create or replace function public.mage_run_end(p_score int, p_map int, p_win boolean, p_made int[], p_lore int[], p_t int) returns jsonb
+create function public.mage_run_end(p_score int, p_map int, p_win boolean, p_made int[], p_lore int[], p_t int) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); r public.mage_prog; g int; m int[]; lo int[];
 begin
