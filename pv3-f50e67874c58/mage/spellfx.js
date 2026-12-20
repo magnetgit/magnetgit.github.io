@@ -279,7 +279,7 @@ function draw(st,now,dt){
 }
 /* 핑 그림(노트북 그림 assets/mage/ping/<종류>.webp, 없으면 이모지) */
 var PIMG={here:1,nogo:1,help:1,danger:1,item:1,gather:1};
-function pingPic(k,e){return PIMG[k]&&!/[?&]noassets/.test(location.search)?'<img src="../assets/mage/ping/'+k+'.webp?v=1221-mgd" alt="'+e+'" onerror="this.replaceWith(this.alt)">':e;}
+function pingPic(k,e){return PIMG[k]&&!/[?&]noassets/.test(location.search)?'<img src="../assets/mage/ping/'+k+'.webp?v=1221-mge" alt="'+e+'" onerror="this.replaceWith(this.alt)">':e;}
 window.MPINGPIC=pingPic;
 var me=0,PE={here:"🐾",nogo:"😾",help:"😿",danger:"⚠️",item:"🍬",gather:"🎩"};
 var prevDraw=V.onDraw;

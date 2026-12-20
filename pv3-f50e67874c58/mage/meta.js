@@ -51,7 +51,7 @@ function bars(c){
   return v.map(function(x){var w=Math.max(.12,Math.min(1,x[1]));return '<div class="sb"><span>'+x[0]+'</span><i><b style="width:'+Math.round(w*100)+'%"></b></i></div>';}).join("");
 }
 /* 고양이 그림: 노트북 그림(card/<번호>.webp → vn/<번호>-<표정>.webp)이 있으면 그것, 없으면 코드 그림. 잠긴 고양이는 실루엣(CSS) */
-var CIV="?v=1220-mgz",CIMISS={};
+var CIV="?v=1221-mge",CIMISS={};
 function catPic(i,e,size){var c=K.CATS[i],S=window.MSTORY,svg=S?S.face(c.look,e,size):"";
   if(S&&S.noImg)return svg;
   var srcs=["../assets/mage/card/"+i+".webp"+CIV,"../assets/mage/vn/"+i+"-"+e+".webp"+CIV,"../assets/mage/vn/"+i+"-n.webp"+CIV].filter(function(u){return !CIMISS[u];});
