@@ -22,7 +22,7 @@ var BAGS={classic:["종이 상자","#c8935a"],red:["빨간 가방","#cf4b3c"],mi
 var CHARS={deer:"순록 방울이",peng:"펭귄 펭이"};
 var fieldK="classic",hatK="classic",bagK="classic",charK="deer";
 var skyTex=null,terrTop,terrFront,topGeo,frontGeo,mts=[],snowPts=null,peng=null,ghosts=[],shadowM,obsPool={},fishIM,cocoaPool=[],boxPool=[],hemi,sun,stars=null,spray=null;
-var NC=GP.soft?160:240,SPAN=150,BEHIND=34,ZF=1.2,ZB=-9;
+var NC=GP.soft?160:240,SPAN=150,BEHIND=34,ZF=1.2,ZB=-9,FR=4,FD=[0,.7,7,90];   /* FD: 땅 앞면 줄마다 지표에서 내려간 깊이 */
 
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
@@ -188,8 +188,8 @@ function buildTerrain(){
   for(var i=0;i<NC-1;i++){var a=i*2;ti.push(a,a+1,a+2,a+1,a+3,a+2);}
   topGeo.setAttribute("position",new T.BufferAttribute(tp,3));topGeo.setIndex(ti);
   terrTop=new T.Mesh(topGeo,mat("#f4f8fc",{roughness:.95,emissive:0x5a6470}));terrTop.frustumCulled=false;scene.add(terrTop);
-  frontGeo=new T.BufferGeometry();var fp=new Float32Array(NC*3*3),fc=new Float32Array(NC*3*3),fi=[];
-  for(i=0;i<NC-1;i++){a=i*3;fi.push(a,a+3,a+1,a+1,a+3,a+4,a+1,a+4,a+2,a+2,a+4,a+5);}
+  frontGeo=new T.BufferGeometry();var fp=new Float32Array(NC*FR*3),fc=new Float32Array(NC*FR*3),fi=[];
+  for(i=0;i<NC-1;i++)for(var r=0;r<FR-1;r++){a=i*FR+r;fi.push(a,a+1,a+FR,a+1,a+FR+1,a+FR);}
   frontGeo.setAttribute("position",new T.BufferAttribute(fp,3));frontGeo.setAttribute("color",new T.BufferAttribute(fc,3));frontGeo.setIndex(fi);
   terrFront=new T.Mesh(frontGeo,new T.MeshBasicMaterial({vertexColors:true}));terrFront.frustumCulled=false;scene.add(terrFront);
   /* 눈 가장자리 띠(윗면과 벽 사이 두툼한 눈) */
@@ -198,11 +198,12 @@ var lip=null;
 function updTerrain(C,x0){
   var tp=topGeo.attributes.position.array,fp=frontGeo.attributes.position.array,fc=frontGeo.attributes.color.array,f=FIELDS[fieldK];
   var ca=new T.Color(f.ice[0]),cb=new T.Color(f.ice[1]),cs=new T.Color(f.snow),dx=SPAN/(NC-1);
+  /* 땅 앞면: 눈 → 그늘진 눈 → 다진 눈·얼음 → 깊은 곳(화면 아래까지 꽉 차게, 속이 빈 것처럼 안 보이게) */
+  var FC=[cs,cs.clone().lerp(cb,.18).multiplyScalar(.93),ca.clone().lerp(cb,.55),cb.clone().multiplyScalar(.5)];
   for(var i=0;i<NC;i++){
     var x=x0+i*dx,y=C.y(Math.max(0,x)),k=i*6;
     tp[k]=x;tp[k+1]=y;tp[k+2]=ZB;tp[k+3]=x;tp[k+4]=y;tp[k+5]=ZF;
-    var j=i*9;fp[j]=x;fp[j+1]=y;fp[j+2]=ZF;fp[j+3]=x;fp[j+4]=y-.9;fp[j+5]=ZF;fp[j+6]=x;fp[j+7]=y-30;fp[j+8]=ZF;
-    fc[j]=cs.r;fc[j+1]=cs.g;fc[j+2]=cs.b;fc[j+3]=ca.r;fc[j+4]=ca.g;fc[j+5]=ca.b;fc[j+6]=cb.r;fc[j+7]=cb.g;fc[j+8]=cb.b;
+    for(var r=0;r<FR;r++){var j=(i*FR+r)*3,c=FC[r];fp[j]=x;fp[j+1]=y-FD[r];fp[j+2]=ZF;fc[j]=c.r;fc[j+1]=c.g;fc[j+2]=c.b;}
   }
   topGeo.attributes.position.needsUpdate=true;topGeo.computeVertexNormals();frontGeo.attributes.position.needsUpdate=true;frontGeo.attributes.color.needsUpdate=true;
 }
