@@ -1,0 +1,88 @@
+/* 견습 마법사의 할로윈 밤 · 판 밖의 성장(별가루·견습 등급·고양이/맵 해금·조합 도감)과 그 화면 조각. window.MM
+   로그인한 사람만 남습니다(다른 게임과 같음). 손님·친구 링크·?nodb 는 기본 고양이 둘과 호박밭만, 판이 끝나도 남지 않아요.
+   서버: mage_prog_get() / mage_run_end(...) (_sql/mage/mage-1-prog.sql, 수한님 승인 뒤 실행).
+   서버 함수가 아직 없으면(미리보기) 로그인한 계정 번호별로 이 기기에 임시로 남깁니다. ?allcats 는 시험용으로 모두 엶. */
+(function(){
+"use strict";
+var K=window.SV,N=window.G3NET,Q=N.Q,ALL=Q.has("allcats");
+var P={dust:0,wins:[0,0,0,0],dex:[],lore:[],best:0,runs:0},who=null,mode="guest",sess={},sessL={};   /* mode: guest | server | local */
+function lsKey(){return "mage-prog:"+who;}
+function norm(o){o=o||{};return {dust:+o.dust||0,wins:[0,1,2,3].map(function(i){return +((o.wins||[])[i])||0;}),dex:(o.dex||[]).map(Number).filter(function(x){return x>=0&&x<K.RC.length;}),lore:(o.lore||[]).map(Number).filter(function(x){return x>=0&&x<8;}),best:+o.best||0,runs:+o.runs||0};}
+function init(acct,nodb){
+  who=acct&&acct.uid||null;P=norm();sess={};sessL={};
+  if(!who||nodb){mode="guest";return Promise.resolve(P);}
+  return N.sb().then(function(c){return c.rpc("mage_prog_get");}).then(function(r){
+    if(r&&!r.error&&r.data){mode="server";P=norm(r.data);return P;}
+    throw 0;
+  }).catch(function(){
+    mode="local";try{P=norm(JSON.parse(localStorage.getItem(lsKey())||"{}"));}catch(e){P=norm();}return P;
+  });
+}
+function rank(){return K.rankOf(P.dust);}
+function catOpen(i){var c=K.CATS[i];return !!c&&(ALL||!c.un||(mode!=="guest"&&rank()>=c.un));}
+function catLock(i){var c=K.CATS[i];return mode==="guest"?"로그인하고 견습 등급 "+c.un+" 되면 열려요":"견습 등급 "+c.un+" 되면 열려요";}
+function mapOpen(i){var m=K.MAPS[i];if(!m)return false;if(ALL||(m.un.win<0&&m.un.rank<=1))return true;if(mode==="guest")return false;return (m.un.win>=0&&P.wins[m.un.win]>0)||rank()>=m.un.rank;}
+function mapLock(i){var m=K.MAPS[i];return (mode==="guest"?"로그인하고 ":"")+"'"+K.MAPS[m.un.win].n+"' 이기기 또는 견습 등급 "+m.un.rank;}
+function discover(ri){if(P.dex.indexOf(ri)<0&&!sess[ri]){sess[ri]=1;return true;}return false;}
+function lore(pg){if(pg==null)return false;if(P.lore.indexOf(pg)<0&&!sessL[pg]){sessL[pg]=1;return true;}return false;}
+function known(ri){return P.dex.indexOf(ri)>=0||!!sess[ri];}
+/* 판이 끝나면: {score, map, win, made:[레시피 번호], t} → 얻은 것 */
+function runEnd(r){
+  var before=rank(),catsB=K.CATS.map(function(_,i){return catOpen(i);}),mapsB=K.MAPS.map(function(_,i){return mapOpen(i);});
+  var gain=Math.max(0,Math.min(400,Math.floor((r.score||0)/5)));
+  var newDex=(r.made||[]).filter(function(x,i,a){return a.indexOf(x)===i&&P.dex.indexOf(x)<0;});
+  if(mode==="guest")return Promise.resolve({saved:false,gain:gain,newDex:newDex,rankUp:0,cats:[],maps:[]});
+  P.dust+=gain;P.runs++;P.best=Math.max(P.best,r.score||0);if(r.win)P.wins[r.map]=(P.wins[r.map]||0)+1;
+  newDex.forEach(function(x){P.dex.push(x);});
+  var newLore=Object.keys(sessL).map(Number).filter(function(x){return P.lore.indexOf(x)<0;});newLore.forEach(function(x){P.lore.push(x);});
+  var out=function(){return {saved:true,gain:gain,newDex:newDex,rankUp:rank()>before?rank():0,
+    cats:K.CATS.map(function(c,i){return !catsB[i]&&catOpen(i)?c.n:null;}).filter(Boolean),
+    maps:K.MAPS.map(function(m,i){return !mapsB[i]&&mapOpen(i)?m.n:null;}).filter(Boolean)};};
+  if(mode==="local"){try{localStorage.setItem(lsKey(),JSON.stringify(P));}catch(e){}return Promise.resolve(out());}
+  return N.sb().then(function(c){return c.rpc("mage_run_end",{p_score:Math.round(r.score||0),p_map:r.map|0,p_win:!!r.win,p_made:newDex,p_lore:newLore,p_t:Math.round(r.t||0)});})
+    .then(function(x){if(x&&!x.error&&x.data)P=norm(x.data);return out();},function(){return out();});
+}
+
+/* ── 화면 조각 ── */
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function bars(c){
+  var elb=0,elc=1;Object.keys(c.elb||{}).forEach(function(k){elb=Math.max(elb,c.elb[k]);});Object.keys(c.elc||{}).forEach(function(k){elc=Math.min(elc,c.elc[k]);});
+  var rl=c.role;var v=[["체력",((c.hp||0)+(c.nine?30:0)+(rl==="tank"?30:rl==="melee"?10:0))/70+.25],["속도",.5+((c.spd||0))*3],["마법 힘",.35+(c.dmg||0)*3+elb*2+(1-elc)*2+(rl==="melee"||rl==="range"?.25:0)],["단단함",.3+(1-(c.arm||1))*3.5+(c.regen||0)*.6+(rl==="tank"?.3:0)],["치유",rl==="heal"?.9:(c.regen?.4:.1)],["줍기",.35+(c.pick||0)*1.8]];
+  return v.map(function(x){var w=Math.max(.12,Math.min(1,x[1]));return '<div class="sb"><span>'+x[0]+'</span><i><b style="width:'+Math.round(w*100)+'%"></b></i></div>';}).join("");
+}
+function catCard(i,sel,attr){
+  var c=K.CATS[i],S=window.MSTORY,pr=S&&S.PERS[i],sp=K.SP[c.w],el=K.EL[c.el],open=catOpen(i);
+  return '<button class="cc'+(sel===i?" on":"")+(open?"":" lock")+'" data-'+attr+'="'+i+'"'+(open?"":' aria-disabled="true"')+'>'+
+    '<div class="ccPic" style="--fur:'+c.look.fur+'">'+(S?S.face(c.look,open?"n":"z",72):"")+(open?"":'<span class="lk">🔒</span>')+'</div>'+
+    '<div class="ccTx"><b>'+esc(c.n)+' <small>'+esc(c.br)+'</small></b>'+
+    '<span class="rl" title="'+esc(K.ROLE[c.role].d)+'">'+K.ROLE[c.role].ic+' '+esc(K.ROLE[c.role].n)+'</span><span class="ty">'+esc(pr?pr.ty:c.tr)+'</span>'+
+    '<span class="sk">'+el.ic+' '+esc(sp.n)+' · <em>'+esc(c.tr)+'</em> · 마법 칸 <b>'+(c.slots||K.MAXW)+'</b></span>'+
+    '<small class="td">'+esc(c.td)+'</small><small class="td rd">'+esc(K.ROLE[c.role].d)+'</small>'+
+    (pr?'<small class="qt">"'+esc(pr.say)+'"</small>':"")+
+    '<div class="sbs">'+bars(c)+'</div>'+
+    (open?"":'<small class="un">'+esc(catLock(i))+'</small>')+'</div></button>';
+}
+function catCards(sel,attr){return '<div class="ccs">'+K.CATS.map(function(_,i){return catCard(i,sel,attr);}).join("")+'</div>';}
+function mapCards(sel,attr){
+  var S=window.MSTORY;
+  return '<div class="mcs">'+K.MAPS.map(function(m,i){var open=mapOpen(i);return '<button class="mc m'+i+(sel===i?" on":"")+(open?"":" lock")+'" data-'+attr+'="'+i+'"'+(open?"":' aria-disabled="true"')+'><b>'+(open?"":"🔒 ")+esc(m.n)+'</b><small>'+esc(open?(S?S.MAP1[i]:m.d):mapLock(i))+'</small>'+(P.wins[i]?'<span class="wn">이김 '+P.wins[i]+'</span>':"")+'</button>';}).join("")+'</div>';
+}
+function tierTag(t){var T=K.TIER[t];return '<span class="tier t'+t+'" style="--tc:'+T.c+'">'+T.n+'</span>';}
+function elTag(a){return a.map(function(e){return K.EL[e].ic;}).join("");}
+function dexHTML(){
+  var n=K.RC.filter(function(_,i){return known(i);}).length,vis=K.RC.filter(function(r,i){return !r.hid||known(i);}).length;
+  var head='<p class="dim">조합 도감 '+n+'/'+vis+(mode==="guest"?" · 로그인하면 찾은 조합이 남아요":mode==="local"?" · 미리보기라 이 기기에만 남아요":"")+'</p>';
+  var hidN=K.RC.filter(function(r,i){return r.hid&&!known(i);}).length;
+  var rows=K.RC.map(function(r,i){var o=K.SP[r.o],k=known(i);if(r.hid&&!k)return "";
+    return '<div class="dx'+(k?"":" q")+'">'+tierTag(o.tier)+'<b>'+(k?elTag(o.el)+" "+esc(o.n):"???")+'</b><span>'+esc(K.SP[r.a].n)+' + '+esc(K.SP[r.b].n)+'</span><small>'+(k?esc(o.d):(o.tier>=3?"재료를 Lv3 까지 키워 섞어 보세요":"두 재료를 Lv3 까지 키워 보세요"))+'</small></div>';}).join("");
+  var base='<h2>일반 마법 15종</h2><div class="dxb">'+Object.keys(K.SP).filter(function(k){return K.SP[k].tier===0;}).map(function(k){var s=K.SP[k];return '<span title="'+esc(s.d)+'">'+elTag(s.el)+" "+esc(s.n)+'</span>';}).join("")+'</div>';
+  return head+'<div class="dxs">'+rows+'</div>'+(hidN?'<p class="dim">아직 찾지 못한 숨은 조합이 '+hidN+'개 있어요. 높은 등급 마법끼리 섞어 보세요.</p>':"")+base+'<p class="dim">같은 속성 둘 → 고급 · 다른 속성 둘 → 희귀 · 고급 + 같은 속성 하나 → 영웅 · 영웅 둘 → 전설 · 그 위로 신화·고대·천상·태초·초월까지. 조합하면 재료 마법은 사라지고 한 칸만 차지해요. 마법 칸 수는 고양이마다 정해져 있어요. 재료가 Lv3(슈크림은 Lv2) 이상이면 레벨 업 카드에 조합 카드가 나와요.</p>';
+}
+function profHTML(){
+  var r=rank(),need=K.rankNeed(r+1);
+  if(mode==="guest")return '<p class="dim">손님은 기본 고양이 둘과 호박밭으로 놀 수 있어요. 로그인하면 별가루가 쌓여 견습 등급이 오르고, 고양이와 맵이 열려요.</p>';
+  return '<p class="dim">견습 등급 <b>'+r+'</b> · 별가루 '+P.dust+(r<30?' / 다음 등급 '+need:"")+' · 가장 높은 점수 '+P.best+(mode==="local"?' · 미리보기라 이 기기에만 남아요':"")+'</p>';
+}
+window.MM={init:init,rank:rank,catOpen:catOpen,catLock:catLock,mapOpen:mapOpen,mapLock:mapLock,discover:discover,known:known,lore:lore,runEnd:runEnd,
+  catCards:catCards,mapCards:mapCards,dexHTML:dexHTML,profHTML:profHTML,tierTag:tierTag,elTag:elTag,mode:function(){return mode;},state:function(){return P;}};
+})();
