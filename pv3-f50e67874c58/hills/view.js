@@ -1,5 +1,5 @@
 /* 눈썰매 배달 3D 화면: 옆에서 보는 눈 내리는 설산, 선물 썰매를 탄 순록(또는 배로 미끄러지는 펭귄), 전나무·얼음 호수, 얼음 바위·눈사람·나무 울타리, 별사탕, 코코아, 배달함.
-   그림은 모두 코드로 만든 것(three.js 기본 도형)이고 바깥 그림·모델 파일은 쓰지 않습니다.
+   모양은 three.js 기본 도형으로 먼저 그리고, assets/hills 의 모델(GLB)·그림을 받으면 그것으로 바꿉니다(아래 loadAssets).
    - 언덕은 펭귄 둘레 구간만 매번 다시 계산하는 띠 하나(눈 윗면 + 앞 얼음벽)라 그리기 횟수가 적습니다.
    - 먼 산 두 겹은 천천히 따라오며(시차), 눈송이는 작은 점으로 천천히 내립니다. 번쩍이는 효과는 없습니다.
    - 첫 화면에서는 봇 펭귄이 혼자 미끄러지는 모습을 뒤에 깝니다. 그리기는 초당 60장 이하(가속 꺼짐은 30장). */
@@ -64,7 +64,7 @@ function makePenguin(ghost){
   var pom=new T.Mesh(new T.SphereGeometry(.07,8,6),M("#fff6e0"));pom.position.y=.2;pom.visible=false;hat.add(pom);
   var spikes=new T.Mesh(new T.CylinderGeometry(.2,.22,.16,5,1,true),M("#f2c94c",.3));spikes.position.y=.08;spikes.visible=false;hat.add(spikes);
   hat.position.set(.66,.38,0);hat.rotation.z=-.25;body.add(hat);
-  g.userData={body:body,fl1:g.userData.fl1,fl2:g.userData.fl2,bagM:bx.material,hat:hat,hatM:[crown.material,brim.material],pom:pom,spikes:spikes,brim:brim,crown:crown,mats:[]};
+  g.userData={body:body,fl1:g.userData.fl1,fl2:g.userData.fl2,bagM:bx.material,bag:bag,strap:strap,hat:hat,hatM:[crown.material,brim.material],pom:pom,spikes:spikes,brim:brim,crown:crown,mats:[]};
   g.traverse(function(o){if(o.material)g.userData.mats.push(o.material);});
   return g;
 }
@@ -83,6 +83,7 @@ function makeDeer(ghost){
   var bag=new T.Group(),bx=new T.Mesh(new T.BoxGeometry(.5,.46,.5),M(BAGS.classic[1],.8));bag.add(bx);
   var rb1=new T.Mesh(new T.BoxGeometry(.52,.07,.52),M("#f6e7b0",.4)),rb2=new T.Mesh(new T.BoxGeometry(.07,.48,.52),M("#f6e7b0",.4));bag.add(rb1);bag.add(rb2);
   bag.position.set(-.55,.16,0);body.add(bag);
+  var nSled=body.children.length;   /* 여기까지 썰매·상자(모델을 써도 남김) */
   /* 순록: 몸통·머리·귀·뿔·다리 */
   var tor=new T.Mesh(new T.SphereGeometry(.34,16,12),fur);tor.scale.set(1.25,.95,.9);tor.position.set(.12,.2,0);body.add(tor);
   var bel=new T.Mesh(new T.SphereGeometry(.26,12,10),light);bel.scale.set(1.1,.8,.85);bel.position.set(.22,.12,0);body.add(bel);
@@ -106,11 +107,62 @@ function makeDeer(ghost){
   var scarf=new T.Mesh(new T.TorusGeometry(.17,.045,6,16),M("#3f8a5a"));scarf.rotation.y=Math.PI/2;scarf.rotation.z=.3;scarf.position.set(.42,.44,0);body.add(scarf);
   var bell=new T.Mesh(new T.SphereGeometry(.06,10,8),M("#e2b23a",.3));bell.position.set(.5,.3,0);body.add(bell);
   body.position.y=.14;
-  g.userData={kind:"deer",body:body,fl1:g.userData.fl1,fl2:g.userData.fl2,bagM:bx.material,mats:[]};
+  g.userData={kind:"deer",body:body,fl1:g.userData.fl1,fl2:g.userData.fl2,bagM:bx.material,mats:[],keep:body.children.slice(0,nSled)};
   g.traverse(function(o){if(o.material)g.userData.mats.push(o.material);});
   return g;
 }
-function makeRunner(k,ghost){return k==="deer"?makeDeer(ghost):makePenguin(ghost);}
+function makeRunner(k,ghost){var g=k==="deer"?makeDeer(ghost):makePenguin(ghost);dressModel(g,k,ghost);return g;}
+
+/* ── 모델·그림 파일(assets/hills, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형 그대로.
+   순록·펭귄은 몸만 모델로 바꾸고 썰매·선물 상자·모자·가방(상점 색)은 코드 도형을 그대로 얹습니다.
+   ?noassets 를 붙이면 파일을 받지 않습니다. ── */
+var AS="../assets/hills/",AV="?v=1220-hla",NOAS=/[?&]noassets/.test(location.search),GLB={},snowMap=null,mtMap=null;
+var GLBN=["deer","peng","rock","snowman","fence","pine","cocoa"];
+/* 모델 놓는 자리(몸 그룹 안): [x, y, 크기] */
+var BODYAT={deer:[.16,-.1,1,0],peng:[.1,-.42,1,Math.PI/2]};   /* x, y, 크기, 돌리기(모델 앞이 +x 로) */
+function dressModel(g,k,ghost){
+  var G=GLB[k];if(!G)return;var u=g.userData,body=u.body;
+  var keep=k==="deer"?u.keep:[u.bag,u.hat];     /* 남길 코드 도형(썰매·상자 / 가방·모자) */
+  body.children.slice().forEach(function(o){if(keep.indexOf(o)<0)o.visible=false;});
+  var m=new T.Mesh(G.g,new T.MeshStandardMaterial(Object.assign({map:G.map,roughness:.75},ghost?{transparent:true,opacity:.38,depthWrite:false}:{})));
+  m.userData.sharedGeo=true;var a=BODYAT[k];m.position.set(a[0],a[1],0);m.scale.setScalar(a[2]);m.rotation.y=a[3];body.add(m);
+  u.mats.push(m.material);u.fl1=u.fl2=new T.Object3D();    /* 다리·날개 흔들기는 모델에선 쉼 */
+}
+function loadAssets(){
+  if(NOAS)return;
+  import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
+    var gl=new m.GLTFLoader();
+    GLBN.forEach(function(k){gl.load(AS+"3d/"+k+".glb"+AV,function(r){
+      var mesh=null;r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh)return;
+      var map=mesh.material&&mesh.material.map;if(map)map.colorSpace=T.SRGBColorSpace;
+      GLB[k]={g:mesh.geometry,map:map};useGLB(k);
+    },undefined,function(){});});
+  },function(){});
+  var tl=new T.TextureLoader();
+  tl.load(AS+"snow.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;snowMap=t;terrTop.material.map=t;terrTop.material.needsUpdate=true;},undefined,function(){});
+  tl.load(AS+"mountains.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;mtMap=t;mtPaint();},undefined,function(){});
+}
+function useGLB(k){
+  var G=GLB[k];
+  if(k==="deer"||k==="peng"){if(charK===k&&peng)setChar(k,true);return;}
+  if(k==="pine"){pineIM.geometry=G.g;pineIM.material.dispose();pineIM.material=new T.MeshStandardMaterial({map:G.map,roughness:.85});pineSnowIM.visible=false;return;}
+  if(k==="cocoa"){cocoaPool.forEach(function(c){scene.remove(c);});cocoaPool.length=0;return;}
+  var ok={rock:0,snowman:1,fence:2}[k];if(obsPool[ok]){obsPool[ok].forEach(function(o){scene.remove(o);});delete obsPool[ok];}
+}
+function modelObj(k,ry){var G=GLB[k],g=new T.Group(),m=new T.Mesh(G.g,new T.MeshStandardMaterial({map:G.map,roughness:.8}));m.rotation.y=ry||0;g.add(m);return g;}
+/* 먼 산 그림: 산 모양 판 두 장(좌우 거울)으로, 아래쪽은 그림 맨 아랫줄을 늘여 채움. 색은 눈밭 꾸미기 색을 곱함 */
+function mtPaint(){
+  if(!mtMap)return;
+  mts.forEach(function(L){
+    var tw=L.w/2,hTop=tw/4.9,g=new T.PlaneGeometry(L.w,hTop+60);g.translate(L.w/2,(hTop-60)/2,0);   /* 그림 두 장(거울)이 한 판 */
+    var uv=g.attributes.uv,p=g.attributes.position;
+    for(var i=0;i<uv.count;i++){uv.setXY(i,p.getX(i)/tw,p.getY(i)/hTop);}
+    L.a.geometry.dispose();L.a.geometry=g;L.b.geometry=g;
+    L.m.map=mtMap;L.m.transparent=true;L.m.alphaTest=.02;L.m.needsUpdate=true;
+  });
+  mtTint();
+}
+function mtTint(){if(!mtMap)return;var f=FIELDS[fieldK],w=new T.Color(1,1,1);mts.forEach(function(L){L.m.color.set(f.mt[L.j]).lerp(w,L.j?.45:.6);});}
 function dressPenguin(p,hk,bk){
   var u=p.userData,h=HATS[hk]||HATS.classic,b=BAGS[bk]||BAGS.classic;
   u.bagM.color.set(b[1]);if(u.kind==="deer")return;
@@ -122,6 +174,7 @@ function dressPenguin(p,hk,bk){
 
 /* ── 장애물 모양 ── 0 얼음 바위, 1 눈사람, 2 나무 울타리 */
 function makeObs(k){
+  var mk=["rock","snowman","fence"][k];if(GLB[mk])return modelObj(mk,k===1?-Math.PI/2:0);   /* 눈사람은 달려오는 쪽(-x)을 봄 */
   var g=new T.Group();
   if(k===0){var m=new T.Mesh(new T.IcosahedronGeometry(.62,0),mat("#bfe6f6",{roughness:.25,flatShading:true}));m.scale.set(1,.85,1);m.position.y=.4;g.add(m);
     var m2=new T.Mesh(new T.IcosahedronGeometry(.34,0),mat("#9fd2ec",{roughness:.25,flatShading:true}));m2.position.set(.45,.2,.2);g.add(m2);}
@@ -152,6 +205,7 @@ function mergeGeo(list){
   var m=new T.BufferGeometry();m.setAttribute("position",new T.Float32BufferAttribute(pos,3));m.setAttribute("normal",new T.Float32BufferAttribute(nor,3));m.setIndex(idx);return m;
 }
 function makeCocoa(){
+  if(GLB.cocoa){var mg=modelObj("cocoa",0);mg.children[0].position.y=-.25;scene.add(mg);return mg;}
   var g=new T.Group(),cup=new T.Mesh(new T.CylinderGeometry(.26,.22,.42,14),mat("#e9573f"));g.add(cup);
   var top=new T.Mesh(new T.CylinderGeometry(.23,.23,.03,14),mat("#6b3d22"));top.position.y=.2;g.add(top);
   var cream=new T.Mesh(new T.SphereGeometry(.16,10,8),mat("#fffaf0"));cream.scale.y=.6;cream.position.y=.24;g.add(cream);
@@ -187,6 +241,7 @@ function buildTerrain(){
   topGeo=new T.BufferGeometry();var tp=new Float32Array(NC*2*3),ti=[];
   for(var i=0;i<NC-1;i++){var a=i*2;ti.push(a,a+1,a+2,a+1,a+3,a+2);}
   topGeo.setAttribute("position",new T.BufferAttribute(tp,3));topGeo.setIndex(ti);
+  topGeo.setAttribute("uv",new T.BufferAttribute(new Float32Array(NC*2*2),2));
   terrTop=new T.Mesh(topGeo,mat("#f4f8fc",{roughness:.95,emissive:0x5a6470}));terrTop.frustumCulled=false;scene.add(terrTop);
   frontGeo=new T.BufferGeometry();var fp=new Float32Array(NC*FR*3),fc=new Float32Array(NC*FR*3),fi=[];
   for(i=0;i<NC-1;i++)for(var r=0;r<FR-1;r++){a=i*FR+r;fi.push(a,a+1,a+FR,a+1,a+FR+1,a+FR);}
@@ -196,16 +251,17 @@ function buildTerrain(){
 }
 var lip=null;
 function updTerrain(C,x0){
-  var tp=topGeo.attributes.position.array,fp=frontGeo.attributes.position.array,fc=frontGeo.attributes.color.array,f=FIELDS[fieldK];
+  var tu=topGeo.attributes.uv.array,tp=topGeo.attributes.position.array,fp=frontGeo.attributes.position.array,fc=frontGeo.attributes.color.array,f=FIELDS[fieldK];
   var ca=new T.Color(f.ice[0]),cb=new T.Color(f.ice[1]),cs=new T.Color(f.snow),dx=SPAN/(NC-1);
   /* 땅 앞면: 눈 → 그늘진 눈 → 다진 눈·얼음 → 깊은 곳(화면 아래까지 꽉 차게, 속이 빈 것처럼 안 보이게) */
   var FC=[cs,cs.clone().lerp(cb,.18).multiplyScalar(.93),ca.clone().lerp(cb,.55),cb.clone().multiplyScalar(.5)];
   for(var i=0;i<NC;i++){
     var x=x0+i*dx,y=C.y(Math.max(0,x)),k=i*6;
     tp[k]=x;tp[k+1]=y;tp[k+2]=ZB;tp[k+3]=x;tp[k+4]=y;tp[k+5]=ZF;
+    var uq=i*4;tu[uq]=x/6;tu[uq+1]=ZB/6;tu[uq+2]=x/6;tu[uq+3]=ZF/6;   /* 눈 그림: 6m 마다 한 장 */
     for(var r=0;r<FR;r++){var j=(i*FR+r)*3,c=FC[r];fp[j]=x;fp[j+1]=y-FD[r];fp[j+2]=ZF;fc[j]=c.r;fc[j+1]=c.g;fc[j+2]=c.b;}
   }
-  topGeo.attributes.position.needsUpdate=true;topGeo.computeVertexNormals();frontGeo.attributes.position.needsUpdate=true;frontGeo.attributes.color.needsUpdate=true;
+  topGeo.attributes.position.needsUpdate=true;topGeo.attributes.uv.needsUpdate=true;topGeo.computeVertexNormals();frontGeo.attributes.position.needsUpdate=true;frontGeo.attributes.color.needsUpdate=true;
 }
 /* 먼 산: 넓은 톱니 모양 두 장을 이어 붙여 시차로 따라옴 */
 function mtShape(seed,w,h){
@@ -298,7 +354,7 @@ function build(){
 }
 function setChar(k,force){
   k=CHARS[k]?k:"deer";if(k===charK&&peng&&!force)return;charK=k;
-  if(peng){scene.remove(peng);peng.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+  if(peng){scene.remove(peng);peng.traverse(function(o){if(o.geometry&&!o.userData.sharedGeo)o.geometry.dispose();if(o.material)o.material.dispose();});}
   peng=makeRunner(k,false);peng.scale.setScalar(1.3);scene.add(peng);dressPenguin(peng,hatK,bagK);
   ghosts.forEach(function(e){scene.remove(e.p);});ghosts=[];
 }
@@ -307,7 +363,7 @@ function applyField(){
   if(skyTex)skyTex.dispose();skyTex=tex(skyCanvas(f));scene.background=skyTex;
   scene.fog.color.set(f.sky[2]);
   terrTop.material.color.set(f.snow);
-  mts.forEach(function(L){L.m.color.set(f.mt[L.j]);});
+  mts.forEach(function(L){L.m.color.set(f.mt[L.j]);});mtTint();
   hemi.color.set(f.hemi[0]);hemi.groundColor.set(f.hemi[1]);hemi.intensity=f.hemi[2];sun.color.set(f.sun);
   if(stars)stars.visible=!!f.stars;
   lastX0=null;
@@ -406,7 +462,7 @@ var HV=window.HV={
   init:function(c){cv=c;return import("three").then(function(m){
     T=m;ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"low-power"}));GP.tune(ren,T);
     ren.outputColorSpace=T.SRGBColorSpace;ren.setClearColor(0xb9dcf6,1);
-    build();size();addEventListener("resize",size);requestAnimationFrame(loop);
+    build();size();addEventListener("resize",size);requestAnimationFrame(loop);loadAssets();
   });},
   ready:function(){return !!ren;},
   demo:function(){mode="demo";},

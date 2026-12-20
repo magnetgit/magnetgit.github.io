@@ -47,11 +47,12 @@ body.playing #g3cBtn{bottom:calc(52px + env(safe-area-inset-bottom))}
 #pkList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pkC{position:relative;appearance:none;border:2px solid var(--line);background:#20375c;color:inherit;font:inherit;border-radius:14px;padding:12px 8px 22px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;cursor:pointer;min-height:120px}
 .pkC:hover,.pkC:focus-visible{border-color:var(--acc)}
+.pkI{width:48px;height:48px;border-radius:12px;flex:none}
 .pkC b{font-size:15px;color:#ffe6b8}.pkC b small{font-size:11px;color:var(--dim)}
 .pkC span{font-size:12px;color:#dbe6f5;line-height:1.35}
 .pkC kbd{position:absolute;bottom:5px;font:600 10px/1 system-ui;color:var(--dim);opacity:.7}
 #pkNote{text-align:center;margin:8px 0 0;font-size:12px}
-@media (max-width:480px){#pkList{grid-template-columns:1fr}.pkC{min-height:0;padding:10px 12px 10px;flex-direction:row;text-align:left}.pkC b{flex:0 0 38%}.pkC kbd{display:none}}
+@media (max-width:480px){#pkList{grid-template-columns:1fr}.pkC{min-height:0;padding:10px 12px 10px;flex-direction:row;text-align:left}.pkC b{flex:0 0 34%}.pkI{width:36px;height:36px}.pkC kbd{display:none}}
 @media (max-height:480px) and (orientation:landscape){#hMe .dist{font-size:18px}#hMax{font-size:13px}.chips{display:none}}
 /* 상점 */
 #look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
