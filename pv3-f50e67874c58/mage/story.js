@@ -120,13 +120,20 @@ function face(look,e,size){
     default:eye='<ellipse cx="45" cy="61" rx="6" ry="7.5" fill="'+ey+'"/><ellipse cx="75" cy="61" rx="6" ry="7.5" fill="'+ey+'"/><ellipse cx="45" cy="62" rx="2.4" ry="5" fill="#1b1414"/><ellipse cx="75" cy="62" rx="2.4" ry="5" fill="#1b1414"/>';mouth='<path d="M54 74q3 4 6 0q3 4 6 0" stroke="#2a1d1d" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
   }
   if(e==="b"){eye=eye||"";extra+='<ellipse cx="38" cy="72" rx="7" ry="4" fill="#ff8fa3" opacity=".7"/><ellipse cx="82" cy="72" rx="7" ry="4" fill="#ff8fa3" opacity=".7"/>';}
-  var ears=look.fold?'<path d="M28 44q2-14 18-12q-6 8-18 12zM92 44q-2-14-18-12q6 8 18 12z" fill="'+(pt||f)+'"/>':'<path d="M26 50l6-30l20 16zM94 50l-6-30l-20 16z" fill="'+(pt||f)+'"/><path d="M31 44l3-15l10 9zM89 44l-3-15l-10 9z" fill="#ffb3c0"/>';
-  var stripes=str?'<path d="M50 34q10 6 20 0M46 42q14 6 28 0" stroke="'+str+'" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>':"";
+  /* 새 모양(3D·대사 그림과 같게): 넓은 챙 모자를 눌러 쓰고, 귀는 모자 구멍으로 나옴. 모자 띠 + 금 버클 */
+  var ec=pt||f,ears=look.fold?'<path d="M27 40q0-12 15-12q-4 9-15 12zM93 40q0-12-15-12q4 9 15 12z" fill="'+ec+'"/>':
+    '<path d="M25 40l5-25l18 15zM95 40l-5-25l-18 15z" fill="'+ec+'"/><path d="M30 36l2-13l9 8zM90 36l-2-13l-9 8z" fill="#ffb3c0"/>'+
+    (look.tuft?'<path d="M30 15l-3-7l5 4zM90 15l3-7l-5 4z" fill="'+ec+'"/>':"")+'<ellipse cx="34" cy="40" rx="8" ry="2.4" fill="#1e1438"/><ellipse cx="86" cy="40" rx="8" ry="2.4" fill="#1e1438"/>';
+  var stripes=str?'<path d="M44 46q16 5 32 0M48 52q12 4 24 0" stroke="'+str+'" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>':"";
   var mask=pt?'<ellipse cx="60" cy="70" rx="20" ry="15" fill="'+pt+'" opacity=".55"/>':"";
-  var muzzle='<ellipse cx="60" cy="74" rx="14" ry="10" fill="'+bl+'"/>';
-  var hat='<path d="M24 36q36-12 72 0q-8 6-36 6t-36-6z" fill="#3a2766"/><path d="M38 34q6-30 34-30q-14 10-8 30z" fill="#4a3285"/><rect x="40" y="27" width="34" height="6" rx="3" fill="#ffb347"/>';
-  var body=look.long?'<ellipse cx="60" cy="62" rx="40" ry="34" fill="'+f+'"/>':'<ellipse cx="60" cy="62" rx="36" ry="31" fill="'+f+'"/>';
-  return '<svg viewBox="0 0 120 112" width="'+W+'" height="'+Math.round(W*112/120)+'" aria-hidden="true">'+ears+body+stripes+mask+muzzle+eye+mouth+extra+hat+'</svg>';
+  var blaze=look.blaze?'<path d="M56 48q4-3 8 0l4 20h-16z" fill="'+bl+'"/>':"";
+  var muzzle='<ellipse cx="60" cy="74" rx="14" ry="10" fill="'+bl+'"/><path d="M57 70h6l-3 3.4z" fill="#e88a9a"/>';
+  var hat='<path d="M40 38q2-30 26-34q8-1 10 6q-12 2-12 28z" fill="#4a3285"/><path d="M70 6q10 0 14 8q-6-4-12-2z" fill="#4a3285"/>'+
+    '<path d="M38 33q22-5 44 0v7q-22-4-44 0z" fill="#2a1d4d"/><rect x="55" y="31.5" width="10" height="9" rx="1.6" fill="none" stroke="#f2c14e" stroke-width="2.2"/>'+
+    '<ellipse cx="60" cy="40" rx="54" ry="9" fill="#3a2766"/><path d="M8 40q52 12 104 0" stroke="#2a1d4d" stroke-width="2" fill="none"/>';
+  var mono=look.mono?'<circle cx="75" cy="61" r="9.5" fill="none" stroke="#f2c14e" stroke-width="2.4"/><path d="M83 66q4 10 0 18" stroke="#f2c14e" stroke-width="1.4" fill="none"/>':"";
+  var body=look.long?'<ellipse cx="60" cy="64" rx="40" ry="33" fill="'+f+'"/>':'<ellipse cx="60" cy="64" rx="36" ry="30" fill="'+f+'"/>';
+  return '<svg viewBox="0 0 120 112" width="'+W+'" height="'+Math.round(W*112/120)+'" aria-hidden="true">'+body+stripes+mask+blaze+muzzle+eye+mono+mouth+hat+ears+extra+'</svg>';
 }
 
 /* ── 대사 창 ── */

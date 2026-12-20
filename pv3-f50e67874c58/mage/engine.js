@@ -136,10 +136,10 @@ var PASS={
 var MAXW=4,MAXPS=4;
 /* 고양이 견습생 8: 처음 마법·특성·해금(견습 등급) */
 var CATS=[
- {n:"호떡",af:0,slots:4,br:"코숏 치즈태비",el:"fire",w:"fc",role:"melee",un:0,tr:"열혈",td:"최대 체력 +20, 불 마법 피해 +15%",hp:20,elb:{fire:.15},look:{fur:"#f2a65a",str:"#d9772f",belly:"#fff3e0",eye:"#e8a02a"}},
+ {n:"호떡",af:0,slots:4,br:"코숏 치즈태비",el:"fire",w:"fc",role:"melee",un:0,tr:"열혈",td:"최대 체력 +20, 불 마법 피해 +15%",hp:20,elb:{fire:.15},look:{fur:"#f2a65a",str:"#d9772f",belly:"#fff3e0",eye:"#e8a02a",blaze:true}},
  {n:"단추",af:1,slots:4,br:"턱시도",el:"wind",w:"wr",role:"melee",un:0,tr:"번개 발",td:"이동 속도 +12%, 바람 마법 대기 시간 −10%",spd:.12,elc:{wind:.9},look:{fur:"#25222b",belly:"#ffffff",paws:"#ffffff",eye:"#7fd36b"}},
  {n:"서리",af:2,slots:5,br:"러시안블루",el:"ice",w:"is",role:"heal",un:2,tr:"소심한 천재",td:"받는 피해 −10%, 둔화·얼림 시간 +50%",arm:.9,stx:1.5,look:{fur:"#8a9bb3",eye:"#7fd36b"}},
- {n:"라떼",af:3,slots:4,br:"샴",el:"star",w:"sc",role:"range",un:3,tr:"별 보는 눈",td:"레벨 업 카드를 4장 보고 골라요",cards:4,look:{fur:"#f3e6cf",point:"#6b4a35",eye:"#5aa8ff"}},
+ {n:"라떼",af:3,slots:4,br:"샴",el:"star",w:"sc",role:"range",un:3,tr:"별 보는 눈",td:"레벨 업 카드를 4장 보고 골라요",cards:4,look:{fur:"#f3e6cf",point:"#6b4a35",eye:"#5aa8ff",mono:true}},
  {n:"찹쌀",af:4,slots:5,br:"스코티시폴드",el:"leaf",w:"lp",role:"tank",un:4,tr:"잠꾸러기 고수",td:"초당 체력 +0.6, 사탕 줍는 거리 +30%",regen:.6,pick:.3,look:{fur:"#e9e4dc",str:"#b9b0a6",eye:"#f0a030",fold:true}},
  {n:"밤송이",af:5,slots:3,br:"메인쿤",el:"leaf",w:"lv",role:"tank",un:6,tr:"다정한 거인",td:"최대 체력 +50, 이동 −8%, 받는 피해 −10%",hp:50,spd:-.08,arm:.9,look:{fur:"#8a5a34",str:"#5a3a22",belly:"#e8d2b0",eye:"#d9b23a",big:true,tuft:true}},
  {n:"슈크림",af:6,slots:5,br:"페르시안",el:"wind",w:"wp",role:"heal",un:8,tr:"우아한 전략가",td:"조합 재료가 Lv2 만 돼도 조합할 수 있어요",combo:2,look:{fur:"#fbf8f4",eye:"#d9813a",long:true,flat:true}},

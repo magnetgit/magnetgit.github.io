@@ -50,10 +50,21 @@ function bars(c){
   var rl=c.role;var v=[["체력",((c.hp||0)+(c.nine?30:0)+(rl==="tank"?30:rl==="melee"?10:0))/70+.25],["속도",.5+((c.spd||0))*3],["마법 힘",.35+(c.dmg||0)*3+elb*2+(1-elc)*2+(rl==="melee"||rl==="range"?.25:0)],["단단함",.3+(1-(c.arm||1))*3.5+(c.regen||0)*.6+(rl==="tank"?.3:0)],["치유",rl==="heal"?.9:(c.regen?.4:.1)],["줍기",.35+(c.pick||0)*1.8]];
   return v.map(function(x){var w=Math.max(.12,Math.min(1,x[1]));return '<div class="sb"><span>'+x[0]+'</span><i><b style="width:'+Math.round(w*100)+'%"></b></i></div>';}).join("");
 }
+/* 고양이 그림: 노트북 그림(card/<번호>.webp → vn/<번호>-<표정>.webp)이 있으면 그것, 없으면 코드 그림. 잠긴 고양이는 실루엣(CSS) */
+var CIV="?v=1220-mgz",CIMISS={};
+function catPic(i,e,size){var c=K.CATS[i],S=window.MSTORY,svg=S?S.face(c.look,e,size):"";
+  if(S&&S.noImg)return svg;
+  var srcs=["../assets/mage/card/"+i+".webp"+CIV,"../assets/mage/vn/"+i+"-"+e+".webp"+CIV,"../assets/mage/vn/"+i+"-n.webp"+CIV].filter(function(u){return !CIMISS[u];});
+  if(!srcs.length)return svg;
+  return svg+'<img class="catI" alt="" loading="lazy" decoding="async" src="'+srcs[0]+'" data-next="'+srcs.slice(1).join("|")+'">';}
+document.addEventListener("load",function(ev){var im=ev.target;if(im&&im.classList&&im.classList.contains("catI"))im.parentNode.classList.add("hasI");},true);
+document.addEventListener("error",function(ev){var im=ev.target;if(!im||!im.classList||!im.classList.contains("catI"))return;
+  CIMISS[im.getAttribute("src")]=1;var n=(im.getAttribute("data-next")||"").split("|").filter(function(u){return u&&!CIMISS[u];});
+  if(n.length){im.setAttribute("data-next",n.slice(1).join("|"));im.src=n[0];}else im.remove();},true);
 function catCard(i,sel,attr){
   var c=K.CATS[i],S=window.MSTORY,open=catOpen(i),R=K.ROLE[c.role];
   return '<button class="cc'+(sel===i?" on":"")+(open?"":" lock")+'" data-'+attr+'="'+i+'"'+(open?"":' aria-disabled="true"')+' title="'+esc(c.n+" · "+c.br)+'">'+
-    '<span class="ccPic" style="--fur:'+c.look.fur+'">'+(S?S.face(c.look,open?"n":"z",64):"")+(open?"":'<span class="lk">🔒</span>')+'</span>'+
+    '<span class="ccPic" style="--fur:'+c.look.fur+'">'+catPic(i,"n",64)+(open?"":'<span class="lk">🔒</span>')+'</span>'+
     '<b class="ccN">'+esc(c.n)+'</b><small class="ccB">'+esc(c.br)+'</small>'+
     '<span class="ccR r-'+c.role+'">'+R.ic+'<span class="ccS">칸 '+(c.slots||K.MAXW)+'</span></span>'+
     (open?"":'<small class="ccU">'+esc(lockShort(i))+'</small>')+'</button>';
@@ -61,7 +72,7 @@ function catCard(i,sel,attr){
 function lockShort(i){var c=K.CATS[i];return c.un?"등급 "+c.un:"잠김";}
 function catDetail(i){
   var c=K.CATS[i],S=window.MSTORY,pr=S&&S.PERS[i],sp=K.SP[c.w],el=K.EL[c.el],open=catOpen(i),R=K.ROLE[c.role];
-  return '<div class="cdH"><span class="cdPic" style="--fur:'+c.look.fur+'">'+(S?S.face(c.look,open?"h":"z",96):"")+'</span>'+
+  return '<div class="cdH"><span class="cdPic'+(open?"":" lk")+'" style="--fur:'+c.look.fur+'">'+catPic(i,"h",96)+'</span>'+
     '<div class="cdT"><b>'+esc(c.n)+' <small>'+esc(c.br)+'</small></b><span class="ty">'+esc(pr?pr.ty:c.tr)+'</span>'+
     '<span class="cdChips"><span class="chip r-'+c.role+'">'+R.ic+' '+esc(R.n)+'</span><span class="chip">마법 칸 '+(c.slots||K.MAXW)+'</span></span>'+
     (pr?'<small class="qt">"'+esc(pr.say)+'"</small>':"")+'</div></div>'+
