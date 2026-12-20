@@ -5,14 +5,16 @@ description: 게임 라운지(magnetgit.github.io)에 새 3D 웹게임을 아이
 
 # 게임 라운지 새 3D 게임 만들기
 
-사용자가 게임 아이디어를 주면, 이미 있는 3D 게임 7종(요트·원카드·다트·볼링·골프·포켓볼·루도)과 **같은 공통 틀과 화면 규격** 위에서 **게임 부분만 갈아끼워** 새 게임을 만든다. 최적화·버그 점검·수정, HOW TO PLAY 그림 만들기는 요청이 없어도 **항상** 한다.
+사용자가 게임 아이디어를 주면, 이미 있는 3D 게임 20여 종(요트·원카드·다트·볼링·골프·포켓볼·루도·윷놀이·3구4구·에어하키·탁구·프리셀·스파이더·오목·컬링·알까기·지뢰찾기·퀴즈쇼 등)과 **같은 공통 틀과 화면 규격** 위에서 **게임 부분만 갈아끼워** 새 게임을 만든다. 최적화·버그 점검·수정, HOW TO PLAY 그림 만들기는 요청이 없어도 **항상** 한다.
+
+저장소의 `CLAUDE.md`(작업 규칙·반복 지시 모음)와 `_ops/새게임-체크리스트.md`(이 스킬 뒤에 생긴 공통 부품까지 넣은 최신 체크리스트)를 함께 따른다. **둘과 이 스킬이 다르면 저장소 파일이 맞다.**
 
 ## ★ 제약사항 (가장 먼저, 반드시 지킴)
 
 ### A. 고정 — 고치지 않는 파일과 화면
 | 대상 | 내용 |
 |---|---|
-| `g3kit/*` 전부 (루트·pv3) | 계정 줄·로그인·퀘스트·친구·난입/관전·채팅·이모티콘·TTS·공통 상점·칭호/닉네임 효과·HOW TO PLAY 창·코치 튜토리얼·소리 엔진·FPS/핑·그래픽 가속 대응·새 버전 알림·미리보기 잠금·결산 |
+| `g3kit/*` 전부 (루트·pv3) | 계정 줄·로그인·퀘스트·친구·난입/관전·채팅·이모티콘·TTS·공통 상점·칭호/닉네임 효과·HOW TO PLAY 창·코치 튜토리얼·소리 엔진·FPS/핑·그래픽 가속 대응·새 버전 알림·미리보기 잠금·결산·빠른 매칭(qmatch)·방 초대·업데이트 내역(news)·3D 테마 층(theme3d)·음량 조절바·카드 꾸미기(cardlook)·홈 화면 설치(pwa)·오류/의견 보내기(report)·라운지 첫 화면 줄(quick·lrank) |
 | 첫 화면 틀 `index.html`, `lounge.css`, `pv3-…/home`, `pv3-…/lounge` | 카드 한 장 추가만 B 에서 허용 |
 | 다른 게임 폴더·다른 게임 assets | 읽기만(본보기로 복사는 됨) |
 | 화면 공통 규격(아래 1) | 첫 화면·방 목록·대기실·게임 중 위쪽 공통 줄·결과·상점·HOW TO PLAY 의 배치와 id |
@@ -26,7 +28,12 @@ description: 게임 라운지(magnetgit.github.io)에 새 3D 웹게임을 아이
 - 첫 화면 카드 한 장, 모든 페이지 공유 meta 의 게임 목록 문구
 - 업적 보상 칭호·닉네임 효과 CSS 를 `g3kit/deco.css`·`onecard/nk.css` 끝에 추가(기존 규칙은 손대지 않음)
 - acct.js `RECG` 배열에 ["키","이름"] 한 줄(마이페이지 게임별 전적·통산 승; 서버 game_record 는 g3_results·g3_practice 에서 자동)
-- SQL: `items_kind_check` 종류, `g3_practice_add` 게임 목록, `stat_bump2` 정규식, `wrap_g3` 게임 배열에 새 값
+- SQL: `items_kind_check` 종류, `g3_practice_add` 게임 목록, `stat_bump2` 정규식, `wrap_g3` 게임 배열에 새 값, 세 표의 game 체크(`g3_seats`·`g3_results`·`g3_practice`)
+- `g3kit/news.js` 의 `GAMES` 에 게임 키 한 줄 + 게임 페이지에 `news.js?v=…` 한 줄(_handoff/news.md)
+- 업적 보상 칭호 꾸밈: `g3kit/deco.js` 의 `ACH` 표에 줄 추가(_handoff/titles.md)
+- 3D 테마가 판·공·카드를 가리면 `g3kit/theme3d.js` 의 `PROF` 표에 게임 줄 하나(_handoff/theme3d.md)
+- 새 최상위 폴더면 루트·pv3 `sw.js` 의 `DIRS` 에 이름 하나(_handoff/pwa.md)
+- 정식 공개 때: 루트·pv3 `news.json` 맨 위에 같은 줄, 루트 모든 페이지 og:description 게임 목록에 이어 붙이고 종 수 올림
 
 ### C. 갈아끼우는 것 — 자유롭게 만드는 파일
 `xx/engine.js`(규칙·봇), `xx/view.js`(3D 장면·조작), `xx/game.js`(ludo 뼈대 위 규칙 연결), `xx/bgm.js`(음악·효과음), `xx/xx.css`(색·배경·게임 전용 요소), `xx/index.html` 의 ★ 칸, `assets/xx/*`, 상점 품목·업적·보상 아이템 내용, 새 SQL 파일, `how/xx.js`(설명서 그림 스크립트).
@@ -50,8 +57,9 @@ description: 게임 라운지(magnetgit.github.io)에 새 3D 웹게임을 아이
 
 ## 0. 먼저 할 일
 1. 프로젝트 기록(memory)을 읽는다: 사용자 규칙, 최근 바뀐 공통 부품. 기록과 저장소가 다르면 저장소가 맞다.
+   저장소 `CLAUDE.md`, `_ops/새게임-체크리스트.md`, 비슷한 게임의 `_handoff/<게임>.md` 도 읽는다. 다른 대화가 맡은 파일은 고치지 않고 그 인계 파일에 적는다. 새 게임도 `_handoff/xx.md` 를 만들어 지금 상태·남은 일·확인 못 한 것·맡은 대화를 적는다.
 2. 저장소 `magnetgit/magnetgit.github.io` 최신 main. **본보기 = `ludo/`**(규격에 가장 맞고 작음). view/phys 만 조작이 비슷한 게임에서 참고: 물리·겨누기 `bowling/`·`pool/`·`golf/`, 조준+힘 `darts/`, 카드 `onecard/`, 주사위 `yacht/`.
-3. 도구: `/mnt/project-files/new-game-skill/lounge-tools/` 를 저장소 옆에 복사해 `npm install`(클라우드는 Playwright 브라우저가 있음: `CHROMIUM=/opt/pw-browsers/chromium-*/chrome-linux64/chrome`). PC 는 `setup.ps1`.
+3. 도구: 저장소 `_ops/skill/lounge-tools/`(가장 새것, `sweep.js` 포함) 또는 `/mnt/project-files/new-game-skill/lounge-tools/` 를 저장소 옆에 복사해 `npm install`(클라우드는 Playwright 브라우저가 있음: `CHROMIUM=/opt/pw-browsers/chromium-*/chrome-linux64/chrome`). PC 는 `setup.ps1`.
 4. **F 법·저작권 점검 1차**: 아이디어·게임 이름·캐릭터·그림·음악 계획이 F 에 걸리는지 보고, 걸리면 바꾼 내용을 보고에 적는다.
 5. 규칙이 애매하면 가장 흔한 규칙으로 시작하고 보고에 한 줄. 고를 만한 것은 방 옵션으로.
 
@@ -62,12 +70,12 @@ description: 게임 라운지(magnetgit.github.io)에 새 3D 웹게임을 아이
 1. `a.back` "← 게임 라운지"(크게) 2. `#acctBar` 3. `h1` 게임 이름 4. `p.sub` 한두 줄 소개 + 인원
 5. HOW TO PLAY(how.js 가 넣음) 6. `.row.wrap`: `#bSnd0` 소리 · `#bRec` 순위·전적·업적 · `#bLook` 상점
 7. `label.fld` 별명 `#nick` 8. ★ 첫 화면 옵션은 두지 않음. 혼자 하기 설정(봇 수준, 코치 판 등)은 `#bSolo` 를 누르면 뜨는 `#modal` "혼자 하기" 창에(`h2`+`.seg`, `#mSolo` 시작 · `#mClose` 닫기, 요트 game.js 본보기), 함께 하기 설정은 방 옵션으로
-9. `#bSolo.btn.pri` 혼자 하기 (봇전) 10. `#bMake.btn` 방 만들기 11. `.row`: `#code`(5자) + `#bJoin` 들어가기
+9. `#bSolo.btn.pri` 혼자 하기 (봇전) 10. (`#bQuick` 빠른 매칭: qmatch.js 가 `#bMake` 앞에 저절로 넣음) `#bMake.btn` 방 만들기 11. `.row`: `#code`(5자) + `#bJoin` 들어가기
 12. `h2` "열려 있는 방" + `#rooms.rooms` (줄마다 방 코드·방장·인원·상태 + 들어가기/관전, 비면 "지금 열려 있는 방이 없습니다.")
 13. (있으면) 예전 화면·다른 버전 링크는 패널 맨 아래 `p.dim` 한 줄
 
 **대기실 `#room .panel`** (순서 고정)
-`h1` "대기실" + `#rCode` → `#bCopy` 초대 링크 복사 → `#rPlayers.plist`(이름에 칭호·효과) → `#rHost`(방장만): `#bBot` + 봇 넣기 → ★ 게임 옵션(`h2` + `.seg` 단추 묶음, 여러 개 가능) → ★ 게임 전용 고르기(예: 내 공) → `#oPubL` "방 목록에 보이기"(항상 맨 아래) → `#oDesc` 고른 규칙 설명 → `#rInfo` → `#bStart.pri` 시작 → `#bLeave.ghost` 나가기. 손님은 옵션을 읽기 전용으로 봄.
+`h1` "대기실" + `#rCode` → `#bCopy` 초대 링크 복사 → `#rPlayers.plist`(이름에 칭호·효과) → `#rHost`(방장만): `#bBot` + 봇 넣기 → ★ 게임 옵션(`h2` + `.seg` 단추 묶음, 여러 개 가능) → ★ 게임 전용 고르기(예: 내 공) → `#oPubL` "방 목록에 보이기"(항상 맨 아래) → `#oDesc` 고른 규칙 설명 → `#rInfo` → `#bStart.pri` 시작 → `#bLeave.ghost` 나가기. 손님은 옵션을 읽기 전용으로 봄. 오른쪽 아래 "친구 초대"(방장·대기실)와 음량 조절바는 공통 부품이 붙임.
 
 **게임 중 `#play`**: 공통 줄 `header#hud .bar` = `#hMode`(모드·차례) · `.grow` · (게임 버튼) · `#bSnd` · `#bQuit` 나가기, HOW TO PLAY 는 how.js 가 붙임. 사람 칩 `#hChips`(이름은 `dnm()`). **그 밖은 D 자유 영역.** 차례 글·남은 시간은 꼭 보이게.
 
@@ -109,7 +117,21 @@ description: 게임 라운지(magnetgit.github.io)에 새 3D 웹게임을 아이
 | 차례 시간 제한·시간 초과 자동 진행 | game.js `tick` |
 | 예전 라운지(/yacht-dice/ 상점의 게임별 항목·"지금까지 받은 포인트" 목록, onecard/old.html) | 따로 빌드되는 앱이라 공통 틀 밖. 새 게임을 거기 열어야 하면 수한님께 확인(E) |
 | 작업이 끝나면 본 서버까지(새 게임 첫 공개만 확인) | 9 |
-공통 부품이 새로 생기면 이 표에 한 줄 더한다.
+| 빠른 매칭(첫 화면 `#bQuick`, 라운지 "빠른 매칭" 칩 `?qm=1`) | qmatch.js 자동(acct.js 가 부름), 게임은 `#bMake·#code·#bJoin·#home` 규격만 |
+| 방장이 온라인 친구에게 방 초대(대기실 단추·친구 창·채팅 이름 메뉴) | acct.js 자동, `G3G`·`MAXG` 등록, 방 주소 `../xx/#코드` |
+| 퀘스트 "모두 받기", 로그아웃 단추(이 기기만), 가입 창 별명 칸 | acct.js 자동 |
+| 업데이트 내역 창(첫 화면 단추, 게임별 거르기) | news.js `GAMES` 등록 + script 한 줄, 공개 때 news.json 줄(B) |
+| 상점 테마 32종을 3D 하늘·바닥·소품으로 | gpu.js 가 theme3d.js 를 저절로 부름(gpu.js 안 쓰면 theme3d.js 한 줄), 가리면 `PROF` 줄 |
+| 배경음·효과음 음량 조절바(첫 화면·대기실·게임 화면) | snd.js 만 쓰면 자동 |
+| 카드 게임 꾸미기 함께 쓰기(뒷면·앞면·탁자) | 카드 게임만 cardlook.js(G3CL), _handoff/cardlook.md |
+| 업적 보상 칭호·닉네임 효과 v2 꾸밈 | deco.js `ACH` 표 + deco.css 끝에 추가 |
+| 끝난 방은 방 목록에서 빠짐 | `room.advertise(G.pub&&G.phase!=="over"?…)` |
+| 오류 기록·의견/신고 보내기 | report.js·ops.js 자동, 게임 키가 `^[a-z][a-z0-9]{1,15}$` 이면 SQL 필요 없음 |
+| 홈 화면 설치·빠른 로딩(서비스 워커) | 새 최상위 폴더면 sw.js `DIRS` 등록 |
+| 라운지 첫 화면: 내 게임(즐겨찾기 ☆·최근)·같이 하기 줄, 주간 랭킹·시즌·출석 | quick.js·lrank.js 자동, 카드 `data-live` 만 맞추면 됨 |
+| 휴대폰: 떠 있는 채팅·초대 단추가 창 아래 칸을 가리지 않음 | kit.css `.scr` 아래 여백 자동, 게임 전용 창도 아래 66px 비움 |
+| 업데이트 소식·공유 문구에 새 게임 | 공개 때 news.json·og:description(9) |
+공통 부품이 새로 생기면 이 표에 한 줄 더한다. 표보다 `_ops/새게임-체크리스트.md` 가 새것이면 그쪽을 따른다.
 
 ## 2. 파일 구성 (게임 키 `xx`, 서버 접두어 `g3x`)
 ```
@@ -130,6 +152,7 @@ assets/xx/      bgm/ sfx/ fx/ how/ 꾸미기 그림, 출처.md
 - 바꿈: `reduce`(방장만 상태 변경, 무작위는 `crypto.getRandomValues`), `tick`(차례 20~30초, 시간 초과 자동 진행), 봇, `paintPlay/advance`(일 번호대로 애니메이션), `sheetHTML`, 방 옵션, 상점 `CAT`, 업적 이름 `ACHN`.
 - 서버: 사람끼리(로그인 2명+) `g3x_open → (g3x_play…) → g3x_close`, 봇 판 `g3_practice_add`, 끝나면 `g3x_claim → g3_claim_items → claim_level_rewards`. 순위 `g3_rank_board`, 전적 `g3_my_history`. 친구 링크·`?nodb` 는 기록 안 함.
 - 비공개가 아닌 방은 모두 관전 가능. 혼자/봇 판은 pub=false.
+- 방 목록 알림은 `room.advertise(G.pub&&G.phase!=="over"?…)` — 끝난 방이 "열려 있는 방"에 남지 않게.
 
 ## 4. 꾸미기·업적·보상 아이템
 - 상점 종류 2~4개, 종류마다 기본 1 + 살 것 4~6개(rare/epic/legend, 60~300P) + 레벨 보상 + 업적 보상 1~2개. `data.k` 로 모양, **보이기만**(승패 영향 없음).
@@ -138,7 +161,8 @@ assets/xx/      bgm/ sfx/ fx/ how/ 꾸미기 그림, 출처.md
 - 성능: 텍스처 재사용, draw call 추가 없이 셰이더/emissive, soft GPU 12fps, reduced-motion 이면 멈춤. **번쩍임 금지.**
 
 ## 5. 서버 SQL (수한님이 Supabase 에서 실행)
-`/mnt/project-files/g3-sql/` g3-1~5 를 본떠 `g3-sql/g3-N-xx.sql`. 승인 없이 실행하지 않는다.
+저장소 `_sql/<게임>/g3-N-xx.sql`(밑줄 폴더라 사이트에 안 보임, 본보기는 `_sql/` 의 최근 파일과 `/mnt/project-files/g3-sql/` g3-1~5). 운영 실행은 그 일을 하는 스레드·PR 에서 수한님께 직접 승인받은 뒤에만.
+- 기존 함수를 고치는 파일은 맨 위 "0) 안전장치"에서 운영 정의 md5 를 대조하고 다르면 전체 취소. 공용 정의가 겹치는 SQL 은 하나씩 순서대로. 적용하면 파일 첫 줄에 적용 시각.
 - 맨 위 한국어 설명: 더하는 것/바꾸는 것, 순서, 되돌리기, 확인 select.
 - 추가: `g3x_open/…/close`(engine.js 와 같은 규칙, 너무 빠른 판 거르기, 로그인 2명 미만 안 남김), `g3x_claim`, (필요시) `g3x_best_board`, achievements·items insert(`on conflict do update`).
 - 기존 것은 B 목록만, 실행 직전 서버 현재 정의를 읽고 값만 더함.
@@ -171,11 +195,11 @@ assets/xx/      bgm/ sfx/ fx/ how/ 꾸미기 그림, 출처.md
 1. `pv3-f50e67874c58/xx/` 에 만듦(`G3PREVIEW="MMDD-HHMM"`). 관리자·친구 링크로만 열림.
 2. 작업 가지 → PR → main 합치기(미리보기는 묻지 않고 올려도 됨).
 3. 수한님께 미리보기 주소 + 친구 링크(미리보기 주소 + `?t=<친구 키>`, 키는 수한님께 따로 받음, 저장소에 적지 않음).
-4. 본 서버: pv3/xx → `xx/`, `G3PREVIEW=""`, `?v=…-live`, 루트 카드·NEW 날짜, 등록 줄 루트 사본 확인. **새 게임 첫 공개는 수한님께 묻고.** 공개된 게임의 수정은 끝나는 대로 올림.
+4. 본 서버: pv3/xx → `xx/`, `G3PREVIEW=""`, 바뀐 파일을 부르는 모든 페이지 `?v=…-live`, 루트 카드·NEW 날짜, 등록 줄 루트 사본 확인, 루트·pv3 news.json 같은 줄 + news.js ?v, 루트 모든 페이지 og:description 게임 목록·종 수. 합친 뒤 "실사이트 반영 확인"(Actions) 초록 확인. main 과 충돌하면 등록 줄·news 줄은 양쪽 다 살리고 ?v 는 둘보다 새 값. **새 게임 첫 공개는 수한님께 묻고.** 공개된 게임의 수정은 끝나는 대로 올림.
 5. OneDrive 원본(카카오톡 받은 파일, g3-src)이 있으면 같이 맞춤. Pages 캐시 약 10분.
 
 ## 10. 최적화·버그 점검 (매번, 공개 전에 반드시)
-`lounge-tools` 에서 `npm run serve` 후:
+`lounge-tools` 에서 `npm run serve` 후(시험 브라우저는 `--mute-audio`, 로그인 확인은 `zz` 로 시작하는 시험 계정만, 로그인 필요 없으면 `?nodb`, 여러 명 시험은 `?hubns=zz…`):
 1. **빠른 점검** `node check.js xx` 와 `node check.js xx --soft`: 콘솔 오류·404, 규격 버튼(#acctBar #bSolo #bMake #bRec #bLook #nick), 390·1280 넘침/잘림, 첫 화면·게임 FPS, 시작/나가기 반복 뒤 메모리. "문제 없음" 이어야 함. `shots/check/xx/` 스크린숏 눈으로 확인.
 2. **규격·제약 대조**: 1 의 순서·id 가 ludo 와 같은지, `git diff --stat main` 에서 A 의 파일이 B 의 등록 줄 말고는 안 바뀌었는지.
 3. **규칙 엔진**: engine.js 를 node 로 봇끼리 수천 판 → 멈춤·무한 반복·예외 없음.
@@ -183,9 +207,12 @@ assets/xx/      bgm/ sfx/ fx/ how/ 꾸미기 그림, 출처.md
 5. **soft GPU**: `--soft` FPS 25~30, 쉬는 화면 그리기 멈춤, 그림자 512, 재사용·dispose.
 6. 1-1 표의 공통 기능이 하나도 빠짐없이 동작하는지 표를 따라 하나씩 확인(첫 화면 카드 인원수 포함), 칭호·효과가 모든 이름에, 공개 방 관전, 우클릭 막힘, FPS·핑, 번쩍임 없음, D 자유 영역이 공통 요소와 안 겹침.
 7. **F 법·저작권 점검 2차**: `assets/xx/출처.md` 가 모든 외부 파일을 덮는지, 이름·아이템·봇 이름에 상표·실존 인물 없는지, 현금성 요소·새 개인정보 입력칸 없는지.
-8. 찾은 문제는 고치고 실패한 점검만 다시. 못 고치거나 정할 것은 보고에.
+8. **3D 테마**: 상점 테마 32종 중 대표 몇 개 + 기본 테마로 판·공·카드가 가려지지 않는지(`G3TH3D.set('<테마>')`).
+9. PR 을 열면 "라운지 PR 점검"(`_ops/check.py`) 노란 경고를 읽고 고친다(내 쪽에서 `python3 _ops/check.py --base origin/main`).
+10. 찾은 문제는 고치고 실패한 점검만 다시(같은 문제 세 번 고쳐도 안 되면 멈추고 보고). 클라우드에서 못 한 것(실시간 2인, 실제 휴대폰)은 `_handoff/xx.md` "확인 못 한 것"에.
 
 ## 11. 보고
+- 끝을 세 묶음으로: 고치고 확인한 것 / 승인을 기다리는 것 / 끝내 확인하지 못한 것(이유와 다음에 할 곳).
 - **한국어로** 짧게: 만든 것, 미리보기 주소 + 친구 링크, 고른 규칙, 점검 결과(통과/고친 것/남은 것), 법·저작권 점검 결과, 수한님이 할 일(SQL 실행, E 예외 승인, 공개 승인).
 - 스크린숏(390·1280)은 `/mnt/project-files/<게임>/` 에 두고 붙임. 새로 정해진 것은 프로젝트 기록 `<게임>.md` 에.
 
