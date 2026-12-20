@@ -147,7 +147,7 @@ function paint(){
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;rtStop();demoOn();return;}
   show("play");paintPlay();
 }
-function heroBtns(sel,attr){return HN.map(function(h,i){return '<button data-'+attr+'="'+i+'"'+(sel===i?' class="on"':'')+'>'+esc(h.short)+'<small>'+esc(K.WEAP[h.w].n)+'</small></button>';}).join("");}
+function heroBtns(sel,attr){return HN.map(function(h,i){return '<button data-'+attr+'="'+i+'"'+(sel===i?' class="on"':'')+'>'+face(h)+esc(h.short)+'<small>'+esc(K.WEAP[h.w].n)+'</small></button>';}).join("");}
 function paintRoom(){
   var host=G.host===me,n=G.players.length,mine=null;
   G.players.forEach(function(p){if(p.id===me)mine=p;});
@@ -342,7 +342,7 @@ function hud(st,mine){
   if(!off){$("cards").hidden=true;cardKey="";document.body.classList.remove("mgcards");}
   else if(key!==cardKey){cardKey=key;
     $("cTitle").textContent="레벨 업! 배울 마법을 하나 골라요"+(h.pend>1?" ("+h.pend+"번 남음)":"")+(G.solo?"":" · 판은 계속 흘러가요");
-    $("cList").innerHTML=off.map(function(id){var c=K.cardInfo(id,h);return '<button data-card="'+esc(id)+'" class="k-'+c.kind+'"><span class="ic">'+ICON[c.key||id.split(":")[1]]+'</span><b>'+esc(c.n)+'</b><span class="lv'+(c.isNew?" nw":"")+'">'+(c.kind==="x"?"":c.isNew?"새로 배움":"Lv "+c.lv+(c.lv>=c.max?" (최대)":""))+'</span><small>'+esc(c.d)+'</small></button>';}).join("");
+    $("cList").innerHTML=off.map(function(id){var c=K.cardInfo(id,h);return '<button data-card="'+esc(id)+'" class="k-'+c.kind+'"><span class="ic">'+icn(c.key||id.split(":")[1])+'</span><b>'+esc(c.n)+'</b><span class="lv'+(c.isNew?" nw":"")+'">'+(c.kind==="x"?"":c.isNew?"새로 배움":"Lv "+c.lv+(c.lv>=c.max?" (최대)":""))+'</span><small>'+esc(c.d)+'</small></button>';}).join("");
     $("cards").hidden=false;$("fHint").hidden=true;document.body.classList.add("mgcards");SND.sfx("good");
   }
   var t="";
@@ -352,6 +352,10 @@ function hud(st,mine){
   $("fTurn").textContent=t;
 }
 var ICON={bolt:"🔥",orbit:"⭐",pulse:"🌀",swarm:"🕊️",trail:"❄️",might:"🪄",haste:"⏳",swift:"🧹",vigor:"🍲",magnet:"🍬",regen:"🍵",armor:"🧥",heal:"🥧",gold:"🎃"};
+/* 카드 그림(assets/mage/icon, 못 받으면 글자 그림) · 견습생 얼굴(assets/mage/face). ?noassets 면 받지 않음 */
+var MAS=/[?&]noassets/.test(location.search)?"":"../assets/mage/",MAV="?v=1220-mga";
+function icn(k){var e=ICON[k]||"";return MAS?'<img src="'+MAS+'icon/'+k+'.webp'+MAV+'" alt="" data-e="'+e+'" onerror="this.outerHTML=this.dataset.e">':e;}
+function face(h){return MAS?'<img class="face" src="'+MAS+'face/'+h.k+'.webp'+MAV+'" alt="" onerror="this.remove()">':"";}
 function pickCard(id){
   if(!L||!L.st) return;var mine=myPi();if(mine<0) return;
   if(L.R){if(K.pick(L.R,mine,id))SND.sfx("click");}

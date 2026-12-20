@@ -33,7 +33,8 @@
 #cList{display:flex;gap:8px;width:min(720px,100%)}
 #cList button{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:14px;background:#221838;color:inherit;font:inherit;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;cursor:pointer}
 #cList button:hover{border-color:var(--acc)}
-#cList .ic{font-size:26px;line-height:1}
+#cList .ic{font-size:26px;line-height:1}#cList .ic img{width:44px;height:44px;border-radius:10px;display:block}
+.heroes .face,#oHero .face{width:44px;height:44px;border-radius:50%;object-fit:cover;margin-bottom:2px}
 #cList b{font-size:14px}#cList small{font-size:11px;color:var(--dim);line-height:1.35}
 #cList .lv{font-size:11px;font-weight:700;color:var(--acc)}#cList .nw{color:#7fe0c4}
 #cList .k-p{background:#1c2238}#cList .k-x{background:#2a1c2a}
@@ -66,7 +67,7 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 body.playing #g3cBtn{bottom:calc(64px + env(safe-area-inset-bottom))}
 @media (max-height:520px){body.playing #g3cBtn{right:auto;left:10px;bottom:30px}}
 .lkTop{padding-top:calc(24px + env(safe-area-inset-top))}.lkTop .dim{font-size:11px;line-height:1.3}
-@media (max-height:520px){#cards{padding-top:4px}#cList button{padding:6px}#cList .ic{font-size:20px}#cList small{display:none}#hud .bar{min-height:30px}#toast{font-size:19px}.chip{padding:2px 6px}}
+@media (max-height:520px){#cards{padding-top:4px}#cList button{padding:6px}#cList .ic{font-size:20px}#cList .ic img{width:30px;height:30px}#cList small{display:none}#hud .bar{min-height:30px}#toast{font-size:19px}.chip{padding:2px 6px}}
 @media (max-width:420px){#cList{gap:5px}#cList button{padding:8px 4px}#cList b{font-size:12px}#cList small{font-size:10px}}
 #hud .bar .btn{white-space:nowrap}
 @media (max-width:480px){#hud .bar .btn{padding-left:9px;padding-right:9px}#hMode{font-size:12px}}
