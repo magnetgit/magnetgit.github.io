@@ -128,15 +128,20 @@ function dressModel(g,k,ghost){
   m.userData.sharedGeo=true;var a=BODYAT[k];m.position.set(a[0],a[1],0);m.scale.setScalar(a[2]);m.rotation.y=a[3];body.add(m);
   u.mats.push(m.material);u.fl1=u.fl2=new T.Object3D();    /* 다리·날개 흔들기는 모델에선 쉼 */
 }
+var GLL=null,GLW={};
+function needGLB(k){
+  if(!GLL||GLB[k]||GLW[k])return;GLW[k]=1;
+  GLL.load(AS+"3d/"+k+".glb"+AV,function(r){
+    var mesh=null;r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh)return;
+    var map=mesh.material&&mesh.material.map;if(map)map.colorSpace=T.SRGBColorSpace;
+    GLB[k]={g:mesh.geometry,map:map};useGLB(k);
+  },undefined,function(){});
+}
 function loadAssets(){
   if(NOAS)return;
   import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
-    var gl=new m.GLTFLoader();
-    GLBN.forEach(function(k){gl.load(AS+"3d/"+k+".glb"+AV,function(r){
-      var mesh=null;r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh)return;
-      var map=mesh.material&&mesh.material.map;if(map)map.colorSpace=T.SRGBColorSpace;
-      GLB[k]={g:mesh.geometry,map:map};useGLB(k);
-    },undefined,function(){});});
+    GLL=new m.GLTFLoader();
+    GLBN.forEach(function(k){if(k!=="deer"&&k!=="peng"||k===charK)needGLB(k);});   /* 캐릭터는 지금 고른 것만(다른 하나는 바꿀 때 받음) */
   },function(){});
   var tl=new T.TextureLoader();
   tl.load(AS+"snow.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;snowMap=t;terrTop.material.map=t;terrTop.material.needsUpdate=true;},undefined,function(){});
@@ -249,7 +254,7 @@ function buildTerrain(){
   terrFront=new T.Mesh(frontGeo,new T.MeshBasicMaterial({vertexColors:true}));terrFront.frustumCulled=false;scene.add(terrFront);
   /* 눈 가장자리 띠(윗면과 벽 사이 두툼한 눈) */
 }
-var lip=null;
+var lip=null,prK=1,fN=0,fT=0;
 function updTerrain(C,x0){
   var tu=topGeo.attributes.uv.array,tp=topGeo.attributes.position.array,fp=frontGeo.attributes.position.array,fc=frontGeo.attributes.color.array,f=FIELDS[fieldK];
   var ca=new T.Color(f.ice[0]),cb=new T.Color(f.ice[1]),cs=new T.Color(f.snow),dx=SPAN/(NC-1);
@@ -353,7 +358,7 @@ function build(){
   applyField();
 }
 function setChar(k,force){
-  k=CHARS[k]?k:"deer";if(k===charK&&peng&&!force)return;charK=k;
+  k=CHARS[k]?k:"deer";if(k===charK&&peng&&!force)return;charK=k;needGLB(k);
   if(peng){scene.remove(peng);peng.traverse(function(o){if(o.geometry&&!o.userData.sharedGeo)o.geometry.dispose();if(o.material)o.material.dispose();});}
   peng=makeRunner(k,false);peng.scale.setScalar(1.3);scene.add(peng);dressPenguin(peng,hatK,bagK);
   ghosts.forEach(function(e){scene.remove(e.p);});ghosts=[];
@@ -370,7 +375,7 @@ function applyField(){
 }
 function size(){
   W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;
-  ren.setPixelRatio(GP.ratio(W,H,1.5));ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
+  ren.setPixelRatio(GP.ratio(W,H,1.5)*prK);ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
 }
 
 /* ── 한 장 그리기: R(내 달리기), C(언덕), gh(다른 사람 위치들) ── */
@@ -449,6 +454,8 @@ function loop(now){
   if(!GP.go(now)) return;
   if(GP.soft&&now-last<30) return;
   last=now;tAcc+=dt;
+  /* 느린 그래픽(가속은 켜졌지만 약한 노트북 등): 2초 평균이 40장 아래면 화면 해상도를 조금씩 낮춤(최저 0.6배). 가속 꺼짐은 gpu.js 가 따로 줄임 */
+  if(!GP.soft&&prK>.6&&mode==="play"){fN++;fT+=dt;if(fT>=2){if(fN/fT<40){prK=Math.max(.6,prK*.85);size();}fN=0;fT=0;}}
   var st=null;
   if(mode==="play"&&hook) st=hook(dt);
   else if(mode==="demo") st=RM?(demoR?{R:demoR,C:demoR.c,gh:[]}:demoStep(1/60)):demoStep(dt);
