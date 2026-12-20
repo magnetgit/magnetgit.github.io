@@ -26,6 +26,7 @@ var PROF={
   spider:{back:true,avoid:"#board,#tab,#tableau,#cols"},
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
+  hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
   mage:{props:false},   /* 끝없는 들판을 걸어 다니는 게임이라 한자리에 서 있는 소품은 두지 않음(바닥·하늘·효과만) */
   lounge:{no3d:true}   /* 라운지 첫 화면은 3D 대신 원래 테마 그림(yacht/theme.js 장면)을 씀: loungeth.js */
