@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="mage.css?v=1220-mgf">
+<link rel="stylesheet" href="mage.css?v=1220-mgk">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -68,20 +68,22 @@
     <div class="bar">
       <span id="hMode"></span>
       <span class="grow"></span>
-      <button id="bDex" class="btn sm ghost" title="조합식 (R)">조합식</button>
-      <button id="bMap" class="btn sm ghost" title="지도 (M)">지도</button>
-      <button id="bPing" class="btn sm ghost" title="핑 (T)" hidden>핑</button>
       <button id="bSnd" class="btn sm ghost"></button>
-      <button id="bPause" class="btn sm ghost">멈춤</button>
       <button id="bQuit" class="btn sm ghost">나가기</button>
     </div>
-    <div id="xpBar"><i></i><span id="xpTxt"></span></div>
+    <div id="xpRow"><b id="xpLv">Lv 1</b><div id="xpBar"><i></i><span id="xpTxt"></span></div></div>
     <div id="hChips" class="chips"></div>
-    <div id="hSp" class="hsp"></div>
   </header>
+  <div id="hSp" class="hsp"></div>
+  <nav id="dock">
+    <button id="bPause" class="dk" title="멈춤 (Esc·P)"><i>⏸</i><span>멈춤</span></button>
+    <button id="bDex" class="dk" title="조합식 (R)"><i>📖</i><span>조합식</span></button>
+    <button id="bMap" class="dk" title="지도 (M)"><i>🗺️</i><span>지도</span></button>
+    <button id="bPing" class="dk" title="핑 (T)" hidden><i>🐾</i><span>핑</span></button>
+  </nav>
   <canvas id="mini" width="96" height="96" hidden></canvas>
   <div id="pingW" hidden><button data-p="here">🐾 이쪽이야</button><button data-p="nogo">😾 오지마</button><button data-p="help">😿 도와줘</button><button data-p="danger">⚠️ 위험!</button><button data-p="item">🍬 아이템 발견</button><button data-p="gather">🎩 모여!</button></div>
-  <div id="pauseP" hidden><div class="box"><h2>멈춤</h2><p class="dim">소리도 함께 꺼졌어요. Esc·P 또는 아래 단추로 이어서 해요.</p><button id="pauseGo" class="btn pri">이어서 하기</button><button id="pauseQuit" class="btn ghost">그만하고 나가기</button></div></div>
+  <div id="pauseP" hidden><div class="box"><div class="pzPic" id="pzPic"></div><h2>🐾 잠깐 쉬는 중</h2><p class="dim">소리도 함께 꺼졌어요. Esc·P 또는 아래 단추로 이어서 해요.</p><button id="pauseGo" class="btn pri">이어서 하기</button><button id="pauseQuit" class="btn ghost">그만하고 나가기</button></div></div>
   <div id="labels"></div>
   <div id="toast"></div>
   <div id="stick" hidden><i></i></div>
@@ -107,21 +109,22 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1220-mg";</script>
-<script src="engine.js?v=1220-mgf"></script>
-<script src="story.js?v=1220-mgb"></script>
+<script src="engine.js?v=1220-mgj"></script>
+<script src="story.js?v=1220-mgj"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1214-ops"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
 <script src="../g3kit/snd.js?v=1208-0217"></script>
 <script src="bgm.js?v=1220-mga"></script>
+<script src="msnd.js?v=1220-mgj"></script>
 <script src="../g3kit/stickers.js?v=1208-0217"></script>
 <script src="../g3kit/deco.js?v=1217-ttl2"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1220-hl2"></script>
 <script src="view.js?v=1220-mga"></script>
-<script src="spellfx.js?v=1220-mgf"></script>
-<script src="meta.js?v=1220-mgf"></script>
-<script src="game.js?v=1220-mgf"></script>
+<script src="spellfx.js?v=1220-mgj"></script>
+<script src="meta.js?v=1220-mgj"></script>
+<script src="game.js?v=1220-mgj"></script>
 <script src="../g3kit/acct.js?v=1220-hl2"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"mage",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>

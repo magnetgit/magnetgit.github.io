@@ -158,11 +158,12 @@ function paint(){
   else if(w&&w.ic)pic.innerHTML='<div class="vnIc">'+w.ic+'</div>';
   b.querySelector(".vnWho").textContent=L.who==="@"?cur.name:(w?w.n:"");
   b.querySelector(".vnTxt").textContent=L.t;
+  if(window.MSND&&MSND.voice)try{MSND.voice(L.who==="@"?cur.hk:L.who,L.e||"n",L.t);}catch(e){}
   b.querySelector(".vnHint").textContent=(cur.i+1)+"/"+cur.L.length+" · "+(cur.auto?"잠시 뒤 넘어가요 · 눌러서 넘기기":matchMedia("(pointer:fine)").matches?"클릭·스페이스로 넘기기":"눌러서 넘기기");
   clearTimeout(cur.tm);if(cur.auto)cur.tm=setTimeout(next,Math.max(2600,L.t.length*90));
 }
 function next(){if(!cur)return;cur.i++;if(cur.i>=cur.L.length)end();else paint();}
-function end(){if(!cur)return;var c=cur;cur=null;clearTimeout(c.tm);box.hidden=true;document.body.classList.remove("vnOn");if(c.done)c.done();}
+function end(){if(!cur)return;var c=cur;cur=null;if(window.MSND&&MSND.hush)MSND.hush();clearTimeout(c.tm);box.hidden=true;document.body.classList.remove("vnOn");if(c.done)c.done();}
 /* o: {map, beat, hk, name, look, auto(같이 하기), done} */
 function play(o){
   var L=o.lines||lines(o.map,o.beat,o.hk);if(!L.length){if(o.done)o.done();return false;}

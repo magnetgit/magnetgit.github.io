@@ -182,15 +182,18 @@ function toast(t,cls,ms){var el=$("toast");el.textContent=t;el.className="on "+(
 function paintPlay(){
   rtStart();
   if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;$("cards").hidden=true;SND.sfx("over");
-    var gid=G.gid;talkQ=[];if(MS.open()){var c0=MS.end;c0();talkQ=[];}talk(G.res&&G.res.win?"win":"lose",function(){setTimeout(function(){if(G&&G.phase==="over"&&overFor===gid)openSheet(true);},400);});
+    var gid=G.gid;talkQ=[];if(MS.open()){var c0=MS.end;c0();talkQ=[];}talk(G.res&&G.res.win?"win":"lose",function(){var tryOpen=function(){if(!(G&&G.phase==="over"&&overFor===gid))return;if(MS.open()){setTimeout(tryOpen,300);return;}openSheet(true);};setTimeout(tryOpen,400);});
     saveRun();}
 }
 function spName(k){var S=K.SP[k];return S?S.n:k;}
 function spTag(k,lv){var S=K.SP[k];if(!S)return esc(k);var T=K.TIER[S.tier];return '<span class="spn" style="--tc:'+T.c+'" title="'+esc(T.n)+'">'+MM.elTag(S.el)+' '+esc(S.n)+(lv?' '+lv:'')+'</span>';}
 function sheetHTML(){
   var r=G.res,mine=myPi();
-  return '<p class="dim">'+(r.win?"새벽까지 버텼어요!":"모두 쓰러졌어요. 다음엔 새벽까지!")+' · '+esc(MAPS[r.map||0].n)+' · 버틴 시간 '+fmt(r.t)+' · 레벨 '+r.tlv+' · 쓰러뜨린 수 '+r.kills+(r.boss?" · "+esc(K.FOE[MAPS[r.map||0].boss].n)+" 혼내 줌":"")+'</p>'+
-    '<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>점수</th><th>쓰러뜨림</th><th>마법</th></tr></thead><tbody>'+r.rows.map(function(x){
+  var my=r.rows.filter(function(x){return x.s===mine;})[0]||r.rows[0],c=CATS[my?my.hk:0]||CATS[0];
+  var ban='<div class="rsB'+(r.win?" win":" lose")+'"><span class="rsPic">'+(window.MSTORY?MSTORY.face(c.look,r.win?"h":"c",88):"")+'</span><div class="rsT"><b>'+(r.win?"🌅 새벽까지 버텼어요!":"🌙 모두 쓰러졌어요")+'</b><small>'+esc(MAPS[r.map||0].n)+(r.boss?" · "+esc(K.FOE[MAPS[r.map||0].boss].n)+" 혼내 줌":"")+'</small>'+
+    '<span class="rsC"><span>⏳ '+fmt(r.t)+'</span><span>Lv '+r.tlv+'</span><span>🎃 '+r.kills+'</span>'+(my?'<span>⭐ '+my.sc+'점</span>':'')+'</span></div></div>';
+  return ban+
+    '<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>점수</th><th>🎃</th><th>마법</th></tr></thead><tbody>'+r.rows.map(function(x){
     return '<tr'+(x.s===mine?' class="me"':'')+'><td class="num">'+x.rank+'</td><td class="nm"><span style="color:'+V.COLS[x.s]+'">●</span> '+dnm(x.name,x.id,1)+' <span class="dim">'+esc(catNm(x.hk))+'</span></td><td class="big">'+x.sc+'</td><td class="num">'+x.kills+'</td><td class="hk">'+(x.W||[]).map(function(w){return spTag(w[0],w[1]);}).join(" ")+((x.mk||[]).length?'<br><small class="dim">조합 '+x.mk.length+'번</small>':"")+'</td></tr>';
   }).join("")+'</tbody></table></div><div id="gain" class="gain">'+(gainHTML||"")+'</div>';
 }
@@ -252,7 +255,7 @@ function rtSend(o){if(room&&!room.solo&&room.ready)room.send(o);}
 var KC=Object.keys(K.FOE),SPK=Object.keys(K.SP),EBK=["web","hex","bone","bomb"];
 /* 방장 → 모두: 판 모습 */
 function snapOut(R){
-  var H=R.H.map(function(h){return [r1(h.x),r1(h.y),r1(h.fx),r1(h.fy),Math.round(h.hp),h.mhp,h.down?1:0,r1(h.rev),h.inv>0?1:0,h.pend,h.offer?h.offer.join(","):"",h.W,h.Ps,h.kills,h.gone?1:0,h.made.length,h.nine,h.slowT>0?1:0];});
+  var H=R.H.map(function(h){return [r1(h.x),r1(h.y),r1(h.fx),r1(h.fy),Math.round(h.hp),h.mhp,h.down?1:0,r1(h.rev),h.inv>0?1:0,h.pend,h.offer?h.offer.join(","):"",h.W,h.Ps,h.kills,h.gone?1:0,h.made.length,h.nine,h.slowT>0?1:0,h.spq||0];});
   var E=[],B=[],Z=[],X=[],EB=[],W=[],near=function(x,y){for(var i=0;i<R.H.length;i++){var h=R.H[i];if(Math.abs(h.x-x)<20&&Math.abs(h.y-y)<20)return true;}return false;};
   R.E.forEach(function(e){E.push(e.id,KC.indexOf(e.k),i10(e.x),i10(e.y),(e.hf>0?1:0)+(e.frz>0?2:0)+(e.wind>0?4:0)+(e.shy?8:0));});
   R.B.forEach(function(b){if(near(b.x,b.y))B.push(SPK.indexOf(b.k),i10(b.x),i10(b.y),i10(b.vx),i10(b.vy),i10(b.size||1));});
@@ -266,7 +269,7 @@ function r1(v){return Math.round(v*100)/100;}
 function i10(v){return Math.round(v*10);}
 function snapIn(p){
   var o={at:performance.now(),q:p.q,t:p.tm,xp:p.xp,need:p.nd,tlv:p.lv,kills:p.ki,end:p.end,H:[],E:[],B:[],Z:[],X:[],EB:[],W:[]},i;
-  p.H.forEach(function(a,s){o.H.push({x:a[0],y:a[1],fx:a[2],fy:a[3],hp:a[4],mhp:a[5],down:!!a[6],rev:a[7],inv:a[8],pend:a[9],offer:a[10]?a[10].split(","):null,W:a[11]||{},Ps:a[12]||{},kills:a[13],gone:!!a[14],madeN:a[15]||0,nine:a[16]||0,slowT:a[17]?1:0,cat:G.g.P[s]?G.g.P[s].hero:0});});
+  p.H.forEach(function(a,s){o.H.push({x:a[0],y:a[1],fx:a[2],fy:a[3],hp:a[4],mhp:a[5],down:!!a[6],rev:a[7],inv:a[8],pend:a[9],offer:a[10]?a[10].split(","):null,W:a[11]||{},Ps:a[12]||{},kills:a[13],gone:!!a[14],madeN:a[15]||0,nine:a[16]||0,slowT:a[17]?1:0,spq:a[18]||0,cat:G.g.P[s]?G.g.P[s].hero:0});});
   for(i=0;i+4<p.E.length;i+=5)o.E.push({id:p.E[i],k:KC[p.E[i+1]],x:p.E[i+2]/10,y:p.E[i+3]/10,hf:p.E[i+4]&1?.15:0,frz:p.E[i+4]&2?1:0,wind:p.E[i+4]&4?1:0,shy:p.E[i+4]&8?1:0});
   for(i=0;i+5<p.B.length;i+=6){var sk=SPK[p.B[i]]||"fb";o.B.push({k:sk,v:(K.SP[sk]||{}).v||"bolt",x:p.B[i+1]/10,y:p.B[i+2]/10,vx:p.B[i+3]/10,vy:p.B[i+4]/10,size:p.B[i+5]/10});}
   for(i=0;i+5<p.Z.length;i+=6)o.Z.push({x:p.Z[i]/10,y:p.Z[i+1]/10,r:p.Z[i+2]/10,life:p.Z[i+3]/10,max:p.Z[i+4]/10,sp:SPK[p.Z[i+5]]});
@@ -302,9 +305,16 @@ function fxEv(e){
   var mine=myPi();
   if(window.MFX)MFX.ev(e,mine);
   switch(e.k){
-    case "pulse":V.pulse(e.x,e.y,e.r);if(e.s===mine)SND.sfx("mwind");break;
-    case "die":V.puff(e.x,e.y,DIECOL[e.t]||"#e8e4f6");break;
+    case "pulse":V.pulse(e.x,e.y,e.r);break;
+    case "cast":if(e.s===mine&&window.MSND)MSND.cast(e.sp);break;
+    case "swing":if(window.MSND)MSND.mob("c","atk");break;
+    case "bomb":if(window.MSND)MSND.mob("p","atk");break;
+    case "blink":if(window.MSND)MSND.mob("g","atk");break;
+    case "rise":if(window.MSND)MSND.mob("m","call");break;
+    case "brew":if(window.MSND)MSND.mob("k","atk");break;
+    case "die":V.puff(e.x,e.y,DIECOL[e.t]||"#e8e4f6");if(window.MSND)MSND.mob(e.t,"die");break;
     case "lv":SND.sfx("mlv");break;
+    case "round":toast("라운드 "+e.n+" / 5 · 새 마법을 골라요","good",2000);SND.sfx("mlv");break;
     case "hurt":if(e.s===mine)SND.sfx("mhurt");break;
     case "down":SND.sfx("mdown");toast(e.s===mine?"쓰러졌어요… 친구가 곁에 오면 일어나요":pname(e.s)+" 쓰러짐! 곁에 3초 서 있으면 일으켜요","bad",2200);break;
     case "up":toast((e.s===mine?"다시 일어났어요":pname(e.s)+" 다시 일어남"),"good");break;
@@ -324,7 +334,7 @@ function fxEv(e){
       else if(e.it==="page"){var nw2=MM.lore(e.pg);toast(who_+"이야기 쪽지를 찾았어요"+(nw2?" (새 쪽지!)":""),"good",2000);talk({lines:MS.loreLines(e.pg)});}
       SND.sfx("mlv");break;
     case "elite":L.elite++;toast("유령 대장이 나타났어요!","bad");talk(L.elite>1?"e2":"e1");break;
-    case "bossin":SND.sfx("mboss");toast((K.FOE[e.b]||{n:"우두머리"}).n+" 등장!","bad",2500);talk("bossin");break;
+    case "bossin":SND.sfx("mboss");if(window.MSND)MSND.mob(e.b,"call");toast((K.FOE[e.b]||{n:"우두머리"}).n+" 등장!","bad",2500);talk("bossin");break;
     case "boss":toast("우두머리를 혼내 줬어요!","good",2200);talk("boss");break;
   }
 }
@@ -344,11 +354,11 @@ function hostFrame(dt,now){
   var me_=R.H[mine],stop=G.solo&&(L.paused||L.talk||L.dex||(me_&&me_.offer));
   if(!stop&&!R.over){
     L.acc+=Math.min(dt,.1);
-    while(L.acc>=STEP){L.acc-=STEP;R.ev=[];K.step(R,STEP);R.ev.forEach(function(e){fxEv(e);if(e.k!=="hit"&&e.k!=="die")L.evq.push(e);else if(e.k==="die"&&L.evq.length<24)L.evq.push(e);});}
+    while(L.acc>=STEP){L.acc-=STEP;R.ev=[];K.step(R,STEP);R.ev.forEach(function(e){fxEv(e);if(e.k!=="hit"&&e.k!=="die"&&!(e.k==="cast"&&K.SP[e.sp]&&K.SP[e.sp].base))L.evq.push(e);else if(e.k==="die"&&L.evq.length<24)L.evq.push(e);});}
   }
   if(R.over&&!L.ended){L.ended=true;room.act({t:"end",gid:L.gid,res:resOf(R)});}
   if(!G.solo&&now-L.sentAt>=SNAP_MS){L.sentAt=now;rtSend(snapOut(R));}
-  var st={t:R.t,xp:R.xp,need:R.need,tlv:R.tlv,kills:R.kills,end:R.end,H:R.H.map(function(h,s){return {x:h.x,y:h.y,fx:h.fx,fy:h.fy,hp:h.hp,mhp:h.mhp,down:h.down,rev:h.rev,inv:h.inv,mv:h.mv,offer:h.offer,pend:h.pend,W:h.W,Ps:h.Ps,kills:h.kills,gone:h.gone,cat:h.cat,nine:h.nine,slowT:h.slowT,madeN:h.made.length};}),
+  var st={t:R.t,xp:R.xp,need:R.need,tlv:R.tlv,kills:R.kills,end:R.end,H:R.H.map(function(h,s){return {x:h.x,y:h.y,fx:h.fx,fy:h.fy,hp:h.hp,mhp:h.mhp,down:h.down,rev:h.rev,inv:h.inv,mv:h.mv,offer:h.offer,pend:h.pend,W:h.W,Ps:h.Ps,kills:h.kills,gone:h.gone,cat:h.cat,nine:h.nine,slowT:h.slowT,spq:h.spq||0,madeN:h.made.length};}),
     E:R.E,B:R.B,Z:R.Z,X:R.X,EB:R.EB,W:R.W};
   return st;
 }
@@ -392,7 +402,7 @@ function frame(dt,now){
   if(!st) return;
   st.O=K.orbs({t:st.t,H:st.H});st.map=G.g.map||0;
   var mine=myPi();V.show(st,mine<0?0:mine);L.st=st;
-  if(now-lastHud>120){lastHud=now;hud(st,mine);mini(st,mine);if(!$("mapP").hidden)mapDraw();}
+  if(now-lastHud>120){lastHud=now;hud(st,mine);mini(st,mine);if(window.MSND&&!(L&&(L.paused||L.talk)))MSND.ambient(st.E,st.H[mine]);if(!$("mapP").hidden)mapDraw();}
 }
 function affHTML(c,h){
   var S=K.SP[c.key];if(S&&S.rd&&!c.fit&&!c.aff)return '<span class="aff off">'+esc(K.ROLE[S.role].n.replace(" 특화","").replace("·지원","")+" 고양이가 들면 "+S.rd.replace(/^[^:]*: /,""))+'</span>';
@@ -407,21 +417,33 @@ function cardHTML(id,h,i){
   var lv=c.kind==="x"?"":c.kind==="c"?(c.hid?"숨은 조합!":"조합!"):c.isNew?"새로 배움":"Lv "+c.lv+(c.lv>=c.max?" (최대)":"");
   return '<button data-card="'+esc(id)+'" class="k-'+c.kind+(c.hid?" hid":"")+'"'+(T?' style="--tc:'+T.c+'"':'')+'>'+(T?'<span class="tier">'+T.n+'</span>':'')+'<span class="ic">'+ic+'</span><b>'+esc(c.n)+'</b><span class="lv'+(c.isNew&&c.kind!=="c"?" nw":"")+'">'+lv+'</span><small>'+esc(c.d)+'</small>'+affHTML(c,h)+'<kbd>'+(i+1)+'</kbd></button>';
 }
-function hud(st,mine){
+var hSpK="",hmK="";
+/* 내 마법 칸: 고양이 칸 수만큼 고정, 빈 칸은 점선. 맨 앞은 기본 마법탄(칸 아님) */
+function slotsHTML(h){
+  var c=CATS[h.cat]||CATS[0],n=c.slots||K.MAXW,ks=Object.keys(h.W),el=K.EL[c.el],o='<span class="sl base" title="기본 마법탄 (칸 안 차지)" style="--tc:'+el.c+'"><i>'+el.ic+'</i><em>기본</em></span><span class="slSep"></span>';
+  for(var i=0;i<n;i++){var k=ks[i];
+    if(!k){o+='<span class="sl empty" title="빈 칸"><i>+</i></span>';continue;}
+    var S=K.SP[k],T=K.TIER[S.tier],mx=K.MAXLV[S.tier],lv=h.W[k],af=K.isAff(c,k),ft=K.roleFit(c,k);
+    o+='<span class="sl'+(af?" af":"")+'" style="--tc:'+T.c+'" title="'+esc(S.n+" · "+T.n+" Lv"+lv+(af?" · 잘 맞음":"")+(ft?" · 특화":""))+'"><i>'+MM.elTag(S.el)+'</i><em>'+esc(S.n)+'</em><u>'+(lv>=mx?"MAX":"Lv"+lv)+'</u>'+(af||ft?'<s>'+(af?"⭐":"")+(ft?"🎯":"")+'</s>':'')+'</span>';}
+  return o;
+}
+var lastHudSt=null;
+function hud(st,mine){lastHudSt=st;
   var left=st.end-st.t;
   var nar=innerWidth<520;
-  $("hMode").textContent=(G.phase==="over"?"끝":(nar?"⏳ ":"남은 시간 ")+fmt(left))+" · Lv "+st.tlv+(nar?" · 🎃":" · 쓰러뜨림 ")+st.kills+(mine<0&&G&&!G.solo?" · 관전 중":"");
+  var hm_='<span class="hmT'+(left<60&&G.phase!=="over"?" late":"")+'">'+(G.phase==="over"?"끝":"🌙 "+fmt(left))+'</span><span class="hmK" title="쓰러뜨린 몹">🎃 '+st.kills+'</span>'+(mine<0&&G&&!G.solo?'<span class="hmW">관전 중</span>':'');
+  if(hmK!==hm_){hmK=hm_;$("hMode").innerHTML=hm_;}$("xpLv").textContent="Lv "+st.tlv;
   $("xpBar").firstChild.style.width=Math.min(100,st.xp/st.need*100)+"%";$("xpTxt").textContent="사탕 "+st.xp+"/"+st.need;
   $("hChips").innerHTML=st.H.map(function(h,s){var p=G.g.P[s];return '<div class="chip'+(s===mine?" me":"")+(h.down?" down":"")+'" style="--c:'+V.COLS[s]+'"><span class="n">'+dnm(p.name,p.id)+' · '+esc(catNm(p.hero))+'</span><span class="hp"><i style="width:'+Math.max(0,h.hp/h.mhp*100)+'%"></i><em>'+(h.down?"쓰러짐":Math.ceil(Math.max(0,h.hp))+"/"+Math.round(h.mhp))+'</em></span></div>';}).join("");
   /* 내 마법 칸 */
   var hm=st.H[mine];
-  if(hm){var ws=Object.keys(hm.W).map(function(k){return spTag(k,"Lv"+hm.W[k]);}).join("");if($("hSp").innerHTML!==ws)$("hSp").innerHTML=ws;}
+  if(hm){var ws=slotsHTML(hm);if(hSpK!==ws){hSpK=ws;$("hSp").innerHTML=ws;}}
   /* 카드 */
   var h=hm,off=h&&!h.down&&G.phase==="play"?h.offer:null,key=off?off.join(",")+"|"+h.pend:"";
   if(key&&key===L.picked)off=null;
   if(!off){$("cards").hidden=true;cardKey="";document.body.classList.remove("mgcards");}
   else if(key!==cardKey){cardKey=key;
-    $("cTitle").textContent="레벨 업! 배울 마법을 하나 골라요"+(h.pend>1?" ("+h.pend+"번 남음)":"")+(G.solo?"":" · 판은 계속 흘러가요");
+    $("cTitle").textContent=(h.spq>0?"🎃 새 라운드! 마법 3개 중 하나를 골라요":"레벨 업! 배울 마법을 하나 골라요")+(h.pend>1?" ("+h.pend+"번 남음)":"")+(G.solo?"":" · 판은 계속 흘러가요");
     $("cList").innerHTML=off.map(function(id,i){return cardHTML(id,h,i);}).join("");
     $("cards").hidden=false;$("fHint").hidden=true;document.body.classList.add("mgcards");SND.sfx("good");
   }
@@ -516,13 +538,14 @@ document.addEventListener("visibilitychange",function(){if(document.hidden)autoP
 var sndBefore=null;
 function pauseShow(on){
   $("pauseP").hidden=!on;document.body.classList.toggle("mgpause",!!on);
-  if(on){if(sndBefore==null){sndBefore=SND.mode();if(sndBefore!==0&&SND.setMode)SND.setMode(0);}}
+  if(on&&G&&G.g){var c=CATS[(G.g.P[myPi()]||{}).hero]||CATS[0];$("pzPic").innerHTML=window.MSTORY?MSTORY.face(c.look,"z",84):"";}
+  if(on){if(sndBefore==null){sndBefore=SND.mode();if(sndBefore!==2&&SND.setMode)SND.setMode(2);}}
   else if(sndBefore!=null){if(SND.setMode)SND.setMode(sndBefore);sndBefore=null;sndLabel();}
 }
-function togglePause(){if(!L||!G||!G.solo)return;L.paused=!L.paused;$("bPause").textContent=L.paused?"이어서":"멈춤";pauseShow(L.paused);}
+function togglePause(){if(!L||!G||!G.solo)return;L.paused=!L.paused;$("bPause").innerHTML=L.paused?"<i>▶</i><span>이어서</span>":"<i>⏸</i><span>멈춤</span>";pauseShow(L.paused);}
 /* 조합식(도감): 언제든 열기. 혼자 하기는 여는 동안 멈춤 */
 function dexOpen(){
-  $("dexP").hidden=false;$("dexB").innerHTML=MM.dexHTML();
+  $("dexP").hidden=false;var hw=L&&lastHudSt?lastHudSt.H[myPi()]:null;$("dexB").innerHTML=MM.dexHTML(hw?hw.W:null);
   if(L&&G&&G.solo)L.dex=true;
 }
 function dexClose(){$("dexP").hidden=true;if(L)L.dex=false;}
