@@ -261,7 +261,7 @@ function finish(){
 function showPick(){
   var R=my.R;if(!R.ch) return;
   $("pkTitle").textContent=Math.floor(R.x/RN.UPG_EVERY)*RN.UPG_EVERY+"m 배달 완료! 강화 하나를 골라요";
-  $("pkList").innerHTML=R.ch.map(function(k,i){var u=RN.UPG[k],lv=R.up[k]||0;return '<button class="pkC" data-i="'+i+'"><b>'+u.n+(lv?' <small>Lv'+(lv+1)+'</small>':"")+'</b><span>'+u.d+'</span><kbd>'+(i+1)+'</kbd></button>';}).join("");
+  $("pkList").innerHTML=R.ch.map(function(k,i){var u=RN.UPG[k],lv=R.up[k]||0;return '<button class="pkC" data-i="'+i+'">'+(HAS?'<img class="pkI" src="'+HAS+'icon/'+k+'.webp'+HAV+'" alt="" onerror="this.remove()">':'')+'<b>'+u.n+(lv?' <small>Lv'+(lv+1)+'</small>':"")+'</b><span>'+u.d+'</span><kbd>'+(i+1)+'</kbd></button>';}).join("");
   $("pkNote").textContent=G.solo?"고르는 동안은 멈춰 있어요":"고르는 동안 내 달리기만 멈춰요 · 12초 지나면 첫째 것으로";
   $("pick").hidden=false;
 }
@@ -401,7 +401,8 @@ var SHOP={tab:"char",sel:{},eq:Object.assign({},BASEL,JSON.parse(store("hl-look"
 function known(t,k){return CAT[t].list.some(function(x){return x[0]===k;});}
 function apply(o){HV.setChar(o.char);HV.setLook(o.hat,o.bag);HV.setField(o.field);}
 function myLook(){apply(SHOP.eq);}
-function swatch(t,k){if(t==="char")return k==="deer"?"radial-gradient(circle at 40% 40%,#c08a58 0 30%,#9a6a42 31% 60%,#b8323a 61%)":"radial-gradient(circle at 40% 40%,#f7f7f2 0 30%,#1f2b45 31%)";if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":HV.HATS[k][1];if(t==="bag")return HV.BAGS[k][1];var f=HV.FIELDS[k];return "linear-gradient("+f.sky[0]+","+f.sky[2]+" 55%,"+f.snow+" 56%,"+f.ice[0]+")";}
+var HAS=/[?&]noassets/.test(location.search)?"":"../assets/hills/",HAV="?v=1220-hla";   /* 캐릭터 얼굴 그림(assets/hills/face), 못 받으면 색 동그라미 */
+function swatch(t,k){if(t==="char")return (HAS?"url("+HAS+"face/"+k+".webp"+HAV+") center/cover,":"")+(k==="deer"?"radial-gradient(circle at 40% 40%,#c08a58 0 30%,#9a6a42 31% 60%,#b8323a 61%)":"radial-gradient(circle at 40% 40%,#f7f7f2 0 30%,#1f2b45 31%)");if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":HV.HATS[k][1];if(t==="bag")return HV.BAGS[k][1];var f=HV.FIELDS[k];return "linear-gradient("+f.sky[0]+","+f.sky[2]+" 55%,"+f.snow+" 56%,"+f.ice[0]+")";}
 function lookPaint(){
   Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===SHOP.tab);});
   var t=SHOP.tab,sel=SHOP.sel[t];
