@@ -399,6 +399,9 @@ function spawn(R,dt){
   /* 둘러싸기 물결: 1분마다 한 번 꼬마 몹이 둥글게 */
   if(t>45&&Math.floor(t/60)!==Math.floor((t-dt)/60)){var h=live[0],kk=mx[0];for(var i=0;i<14&&R.E.length<MAXE;i++){var a=i/14*TAU,re=mkFoe(R,kk,h.x+Math.cos(a)*13,h.y+Math.sin(a)*13,hpm);clampMap(re);R.E.push(re);}R.ev.push({k:"ring"});}
   [1/3,2/3].forEach(function(f,i){var at=Math.floor(R.end*f);if(t>=at&&!R.elites[i]){R.elites[i]=1;put(R,"e",live[0],hpm);R.ev.push({k:"elite"});}});
+  /* 라운드: 판을 5토막으로 나눠, 새 토막마다 모두에게 "마법 3개 중 하나 고르기" */
+  var rn=Math.min(5,1+Math.floor(t/(R.end/5)));
+  if(rn>(R.rnd||1)){R.rnd=rn;R.ev.push({k:"round",n:rn});R.H.forEach(function(h){if(h.gone)return;h.spq=(h.spq||0)+1;h.pend++;if(!h.offer)h.offer=offer(R,h);});}
   if(!R.boss&&t>=R.end-90){R.boss=true;put(R,MAPS[R.map].boss,live[0],D.hp*(1+.5*(np-1)));R.ev.push({k:"bossin",b:MAPS[R.map].boss});}
 }
 function put(R,k,h,hpm){var a=rnd(R)*TAU,d=15+rnd(R)*3,e=mkFoe(R,k,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,hpm);clampMap(e);R.E.push(e);}
@@ -681,7 +684,7 @@ function cast(R,h,s,dt){
         for(n=0;n<o.n;n++){q=c2[Math.floor(rnd(R)*c2.length)];R.Z.push({x:q.x,y:q.y,r:o.r,dps:o.dps,life:o.life,max:o.life,tick:0,s:s,sp:k,o:{frz:o.frz,pois:o.pois}});}
         h.cd[k]=cd;break;
     }
-    if(o.windHeal&&cd>.5&&h.cd[k]>=cd*.99)healNear(R,h,4.5,o.windHeal);
+    if(cd>.05&&h.cd[k]>=cd*.99){R.ev.push({k:"cast",s:s,sp:k});if(o.windHeal&&cd>.5)healNear(R,h,4.5,o.windHeal);}
   });
 }
 function healNear(R,h,r,v){R.H.forEach(function(o){if(o.down||o.gone)return;if(o===h||Math.hypot(o.x-h.x,o.y-h.y)<r)o.hp=Math.min(o.mhp,o.hp+v);});}
@@ -729,8 +732,21 @@ function combos(h){
   });
   return out;
 }
+/* 라운드 마법 고르기: 칸이 남으면 새 마법 위주, 칸이 다 찼으면 가진 마법 올리기·조합 */
+function spellOffer(R,h,ncard){
+  var nw=Object.keys(h.W).length,MW=cat(h).slots||MAXW,nu=[],upg=[],out=[],cb=combos(h);
+  if(nw<MW)Object.keys(SP).forEach(function(k){if((SP[k].role?!SP[k].hid&&SP[k].tier===1:SP[k].tier===0&&!SP[k].base)&&!h.W[k])nu.push("w:"+k);});
+  Object.keys(h.W).forEach(function(k){if(h.W[k]<MAXLV[SP[k].tier])upg.push("w:"+k);});
+  if(cb.length)out.push(cb[Math.floor(rnd(R)*cb.length)]);
+  var src=nu.length?nu:upg;
+  while(out.length<ncard&&src.length)out.push(src.splice(Math.floor(rnd(R)*src.length),1)[0]);
+  while(out.length<ncard&&upg.length){var u=upg.splice(Math.floor(rnd(R)*upg.length),1)[0];if(out.indexOf(u)<0)out.push(u);}
+  if(out.length&&out.length<ncard)out.push("x:gold");
+  return out;
+}
 function offer(R,h){
   var pool=[],nw=Object.keys(h.W).length,MW=cat(h).slots||MAXW,np=Object.keys(h.Ps).length,ncard=cat(h).cards||3;
+  if(h.spq>0){var sp=spellOffer(R,h,ncard);if(sp.length)return sp;}
   Object.keys(h.W).forEach(function(k){if(h.W[k]<MAXLV[SP[k].tier])pool.push("w:"+k);});
   if(nw<MW)Object.keys(SP).forEach(function(k){if((SP[k].role?!SP[k].hid&&SP[k].tier===1:SP[k].tier===0&&!SP[k].base)&&!h.W[k])pool.push("w:"+k);});
   Object.keys(PASS).forEach(function(k){var l=h.Ps[k]||0;if(l?l<PASS[k].max:np<MAXPS)pool.push("p:"+k);});
@@ -753,6 +769,7 @@ function pick(R,s,id){
   else if(p[0]==="p"){h.Ps[p[1]]=(h.Ps[p[1]]||0)+1;if(p[1]==="vigor"){h.mhp+=20;h.hp+=20;}}
   else if(p[1]==="heal")h.hp=Math.min(h.mhp,h.hp+h.mhp*.3);
   else if(p[1]==="gold")h.bonus=(h.bonus||0)+25;
+  if(h.spq>0)h.spq--;
   h.pend--;h.offer=h.pend>0?offer(R,h):null;
   return true;
 }
