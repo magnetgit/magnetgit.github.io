@@ -27,6 +27,7 @@ var PROF={
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
+  mage:{props:false},   /* 끝없는 들판을 걸어 다니는 게임이라 한자리에 서 있는 소품은 두지 않음(바닥·하늘·효과만) */
   lounge:{no3d:true}   /* 라운지 첫 화면은 3D 대신 원래 테마 그림(yacht/theme.js 장면)을 씀: loungeth.js */
 };
 var PF=PROF[GAME]||{};

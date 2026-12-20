@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>견습 마법사의 할로윈 밤 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
+<link rel="stylesheet" href="mage.css?v=1220-mg2">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>견습 마법사의 할로윈 밤</h1>
+    <p class="sub">심술 마녀가 마법학교 호박밭에 장난 주문을 걸었어요. 동물 견습생이 되어 저절로 나가는 마법으로 몰려오는 호박 꼬마·박쥐·유령을 막고, 사탕을 모아 새 마법을 배우며 새벽까지 버텨요. 혼자 또는 2~4명이 힘을 모아요.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기</button>
+    <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <h2>내 견습생</h2>
+    <div class="seg" id="oHero"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 견습생 넣기</button>
+      <h2>버틸 시간</h2>
+      <div class="seg" id="oMin"><button data-v="5">5분</button><button data-v="10">10분</button></div>
+      <h2>난이도</h2>
+      <div class="seg" id="oLv"><button data-v="1">쉬움</button><button data-v="2">보통</button><button data-v="3">어려움</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bPause" class="btn sm ghost">멈춤</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="xpBar"><i></i><span id="xpTxt"></span></div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="labels"></div>
+  <div id="toast"></div>
+  <div id="stick" hidden><i></i></div>
+  <div id="cards" hidden><h2 id="cTitle">레벨 업! 배울 마법을 하나 골라요</h2><div id="cList"></div></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div id="fHint" hidden>화면을 <b>누른 채 끌면</b> 그쪽으로 걸어가요. 마법은 저절로 나가요</div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="robe">망토·모자</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">망토 색은 같이 하는 사람 모두에게 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="1220-mg";</script>
+<script src="engine.js?v=1220-mg2"></script>
+<script src="../g3kit/net.js?v=1218-nofind"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1218-qm"></script>
+<script src="../g3kit/snd.js?v=1208-0217"></script>
+<script src="bgm.js?v=1220-mg1"></script>
+<script src="../g3kit/stickers.js?v=1208-0217"></script>
+<script src="../g3kit/deco.js?v=1217-ttl2"></script>
+<script src="../g3kit/chat.js?v=1218-inv"></script>
+<script src="../g3kit/gpu.js?v=1220-mage"></script>
+<script src="view.js?v=1220-mg2"></script>
+<script src="game.js?v=1220-mg2"></script>
+<script src="../g3kit/acct.js?v=1220-mage"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"mage",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script src="../g3kit/how.js?v=1220-mage"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"mage"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1220-news29"></script>
+</body>
+</html>
