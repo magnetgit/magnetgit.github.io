@@ -242,6 +242,7 @@ function rtStart(){
   if(room&&room.isHost()){L.R=K.newRun(G.g.P,{min:G.g.min,lv:G.g.lv,map:G.g.map||0,ff:!!G.g.ff,seed:+G.gid%2147483647});}
   else if(mine>=0){var a=mine/Math.max(1,G.g.P.length)*Math.PI*2;L.my={x:Math.cos(a)*1.2,y:Math.sin(a)*1.2,fx:0,fy:1};}
   demoStop();V.idle=false;V.jump();talkQ=[];gainHTML="";
+  if(window.MSND&&G&&G.g){var mp_=myPi();if(mp_>=0)MSND.prep(G.g.P[mp_].hero);}
   if(matchMedia("(pointer:fine)").matches)$("fHint").innerHTML="<b>W A S D</b>·<b>화살표 키</b>로 걸어요(끌어도 돼요). 마법은 저절로 나가요"+(G.solo?" · <b>Esc</b>·<b>P</b> 멈춤":"");
   $("fHint").hidden=mine<0;setTimeout(function(){$("fHint").hidden=true;},7000);
   $("bPause").hidden=!G.solo;$("mini").hidden=false;$("bPing").hidden=G.solo||G.g.P.length<2;$("pingW").hidden=true;$("mapP").hidden=true;
