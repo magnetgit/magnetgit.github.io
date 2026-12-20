@@ -1,0 +1,74 @@
+/* 견습 마법사의 할로윈 밤: 밤하늘 보라 + 호박 주황 */
+:root{--acc:#ff9b3d;--acc-ink:#2a1203;--bg:#141024;--panel:rgba(24,18,42,.94)}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#play{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#120c22f2,#120c22b0 80%,#120c2200);pointer-events:auto}
+#hud .bar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);min-height:36px}
+.grow{flex:1}
+#hMode{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink);font-weight:700}
+/* 사탕(경험치) 막대 */
+#xpBar{position:relative;height:14px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:2px}
+#xpBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff8fb8,#ffcf5a);border-radius:999px;transition:width .25s}
+#xpBar span{position:relative;display:block;text-align:center;font-size:10px;line-height:14px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+/* 견습생 칩: 이름 + 체력 */
+.chips{display:flex;align-items:stretch;justify-content:center;gap:5px;margin-top:5px;flex-wrap:wrap}
+.chip{flex:1 1 0;max-width:200px;min-width:0;border:1px solid var(--line);background:rgba(28,20,48,.9);border-radius:10px;padding:3px 8px;display:flex;flex-direction:column;gap:2px;border-left:4px solid var(--c)}
+.chip .n{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.me .n{color:var(--ink);font-weight:700}
+.chip .hp{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.chip .hp i{display:block;height:100%;background:#7fe08a;transition:width .2s}
+.chip.down{opacity:.6}.chip.down .hp i{background:#d96a6a}
+/* 이름표(머리 위) */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels .lb{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000;display:flex;flex-direction:column;align-items:center;gap:2px}
+#labels .lb .hp{width:38px;height:5px;border-radius:9px;background:rgba(0,0,0,.5);overflow:hidden}#labels .lb .hp i{display:block;height:100%;background:#7fe08a}
+#labels .lb.down .hp i{background:#ffcf5a}
+#toast{position:absolute;left:50%;top:34%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;font-size:24px;font-weight:800;padding:8px 20px;border-radius:14px;background:rgba(24,14,40,.88);color:#ffe7c4;opacity:0;transition:opacity .4s;pointer-events:none}
+#toast.on{opacity:1}#toast.on.good{color:#ffd57a}#toast.on.bad{color:#ffb0a6}
+/* 끌기 손잡이 */
+#stick{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,190,120,.45);border:2px solid rgba(255,220,170,.7)}
+/* 레벨 업 카드 */
+#cards{position:absolute;left:0;right:0;bottom:0;padding:10px 10px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#120c2200,#120c22e6 18%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+#cards h2{margin:0;color:#ffd57a;font-size:15px;text-align:center}
+#cList{display:flex;gap:8px;width:min(720px,100%)}
+#cList button{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:14px;background:#221838;color:inherit;font:inherit;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;cursor:pointer}
+#cList button:hover{border-color:var(--acc)}
+#cList .ic{font-size:26px;line-height:1}
+#cList b{font-size:14px}#cList small{font-size:11px;color:var(--dim);line-height:1.35}
+#cList .lv{font-size:11px;font-weight:700;color:var(--acc)}#cList .nw{color:#7fe0c4}
+#cList .k-p{background:#1c2238}#cList .k-x{background:#2a1c2a}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:6px 12px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}
+#fTurn{font-size:15px;font-weight:700;text-align:center;min-height:20px;text-shadow:0 1px 4px #000}
+#fHint{font-size:13px;color:var(--dim);background:rgba(24,14,40,.8);border-radius:10px;padding:5px 12px;text-align:center}
+#fHint b{color:var(--ink)}
+/* 대기실·혼자 하기 창의 견습생 고르기 */
+.heroes{display:flex;gap:6px}
+.heroes button,#oHero button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}
+.heroes small,#oHero small{font-size:10px;opacity:.75;font-weight:400}
+.sheet td.hk{font-size:12px;color:var(--dim)}
+/* 꾸미기 */
+#look{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look[hidden]{display:none}#look>*{pointer-events:auto}
+.lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#120c22e6,#120c2200)}
+.lkTop b{font-size:16px}.lkTop .dim{flex:1;font-size:12px;min-width:0}
+.lkSheet{background:#1d1533;border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.lkTabs{display:flex;gap:6px}
+.lkTabs button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;min-height:40px}
+.lkTabs button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.lkList{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lkList button{flex:0 0 auto;width:92px;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#150f26;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lkList button.on{border-color:var(--acc)}
+.lkList i{width:46px;height:46px;border-radius:50%;display:block}
+.lkList small{opacity:.65;font-size:10px}
+.lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}
+.lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+body.playing #g3cBtn{bottom:calc(64px + env(safe-area-inset-bottom))}
+@media (max-height:520px){body.playing #g3cBtn{right:auto;left:10px;bottom:30px}}
+.lkTop{padding-top:calc(24px + env(safe-area-inset-top))}.lkTop .dim{font-size:11px;line-height:1.3}
+@media (max-height:520px){#cards{padding-top:4px}#cList button{padding:6px}#cList .ic{font-size:20px}#cList small{display:none}#hud .bar{min-height:30px}#toast{font-size:19px}.chip{padding:2px 6px}}
+@media (max-width:420px){#cList{gap:5px}#cList button{padding:8px 4px}#cList b{font-size:12px}#cList small{font-size:10px}}
+#hud .bar .btn{white-space:nowrap}
+@media (max-width:480px){#hud .bar .btn{padding-left:9px;padding-right:9px}#hMode{font-size:12px}}
+body.mgcards #g3cBtn,body.mgcards #g3cFloat,body.mgcards #foot{display:none}
+#room .panel>*,#rHost>*,#modal .seg{flex-shrink:0}
