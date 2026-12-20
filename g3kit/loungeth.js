@@ -5,6 +5,7 @@
    - 테마가 없으면 지금 라운지 그대로(아무 파일도 더 받지 않음). 내 화면에서만 보입니다.
    - 장면 그림은 초당 30장 이하, 탭을 숨기면 멈춤, 움직임 줄이기를 켜면 한 장만(요트 theme.js 의 규칙 그대로).
    테마 이름(장착·미리보기 주소)은 theme3d.js 가 정하고, 라운지에서는 3D 를 그리지 않습니다(PROF.lounge.no3d).
+   - 테마 이름을 정하는 theme3d.js 는 저장된 테마가 없으면 첫 화면을 다 그린 뒤에 불러옵니다(첫 로딩 줄이기, 12-18).
    쓰는 법: 라운지 페이지에 이 파일만 넣으면 됩니다. 이 파일이 theme3d.js 와 yacht/theme.js 를 불러옵니다. */
 (function(){
 "use strict";
@@ -63,8 +64,17 @@ addEventListener("resize",function(){setTimeout(check,0);});
 addEventListener("g3theme",function(){setTimeout(check,60);});
 window.G3LTH={check:check};
 /* 테마 이름 정하기(3D 게임과 같은 파일) */
-if(!document.getElementById("g3th3dJs")&&me){
+/* 이 기기에 장착 테마가 저장돼 있으면 바로, 아니면 첫 화면을 다 그린 뒤 한가할 때 불러옴(첫 로딩에서 약 38KB 덜 받음) */
+function th3d(){
+  if(document.getElementById("g3th3dJs")||!me)return;
   var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/loungeth\.js.*$/,"theme3d.js?v=1218-sig-live");
   s.onload=function(){setTimeout(check,30);};document.head.appendChild(s);
+}
+var saved="";try{saved=localStorage.getItem("g3-th3d")||"";}catch(e){}
+if(saved||/[?&]theme=/.test(location.search))th3d();
+else{
+  var idle=function(){(window.requestIdleCallback||function(f){setTimeout(f,300);})(th3d,{timeout:2500});};
+  if(document.readyState==="complete")idle();else addEventListener("load",idle);
+  addEventListener("g3theme",th3d);   /* 그 사이 상점에서 장착하면 바로 */
 }
 })();
