@@ -88,7 +88,8 @@ function candyGeo(){return merge([{g:S(.13,10,8),c:"#ffffff"},{g:K(.09,.12,6),m:
 function starGeo(){return merge([{g:new T.OctahedronGeometry(.2,0),c:"#ffe27a"}]);}
 
 /* ── 동물 견습생 하나 (Group). 몸 색 = 털, 망토·모자 = 겉모습 ── */
-function heroMesh(kind,look){
+function heroMesh(kind,look,cat){
+  if(cat!=null&&CATG[cat])return catMesh(cat,look);
   var d=HEROES[kind]||HEROES[0],L=ROBES[look]||ROBES.classic,robe=L.robe||d.robe,hat=L.hat||d.hat,trim=L.trim||d.trim;
   var P=[
     {g:K(.38,.7,14),m:M(0,.36,0),c:robe},                                  /* 망토 */
@@ -117,8 +118,8 @@ function heroMesh(kind,look){
 }
 /* 걷기 움직임: 뼈대 없이 꼭짓점 셰이더로. 발(아래 15%)은 번갈아 앞뒤로 딛고 들리고, 몸은 좌우로 살짝 기울고,
    머리는 걸음에 맞춰 통통, 쉴 때는 숨쉬듯 아주 조금. 맞았을 때는 잠깐 납작해짐. 꼭짓점 몇천 개라 GPU 부담 없음 */
-function walkMat(m){
-  var U={uPh:{value:0},uMv:{value:0},uBr:{value:0},uHit:{value:0}};
+function walkMat(m,U0){
+  var U=U0||{uPh:{value:0},uMv:{value:0},uBr:{value:0},uHit:{value:0}};
   m.onBeforeCompile=function(sh){Object.assign(sh.uniforms,U);
     sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nuniform float uPh,uMv,uBr,uHit;").replace("#include <begin_vertex>",[
       "#include <begin_vertex>",
@@ -133,12 +134,47 @@ function walkMat(m){
   m.customProgramCacheKey=function(){return "mgwalk";};
   return U;
 }
+/* 고양이 8종 모델(assets/mage/3d/cat0~7.glb): 털 그림 한 장 + 모자(본체·띠·금 버클)·단안경·앞머리 같은 색 부품.
+   부품마다 재질은 따로지만 걷기 셰이더 값(U)은 하나를 같이 씀. 상점 망토 색: 털 그림의 망토는 heroMap 과 같은 방식으로, 모자 본체는 색을 그대로 바꿈 */
+var CATG={};
+function catMesh(cat,look){
+  var C=CATG[cat],L=ROBES[look]||ROBES.classic,g=new T.Group(),U={uPh:{value:0},uMv:{value:0},uBr:{value:0},uHit:{value:0}},main=null;
+  C.parts.forEach(function(q){
+    var m;
+    if(q.map){m=new T.MeshStandardMaterial({map:catMap(cat,look),roughness:.75});}
+    else{m=new T.MeshStandardMaterial({color:q.col.clone(),roughness:q.rough,metalness:q.metal});
+      if(q.name==="hat"&&L.hat)m.color.set(L.robe||L.hat);if(q.name==="band"&&L.hat)m.color.set(L.hat);}
+    walkMat(m,U);var me=new T.Mesh(q.g,m);me.userData.sharedGeo=true;if(q.map&&!main)main=me;g.add(me);
+  });
+  if(!main)main=g.children[0];
+  var ring=new T.Mesh(new T.RingGeometry(.55,.68,28),new T.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
+  g.userData={kind:"c"+cat,look:look,mesh:main,ring:ring,gen:heroGen,an:U,ph:0,mv:0,ry:0,px:null,py:0};
+  return g;
+}
+function catMap(cat,look){
+  var key="c"+cat+":"+look;if(robeTex[key])return robeTex[key];
+  var C=CATG[cat];GLB["c"+cat]={map:C.map,img:C.img};
+  var t=heroMapOf("c"+cat,look,"cat");return t;
+}
+function loadCats(gl){
+  for(var i=0;i<8;i++)(function(i){
+    gl.load(AS+"3d/cat"+i+".glb"+AV,function(r){
+      var parts=[],map=null,img=null;
+      r.scene.updateMatrixWorld(true);
+      r.scene.traverse(function(o){if(!o.isMesh)return;var gm=o.geometry.clone();gm.applyMatrix4(o.matrixWorld);var mt=o.material||{};
+        if(mt.map){map=mt.map;map.colorSpace=T.SRGBColorSpace;map.anisotropy=G3GPU.soft?1:4;img=map.image;}
+        parts.push({g:gm,map:!!mt.map,name:(mt.name||"").toLowerCase(),col:mt.color?mt.color.clone():new T.Color(1,1,1),rough:mt.roughness!=null?mt.roughness:.7,metal:mt.metalness||0});});
+      if(!parts.length)return;
+      CATG[i]={parts:parts,map:map,img:img};heroGen++;
+    },undefined,function(){});
+  })(i);
+}
 function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.sharedGeo)o.geometry.dispose();if(o.material)o.material.dispose();});}
 
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1220-mga",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-mgc",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 var GLBN={a:"pumpkin",b:"bat",c:"scarecrow",e:"ghost",z:"witch",lantern:"lantern",tree:"tree",cat:"cat",owl:"owl",fox:"fox"};
 /* 견습생 망토 바꿔 입히기: 모델 그림에서 망토·모자 색(색상각 h ± w, 밝기 lmax 이하)만 골라 새 색으로 칠함 */
 var ROBEHUE={cat:{h:278,w:26,lmax:.62},owl:{h:165,w:24,lmax:.55},fox:{h:352,w:16,lmax:.42}};
@@ -146,6 +182,7 @@ function loadAssets(){
   if(NOAS)return;
   import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
     var gl=new m.GLTFLoader();
+    loadCats(gl);
     Object.keys(GLBN).forEach(function(k){
       gl.load(AS+"3d/"+GLBN[k]+".glb"+AV,function(r){
         var mesh=null;r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh)return;
@@ -172,12 +209,13 @@ function useGLB(k){
 }
 var robeTex={};
 function hexHsl(c){var x=new T.Color(c),o={};x.getHSL(o);return o;}
-function heroMap(kind,look){
+function heroMap(kind,look){return heroMapOf(kind,look,kind);}
+function heroMapOf(kind,look,hk){
   var key=kind+":"+look;if(robeTex[key])return robeTex[key];
   var G=GLB[kind],L=ROBES[look]||ROBES.classic;
   if(!L.robe||!G.img){robeTex[key]=G.map;return G.map;}
   var img=G.img,w=img.width,h=img.height,c=canvas(w,h),x=c.getContext("2d");x.drawImage(img,0,0);
-  var d=x.getImageData(0,0,w,h),p=d.data,R=ROBEHUE[kind],to=hexHsl(L.robe),base=hexHsl(HEROES.filter(function(q){return q.k===kind;})[0].robe),col=new T.Color(),hs={};
+  var d=x.getImageData(0,0,w,h),p=d.data,R=ROBEHUE[hk],to=hexHsl(L.robe),base=hexHsl(HEROES.filter(function(q){return q.k===hk;})[0].robe),col=new T.Color(),hs={};
   for(var i=0;i<p.length;i+=4){
     col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255,T.LinearSRGBColorSpace);col.getHSL(hs,T.LinearSRGBColorSpace);   /* 그림 값 그대로(sRGB) 비교 */
     var dh=Math.abs(hs.h*360-R.h);if(dh>180)dh=360-dh;
@@ -311,7 +349,8 @@ function draw(now,dt){
   /* 견습생 */
   st.H.forEach(function(h,s){
     var g=heroes[s];
-    if(!g||g.userData.kind!==h.hk||g.userData.look!==(h.look||"classic")||g.userData.gen!==heroGen){if(g){scene.remove(g);disposeGroup(g);}g=heroes[s]=heroMesh(h.hk,h.look||"classic");scene.add(g);}
+    var hkey=h.cat!=null&&CATG[h.cat]?"c"+h.cat:h.hk;
+    if(!g||g.userData.kind!==hkey||g.userData.look!==(h.look||"classic")||g.userData.gen!==heroGen){if(g){scene.remove(g);disposeGroup(g);}g=heroes[s]=heroMesh(h.hk,h.look||"classic",h.cat);scene.add(g);}
     g.visible=!h.gone;if(h.gone)return;
     var u0=g.userData,ang=Math.atan2(h.fx,-h.fy);   /* 앞(+z 모양)을 움직이는 쪽으로 */
     if(u0.an){                               /* 모델: 실제 움직인 거리만큼 걸음, 몸은 천천히 돌아섬 */
@@ -326,7 +365,7 @@ function draw(now,dt){
     if(h.down)g.position.y=.3;
     var u=g.userData;u.ring.material.opacity=h.down?.35+.25*Math.min(1,(h.rev||0)/3):0;
     /* 무적 시간: 깜빡이지 않고 반투명으로만 */
-    u.mesh.material.transparent=h.inv>0;u.mesh.material.opacity=h.inv>0?.6:1;
+    g.traverse(function(o){if(o.isMesh&&o!==u.ring){o.material.transparent=h.inv>0;o.material.opacity=h.inv>0?.6:1;}});
     if(ns<700)setI(shadowI,ns++,h.x,0,h.y,0,1.1);
   });
   for(i=st.H.length;i<heroes.length;i++)if(heroes[i])heroes[i].visible=false;
