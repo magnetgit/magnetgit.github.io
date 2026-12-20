@@ -104,15 +104,34 @@ function heroMesh(kind,look){
   else P.push({g:K(.11,.3,4),m:M(-.2,1.14,0,0,0,.25),c:d.col},{g:K(.11,.3,4),m:M(.2,1.14,0,0,0,-.25),c:d.col},{g:S(.12,10,8),m:M(0,.82,.24,0,0,0,1,.8,1),c:"#fbe6d0"},{g:S(.04,6,4),m:M(0,.84,.36),c:"#1b1420"},
     {g:S(.16,10,8),m:M(0,.3,-.4,.5,0,0,.8,.8,2.2),c:d.col},{g:S(.09,8,6),m:M(0,.12,-.72),c:"#fbe6d0"});
   var g=new T.Group(),mesh;
-  if(GLB[d.k]){mesh=new T.Mesh(GLB[d.k].g,new T.MeshStandardMaterial({map:heroMap(d.k,look),roughness:.75}));mesh.userData.sharedGeo=true;}
+  var AN=null;
+  if(GLB[d.k]){mesh=new T.Mesh(GLB[d.k].g,new T.MeshStandardMaterial({map:heroMap(d.k,look),roughness:.75}));mesh.userData.sharedGeo=true;AN=walkMat(mesh.material);}
   else mesh=new T.Mesh(merge(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.7}));
   g.add(mesh);
   /* 별빛 망토: 작은 별 몇 개를 망토에 박음(움직이지 않음) */
   if(L.stars){var r=rng(7);for(var i=0;i<7;i++){var a=r()*Math.PI*2,y=.12+r()*.45,rr=.38*(1-y/.7)+.02;var s=new T.Mesh(new T.OctahedronGeometry(.035,0),new T.MeshBasicMaterial({color:0xffe27a}));s.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);g.add(s);}}
   /* 쓰러졌을 때 보이는 고리 */
   var ring=new T.Mesh(new T.RingGeometry(.55,.68,28),new T.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
-  g.userData={kind:kind,look:look,mesh:mesh,ring:ring,gen:heroGen};
+  g.userData={kind:kind,look:look,mesh:mesh,ring:ring,gen:heroGen,an:AN,ph:0,mv:0,ry:0,px:null,py:0};
   return g;
+}
+/* 걷기 움직임: 뼈대 없이 꼭짓점 셰이더로. 발(아래 15%)은 번갈아 앞뒤로 딛고 들리고, 몸은 좌우로 살짝 기울고,
+   머리는 걸음에 맞춰 통통, 쉴 때는 숨쉬듯 아주 조금. 맞았을 때는 잠깐 납작해짐. 꼭짓점 몇천 개라 GPU 부담 없음 */
+function walkMat(m){
+  var U={uPh:{value:0},uMv:{value:0},uBr:{value:0},uHit:{value:0}};
+  m.onBeforeCompile=function(sh){Object.assign(sh.uniforms,U);
+    sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nuniform float uPh,uMv,uBr,uHit;").replace("#include <begin_vertex>",[
+      "#include <begin_vertex>",
+      "float hN=clamp(position.y/1.7,0.,1.),sd=position.x>0.?1.:-1.;",
+      "float ft=1.-smoothstep(.05,.17,hN),hd=smoothstep(.42,.6,hN);",
+      "transformed.z+=ft*sd*sin(uPh)*.13*uMv;",
+      "transformed.y+=ft*max(0.,sd*cos(uPh))*.07*uMv;",
+      "transformed.x+=sin(uPh)*.05*uMv*position.y;",
+      "transformed.y+=hd*(abs(cos(uPh))*.035*uMv+uBr*.012);",
+      "transformed.z+=uMv*.06*hN*hN;",
+      "transformed.y*=1.-uHit*.14;transformed.xz*=1.+uHit*.08;"].join("\n"));};
+  m.customProgramCacheKey=function(){return "mgwalk";};
+  return U;
 }
 function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.sharedGeo)o.geometry.dispose();if(o.material)o.material.dispose();});}
 
@@ -294,10 +313,16 @@ function draw(now,dt){
     var g=heroes[s];
     if(!g||g.userData.kind!==h.hk||g.userData.look!==(h.look||"classic")||g.userData.gen!==heroGen){if(g){scene.remove(g);disposeGroup(g);}g=heroes[s]=heroMesh(h.hk,h.look||"classic");scene.add(g);}
     g.visible=!h.gone;if(h.gone)return;
-    var bob=h.down?0:Math.abs(Math.sin(t*9+s))*(h.mv?.08:.02);
-    g.position.set(h.x,bob,-h.y);
-    var ang=Math.atan2(h.fx,-h.fy);   /* 앞(+z 모양)을 움직이는 쪽으로 */
-    g.rotation.set(h.down?-Math.PI/2*.9:0,ang,0);
+    var u0=g.userData,ang=Math.atan2(h.fx,-h.fy);   /* 앞(+z 모양)을 움직이는 쪽으로 */
+    if(u0.an){                               /* 모델: 실제 움직인 거리만큼 걸음, 몸은 천천히 돌아섬 */
+      var dd=u0.px==null?0:Math.hypot(h.x-u0.px,h.y-u0.py);u0.px=h.x;u0.py=h.y;
+      var sp=dt>0?Math.min(1,dd/dt/4):0;u0.mv+=((h.down?0:sp>.08?1:0)-u0.mv)*Math.min(1,dt*10);
+      u0.ph+=dd*5.2+(u0.mv<.05?0:0);u0.an.uPh.value=u0.ph;u0.an.uMv.value=u0.mv;u0.an.uBr.value=Math.sin(t*2.4+s);
+      u0.an.uHit.value=Math.max(0,h.hurtT||0)/.35;
+      var da=Math.atan2(Math.sin(ang-u0.ry),Math.cos(ang-u0.ry));u0.ry+=da*Math.min(1,dt*12);ang=u0.ry;
+      g.position.set(h.x,h.down?0:Math.abs(Math.sin(u0.ph))*.04*u0.mv,-h.y);
+    }else{var bob=h.down?0:Math.abs(Math.sin(t*9+s))*(h.mv?.08:.02);g.position.set(h.x,bob,-h.y);}
+    g.rotation.set(h.down?-Math.PI/2*.9:(u0.an?-.38:0),ang,0);   /* 모델은 카메라 쪽으로 살짝 젖혀 모자 아래 얼굴이 보이게 */
     if(h.down)g.position.y=.3;
     var u=g.userData;u.ring.material.opacity=h.down?.35+.25*Math.min(1,(h.rev||0)/3):0;
     /* 무적 시간: 깜빡이지 않고 반투명으로만 */
