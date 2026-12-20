@@ -148,7 +148,7 @@ function el(){
     if(e.code==="Space"||e.code==="Enter"||e.code==="NumpadEnter"){e.preventDefault();next();}else if(e.code==="Escape"){end();}},true);
   return box;
 }
-var VNV="?v=1220-mgb";
+var VNV="?v=1221-mgd";
 function picFor(hk,e,look){
   var base="../assets/mage/vn/"+hk+"-",d=document.createElement("div");d.className="vnFace";d.innerHTML=face(look,e,200);
   if(window.MSTORY.noImg)return d;
@@ -162,7 +162,8 @@ function paint(){
   b.classList.toggle("nar",L.who==="N");b.classList.toggle("other",L.who!=="@"&&L.who!=="N");
   pic.innerHTML="";
   if(L.who==="@")pic.appendChild(picFor(cur.hk,L.e,cur.look));
-  else if(w&&w.ic)pic.innerHTML='<div class="vnIc">'+w.ic+'</div>';
+  else if(w&&w.ic){pic.innerHTML='<div class="vnIc">'+w.ic+'</div>';
+    if(/^z\d$/.test(L.who)&&!window.MSTORY.noImg){var im=new Image();im.alt="";im.className="vnImg vnBoss";im.onload=function(){if(pic.firstChild&&pic.firstChild.className==="vnIc"){pic.innerHTML="";pic.appendChild(im);}};im.src="../assets/mage/vn/"+L.who+"-n.webp"+VNV;}}
   b.querySelector(".vnWho").textContent=L.who==="@"?cur.name:(w?w.n:"");
   b.querySelector(".vnTxt").textContent=L.t;
   if(window.MSND&&MSND.voice)try{MSND.voice(L.who==="@"?cur.hk:L.who,L.e||"n",L.t);}catch(e){}
