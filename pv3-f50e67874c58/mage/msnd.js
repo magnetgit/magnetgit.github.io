@@ -8,7 +8,11 @@
 (function(){
 var S=window.G3SND,K=window.SV;if(!S||!K)return;
 var BASE="../assets/mage/sfx/",HAVE={},NOF=/[?&]noassets/.test(location.search);
-if(!NOF)fetch(BASE+"list.json?v=1220-mgj").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});S.loadSfx(BASE,a);}).catch(function(){});
+if(!NOF)fetch(BASE+"list.json?v=1220-mgx").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
+  /* 몹·마법 소리는 바로 받고, 목소리는 그 고양이를 고를 때 받음(데이터 아끼기) */
+  S.loadSfx(BASE,a.filter(function(n){return !/^v-\d/.test(n);}));prepQ.forEach(prep);prepQ=[];}).catch(function(){});
+var prepped={},prepQ=[],listOk=false;
+function prep(hk){hk=+hk;if(prepped[hk])return;if(!Object.keys(HAVE).length){if(prepQ.indexOf(hk)<0)prepQ.push(hk);return;}prepped[hk]=1;S.loadSfx(BASE,Object.keys(HAVE).filter(function(n){return n==="v-"+hk||n.indexOf("v-"+hk+"-")===0;}));}
 var R=function(a,b){return a+Math.random()*(b-a);};
 
 /* ── 고양이 목소리: 고양이마다 음색·높이, 표정마다 높낮이 ── */
@@ -24,7 +28,7 @@ function hush(){vt.forEach(clearTimeout);vt=[];}
 function voice(who,e,txt){
   hush();if(who==null||who==="N")return;
   var hk=typeof who==="number"||/^\d$/.test(who)?+who:who,ee=EX[e]!=null?e:"n";
-  var full="v-"+hk+"-"+ee,short="v-"+hk;
+  var full="v-"+hk+"-"+ee,short="v-"+hk;if(typeof hk==="number")prep(hk);
   if(HAVE[full]){S.sfx(full);return;}if(HAVE[short]){S.sfx(short);return;}
   var syn=typeof hk==="number"?full:"v-"+hk+"-n";
   var n=Math.max(2,Math.min(9,Math.round(String(txt||"").replace(/\s/g,"").length/3)));
@@ -76,7 +80,7 @@ function spName(k){if(HAVE["s-"+k])return "s-"+k;var Sp=K.SP[k];if(!Sp)return nu
 var last={},tot=[];
 function play(name,gap){var now=performance.now();if(!name)return;if(now-(last[name]||0)<gap)return;tot=tot.filter(function(x){return now-x<1000;});if(tot.length>=14)return;last[name]=now;tot.push(now);S.sfx(name);}
 var callT=0;
-window.MSND={voice:voice,hush:hush,have:function(){return Object.keys(HAVE);},
+window.MSND={voice:voice,hush:hush,prep:prep,have:function(){return Object.keys(HAVE);},
   cast:function(k,mine){var Sp=K.SP[k];if(!Sp)return;play(spName(k),Sp.base?480:Sp.tier>=5?260:140);},
   mob:function(kind,act){if(!MF[kind])return;play("m-"+kind+"-"+act,act==="die"?90:act==="atk"?220:600);},
   /* 둘레 몹 하나가 가끔 소리(1.4~3초마다) */
