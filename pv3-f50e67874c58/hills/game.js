@@ -374,7 +374,7 @@ function openSheet(final){
   sheetOpen=true;
   var g=G.g,rk=g.rk||ranks(g.P),w=g.P.filter(function(p,i){return rk[i]===1;}).map(function(p){return p.name;});
   $("mTitle").textContent=final?(g.P.length>1?"결과 · 1등 "+w.join(", "):"결과"):"지금 순위";
-  $("mBody").innerHTML=sheetHTML()+(final&&my&&my.newBest?'<p class="good" style="margin-top:6px">이 기기의 새 최고 기록이에요!</p>':"");
+  $("mBody").innerHTML=sheetHTML()+(final&&my&&my.newBest?'<p class="good" style="margin-top:6px">내 최고 기록 갱신! 다음엔 이 점수를 넘어 보세요.</p>':"");
   var b="";
   if(final){
     b+=G.host===me?'<button class="btn pri" id="mAgain">'+(G.solo?"다시 달리기":"한 판 더")+'</button>':'<p class="dim" style="flex:1 1 100%">방장이 다시 시작하기를 기다리는 중입니다.</p>';
@@ -393,6 +393,14 @@ function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(funct
 function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
 function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 var savedFor=null;
+/* 로그인하면 "내 최고"는 계정 기록(서버) 기준: 서버 최고가 이 기기보다 높으면 이 기기 값을 올려 둠.
+   혼자 달리기(봇 없이 혼자, mode a1)는 끝이 정해져 있지 않음: 서버가 내 최고 점수를 넘었는지로 등수(1 갱신 / 2)를 정함(_sql/hills/g3-24) */
+function syncBest(){
+  if(NODB||!acct) return;
+  rpc("g3hl_my_best",{}).then(function(a){var r=a&&a[0];if(!r)return;
+    if(+r.best>(+store("hl-best")||0)){store("hl-best",String(+r.best));store("hl-bestm",String(+r.dist));}
+    if(my&&!my.sent&&+r.best>my.best0)my.best0=+r.best;},function(){});
+}
 function srvSave(){
   if(NODB||!acct||!G||!G.g||!my||!my.sent||my.gid!==G.gid||savedFor===G.gid) return;
   var g=G.g,mine=myPi();if(mine<0) return;
@@ -400,11 +408,11 @@ function srvSave(){
   savedFor=G.gid;
   var rk=g.rk||ranks(g.P),n=0,lv=0,d=Math.floor(R.best);
   g.P.forEach(function(q){if(q.bot)lv=lv?Math.min(lv,q.bot):q.bot;else n++;});
-  var a={p_game:"hills",p_mode:(G.solo?"s":"r")+Math.min(8,Math.max(1,n)),p_key:("hl-"+(G.code||"solo")+"-"+G.gid).slice(0,60),
+  var a={p_game:"hills",p_mode:g.P.length===1?"a1":(G.solo?"s":"r")+Math.min(8,Math.max(1,n)),p_key:("hl-"+(G.code||"solo")+"-"+G.gid).slice(0,60),
     p_level:lv===1?"easy":lv===3?"hard":"normal",p_bots:Math.max(1,Math.min(7,g.P.length-1)),
-    p_rank:g.P.length>1?rk[mine]:(d>=2000?1:2),p_score:RN.score(R),
+    p_rank:g.P.length>1?rk[mine]:(RN.score(R)>my.best0?1:2),p_score:RN.score(R),
     p_stat:{d:d,s:R.sd,t:Math.min(605,Math.ceil(R.f/60)),n:Math.min(8,Math.max(1,n))}};
-  function go(k){rpc("g3_practice_add",a).then(function(){
+  function go(k){rpc("g3_practice_add",a).then(function(){syncBest();
       return rpc("claim_level_rewards",{}).then(function(l){if(l&&l.length) say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},function(){});
     },function(e){if(!k&&/too fast/.test(String(e&&e.message||e))) setTimeout(function(){go(1);},31000);});}
   go(0);
@@ -415,7 +423,7 @@ var recTab="best",recPer="week";
 var PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
 function recOpen(){
   sheetOpen=false;$("mTitle").textContent="눈썰매 배달 기록";
-  $("mBody").innerHTML='<div class="seg" id="recTabs">'+[["best","높은 점수 순"],["hist","내 전적"],["dev","이 기기 최고"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
+  $("mBody").innerHTML='<div class="seg" id="recTabs">'+[["best","높은 점수 순"],["hist","내 전적"],["dev","내 최고"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
     '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="best"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
   var tab=recTab,per=recPer,box=$("recBox");
@@ -423,7 +431,7 @@ function recOpen(){
   function none(t){put('<p class="dim">'+t+'</p>');}
   function fail(){none("기록을 불러오지 못했습니다. (인터넷 문제일 수 있어요)");}
   if(tab==="dev"){var bs=+store("hl-best")||0,bm=+store("hl-bestm")||0;
-    return put('<table class="sheet"><tbody><tr><td>이 기기의 내 최고 점수</td><td class="big">'+(bs?fmt(bs)+"점":"-")+'</td></tr><tr><td>그때 간 거리</td><td class="num">'+(bs?fmt(bm)+"m":"-")+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">로그인하지 않아도 이 기기에는 남아요.</p>');}
+    return put('<table class="sheet"><tbody><tr><td>내 최고 점수</td><td class="big">'+(bs?fmt(bs)+"점":"-")+'</td></tr><tr><td>그때 간 거리</td><td class="num">'+(bs?fmt(bm)+"m":"-")+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">혼자 달리기는 정해진 끝이 없어요. 이 점수를 넘으면 새 최고 기록이 돼요.'+(acct?" 로그인한 계정 기록 기준이에요.":" 로그인하지 않으면 이 기기에만 남아요.")+'</p>');}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if(tab==="hist"&&!acct){none("로그인하면 내 전적이 남습니다.");return;}
   if(tab==="best") rpc("g3hl_best_board",{p_period:per}).then(dprep).then(function(a){
@@ -432,10 +440,10 @@ function recOpen(){
   },fail);
   else rpc("g3_my_history",{p_game:"hills",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");
-    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>등수</th><th>거리</th><th>점수</th></tr></thead><tbody>'+a.map(function(r){
+    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>등수·갱신</th><th>거리</th><th>점수</th></tr></thead><tbody>'+a.map(function(r){
       var d=new Date(r.at),st=r.stat||{},m=String(r.mode||"");
-      var kind=m.charAt(0)==="r"?"경주방":"혼자 하기";
-      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+kind+'</td><td class="num">'+(+r.rank)+"/"+(+r.players)+'</td><td class="num">'+fmt(+st.d||0)+'m</td><td class="big">'+fmt(+r.score||0)+'</td></tr>';}).join("")+'</tbody></table>');
+      var a1=m==="a1",kind=a1?"혼자 달리기":m.charAt(0)==="r"?"경주방":"봇과 달리기";
+      return '<tr'+(a1&&+r.rank===1?' class="me"':'')+'><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+kind+'</td><td class="num">'+(a1?(+r.rank===1?"최고 갱신":"-"):(+r.rank)+"/"+(+r.players))+'</td><td class="num">'+fmt(+st.d||0)+'m</td><td class="big">'+fmt(+r.score||0)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
 }
 
@@ -469,7 +477,7 @@ function paintSolo(){[["sN","n"],["sLv","lv"]].forEach(function(a){var s=$(a[0])
 on("bSolo","click",function(){
   if(locked()) return;
   sheetOpen=false;$("mTitle").textContent="혼자 하기";
-  $("mBody").innerHTML='<p class="dim">눈 언덕을 끝까지 달려요. 봇을 넣으면 같은 코스를 달리는 유령 썰매와 겨뤄요.</p>'+
+  $("mBody").innerHTML='<p class="dim">혼자 달리면 정해진 끝 없이 내 최고 기록을 넘는 게 목표예요. 봇을 넣으면 같은 코스를 달리는 유령 썰매와 겨뤄요.</p>'+
     '<h2>봇 수</h2><div class="seg" id="sN">'+[0,1,3,5].map(function(n){return '<button data-v="'+n+'">'+(n?n+"명":"혼자")+'</button>';}).join("")+'</div>'+
     '<div id="sLvW"><h2>봇 수준</h2><div class="seg" id="sLv">'+[1,2,3].map(function(l){return '<button data-v="'+l+'">'+LVN[l]+'</button>';}).join("")+'</div></div>';
   paintSolo();
@@ -532,7 +540,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){down
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){if(!a)return;acct=a;syncBest();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 sndLabel();
 HV.init($("cv")).then(function(){HV.whenAssets(function(){SND.play("hills");});   /* 배경음(1.2MB)은 모델·그림을 다 받은 뒤에 받기 시작 */myLook();paint();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");paint();});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,hold:setHold,pick:pickUp,solo:function(n,lv){solo.n=n|0;solo.lv=lv||2;startSolo();}};
