@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
-<link rel="stylesheet" href="../g3kit/deco.css?v=1217-ttl3">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1221-mgt">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
 <link rel="stylesheet" href="mage.css?v=1221-mgd">
 </head>
@@ -98,9 +98,9 @@
 <section id="look" hidden>
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="robe">망토·모자</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="robe">망토·모자</button><button data-t="trail">발자국 빛</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">망토 색은 같이 하는 사람 모두에게 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+    <div class="lkFoot"><span class="dim" id="lkWho" style="flex:1">망토·모자 색은 같이 하는 사람 모두에게 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
 </section>
 <div id="mixP" class="ovl" hidden><div class="panel"><h1>⚗️ 조합하기</h1><p class="dim">재료 두 마법이 사라지고 상위 마법 한 칸이 돼요. 처음 만드는 조합은 결과가 <b>❔</b> 로 보여요. 아이콘에 마우스를 올리거나 꾹 누르면 설명이 나와요.</p><div id="mixB"></div><button id="mixX" class="btn">닫기 (C)</button></div></div>
@@ -121,14 +121,14 @@
 <script src="bgm.js?v=1220-mga"></script>
 <script src="msnd.js?v=1221-mgd"></script>
 <script src="../g3kit/stickers.js?v=1208-0217"></script>
-<script src="../g3kit/deco.js?v=1217-ttl2"></script>
+<script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1220-hl2"></script>
 <script src="view.js?v=1221-mgc"></script>
-<script src="spellfx.js?v=1221-mge"></script>
+<script src="spellfx.js?v=1221-mgt"></script>
 <script src="meta.js?v=1221-mge"></script>
-<script src="game.js?v=1220-mgy"></script>
-<script src="../g3kit/acct.js?v=1220-hl2"></script>
+<script src="game.js?v=1221-mgt"></script>
+<script src="../g3kit/acct.js?v=1221-mgt"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"mage",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script src="../g3kit/how.js?v=1220-mgm"></script>

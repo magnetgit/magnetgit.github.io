@@ -201,6 +201,7 @@ var gainHTML="",savedFor=null;
 function saveRun(){
   var mine=myPi();if(mine<0||!G.res||savedFor===G.gid)return;savedFor=G.gid;gainHTML="";
   var row=G.res.rows.filter(function(x){return x.s===mine;})[0];if(!row)return;
+  srvRun(row);
   MM.runEnd({score:row.sc,map:G.res.map||0,win:G.res.win,made:row.mk||[],t:G.res.t}).then(function(o){
     var t=[];
     if(!o.saved)t.push("손님은 기록이 남지 않아요. 로그인하면 별가루가 쌓여 고양이와 맵이 열려요.");
@@ -246,7 +247,7 @@ function rtStart(){
   if(matchMedia("(pointer:fine)").matches)$("fHint").innerHTML="<b>W A S D</b>·<b>화살표 키</b>로 걸어요(끌어도 돼요). 마법은 저절로 나가요"+(G.solo?" · <b>Esc</b>·<b>P</b> 멈춤":"");
   $("fHint").hidden=mine<0;setTimeout(function(){$("fHint").hidden=true;},7000);
   $("bPause").hidden=!G.solo;$("mini").hidden=false;$("bPing").hidden=G.solo||G.g.P.length<2;$("pingW").hidden=true;$("mapP").hidden=true;
-  if(window.MFX)MFX.reset();
+  if(window.MFX)MFX.reset();fetchLooks();
   toast(MAPS[G.g.map||0].n+" · 새벽까지 버텨요!","good",1800);
   if(G.phase==="play")setTimeout(function(){talk("start");},500);
 }
@@ -592,25 +593,168 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("[data-tip]"))e.preventDefault();},true);
 function dexClose(){$("dexP").hidden=true;if(L)L.dex=false;}
 
-/* ───── 순위 · 전적 · 업적 (정식 공개 때 서버와 함께 엶) ───── */
+/* ───── 서버 기록 ─────
+   이 게임은 다 같이 새벽까지 버티는 게임이라, 한 판을 "밤과 겨룬 한 판"으로 봅니다(_sql/mage/g3-22-mage-records.sql).
+   로그인한 사람은 판이 끝나면 각자 내 결과 한 줄(g3_practice: 버팀 = 1등, 쓰러짐 = 2등)을 올리고, 업적·레벨 보상을 받습니다.
+   손님·친구 링크·?nodb·zz 시험 주소는 올리지 않습니다. 서버 SQL 이 아직 없으면 조용히 넘어갑니다. */
+var SRV=!NODB&&N.NS!=="share"&&(((N.NS==="live"||(N.PV&&N.NS==="pv"))&&!/^zz/i.test(me))||Q.has("srv")),srvFor=null;
+function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
+function topTier(W){var t=0;Object.keys(W||{}).forEach(function(k){var S=K.SP[k];if(S&&!S.base)t=Math.max(t,S.tier|0);});return t;}
+function srvRun(row){
+  if(!SRV||!acct||!G||!G.g||!G.res||srvFor===G.gid) return;srvFor=G.gid;
+  var g=G.g,r=G.res,lv=Math.max(1,Math.min(3,g.lv|0||2)),mn=g.min===5?5:10,W={};(row.W||[]).forEach(function(x){W[x[0]]=x[1];});
+  rpc("g3_practice_add",{p_game:"mage",p_mode:(r.map|0)+"-"+lv+"-"+mn,p_key:("mg-"+(G.code||"solo")+"-"+G.gid).replace(/[^A-Za-z0-9:-]/g,"").slice(0,60),
+    p_level:lv===1?"easy":lv===3?"hard":"normal",p_bots:1,p_rank:r.win?1:2,p_score:Math.min(60000,row.sc|0),
+    p_stat:{w:r.win?1:0,t:Math.min(r.t|0,mn*60+5),k:Math.min(40000,row.kills|0),n:Math.max(1,Math.min(4,g.P.length)),tp:topTier(W),mk:Math.min(99,(row.mk||[]).length)}})
+    .then(srvAfter,function(){});
+}
+function srvAfter(){
+  rpc("g3mg_claim",{}).then(function(a){
+    if(a&&a.length) say("업적 달성: "+a.map(function(x){return x.name+" (+"+x.points+"P)";}).join(", "));
+    return rpc("claim_level_rewards",{});
+  }).then(function(l){if(l&&l.length) setTimeout(function(){say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},2800);},function(){});
+}
+function dprep(a){var D=window.G3DECO;if(!D||!a)return a;return D.prep(a.map(function(r){return r.user_id;})).then(function(){return a;},function(){return a;});}
+function rkn(r){var D=window.G3DECO;return D?D.nameHTML(r.name||"",r.user_id):esc(r.name||"");}
+
+/* ───── 기록 · 전적 · 업적 · 이야기 쪽지 ───── */
+var recTab="best",recPer="week",PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
 function recOpen(){
   $("mTitle").textContent=GNAME+" 기록";
-  $("mBody").innerHTML=MM.profHTML()+'<p class="dim">순위·전적·업적은 정식으로 열 때 서버 기록과 함께 붙어요.</p><h2>모은 이야기 쪽지</h2>'+MS.loreHTML(MM.state().lore||[])+'<p><button class="btn sm" id="mDex">조합식 · 도감 보기</button></p>';
-  $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
+  $("mBody").innerHTML=MM.profHTML()+'<div class="seg" id="recTabs">'+[["best","높은 점수"],["hist","내 전적"],["ach","업적"],["lore","이야기 쪽지"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
+    '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="best"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
+  $("mBtns").innerHTML='<button class="btn sm" id="mDex">조합식 · 도감</button><button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
+  var tab=recTab,per=recPer,box=$("recBox");
+  function put(h){if(recTab===tab&&recPer===per&&$("recBox")===box)box.innerHTML=h;}
+  function none(t){put('<p class="dim">'+t+'</p>');}
+  function fail(){none("기록을 불러오지 못했어요. (서버 준비 중이거나 인터넷 문제)");}
+  if(tab==="lore"){put(MS.loreHTML(MM.state().lore||[]));return;}
+  if(NODB){none("서버를 쓰지 않는 시험 주소예요.");return;}
+  if(tab==="hist"&&!acct){none("로그인하면 내 전적이 남아요.");return;}
+  var MAPN=K.MAPS.map(function(m){return m.n;}),LVN_={1:"쉬움",2:"보통",3:"어려움"};
+  if(tab==="best") rpc("g3mg_best_board",{p_period:per}).then(dprep).then(function(a){
+    if(!a||!a.length) return none("아직 기록이 없어요. 로그인하고 한 판을 끝내면 들어가요.");
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>최고 점수</th><th>새벽</th><th>판 수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+(+r.best)+'</td><td class="num">'+(+r.dawns)+'</td><td class="num">'+(+r.games)+'</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
+  else if(tab==="hist") rpc("g3_my_history",{p_game:"mage",p_limit:30}).then(function(a){
+    if(!a||!a.length) return none("아직 전적이 없어요.");
+    put('<table class="sheet"><thead><tr><th>날짜</th><th>맵</th><th>난이도</th><th>결과</th><th>점수</th><th>🎃</th></tr></thead><tbody>'+a.map(function(r){
+      var d=new Date(r.at),st=r.stat||{},m=String(r.mode||"").split("-");
+      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+esc(MAPN[+m[0]]||"")+'</td><td>'+(LVN_[+m[1]]||"")+" · "+(+m[2]||10)+'분</td><td>'+(+r.rank===1?"🌅 새벽":"쓰러짐")+'</td><td class="num">'+(+r.score||0)+'</td><td class="num">'+(+st.k||0)+'</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
+  else N.sb().then(function(c){
+    return Promise.all([c.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","mage").order("sort"),
+      acct?c.from("user_achievements").select("ach_id").eq("user_id",acct.uid):Promise.resolve({data:[]})]);
+  }).then(function(r){
+    if(r[0].error) return fail();
+    var a=r[0].data||[],got={};(r[1].data||[]).forEach(function(x){got[x.ach_id]=1;});
+    if(!a.length) return none("업적은 정식 공개 때 서버와 함께 열려요.");
+    put((acct?"":'<p class="dim">로그인하면 업적을 받을 수 있어요.</p>')+'<table class="sheet"><tbody>'+a.map(function(x){
+      var hide=x.hidden&&!got[x.id];
+      return '<tr'+(got[x.id]?' class="me"':'')+'><td>'+(got[x.id]?"✔":"")+'</td><td class="nm" style="max-width:none;white-space:normal">'+esc(hide?"숨은 업적":x.name)+'<br><small class="dim" style="font-weight:400">'+esc(hide?"해내면 알 수 있어요":x.descr)+'</small></td><td class="num">'+x.points+'P</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
 }
-/* ───── 상점: 망토 색(입혀 보기만, 공개 전이라 "개발중") ───── */
-var SHOP={sel:"classic",eq:store("mage-robe")||"classic"};
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("#recTabs [data-tab]");if(t){recTab=t.dataset.tab;recOpen();return;}
+  var p=e.target.closest&&e.target.closest("#recPer [data-per]");if(p){recPer=p.dataset.per;recOpen();}
+});
+
+/* ───── 상점: 망토·모자(같이 하는 사람 모두에게 보임) · 발자국 빛(모두에게 보임) ───── */
+/* 망토 색 몇 가지는 여기서 더함(view.js 의 ROBES 표에 값만 보탬, 그리는 방법은 그대로) */
+(function(R){if(!R)return;
+  R.forest=R.forest||{n:"숲 초록",robe:"#2f6a3a",hat:"#1c3f24",trim:"#cfe8a8"};
+  R.moon=R.moon||{n:"달빛 은색",robe:"#aab4c8",hat:"#6e7890",trim:"#fff6d0"};
+  R.witch=R.witch||{n:"대마녀의 망토",robe:"#3a1c5c",hat:"#1e0c34",trim:"#f2c14e",stars:true};
+})(V.ROBES);
+var CAT={robe:{kind:"mgrobe",list:[["classic","기본 망토"],["night","한밤 남색"],["pumpkin","호박 주황"],["ghost","유령 하양"],["candy","사탕 분홍"],["forest","숲 초록"],["star","별빛 보라"],["moon","달빛 은색"],["witch","대마녀의 망토"]]},
+  trail:{kind:"mgtrail",list:[["classic","없음"],["ember","불씨"],["frost","서리"],["petal","꽃잎"],["candy","사탕"],["star","별가루"],["bat","박쥐 그림자"],["moon","달빛"],["dawn","새벽빛"]]}};
+var ACHN={mg_dawn10:"업적 ‘새벽 단골’",mg_maps:"업적 ‘네 곳의 새벽’"};
+var SLOT={mgrobe:"robe",mgtrail:"trail"},BASEL={robe:"classic",trail:"classic"};
+var WHO={robe:"망토·모자 색은 같이 하는 사람 모두에게 보여요",trail:"발자국 빛은 같이 하는 사람 모두에게 보여요"};
+var TRC={ember:["#ff9a3a","#ffc46a"],frost:["#d8f2ff","#9fdcff"],petal:["#ffc8e4","#ffe6f2"],candy:["#ff8fb8","#8fe3ff","#ffd25a"],star:["#ffe68a","#fff2c0"],bat:["#6a4a8a","#3a2a52"],moon:["#eef2ff","#c8d0ff"],dawn:["#ffcf7a","#ff9f7a","#ffe6a0"]};
+function known(t,k){return CAT[t].list.some(function(x){return x[0]===k;});}
+var LK={},LKQ={},SHOP={tab:"robe",sel:{},by:{},owned:{},eq:Object.assign({},BASEL),bal:null,busy:false,arm:null};
+function rowsToLooks(rows){(rows||[]).forEach(function(r){var t=SLOT[r.slot],k=r.data&&r.data.k;if(!t||!known(t,k))return;(LK[r.user_id]=LK[r.user_id]||{})[t]=k;});}
+/* 자리 s 의 겉모습: 나는 상점에서 고른 것(입혀 보기 포함), 다른 사람은 서버에 장착한 것 */
+function lookOf(s,mi,t){
+  if(s===mi||(!L&&s===0)) return t==="robe"?myLook:myTrail;
+  if(!G||!G.g||!G.g.P[s]||G.g.P[s].bot) return "classic";
+  var u=uidOf(G.g.P[s].id),l=u&&LK[u];return l&&l[t]||"classic";
+}
+function fetchLooks(){
+  if(NODB||!G||!G.g) return;
+  var ids=[];G.g.P.forEach(function(q){var u=uidOf(q.id);if(u&&ids.indexOf(u)<0&&!LKQ[u])ids.push(u);});
+  if(!ids.length) return;ids.forEach(function(u){LKQ[u]=1;});
+  rpc("g3_looks",{ids:ids}).then(function(rows){ids.forEach(function(u){LK[u]=LK[u]||{};});rowsToLooks(rows);},function(){ids.forEach(function(u){delete LKQ[u];});});
+}
+function myLookLoad(){
+  if(NODB||!acct) return Promise.resolve();
+  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){LK[acct.uid]={};rowsToLooks(rows);SHOP.eq=Object.assign({},BASEL,LK[acct.uid]);if($("look").hidden)lookMine();},function(){});
+}
+function shopLoad(){
+  if(NODB) return Promise.resolve();
+  return N.sb().then(function(c){
+    var jobs=[c.from("items").select("id,kind,name,price,data").in("kind",["mgrobe","mgtrail"])];
+    if(acct) jobs.push(rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{}).then(null,function(){});})
+      .then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;}),myLookLoad()]);}));
+    return Promise.all(jobs);
+  }).then(function(r){
+    SHOP.by={};((r[0]&&r[0].data)||[]).forEach(function(it){var t=SLOT[it.kind],k=it.data&&it.data.k;if(t&&known(t,k))SHOP.by[t+":"+k]=it;});
+    if(r[1]){SHOP.owned={};((r[1][0]&&r[1][0].data)||[]).forEach(function(o){SHOP.owned[o.item_id]=true;});var p=r[1][1];SHOP.bal=p&&typeof p.balance==="number"?p.balance:null;}
+  },function(){});
+}
+function shopState(t,k){
+  var eq=SHOP.eq[t]===k;
+  if(k==="classic") return {st:eq?"eq":"own",txt:"기본",def:true};
+  var it=SHOP.by[t+":"+k];
+  if(!it) return {st:"none",txt:NODB?"":"개발중"};
+  if(SHOP.owned[it.id]) return {st:eq?"eq":"own",txt:eq?"장착 중":"가진 것",it:it};
+  var d=it.data||{};
+  if(d.ach) return {st:"rew",txt:ACHN[d.ach]||"업적 보상",it:it};
+  if(d.lv) return {st:"rew",txt:"레벨 "+d.lv+" 보상",it:it};
+  return {st:"buy",txt:it.price+"P",it:it};
+}
+function swatch(t,k){
+  if(t==="robe"){var r=V.ROBES[k]||{},h0=V.HEROES[0];return "linear-gradient(160deg,"+(r.hat||h0.hat)+" 0 38%,"+(r.robe||h0.robe)+" 40%)";}
+  var c=TRC[k];return c?"radial-gradient(circle at 30% 60%,"+c[0]+" 0 18%,transparent 20%),radial-gradient(circle at 65% 40%,"+(c[1]||c[0])+" 0 14%,transparent 16%),radial-gradient(circle at 55% 78%,"+(c[2]||c[0])+" 0 10%,transparent 12%),#1d1630":"#1d1630";
+}
 function lookPaint(){
-  var R=V.ROBES;
-  $("lkList").innerHTML=Object.keys(R).map(function(k){var r=R[k],c=r.robe||V.HEROES[0].robe;return '<button data-k="'+k+'" class="'+(SHOP.sel===k?"on":"")+'"><i style="background:linear-gradient(160deg,'+(r.hat||V.HEROES[0].hat)+' 0 38%,'+c+' 40%)"></i><span>'+esc(r.n)+'</span><small>'+(k==="classic"?"기본":"개발중")+'</small></button>';}).join("");
-  $("lkBal").textContent="개발중... 기다려주세요 · 지금은 입혀 보기만 돼요";
-  var b=$("lkAct");b.hidden=false;b.disabled=true;b.textContent=SHOP.sel==="classic"?"기본":"개발중";
-  Array.prototype.forEach.call($("lkTabs").children,function(x){x.classList.add("on");});
+  Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===SHOP.tab);});
+  var t=SHOP.tab,sel_=SHOP.sel[t],b=$("lkAct"),s=shopState(t,sel_);
+  $("lkList").innerHTML=CAT[t].list.map(function(it){var q=shopState(t,it[0]);
+    return '<button data-k="'+it[0]+'" class="'+(sel_===it[0]?"on ":"")+"s-"+q.st+'"><i style="background:'+swatch(t,it[0])+'"></i><span>'+it[1]+'</span><small>'+(q.st==="eq"?"장착 중":q.txt)+'</small></button>';}).join("");
+  $("lkWho").textContent=WHO[t];
+  $("lkBal").textContent=NODB?"시험 주소 · 입혀 보기만":!acct?"로그인하면 사고 장착할 수 있어요":SHOP.bal==null?"":"내 포인트 "+SHOP.bal.toLocaleString()+"P";
+  b.hidden=false;var can=acct&&!NODB&&!SHOP.busy;
+  if(s.st==="eq"){b.textContent="장착 중";b.disabled=true;}
+  else if(s.st==="own"){b.textContent="장착";b.disabled=!can;}
+  else if(s.st==="buy"){var short=SHOP.bal!=null&&SHOP.bal<s.it.price;b.textContent=short?"포인트 부족 ("+s.it.price+"P)":SHOP.arm===s.it.id?"한 번 더 누르면 삽니다":"사기 "+s.it.price+"P";b.disabled=!can||short;}
+  else{b.textContent=s.st==="rew"?s.txt:"개발중";b.disabled=true;}
 }
-function lookNow(){if(demo)demo.look=SHOP.sel;myLook=SHOP.sel;}
-var myLook="classic";
-function lookOpen(){if(locked()||!V.ready())return;SHOP.sel=myLook;show("look");lookPaint();V.setPad(56,$("look").querySelector(".lkSheet").offsetHeight+8);}
-function lookClose(){myLook="classic";show("home");fitPad();}
+var myLook="classic",myTrail="classic";
+function lookMine(){myLook=SHOP.eq.robe||"classic";myTrail=SHOP.eq.trail||"classic";if(demo)demo.look=myLook;}
+function lookNow(){myLook=SHOP.sel.robe||"classic";myTrail=SHOP.sel.trail||"classic";if(demo)demo.look=myLook;}
+function lookPick(k){SHOP.sel[SHOP.tab]=k;SHOP.arm=null;lookNow();lookPaint();}
+function lookAct(){
+  var t=SHOP.tab,k=SHOP.sel[t],s=k&&shopState(t,k);if(!s||!acct||SHOP.busy)return;
+  if(s.st==="buy"){
+    if(SHOP.arm!==s.it.id){SHOP.arm=s.it.id;lookPaint();return;}
+    SHOP.busy=true;SHOP.arm=null;lookPaint();
+    rpc("buy_item",{item:s.it.id}).then(function(){SHOP.owned[s.it.id]=true;SND.sfx("click");return rpc("my_points",{});})
+      .then(function(p){if(p&&typeof p.balance==="number")SHOP.bal=p.balance;},function(e){say("사지 못했어요. "+(e&&e.message||""));})
+      .then(function(){SHOP.busy=false;lookPaint();});
+  }else if(s.st==="own"){
+    SHOP.busy=true;lookPaint();
+    rpc("g3_equip_set",{p_slot:CAT[t].kind,p_item:s.def?null:s.it.id}).then(function(){SHOP.eq[t]=k;(LK[acct.uid]=LK[acct.uid]||{})[t]=k;SND.sfx("click");},function(e){say("장착하지 못했어요. "+(e&&e.message||""));})
+      .then(function(){SHOP.busy=false;lookPaint();});
+  }
+}
+function lookOpen(){
+  if(locked()||!V.ready())return;
+  SHOP.sel=Object.assign({},SHOP.eq);SHOP.arm=null;show("look");lookNow();lookPaint();V.setPad(56,$("look").querySelector(".lkSheet").offsetHeight+8);
+  shopLoad().then(function(){if(!$("look").hidden){SHOP.sel=Object.assign({},SHOP.eq,SHOP.sel);lookNow();lookPaint();}});
+}
+function lookClose(){lookMine();show("home");fitPad();}
 
 /* ───── 소리·버튼 ───── */
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
@@ -654,7 +798,9 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
-$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.sel=b.dataset.k;lookNow();lookPaint();}});
+$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b)lookPick(b.dataset.k);});
+$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&CAT[b.dataset.t]){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
+on("lkAct","click",lookAct);
 on("mBody","click",function(e){
   if(e.target.closest("#mDex")){$("modal").hidden=true;dexOpen();return;}
   var b=e.target.closest("[data-shk],[data-smin],[data-slv],[data-smap]");if(!b)return;
@@ -683,7 +829,7 @@ var VK={a:"a",j:"a",j2:"a",p:"a",k:"a",b:"b",f:"b",w:"b",h:"b",g:"b",c:"c",d:"c"
 var _show=V.show;V.show=function(st,mi){
   if(vNew==null)vNew=!!V.KINDS;          /* 노트북 쪽 view 가 새 종류를 알면 V.KINDS 를 둠 */
   var o={t:st.t,map:st.map||0,O:st.O,X:st.X,EB:st.EB||[],W:st.W||[]};
-  o.H=st.H.map(function(h,s){var c=h.cat!=null?h.cat:(G&&G.g&&L?G.g.P[s].hero:s),q=Object.assign({},h);q.cat=c;q.cl=(CATS[c]||CATS[0]).look;q.hk=vNew?c:0;q.look=(L?s===mi:s===0)?myLook:"classic";
+  o.H=st.H.map(function(h,s){var c=h.cat!=null?h.cat:(G&&G.g&&L?G.g.P[s].hero:s),q=Object.assign({},h);q.cat=c;q.cl=(CATS[c]||CATS[0]).look;q.hk=vNew?c:0;q.look=lookOf(s,mi,"robe");q.tr=lookOf(s,mi,"trail");
     /* 보는 방향은 화면에서만 부드럽게 돌림 */
     var a=Math.atan2(h.fy||0,h.fx||1),pa=faceA[s];if(pa==null||Math.abs(st.t-(faceT[s]||0))>1)pa=a;
     var da=Math.atan2(Math.sin(a-pa),Math.cos(a-pa)),dt_=Math.max(0,Math.min(.1,st.t-(faceT[s]||st.t)));pa+=da*Math.min(1,dt_*12);faceA[s]=pa;faceT[s]=st.t;
@@ -742,7 +888,7 @@ if(MS){$("storyT").querySelector("p").textContent=MS.LOBBY;if(store("mage-story"
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,h=pl?$("hud").getBoundingClientRect().height+4:16,f=pl?60:8;document.body.style.setProperty("--hudh",Math.round(h)+"px");V.setPad(Math.round(h),Math.round(f));}
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){MM.init(a,NODB).then(function(){solo.hk=myHero();solo.map=myMap();if(G&&G.phase==="lobby")paint();});if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){MM.init(a,NODB).then(function(){solo.hk=myHero();solo.map=myMap();if(G&&G.phase==="lobby")paint();});if(!a)return;acct=a;myLookLoad();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play(GAME);sndLabel();
 V.init($("cv")).then(function(){fitPad();demoOn();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
