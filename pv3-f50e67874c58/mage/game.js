@@ -440,6 +440,7 @@ var hSpK="",hmK="",mixK="";
 /* 설명 글: "제목|본문|본문…" */
 function spTip(k,h,lv){
   var S=K.SP[k];if(!S)return "";var T=K.TIER[S.tier],c=h?CATS[h.cat]||CATS[0]:null,o=[S.n+" · "+T.n+(lv?" Lv"+lv+"/"+K.MAXLV[S.tier]:""),S.d];
+  if(lv>=2&&K.lvNote){var gl=[];for(var v=2;v<=lv;v++){var nt=K.lvNote(k,v);if(nt)gl.push("Lv"+v+" "+nt.replace(/ · 피해 ↑$/,""));}if(gl.length)o.push("📈 "+gl.join(" / "));}
   if(c&&K.isAff(c,k))o.push("⭐ 잘 맞음: 피해 +15% · "+K.AFF[c.af].n+" ("+K.AFF[c.af].d+")");
   if(S.rd)o.push((c&&c.role===S.role?"🎯 ":"· ")+S.rd+(c&&c.role===S.role?"":" (그 역할 고양이만)"));
   else if(c&&K.roleFit(c,k))o.push("🎯 "+K.ROLE[c.role].n+": 피해 +"+Math.round((K.ROLE[c.role].mb||.2)*100)+"%");

@@ -791,9 +791,59 @@ function shoot(R,h,s,k,o,dx,dy,extra){
   if(extra)for(var q in extra)b[q]=extra[q];
   R.B.push(b);return b;
 }
+/* ── 같은 마법을 또 골라 레벨이 오르면: 피해만이 아니라 눈에 보이게 강해짐(다른 뱀서류처럼 레벨마다 한 가지씩).
+   종류(t)마다 Lv2·3·4·5 에 붙는 것. 정수 값(n·pierce·bn·jumps·max·arms)은 더하고, 나머지는 비율(+25% = .25, 쿨·간격은 - 로 줄임).
+   stat = 상태 이상(불·독·얼림·느림 시간·표식) 시간 늘림. 마지막 레벨은 "각성": 크기·범위가 한 번 더 커짐 ── */
+var LVG={
+  shot:[{n:1},{size:.25,sp:.2},{pierce:1},{n:1}],
+  homing:[{sp:.25},{n:1},{life:.3,stat:.3},{size:.25}],
+  boomer:[{size:.25},{n:1},{sp:.2},{n:1}],
+  tornado:[{life:.25},{size:.25,pull:.3},{n:1},{sp:.2,size:.15}],
+  nova:[{r:.1},{stat:.3,kb:.3},{cd:-.1},{r:.12}],
+  aura:[{r:.1},{stat:.3},{r:.08,frzEvery:-.15},{r:.1}],
+  rain:[{n:1},{r:.15},{n:1},{r:.15}],
+  orbit:[{w:.2},{n:1},{r:.12},{n:1}],
+  trail:[{life:.25},{r:.15},{every:-.15},{r:.15}],
+  sentry:[{life:.2},{max:1},{int:-.15},{rng:.15}],
+  roots:[{n:1},{r:.15},{life:.25},{n:1}],
+  beam:[{w:.25},{dur:.25},{n:1},{w:.2}],
+  cone:[{ang:.15},{rng:.15},{dur:.2},{rng:.15,ang:.1}],
+  vortex:[{r:.1},{life:.2},{stat:.3},{r:.1}],
+  clock:[{r:.1},{life:.2},{stat:.3},{r:.1}],
+  wave:[{size:.2},{n:1},{sp:.15},{n:1}],
+  spiral:[{n:4},{sp:.15},{pierce:1},{arms:1}],
+  mine:[{n:1},{r:.15},{n:1},{r:.12}],
+  chain:[{jumps:1},{range:.15},{jumps:1},{stat:.3}],
+  bounce:[{bn:2},{n:1},{size:.2},{bn:2}]
+};
+var LVADD={n:1,pierce:1,bn:1,jumps:1,max:1,arms:1},LVDEF={size:1},LVST=["burn","pois","frz","st","mark"];
+var LVN={n:"갈래",size:"크기",sp:"빠르기",pierce:"관통",life:"지속",dur:"지속",r:"범위",kb:"밀치기",cd:"쿨타임",frzEvery:"얼림 간격",pull:"끌어당김",w:"굵기",
+  every:"남기는 간격",max:"탑 수",int:"공격 간격",rng:"사거리",ang:"부채 폭",arms:"갈래 팔",range:"튀는 거리",jumps:"연쇄",bn:"튕김",stat:"상태 이상 시간"};
+var LVNT={orbit:{n:"구슬",w:"회전 빠르기"},rain:{n:"떨어지는 수"},roots:{n:"덩굴 수"},mine:{n:"지뢰 수"},spiral:{n:"탄 수"},sentry:{rng:"사거리"},tornado:{n:"회오리 수"},boomer:{n:"부메랑 수"},homing:{n:"수"},wave:{n:"물결 수"}};
+function lvSteps(k,l){var S=SP[k];if(!S||S.base||!LVG[S.t])return [];var mx=MAXLV[S.tier],L=LVG[S.t],a=[];
+  for(var v=2;v<=Math.min(l,mx);v++)a.push(v===mx?"awk":L[Math.min(v-2,L.length-1)]);return a;}
+function lvHas(o,q){if(q==="stat"){for(var i=0;i<LVST.length;i++)if(o[LVST[i]])return true;return false;}return o[q]!=null||LVDEF[q]!=null;}
+function lvApply(k,o,l){var S=SP[k],st=lvSteps(k,l);
+  st.forEach(function(g){
+    if(g==="awk"){o.awk=1;if(S.t==="orbit"||S.t==="rain"||S.t==="nova"||S.t==="aura"||S.t==="trail"||S.t==="roots"||S.t==="mine"||S.t==="vortex"||S.t==="clock"){if(o.r)o.r*=1.15;}
+      else if(S.t==="beam"){o.w*=1.25;}else if(S.t==="cone"){o.rng*=1.12;o.ang*=1.12;}else if(S.t==="chain"){o.jumps=(o.jumps||0)+1;}else if(S.t==="sentry"){o.life*=1.2;}
+      else o.size=(o.size||1)*1.25;return;}
+    for(var q in g){if(!lvHas(o,q))continue;var v=g[q];
+      if(q==="stat")LVST.forEach(function(z){if(o[z])o[z]*=1+v;});
+      else if(LVADD[q])o[q]=(o[q]||0)+v;
+      else o[q]=(o[q]!=null?o[q]:LVDEF[q])*(1+v);}});
+  if(S.t==="beam"&&o.n>1&&!o.spread&&!o.sweep)o.spread=.3;
+  return o;}
+/* 카드에 쓰는 글: 이 레벨에 붙는 것 */
+function lvNote(k,l){var S=SP[k];if(!S||S.base||l<2)return "";var mx=MAXLV[S.tier],o=S.p(l);if(l>mx)return "";
+  if(l===mx)return "✨ 각성: "+(S.t==="beam"?"굵기":S.t==="cone"?"사거리·부채 폭":S.t==="chain"?"연쇄 +1":S.t==="sentry"?"지속":/^(orbit|rain|nova|aura|trail|roots|mine|vortex|clock)$/.test(S.t)?"범위":"크기")+(S.t==="chain"?"":" 크게")+" · 피해 ↑";
+  var L=LVG[S.t];if(!L)return "피해 ↑";var g=L[Math.min(l-2,L.length-1)],a=[],nt=LVNT[S.t]||{};
+  for(var q in g){if(!lvHas(o,q))continue;var v=g[q],nm=nt[q]||LVN[q]||q;
+    a.push(LVADD[q]?nm+" +"+v:q==="cd"||q==="every"||q==="int"||q==="frzEvery"?nm+" -"+Math.round(-v*100)+"%":nm+" +"+Math.round(v*100)+"%");}
+  a.push("피해 ↑");return a.join(" · ");}
 /* 마법 쓰기 */
 function spellOpt(h,k,l){
-  var S=SP[k],o=S.p(l),c=cat(h),rl=ROLE[c.role]||{};
+  var S=SP[k],o=lvApply(k,S.p(l),l),c=cat(h),rl=ROLE[c.role]||{};
   if(S.role&&S.role!==c.role&&S.nr)S.nr(o);
   if(isAff(c,k)&&AFF[c.af])AFF[c.af].f(o,S.t);
   if(rl.rb&&rl.t[S.t]&&o.r)o.r*=1+rl.rb;
@@ -1062,7 +1112,7 @@ function cardInfo(id,h){
   var p=id.split(":");
   var cc=h?cat(h):null;
   if(p[0]==="c"){var r=RC[+p[1]],o=SP[r.o];return {kind:"c",aff:cc&&isAff(cc,r.o)?AFF[cc.af].n:"",fit:cc&&roleFit(cc,r.o),hid:!!r.hid,n:o.n,d:SP[r.a].n+" + "+SP[r.b].n+" → "+o.d,tier:o.tier,key:r.o,el:o.el,lv:1,isNew:true};}
-  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",aff:cc&&isAff(cc,p[1])?AFF[cc.af].n:"",fit:cc&&roleFit(cc,p[1]),n:S.n,d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur+1,max:MAXLV[S.tier],isNew:!cur};}
+  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",aff:cc&&isAff(cc,p[1])?AFF[cc.af].n:"",fit:cc&&roleFit(cc,p[1]),n:S.n,d:cur?lvNote(p[1],cur+1)||S.d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur+1,max:MAXLV[S.tier],isNew:!cur};}
   if(p[0]==="p"){var P=PASS[p[1]],c2=h?h.Ps[p[1]]||0:0;return {kind:"p",n:P.n,d:P.d,key:p[1],lv:c2+1,max:P.max,isNew:!c2};}
   return p[1]==="heal"?{kind:"x",key:"heal",n:"호박 파이",d:"체력 30% 회복",lv:0}:{kind:"x",key:"gold",n:"사탕 주머니",d:"점수 +25",lv:0};
 }
@@ -1106,7 +1156,7 @@ function orbs(R){
 /* 화면용: 둘레 장판(불 망토·눈보라 등) */
 function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){if(SP[k].t==="aura")o.push({s:s,x:h.x,y:h.y,r:spellOpt(h,k,h.W[k]).r,sp:k});});});return o;}
 function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
-window.SV={deckH:deckH,terrBusy:terrBusy,places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
+window.SV={lvNote:lvNote,lvSteps:lvSteps,LVG:LVG,deckH:deckH,terrBusy:terrBusy,places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
   newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,nearCombos:nearCombos,comboLv:comboLv,botMove:botMove,score:score,ranking:ranking,
   stat:stat,need:need,props:props,solid:solid,sepFrom:sepFrom,vortexHero:vortexHero,terrain:terrain,terrAll:function(m){return terrain0(m).L;},terrSpd:terrSpd,terrWet:terrWet,TRK:TRK,TRN:TRN,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};

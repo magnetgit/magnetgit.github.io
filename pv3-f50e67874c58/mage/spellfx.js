@@ -154,7 +154,7 @@ function drawFx(st,t,dt){
       if(I.k==="Hx_snow")bump("glow",b.x,.45*ss,b.y,.55*ss,.55*ss,.55*ss,0,cl("#eef8ff",.4));
       return;}
     if(I.t==="homing"){
-      var big=I.tier>=3,s2=Math.min(1.4,s)*(big?.62:.48)*(I.k==="M_dragon"?1.25:1),fl=.7+.3*Math.sin(t*16+b.x*3);
+      var big=I.tier>=3,s2=Math.min(1.4,s)*(big?.62:.48)*(I.k==="M_dragon"?.8:1),fl=.7+.3*Math.sin(t*16+b.x*3);
       bump("bird",b.x,.95+Math.sin(t*6+b.y)*.1,b.y,s2*fl,1,s2,ang,cl(I.c,I.k==="wp"?.95:1),0,Math.sin(t*16+b.x*3)*.25);
       if(I.e0==="fire"||big)bump("glow",b.x,.95,b.y,s2*.5,s2*.4,s2*.5,0,cl(I.c,.32));
       for(var n2=rate((big?30:14)*tr);n2-->0;)pe(b.x-ux*s2*.6+(Math.random()-.5)*.2,b.y-uy*s2*.6+(Math.random()-.5)*.2,.9,-ux*.6,-uy*.6,I.e0==="fire"?.8:.1,.5,big?.1:.06,pk(pal(I,Math.random()<.4)),I.k==="Hx_maple"?2:0,0);
@@ -285,7 +285,7 @@ function drawHits(dt){HITS=HITS.filter(function(o){o.t+=dt;return o.t<o.d;});
 function body(k){return has(k)?k:null;}
 /* 날아가는 마법 그림 */
 function sprShot(b,I,t){var k=b.sp||b.k,n=b.size&&b.size<.8&&has(k+"-shard")?k+"-shard":body(k);if(!n)return false;var E=spr(n);if(!E)return !!SPR[n]&&!SPR[n].bad;
-  var u=E.L.use,s=(b.s||1)*(I.base?.8:1),a=Math.atan2(b.vy||0,b.vx||0),ph=b.id||0;
+  var u=E.L.use,s=(b.s||1)*(I.base?.8:1)*(k==="M_dragon"?.55:1),a=Math.atan2(b.vy||0,b.vx||0),ph=b.id||0;   /* 서리불 용: 화면을 덮지 않게 작게 */
   if(u==="proj")sp(E,b.x,.62,b.y,1.5*s,.75*s,a,.92,frame(E,t,ph),0);
   else if(u==="wave"){var ws=Math.max(1.6,2.4*s/2);sp(E,b.x,.3,b.y,ws,ws,a,.9,frame(E,t,ph),0);}
   else if(u==="tor"){var ts=(.75+.22*Math.min(3,s))*2.2;sp(E,b.x,ts*.5,b.y,ts,ts,0,.9,frame(E,t,ph),0);}
