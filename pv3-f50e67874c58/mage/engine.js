@@ -367,10 +367,11 @@ var TRK={
   path:{sh:"b",l:6,w:2.4,fx:"fast",h:1.15},cornrow:{sh:"b",l:6,w:1,fx:"wall"},pumpkinpatch:{sh:"c",r:3.5,fx:"slow",m:.7,h:.9},
   stream:{sh:"b",l:6,w:3,fx:"water"},logbridge:{sh:"b",l:7,w:1.6,fx:"bridge"},bush:{sh:"c",r:1.6,fx:"slow",m:.65,h:.85},shroomring:{sh:"c",r:2.8,fx:"slow",m:.6,h:1},bigroot:{sh:"b",l:7,w:1.2,fx:"wall"},
   gravemound:{sh:"c",r:1.5,fx:"wall"},irongate:{sh:"b",l:4,w:.6,fx:"deco"},stonewall:{sh:"b",l:4,w:.7,fx:"wall"},deadbush:{sh:"c",r:1.3,fx:"slow",m:.65,h:.85},
+  river:{sh:"b",l:12,w:9,fx:"water"},riverbend:{sh:"c",r:4.5,fx:"water"},
   fountain:{sh:"c",r:3.5,fx:"water"},stairs:{sh:"b",l:4,w:3,fx:"deco"},hedge:{sh:"b",l:4,w:1,fx:"wall"},brokenwall:{sh:"b",l:3,w:.7,fx:"wall"}
 };
 var TRN={pond:"연못",bridge:"다리",rocks:"바위",hill:"언덕",path:"흙길",cornrow:"옥수수 줄",pumpkinpatch:"호박 덩굴",stream:"시냇물",logbridge:"통나무 다리",bush:"덤불",shroomring:"버섯 고리",bigroot:"큰 뿌리",
-  gravemound:"무덤 흙더미",irongate:"철문",stonewall:"돌담",deadbush:"마른 덤불",fountain:"분수",stairs:"돌계단",hedge:"산울타리",brokenwall:"무너진 벽"};
+  gravemound:"무덤 흙더미",irongate:"철문",stonewall:"돌담",deadbush:"마른 덤불",fountain:"분수",stairs:"돌계단",hedge:"산울타리",brokenwall:"무너진 벽",river:"강",riverbend:"강"};
 var terrCache={};
 function trDim(p){var T=TRK[p.k],s=p.s||1;return T.sh==="c"?{r:T.r*s,e:T.r*s}:{l:T.l*s/2,w:T.w*s/2,e:Math.hypot(T.l,T.w)*s/2};}
 function terrain0(map){
@@ -378,7 +379,7 @@ function terrain0(map){
   var sd=hash3(map+31,777,13)||9,r=function(){sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;},L=[],H=MAPHALF-6,SP_=placeSpots(map),LM=landmark(map);
   function free(x,y,e,pad){if(Math.abs(x)>H||Math.abs(y)>H||Math.hypot(x,y)<12+e||Math.hypot(x-LM.x,y-LM.y)<LM.r+e+3)return false;
     for(var i=0;i<SP_.length;i++)if(Math.hypot(SP_[i].x-x,SP_[i].y-y)<SP_[i].r+e+3.5)return false;
-    for(i=0;i<L.length;i++){var q=L[i];if(q.k==="bridge"||q.k==="logbridge")continue;if(Math.hypot(q.x-x,q.y-y)<trDim(q).e+e+(pad==null?1.5:pad))return false;}return true;}
+    for(i=0;i<L.length;i++){var q=L[i];if(Math.hypot(q.x-x,q.y-y)<trDim(q).e+e+(pad==null?1.5:pad))return false;}return true;}
   function add(k,x,y,a,s){var p={k:k,x:Math.round(x*100)/100,y:Math.round(y*100)/100,a:Math.round((a||0)*1000)/1000,s:Math.round((s||1)*100)/100};L.push(p);return p;}
   function spot(e,tries){for(var t=0;t<(tries||60);t++){var x=(r()*2-1)*H,y=(r()*2-1)*H;if(free(x,y,e))return {x:x,y:y};}return null;}
   /* 길게 이어지는 줄(담·울타리·옥수수·시내·길): n 조각, 조금씩 휘어짐. gap 번째 조각은 다른 종류(문 등) */
@@ -389,8 +390,25 @@ function terrain0(map){
     return null;}
   function blob(k,n,s0,s1){for(var i=0;i<n;i++){var s=s0+r()*(s1-s0),o=spot(TRK[k].r*s);if(o)add(k,o.x,o.y,r()*TAU,s);}}
   function cluster(k,n,m,rad){for(var i=0;i<n;i++){var o=spot(rad);if(!o)continue;for(var j=0;j<m;j++){var a=r()*TAU,d=r()*rad,s=.8+r()*.5,x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;if(free(x,y,TRK[k].r*s,.3))add(k,x,y,r()*TAU,s);}}}
+  /* 강: 맵 한쪽 끝에서 반대쪽 끝까지 12칸짜리 곧은 조각을 이어 붙임(이음매마다 0.25라디안 안쪽으로 꺾임, 꺾인 자리에 둥근 물판).
+     건물 자리·가운데 시작 자리·표지물은 비켜 가는 줄을 여러 번 그어 보고 고름. 다리 4개(s 1.25)를 강에 직각으로 */
+  function river(){var T=TRK.river,len=T.l,hw=T.w/2+1;
+    for(var t=0;t<300;t++){var side=Math.floor(r()*4),off=(r()*2-1)*(MAPHALF-45),a0=side*Math.PI/2,x=-Math.cos(a0)*(MAPHALF+4)-Math.sin(a0)*off,y=-Math.sin(a0)*(MAPHALF+4)+Math.cos(a0)*off,aa=a0+(r()-.5)*.4,pts=[],ok=true;
+      for(var i=0;i<20;i++){var cx=x+Math.cos(aa)*len/2,cy=y+Math.sin(aa)*len/2;
+        if(Math.abs(cx)>MAPHALF+6||Math.abs(cy)>MAPHALF+6)break;
+        if(Math.hypot(cx,cy)<14+hw||Math.hypot(cx-LM.x,cy-LM.y)<LM.r+hw+3){ok=false;break;}
+        for(var j=0;j<SP_.length;j++)if(Math.hypot(SP_[j].x-cx,SP_[j].y-cy)<SP_[j].r+len/2+2){ok=false;break;}if(!ok)break;
+        pts.push([cx,cy,aa]);x+=Math.cos(aa)*len;y+=Math.sin(aa)*len;aa+=(r()-.5)*.56;}
+      if(!ok||pts.length<11)continue;
+      /* 다리: 맵 안쪽(가장자리 9 안) 조각 가운데 고르게 4개 */
+      var inn=pts.filter(function(q){return Math.abs(q[0])<MAPHALF-9&&Math.abs(q[1])<MAPHALF-9;}),m=inn.length;if(m<6)continue;
+      pts.forEach(function(q,i){add("river",q[0],q[1],q[2],1);if(i)add("riverbend",q[0]-Math.cos(q[2])*len/2,q[1]-Math.sin(q[2])*len/2,0,1);});
+      [.1,.37,.63,.9].forEach(function(f){var q=inn[Math.min(m-1,Math.round(f*(m-1)))];add("bridge",q[0],q[1],q[2]+Math.PI/2,1.25);});return true;}
+    return false;}
   if(map===0){
-    for(var i=0;i<3;i++){var o=spot(7);if(!o)continue;var pd=add("pond",o.x,o.y,r()*TAU,1);if(i<2)add("bridge",o.x,o.y,r()*TAU,1);}
+    /* 맵을 가로지르는 강 한 줄(사용자 2026-12-21: 다리로 건너는 의미가 있게). 걷는 몹·견습생은 다리로만 건넘, 나는 몹은 넘어감 */
+    river();
+    for(var i=0;i<2;i++){var o=spot(4);if(!o)continue;add("pond",o.x,o.y,r()*TAU,.6+r()*.15);}
     for(i=0;i<5;i++){var rows=r()<.5?3:4,o2=spot(12);if(!o2)continue;var a=r()*TAU,nx=-Math.sin(a),ny=Math.cos(a),len=2+Math.floor(r()*2);
       for(var w=0;w<rows;w++)for(var j=0;j<len;j++){var cx=o2.x+nx*(w-rows/2)*3.2+Math.cos(a)*(j-len/2+.5)*6,cy=o2.y+ny*(w-rows/2)*3.2+Math.sin(a)*(j-len/2+.5)*6;add("cornrow",cx,cy,a,1);}}
     blob("hill",4,.9,1.3);blob("pumpkinpatch",7,.8,1.2);cluster("rocks",6,4,4);
@@ -438,6 +456,8 @@ function terrSpd(map,x,y,hero){var A=trNear(map,x,y),m=1,f=1;
   return m<1?m:f;}
 /* 물 위인지(사탕 떨어질 자리 고치기용) */
 function terrWet(map,x,y){var A=trNear(map,x,y),w=false;for(var i=0;i<A.length;i++){var T=TRK[A[i].k];if(T.fx==="bridge"&&trIn(A[i],x,y,0))return false;if(T.fx==="water"&&trIn(A[i],x,y,0))w=true;}return w;}
+/* 다리 위면 다리 판 높이(0.28 × 배율), 아니면 0. 그림에서 다리 위 고양이·몹·탄을 올려 그릴 때 씀 */
+function deckH(map,x,y){var A=trNear(map,x,y);for(var i=0;i<A.length;i++){var p=A[i],f=TRK[p.k].fx;if(f==="bridge"&&trIn(p,x,y,0))return .28*(p.s||1);}return 0;}
 /* (x,y) 가 지형지물 위(둘레 pad 포함)인지. 언덕은 위에 물체가 있어도 됨. 물체·장식 자리 고를 때 씀 */
 function terrBusy(map,x,y,pad){var L=terrain0(map).L;for(var i=0;i<L.length;i++){var p=L[i];if(p.k==="hill")continue;var e=trDim(p).e;if(Math.abs(p.x-x)>e+pad||Math.abs(p.y-y)>e+pad)continue;if(trIn(p,x,y,pad))return true;}return false;}
 /* (x,y) 둘레 w 안의 조각들(그림용) */
@@ -1070,7 +1090,7 @@ function orbs(R){
 /* 화면용: 둘레 장판(불 망토·눈보라 등) */
 function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){if(SP[k].t==="aura")o.push({s:s,x:h.x,y:h.y,r:spellOpt(h,k,h.W[k]).r,sp:k});});});return o;}
 function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
-window.SV={terrBusy:terrBusy,places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
+window.SV={deckH:deckH,terrBusy:terrBusy,places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
   newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,nearCombos:nearCombos,comboLv:comboLv,botMove:botMove,score:score,ranking:ranking,
   stat:stat,need:need,props:props,solid:solid,sepFrom:sepFrom,vortexHero:vortexHero,terrain:terrain,terrAll:function(m){return terrain0(m).L;},terrSpd:terrSpd,terrWet:terrWet,TRK:TRK,TRN:TRN,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};

@@ -175,7 +175,7 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1221-ter",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-brg",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
    못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
@@ -498,6 +498,7 @@ function draw(now,dt){
     }else{var bob=h.down?0:Math.abs(Math.sin(t*9+s))*(h.mv?.08:.02);g.position.set(h.x,bob,-h.y);}
     g.rotation.set(h.down?-Math.PI/2*.9:(u0.an?-.38:0),ang,0);   /* 모델은 카메라 쪽으로 살짝 젖혀 모자 아래 얼굴이 보이게 */
     if(h.down)g.position.y=.3;
+    if(SK.deckH)g.position.y+=SK.deckH(st.map||0,h.x,h.y);   /* 다리 위면 다리 판 위로 */
     var u=g.userData;u.ring.material.opacity=h.down?.35+.25*Math.min(1,(h.rev||0)/3):0;
     /* 무적 시간: 깜빡이지 않고 반투명으로만 */
     g.traverse(function(o){if(o.isMesh&&o!==u.ring){o.material.transparent=h.inv>0;o.material.opacity=h.inv>0?.6:1;}});
@@ -519,6 +520,7 @@ function draw(now,dt){
     else if(hp){sy=1+Math.sin(t*hp+ph)*.06;s=1/Math.sqrt(sy);}
     if(k0==="b"||k0==="f")ry+=Math.sin(t*14+ph)*.2;
     if(!gl&&k0==="c")ry=Math.sin(t*3+ph)*.15;
+    if(!fl&&SK.deckH)h+=SK.deckH(st.map||0,e.x,e.y);
     setI(m,j,e.x,h,e.y,ry,s,sy);
     var hk=e.hf>0?Math.min(1,e.hf/.18):0;
     if(e.frz)tc.setRGB(.75,.9,1.25);else tc.setRGB(1+hk*.5,1+hk*.35,1+hk*.35);m.setColorAt(j,tc);
@@ -534,7 +536,7 @@ function draw(now,dt){
     var ang=Math.atan2(b.vx,-b.vy);
     var bs=b.s||1;if(b.c)tc.set(b.c);else tc.setRGB(1,1,1);   /* 마법마다 색(c)·크기(s)를 줄 수 있음 */
     if((b.v||b.k)==="swarm"){if(nw<200){tv.set(b.x,.7+Math.sin(t*12+b.x)*.08,-b.y);te.set(Math.sin(t*20+b.y)*.3,ang,0);tq.setFromEuler(te);one.set(1.3*bs,1.3*bs,1.3*bs);tm.compose(tv,tq,one);inst.swarm.setMatrixAt(nw,tm);inst.swarm.setColorAt(nw++,tc);}}
-    else if(nb<200){setI(inst.bolt,nb,b.x,.6,b.y,ang,bs);inst.bolt.setColorAt(nb++,tc);}
+    else if(nb<200){setI(inst.bolt,nb,b.x,.6+(SK.deckH?SK.deckH(st.map||0,b.x,b.y):0),b.y,ang,bs);inst.bolt.setColorAt(nb++,tc);}
   });
   inst.bolt.count=nb;inst.swarm.count=nw;inst.bolt.instanceMatrix.needsUpdate=inst.swarm.instanceMatrix.needsUpdate=true;
   if(inst.bolt.instanceColor)inst.bolt.instanceColor.needsUpdate=true;if(inst.swarm.instanceColor)inst.swarm.instanceColor.needsUpdate=true;
