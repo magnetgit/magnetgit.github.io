@@ -1,4 +1,4 @@
-/* 견습 마법사의 할로윈 밤: 밤하늘 보라 + 호박 주황 */
+/* 견습 냥법사의 할로윈 밤: 밤하늘 보라 + 호박 주황 */
 :root{--acc:#ff9b3d;--acc-ink:#2a1203;--bg:#141024;--panel:rgba(24,18,42,.94)}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #play{position:fixed;inset:0;pointer-events:none}
