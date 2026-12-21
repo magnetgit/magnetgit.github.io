@@ -908,11 +908,14 @@ N.account().then(function(a){MM.init(a,NODB).then(function(){solo.hk=myHero();so
 SND.play(GAME);sndLabel();
 /* 3D 모델 받기 기다리기: view.js 가 고양이·몹 모델(glb)을 받는 동안 첫 화면 3D 를 가립니다(옛 모양이 잠깐 보였다 바뀌지 않게).
    고르기·대기실은 바로 쓸 수 있고, 판을 시작하는 단추(혼자 하기 "시작", 방장 "시작")만 다 받을 때까지 기다렸다가 저절로 시작합니다.
-   받은 파일은 브라우저 자원 기록으로 셉니다: 게임에 쓰는 15개(고양이 8 + 몹·소품 7, 예전 cat·owl·fox 는 빼고) 다 오거나,
+   view.js 에 MV.loaded() 가 있으면 그것으로 판단(진행률 MV.progress() 표시, 25초 안전장치). 없으면 예전 방식: 브라우저 자원 기록으로 셉니다: 게임에 쓰는 15개(고양이 8 + 몹·소품 7, 예전 cat·owl·fox 는 빼고) 다 오거나,
    첫 파일 뒤 2.5초 동안 새 파일이 없거나, 15초가 지나면 엽니다. */
 var ASSET={ok:/[?&]noassets/.test(location.search)||!window.performance||!performance.getEntriesByType,t0:performance.now(),last:0,n:0};
 function assetDone(){ASSET.ok=true;setTimeout(function(){document.body.classList.remove("mgload");$("mgLoad").hidden=true;
   var w=ASSET.wait;ASSET.wait=null;if(w){w.b.classList.remove("mgWait");w.b.innerHTML=w.h;w.f();}},250);}
+function assetProg(){var p=V.progress&&V.progress();if(!p||!p.total)return;var t=Math.round(100*p.done/p.total)+"%";
+  $("mgLoad").lastChild.textContent="모델을 받는 중이에요("+t+"). 고양이를 고르는 동안 마저 받아요.";
+  if(ASSET.wait)ASSET.wait.b.lastChild.textContent="받는 중 "+t+"… 곧 시작";}
 function assetWait(b,f){
   if(ASSET.ok){f();return;}
   if(ASSET.wait){if(ASSET.wait.b!==b){ASSET.wait.b.classList.remove("mgWait");ASSET.wait.b.innerHTML=ASSET.wait.h;}else return;}
@@ -920,6 +923,7 @@ function assetWait(b,f){
 }
 function assetPoll(){
   if(ASSET.ok)return;var now=performance.now(),n=0;
+  if(V.loaded){if(V.loaded()||now-ASSET.t0>25000)assetDone();else{assetProg();setTimeout(assetPoll,200);}return;}   /* 새 view.js: 받을 파일 수를 view 가 셈 */
   performance.getEntriesByType("resource").forEach(function(e){if(/\/assets\/mage\/3d\/[^/]+\.glb/.test(e.name)&&!/\/(cat|owl|fox)\.glb/.test(e.name))n++;});
   if(n!==ASSET.n){ASSET.n=n;ASSET.last=now;}
   if(n>=15||(n>0&&now-ASSET.last>2500)||now-ASSET.t0>15000)assetDone();else setTimeout(assetPoll,200);
