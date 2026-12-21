@@ -175,7 +175,7 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1221-mgm",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-mgp",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
    못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
@@ -303,7 +303,7 @@ function updDecor(cx,cy,mp){
 var FK=["a","b","c","d","x","h","p","g","gshy","j","j2","s","w","m","f","k","e","z1","z2","z3","z4"];
 var FOLD={a:"a",j:"a",j2:"a",p:"a",k:"a",b:"b",f:"b",w:"b",h:"b",g:"b",gshy:"b",c:"c",d:"c",x:"c",m:"c",s:"c",e:"e",z1:"z",z2:"z",z3:"z",z4:"z"};
 var FSRC={j2:"j",gshy:"g"};                                    /* 따로 모델이 없으면 이 모델을 씀 */
-var FSC={j2:.6};                                               /* 모델 크기 배율 */
+var FSC={j2:.6,w:.35};                                               /* 모델 크기 배율 */
 var FCAP={a:240,b:240,j:160,j2:160,g:120,gshy:60,k:8,e:4,z1:2,z2:2,z3:2,z4:2};
 var FLY={b:[.55,.15,6],f:[.5,.12,5],w:[.45,.1,4],g:[.25,.12,3],gshy:[.25,.1,2.5],h:[.35,.12,3],e:[.25,.15,2],z2:[.5,.2,1.5],z3:[.3,.2,1.4],z4:[.45,.2,1.5]};
 var HOP={a:10,j:7,j2:9,p:8,d:9,x:7,m:5,s:12,c:3,k:2,z1:3};   /* 걷는 몹: 통통 튀는 빠르기 */
