@@ -304,7 +304,7 @@ function paint(){
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;$("pick").hidden=true;overFor=null;sheetOpen=false;my=null;HV.demo();return;}
   show("play");ensureMine();HV.play(frame);
   paintChips();
-  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;$("pick").hidden=true;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1200);SND.sfx("over");}
+  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;srvSave();$("pick").hidden=true;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1200);SND.sfx("over");}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
 function paintRoom(){
@@ -388,12 +388,55 @@ function hostStart(){
   rm.act({t:"start",seed:1+b[0]%99999});
 }
 
-/* ───── 기록 화면(초안: 서버 순위는 아직, 이 기기의 내 최고 기록만) ───── */
+/* ───── 서버 기록: 판이 끝나면(방장이 입력 기록을 다시 달려 본 뒤) 로그인한 사람마다 한 줄(_sql/hills/g3-23) ───── */
+function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
+var savedFor=null;
+function srvSave(){
+  if(NODB||!acct||!G||!G.g||!my||!my.sent||my.gid!==G.gid||savedFor===G.gid) return;
+  var g=G.g,mine=myPi();if(mine<0) return;
+  var p=g.P[mine],R=my.R;if(p.bad||!R||!R.dead) return;
+  savedFor=G.gid;
+  var rk=g.rk||ranks(g.P),n=0,lv=0,d=Math.floor(R.best);
+  g.P.forEach(function(q){if(q.bot)lv=lv?Math.min(lv,q.bot):q.bot;else n++;});
+  var a={p_game:"hills",p_mode:(G.solo?"s":"r")+Math.min(8,Math.max(1,n)),p_key:("hl-"+(G.code||"solo")+"-"+G.gid).slice(0,60),
+    p_level:lv===1?"easy":lv===3?"hard":"normal",p_bots:Math.max(1,Math.min(7,g.P.length-1)),
+    p_rank:g.P.length>1?rk[mine]:(d>=2000?1:2),p_score:RN.score(R),
+    p_stat:{d:d,s:R.sd,t:Math.min(605,Math.ceil(R.f/60)),n:Math.min(8,Math.max(1,n))}};
+  function go(k){rpc("g3_practice_add",a).then(function(){
+      return rpc("claim_level_rewards",{}).then(function(l){if(l&&l.length) say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},function(){});
+    },function(e){if(!k&&/too fast/.test(String(e&&e.message||e))) setTimeout(function(){go(1);},31000);});}
+  go(0);
+}
+
+/* ───── 기록 화면: 높은 점수 순위(기간별) · 내 전적 · 이 기기 최고 ───── */
+var recTab="best",recPer="week";
+var PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
 function recOpen(){
   sheetOpen=false;$("mTitle").textContent="눈썰매 배달 기록";
-  var bs=+store("hl-best")||0,bm=+store("hl-bestm")||0;
-  $("mBody").innerHTML='<table class="sheet"><tbody><tr><td>이 기기의 내 최고 점수</td><td class="big">'+(bs?fmt(bs)+"점":"-")+'</td></tr><tr><td>그때 간 거리</td><td class="num">'+(bs?fmt(bm)+"m":"-")+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">미리보기 초안이라 서버 순위·전적·업적은 아직 준비 중이에요.</p>';
+  $("mBody").innerHTML='<div class="seg" id="recTabs">'+[["best","높은 점수 순"],["hist","내 전적"],["dev","이 기기 최고"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
+    '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="best"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
+  var tab=recTab,per=recPer,box=$("recBox");
+  function put(h){if(recTab===tab&&recPer===per&&$("recBox")===box)box.innerHTML=h;}
+  function none(t){put('<p class="dim">'+t+'</p>');}
+  function fail(){none("기록을 불러오지 못했습니다. (인터넷 문제일 수 있어요)");}
+  if(tab==="dev"){var bs=+store("hl-best")||0,bm=+store("hl-bestm")||0;
+    return put('<table class="sheet"><tbody><tr><td>이 기기의 내 최고 점수</td><td class="big">'+(bs?fmt(bs)+"점":"-")+'</td></tr><tr><td>그때 간 거리</td><td class="num">'+(bs?fmt(bm)+"m":"-")+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">로그인하지 않아도 이 기기에는 남아요.</p>');}
+  if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
+  if(tab==="hist"&&!acct){none("로그인하면 내 전적이 남습니다.");return;}
+  if(tab==="best") rpc("g3hl_best_board",{p_period:per}).then(dprep).then(function(a){
+    if(!a||!a.length) return none("아직 기록이 없습니다. 로그인하고 달리면 순위에 들어가요.");
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>최고 점수</th><th>가장 멀리</th><th>판 수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+fmt(r.best)+'</td><td class="num">'+fmt(r.dist)+'m</td><td class="num">'+r.games+'</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
+  else rpc("g3_my_history",{p_game:"hills",p_limit:30}).then(function(a){
+    if(!a||!a.length) return none("아직 전적이 없습니다.");
+    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>등수</th><th>거리</th><th>점수</th></tr></thead><tbody>'+a.map(function(r){
+      var d=new Date(r.at),st=r.stat||{},m=String(r.mode||"");
+      var kind=m.charAt(0)==="r"?"경주방":"혼자 하기";
+      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+kind+'</td><td class="num">'+(+r.rank)+"/"+(+r.players)+'</td><td class="num">'+fmt(+st.d||0)+'m</td><td class="big">'+fmt(+r.score||0)+'</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
 }
 
 /* ───── 상점(모자·가방·눈밭, 내 화면에만). 초안: 서버 품목이 아직 없어 입혀 보기만 ───── */
@@ -426,7 +469,7 @@ function paintSolo(){[["sN","n"],["sLv","lv"]].forEach(function(a){var s=$(a[0])
 on("bSolo","click",function(){
   if(locked()) return;
   sheetOpen=false;$("mTitle").textContent="혼자 하기";
-  $("mBody").innerHTML='<p class="dim">눈 언덕을 끝까지 달려요. 봇을 넣으면 같은 코스를 달리는 유령 썰매과 겨뤄요.</p>'+
+  $("mBody").innerHTML='<p class="dim">눈 언덕을 끝까지 달려요. 봇을 넣으면 같은 코스를 달리는 유령 썰매와 겨뤄요.</p>'+
     '<h2>봇 수</h2><div class="seg" id="sN">'+[0,1,3,5].map(function(n){return '<button data-v="'+n+'">'+(n?n+"명":"혼자")+'</button>';}).join("")+'</div>'+
     '<div id="sLvW"><h2>봇 수준</h2><div class="seg" id="sLv">'+[1,2,3].map(function(l){return '<button data-v="'+l+'">'+LVN[l]+'</button>';}).join("")+'</div></div>';
   paintSolo();
@@ -454,6 +497,8 @@ on("lkAct","click",function(){var t=SHOP.tab;SHOP.eq[t]=SHOP.sel[t];store("hl-lo
 $("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;lookPaint();}});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.sel[SHOP.tab]=b.dataset.k;apply(SHOP.sel);lookPaint();}});
 on("mBody","click",function(e){
+  var rb=e.target.closest("[data-tab],[data-per]");
+  if(rb){if(rb.dataset.tab)recTab=rb.dataset.tab;else recPer=rb.dataset.per;recOpen();return;}
   var s=e.target.closest("#sN [data-v],#sLv [data-v]");
   if(s){var k=s.parentNode.id==="sN"?"n":"lv";solo[k]=+s.dataset.v;store("hl-"+(k==="n"?"bn":k),String(solo[k]));paintSolo();}
 });
