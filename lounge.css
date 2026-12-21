@@ -2,7 +2,8 @@
 #g3a,#g3cPanel,#g3cBtn,#g3cFloat,#g3cPop,#g3fPop,#lgMsg{--ink:#eef2f6;--dim:#9aa7b4;--line:rgba(255,255,255,.12);--acc:#f2b63c;--acc-ink:#221a05;--panel:rgba(22,30,40,.97);
   --f:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--score-font:ui-monospace,Consolas,monospace;color:var(--ink);font-family:var(--f)}
 #acctMount:empty{min-height:102px}
-.g3aBar{--dim:var(--muted);--acc:var(--accent);--acc-ink:#fff;margin:0 0 18px;background:var(--panel);box-shadow:var(--shadow)}
+/* html 을 붙여 acct.css(카드 뒤에 늦게 받음, 12-19부터)보다 앞서게: 안 그러면 계정 줄 바탕이 투명해짐 */
+html .g3aBar{--dim:var(--muted);--acc:var(--accent);--acc-ink:#fff;margin:0 0 18px;background:var(--panel);box-shadow:var(--shadow)}
 [hidden]{display:none!important}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(127,127,127,.08);color:inherit;border-radius:12px;padding:12px 14px;font:700 15px var(--f-body,inherit);cursor:pointer;min-height:44px}
 .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}
@@ -24,4 +25,4 @@
 #g3a table.sheet tr.me td{background:rgba(242,182,60,.09)}
 #g3cPanel input{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:inherit}
 #lgMsg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#000c;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;max-width:90vw;text-align:center}
-.g3oAsk{--acc:var(--accent);--acc-ink:#fff;--dim:var(--muted);box-shadow:var(--shadow);margin:-8px 0 18px}
+html .g3oAsk{--acc:var(--accent);--acc-ink:#fff;--dim:var(--muted);box-shadow:var(--shadow);margin:-8px 0 18px}
