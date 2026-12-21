@@ -780,7 +780,7 @@ on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.
 on("bLeave","click",leave);
 on("bQuit","click",function(){if(G&&G.phase==="play"&&myPi()>=0&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bPause","click",togglePause);
-on("bStart","click",function(){if(room)room.act({t:"start"});});
+on("bStart","click",function(e){assetWait(e.currentTarget,function(){if(room)room.act({t:"start"});});});
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"hero",id:s.dataset.bot,hk:+s.value});});
@@ -823,7 +823,7 @@ on("mBtns","click",function(e){
   if(id==="mClose"){$("modal").hidden=true;}
   else if(id==="mAgain"){room.act({t:"again"});if(G&&G.solo)setTimeout(function(){if(room&&G&&G.phase==="lobby")room.act({t:"start"});},50);}
   else if(id==="mLeave"){leave();}
-  else if(id==="mSolo"){$("modal").hidden=true;startSolo();}
+  else if(id==="mSolo"){assetWait(e.target,function(){$("modal").hidden=true;startSolo();});}
 });
 function sndNext(){SND.setMode(SND.mode()+1);sndLabel();SND.sfx("click");}
 on("bSnd","click",sndNext);on("bSnd0","click",sndNext);
@@ -906,15 +906,23 @@ function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,h=pl?$("h
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){MM.init(a,NODB).then(function(){solo.hk=myHero();solo.map=myMap();if(G&&G.phase==="lobby")paint();});if(!a)return;acct=a;myLookLoad();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play(GAME);sndLabel();
-/* 3D 모델 받기 기다리기: view.js 가 고양이·몹 모델(glb)을 받는 동안 화면을 가리고 시작 단추를 잠급니다(옛 모양이 잠깐 보였다 바뀌지 않게).
-   받은 파일은 브라우저 자원 기록으로 셉니다: 18개(고양이 8 + 몹·소품 10) 다 오거나, 첫 파일 뒤 2.5초 동안 새 파일이 없거나, 15초가 지나면 엽니다. */
+/* 3D 모델 받기 기다리기: view.js 가 고양이·몹 모델(glb)을 받는 동안 첫 화면 3D 를 가립니다(옛 모양이 잠깐 보였다 바뀌지 않게).
+   고르기·대기실은 바로 쓸 수 있고, 판을 시작하는 단추(혼자 하기 "시작", 방장 "시작")만 다 받을 때까지 기다렸다가 저절로 시작합니다.
+   받은 파일은 브라우저 자원 기록으로 셉니다: 게임에 쓰는 15개(고양이 8 + 몹·소품 7, 예전 cat·owl·fox 는 빼고) 다 오거나,
+   첫 파일 뒤 2.5초 동안 새 파일이 없거나, 15초가 지나면 엽니다. */
 var ASSET={ok:/[?&]noassets/.test(location.search)||!window.performance||!performance.getEntriesByType,t0:performance.now(),last:0,n:0};
-function assetDone(){ASSET.ok=true;setTimeout(function(){document.body.classList.remove("mgload");$("mgLoad").hidden=true;},250);}
+function assetDone(){ASSET.ok=true;setTimeout(function(){document.body.classList.remove("mgload");$("mgLoad").hidden=true;
+  var w=ASSET.wait;ASSET.wait=null;if(w){w.b.classList.remove("mgWait");w.b.innerHTML=w.h;w.f();}},250);}
+function assetWait(b,f){
+  if(ASSET.ok){f();return;}
+  if(ASSET.wait){if(ASSET.wait.b!==b){ASSET.wait.b.classList.remove("mgWait");ASSET.wait.b.innerHTML=ASSET.wait.h;}else return;}
+  ASSET.wait={b:b,f:f,h:b.innerHTML};b.classList.add("mgWait");b.innerHTML='<span class="mgSpin"></span>받는 중… 곧 시작';
+}
 function assetPoll(){
   if(ASSET.ok)return;var now=performance.now(),n=0;
-  performance.getEntriesByType("resource").forEach(function(e){if(/\/assets\/mage\/3d\/[^/]+\.glb/.test(e.name))n++;});
+  performance.getEntriesByType("resource").forEach(function(e){if(/\/assets\/mage\/3d\/[^/]+\.glb/.test(e.name)&&!/\/(cat|owl|fox)\.glb/.test(e.name))n++;});
   if(n!==ASSET.n){ASSET.n=n;ASSET.last=now;}
-  if(n>=18||(n>0&&now-ASSET.last>2500)||now-ASSET.t0>15000)assetDone();else setTimeout(assetPoll,200);
+  if(n>=15||(n>0&&now-ASSET.last>2500)||now-ASSET.t0>15000)assetDone();else setTimeout(assetPoll,200);
 }
 if(!ASSET.ok){try{performance.setResourceTimingBufferSize(600);}catch(e){}document.body.classList.add("mgload");$("mgLoad").hidden=false;assetPoll();}
 V.init($("cv")).then(function(){fitPad();demoOn();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});

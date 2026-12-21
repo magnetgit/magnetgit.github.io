@@ -269,11 +269,12 @@ body.vnOn .hsp,body.vnOn #dock{display:none}
 #pingW button img{width:28px;height:28px;vertical-align:middle;margin-right:2px}
 #vn .vnImg.vnBoss{width:150px}
 
-/* 3D 모델을 다 받을 때까지: 화면을 가리고 시작 단추를 잠가 옛 모양이 잠깐 보이지 않게 */
+/* 3D 모델을 다 받을 때까지: 첫 화면 3D 를 가림(옛 모양이 잠깐 보이지 않게). 시작 단추는 누르면 다 받은 뒤 저절로 시작(.mgWait) */
 body.mgload #cv{opacity:0}
 #cv{transition:opacity .6s ease}
-body.mgload #bSolo,body.mgload #bMake,body.mgload #bJoin,body.mgload #rooms button,body.mgload #bStart,body.mgload #mSolo{pointer-events:none;opacity:.45}
+.mgWait{display:inline-flex;align-items:center;justify-content:center;gap:8px;opacity:.8}
 .mgLoad{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:13px;color:var(--acc)}
 .mgSpin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mgspin 1s linear infinite;flex:none}
 @keyframes mgspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mgSpin{animation:none}#cv{transition:none}}
+body.mgload #play:not([hidden])::after{content:"고양이와 몹 모델을 받는 중이에요…";position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:10px;background:rgba(20,10,30,.75);color:#ffe7b0;font-size:14px;pointer-events:none;z-index:5}
