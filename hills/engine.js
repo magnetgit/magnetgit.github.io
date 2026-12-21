@@ -6,12 +6,13 @@
 (function(root){
 "use strict";
 var DT=1/60,G=15,HOLDK=3.2,AIRG=.8,LAUNCHK=.7,POP=.16,POPMAX=4.5,   /* AIRG: 안 누를 때 공중 중력 배수, LAUNCHK: 떼고 있을 때 날아오르는 문턱, POP: 꼭대기에서 튀어 오르는 힘(속도 비례) */
-    EPS=.06,UPG_EVERY=400,MAXSTEP=60*60*10;
+    EPS=.06,UPG_EVERY=400,MAXSTEP=60*60*10,
+    TA0=30,TAADD=.5,TAMIN=.4,TAFADE=6000,TAMAX=60;   /* 타임어택: 처음 30초, 별사탕 하나에 +0.5초(멀리 갈수록 줄어 6km 넘으면 +0.2초), 최대 60초까지 쌓임. 시간은 별사탕으로만 늘어남 */
 function rng(s){s=(s>>>0)||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 
 /* ── 언덕: 꼭대기·골짜기 점을 이어 부드러운 코사인 곡선으로. 멀리 갈수록 높낮이가 커짐 ── */
-function Course(seed){
-  this.seed=seed;this.r=rng(seed*2654435761);this.kx=[0,40];this.ky=[8,0];this.obs=[];this.seeds=[];this.hp=[];this.lakes=[];this.done=40;this.oi=0;this.lastUp=false;
+function Course(seed,ta){
+  this.seed=seed;this.ta=ta?1:0;this.r=rng(seed*2654435761);this.kx=[0,40];this.ky=[8,0];this.obs=[];this.seeds=[];this.hp=[];this.lakes=[];this.done=40;this.oi=0;this.lastUp=false;
 }
 Course.prototype.extend=function(to){
   var r=this.r;
@@ -37,6 +38,7 @@ Course.prototype.extend=function(to){
 /* 장애물·씨앗 놓기: 꼭대기 바로 뒤 내리막(잘 날면 넘음)과 골짜기 바닥(빠르면 날아서 지남)에 */
 Course.prototype.place=function(a,b,up,hard){
   var r=this.r;if(a<120) return;
+  var nObs=this.obs.length,nHp=this.hp.length;
   var len=b-a;
   if(!up&&this.lastAmp>2.5&&r()<.2+hard*.6){ var x=a+len*(.15+hard*.25+r()*.3); this.obs.push({x:x,w:1.2,h:.85,k:r()<.5?0:1}); var h2=Math.min(1,Math.max(0,(a-3500)/5000)); if(h2>0&&r()<h2*.7){ var xb=Math.max(x+5,a+len*(.55+r()*.3)); if(xb<b-1) this.obs.push({x:xb,w:1.2,h:.85,k:r()<.5?0:1}); } }   /* 3.5km 뒤로는 내리막에 하나 더(멀리 날아도 피하기 어렵게) */
   else if(!up&&hard>.2&&r()<hard*.45){ var x2=a+len*(.8+r()*.15); this.obs.push({x:x2,w:1.1,h:.8,k:2}); }
@@ -45,6 +47,7 @@ Course.prototype.place=function(a,b,up,hard){
   if(r()<.55){var n=5+Math.floor(r()*4),s0=a+len*.2;for(var i=0;i<n;i++)this.seeds.push({x:s0+i*1.6,dy:.9});}
   else if(!up&&r()<.6){var m=6,c0=a+len*.05;for(var j=0;j<m;j++){var t=j/(m-1);this.seeds.push({x:c0+j*2.2,dy:3+Math.sin(t*Math.PI)*4});}}
   if(r()<.035) this.hp.push({x:a+len*.5,dy:2.5});
+  if(this.ta){this.obs.length=nObs;this.hp.length=nHp;}   /* 타임어택: 장애물·코코아 없음(같은 언덕·별사탕) */
 };
 Course.prototype.seg=function(x){
   this.extend(x);
@@ -81,9 +84,11 @@ var UPG={
 };
 var UKEYS=Object.keys(UPG);
 
-function newRun(seed){
-  var c=new Course(seed),x=2;
-  return {seed:seed,c:c,f:0,x:x,y:c.y(x)+EPS,vx:9,vy:0,gnd:1,hp:3,mhp:3,inv:0,sd:0,sdp:0,best:0,dead:0,
+/* 타임어택 별사탕 하나가 늘려 주는 시간: 멀리 갈수록(빨라져 별을 더 자주 먹으니) 조금씩 줄어듦 */
+function taAdd(x){return TAADD*Math.max(TAMIN,1-x/TAFADE);}
+function newRun(seed,ta){
+  var c=new Course(seed,ta),x=2;
+  return {seed:seed,c:c,ta:ta?1:0,tl:ta?TA0*60:0,tlMax:TA0*60,f:0,x:x,y:c.y(x)+EPS,vx:9,vy:0,gnd:1,hp:3,mhp:3,inv:0,sd:0,sdp:0,best:0,dead:0,
     up:{},shield:0,shT:0,next:UPG_EVERY,ch:null,chN:0,air:0,airMax:0,good:0,hits:0,si:0,hi:0,oi:0,ev:[],r:rng(seed*7919+13)};
 }
 function vmin(x){return 8+Math.min(10,x/450);}
@@ -140,18 +145,19 @@ function step(R,hold){
   /* 씨앗·하트 줍기 */
   var rad=1.1*(lv(R,"mag")?2:1),S=c.seeds;
   while(R.si<S.length&&S[R.si].x<R.x-rad-2)R.si++;
-  for(var j=R.si;j<S.length&&S[j].x<R.x+rad+.5;j++){var q=S[j];    var qy=c.y(q.x)+q.dy,dx=q.x-R.x,dy=qy-(R.y+.5);if(dx*dx+dy*dy<rad*rad&&!q["g"+R.id]){q["g"+R.id]=1;R.sd++;R.ev.push("seed");}}
+  for(var j=R.si;j<S.length&&S[j].x<R.x+rad+.5;j++){var q=S[j];    var qy=c.y(q.x)+q.dy,dx=q.x-R.x,dy=qy-(R.y+.5);if(dx*dx+dy*dy<rad*rad&&!q["g"+R.id]){q["g"+R.id]=1;R.sd++;R.ev.push("seed");if(R.ta)R.tl=Math.min(TAMAX*60,R.tl+taAdd(R.x)*60);}}
   var H=c.hp;
   for(var k=R.hi;k<H.length&&H[k].x<R.x+1.5;k++){var h=H[k];if(h["g"+R.id])continue;var hy=c.y(h.x)+h.dy,ex=h.x-R.x,ey=hy-(R.y+.5);
     if(ex*ex+ey*ey<1.6*1.6){h["g"+R.id]=1;if(R.hp<R.mhp)R.hp++;R.ev.push("heal");}}
   if(lv(R,"shield")&&!R.shield&&R.x-R.shT>UPG_EVERY)R.shield=1;
   R.best=Math.max(R.best,R.x);
   if(R.x>=R.next){R.next+=UPG_EVERY;offer(R);}
+  if(R.ta){R.tl--;if(R.tl<=0){R.tl=0;R.dead=R.f;R.ev.push("timeup");R.ev.push("dead");return R;}}
   if(R.f>=MAXSTEP){R.dead=R.f;R.ev.push("dead");}
   return R;
 }
 function offer(R){
-  var pool=UKEYS.filter(function(k){return !(k==="heal"&&R.hp>=R.mhp)&&!(k==="mag"&&lv(R,k))&&!(k==="shield"&&lv(R,k))&&lv(R,k)<3;}),pick=[];
+  var pool=UKEYS.filter(function(k){return !(R.ta&&(k==="hp"||k==="heal"||k==="shield"))&&!(k==="heal"&&R.hp>=R.mhp)&&!(k==="mag"&&lv(R,k))&&!(k==="shield"&&lv(R,k))&&lv(R,k)<3;}),pick=[];
   while(pick.length<3&&pool.length){var i=Math.floor(R.r()*pool.length);pick.push(pool.splice(i,1)[0]);}
   if(!pick.length) return;            /* 고를 것이 다 떨어지면 건너뜀 */
   R.ch=pick;R.chN++;R.ev.push("offer");
@@ -167,8 +173,8 @@ function choose(R,i){
 function score(R){return Math.floor(R.best)+Math.floor(R.sd*10*(1+.5*lv(R,"mult")));}
 
 /* 입력 기록: "f.f.f…|c c c" — 누름/뗌이 바뀐 걸음 번호(36진수, 앞과의 차이)와 강화마다 고른 번호 */
-function replay(seed,log,upto){
-  var p=String(log||"").split("|"),tg=p[0]?p[0].split("."):[],ch=p[1]||"",R=newRun(seed),hold=false,ti=0,nf=tg.length?parseInt(tg[0],36):Infinity,acc=nf,ci=0;
+function replay(seed,log,upto,ta){
+  var p=String(log||"").split("|"),tg=p[0]?p[0].split("."):[],ch=p[1]||"",R=newRun(seed,ta),hold=false,ti=0,nf=tg.length?parseInt(tg[0],36):Infinity,acc=nf,ci=0;
   R.id="r";var lim=upto==null?MAXSTEP:upto;
   while(!R.dead&&R.f<lim){
     if(R.ch){if(ci>=ch.length)break;if(!choose(R,+ch[ci++]))return null;continue;}
@@ -194,5 +200,5 @@ function bot(R,lvl,rand){
 }
 function botPick(R,rand){var pref=["hp","shield","dive","land","glide","heal","mag","air","mult"];if(!R.ch)return 0;var b=0,bs=99;R.ch.forEach(function(k,i){var s=pref.indexOf(k)+(k==="heal"&&R.hp<R.mhp-1?-9:0)+rand()*2;if(s<bs){bs=s;b=i;}});return b;}
 
-root.RN={onLake:onLake,DT:DT,UPG:UPG,UPG_EVERY:UPG_EVERY,newRun:newRun,step:step,choose:choose,score:score,replay:replay,bot:bot,botPick:botPick,vmin:vmin,Course:Course};
+root.RN={TA0:TA0,TAMAX:TAMAX,taAdd:taAdd,onLake:onLake,DT:DT,UPG:UPG,UPG_EVERY:UPG_EVERY,newRun:newRun,step:step,choose:choose,score:score,replay:replay,bot:bot,botPick:botPick,vmin:vmin,Course:Course};
 })(typeof window!=="undefined"?window:globalThis);

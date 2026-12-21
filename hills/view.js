@@ -176,6 +176,43 @@ function mtPaint(){
   mtTint();
 }
 function mtTint(){if(!mtMap)return;var f=FIELDS[fieldK],w=new T.Color(1,1,1);mts.forEach(function(L){L.m.color.set(f.mt[L.j]).lerp(w,L.j?.45:.6);});}
+/* ── 타임어택 밤낮: 남은 시간(d=1 한낮 … 0 한밤)에 따라 해가 지고 노을 뒤 달이 뜸. 별사탕으로 시간이 늘면 천천히 되돌아감(번쩍임 없음) ── */
+var dayT=null,dayK=1,dayDrawn=-1,skyC=null,sunG=null,moonG=null,DUSK={sky:["#3a3f7a","#e89a6a","#ffd6a0"],hemi:[0xffd8b8,0x7a6a90,1],sun:0xffb070,mt:["#9a8aac","#7f7096"],snow:"#fde6d8"};
+var c1=null,c2=null;
+function cc(){if(!c1){c1=new T.Color();c2=new T.Color();}}
+function mixC(a,b,t){cc();return c1.set(a).lerp(c2.set(b),t).getStyle();}
+function mixH(a,b,t){cc();return c1.set(a).lerp(c2.set(b),t).getHex();}
+function dayPal(d){
+  var f=FIELDS[fieldK],n=FIELDS.night,A,B,t;
+  if(d>=.5){A=f;B=DUSK;t=(1-d)*2;}else{A=DUSK;B=n;t=(.5-d)*2;}
+  t=t*t*(3-2*t);
+  return {sky:[0,1,2].map(function(i){return mixC(A.sky[i],B.sky[i],t);}),hemi:[mixH(A.hemi[0],B.hemi[0],t),mixH(A.hemi[1],B.hemi[1],t),A.hemi[2]+(B.hemi[2]-A.hemi[2])*t],
+    sun:mixH(A.sun,B.sun,t),mt:[0,1].map(function(i){return mixC(A.mt[i],B.mt[i],t);}),snow:mixC(A.snow,B.snow,t)};
+}
+function buildSunMoon(){
+  function disc(col,r,halo){var g=new T.Group(),m=new T.Mesh(new T.CircleGeometry(r,40),new T.MeshBasicMaterial({color:col,fog:false,transparent:true,depthWrite:false}));g.add(m);
+    var h=new T.Mesh(new T.CircleGeometry(r*2.1,40),new T.MeshBasicMaterial({color:halo,fog:false,transparent:true,opacity:.18,depthWrite:false}));h.position.z=-.5;g.add(h);g.visible=false;g.renderOrder=-1;scene.add(g);return g;}
+  sunG=disc(0xfff0b8,5,0xffe2a0);moonG=disc(0xf4f0de,3.6,0xc8d4ff);
+}
+function dayStep(dt){
+  if(dayT==null){if(dayDrawn>=0){dayDrawn=-1;dayK=1;if(sunG){sunG.visible=false;moonG.visible=false;}sun.intensity=1.5;if(stars)stars.material.opacity=.7;applyField();}return;}
+  dayK+=(dayT-dayK)*Math.min(1,dt*1.2);
+  if(Math.abs(dayK-dayDrawn)>.004){dayDrawn=dayK;
+    var P=dayPal(dayK);
+    if(!skyC){skyC=canvas(8,256);if(skyTex)skyTex.dispose();skyTex=tex(skyC);scene.background=skyTex;}
+    var x=skyC.getContext("2d"),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,P.sky[0]);g.addColorStop(.55,P.sky[1]);g.addColorStop(1,P.sky[2]);x.fillStyle=g;x.fillRect(0,0,8,256);skyTex.needsUpdate=true;
+    scene.fog.color.set(P.sky[2]);terrTop.material.color.set(P.snow);
+    hemi.color.setHex(P.hemi[0]);hemi.groundColor.setHex(P.hemi[1]);hemi.intensity=P.hemi[2];sun.color.setHex(P.sun);sun.intensity=.6+.9*Math.min(1,dayK*1.6);
+    var w=new T.Color(1,1,1);if(mtMap)mts.forEach(function(L){L.m.color.set(P.mt[L.j]).lerp(w,(L.j?.45:.6)*(.4+.6*dayK));});else mts.forEach(function(L){L.m.color.set(P.mt[L.j]);});
+    if(stars){var so=Math.max(0,Math.min(1,(.45-dayK)/.35));stars.visible=so>0||!!FIELDS[fieldK].stars;stars.material.opacity=FIELDS[fieldK].stars?.7:.7*so;}
+  }
+  /* 해: 왼쪽 하늘 높이에서 지평선 아래로. 달: 해가 지면 오른쪽에서 떠오름 */
+  var hz=camY-2,sy=hz+(dayK-.3)*60,my=hz+Math.min(.3,.55-dayK)*55;
+  var hw=(camD+150)*Math.tan(cam.fov/2*Math.PI/180)*cam.aspect;   /* 먼 하늘에서 화면 반 폭: 좁은 휴대폰 화면에서도 해·달이 보이게 */
+  sunG.visible=sy>hz-8;sunG.position.set(camX-hw*.5,sy,-150);sunG.children[0].material.color.setHex(mixH(0xffc070,0xfff0b8,Math.min(1,dayK*1.6)));
+  moonG.visible=my>hz-6;moonG.position.set(camX+hw*.55,my,-150);
+}
+
 function dressPenguin(p,hk,bk){
   var u=p.userData,h=HATS[hk]||HATS.classic,b=BAGS[bk]||BAGS.classic;
   u.bagM.color.set(b[1]);if(u.kind==="deer")return;
@@ -359,7 +396,7 @@ function build(){
   hemi=new T.HemisphereLight(0xffffff,0x9db8d8,1.15);scene.add(hemi);
   sun=new T.DirectionalLight(0xfff4e0,1.5);sun.position.set(-4,10,8);scene.add(sun);
   scene.fog=new T.Fog(0xeef6fb,120,320);
-  buildTerrain();buildMts();buildSnow();buildStars();buildSpray();buildPines();
+  buildTerrain();buildMts();buildSnow();buildStars();buildSpray();buildPines();buildSunMoon();
   setChar(charK,true);
   shadowM=new T.Mesh(new T.CircleGeometry(.6,20),new T.MeshBasicMaterial({color:0x2a3a5a,transparent:true,opacity:.22,depthWrite:false}));shadowM.rotation.x=-Math.PI/2;scene.add(shadowM);
   fishIM=new T.InstancedMesh(fishGeo(),mat("#ffd24a",{roughness:.3,metalness:.1,emissive:0x5a4000}),80);fishIM.count=0;fishIM.frustumCulled=false;scene.add(fishIM);
@@ -374,7 +411,7 @@ function setChar(k,force){
 }
 function applyField(){
   var f=FIELDS[fieldK];
-  if(skyTex)skyTex.dispose();skyTex=tex(skyCanvas(f));scene.background=skyTex;
+  if(skyTex)skyTex.dispose();skyTex=tex(skyCanvas(f));scene.background=skyTex;skyC=null;dayDrawn=dayT==null?-1:-9;
   scene.fog.color.set(f.sky[2]);
   terrTop.material.color.set(f.snow);
   mts.forEach(function(L){L.m.color.set(f.mt[L.j]);});mtTint();
@@ -411,6 +448,7 @@ function place(R,C,dt,hold,gh){
       if(sp_[i*3+1]<camY-22)sp_[i*3+1]+=44;else if(sp_[i*3+1]>camY+24)sp_[i*3+1]-=44;}
     snowPts.geometry.attributes.position.needsUpdate=true;}
   if(stars)stars.position.set(camX*.9,camY*.3,0);
+  dayStep(dt);
   /* 펭귄 자세: 땅에선 비탈 각도, 공중에선 날아가는 방향으로 천천히. 누르면 몸을 웅크림(납작+날개 붙임) */
   var target=R.gnd?Math.atan(C.dy(R.x)):Math.atan2(R.vy,R.vx)*.8;
   ang+=(target-ang)*Math.min(1,dt*(R.gnd?14:5));
@@ -473,6 +511,7 @@ function loop(now){
   if(mode==="play"&&hook) st=hook(dt);
   else if(mode==="demo") st=RM?(demoR?{R:demoR,C:demoR.c,gh:[]}:demoStep(1/60)):demoStep(dt);
   if(!st||!st.R) return;
+  dayT=mode==='play'&&st.day!=null?Math.max(0,Math.min(1,st.day)):null;
   place(st.R,st.C,dt,st.hold,st.gh);
   ren.render(scene,cam);
 }

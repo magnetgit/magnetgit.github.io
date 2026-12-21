@@ -62,3 +62,12 @@
 - 정식: 루트 `hills/`·`assets/hills/` 복사(G3PREVIEW=""), 루트 acct·how·wrap·news(GAMES)·theme3d(PROF hills 줄, gpu.js 로더 ?v) 등록 줄, sw.js DIRS hills(루트·pv3), 첫 화면 카드(NEW 2026-12-21), 공유 문구 20종, news.json 두 판 맨 위 한 줄. 루트 ?v = 1221-hl-live.
 - 미리보기와 정식이 같은 게임 파일: 고치면 pv3 먼저 → 루트 hills/ 로 복사, 루트는 ?v 끝에 -live.
 - 남은 일: 실제 휴대폰 손맛·소리 확인(PC 대화), 다른 사람 꾸미기(모자·상자)를 경주방 유령 썰매에 보이기(지금은 내 화면만).
+
+## 타임어택 모드 (2026-12-21, 사용자: "별을 먹어야 시간이 늘어나… 장애물은 없어도 돼", "밤낮 흐름으로", "바로 정식에 올려도 돼")
+- engine.js: `newRun(seed,ta)`, `Course(seed,ta)` — 언덕·별사탕은 일반과 같고 장애물·코코아만 뺌. 처음 30초(TA0), 별사탕 하나 +0.5초(6km까지 줄어 +0.2초, `taAdd`), 최대 60초(TAMAX). 시간은 별사탕으로만 늘어남. 체력·회복·방패 강화는 안 나옴. 0초면 "timeup" 으로 끝. `replay(seed,log,upto,ta)`.
+- view.js: 하늘 밤낮(dayStep) — 남은 시간/30초로 낮→노을→밤, 해는 왼쪽에서 지고 달은 오른쪽에서 뜸. 깜빡임 없음(천천히 섞임).
+- game.js: 혼자 하기 모달 #sM, 방 #oMode(방장만), HUD ⏱ 남은 시간, 기록 모달 #recMd 로 순위·내 최고 따로. 서버 모드 문자열 앞에 "t"(ta1, ts1…). localStorage hl-best-ta.
+- SQL g3-26 (_sql/hills/g3-26-hills-timeattack.sql) 2026-12-21 17:10 KST 적용(이 스레드 결정 카드 승인). g3hl_best_board(p_period,p_ta), g3hl_my_best(p_ta).
+- 시험: 로컬 PC·390px, 4명 경주(늦게 들어오기 포함, 재생 검증 어긋남 없음), 실서버 zz 계정 저장·TA 순위·내 최고 확인. zz 계정 TA 기록 1줄이 공개 TA 순위에 남아 있음(지우기는 사용자 승인 필요).
+- HOW TO PLAY ⑤ 타임어택 페이지 추가, 그림 5장씩 다시 찍음.
+- 남은 일: 실제 휴대폰에서 밤낮 하늘 느낌·밸런스(사람 손으로) 확인.
