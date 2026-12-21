@@ -175,7 +175,7 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1221-mgl",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-mgm",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
    못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
@@ -332,8 +332,12 @@ function useFoe(k,G){
   m.userData.glb=true;
 }
 function loadWorld(gl){
-  FK.forEach(function(k){if(FSRC[k])return;loadModel(gl,"m_"+k,function(G){FG[k]=G;useFoe(k,G);FK.forEach(function(q){if(FSRC[q]===k&&!FG[q])useFoe(q,G);});});});
-  loadModel(gl,"m_gshy",function(G){FG.gshy=G;useFoe("gshy",G);});
+  /* 몹: 제 모델(m_<종류>)이 목록에 없으면 예전 모델을 같은 묶음(FOLD)의 임시 모델로 */
+  var OLDF={a:"pumpkin",b:"bat",c:"scarecrow",e:"ghost",z:"witch"},want={};
+  FK.forEach(function(k){if(FSRC[k]&&!has("m_"+k))return;var f=has("m_"+k)?"m_"+k:OLDF[FOLD[k]];(want[f]=want[f]||[]).push(k);
+    FK.forEach(function(q){if(FSRC[q]===k&&!has("m_"+q))want[f].push(q);});});
+  Object.keys(want).forEach(function(f){loadModel(gl,f,function(G){want[f].forEach(function(k){if(f.indexOf("m_")===0)FG[k]=G;useFoe(k,G);});});
+    if(FAIL[f])want[f].forEach(function(k){FAIL["m_"+k]=1;});});
   PK.forEach(function(k){loadModel(gl,(LANDS[k]?"b_":"p_")+k,function(G){WM[k]=G;mkW(k,G,LANDS[k]?2:90);});});
   BK.forEach(function(k){loadModel(gl,"b_"+k,function(G){WM[k]=G;mkW(k,G,6);});});
   LK.forEach(function(k){loadModel(gl,"b_"+k,function(G){WM[k]=G;mkW(k,G,6);});});
@@ -505,7 +509,7 @@ function draw(now,dt){
   if(t-fposT>5){fposT=t;var live={};st.E.forEach(function(e){live[e.id]=1;});for(var q in FPOS)if(!live[q])delete FPOS[q];}
   st.E.forEach(function(e){
     var k0=e.k==="z"?"z2":e.k,k=k0==="g"&&e.shy?"gshy":k0,m=inst[k];if(!m||cnt[k]>=(FCAP[k]||100))return;
-    var gl=m.userData.glb;if(!gl&&!mayFall("m_"+(FSRC[k]||k)))return;            /* 모델을 받는 중 */
+    var gl=m.userData.glb;if(!gl&&!mayFall("m_"+k))return;            /* 모델을 받는 중 */
     var j=cnt[k]++,F=SK.FOE[k0]||SK.FOE.a,ph=(e.id||0)*1.7,h=0,s=1,sy=1;
     var P=FPOS[e.id];if(!P)P=FPOS[e.id]={x:e.x,y:e.y,ry:0};
     var dx=e.x-P.x,dy=e.y-P.y;if(dx*dx+dy*dy>1e-5){var a=Math.atan2(dx,-dy),da=Math.atan2(Math.sin(a-P.ry),Math.cos(a-P.ry));P.ry+=da*Math.min(1,dt*8);}P.x=e.x;P.y=e.y;
