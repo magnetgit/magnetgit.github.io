@@ -19,7 +19,7 @@ var GPU=window.G3GPU||{soft:false};
 var MOB=Math.min(innerWidth,innerHeight)<600||/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 
 /* 게임별 손질: back = 3D 가 카드 놀이 뒤 탁자 배경뿐인 게임(바닥 대신 탁자 가장자리 장식), ground=false 바닥을 덮지 않음,
-   props=false 소품 없음, sky=false 게임 하늘 유지, avoid = 소품이 가리면 안 되는 HTML 영역(선택자), fx = 효과 양 배율 */
+   props=false 소품 없음, sky=false 게임 하늘 유지, fly=false 하늘을 나는 것 없음, avoid = 소품이 가리면 안 되는 HTML 영역(선택자), fx = 효과 양 배율 */
 var PROF={
   golf:{ground:false,props:false,sky:false,fx:.8},
   freecell:{back:true,avoid:"#board,.fc-board,#tab,#tableau,#cols"},
@@ -28,7 +28,7 @@ var PROF={
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
   hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
-  mage:{ground:false,props:false},   /* 넓은 맵을 걸어 다니는 게임: 테마 바닥이 캐릭터를 잘 안 따라와 보여 맵 고유 바닥을 쓰고, 소품도 두지 않음(하늘·효과만) */
+  mage:{ground:false,props:false,fly:false},   /* 넓은 맵을 걸어 다니는 게임: 테마 바닥이 캐릭터를 잘 안 따라와 보여 맵 고유 바닥을 쓰고, 소품도 두지 않음(효과만). 위에서 내려다봐 하늘이 없으니 하늘을 나는 것(용·마녀…)도 띄우지 않음: 땅 위를 나는 것처럼 보여 몹·마법과 헷갈림 */
   lounge:{no3d:true}   /* 라운지 첫 화면은 3D 대신 원래 테마 그림(yacht/theme.js 장면)을 씀: loungeth.js */
 };
 var PF=PROF[GAME]||{};
@@ -845,7 +845,7 @@ function flyBand(a){
   return ok.length?{t:"d",list:ok,y0:0,y1:0}:null;
 }
 function flyStart(now,force){
-  var m=S.main,th=m&&m.th;if(!m||!th.fly||!th.fly.length||!m.band)return;
+  var m=S.main,th=m&&m.th;if(PF.fly===false||!m||!th.fly||!th.fly.length||!m.band)return;
   var T=S.T,k=(typeof force==="string"&&FLY[force])?force:th.fly[(m.flyN||0)%th.fly.length],F=FLY[k]||{d:10,p:20,h:.08};m.flyN=(m.flyN||0)+1;
   if(m.flyer){m.D.remove(m.flyer.o);m.flyer=null;}
   var o=propMaker(T,S.key).fly(k);m.D.add(o);
@@ -857,7 +857,7 @@ function flyStart(now,force){
 }
 var QZ,EZ;
 function flyUpdate(now,t){
-  var m=S.main;if(!m||!m.th.fly||RM)return;
+  var m=S.main;if(PF.fly===false||!m||!m.th.fly||RM)return;
   if(!m.flyer){if(m.band&&now>=(m.flyNext||(m.flyNext=now+2500)))flyStart(now);return;}
   var f=m.flyer,F=f.F,pr=f.pin?.5:(now-f.t0)/(F.d*1000);
   if(pr>1||!m.band){m.D.remove(f.o);m.flyer=null;m.flyNext=now+(F.p-F.d)*1000*(.8+Math.random()*.4);return;}
@@ -983,7 +983,7 @@ function set(k){
 window.G3TH3D={set:set,key:function(){return S.key;},list:function(){return Object.keys(THEMES).map(function(k){return {k:k,n:THEMES[k].n};});},has:function(k){return !!THEMES[nk(k)];},
   stat:function(){var m=S.main;return {key:S.key,on:S.on,attached:!!m,props:m?m.props.length:0,ground:!!(m&&m.ground),floor:!!(m&&m.floorObj),reps:S.stat.reps,upd:S.stat.upd,updMsAvg:S.stat.upd?+(S.stat.updMs/S.stat.upd).toFixed(3):0,fly:m&&m.flyer?m.flyer.k:null,band:m&&m.band?(m.band.t==="h"?[+m.band.y0.toFixed(2),+m.band.y1.toFixed(2)]:m.band.list.map(function(d){return d.s+":"+d.c.toFixed(2);})):null,sig:m?m.props.filter(function(p){return p.userData.an;}).length:0,info:m&&m.info?{asp:+m.info.aspect.toFixed(2),av:m.info.avoid.length,R:m.info.R,rad:+m.info.rad.toFixed(2),dist:+m.info.dist.toFixed(2),gy:+m.info.gy.toFixed(3)}:null};},
   relayout:function(){layout(true);},
-  fly:function(k,x,y){var m=S.main;if(!m||!m.th.fly)return false;if(!m.band){if(x==null)return "no-band";m.band={t:"h",y0:-.1,y1:.1};}flyStart(performance.now(),k);if(x!=null)m.flyer.pin=[x,y];return m.flyer.k;}};   /* 시험용: fly("dragon",0,0) 은 화면 한 곳에 붙잡아 둠 */
+  fly:function(k,x,y){var m=S.main;if(PF.fly===false||!m||!m.th.fly)return false;if(!m.band){if(x==null)return "no-band";m.band={t:"h",y0:-.1,y1:.1};}flyStart(performance.now(),k);if(x!=null)m.flyer.pin=[x,y];return m.flyer.k;}};   /* 시험용: fly("dragon",0,0) 은 화면 한 곳에 붙잡아 둠 */
 
 /* ───────── 어떤 테마를 쓸지: 미리보기 주소 → 내 장착 테마 ───────── */
 var LS="g3-th3d";

@@ -210,6 +210,6 @@
 - engine.js: LVG(종류별 Lv2~5 강화), 마지막 레벨 각성(awk), lvNote(카드 글). spellOpt 가 lvApply 를 먼저 거침. 피해 증가 up() 는 그대로.
 - 적 공격: spellfx efill/erect/ering(늘 빨강 #ff2f45 + 어두운 테두리), 빗자루·호박 대왕 돌진은 멈칫할 때 방향을 정하고 lane 이벤트로 빨간 길(호박 대왕은 0.6초 멈칫 새로 생김).
 - 첫 경고: story.js WARN/warnLines, game.js warnCheck(내 곁에 처음 보일 때, 기기 localStorage mage-warn). 말하는 고양이 c2(서리), 내가 서리면 c7(그믐, 반말).
-- 서리불 용(M_dragon) 그림 크기 .55배(맞는 범위는 그대로).
+- 화면 위를 좌우로 날던 빨간 용은 상점 3D 테마 "용의 화산" 하늘 장식이었음 → theme3d PROF mage fly:false(하늘 나는 장식 안 띄움). 서리불 용 그림은 원래 크기.
 - 효과음 4차(PR #253) 루트까지 복사, SFV 1221-sfx4.
 - 확인 못 한 것: 실제 폰·여러 기기, 강화 뒤 난이도(사람이 해 봐야 함), 소리 귀로 듣기.
