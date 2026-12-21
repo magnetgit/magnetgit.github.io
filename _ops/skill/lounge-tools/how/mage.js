@@ -1,4 +1,3 @@
-/* 견습 마법사 HOW TO PLAY 그림(m-1~5, pc-1~5). 저장소 루트에서 http-server 8765 를 띄운 뒤 node how/mage.js → OUT 의 png 를 webp(pc 1280, m 600)로 assets/mage/how/ 에. 화면이 바뀌면 다시 찍는다. */
 const {chromium}=require('playwright');const fs=require('fs');const TDIR=process.env.THREE_DIR||require('path').join(__dirname,'../node_modules/three');
 const OUT=process.env.OUT||require('path').join(__dirname,'../shots/how/mage');fs.mkdirSync(OUT,{recursive:true});
 (async()=>{
@@ -13,7 +12,8 @@ const OUT=process.env.OUT||require('path').join(__dirname,'../shots/how/mage');f
   const tag=(x,y,t,w)=>`<div style="position:absolute;left:${x}px;top:${y}px;max-width:${w||240}px;background:#ff9b3d;color:#2a1203;padding:6px 10px;border-radius:10px;box-shadow:0 3px 10px #0008">${t}</div>`;
   const ring=(x,y,r)=>`<div style="position:absolute;left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border:3px solid #ffcf5a;border-radius:50%;box-shadow:0 0 0 2000px rgba(0,0,0,.28)"></div>`;
   const box=(el,pad)=>p.evaluate(([s,pad])=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.left-pad,y:r.top-pad,w:r.width+2*pad,h:r.height+2*pad};},[el,pad||4]);
-  const skip=async()=>{for(let i=0;i<12;i++){const v=await p.$('#vn:not([hidden])');if(!v)break;await p.evaluate(()=>{const b=document.querySelector('#vn .vnSkip');if(b)b.click();else document.querySelector('#vn').click();});await p.waitForTimeout(200);}};
+  const skip=async()=>{if(kind==='pc')await p.mouse.move(3,H0/2);for(let i=0;i<12;i++){const v=await p.$('#vn:not([hidden])');if(!v)break;await p.evaluate(()=>{const b=document.querySelector('#vn .vnSkip');if(b)b.click();else document.querySelector('#vn').click();});await p.waitForTimeout(200);}};
+  const H0=kind==='m'?780:760;
   const hl=b=>`<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border:3px solid #ffcf5a;border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)"></div>`;
   await p.goto('http://localhost:8765/pv3-f50e67874c58/mage/?nodb&nohow&noperf&debug&net=bc&cid=zzhow'+kind);await p.waitForTimeout(2500);
   await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);

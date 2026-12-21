@@ -99,3 +99,11 @@
 - 장: ① 걷기 ② 사탕·카드 ③ 마법 칸·⚗️ 단추 ④ 조합 창 ⑤ 같이 하기.
 ## 공통 3D 테마
 - theme3d.js PROF `mage:{ground:false,props:false}`: 테마 바닥이 걷는 캐릭터를 잘 안 따라와 보인다는 사용자 말(2026-12-21)로 맵 고유 바닥만 씀. 하늘·효과만 테마.
+
+## 지형지물 (2026-12-21, 사용자 요청 "사각형 안에 건물 몇 개 느낌 → 지형지물")
+- engine.js `TRK`(종류별 모양·하는 일)·`terrain0(map)`(맵마다 늘 같은 자리, 씨앗 고정). 조각 `{k,x,y,a,s}`, a 는 조각 길이 방향(라디안, 게임 좌표 x→y), s 배율.
+- 하는 일: wall 못 지나감 / water 걷는 것은 못 지나감(나는 몹은 넘음), 다리(bridge·logbridge) 위는 지나감·난간 / slow(덤불·호박 덩굴·언덕·버섯 고리, 몹·견습생 배율 따로) / fast(흙길, 견습생 ×1.15) / deco(철문·돌계단).
+- 몹이 벽·물가에 막히면 몹마다 정해진 쪽으로 따라 돌아감. 물에 떨어진 사탕은 물가로.
+- 화면: game.js V.show 에 `o.TR`(둘레 26칸 조각), 지도(M)·작은 지도에 색으로. spellfx.js 가 임시 모양을 그림 → 노트북 view.js 가 `t_<k>.glb` 로 그리면 `MV.drawsTerrain=true` 로 끄면 됨.
+- 크기(s=1): pond 원 r4.5 · bridge 12×2.2 · rocks r1.4 · hill r5 · path 6×2.4 · cornrow 6×1 · pumpkinpatch r3.5 · stream 6×3 · logbridge 7×1.6 · bush r1.6 · shroomring r2.8 · bigroot 7×1.2 · gravemound r1.5 · irongate 4×0.6 · stonewall 4×0.7 · deadbush r1.3 · fountain r3.5 · stairs 4×3 · hedge 4×1 · brokenwall 3×0.7 (네모는 길이가 자기 x 축).
+- 시뮬레이션(맵 4 × 1·3명 봇): 이기고 지는 것·처치 수 전과 비슷, 한 걸음 0.07~0.37ms.

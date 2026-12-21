@@ -17,6 +17,9 @@ function init(){
   /* 맵 물체: 모양 4가지(둥근 기둥·원뿔·공·상자)에 색을 입혀 맞춤 */
   M.cyl=inst(new T.CylinderGeometry(1,1,1,12),std(),260);M.cone=inst(new T.ConeGeometry(1,1,10),std(),200);
   M.sph=inst(new T.SphereGeometry(1,14,10),std(),200);M.box=inst(new T.BoxGeometry(1,1,1),std(),420);
+  /* 지형지물 임시 모양(노트북 쪽 view.js 가 MV.drawsTerrain 을 켜면 안 그림) */
+  M.tbox=inst(new T.BoxGeometry(1,1,1),std(),360);M.tdisc=inst(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.1}),80);
+  M.tsph=inst(new T.SphereGeometry(1,12,8),std(),260);M.tcyl=inst(new T.CylinderGeometry(1,1,1,16,1,true),std(),60);
   [M.cyl,M.cone,M.sph,M.box].forEach(function(m){m.castShadow=false;m.receiveShadow=true;});
   /* 바닥 고리(표시·퍼짐), 적 탄, 숨은 물건 */
   M.ring=inst(new T.RingGeometry(.82,1,40).rotateX(-Math.PI/2),glow(),120);
@@ -250,6 +253,30 @@ function draw(st,now,dt){
       else if(q[0]==="sph")bump("sph",p.x,q[1]*s,p.y,w*.5*2,hh,w*.5*2,p.a,q[4]);
       else if(q[0]==="cyl")bump("cyl",p.x,q[1]*s,p.y,w,hh,w,p.a,q[4]);
       else bump("box",p.x,q[1]*s,p.y,w,hh,(p.k==="tomb"?.28:p.k==="scarecrowpost"||p.k==="deadtree"?.12:w*.8),p.a,q[4]);});});
+  /* 지형지물(임시 모양) */
+  if(!V.drawsTerrain)(st.TR||[]).forEach(function(p){var T=K.TRK&&K.TRK[p.k];if(!T)return;var s=p.s||1,a=p.a||0,R=T.r*s,l=T.l*s,w=T.w*s,ca=Math.cos(a),sa=Math.sin(a),i;
+    switch(p.k){
+      case "pond":bump("tdisc",p.x,.03,p.y,R,1,R,0,"#2d5f96");bump("tcyl",p.x,.08,p.y,R+.15,.16,R+.15,0,"#6a6a5a");break;
+      case "fountain":bump("tdisc",p.x,.32,p.y,R,1,R,0,"#4a86c0");bump("tcyl",p.x,.3,p.y,R+.1,.6,R+.1,0,"#a8a4b8");bump("cyl",p.x,.9,p.y,.35,1.8,.35,0,"#c8c4d8");bump("sph",p.x,1.9,p.y,.7,.3,.7,0,"#c8c4d8");break;
+      case "stream":bump("tbox",p.x,.02,p.y,l+.3,.04,w,a,"#2d5f96");break;
+      case "bridge":case "logbridge":bump("tbox",p.x,.22,p.y,l,.14,w,a,p.k==="bridge"?"#a07a4a":"#7a5a3a");
+        for(i=-1;i<=1;i+=2){bump("tbox",p.x-sa*i*w/2,.55,p.y+ca*i*w/2,l,.08,.1,a,"#6a4a2a");}break;
+      case "path":bump("tbox",p.x,.012,p.y,l+.4,.02,w,a,"#6e5a40");break;
+      case "cornrow":for(i=0;i<6;i++){var u=(i-2.5)*l/6;bump("cyl",p.x+ca*u,.9,p.y+sa*u,.12,1.8,.12,0,"#b8a050");bump("cone",p.x+ca*u,1.6,p.y+sa*u,.35,.9,.35,i,"#7a9a3a");}break;
+      case "stonewall":bump("tbox",p.x,.6,p.y,l,1.2,w,a,"#7a7a84");break;
+      case "hedge":bump("tbox",p.x,.75,p.y,l,1.5,w,a,"#2f5a32");break;
+      case "brokenwall":bump("tbox",p.x,.45,p.y,l,.9,w,a,"#8a7e74");break;
+      case "bigroot":bump("tbox",p.x,.45,p.y,l,.7,w,a,"#5a3e2a");bump("tsph",p.x+ca*l*.42,.5,p.y+sa*l*.42,.7,.6,.7,0,"#5a3e2a");break;
+      case "irongate":for(i=-1;i<=1;i+=2)bump("cyl",p.x+ca*i*l/2,.9,p.y+sa*i*l/2,.18,1.8,.18,0,"#3a3a44");bump("tbox",p.x,1.7,p.y,l,.1,.1,a,"#3a3a44");break;
+      case "stairs":for(i=0;i<3;i++)bump("tbox",p.x-ca*(i-1)*l/3,.1+i*.12,p.y-sa*(i-1)*l/3,l/3,.2+i*.24,w,a,"#9a96a4");break;
+      case "rocks":bump("tsph",p.x,.3,p.y,R,R*.6,R*.85,a,"#7c7a80");break;
+      case "gravemound":bump("tsph",p.x,0,p.y,R,.55,R*.75,a,"#4e3e30");bump("tbox",p.x,.6,p.y,.12,.9,.5,a,"#8a8a94");break;
+      case "bush":bump("tsph",p.x,.35,p.y,R,.75,R,a,"#3a6a34");break;
+      case "deadbush":bump("tsph",p.x,.3,p.y,R,.6,R,a,"#6a5a3e");break;
+      case "hill":bump("tsph",p.x,-R*.86,p.y,R,R,R,0,"#3e5a30");break;
+      case "pumpkinpatch":bump("tdisc",p.x,.02,p.y,R,1,R,0,"#3a5a2a");for(i=0;i<5;i++){var g=i*1.3+a,d=R*.55;bump("sph",p.x+Math.cos(g)*d,.25,p.y+Math.sin(g)*d,.3,.25,.3,0,"#e0782a");}break;
+      case "shroomring":for(i=0;i<9;i++){var g2=i/9*TAU;bump("cyl",p.x+Math.cos(g2)*R,.12,p.y+Math.sin(g2)*R,.06,.24,.06,0,"#eee");bump("tsph",p.x+Math.cos(g2)*R,.26,p.y+Math.sin(g2)*R,.2,.12,.2,0,"#c84a5a");}break;
+    }});
   /* 건물: 둥근 벽(문 자리 비움) + 지붕(안에 있으면 숨김) + 숨은 물건 */
   if(!V.drawsPlaces)(st.PL||[]).forEach(function(p){
     if(!my||Math.abs(p.x-my.x)>26||Math.abs(p.y-my.y)>22)return;
@@ -279,7 +306,7 @@ function draw(st,now,dt){
   rings=rings.filter(function(g){g.t+=dt;return g.t<g.d;});
   rings.forEach(function(g){var f=g.t/g.d,r=g.grow?g.r*(.4+.6*f):g.r;tc.set(g.c).multiplyScalar(1-f);bump("ring",g.x,.08,g.y,r,1,r,0,null);M.ring.setColorAt(cnt.ring-1,tc);});
   drawFx(st,t,dt);
-  ["cyl","cone","sph","box","ring","fill","eb","loot"].forEach(function(k){M[k].count=cnt[k]||0;M[k].instanceMatrix.needsUpdate=true;if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;});
+  ["cyl","cone","sph","box","ring","fill","eb","loot","tbox","tdisc","tsph","tcyl"].forEach(function(k){M[k].count=cnt[k]||0;M[k].instanceMatrix.needsUpdate=true;if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;});
   /* 핑: 땅 고리 + 머리 위 그림(DOM) */
   pingL=pingL.filter(function(p){return now-p.at<6000;});
   if(pingEl.childElementCount!==pingL.length)pingEl.innerHTML=pingL.map(function(p){return '<span class="pg">'+pingPic(p.k,p.e)+'</span>';}).join("");
