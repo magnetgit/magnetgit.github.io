@@ -76,3 +76,11 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 /* 결과 창: 좁은 화면에서 "다시 달리기"가 두 줄로 깨지지 않게 한 줄 전체 */
 @media (max-width:480px){#mBtns #mAgain{flex:1 1 100%}}
 #mBtns .btn{white-space:nowrap}
+
+/* 타임어택 남은 시간(번쩍임 없이: 적을 때 색만 바뀌고, 별사탕을 먹으면 잠깐 초록빛) */
+#hMe .tl{font-size:20px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(10,20,40,.5);transition:color .35s;min-width:70px}
+#hMe .tl small{font-size:12px;margin-left:2px;opacity:.8}
+#hMe .tl.low{color:#ffb08a}
+#hMe .tl.up{color:#9ff0b8}
+#oMode button:disabled{opacity:.75;cursor:default}
+#oMode button.on:disabled{opacity:1}

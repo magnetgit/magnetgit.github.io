@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-mgt">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="hills.css?v=1221-hl11">
+<link rel="stylesheet" href="hills.css?v=1221-ta1">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -44,6 +44,7 @@
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
       <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
     </div>
+    <div class="seg" id="oMode" style="margin-top:8px;flex:none"><button data-v="0">끝없이 달리기</button><button data-v="1">타임어택</button></div>
     <p id="oDesc" class="dim"></p>
     <p id="rInfo" class="dim"></p>
     <button id="bStart" class="btn pri">시작</button>
@@ -84,7 +85,7 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1220-hl";</script>
-<script src="engine.js?v=1221-hl6"></script>
+<script src="engine.js?v=1221-ta1"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1214-ops"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
@@ -94,14 +95,14 @@
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1221-mgf"></script>
-<script src="view.js?v=1221-hl8"></script>
-<script src="game.js?v=1221-hl11"></script>
+<script src="view.js?v=1221-ta1"></script>
+<script src="game.js?v=1221-ta1"></script>
 <script src="../g3kit/acct.js?v=1221-mgt"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"hills",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1221-mhu"></script>
+<script src="../g3kit/how.js?v=1221-mhv"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"hills"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1221-mgn"></script>
+<script src="../g3kit/news.js?v=1221-hta"></script>
 </body>
 </html>

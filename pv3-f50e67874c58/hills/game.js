@@ -11,7 +11,10 @@ var RN=window.RN,N=window.G3NET,Q=N.Q,me=N.cid(),HV=window.HV,SND=window.G3SND;
 var BOTN=["봇 눈송","봇 얼음","봇 솔방울","봇 모찌","봇 솜솜","봇 콩콩","봇 고드름"];
 var LVN={1:"쉬움",2:"보통",3:"어려움"},DBG=Q.has("debug"),NODB=Q.has("nodb"),MAXP=8,PICKWAIT=12000,ABS=20000;
 var lateWant=false,lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0;
-var solo={n:+store("hl-bn")||0,lv:+store("hl-lv")||2};
+var solo={n:+store("hl-bn")||0,lv:+store("hl-lv")||2,ta:store("hl-ta")==="1"};
+/* 타임어택(G.g.ta): 시간은 별사탕으로만 늘어남, 장애물·코코아 없음. 내 최고 기록은 모드마다 따로(이 기기 hl-best / hl-best-ta) */
+function isTA(){return !!(G&&G.g&&G.g.ta);}
+function BK(k,ta){return k+((ta==null?isTA():ta)?"-ta":"");}
 if(!(solo.n>=0&&solo.n<=7))solo.n=0;if(!LVN[solo.lv])solo.lv=2;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -50,6 +53,7 @@ function reduce0(G,from,a){
     case "opts":
       if(!host||G.phase!=="lobby") return false;
       if(typeof a.pub==="boolean") G.pub=a.pub;
+      if(typeof a.ta==="boolean"){G.opts=G.opts||{};G.opts.ta=a.ta;}
       return true;
     case "bot+":
       if(!host||G.phase!=="lobby"||G.players.length>=MAXP) return false;
@@ -65,19 +69,19 @@ function reduce0(G,from,a){
       if(!host||G.phase!=="lobby"||G.players.length<1||!(a.seed>=1&&a.seed<=99999)) return false;
       if(acct)G.players.forEach(function(p){if(p.id===me&&!p.u)p.u=acct.uid;});
       G.gid=String(Math.floor(now/100));
-      G.g={seed:a.seed,t0:now,P:G.players.map(function(p){return newP(p,now);}),over:0,rk:null};
+      G.g={seed:a.seed,t0:now,ta:G.opts&&G.opts.ta?1:0,P:G.players.map(function(p){return newP(p,now);}),over:0,rk:null};
       G.phase="play";absent={};botR={};
       return true;
     case "pos":                                    /* 달리는 중 위치(자주 옴): 판에 적어 두고 묶어서 알림(tick) */
       if(G.phase!=="play"||a.gid!==G.gid) return false;
       i=seatOf(G,from);if(i<0) return false;p=g.P[i];if(p.dead||p.bot) return false;
-      p.x=+a.x||0;p.y=+a.y||0;p.vx=+a.vx||0;p.a=+a.a||0;p.hp=a.hp|0;p.sd=a.sd|0;p.sc=Math.max(0,a.sc|0);p.at=now;p.pk=a.pk?1:0;delete absent[from];
+      p.x=+a.x||0;p.y=+a.y||0;p.vx=+a.vx||0;p.a=+a.a||0;p.hp=a.hp|0;p.sd=a.sd|0;p.sc=Math.max(0,a.sc|0);p.at=now;p.pk=a.pk?1:0;p.tl=Math.max(0,Math.min(99,a.tl|0));delete absent[from];
       dirty=true;return false;
     case "fin":                                    /* 끝: 입력 기록을 처음부터 다시 달려 보고 점수를 정함 */
       if(G.phase!=="play"||a.gid!==G.gid) return false;
       i=seatOf(G,from);if(i<0) return false;p=g.P[i];if(p.dead||p.bot) return false;
       if(typeof a.L!=="string"||a.L.length>60000) return false;
-      var R=RN.replay(g.seed,a.L);
+      var R=RN.replay(g.seed,a.L,null,g.ta);
       if(R&&R.dead){p.x=R.best;p.y=R.y;p.sd=R.sd;p.sc=RN.score(R);p.hp=0;}
       else{p.bad=1;p.sc=Math.min(p.sc,0);}       /* 다시 달려 볼 수 없는 기록은 0점 */
       p.dead=1;p.at=now;return true;
@@ -101,10 +105,10 @@ function tick(G,ctx){
   var g=G.g;
   for(i=0;i<g.P.length;i++){p=g.P[i];if(!p.bot||p.dead)continue;
     var k=G.gid+":"+p.id,b=botR[k];
-    if(!b){b=botR[k]={R:RN.newRun(g.seed),f:0};b.R.id="b"+i;}
+    if(!b){b=botR[k]={R:RN.newRun(g.seed,g.ta),f:0};b.R.id="b"+i;}
     var want=Math.floor((now-p.j)/1000*60),R=b.R,n=0;
     while(R.f<want&&!R.dead&&n++<400){if(R.ch){RN.choose(R,RN.botPick(R,Math.random));continue;}RN.step(R,RN.bot(R,p.bot,Math.random));}
-    p.x=R.x;p.y=R.y;p.vx=R.vx;p.a=R.gnd?Math.atan(R.c.dy(R.x)):Math.atan2(R.vy,R.vx)*.8;p.hp=R.hp;p.sd=R.sd;p.sc=RN.score(R);p.at=now;
+    p.x=R.x;p.y=R.y;p.vx=R.vx;p.a=R.gnd?Math.atan(R.c.dy(R.x)):Math.atan2(R.vy,R.vx)*.8;p.hp=R.hp;p.sd=R.sd;p.sc=RN.score(R);p.at=now;p.tl=R.ta?Math.round(R.tl/60):0;
     if(R.dead){p.dead=1;p.x=R.best;}
     ch=true;
   }
@@ -149,7 +153,7 @@ function stopWatch(){if(watch){watch.close();watch=null;}}
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
 function startSolo(){
   if(locked()) return;
-  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;
+  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;s.opts={ta:!!solo.ta};
   for(var i=0;i<solo.n;i++){s.bn++;s.players.push({id:"bot"+s.bn,name:BOTN[i],bot:solo.lv});}
   room.solo_(s);window.G3CHAT.setRoom(null);hostStart();
 }
@@ -205,8 +209,8 @@ function myPi(){return seatOf(G,me);}
 function ensureMine(){
   var mine=myPi();if(mine<0||!G.g){my=null;return;}
   if(my&&my.gid===G.gid) return;
-  var g=G.g,P=g.P[mine],R=RN.newRun(g.seed);R.id="me";
-  my={gid:G.gid,R:R,tg:[],lastF:0,ch:"",hold:false,pickAt:0,sent:false,dead:!!P.dead,best0:+store("hl-best")||0,newBest:false};
+  var g=G.g,P=g.P[mine],R=RN.newRun(g.seed,g.ta);R.id="me";
+  my={gid:G.gid,R:R,tg:[],lastF:0,ch:"",hold:false,pickAt:0,sent:false,dead:!!P.dead,best0:+store(BK("hl-best"))||0,newBest:false};
   hold=false;acc=0;hintT=Date.now();
   if(P.dead){my.R.dead=1;}
 }
@@ -242,7 +246,7 @@ function events(R){
     else if(e==="thud")SND.sfx("hlland");
     else if(e==="hit"){SND.sfx("hlhit");floatTxt("아야! 체력 -1","bad");if(navigator.vibrate)try{navigator.vibrate(30);}catch(_){}}
     else if(e==="block"){SND.sfx("hlblock");floatTxt("방패 껍질이 막았어요","good");}
-    else if(e==="seed")SND.sfx("hlfish");
+    else if(e==="seed"){SND.sfx("hlfish");if(R.ta)tlBump();}
     else if(e==="heal"){SND.sfx("hlheal");floatTxt("따뜻한 코코아! 체력 +1","good");}
     else if(e==="offer"){SND.sfx("hlpick");}
   });
@@ -250,14 +254,14 @@ function events(R){
 function sendPos(){
   if(!my||!room||!G||G.phase!=="play") return;
   var R=my.R;
-  room.act({t:"pos",gid:my.gid,x:+R.x.toFixed(2),y:+R.y.toFixed(2),vx:+R.vx.toFixed(2),a:+(R.gnd?Math.atan(R.c.dy(R.x)):Math.atan2(R.vy,R.vx)*.8).toFixed(2),hp:R.hp,sd:R.sd,sc:RN.score(R),pk:R.ch?1:0});
+  room.act({t:"pos",gid:my.gid,x:+R.x.toFixed(2),y:+R.y.toFixed(2),vx:+R.vx.toFixed(2),a:+(R.gnd?Math.atan(R.c.dy(R.x)):Math.atan2(R.vy,R.vx)*.8).toFixed(2),hp:R.hp,sd:R.sd,sc:RN.score(R),pk:R.ch?1:0,tl:R.ta?Math.round(R.tl/60):0});
 }
 function finish(){
   if(!my||my.sent) return;my.sent=true;
   var R=my.R,sc=RN.score(R);
   SND.sfx("hlend");
-  if(sc>my.best0){store("hl-best",String(sc));store("hl-bestm",String(Math.floor(R.best)));my.newBest=my.best0>0;}
-  toast((my.newBest?"새 최고 기록! ":"배달 끝! ")+fmt(R.best)+"m · "+fmt(sc)+"점",my.newBest?"good":"");
+  if(sc>my.best0){store(BK("hl-best"),String(sc));store(BK("hl-bestm"),String(Math.floor(R.best)));my.newBest=my.best0>0;}
+  toast((my.newBest?"새 최고 기록! ":R.ta?"해가 졌어요! ":"배달 끝! ")+fmt(R.best)+"m · "+fmt(sc)+"점",my.newBest?"good":"");
   $("pick").hidden=true;
   if(room)room.act({t:"fin",gid:my.gid,L:logStr()});
 }
@@ -284,15 +288,15 @@ function viewState(){
     var age=Math.min(.6,Math.max(0,(now-p.at)/1000)),gx=p.x+(p.pk?0:p.vx*age);
     var s=ghostSm[p.id]||(ghostSm[p.id]={x:gx,y:p.y});s.x+=(gx-s.x)*.25;s.y+=(p.y-s.y)*.25;if(Math.abs(gx-s.x)>20){s.x=gx;s.y=p.y;}
     gh.push({x:s.x,y:s.y,a:p.a,name:p.name,c:SEATC[i%8]});}
-  if(my&&!my.R.dead) return {R:my.R,C:my.R.c,hold:my.hold,gh:gh};
+  if(my&&!my.R.dead) return {R:my.R,C:my.R.c,hold:my.hold,gh:gh,day:my.R.ta?my.R.tl/(RN.TA0*60):null};
   /* 따라갈 사람 */
   var best=-1;for(i=0;i<g.P.length;i++){if(g.P[i].dead||i===mine)continue;if(best<0||g.P[i].x>g.P[best].x)best=i;}
-  if(best<0){if(my)return {R:my.R,C:my.R.c,hold:false,gh:gh};best=0;}
+  if(best<0){if(my)return {R:my.R,C:my.R.c,hold:false,gh:gh,day:my.R.ta?0:null};best=0;}
   watchSeat=best;
-  if(!watchC||watchC.seed!==g.seed){watchC=new RN.Course(g.seed);}
+  if(!watchC||watchC.seed!==g.seed||watchC.ta!==(g.ta?1:0)){watchC=new RN.Course(g.seed,g.ta);}
   var w=g.P[best],sm=ghostSm[w.id]||{x:w.x,y:w.y};
   var fake={x:sm.x,y:sm.y,vx:Math.max(8,w.vx),vy:0,gnd:Math.abs(sm.y-watchC.y(Math.max(0,sm.x)))<.2,inv:0,dead:0,id:"w"+best,c:watchC};
-  return {R:fake,C:watchC,hold:false,gh:gh.filter(function(q){return q.name!==w.name;})};
+  return {R:fake,C:watchC,hold:false,gh:gh.filter(function(q){return q.name!==w.name;}),day:g.ta?(w.tl||0)/RN.TA0:null};
 }
 
 /* ───── 그리기 ───── */
@@ -322,14 +326,16 @@ function paintRoom(){
   $("rHost").hidden=!host;
   $("bBot").disabled=n>=MAXP;
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  $("oDesc").textContent="모두 같은 눈 언덕 코스를 각자 달려요. 서로 부딪히지 않고, 다른 사람은 반투명 썰매으로 보여요. 400m 마다 강화를 각자 하나씩 골라요. 체력이 다 떨어지면 그 사람의 배달은 끝, 모두 끝나면 점수(거리 + 별사탕)가 높은 순이에요. 달리는 중에도 들어와 처음부터 달릴 수 있어요(최대 8명).";
+  var ta=!!(G.opts&&G.opts.ta),om=$("oMode");Array.prototype.forEach.call(om.children,function(b){b.classList.toggle("on",+b.dataset.v===(ta?1:0));b.disabled=!host;});
+  $("oDesc").textContent="모두 같은 눈 언덕 코스를 각자 달려요. 서로 부딪히지 않고, 다른 사람은 반투명 썰매로 보여요. 400m 마다 강화를 각자 하나씩 골라요. "+(ta?"타임어택: 장애물 없이 30초로 시작하고, 별사탕을 먹어야만 시간이 늘어요. 시간이 다 되면(밤이 되면) 그 사람의 배달은 끝":"체력이 다 떨어지면 그 사람의 배달은 끝")+", 모두 끝나면 점수(거리 + 별사탕)가 높은 순이에요. 달리는 중에도 들어와 처음부터 달릴 수 있어요(최대 8명).";
   $("rInfo").textContent=host?(n<2?"혼자서도 시작할 수 있어요. 봇을 넣거나 친구를 불러 보세요.":""):"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
 function paintChips(){
   var g=G.g,mine=myPi(),rk=g.rk||ranks(g.P);
   $("hChips").innerHTML=g.P.map(function(p,i){
-    var st=p.dead?(p.gone?"자리 비움 · ":"끝 · ")+fmt(p.x)+"m":fmt(p.x)+"m · ❤"+p.hp;
+    var tl=i===mine&&my&&my.R.ta?Math.ceil(my.R.tl/60):p.tl|0;
+    var st=p.dead?(p.gone?"자리 비움 · ":"끝 · ")+fmt(p.x)+"m":fmt(p.x)+"m · "+(g.ta?"⏱"+tl+"초":"❤"+p.hp);
     return '<div class="chip'+(i===mine?" me":"")+(p.dead?" done":"")+'" style="--c:'+SEATC[i%8]+'"><span class="n">'+(G.phase==="over"?rk[i]+". ":"")+dnm(p.name,p.id)+'</span><span class="st">'+st+'</span></div>';
   }).join("");
   $("hChips").hidden=g.P.length<2;
@@ -344,13 +350,14 @@ function paintHud(){
   for(i=0;i<g.P.length;i++){if(i===mine)continue;if(!lead||g.P[i].sc>lead.sc)lead=g.P[i];}
   var mySc=R?RN.score(R):0,myM=R?R.best:0,mx;
   if(lead&&lead.sc>mySc) mx='<b>MAX</b> '+fmt(lead.x)+'m · '+fmt(lead.sc)+'점 <span class="dim">'+dnm(lead.name,lead.id)+'</span>';
-  else if(!lead&&my&&my.best0>mySc) mx='<b>MAX</b> '+fmt(+store("hl-bestm")||0)+'m · '+fmt(my.best0)+'점 <span class="dim">내 최고</span>';
+  else if(!lead&&my&&my.best0>mySc) mx='<b>MAX</b> '+fmt(+store(BK("hl-bestm"))||0)+'m · '+fmt(my.best0)+'점 <span class="dim">내 최고</span>';
   else if(R) mx='<b class="mine">MAX</b> <span class="mine">'+fmt(myM)+'m · '+fmt(mySc)+'점</span> <span class="dim">나</span>';
   else mx=lead?'<b>MAX</b> '+fmt(lead.x)+'m · '+fmt(lead.sc)+'점 <span class="dim">'+dnm(lead.name,lead.id)+'</span>':"";
   var me_="";
   if(R){var hearts="";for(i=0;i<R.mhp;i++)hearts+='<i class="ht'+(i<R.hp?"":" off")+'"></i>';
     var ups=Object.keys(R.up).map(function(k){return '<span class="up" title="'+esc(RN.UPG[k].d)+'">'+RN.UPG[k].n+(R.up[k]>1?" "+R.up[k]:"")+'</span>';}).join("");
-    me_='<div class="hearts">'+hearts+(R.shield?'<i class="sh" title="방패 껍질"></i>':"")+'</div><div class="dist">'+fmt(R.x)+'<small>m</small></div><div class="fish">⭐ '+R.sd+'</div><div class="ups">'+ups+'</div>';}
+    var tl=R.ta?R.tl/60:0,tlh=R.ta?'<div class="tl'+(tl<10?" low":"")+(tlUp>Date.now()?" up":"")+'" title="남은 시간 · 별사탕을 먹으면 늘어나요">⏱ '+(tl<10?tl.toFixed(1):Math.ceil(tl))+'<small>초</small></div>':"";
+    me_=(R.ta?tlh:'<div class="hearts">'+hearts+(R.shield?'<i class="sh" title="방패 껍질"></i>':"")+'</div>')+'<div class="dist">'+fmt(R.x)+'<small>m</small></div><div class="fish">⭐ '+R.sd+'</div><div class="ups">'+ups+'</div>';}
   else me_='<div class="dist dim">'+(mine<0?"관전 중":"")+'</div>';
   var k=mx+"|"+me_;
   if(k!==hudKey){hudKey=k;$("hMax").innerHTML=mx;$("hMe").innerHTML=me_;}
@@ -358,9 +365,10 @@ function paintHud(){
   if(G.phase==="over") ft="배달이 모두 끝났어요";
   else if(mine<0) ft=lateOk()?'관전 중 · 1등을 따라가요 <button class="btn sm pri" id="bLate">중간 참가</button>':"관전 중 · 1등을 따라가요";
   else if(R&&R.dead) ft="내 배달은 끝! "+(g.P.some(function(p){return !p.dead;})?"다른 썰매를 따라가며 기다리는 중":"");
-  else ft=now-hintT<7000?"화면을 꾹 누르면 몸을 웅크려 빨리 떨어져요 · 내리막에서 누르고, 오르막에서 떼요":"";
+  else ft=now-hintT<7000?(R&&R.ta?"타임어택 · 별사탕을 먹으면 시간이 늘어요. 해가 지고 밤이 되면 끝!":"화면을 꾹 누르면 몸을 웅크려 빨리 떨어져요 · 내리막에서 누르고, 오르막에서 떼요"):"";
   var el=$("fTurn");if(el._h!==ft){el._h=ft;el.innerHTML=ft;el.classList.toggle("hint",!!ft&&!!R&&!R.dead&&mine>=0);}
 }
+var tlUp=0;function tlBump(){tlUp=Date.now()+350;}
 function floatTxt(t,cls){var el=$("pop");el.textContent=t;el.className="on "+(cls||"");clearTimeout(el._t);el._t=setTimeout(function(){el.className="";},1100);}
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},2600);}
 function sheetHTML(){
@@ -373,7 +381,7 @@ function sheetHTML(){
 function openSheet(final){
   sheetOpen=true;
   var g=G.g,rk=g.rk||ranks(g.P),w=g.P.filter(function(p,i){return rk[i]===1;}).map(function(p){return p.name;});
-  $("mTitle").textContent=final?(g.P.length>1?"결과 · 1등 "+w.join(", "):"결과"):"지금 순위";
+  $("mTitle").textContent=(g.ta?"타임어택 ":"")+(final?(g.P.length>1?"결과 · 1등 "+w.join(", "):"결과"):"지금 순위");
   $("mBody").innerHTML=sheetHTML()+(final&&my&&my.newBest?'<p class="good" style="margin-top:6px">내 최고 기록 갱신! 다음엔 이 점수를 넘어 보세요.</p>':"");
   var b="";
   if(final){
@@ -395,11 +403,12 @@ function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user
 var savedFor=null;
 /* 로그인하면 "내 최고"는 계정 기록(서버) 기준: 서버 최고가 이 기기보다 높으면 이 기기 값을 올려 둠.
    혼자 달리기(봇 없이 혼자, mode a1)는 끝이 정해져 있지 않음: 서버가 내 최고 점수를 넘었는지로 등수(1 갱신 / 2)를 정함(_sql/hills/g3-24) */
-function syncBest(){
+function syncBest(ta){
   if(NODB||!acct) return;
-  rpc("g3hl_my_best",{}).then(function(a){var r=a&&a[0];if(!r)return;
-    if(+r.best>(+store("hl-best")||0)){store("hl-best",String(+r.best));store("hl-bestm",String(+r.dist));}
-    if(my&&!my.sent&&+r.best>my.best0)my.best0=+r.best;},function(){});
+  if(ta==null){syncBest(false);syncBest(true);return;}
+  rpc("g3hl_my_best",ta?{p_ta:true}:{}).then(function(a){var r=a&&a[0];if(!r)return;
+    if(+r.best>(+store(BK("hl-best",ta))||0)){store(BK("hl-best",ta),String(+r.best));store(BK("hl-bestm",ta),String(+r.dist));}
+    if(my&&!my.sent&&!!my.R.ta===ta&&+r.best>my.best0)my.best0=+r.best;},function(){});
 }
 function srvSave(){
   if(NODB||!acct||!G||!G.g||!my||!my.sent||my.gid!==G.gid||savedFor===G.gid) return;
@@ -408,11 +417,11 @@ function srvSave(){
   savedFor=G.gid;
   var rk=g.rk||ranks(g.P),n=0,lv=0,d=Math.floor(R.best);
   g.P.forEach(function(q){if(q.bot)lv=lv?Math.min(lv,q.bot):q.bot;else n++;});
-  var a={p_game:"hills",p_mode:g.P.length===1?"a1":(G.solo?"s":"r")+Math.min(8,Math.max(1,n)),p_key:("hl-"+(G.code||"solo")+"-"+G.gid).slice(0,60),
+  var a={p_game:"hills",p_mode:(g.ta?"t":"")+(g.P.length===1?"a1":(G.solo?"s":"r")+Math.min(8,Math.max(1,n))),p_key:("hl-"+(G.code||"solo")+"-"+G.gid).slice(0,60),
     p_level:lv===1?"easy":lv===3?"hard":"normal",p_bots:Math.max(1,Math.min(7,g.P.length-1)),
     p_rank:g.P.length>1?rk[mine]:(RN.score(R)>my.best0?1:2),p_score:RN.score(R),
     p_stat:{d:d,s:R.sd,t:Math.min(605,Math.ceil(R.f/60)),n:Math.min(8,Math.max(1,n))}};
-  function go(k){rpc("g3_practice_add",a).then(function(){syncBest();
+  function go(k){rpc("g3_practice_add",a).then(function(){syncBest(!!g.ta);
       return rpc("g3hl_claim",{}).then(function(x){if(x&&x.length) say("업적 달성: "+x.map(function(y){return y.name+" (+"+y.points+"P)";}).join(", "));},function(){})
         .then(function(){return rpc("claim_level_rewards",{});}).then(function(l){if(l&&l.length) say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},function(){});
     },function(e){if(!k&&/too fast/.test(String(e&&e.message||e))) setTimeout(function(){go(1);},31000);});}
@@ -420,22 +429,22 @@ function srvSave(){
 }
 
 /* ───── 기록 화면: 높은 점수 순위(기간별) · 내 전적 · 이 기기 최고 ───── */
-var recTab="best",recPer="week";
+var recTab="best",recPer="week",recTA=false;
 var PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
 function recOpen(){
   sheetOpen=false;$("mTitle").textContent="눈썰매 배달 기록";
   $("mBody").innerHTML='<div class="seg" id="recTabs">'+[["best","높은 점수 순"],["hist","내 전적"],["ach","업적"],["dev","내 최고"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
-    '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="best"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
+    '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="best"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div class="seg" id="recMd" style="margin-top:6px"'+(recTab==="best"||recTab==="dev"?"":" hidden")+'><button data-md="0"'+(recTA?"":' class="on"')+'>끝없이 달리기</button><button data-md="1"'+(recTA?' class="on"':"")+'>타임어택</button></div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
-  var tab=recTab,per=recPer,box=$("recBox");
-  function put(h){if(recTab===tab&&recPer===per&&$("recBox")===box)box.innerHTML=h;}
+  var tab=recTab,per=recPer,ta=recTA,box=$("recBox");
+  function put(h){if(recTab===tab&&recPer===per&&recTA===ta&&$("recBox")===box)box.innerHTML=h;}
   function none(t){put('<p class="dim">'+t+'</p>');}
   function fail(){none("기록을 불러오지 못했습니다. (인터넷 문제일 수 있어요)");}
-  if(tab==="dev"){var bs=+store("hl-best")||0,bm=+store("hl-bestm")||0;
-    return put('<table class="sheet"><tbody><tr><td>내 최고 점수</td><td class="big">'+(bs?fmt(bs)+"점":"-")+'</td></tr><tr><td>그때 간 거리</td><td class="num">'+(bs?fmt(bm)+"m":"-")+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">혼자 달리기는 정해진 끝이 없어요. 이 점수를 넘으면 새 최고 기록이 돼요.'+(acct?" 로그인한 계정 기록 기준이에요.":" 로그인하지 않으면 이 기기에만 남아요.")+'</p>');}
+  if(tab==="dev"){var bs=+store(BK("hl-best",ta))||0,bm=+store(BK("hl-bestm",ta))||0;
+    return put('<table class="sheet"><tbody><tr><td>내 최고 점수</td><td class="big">'+(bs?fmt(bs)+"점":"-")+'</td></tr><tr><td>그때 간 거리</td><td class="num">'+(bs?fmt(bm)+"m":"-")+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">'+(ta?"타임어택 기록이에요. 별사탕을 많이 먹어 밤을 늦출수록 멀리 가요.":"혼자 달리기는 정해진 끝이 없어요. 이 점수를 넘으면 새 최고 기록이 돼요.")+''+(acct?" 로그인한 계정 기록 기준이에요.":" 로그인하지 않으면 이 기기에만 남아요.")+'</p>');}
   if(NODB){none("서버를 쓰지 않는 시험 주소입니다.");return;}
   if(tab==="hist"&&!acct){none("로그인하면 내 전적이 남습니다.");return;}
-  if(tab==="best") rpc("g3hl_best_board",{p_period:per}).then(dprep).then(function(a){
+  if(tab==="best") rpc("g3hl_best_board",ta?{p_period:per,p_ta:true}:{p_period:per}).then(dprep).then(function(a){
     if(!a||!a.length) return none("아직 기록이 없습니다. 로그인하고 달리면 순위에 들어가요.");
     put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>최고 점수</th><th>가장 멀리</th><th>판 수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+fmt(r.best)+'</td><td class="num">'+fmt(r.dist)+'m</td><td class="num">'+r.games+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
@@ -454,7 +463,8 @@ function recOpen(){
     if(!a||!a.length) return none("아직 전적이 없습니다.");
     put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>등수·갱신</th><th>거리</th><th>점수</th></tr></thead><tbody>'+a.map(function(r){
       var d=new Date(r.at),st=r.stat||{},m=String(r.mode||"");
-      var a1=m==="a1",kind=a1?"혼자 달리기":m.charAt(0)==="r"?"경주방":"봇과 달리기";
+      var tm=m.charAt(0)==="t";if(tm)m=m.slice(1);
+      var a1=m==="a1",kind=(tm?"타임어택 · ":"")+(a1?"혼자 달리기":m.charAt(0)==="r"?"경주방":"봇과 달리기");
       return '<tr'+(a1&&+r.rank===1?' class="me"':'')+'><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+kind+'</td><td class="num">'+(a1?(+r.rank===1?"최고 갱신":"-"):(+r.rank)+"/"+(+r.players))+'</td><td class="num">'+fmt(+st.d||0)+'m</td><td class="big">'+fmt(+r.score||0)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
 }
@@ -546,12 +556,14 @@ function lookClose(){myLook();show("home");}
 /* ───── 버튼·입력 ───── */
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 function on(id,ev,f){$(id).addEventListener(ev,f);}
-function paintSolo(){[["sN","n"],["sLv","lv"]].forEach(function(a){var s=$(a[0]);if(s)Array.prototype.forEach.call(s.children,function(b){b.classList.toggle("on",+b.dataset.v===solo[a[1]]);});});
+var MODED=["체력이 다 떨어질 때까지 달려요. 혼자 달리면 정해진 끝 없이 내 최고 기록을 넘는 게 목표예요.","장애물 없이 30초로 시작해요. 시간은 별사탕을 먹어야만 늘어나고, 해가 지고 밤이 되면 끝! 멀리 갈수록 별사탕 하나에 늘어나는 시간이 줄어요."];
+function paintSolo(){var m=$("sM");if(m){Array.prototype.forEach.call(m.children,function(b){b.classList.toggle("on",+b.dataset.v===(solo.ta?1:0));});$("sMd").textContent=MODED[solo.ta?1:0]+" 봇을 넣으면 같은 코스를 달리는 유령 썰매와 겨뤄요.";}
+  [["sN","n"],["sLv","lv"]].forEach(function(a){var s=$(a[0]);if(s)Array.prototype.forEach.call(s.children,function(b){b.classList.toggle("on",+b.dataset.v===solo[a[1]]);});});
   var w=$("sLvW");if(w)w.hidden=!solo.n;}
 on("bSolo","click",function(){
   if(locked()) return;
   sheetOpen=false;$("mTitle").textContent="혼자 하기";
-  $("mBody").innerHTML='<p class="dim">혼자 달리면 정해진 끝 없이 내 최고 기록을 넘는 게 목표예요. 봇을 넣으면 같은 코스를 달리는 유령 썰매와 겨뤄요.</p>'+
+  $("mBody").innerHTML='<h2>모드</h2><div class="seg" id="sM"><button data-v="0">끝없이 달리기</button><button data-v="1">타임어택</button></div><p class="dim" id="sMd"></p>'+
     '<h2>봇 수</h2><div class="seg" id="sN">'+[0,1,3,5].map(function(n){return '<button data-v="'+n+'">'+(n?n+"명":"혼자")+'</button>';}).join("")+'</div>'+
     '<div id="sLvW"><h2>봇 수준</h2><div class="seg" id="sLv">'+[1,2,3].map(function(l){return '<button data-v="'+l+'">'+LVN[l]+'</button>';}).join("")+'</div></div>';
   paintSolo();
@@ -567,6 +579,7 @@ on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
+on("oMode","click",function(e){var b=e.target.closest("[data-v]");if(b&&room&&G&&G.host===me)room.act({t:"opts",ta:b.dataset.v==="1"});});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;
   if(navigator.clipboard) navigator.clipboard.writeText(u).then(function(){say("초대 링크를 복사했습니다.");},function(){say(u);}); else say(u);
@@ -581,6 +594,9 @@ $("lkList").addEventListener("click",function(e){var b=e.target.closest("button"
 on("mBody","click",function(e){
   var rb=e.target.closest("[data-tab],[data-per]");
   if(rb){if(rb.dataset.tab)recTab=rb.dataset.tab;else recPer=rb.dataset.per;recOpen();return;}
+  var rm=e.target.closest("[data-md]");if(rm){recTA=rm.dataset.md==="1";recOpen();return;}
+  var sm=e.target.closest("#sM [data-v]");
+  if(sm){solo.ta=sm.dataset.v==="1";store("hl-ta",solo.ta?"1":"0");paintSolo();return;}
   var s=e.target.closest("#sN [data-v],#sLv [data-v]");
   if(s){var k=s.parentNode.id==="sN"?"n":"lv";solo[k]=+s.dataset.v;store("hl-"+(k==="n"?"bn":k),String(solo[k]));paintSolo();}
 });
@@ -617,7 +633,7 @@ window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;syncBest();myLookLoad();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 sndLabel();
 HV.init($("cv")).then(function(){HV.whenAssets(function(){SND.play("hills");});   /* 배경음(1.2MB)은 모델·그림을 다 받은 뒤에 받기 시작 */myLook();paint();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");paint();});
-if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,hold:setHold,pick:pickUp,solo:function(n,lv){solo.n=n|0;solo.lv=lv||2;startSolo();}};
+if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,hold:setHold,pick:pickUp,solo:function(n,lv,ta){solo.n=n|0;solo.lv=lv||2;solo.ta=!!ta;startSolo();},leave:function(){leave();}};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0,lateJoin);});startWatch();}
 else if(h0.length===5&&(!NODB||N.MODE==="bc")) joinRoom(h0,lateJoin); else startWatch();
