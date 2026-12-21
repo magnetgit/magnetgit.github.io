@@ -248,7 +248,7 @@ function drawFx(st,t,dt){
    그림이 있는 마법은 코드 모양 대신 그림으로 그립니다. 그림 한 장 = InstancedMesh 하나(그 마법을 처음 볼 때 받음).
    가로 한 줄 시트(칸 수 f 는 늘 list.json 에서 읽음), 일반 섞기(더하기 아님), 깊이 쓰기 끔, 불투명도는 0.92 아래로 부드럽게.
    놓는 법: 바닥(ring·ground·claw·spin·clock·hit·fan·wave·beam·bolt·proj) = 땅에 눕혀 방향대로 돌림, 세움(orb·mine·tor·tower·fall) = 카메라를 봄 */
-var FXL=null,FXB="../assets/mage/fx/",FXV="?v=1221-fx1",SPR={},SPRU=[],sq=null,camQ=null,NOFX=/[?&](noassets|nofx)/.test(location.search),HITS=[];
+var FXL=null,FXB="../assets/mage/fx/",FXV="?v=1221-fx2",SPR={},SPRU=[],sq=null,camQ=null,NOFX=/[?&](noassets|nofx)/.test(location.search),HITS=[];
 if(!NOFX)fetch(FXB+"list.json"+FXV).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&typeof j==="object")FXL=j;},function(){});
 var UP={orb:1,mine:1,tor:1,tower:1,fall:1};
 function sprMat(tex,f){
@@ -267,7 +267,9 @@ function has(n){return !!(FXL&&FXL[n]&&!NOFX);}
 /* 한 장 그리기: x,y 땅 자리, h 높이, sw·sh 크기, a 방향(라디안, 게임 각도), al 불투명, fr 칸, rep 띠 되풀이 */
 function sp(E,x,h,y,sw,sh,a,al,fr,rep,fl){var i=E.n;if(i>=E.m.instanceMatrix.count)return;E.n=i+1;if(i===0)SPRU.push(E);
   tv.set(x,h,-y);if(UP[E.L.use]&&!fl)tq.copy(camQ);else{te.set(-Math.PI/2,a||0,0,"YXZ");tq.setFromEuler(te);}
-  one.set(sw,sh,1);tm.compose(tv,tq,one);E.m.setMatrixAt(i,tm);E.a.setXYZ(i,fr||0,Math.min(.92,al),rep||0);}
+  one.set(sw,sh,1);tm.compose(tv,tq,one);E.m.setMatrixAt(i,tm);
+  /* 화면을 덮을 만큼 큰 바닥 그림(특이점 테두리·태초의 빛 같은 큰 고리)은 눈이 편하게 0.5 안팎으로 */
+  var big=!UP[E.L.use]&&!rep&&Math.max(sw,sh)>9?Math.max(.45,.92-(Math.max(sw,sh)-9)*.06):.92;E.a.setXYZ(i,fr||0,Math.min(big,al),rep||0);}
 function frame(E,t,ph){var f=E.L.f|0;if(f<2)return 0;return Math.floor(t*(E.L.fps||12)+(ph||0))%f;}
 function sprBegin(){SPRU.forEach(function(E){E.n=0;E.m.count=0;});SPRU=[];if(!camQ)camQ=new T.Quaternion();var C=S.cam;if(C)camQ.copy(C.quaternion);}
 function sprEnd(){SPRU.forEach(function(E){E.m.count=E.n;E.m.instanceMatrix.needsUpdate=true;E.a.needsUpdate=true;});}
@@ -318,7 +320,7 @@ function drawSBolt(dt){SBOLT=SBOLT.filter(function(o){o.t+=dt;return o.t<o.d;});
 function sprZS(z,I,t,k,o){var T_=I.t,id=z.sp;
   if(T_==="vortex"){var C=spr(id+"-core"),Rm=spr(id+"-rim");if(!C&&!Rm)return !!(has(id+"-core")||has(id+"-rim"));
     var pr=o.pr||4;if(Rm)sp(Rm,z.x,.07,z.y,pr*2*k,pr*2*k,t*.5,.75*k,frame(Rm,t,0),0);
-    if(C)sp(C,z.x,.09,z.y,z.r*2.4*k,z.r*2.4*k,-t*(I.k==="N_cage"?.2:1.6),.9*k,frame(C,t,0),0);return true;}
+    if(C)sp(C,z.x,.09,z.y,z.r*2.4*k,z.r*2.4*k,-t*(I.k==="N_cage"?.2:1.6),.75*k,frame(C,t,0),0);return true;}
   if(T_==="clock"){var D=spr(id),Hd=spr(id+"-hand");if(!D)return has(id);sp(D,z.x,.06,z.y,z.r*2,z.r*2,0,.85*k,frame(D,t,0),0);
     if(Hd){var ha=-t*.6,hl=z.r*.85;sp(Hd,z.x+Math.cos(ha)*hl*.5,.08,z.y+Math.sin(ha)*hl*.5,hl*.66,hl,ha-Math.PI/2,.9*k,0,0,1);}return true;}
   if(T_==="sentry"){var W=spr(id);if(!W)return has(id);var hh=2.4*Math.max(.3,k);sp(W,z.x,hh*.5,z.y,hh*.66,hh,0,.95,frame(W,t,z.x),0);return true;}
