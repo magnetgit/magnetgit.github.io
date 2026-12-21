@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>마법 이펙트·효과음 표 · 견습 마법사</title>
+<style>
+:root{--bg:#120e1c;--panel:#1d1730;--line:#342a4d;--ink:#efeaf8;--dim:#a79fbd;--acc:#f2a54a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(18,14,28,.96);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:17px;margin:0 10px 0 0}
+header a{color:var(--acc)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:inherit;padding:6px 10px;font:inherit;cursor:pointer;min-height:34px}
+.seg button.on{background:var(--acc);color:#241405;font-weight:700}
+select,input[type=search]{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;min-height:34px}
+label.ck{display:flex;align-items:center;gap:4px;color:var(--dim);white-space:nowrap}
+#count{color:var(--dim);margin-left:auto}
+main{padding:10px 14px 60px}
+h2{font-size:16px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(200px,1.6fr) minmax(220px,2fr) 150px;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;align-items:start}
+.nm b{font-size:15px}
+.tier{display:inline-block;padding:0 7px;border-radius:8px;font-size:12px;font-weight:700;color:#1b1424;margin-right:4px}
+.el{display:inline-block;margin-right:4px;font-size:12px;color:var(--dim)}
+.key{font:12px ui-monospace,Consolas,monospace;color:var(--dim)}
+.hid{color:#ff9fd0;font-size:12px}
+.d{color:#d9d2ea}
+.ty{color:var(--dim);font-size:12px}
+.fx{display:flex;flex-wrap:wrap;gap:8px}
+.fx figure{margin:0;text-align:center}
+.fx canvas{display:block;height:84px;border-radius:8px;background:#06040c radial-gradient(circle at 50% 50%,#2a2140 0,#06040c 75%)}
+.fx canvas.lt{background:#5d6b52}
+.fx figcaption{font:11px ui-monospace,Consolas,monospace;color:var(--dim);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.none{color:#ff8f8f;font-size:12px}
+.snd{display:flex;flex-direction:column;gap:6px}
+.snd button{appearance:none;border:1px solid var(--line);background:#2a2142;color:inherit;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.snd button.on{background:var(--acc);color:#241405;border-color:var(--acc)}
+.snd small{color:var(--dim);font-size:11px}
+.bgsw{margin-left:4px}
+@media (max-width:760px){header{position:static}.row{grid-template-columns:1fr}.fx canvas{height:72px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🪄 마법 이펙트·효과음 표</h1>
+  <div class="seg" id="fEl"></div>
+  <select id="fTier"><option value="">모든 등급</option></select>
+  <select id="fGroup"><option value="el">첫 속성으로 묶기</option><option value="tier">등급으로 묶기</option><option value="none">묶지 않기</option></select>
+  <input type="search" id="fQ" placeholder="이름·키·설명 찾기">
+  <label class="ck"><input type="checkbox" id="fNoS">효과음 없는 것</label>
+  <label class="ck"><input type="checkbox" id="fNoF">이펙트 없는 것</label>
+  <label class="ck"><input type="checkbox" id="fLoop">이어지는 소리 있는 것</label>
+  <label class="ck"><input type="checkbox" id="fLight">밝은 바닥</label>
+  <label class="ck">크기 <input type="range" id="fVol" min="0" max="100" value="70" style="width:80px"></label>
+  <span id="count"></span>
+  <a href="./">← 게임으로</a>
+</header>
+<main id="list"><p>불러오는 중…</p></main>
+
+<script>window.G3PREVIEW="fx-table";</script>
+<script src="engine.js?v=1221-cdy"></script>
+<script src="../g3kit/net.js?v=1218-nofind"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script>
+/* 마법별 이펙트(assets/mage/fx, 가로 띠 그림 f칸)와 효과음(assets/mage/sfx)을 한눈에 보는 점검용 표.
+   게임에서 쓰는 이름 규칙과 같음: 이펙트 <키>, <키>-<부분>(hit·shot·core·rim·root·end…), 효과음 s-<키>, 이어지는 소리 s-<키>-loop, 기본 마법탄 s-bolt-<속성>.
+   게임 소리와 같은 크기(효과음 막대 0.7배)로 들으려면 크기 막대 70. */
+(function(){
+"use strict";
+var K=window.SV,FXB="../assets/mage/fx/",SFB="../assets/mage/sfx/",V="?v=1221-tbl";
+var FX={},SF={},$=function(i){return document.getElementById(i);};
+var ELS=Object.keys(K.EL),fEl="";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var TYN={shot:"쏘기",homing:"따라가기",rain:"떨어지기",chain:"번개 잇기",nova:"둘레 터짐",boomer:"되돌아오기",tornado:"회오리",roots:"뿌리",aura:"둘레 오라",orbit:"돌기",beam:"광선",zone:"바닥 지대",mine:"지뢰",bounce:"튕기기",vortex:"빨아들이기",wall:"벽",heal:"치유",shield:"보호막",summon:"부르기",cone:"부채꼴",clock:"시계",tower:"탑",wave:"파도",trail:"발자국",sentry:"보초탑",spiral:"나선"};
+
+/* 탭 버튼 */
+$("fEl").innerHTML='<button data-e="" class="on">전체</button>'+ELS.map(function(e){return '<button data-e="'+e+'">'+K.EL[e].ic+" "+K.EL[e].n+"</button>";}).join("");
+$("fEl").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;fEl=b.getAttribute("data-e");[].forEach.call($("fEl").children,function(x){x.classList.toggle("on",x===b);});draw();});
+K.TIER.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent=i+" · "+t.n;$("fTier").appendChild(o);});
+["fTier","fGroup","fQ","fNoS","fNoF","fLoop"].forEach(function(id){$(id).addEventListener("input",draw);});
+$("fLight").addEventListener("change",function(){document.querySelectorAll(".fx canvas").forEach(function(c){c.classList.toggle("lt",$("fLight").checked);});});
+
+Promise.all([fetch(FXB+"list.json"+V).then(function(r){return r.json();}).catch(function(){return {};}),
+             fetch(SFB+"list.json"+V).then(function(r){return r.json();}).catch(function(){return [];})]).then(function(a){
+  FX=a[0]||{};(a[1]||[]).forEach(function(n){SF[n]=1;});draw();});
+
+function fxOf(k){return Object.keys(FX).filter(function(n){return n===k||n.indexOf(k+"-")===0;}).sort(function(a,b){return a===k?-1:b===k?1:a<b?-1:1;});}
+function sndOf(k,Sp){var o=[];if(Sp.base){if(SF["s-bolt-"+Sp.el[0]])o.push("s-bolt-"+Sp.el[0]);}else{if(SF["s-"+k])o.push("s-"+k);}if(SF["s-"+k+"-loop"])o.push("s-"+k+"-loop");return o;}
+function keys(){return Object.keys(K.SP);}
+
+function draw(){
+  var q=$("fQ").value.trim().toLowerCase(),tf=$("fTier").value,grp=$("fGroup").value,noS=$("fNoS").checked,noF=$("fNoF").checked,lp=$("fLoop").checked;
+  var rows=keys().filter(function(k){var S=K.SP[k];
+    if(fEl&&S.el.indexOf(fEl)<0)return false;
+    if(tf!==""&&S.tier!==+tf)return false;
+    if(q&&(k+" "+S.n+" "+S.d).toLowerCase().indexOf(q)<0)return false;
+    var sn=sndOf(k,S);if(noS&&sn.filter(function(x){return !/-loop$/.test(x);}).length)return false;
+    if(noF&&fxOf(k).length)return false;
+    if(lp&&!SF["s-"+k+"-loop"])return false;return true;});
+  rows.sort(function(a,b){var A=K.SP[a],B=K.SP[b];return A.tier-B.tier||(A.n<B.n?-1:1);});
+  var groups={},order=[];
+  rows.forEach(function(k){var S=K.SP[k],g=grp==="el"?(fEl||S.el[0]):grp==="tier"?String(S.tier):"all";if(!groups[g]){groups[g]=[];order.push(g);}groups[g].push(k);});
+  if(grp==="el")order.sort(function(a,b){return ELS.indexOf(a)-ELS.indexOf(b);});
+  if(grp==="tier")order.sort(function(a,b){return a-b;});
+  $("count").textContent=rows.length+" / "+keys().length+"개";
+  var used={};keys().forEach(function(k){fxOf(k).forEach(function(n){used[n]=1;});});
+  var html=order.map(function(g){var t=grp==="el"?K.EL[g].ic+" "+K.EL[g].n+" 속성":grp==="tier"?K.TIER[g].n+" 등급":"";
+    return (t?"<h2>"+esc(t)+" · "+groups[g].length+"개</h2>":"")+groups[g].map(row).join("");}).join("");
+  var other=Object.keys(FX).filter(function(n){return !used[n];});
+  if(!q&&!noS&&!noF&&!lp&&tf===""&&!fEl&&other.length)html+="<h2>마법 키에 묶이지 않은 이펙트 · "+other.length+"개</h2><div class='row'><div class='fx' style='grid-column:1/-1'>"+other.map(fig).join("")+"</div></div>";
+  $("list").innerHTML=html||"<p>맞는 마법이 없어요.</p>";
+  stopAll();watch();
+}
+function fig(n){var L=FX[n];return '<figure><canvas data-n="'+esc(n)+'" class="'+($("fLight").checked?"lt":"")+'"></canvas><figcaption title="'+esc(n)+' · '+esc(L.use)+' · '+L.f+'칸 '+L.fps+'fps'+(L.loop?' · 되풀이':'')+'">'+esc(n)+' · '+esc(L.use)+'</figcaption></figure>';}
+function row(k){var S=K.SP[k],T=K.TIER[S.tier]||{n:"?",c:"#ccc"},fx=fxOf(k),sn=sndOf(k,S);
+  return '<div class="row"><div class="nm"><b>'+esc(S.n)+'</b><br><span class="tier" style="background:'+T.c+'">'+esc(T.n)+'</span>'+
+    S.el.map(function(e){return '<span class="el">'+K.EL[e].ic+K.EL[e].n+'</span>';}).join("")+(S.hid?' <span class="hid">숨은 조합</span>':'')+
+    '<br><span class="key">'+esc(k)+'</span> <span class="ty">· '+esc(TYN[S.t]||S.t)+(S.base?' · 기본 마법탄':'')+'</span></div>'+
+    '<div class="d">'+esc(S.d)+'</div>'+
+    '<div class="fx">'+(fx.length?fx.map(fig).join(""):'<span class="none">이펙트 그림 없음 (코드 모양으로 그려짐)</span>')+'</div>'+
+    '<div class="snd">'+(sn.length?sn.map(function(n){var lp=/-loop$/.test(n);return '<button data-s="'+esc(n)+'"'+(lp?' data-loop="1"':'')+'>'+(lp?"🔁 이어지는 소리":"▶ 효과음")+'<br><small>'+esc(n)+'.mp3</small></button>';}).join(""):'')+
+    (sn.filter(function(n){return !/-loop$/.test(n);}).length?'':'<span class="none">효과음 파일 없음 (합성음)</span>')+'</div></div>';}
+
+/* 소리 */
+var playing={};
+function vol(){return $("fVol").value/100;}
+function stopAll(){Object.keys(playing).forEach(function(n){try{playing[n].pause();}catch(e){}});playing={};document.querySelectorAll(".snd button.on").forEach(function(b){b.classList.remove("on");});}
+$("fVol").addEventListener("input",function(){Object.keys(playing).forEach(function(n){playing[n].volume=vol();});});
+$("list").addEventListener("click",function(ev){var b=ev.target.closest("button[data-s]");if(!b)return;var n=b.getAttribute("data-s"),lp=b.hasAttribute("data-loop");
+  if(lp&&playing[n]){playing[n].pause();delete playing[n];b.classList.remove("on");return;}
+  var a=new Audio(SFB+n+".mp3");a.volume=vol();
+  if(lp){a.loop=true;playing[n]=a;b.classList.add("on");}
+  else{b.classList.add("on");a.addEventListener("ended",function(){b.classList.remove("on");});}
+  a.play().catch(function(){b.classList.remove("on");});});
+
+/* 이펙트 움직이기: 화면에 보이는 그림만 그림 */
+var IMG={},vis=new Set(),io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target);});},{rootMargin:"100px"});
+function img(n){if(IMG[n])return IMG[n];var i=new Image();i.src=FXB+n+".webp"+V;IMG[n]=i;return i;}
+function watch(){vis.clear();document.querySelectorAll(".fx canvas").forEach(function(c){var L=FX[c.getAttribute("data-n")];if(!L)return;var h=84,w=Math.round(h*L.w/L.h);if(w>200){w=200;}c.width=w*2;c.height=Math.round(w*L.h/L.w)*2>h*2?h*2:Math.round(w*2*L.h/L.w);c.style.width=w+"px";c.style.height=(c.height/2)+"px";io.observe(c);});}
+var t0=performance.now();
+function tick(now){var t=(now-t0)/1000;vis.forEach(function(c){var n=c.getAttribute("data-n"),L=FX[n],im=img(n);if(!L||!im.complete||!im.naturalWidth)return;
+  var N=L.f|0||1,fr;if(L.loop)fr=Math.floor(t*L.fps)%N;else{var cyc=N/L.fps+.6,u=(t%cyc)*L.fps;fr=Math.min(N-1,Math.floor(u));}
+  var x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(im,fr*L.w,0,L.w,L.h,0,0,c.width,c.height);});
+  requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
