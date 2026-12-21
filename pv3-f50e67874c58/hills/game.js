@@ -115,9 +115,13 @@ function tick(G,ctx){
       if(!here&&now-absent[p.id]>ABS){p.dead=1;p.gone=1;ch=true;continue;}}
     alive++;if(!p.bot)hum++;
   }
-  /* 사람이 모두 끝나면 봇을 기다리지 않고 끝(봇은 그때까지의 점수) */
+  /* 사람이 모두 끝나면 봇을 기다리지 않고 끝. 봇은 남은 달리기를 그 자리에서 끝까지 계산해 마지막 점수로(결과에 '달리는 중'이 남지 않게) */
   var anyHum=g.P.some(function(q){return !q.bot;});
-  if(!alive||(anyHum&&!hum)){g.over=1;g.stop=now;g.rk=ranks(g.P);G.phase="over";ch=true;}
+  if(!alive||(anyHum&&!hum)){
+    for(i=0;i<g.P.length;i++){p=g.P[i];if(!p.bot||p.dead)continue;var bb=botR[G.gid+":"+p.id];if(!bb)continue;var RR=bb.R;
+      while(!RR.dead){if(RR.ch){RN.choose(RR,RN.botPick(RR,Math.random));continue;}RN.step(RR,RN.bot(RR,p.bot,Math.random));}
+      p.x=RR.best;p.hp=RR.hp;p.sd=RR.sd;p.sc=RN.score(RR);p.dead=1;}
+    g.over=1;g.stop=now;g.rk=ranks(g.P);G.phase="over";ch=true;}
   if(dirty){dirty=false;ch=true;}
   return ch;
 }
