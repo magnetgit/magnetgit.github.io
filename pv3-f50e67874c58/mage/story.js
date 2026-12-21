@@ -98,6 +98,22 @@ var LORE=[
  {n:"교장 선생님의 편지",t:"'친구에게. 올해도 봉인이 약해지고 있어. 아이들을 보낼게. 이번엔 너 혼자 지지 마.'"},
  {n:"봉인 마법진 설계도",t:"다섯 속성을 모두 담은 마법이면 봉인을 오래 채울 수 있다. 그 이름은… '할로윈의 새벽'."}
 ];
+/* ── 적 공격 첫 경고: 그런 공격을 하는 몹이 처음 보일 때 한 번만(기기마다 기억). 동료 고양이(서리, 내가 서리면 그믐)가 알려 줌 ── */
+var WARN={
+  x:["해골 궁수는 멀리서 뼈 화살을 쏴요. 발밑에 빨간 고리가 달린 건 모두 적의 공격이에요. 옆으로 비켜요!","f"],
+  h:["꼬마 마녀는 저주 구슬을 세 갈래 부채꼴로 던져요. 빨간 고리 구슬 사이 틈으로 빠져나가면 돼요.","n"],
+  s:["거미가 쏘는 실뭉치에 맞으면 발이 느려져요. 빨간 고리가 보이면 피해요!","f"],
+  p:["호박 폭탄병이 던진 폭탄은 떨어질 곳에 빨간 원이 생겨요. 안쪽이 다 차오르면 터지니까 원 밖으로 나가요!","s"],
+  w:["빗자루가 멈칫하면 바닥에 빨간 길이 깔려요. 곧 그 길로 돌진하니까 길 옆으로 비켜서요.","n"],
+  z1:["호박 대왕이 멈칫하면 빨간 길이 생기고 그대로 굴러 와요! 길 옆으로 피해요!","s"],
+  z2:["심술 마녀는 사방으로 저주 구슬을 뿌려요. 빨간 고리 구슬 사이 틈을 찾아 빠져나가요.","n"],
+  z4:["대마녀도 사방으로 저주 구슬을 뿌려요. 빨간 고리 구슬 사이 틈을 찾아요!","d"]
+};
+function warnLines(k,mine,first){var w=WARN[k];if(!w)return [];var who=mine===2?"c7":"c2",t=w[0];
+  if(who==="c2")t=t.replace(/^(.)/,"$1, $1").replace(/^(.), \1(.)/,"$1, $1$2");   /* 서리는 살짝 더듬어요 */
+  if(who==="c7")t=t.replace(/이에요/g,"이야").replace(/예요/g,"야").replace(/요([.!])/g,"$1");   /* 그믐은 반말 */
+  var L=[];if(first)L.push({who:who,t:who==="c2"?"교, 교과서 312쪽에 나와요… 빨간색으로 표시된 건 전부 적의 공격이래요!":"빨간색은 적의 공격이야. 기억해 둬.",e:who==="c2"?"f":"n"});
+  L.push({who:who,t:t,e:w[1]});return L;}
 function loreLines(pg){var o=LORE[pg];return o?[{who:"S",t:"📜 "+o.n,e:"n"},{who:"S",t:o.t,e:"n"}]:[];}
 function loreHTML(got){return '<div class="lore">'+LORE.map(function(o,i){var k=got.indexOf(i)>=0;return '<div class="lr'+(k?"":" q")+'"><b>'+(k?o.n:"???")+'</b><small>'+(k?o.t:(["호박밭","마녀의 숲","달빛 묘지","학교 뒤뜰"][i>>1])+"의 건물 어딘가에")+'</small></div>';}).join("")+'</div>';}
 function catLine(hk,map,beat){var o=CX[hk]&&CX[hk][map+":"+beat];return o||(CL[hk]||CL[0])[beat]||["…","n"];}
@@ -161,12 +177,14 @@ function paint(){
   var b=el(),pic=b.querySelector(".vnPic"),w=WHO[L.who];
   b.classList.toggle("nar",L.who==="N");b.classList.toggle("other",L.who!=="@"&&L.who!=="N");
   pic.innerHTML="";
+  var oc=/^c(\d)$/.exec(L.who),OC=oc&&window.SV&&SV.CATS[+oc[1]];
   if(L.who==="@")pic.appendChild(picFor(cur.hk,L.e,cur.look));
+  else if(OC)pic.appendChild(picFor(+oc[1],L.e||"n",OC.look));      /* 다른 고양이(동료)가 알려 줄 때 */
   else if(w&&w.ic){pic.innerHTML='<div class="vnIc">'+w.ic+'</div>';
     if(/^z\d$/.test(L.who)&&!window.MSTORY.noImg){var im=new Image();im.alt="";im.className="vnImg vnBoss";im.onload=function(){if(pic.firstChild&&pic.firstChild.className==="vnIc"){pic.innerHTML="";pic.appendChild(im);}};im.src="../assets/mage/vn/"+L.who+"-n.webp"+VNV;}}
-  b.querySelector(".vnWho").textContent=L.who==="@"?cur.name:(w?w.n:"");
+  b.querySelector(".vnWho").textContent=L.who==="@"?cur.name:OC?OC.n:(w?w.n:"");
   b.querySelector(".vnTxt").textContent=L.t;
-  if(window.MSND&&MSND.voice)try{MSND.voice(L.who==="@"?cur.hk:L.who,L.e||"n",L.t);}catch(e){}
+  if(window.MSND&&MSND.voice)try{MSND.voice(L.who==="@"?cur.hk:OC?+oc[1]:L.who,L.e||"n",L.t);}catch(e){}
   b.querySelector(".vnHint").textContent=(cur.i+1)+"/"+cur.L.length+" · "+(cur.auto?"잠시 뒤 넘어가요 · 눌러서 넘기기":matchMedia("(pointer:fine)").matches?"클릭·스페이스로 넘기기":"눌러서 넘기기");
   clearTimeout(cur.tm);if(cur.auto)cur.tm=setTimeout(next,Math.max(2600,L.t.length*90));
 }
@@ -179,5 +197,5 @@ function play(o){
   cur={L:L,i:0,hk:o.hk,name:o.name,look:o.look,auto:!!o.auto,done:o.done};
   el().hidden=false;el().classList.toggle("auto",cur.auto);document.body.classList.add("vnOn");paint();return true;
 }
-window.MSTORY={LORE:LORE,loreLines:loreLines,loreHTML:loreHTML,CAT1:CAT1,PERS:PERS,MAP1:MAP1,lines:lines,face:face,play:play,end:end,open:function(){return !!cur;},noImg:/[?&]noassets/.test(location.search)};
+window.MSTORY={WARN:WARN,warnLines:warnLines,LORE:LORE,loreLines:loreLines,loreHTML:loreHTML,CAT1:CAT1,PERS:PERS,MAP1:MAP1,lines:lines,face:face,play:play,end:end,open:function(){return !!cur;},noImg:/[?&]noassets/.test(location.search)};
 })();

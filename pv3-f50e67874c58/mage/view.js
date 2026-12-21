@@ -108,14 +108,20 @@ function heroMesh(kind,look,cat){
   var AN=null;
   if(GLB[d.k]){mesh=new T.Mesh(GLB[d.k].g,new T.MeshStandardMaterial({map:heroMap(d.k,look),roughness:.75}));mesh.userData.sharedGeo=true;AN=walkMat(mesh.material);}
   else mesh=new T.Mesh(merge(P),new T.MeshStandardMaterial({vertexColors:true,roughness:.7}));
-  g.add(mesh);
+  g.add(mesh);mesh.renderOrder=2;
+  var sil=silMat(AN);var so=new T.Mesh(mesh.geometry,sil);so.userData.sharedGeo=true;so.userData.sil=true;so.renderOrder=1;g.add(so);
   /* 별빛 망토: 작은 별 몇 개를 망토에 박음(움직이지 않음) */
   if(L.stars){var r=rng(7);for(var i=0;i<7;i++){var a=r()*Math.PI*2,y=.12+r()*.45,rr=.38*(1-y/.7)+.02;var s=new T.Mesh(new T.OctahedronGeometry(.035,0),new T.MeshBasicMaterial({color:0xffe27a}));s.position.set(Math.cos(a)*rr,y,Math.sin(a)*rr);g.add(s);}}
   /* 쓰러졌을 때 보이는 고리 */
   var ring=new T.Mesh(new T.RingGeometry(.55,.68,28),new T.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
-  g.userData={kind:kind,look:look,mesh:mesh,ring:ring,gen:heroGen,an:AN,ph:0,mv:0,ry:0,px:null,py:0};
+  g.userData={kind:kind,look:look,mesh:mesh,ring:ring,sil:sil,gen:heroGen,an:AN,ph:0,mv:0,ry:0,px:null,py:0};
   return g;
 }
+/* 가려진 고양이 실루엣: 앞에 무언가(물체·몹)가 있는 곳에만 고양이 윤곽을 은은한 색으로 더함.
+   깊이가 "더 먼" 곳에만 그리고(GreaterDepth), 고양이 몸(renderOrder 2)보다 먼저 그려 자기 몸에는 안 겹침. 번쩍임 없이 늘 같은 세기 */
+var SILC=["#ffd27a","#7ad0ff","#9dff9a","#ff9ad6"];
+function silMat(U){var m=new T.MeshBasicMaterial({color:0x000000,blending:T.AdditiveBlending,depthWrite:false,depthFunc:T.GreaterDepth,fog:false});
+  if(U)walkMat(m,U);return m;}
 /* 걷기 움직임: 뼈대 없이 꼭짓점 셰이더로. 발(아래 15%)은 번갈아 앞뒤로 딛고 들리고, 몸은 좌우로 살짝 기울고,
    머리는 걸음에 맞춰 통통, 쉴 때는 숨쉬듯 아주 조금. 맞았을 때는 잠깐 납작해짐. 꼭짓점 몇천 개라 GPU 부담 없음 */
 function walkMat(m,U0){
@@ -144,11 +150,12 @@ function catMesh(cat,look){
     if(q.map){m=new T.MeshStandardMaterial({map:catMap(cat,look),roughness:.75});}
     else{m=new T.MeshStandardMaterial({color:q.col.clone(),roughness:q.rough,metalness:q.metal});
       if(q.name==="hat"&&L.hat)m.color.set(L.robe||L.hat);if(q.name==="band"&&L.hat)m.color.set(L.hat);}
-    walkMat(m,U);var me=new T.Mesh(q.g,m);me.userData.sharedGeo=true;if(q.map&&!main)main=me;g.add(me);
+    walkMat(m,U);var me=new T.Mesh(q.g,m);me.userData.sharedGeo=true;me.renderOrder=2;if(q.map&&!main)main=me;g.add(me);
   });
+  var sil=silMat(U);C.parts.forEach(function(q){var o=new T.Mesh(q.g,sil);o.userData.sharedGeo=true;o.userData.sil=true;o.renderOrder=1;g.add(o);});
   if(!main)main=g.children[0];
   var ring=new T.Mesh(new T.RingGeometry(.55,.68,28),new T.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
-  g.userData={kind:"c"+cat,look:look,mesh:main,ring:ring,gen:heroGen,an:U,ph:0,mv:0,ry:0,px:null,py:0};
+  g.userData={kind:"c"+cat,look:look,mesh:main,ring:ring,sil:sil,gen:heroGen,an:U,ph:0,mv:0,ry:0,px:null,py:0};
   return g;
 }
 function catMap(cat,look){
@@ -314,7 +321,7 @@ var PK=["pumpkin","hay","lantern","scarecrowpost","tree","mushroom","cauldron","
 var LANDS={lanterntower:1,bigcauldron:1,belltower:1,clocktower:1};
 var BK=["hut","barn","hollow","witchhut","crypthouse","chapel","classroom","greenhouse"];
 var LK=["chest","page","pile","bell","broom","cookie","glass"];
-var WM={},WI={},wallI=null,edgeOK=0,groundN=-1;
+var WM={},WI={},WF={},wallI=null,edgeOK=0,groundN=-1;
 var TK=SK&&SK.TRK?Object.keys(SK.TRK):[];   /* 지형지물(engine TRK): t_<이름>.glb */
 function normGeo(g){g.computeBoundingBox();var b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.computeBoundingBox();return g;}
 function loadModel(gl,file,cb){
@@ -344,14 +351,41 @@ function loadWorld(gl){
   LK.forEach(function(k){loadModel(gl,"b_"+k,function(G){WM[k]=G;mkW(k,G,6);});});
   TK.forEach(function(k){loadModel(gl,"t_"+k,function(G){var T0=SK.TRK&&SK.TRK[k];
     if(T0&&T0.sh==="b"){var b=G.g.boundingBox;if(b.max.z-b.min.z>b.max.x-b.min.x){G.g.rotateY(Math.PI/2);normGeo(G.g);}}   /* 긴 쪽을 x 로 */
+    if(ELEV[k])G.hg=heightGrid(G.g);
     WM["t_"+k]=G;mkW("t_"+k,G,40);});});
   for(var i=0;i<4;i++)(function(i){loadModel(gl,"b_edge"+i,function(G){WM["edge"+i]=G;mkW("edge"+i,G,60);edgeOK++;});})(i);
 }
+/* ── 올라서는 지형(언덕·계단): 모델 윗면 높이를 16×16 칸으로 재 두고, 그 위의 고양이·몹·마법을 그 높이만큼 올려 그림(파묻히지 않게).
+   풀잎 끝이 튀지 않게 칸마다 꼭짓점 높이의 70% 값을 씀 ── */
+var ELEV={hill:1,stairs:1},HGN=16,ELP=null,ELM=-1;
+function heightGrid(g){var b=g.boundingBox,P=g.attributes.position,C=[],i;for(i=0;i<HGN*HGN;i++)C.push([]);
+  var sx=(b.max.x-b.min.x)||1,sz=(b.max.z-b.min.z)||1;
+  for(i=0;i<P.count;i++){var gx=Math.min(HGN-1,Math.floor((P.getX(i)-b.min.x)/sx*HGN)),gz=Math.min(HGN-1,Math.floor((P.getZ(i)-b.min.z)/sz*HGN));C[gz*HGN+gx].push(P.getY(i));}
+  var H=new Float32Array(HGN*HGN);for(i=0;i<C.length;i++){var a=C[i];if(!a.length)continue;a.sort(function(p,q){return p-q;});H[i]=a[Math.floor(a.length*.7)];}
+  return {H:H,x0:b.min.x,z0:b.min.z,sx:sx,sz:sz};}
+function hgAt(G,mx,mz){var q=G.hg,fx=(mx-q.x0)/q.sx*HGN-.5,fz=(mz-q.z0)/q.sz*HGN-.5;if(fx<-.5||fz<-.5||fx>HGN-.5||fz>HGN-.5)return 0;
+  var x0=Math.max(0,Math.min(HGN-1,Math.floor(fx))),z0=Math.max(0,Math.min(HGN-1,Math.floor(fz))),x1=Math.min(HGN-1,x0+1),z1=Math.min(HGN-1,z0+1),tx=Math.max(0,Math.min(1,fx-x0)),tz=Math.max(0,Math.min(1,fz-z0)),H=q.H;
+  return (H[z0*HGN+x0]*(1-tx)+H[z0*HGN+x1]*tx)*(1-tz)+(H[z1*HGN+x0]*(1-tx)+H[z1*HGN+x1]*tx)*tz;}
+function elevAt(x,y){
+  if(ELM!==DMAP){ELM=DMAP;ELP=SK.terrAll?SK.terrAll(DMAP).filter(function(p){return ELEV[p.k];}):[];}
+  var best=0;for(var i=0;i<ELP.length;i++){var p=ELP[i],T0=SK.TRK[p.k],G=WM["t_"+p.k],m=WI["t_"+p.k];if(!G||!G.hg||!m)continue;var u=m.userData,s=p.s||1,
+    ext=T0.sh==="c"?T0.r*s:Math.max(T0.l,T0.w)*s/2;var dx=x-p.x,dy=y-p.y;if(Math.abs(dx)>ext+.5||Math.abs(dy)>ext+.5)continue;
+    var sc=T0.sh==="c"?2*T0.r*s/u.w:T0.l*s/u.wx,a=p.a||0,c=Math.cos(a),sn=Math.sin(a),lu=dx*c+dy*sn,lv=-dx*sn+dy*c;
+    var h=hgAt(G,lu/sc,-lv/sc)*sc;if(h>best)best=h;}
+  return best;}
 function mkW(k,G,n){
   var m=new T.InstancedMesh(G.g,new T.MeshStandardMaterial({map:G.map,roughness:.85,
     emissive:k==="lantern"||k==="lanterntower"?new T.Color("#ff9a3a"):new T.Color(0),emissiveMap:k==="lantern"||k==="lanterntower"?G.map:null,emissiveIntensity:k==="lantern"||k==="lanterntower"?.5:0}),n);
   m.count=0;m.frustumCulled=false;scene.add(m);WI[k]=m;
   var b=G.g.boundingBox;m.userData={w:Math.max(b.max.x-b.min.x,b.max.z-b.min.z),wx:b.max.x-b.min.x,h:b.max.y-b.min.y,n:n};
+  /* 고양이를 가리는 것만 옮겨 그리는 반투명 짝(물체마다 투명도 iA) */
+  var fm=m.material.clone();fm.transparent=true;
+  fm.onBeforeCompile=function(sh){sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float iA;varying float vA;").replace("#include <begin_vertex>","#include <begin_vertex>\nvA=iA;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vA;").replace("#include <alphatest_fragment>","diffuseColor.a*=vA;\n#include <alphatest_fragment>");};
+  var f=new T.InstancedMesh(G.g,fm,12);f.geometry=G.g;f.count=0;f.frustumCulled=false;f.userData={n:12,a:new T.InstancedBufferAttribute(new Float32Array(12),1)};
+  /* 같은 모양을 쓰므로 iA 는 짝 전용 모양 사본에(꼭짓점 배열은 같이 씀) */
+  var fg=new T.BufferGeometry();for(var an in G.g.attributes)fg.setAttribute(an,G.g.attributes[an]);if(G.g.index)fg.setIndex(G.g.index);fg.boundingBox=G.g.boundingBox;
+  fg.setAttribute("iA",f.userData.a);f.geometry=fg;f.renderOrder=3;scene.add(f);WF[k]=f;
 }
 function haveAll(list){for(var i=0;i<list.length;i++)if(!WI[list[i]])return false;return true;}
 /* 다 받았거나, 아직 받는 중이면(못 받은 것 없음) 이쪽이 그림. 하나라도 못 받으면 spellfx 임시 모양으로 */
@@ -371,19 +405,42 @@ function groundOn(t){if(groundTex!==t&&groundTex!==groundTex0&&groundTex)groundT
 var DKM=[["lantern","fence","shroom"],["shroom","tree"],["stone","tree","fence"],["stone","shroom"]];   /* 맵마다 작은 장식 */
 var wc={};
 function wput(k,x,h,y,ry,s){var m=WI[k];if(!m||wc[k]>=m.userData.n)return;tv.set(x,h,-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s,s,s);tm.compose(tv,tq,one);m.setMatrixAt(wc[k]++,tm);}
+/* ── 큰 물체가 고양이를 가리면: 그 물체만 서서히 흐리게(투명도 .3). 카메라는 고양이 남쪽(-y) 위 50° 에서 내려다봄.
+   고양이 몸 가운데(.6)에서 카메라 쪽으로 가는 줄이 물체 바닥 모양 안·물체 높이 아래를 지나면 가린다고 봄 ── */
+var OCH=[],FDA={},fdT=0,fdDt=0,TAN50=Math.tan(50*Math.PI/180),FADE_A=.3;
+function occBy(x,y,top,fp){
+  if(top<1.1)return false;var L=(top-.6)/TAN50,ex=fp.r!=null?fp.r:Math.max(fp.l,fp.w);
+  for(var i=0;i<OCH.length;i++){var hx=OCH[i][0],hy=OCH[i][1];
+    if(Math.abs(hx-x)>ex+.5||hy<y-ex-.4||hy-L>y+ex)continue;
+    for(var q=0;q<=L+.01;q+=.3){var px=hx,py=hy-q,dx=px-x,dy=py-y;
+      if(fp.r!=null){if(dx*dx+dy*dy<(fp.r+.3)*(fp.r+.3))return true;}
+      else{var c=Math.cos(fp.a),s=Math.sin(fp.a),u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)<fp.l+.3&&Math.abs(v)<fp.w+.3)return true;}}}
+  return false;}
+var fc={};
+function wputO(k,x,h,y,ry,s,fp){
+  var m=WI[k],f=WF[k];if(!m)return;if(k.charAt(1)==="_"&&ELEV[k.slice(2)]){wput(k,x,h,y,ry,s);return;}var u=m.userData,key=k+"|"+(x*10|0)+"|"+(y*10|0);
+  if(!fp)fp={r:u.w*s/2*.8};
+  var occ=occBy(x,y,h+u.h*s,fp),a=FDA[key];
+  if(occ||a!=null){a=a==null?1:a[0];a+=((occ?FADE_A:1)-a)*Math.min(1,fdDt*3.5);
+    if(!occ&&a>.985){delete FDA[key];}else{FDA[key]=[a,fdT];
+      if(f&&fc[k]<f.userData.n){var j=fc[k]++;tv.set(x,h,-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s,s,s);tm.compose(tv,tq,one);f.setMatrixAt(j,tm);f.userData.a.setX(j,a);return;}}}
+  wput(k,x,h,y,ry,s);
+}
 function drawWorld(st,t){
-  for(var k in WI)wc[k]=0;
+  for(var k in WI)wc[k]=0;for(k in WF)fc[k]=0;
+  fdDt=fdT?Math.min(.1,Math.max(0,t-fdT)):0;fdT=t;
+  OCH=[];st.H.forEach(function(h){if(!h.gone)OCH.push([h.x,h.y]);});
   var my=st.H[meIdx]||st.H[0],nw=0;
   /* 맵 물체 */
   VW.drawsProps=mine(PK,function(k){return (LANDS[k]?"b_":"p_")+k;});
   if(VW.drawsProps)(st.P||[]).forEach(function(p){var u=WI[p.k]&&WI[p.k].userData;if(!u)return;
-    var s=(p.s||1)*(LANDS[p.k]?p.r*2.6/u.w:1);wput(p.k,p.x,0,p.y,p.a||0,s);});
+    var s=(p.s||1)*(LANDS[p.k]?p.r*2.6/u.w:1);wputO(p.k,p.x,elevAt(p.x,p.y),p.y,p.a||0,s);});
   /* 건물: 밖에서는 모델, 안에 들어가면 모델을 숨기고 낮은 둥근 벽만 */
   VW.drawsPlaces=mine(BK.concat(LK),function(k){return "b_"+k;});
   if(VW.drawsPlaces&&my)(st.PL||[]).forEach(function(p){
     if(Math.abs(p.x-my.x)>30||Math.abs(p.y-my.y)>26)return;
     var inside=Math.hypot(my.x-p.x,my.y-p.y)<p.r+.3,u=WI[p.k]?WI[p.k].userData:{w:1},ry=Math.atan2(Math.cos(p.door),-Math.sin(p.door));
-    if(!inside&&WI[p.k])wput(p.k,p.x,0,p.y,ry,p.r*2.3/u.w);
+    if(!inside&&WI[p.k])wputO(p.k,p.x,0,p.y,ry,p.r*2.3/u.w,{r:p.r*1.05});
     else for(var i=0;i<16;i++){var a=i/16*Math.PI*2,da=Math.atan2(Math.sin(a-p.door),Math.cos(a-p.door));if(Math.abs(da)<.6||nw>=200)continue;
       tv.set(p.x+Math.cos(a)*p.r,.35,-(p.y+Math.sin(a)*p.r));te.set(0,a+Math.PI/2,0);tq.setFromEuler(te);one.set(1.05,.7,.3);tm.compose(tv,tq,one);wallI.setMatrixAt(nw,tm);tc.set(WALLC[p.k]||"#888");wallI.setColorAt(nw++,tc);}
     if(!p.got&&inside){var lk=p.it==="relic"?(p.rel||"bell"):p.it,lu=WI[lk]&&WI[lk].userData;if(lu)wput(lk,p.x,.25+Math.sin(t*2+p.id)*.1,p.y,t*1.2,.75/Math.max(lu.h,lu.w*.8));}
@@ -392,16 +449,18 @@ function drawWorld(st,t){
   /* 지형지물: 크기 1 = engine TRK 의 r(둥근 것 지름 2r) 또는 l(긴 것 길이) */
   var TKl=TK.map(function(k){return "t_"+k;});VW.drawsTerrain=mine(TKl,function(k){return k;});
   if(VW.drawsTerrain)(st.TR||[]).forEach(function(p){var T0=SK.TRK[p.k],m=WI["t_"+p.k];if(!T0||!m)return;var u=m.userData,s=p.s||1;
-    wput("t_"+p.k,p.x,0,p.y,p.a||0,T0.sh==="c"?2*T0.r*s/u.w:T0.l*s/u.wx);});
+    wputO("t_"+p.k,p.x,0,p.y,p.a||0,T0.sh==="c"?2*T0.r*s/u.w:T0.l*s/u.wx,T0.sh==="c"?{r:T0.r*s}:{l:T0.l*s/2,w:T0.w*s/2,a:p.a||0});});
   /* 맵 가장자리 */
   var ek="edge"+(st.map||0);VW.drawsEdge=mine(["edge0","edge1","edge2","edge3"],function(k){return "b_"+k;});
   if(VW.drawsEdge&&WI[ek]&&my&&SK.MAPHALF){var H=SK.MAPHALF,u=WI[ek].userData,L=3,s=L/u.w;
     for(var q=-12;q<=12;q++){var x=Math.round(my.x/L)*L+q*L,y=Math.round(my.y/L)*L+q*L;
       if(Math.abs(my.y-H)<24&&Math.abs(x)<=H)wput(ek,x,0,H+.3,0,s);
-      if(Math.abs(my.y+H)<24&&Math.abs(x)<=H)wput(ek,x,0,-H-.3,Math.PI,s);
+      if(Math.abs(my.y+H)<24&&Math.abs(x)<=H)wputO(ek,x,0,-H-.3,Math.PI,s,{l:L/2,w:.6,a:0});
       if(Math.abs(my.x-H)<26&&Math.abs(y)<=H)wput(ek,H+.3,0,y,-Math.PI/2,s);
       if(Math.abs(my.x+H)<26&&Math.abs(y)<=H)wput(ek,-H-.3,0,y,Math.PI/2,s);}}
   for(k in WI){WI[k].count=wc[k];WI[k].instanceMatrix.needsUpdate=true;}
+  for(k in WF){var f=WF[k];f.count=fc[k];if(fc[k]){f.instanceMatrix.needsUpdate=true;f.userData.a.needsUpdate=true;}}
+  for(k in FDA)if(FDA[k][1]!==fdT)delete FDA[k];   /* 이번에 안 그린 것(화면 밖)은 잊음 */
 }
 var WALLC={hut:"#8a6a44",barn:"#a0522d",hollow:"#5a3d2a",witchhut:"#5a4a6a",crypthouse:"#7a7f90",chapel:"#9a9488",classroom:"#a8907a",greenhouse:"#7fb0a0"};
 
@@ -472,7 +531,7 @@ function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.
 var tm,tq,tv,te,tc,one;
 /* 다리 위 높이: 그 자리가 다리 위이거나, 다리 위 고양이 둘레(3.5) 안이면 다리 판 높이만큼 올림(맴도는 마법·장판이 다리 밑에 묻히지 않게) */
 var HDK=[],DMAP=0;
-function deckAt(x,y){var d=SK.deckH?SK.deckH(DMAP,x,y):0;for(var i=0;i<HDK.length;i++){var q=HDK[i];if(q[2]>d&&Math.abs(q[0]-x)<3.5&&Math.abs(q[1]-y)<3.5)d=q[2];}return d;}
+function deckAt(x,y){var d=SK.deckH?SK.deckH(DMAP,x,y):0,e=elevAt(x,y);if(e>d)d=e;for(var i=0;i<HDK.length;i++){var q=HDK[i];if(q[2]>d&&Math.abs(q[0]-x)<3.5&&Math.abs(q[1]-y)<3.5)d=q[2];}return d;}
 function setI(m,i,x,h,y,ry,s,sy){tv.set(x,h+deckAt(x,y),-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s||1,sy||s||1,s||1);tm.compose(tv,tq,one);m.setMatrixAt(i,tm);}
 var ST=null,meIdx=0;
 function draw(now,dt){
@@ -505,7 +564,8 @@ function draw(now,dt){
     g.position.y+=deckAt(h.x,h.y);   /* 다리 위면 다리 판 위로 */
     var u=g.userData;u.ring.material.opacity=h.down?.35+.25*Math.min(1,(h.rev||0)/3):0;
     /* 무적 시간: 깜빡이지 않고 반투명으로만 */
-    g.traverse(function(o){if(o.isMesh&&o!==u.ring){o.material.transparent=h.inv>0;o.material.opacity=h.inv>0?.6:1;}});
+    g.traverse(function(o){if(o.isMesh&&o!==u.ring&&!o.userData.sil){o.material.transparent=h.inv>0;o.material.opacity=h.inv>0?.6:1;}});
+    if(u.sil){tc.set(SILC[s%4]).multiplyScalar(h.down?.25:.45);u.sil.color.copy(tc);}
     if(ns<700)setI(shadowI,ns++,h.x,0,h.y,0,1.1);
   });
   for(i=st.H.length;i<heroes.length;i++)if(heroes[i])heroes[i].visible=false;

@@ -440,6 +440,7 @@ var hSpK="",hmK="",mixK="";
 /* 설명 글: "제목|본문|본문…" */
 function spTip(k,h,lv){
   var S=K.SP[k];if(!S)return "";var T=K.TIER[S.tier],c=h?CATS[h.cat]||CATS[0]:null,o=[S.n+" · "+T.n+(lv?" Lv"+lv+"/"+K.MAXLV[S.tier]:""),S.d];
+  if(lv>=2&&K.lvNote){var gl=[];for(var v=2;v<=lv;v++){var nt=K.lvNote(k,v);if(nt)gl.push("Lv"+v+" "+nt.replace(/ · 피해 ↑$/,""));}if(gl.length)o.push("📈 "+gl.join(" / "));}
   if(c&&K.isAff(c,k))o.push("⭐ 잘 맞음: 피해 +15% · "+K.AFF[c.af].n+" ("+K.AFF[c.af].d+")");
   if(S.rd)o.push((c&&c.role===S.role?"🎯 ":"· ")+S.rd+(c&&c.role===S.role?"":" (그 역할 고양이만)"));
   else if(c&&K.roleFit(c,k))o.push("🎯 "+K.ROLE[c.role].n+": 피해 +"+Math.round((K.ROLE[c.role].mb||.2)*100)+"%");
@@ -847,8 +848,18 @@ on("nick","change",function(){store("g3-name",myName());});
 /* 3D 화면에 넘길 때: 새 몹·고양이는 그림이 올 때까지 비슷한 옛 모양으로(진짜 종류는 kk·cat 에 같이 줌) */
 var faceA=[],faceT=[];
 var VK={a:"a",j:"a",j2:"a",p:"a",k:"a",b:"b",f:"b",w:"b",h:"b",g:"b",c:"c",d:"c",x:"c",m:"c",s:"c",e:"e",z1:"z",z2:"z",z3:"z",z4:"z"},vNew=null;
+/* 적 공격 첫 경고: 그런 몹(또는 우두머리)이 내 곁 화면에 처음 보일 때 한 번만. 기기에 기억(mage-warn) */
+var warnSeen=null;
+function warnCheck(st,mi){
+  if(!L||!MS||!MS.WARN||!st.E||!st.H)return;var h=st.H[mi];if(!h||h.gone)return;
+  if(!warnSeen){try{warnSeen=JSON.parse(store("mage-warn")||"{}")||{};}catch(e){warnSeen={};}}
+  for(var i=0;i<st.E.length;i++){var e=st.E[i],k=e.k;if(!MS.WARN[k]||warnSeen[k])continue;
+    if(Math.abs(e.x-h.x)<10&&Math.abs(e.y-h.y)<7){var first=!Object.keys(warnSeen).length;warnSeen[k]=1;store("mage-warn",JSON.stringify(warnSeen));
+      var mine=G&&G.g&&G.g.P[myPi()]?G.g.P[myPi()].hero:0;talk({lines:MS.warnLines(k,mine,first)});return;}}
+}
 var _show=V.show;V.show=function(st,mi){
-  if(vNew==null)vNew=!!V.KINDS;          /* 노트북 쪽 view 가 새 종류를 알면 V.KINDS 를 둠 */
+  if(vNew==null)vNew=!!V.KINDS;
+  try{warnCheck(st,mi);}catch(e){}          /* 노트북 쪽 view 가 새 종류를 알면 V.KINDS 를 둠 */
   var o={t:st.t,map:st.map||0,O:st.O,X:st.X,EB:st.EB||[],W:st.W||[],BM:(st.BM||[]).map(function(q){return {s:q.s,x:q.x,y:q.y,a:q.a,len:q.len,w:q.w,life:q.life,max:q.max,sp:q.sp,cone:q.cone};})};
   o.H=st.H.map(function(h,s){var c=h.cat!=null?h.cat:(G&&G.g&&L?G.g.P[s].hero:s),q=Object.assign({},h);q.cat=c;q.cl=(CATS[c]||CATS[0]).look;q.hk=vNew?c:0;q.look=lookOf(s,mi,"robe");q.tr=lookOf(s,mi,"trail");
     /* 보는 방향은 화면에서만 부드럽게 돌림 */

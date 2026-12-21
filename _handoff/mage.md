@@ -203,3 +203,13 @@
 - 기계로 잰 값(CLAP, 마법 86종): 글과 맞는 정도 0.31 → 0.36, 자기 속성이 1등 37 → 51, 상위 3개 안 72 → 73.
 - 아직 약한 것: N_cage-loop, S7_mist, h_wl, S5_comet, wt, N_tide, M_grove. 귀로 들어 보고 어색하면 지시문부터 고칠 것(학원 PC `C:\\AI-tools\\magefx\\snd3spec.py`).
 - 새 소리는 `list.json?v`(SFV)를 올려야 받음. 정식 공개된 루트 `assets/mage/sfx` 는 이 PR 에서 바꾸지 않음 → 게임 스레드가 복사.
+
+## 가려짐·언덕·마법 강화·적 공격 표시 (2026-12-21 저녁, 게임 스레드)
+- view.js: 고양이를 가리는 큰 물체(건물·소품·지형·남쪽 가장자리)만 짝 InstancedMesh(WF, 물체별 투명도 iA)로 옮겨 서서히 .3 까지 흐림(occBy/wputO). 고양이 실루엣: 부품마다 GreaterDepth·더하기 섞기 메시(renderOrder 1, 몸 2), 색 SILC.
+- 언덕·계단(ELEV): 모델 윗면 높이 16×16 칸(70% 값) → elevAt, deckAt 에 합쳐 고양이·몹·소품·마법이 위로 올라섬. 언덕·계단은 흐리기 대상 아님.
+- engine.js: LVG(종류별 Lv2~5 강화), 마지막 레벨 각성(awk), lvNote(카드 글). spellOpt 가 lvApply 를 먼저 거침. 피해 증가 up() 는 그대로.
+- 적 공격: spellfx efill/erect/ering(늘 빨강 #ff2f45 + 어두운 테두리), 빗자루·호박 대왕 돌진은 멈칫할 때 방향을 정하고 lane 이벤트로 빨간 길(호박 대왕은 0.6초 멈칫 새로 생김).
+- 첫 경고: story.js WARN/warnLines, game.js warnCheck(내 곁에 처음 보일 때, 기기 localStorage mage-warn). 말하는 고양이 c2(서리), 내가 서리면 c7(그믐, 반말).
+- 서리불 용(M_dragon) 그림 크기 .55배(맞는 범위는 그대로).
+- 효과음 4차(PR #253) 루트까지 복사, SFV 1221-sfx4.
+- 확인 못 한 것: 실제 폰·여러 기기, 강화 뒤 난이도(사람이 해 봐야 함), 소리 귀로 듣기.

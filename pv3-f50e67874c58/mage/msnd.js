@@ -7,7 +7,7 @@
    소리 크기는 공통 효과음 막대(G3SND), 멈춤·소리 끔이면 나지 않음. 한꺼번에 몰리지 않게 이름마다·전체 간격을 둠. */
 (function(){
 var S=window.G3SND,K=window.SV;if(!S||!K)return;
-var BASE="../assets/mage/sfx/",SFV="?v=1221-sfx3",HAVE={},NOF=/[?&]noassets/.test(location.search);
+var BASE="../assets/mage/sfx/",SFV="?v=1221-sfx4",HAVE={},NOF=/[?&]noassets/.test(location.search);
 if(!NOF)fetch(BASE+"list.json"+SFV).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
   /* 몹·마법 소리는 바로 받고, 목소리는 그 고양이를 고를 때 받음(데이터 아끼기) */
   S.loadSfx(BASE,a.filter(function(n){return !/^v-\d/.test(n)&&!/^s-(?!base-)/.test(n);}));   /* 마법별 소리(s-<키>)는 처음 쓸 때 받음 */prepQ.forEach(prep);prepQ=[];}).catch(function(){});
