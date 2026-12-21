@@ -1,4 +1,4 @@
--- g3-27: 클론다이크(klondike) 서버 기능 · 2026-12-21 · 아직 실행 안 함(사용자 승인 뒤에만)
+-- g3-27: 클론다이크(klondike) 서버 기능 · 2026-12-21 · 운영 적용 2026-12-21 19:22 KST(사용자 승인, 이 스레드)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · g3k_replay: 배분 번호 + 뒤집기(1·3장) + 이동 기록을 처음부터 다시 둬 보고 (올린 카드×100 + 뒤집은 카드)를 돌려줌(틀린 이동이 있으면 -1).
@@ -48,7 +48,7 @@ alter table public.g3_practice drop constraint g3_practice_game_check;
 alter table public.g3_practice add constraint g3_practice_game_check check (game = any (array['darts','bowling','ludo','pool','golf','yut','carom','hockey','tabletennis','freecell','spider','omok','alkkagi','mines','curling','quiz','hills','mage','klondike']));
 
 -- 2) g3_practice_add · stat_bump2 · wrap_g3: 운영 본문에서 글자만 바꿔 다시 만듦 ----------------------
-do $$
+do $do$
 declare d text; n int;
   pa_list_old text := $q$'quiz', 'hills', 'mage') then raise exception 'bad result'; end if;$q$;
   pa_list_new text := $q$'quiz', 'hills', 'mage', 'klondike') then raise exception 'bad result'; end if;$q$;
@@ -82,7 +82,7 @@ begin
   n := (length(d) - length(replace(d, wr_old, ''))) / length(wr_old);
   if n <> 1 then raise exception 'wrap_g3 자리 % 번', n; end if;
   execute replace(d, wr_old, wr_new);
-end $$;
+end $do$;
 
 -- 3) 클론다이크: 다시 둬 보기 -------------------------------------------------------
 -- 카드 c(0~51): 숫자 = c%13 (0=A … 12=K), 무늬 = c/13 (0=♣ 1=◆ 2=♥ 3=♠, ◆♥ 빨강).
