@@ -456,6 +456,15 @@ function terrSpd(map,x,y,hero){var A=trNear(map,x,y),m=1,f=1;
   return m<1?m:f;}
 /* 물 위인지(사탕 떨어질 자리 고치기용) */
 function terrWet(map,x,y){var A=trNear(map,x,y),w=false;for(var i=0;i<A.length;i++){var T=TRK[A[i].k];if(T.fx==="bridge"&&trIn(A[i],x,y,0))return false;if(T.fx==="water"&&trIn(A[i],x,y,0))w=true;}return w;}
+/* 다리 찾기(걷는 몹 길 찾기): 선분이 물을 지나는지, 가장 짧은 다리 두 끝 */
+var bridgeCache={};
+function bridges(map){if(bridgeCache[map])return bridgeCache[map];var o=[];terrain0(map).L.forEach(function(p){if(TRK[p.k].fx!=="bridge")return;var h=TRK[p.k].l*(p.s||1)/2-1,c=Math.cos(p.a),s=Math.sin(p.a);o.push({x1:p.x-c*h,y1:p.y-s*h,x2:p.x+c*h,y2:p.y+s*h});});return bridgeCache[map]=o;}
+function hasBridge(map){return bridges(map).length>0;}
+function segWet(map,ax,ay,bx,by){var d=Math.hypot(bx-ax,by-ay),n=Math.min(40,Math.ceil(d/1.2));for(var i=1;i<n;i++){var t=i/n;if(terrWet(map,ax+(bx-ax)*t,ay+(by-ay)*t))return true;}return false;}
+function bridgeVia(map,x,y,tx,ty){var B=bridges(map),best=null,bc=1e9;
+  for(var i=0;i<B.length;i++){var b=B[i],f=Math.hypot(b.x1-x,b.y1-y)<=Math.hypot(b.x2-x,b.y2-y),ax=f?b.x1:b.x2,ay=f?b.y1:b.y2,bx=f?b.x2:b.x1,by=f?b.y2:b.y1,c=Math.hypot(ax-x,ay-y)+Math.hypot(tx-bx,ty-by);
+    if(c<bc){bc=c;best={ax:ax,ay:ay,bx:bx,by:by,st:0};}}
+  return best;}
 /* 다리 위면 다리 판 높이(0.28 × 배율), 아니면 0. 그림에서 다리 위 고양이·몹·탄을 올려 그릴 때 씀 */
 function deckH(map,x,y){var A=trNear(map,x,y);for(var i=0;i<A.length;i++){var p=A[i],f=TRK[p.k].fx;if(f==="bridge"&&trIn(p,x,y,0))return .28*(p.s||1);}return 0;}
 /* (x,y) 가 지형지물 위(둘레 pad 포함)인지. 언덕은 위에 물체가 있어도 됨. 물체·장식 자리 고를 때 씀 */
@@ -587,6 +596,13 @@ function foeMove(R,e,dt,live){
   if(F.ret&&!e.fled&&e.hp<e.mhp*.25){e.fled=1;e.flee=2;}
   if(e.flee>0){e.flee-=dt;e.x-=ux*sp*1.1*dt;e.y-=uy*sp*1.1*dt;return;}
   /* 둘러싸기: 멀리서는 옆으로 비껴 다가와 에워쌈 */
+  /* 물 건너 목표면 가까운 다리로 돌아감(걷는 몹만). 0.5초마다 다시 봄 */
+  if(!FLY[e.k]&&hasBridge(R.map)){e.vT=(e.vT||0)-dt;
+    if(e.vT<=0){e.vT=.45+(e.id%7)*.03;if(!e.via||e.via.st===0)e.via=segWet(R.map,e.x,e.y,tg.x,tg.y)?bridgeVia(R.map,e.x,e.y,tg.x,tg.y):null;}
+    if(e.via){var vx_=e.via.st?e.via.bx:e.via.ax,vy_=e.via.st?e.via.by:e.via.ay,vd=Math.hypot(vx_-e.x,vy_-e.y);
+      if(vd<1.1){if(e.via.st)e.via=null;else e.via.st=1;}
+      else if(e.via.st&&!deckH(R.map,e.x,e.y)){var da_=Math.hypot(e.via.ax-e.x,e.via.ay-e.y);if(da_>2.2){if(da_>vd)e.via=null;else e.via.st=0;}}   /* 다리에서 밀려 떨어지면 다시 */
+      if(e.via){vx_=e.via.st?e.via.bx:e.via.ax;vy_=e.via.st?e.via.by:e.via.ay;vd=Math.hypot(vx_-e.x,vy_-e.y)||1;ux=(vx_-e.x)/vd;uy=(vy_-e.y)/vd;}}}
   if(F.ai==="flank"&&d>2.2){var fa=Math.sin(e.ph*3)*.75*Math.min(1,(d-2)/6),ca=Math.cos(fa),sa=Math.sin(fa),nx=ux*ca-uy*sa;uy=ux*sa+uy*ca;ux=nx;}
   switch(F.b){
     case "zig":var z=Math.sin(e.t*4+e.ph)*.9;e.x+=(ux-uy*z)*sp*dt;e.y+=(uy+ux*z)*sp*dt;break;
