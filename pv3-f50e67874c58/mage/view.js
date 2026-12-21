@@ -158,6 +158,7 @@ function catMap(cat,look){
 }
 function loadCats(gl){
   for(var i=0;i<8;i++)(function(i){
+    if(!has("cat"+i)){FAIL["cat"+i]=1;return;}
     gl.load(AS+"3d/cat"+i+".glb"+AV,function(r){
       var parts=[],map=null,img=null;
       r.scene.updateMatrixWorld(true);
@@ -174,7 +175,7 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1221-mgz",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-mgl",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
    못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
@@ -183,7 +184,11 @@ function mayFall(f){return !!FAIL[f]||late();}
 var GLBN={lantern:"lantern",tree:"tree"};   /* 몹은 아래 FK(m_*.glb)로 따로 받음. 예전 cat·owl·fox.glb 는 받지 않음 */
 /* 받는 도구는 three 와 같이 바로 받기 시작(모델 파일은 meshopt 로 압축: 받는 크기 절반쯤) */
 var J3="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-var GLP=NOAS?null:Promise.all([import(J3+"loaders/GLTFLoader.js"),import(J3+"libs/meshopt_decoder.module.js")]);
+var GLP=NOAS?null:Promise.all([import(J3+"loaders/GLTFLoader.js"),import(J3+"libs/meshopt_decoder.module.js"),
+  fetch(AS+"3d/list.json"+AV).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})]);
+/* 3d/list.json: 저장소에 실제로 있는 모델 이름 목록. 여기 없는 파일은 받지 않고 바로 임시 모양으로(404 를 내지 않음). 새 모델을 넣으면 한 줄 더함 */
+var HAVE=null;
+function has(f){return !HAVE||HAVE[f];}
 /* 받은 개수: MV.loaded() 가 true 면 다 받음(또는 못 받은 것은 임시 모양으로 넘어감) */
 var LD={total:0,done:0},bgmSent=false;
 function allLoaded(){return NOAS||(LD.total>0&&LD.done>=LD.total)||late();}
@@ -198,9 +203,11 @@ function loadAssets(){
   if(NOAS){bgmLate();return;}T_LOAD=performance.now();
   GLP.then(function(m){
     var gl=new m[0].GLTFLoader();gl.setMeshoptDecoder(m[1].MeshoptDecoder);
+    if(m[2]&&m[2].length){HAVE={};m[2].forEach(function(n){HAVE[n]=1;});}
     loadCats(gl);                                  /* 받는 순서: 고양이 → 몹 → 맵 물체·건물·지형 */
     loadWorld(gl);
     Object.keys(GLBN).forEach(function(k){
+      if(!has(GLBN[k])){FAIL[GLBN[k]]=1;return;}
       LD.total++;gl.load(AS+"3d/"+GLBN[k]+".glb"+AV,function(r){
         var mesh=null;r.scene.updateMatrixWorld(true);r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh){LD.done++;return;}
         var g=deq(mesh.geometry.clone());g.applyMatrix4(mesh.matrixWorld);
@@ -310,6 +317,7 @@ var WM={},WI={},wallI=null,edgeOK=0,groundN=-1;
 var TK=SK&&SK.TRK?Object.keys(SK.TRK):[];   /* 지형지물(engine TRK): t_<이름>.glb */
 function normGeo(g){g.computeBoundingBox();var b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.computeBoundingBox();return g;}
 function loadModel(gl,file,cb){
+  if(!has(file)){FAIL[file]=1;return;}
   LD.total++;gl.load(AS+"3d/"+file+".glb"+AV,function(r){
     var mesh=null;r.scene.updateMatrixWorld(true);r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh){LD.done++;return;}
     var g=deq(mesh.geometry.clone());g.applyMatrix4(mesh.matrixWorld);normGeo(g);
