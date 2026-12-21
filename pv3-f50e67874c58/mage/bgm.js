@@ -13,7 +13,14 @@ for(var p=0;p<2;p++)for(var b=0;b<16;b++){
   var m=mel[b],t=0;for(var i=0;i<m.length;i+=2){ev.push([o+t,p?"vibe":"pluck",m[i],m[i+1]]);t+=m[i+1];}
   if(p&&b%4===3)ev.push([o,"pad",root[b]+24,3]);
 }
-S.tracks.mage={bpm:132,len:96,vol:.34,ev:ev,file:/[?&]noassets/.test(location.search)?null:"../assets/mage/bgm/mage.mp3?v=1220-mga"};   /* 음원 파일(AI 작곡, 출처.md)을 못 받으면 위 합성 곡 */
+S.tracks.mage={bpm:132,len:96,vol:.34,ev:ev,file:null};
+/* 음원 파일(AI 작곡, 출처.md)은 3D 모델을 다 받은 뒤에 받습니다(view.js 가 MAGE_BGM_FILE 을 부름. 못 부르면 20초 뒤).
+   그 전에는 위 합성 곡. 받아지면 듣고 있던 합성 곡을 음원으로 바꿈 */
+var BF="../assets/mage/bgm/mage.mp3?v=1220-mga",bfOn=/[?&]noassets/.test(location.search);
+window.MAGE_BGM_FILE=function(){if(bfOn)return;bfOn=true;
+  fetch(BF).then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(ab){if(!ab)return;S.tracks.mage.file=BF;
+    if(S.running&&S.running()&&S.mode()===0){S.stop();S.play("mage");}},function(){});};
+setTimeout(window.MAGE_BGM_FILE,20000);   /* 음원 파일(AI 작곡, 출처.md)을 못 받으면 위 합성 곡 */
 /* 효과음: 마법(퐁), 맞음(톡), 레벨 업(띠링), 다침(웅), 쓰러짐, 바람(쉬익) */
 S.def("mzap",function(k){k.tone(k.t,"triangle",1200,600,.05,.05);});
 S.def("mpop",function(k){k.tone(k.t,"sine",520,260,.06,.08);});
