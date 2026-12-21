@@ -834,19 +834,42 @@ var FLY={dragon:{d:9,p:20,h:.11},santa:{d:10,p:22,h:.09},geese:{d:12,p:22,h:.12}
   para:{d:16,p:26,h:.11},fish:{d:12,p:16,h:.15},turtle:{d:14,p:16,h:.13},star:{d:1.4,p:8,h:.08,dy:-.35},cards:{d:6,p:12,h:.15},butterflies:{d:14,p:18,h:.2},
   airship:{d:16,p:24,h:.1},parrot:{d:7,p:15,h:.17},kite:{d:18,p:26,h:.12}};
 function flyBand(a){
-  /* 위(또는 아래) 띠가 넉넉하면 가로로, 아니면 판 위쪽 모서리 바깥을 비스듬히(x+y=c 선은 판 칸과 겹치지 않음) */
-  var R=a.R,av=a.avoid;
+  /* 위(또는 아래) 띠가 넉넉하면 가로로, 아니면 판 위쪽 모서리 바깥을 비스듬히(x+y=c 선은 판 칸과 겹치지 않음).
+     하늘을 나는 것이니, 지나가는 길이 판보다 가까운 바닥(카메라 앞 바닥·탁자 펠트) 위면 쓰지 않음: 판 앞을 가로지르거나 바닥에 붙어 날개만 보임 */
+  if(PF.back)return null;   /* 카드 놀이 탁자(스파이더·프리셀·지뢰찾기·퀴즈쇼): 내려다본 펠트뿐이라 하늘이 없고, 모서리는 위 단추 줄이라 날개만 잘려 보임 */
+  var R=a.R,av=a.avoid,cam=S.main.cam,T=S.T;
+  function air(x0,y0,x1,y1){for(var i=0;i<=8;i++){var x=x0+(x1-x0)*i/8,y=y0+(y1-y0)*i/8;if(Math.abs(x)>1||Math.abs(y)>1)continue;
+    var p=rayY(T,cam,x,y,a.gy);if(p&&p.distanceTo(cam.position)<a.dist*1.1)return false;}return true;}
   function clear(y0,y1){for(var i=0;i<av.length;i++){var v=av[i];if(v.y1>y0&&v.y0<y1&&v.x1-v.x0>.8)return false;}return true;}
   var tall=a.aspect<1;   /* 휴대폰 세로: 판 아래 빈 띠가 주 무대 */
   /* 띠가 아주 두꺼우면 판 칸을 잘못 읽었을 수 있으니 화면 가장자리 쪽 0.3 만 씀 */
-  if(!PF.back){if(.92-(R.y1+.06)>=.2&&clear(R.y1+.06,.92))return {t:"h",y0:Math.max(R.y1+.06,.62),y1:.92};
-    if((R.y0-.05)-(-.72)>=(tall?.08:.22)&&clear(-.72,R.y0-.05))return {t:"h",y0:-.72,y1:Math.min(R.y0-.05,-.42)};}
+  /* 위·아래 HTML 단추 줄(점수판·나가기·채팅 단추 등) 밑으로 지나가면 날개만 삐져나와 보이니 그 줄 안쪽까지만 */
+  var eT=hudEdge(1),eB=hudEdge(-1),hT=eT>.97?.92:Math.min(.92,eT-.12),hB=eB<-.97?-.72:Math.max(-.72,eB+.12);
+  var y0=Math.max(R.y1+.06,.62);
+  if(hT-y0>=.14&&clear(y0,hT)&&air(-1,y0,1,y0))return {t:"h",y0:y0,y1:hT};
+  var y1=Math.min(R.y0-.05,-.42);
+  if(y1-hB>=(tall?.08:.14)&&clear(hB,y1)&&air(-1,hB,1,hB)&&air(-1,y1,1,y1))return {t:"h",y0:hB,y1:y1};
   var cR=R.x1+R.y1+.2,cL=-R.x0+R.y1+.2,ok=[];
-  if(cR<1.9)ok.push({t:"d",c:cR,s:1});if(cL<1.9)ok.push({t:"d",c:cL,s:-1});
+  /* 모서리가 좁으면(c 가 2 에 가까우면) 몸통은 화면 밖이고 날개 끝만 위 단추 줄 밑으로 스쳐 버그처럼 보임: 몸이 다 들어오는 넓은 모서리만 */
+  if(hT<.8)return null;   /* 위 단추 줄이 두꺼우면 모서리도 그 밑 */
+  if(cR<1.5&&air(cR-1.15,1.15,1.15,cR-1.15))ok.push({t:"d",c:cR,s:1});if(cL<1.5&&air(-(cL-1.15),1.15,-1.15,cL-1.15))ok.push({t:"d",c:cL,s:-1});
   return ok.length?{t:"d",list:ok,y0:0,y1:0}:null;
 }
+/* 화면 위(sg=1)·아래(sg=-1) 가장자리에서 안쪽으로 내려오며 HTML(단추·점수판처럼 배경이 있는 것)이 가로로 30% 넘게 덮는 마지막 줄(-1~1 좌표) */
+function hudEdge(sg){
+  var m=S.main,cv=m&&m.ren.domElement;if(!cv||!document.elementFromPoint)return sg;var r=cv.getBoundingClientRect();if(!r.width||!r.height)return sg;
+  function cov(nx,ny){var el=document.elementFromPoint(r.left+(nx+1)/2*r.width,r.top+(1-ny)/2*r.height);
+    for(var k=0;el&&k<6&&el!==document.body&&el!==document.documentElement;k++,el=el.parentElement){if(el.tagName==="CANVAS")return false;
+      var b=el.getBoundingClientRect();if(b.height>r.height*.4||(sg>0?b.top>r.top+r.height*.16:b.bottom<r.bottom-r.height*.16))continue;   /* 가장자리에 붙은 줄만(가운데 대기실 창은 아님) */
+      if(/^(BUTTON|INPUT|SELECT|A)$/.test(el.tagName))return true;var cs=getComputedStyle(el),bg=cs.backgroundColor,mt=bg&&bg.match(/rgba?\(([^)]+)\)/);
+      if(mt){var q=mt[1].split(",");if(q.length<4||+q[3]>.25)return true;}if(cs.backgroundImage&&cs.backgroundImage!=="none")return true;}
+    return false;}
+  var last=sg;for(var y=.98;y>=.4;y-=.04){var n=0;for(var x=-.95;x<=.96;x+=.1)if(cov(x,y*sg))n++;if(n>=6)last=(y-.04)*sg;else if(y<.9)break;}
+  return last;
+}
 function flyStart(now,force){
-  var m=S.main,th=m&&m.th;if(PF.fly===false||!m||!th.fly||!th.fly.length||!m.band)return;
+  var m=S.main,th=m&&m.th;if(PF.fly===false||!m||!th.fly||!th.fly.length)return;
+  if(m.info&&!force)m.band=flyBand(m.info);if(!m.band)return;   /* 대기실 → 판처럼 화면 단추 줄이 바뀌었을 수 있으니 날 때마다 다시 봄 */
   var T=S.T,k=(typeof force==="string"&&FLY[force])?force:th.fly[(m.flyN||0)%th.fly.length],F=FLY[k]||{d:10,p:20,h:.08};m.flyN=(m.flyN||0)+1;
   if(m.flyer){m.D.remove(m.flyer.o);m.flyer=null;}
   var o=propMaker(T,S.key).fly(k);m.D.add(o);
@@ -859,13 +882,14 @@ function flyStart(now,force){
 var QZ,EZ;
 function flyUpdate(now,t){
   var m=S.main;if(PF.fly===false||!m||!m.th.fly||RM)return;
-  if(!m.flyer){if(m.band&&now>=(m.flyNext||(m.flyNext=now+2500)))flyStart(now);return;}
+  if(!m.flyer){if(now>=(m.flyNext||(m.flyNext=now+2500))){m.flyNext=now+12000;flyStart(now);}return;}
   var f=m.flyer,F=f.F,pr=f.pin?.5:(now-f.t0)/(F.d*1000);
   if(pr>1||!m.band){m.D.remove(f.o);m.flyer=null;m.flyNext=now+(F.p-F.d)*1000*(.8+Math.random()*.4);return;}
   var T=S.T,cam=m.cam,a=m.info,P=f.P,vx=(P.x1-P.x0)*a.aspect,vy=P.y1-P.y0,vl=Math.hypot(vx,vy)||1;
   var wob=Math.sin(pr*Math.PI*2)*P.wb,nx=P.x0+(P.x1-P.x0)*pr-vy/vl*wob/a.aspect,ny=P.y0+(P.y1-P.y0)*pr+vx/vl*wob;if(f.pin){nx=f.pin[0];ny=f.pin[1];}
   RC=RC||new T.Raycaster();RC.setFromCamera({x:nx,y:ny},cam);var d=RC.ray.direction,org=RC.ray.origin,L=a.dist*1.05;
   if(d.y<-1e-4){var tg=(a.gy-org.y)/d.y;if(tg>0)L=Math.min(L,tg*.8);}
+  f.o.visible=!!f.pin||L>a.dist*.85;   /* 판보다 가까운 바닥 위로 들어오면(카메라가 움직인 사이) 그 동안은 숨김 */
   f.o.position.copy(org).addScaledVector(d,L);
   var mir=vx<0,phi=mir?Math.atan2(-vy,-vx):Math.atan2(vy,vx);if(F.dy&&P.wb>.05)phi*=.5;   /* 나는 쪽을 바라보게(화면 안에서 기울임) */
   QZ=QZ||new T.Quaternion();EZ=EZ||new T.Vector3(0,0,1);QZ.setFromAxisAngle(EZ,phi);f.o.quaternion.copy(cam.quaternion).multiply(QZ);
@@ -982,9 +1006,9 @@ function set(k){
   import("three").then(function(T){S.T=T;V3=new T.Vector3();V3b=new T.Vector3();BX=new T.Box3();BX2=new T.Box3();patch(T);poke();},function(){S.on=false;});
 }
 window.G3TH3D={set:set,key:function(){return S.key;},list:function(){return Object.keys(THEMES).map(function(k){return {k:k,n:THEMES[k].n};});},has:function(k){return !!THEMES[nk(k)];},
-  stat:function(){var m=S.main;return {key:S.key,on:S.on,attached:!!m,props:m?m.props.length:0,ground:!!(m&&m.ground),floor:!!(m&&m.floorObj),reps:S.stat.reps,upd:S.stat.upd,updMsAvg:S.stat.upd?+(S.stat.updMs/S.stat.upd).toFixed(3):0,fly:m&&m.flyer?m.flyer.k:null,band:m&&m.band?(m.band.t==="h"?[+m.band.y0.toFixed(2),+m.band.y1.toFixed(2)]:m.band.list.map(function(d){return d.s+":"+d.c.toFixed(2);})):null,sig:m?m.props.filter(function(p){return p.userData.an;}).length:0,info:m&&m.info?{asp:+m.info.aspect.toFixed(2),av:m.info.avoid.length,R:m.info.R,rad:+m.info.rad.toFixed(2),dist:+m.info.dist.toFixed(2),gy:+m.info.gy.toFixed(3)}:null};},
+  stat:function(){var m=S.main;return {key:S.key,on:S.on,attached:!!m,props:m?m.props.length:0,ground:!!(m&&m.ground),floor:!!(m&&m.floorObj),reps:S.stat.reps,upd:S.stat.upd,updMsAvg:S.stat.upd?+(S.stat.updMs/S.stat.upd).toFixed(3):0,fly:m&&m.flyer?m.flyer.k+(m.flyer.o.visible?"":"(숨김)"):null,band:m&&m.band?(m.band.t==="h"?[+m.band.y0.toFixed(2),+m.band.y1.toFixed(2)]:m.band.list.map(function(d){return d.s+":"+d.c.toFixed(2);})):null,sig:m?m.props.filter(function(p){return p.userData.an;}).length:0,info:m&&m.info?{asp:+m.info.aspect.toFixed(2),av:m.info.avoid.length,R:m.info.R,rad:+m.info.rad.toFixed(2),dist:+m.info.dist.toFixed(2),gy:+m.info.gy.toFixed(3)}:null};},
   relayout:function(){layout(true);},
-  fly:function(k,x,y){var m=S.main;if(PF.fly===false||!m||!m.th.fly)return false;if(!m.band){if(x==null)return "no-band";m.band={t:"h",y0:-.1,y1:.1};}flyStart(performance.now(),k);if(x!=null)m.flyer.pin=[x,y];return m.flyer.k;}};   /* 시험용: fly("dragon",0,0) 은 화면 한 곳에 붙잡아 둠 */
+  fly:function(k,x,y){var m=S.main;if(PF.fly===false||!m||!m.th.fly)return false;if(!m.band){if(x==null)return "no-band";m.band={t:"h",y0:-.1,y1:.1};}flyStart(performance.now(),k);if(!m.flyer)return "no-band";if(x!=null)m.flyer.pin=[x,y];return m.flyer.k;}};   /* 시험용: fly("dragon",0,0) 은 화면 한 곳에 붙잡아 둠 */
 
 /* ───────── 어떤 테마를 쓸지: 미리보기 주소 → 내 장착 테마 ───────── */
 var LS="g3-th3d";
