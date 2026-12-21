@@ -175,7 +175,7 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1221-brg",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-dk",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
    못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
@@ -470,10 +470,14 @@ function layout(){var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.
 
 /* ── 그리기 ── */
 var tm,tq,tv,te,tc,one;
-function setI(m,i,x,h,y,ry,s,sy){tv.set(x,h,-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s||1,sy||s||1,s||1);tm.compose(tv,tq,one);m.setMatrixAt(i,tm);}
+/* 다리 위 높이: 그 자리가 다리 위이거나, 다리 위 고양이 둘레(3.5) 안이면 다리 판 높이만큼 올림(맴도는 마법·장판이 다리 밑에 묻히지 않게) */
+var HDK=[],DMAP=0;
+function deckAt(x,y){var d=SK.deckH?SK.deckH(DMAP,x,y):0;for(var i=0;i<HDK.length;i++){var q=HDK[i];if(q[2]>d&&Math.abs(q[0]-x)<3.5&&Math.abs(q[1]-y)<3.5)d=q[2];}return d;}
+function setI(m,i,x,h,y,ry,s,sy){tv.set(x,h+deckAt(x,y),-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s||1,sy||s||1,s||1);tm.compose(tv,tq,one);m.setMatrixAt(i,tm);}
 var ST=null,meIdx=0;
 function draw(now,dt){
   var st=ST;if(!st)return;
+  DMAP=st.map||0;HDK=[];if(SK.deckH)st.H.forEach(function(h){if(h.gone)return;var d=SK.deckH(DMAP,h.x,h.y);if(d>0)HDK.push([h.x,h.y,d]);});
   var t=now/1000,i,n;
   /* 카메라 */
   var my=st.H[meIdx]||st.H[0];
@@ -498,7 +502,7 @@ function draw(now,dt){
     }else{var bob=h.down?0:Math.abs(Math.sin(t*9+s))*(h.mv?.08:.02);g.position.set(h.x,bob,-h.y);}
     g.rotation.set(h.down?-Math.PI/2*.9:(u0.an?-.38:0),ang,0);   /* 모델은 카메라 쪽으로 살짝 젖혀 모자 아래 얼굴이 보이게 */
     if(h.down)g.position.y=.3;
-    if(SK.deckH)g.position.y+=SK.deckH(st.map||0,h.x,h.y);   /* 다리 위면 다리 판 위로 */
+    g.position.y+=deckAt(h.x,h.y);   /* 다리 위면 다리 판 위로 */
     var u=g.userData;u.ring.material.opacity=h.down?.35+.25*Math.min(1,(h.rev||0)/3):0;
     /* 무적 시간: 깜빡이지 않고 반투명으로만 */
     g.traverse(function(o){if(o.isMesh&&o!==u.ring){o.material.transparent=h.inv>0;o.material.opacity=h.inv>0?.6:1;}});
@@ -520,7 +524,6 @@ function draw(now,dt){
     else if(hp){sy=1+Math.sin(t*hp+ph)*.06;s=1/Math.sqrt(sy);}
     if(k0==="b"||k0==="f")ry+=Math.sin(t*14+ph)*.2;
     if(!gl&&k0==="c")ry=Math.sin(t*3+ph)*.15;
-    if(!fl&&SK.deckH)h+=SK.deckH(st.map||0,e.x,e.y);
     setI(m,j,e.x,h,e.y,ry,s,sy);
     var hk=e.hf>0?Math.min(1,e.hf/.18):0;
     if(e.frz)tc.setRGB(.75,.9,1.25);else tc.setRGB(1+hk*.5,1+hk*.35,1+hk*.35);m.setColorAt(j,tc);
@@ -536,7 +539,7 @@ function draw(now,dt){
     var ang=Math.atan2(b.vx,-b.vy);
     var bs=b.s||1;if(b.c)tc.set(b.c);else tc.setRGB(1,1,1);   /* 마법마다 색(c)·크기(s)를 줄 수 있음 */
     if((b.v||b.k)==="swarm"){if(nw<200){tv.set(b.x,.7+Math.sin(t*12+b.x)*.08,-b.y);te.set(Math.sin(t*20+b.y)*.3,ang,0);tq.setFromEuler(te);one.set(1.3*bs,1.3*bs,1.3*bs);tm.compose(tv,tq,one);inst.swarm.setMatrixAt(nw,tm);inst.swarm.setColorAt(nw++,tc);}}
-    else if(nb<200){setI(inst.bolt,nb,b.x,.6+(SK.deckH?SK.deckH(st.map||0,b.x,b.y):0),b.y,ang,bs);inst.bolt.setColorAt(nb++,tc);}
+    else if(nb<200){setI(inst.bolt,nb,b.x,.6,b.y,ang,bs);inst.bolt.setColorAt(nb++,tc);}
   });
   inst.bolt.count=nb;inst.swarm.count=nw;inst.bolt.instanceMatrix.needsUpdate=inst.swarm.instanceMatrix.needsUpdate=true;
   if(inst.bolt.instanceColor)inst.bolt.instanceColor.needsUpdate=true;if(inst.swarm.instanceColor)inst.swarm.instanceColor.needsUpdate=true;
@@ -570,7 +573,7 @@ function frame(now){
 }
 var last=0;
 var VW=window.MV={
-  HEROES:HEROES,ROBES:ROBES,COLS:COLS,KINDS:FK,loaded:function(){return allLoaded();},progress:function(){return {done:LD.done,total:LD.total};},drawsProps:false,drawsPlaces:false,drawsEdge:false,drawsTerrain:false,frames:0,tick:null,idle:true,dist:16,onLabels:null,
+  deckAt:function(x,y){return deckAt(x,y);},HEROES:HEROES,ROBES:ROBES,COLS:COLS,KINDS:FK,loaded:function(){return allLoaded();},progress:function(){return {done:LD.done,total:LD.total};},drawsProps:false,drawsPlaces:false,drawsEdge:false,drawsTerrain:false,frames:0,tick:null,idle:true,dist:16,onLabels:null,
   init:function(c){
     cv=c;
     return import("three").then(function(m){
@@ -585,8 +588,8 @@ var VW=window.MV={
   /* st: {H:[{x,y,fx,fy,hk,look,down,rev,inv,mv,gone}], E:[{id,k,x,y,hf}], B:[{k,x,y,vx,vy}], O:[[x,y]], Z:[{x,y,r,life,max}], X:[{x,y,v}]} */
   show:function(st,me){ST=st;if(me!==meIdx){meIdx=me|0;camInit=false;}},
   jump:function(){camInit=false;},
-  pulse:function(x,y,r){var p=pulses.filter(function(q){return q.t<=0;})[0]||pulses[0];p.t=1;p.r=r;p.m.position.set(x,.06,-y);p.m.visible=true;},
-  puff:function(x,y,col){var p=puffs.filter(function(q){return q.t<=0;})[0];if(!p)return;p.t=1;p.m.material.color.set(col||"#b9a6ff");p.m.position.set(x,.05,-y);p.m.visible=true;},
+  pulse:function(x,y,r){var p=pulses.filter(function(q){return q.t<=0;})[0]||pulses[0];p.t=1;p.r=r;p.m.position.set(x,.06+deckAt(x,y),-y);p.m.visible=true;},
+  puff:function(x,y,col){var p=puffs.filter(function(q){return q.t<=0;})[0];if(!p)return;p.t=1;p.m.material.color.set(col||"#b9a6ff");p.m.position.set(x,.05+deckAt(x,y),-y);p.m.visible=true;},
   /* 판 좌표 → 화면(CSS px) */
   screen:function(x,y,h){if(!ren)return null;var v=new T.Vector3(x,h||0,-y).project(cam);var r=cv.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height};}
 };
