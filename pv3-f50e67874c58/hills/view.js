@@ -128,28 +128,35 @@ function dressModel(g,k,ghost){
   m.userData.sharedGeo=true;var a=BODYAT[k];m.position.set(a[0],a[1],0);m.scale.setScalar(a[2]);m.rotation.y=a[3];body.add(m);
   u.mats.push(m.material);u.fl1=u.fl2=new T.Object3D();    /* 다리·날개 흔들기는 모델에선 쉼 */
 }
-var GLL=null,GLW={};
-function needGLB(k){
-  if(!GLL||GLB[k]||GLW[k])return;GLW[k]=1;
+/* 처음 그리기는 모델·그림을 다 받은 뒤(또는 못 받거나 6초가 지나면)부터: 코드 도형이 잠깐 보였다가 바뀌지 않게 */
+var GLL=null,GLW={},GLF={},asReady=NOAS,asLeft=0;
+function asDone(){if(asReady)return;if(--asLeft<=0)asGo();}
+function asGo(){if(asReady)return;asReady=true;if(GLB[charK]&&peng)setChar(charK,true);if(GLL)setTimeout(function(){needGLB(charK==="deer"?"peng":"deer");},1500);}   /* 다 보인 뒤 다른 캐릭터도 미리 받아 둠(바꿀 때 바로 나오게) */
+function needGLB(k,cb){
+  if(GLB[k]||GLF[k]||!GLL){if(cb)cb();return;}
+  if(GLW[k]){if(cb)GLW[k].push(cb);return;}GLW[k]=cb?[cb]:[];
+  function end(){var l=GLW[k];GLW[k]=null;l.forEach(function(f){f();});}
   GLL.load(AS+"3d/"+k+".glb"+AV,function(r){
-    var mesh=null;r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});if(!mesh)return;
-    var map=mesh.material&&mesh.material.map;if(map)map.colorSpace=T.SRGBColorSpace;
-    GLB[k]={g:mesh.geometry,map:map};useGLB(k);
-  },undefined,function(){});
+    var mesh=null;r.scene.traverse(function(o){if(o.isMesh&&!mesh)mesh=o;});
+    if(mesh){var map=mesh.material&&mesh.material.map;if(map)map.colorSpace=T.SRGBColorSpace;GLB[k]={g:mesh.geometry,map:map};useGLB(k);}else GLF[k]=1;
+    end();
+  },undefined,function(){GLF[k]=1;end();});
 }
 function loadAssets(){
   if(NOAS)return;
+  setTimeout(asGo,6000);asLeft=3;      /* 모델 묶음 1 + 그림 2 */
   import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
     GLL=new m.GLTFLoader();
-    GLBN.forEach(function(k){if(k!=="deer"&&k!=="peng"||k===charK)needGLB(k);});   /* 캐릭터는 지금 고른 것만(다른 하나는 바꿀 때 받음) */
-  },function(){});
+    var need=GLBN.filter(function(k){return k!=="deer"&&k!=="peng"||k===charK;}),n=need.length;   /* 캐릭터는 지금 고른 것만 먼저 */
+    need.forEach(function(k){needGLB(k,function(){if(--n===0)asDone();});});
+  },asDone);
   var tl=new T.TextureLoader();
-  tl.load(AS+"snow.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;snowMap=t;terrTop.material.map=t;terrTop.material.needsUpdate=true;},undefined,function(){});
-  tl.load(AS+"mountains.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;mtMap=t;mtPaint();},undefined,function(){});
+  tl.load(AS+"snow.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;snowMap=t;terrTop.material.map=t;terrTop.material.needsUpdate=true;asDone();},undefined,asDone);
+  tl.load(AS+"mountains.webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;mtMap=t;mtPaint();asDone();},undefined,asDone);
 }
 function useGLB(k){
   var G=GLB[k];
-  if(k==="deer"||k==="peng"){if(charK===k&&peng)setChar(k,true);return;}
+  if(k==="deer"||k==="peng")return;      /* 캐릭터는 setChar 쪽에서 바꿈 */
   if(k==="pine"){pineIM.geometry=G.g;pineIM.material.dispose();pineIM.material=new T.MeshStandardMaterial({map:G.map,roughness:.85});pineSnowIM.visible=false;return;}
   if(k==="cocoa"){cocoaPool.forEach(function(c){scene.remove(c);});cocoaPool.length=0;return;}
   var ok={rock:0,snowman:1,fence:2}[k];if(obsPool[ok]){obsPool[ok].forEach(function(o){scene.remove(o);});delete obsPool[ok];}
@@ -358,7 +365,8 @@ function build(){
   applyField();
 }
 function setChar(k,force){
-  k=CHARS[k]?k:"deer";if(k===charK&&peng&&!force)return;charK=k;needGLB(k);
+  k=CHARS[k]?k:"deer";if(k===charK&&peng&&!force)return;charK=k;
+  if(peng&&!force&&GLL&&!GLB[k]&&!GLF[k]){needGLB(k,function(){if(charK===k)setChar(k,true);});return;}   /* 새 캐릭터 모델을 받는 동안은 지금 모습 그대로 */
   if(peng){scene.remove(peng);peng.traverse(function(o){if(o.geometry&&!o.userData.sharedGeo)o.geometry.dispose();if(o.material)o.material.dispose();});}
   peng=makeRunner(k,false);peng.scale.setScalar(1.3);scene.add(peng);dressPenguin(peng,hatK,bagK);
   ghosts.forEach(function(e){scene.remove(e.p);});ghosts=[];
@@ -453,6 +461,7 @@ function loop(now){
   var dt=Math.min(.05,last?(now-last)/1000:.016);
   if(!GP.go(now)) return;
   if(GP.soft&&now-last<30) return;
+  if(!asReady){ren.clear();return;}   /* 받는 동안은 하늘색만 */
   last=now;tAcc+=dt;
   /* 느린 그래픽(가속은 켜졌지만 약한 노트북 등): 2초 평균이 40장 아래면 화면 해상도를 조금씩 낮춤(최저 0.6배). 가속 꺼짐은 gpu.js 가 따로 줄임 */
   if(!GP.soft&&prK>.6&&mode==="play"){fN++;fT+=dt;if(fT>=2){if(fN/fT<40){prK=Math.max(.6,prK*.85);size();}fN=0;fT=0;}}
