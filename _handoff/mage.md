@@ -197,3 +197,9 @@
 - 첫 화면 카드(NEW 2026-12-21), 공유 문구 "· 견습 마법사의 할로윈 밤", 21종. news.json 루트·pv3 맨 위 한 줄, pv3 news.js?v 1221-mgn.
 - 공개 판 시험: 혼자 한 판(PC)·3명 함께 끝까지 오류 없음. zz 시험 계정 2개로 실서버(?srv): 기록 g3_practice 저장, 업적 mg_first·mg_dawn1·mg_long 받음.
 - 이후 고치는 것은 pv3 먼저 → 루트 같은 내용, ?v 둘 다(루트 -live).
+
+## 효과음 4차 (2026-12-21 저녁, 학원 PC + 노트북)
+- 마법 소리 80여 종을 더 큰 모델(Stable Audio 3 Medium)로 다시 만들고, 전 판·새 판·노트북 판(5종) 중 글과 가장 잘 맞는 것을 골라 바꿈. 기본 마법탄(s-bolt-*)은 그대로.
+- 기계로 잰 값(CLAP, 마법 86종): 글과 맞는 정도 0.31 → 0.36, 자기 속성이 1등 37 → 51, 상위 3개 안 72 → 73.
+- 아직 약한 것: N_cage-loop, S7_mist, h_wl, S5_comet, wt, N_tide, M_grove. 귀로 들어 보고 어색하면 지시문부터 고칠 것(학원 PC `C:\\AI-tools\\magefx\\snd3spec.py`).
+- 새 소리는 `list.json?v`(SFV)를 올려야 받음. 정식 공개된 루트 `assets/mage/sfx` 는 이 PR 에서 바꾸지 않음 → 게임 스레드가 복사.
