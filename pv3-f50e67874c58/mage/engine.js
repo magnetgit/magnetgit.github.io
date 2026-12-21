@@ -407,6 +407,16 @@ function terrSpd(map,x,y,hero){var A=trNear(map,x,y),m=1,f=1;
 function terrWet(map,x,y){var A=trNear(map,x,y),w=false;for(var i=0;i<A.length;i++){var T=TRK[A[i].k];if(T.fx==="bridge"&&trIn(A[i],x,y,0))return false;if(T.fx==="water"&&trIn(A[i],x,y,0))w=true;}return w;}
 /* (x,y) 둘레 w 안의 조각들(그림용) */
 function terrain(map,x,y,w){var L=terrain0(map).L,o=[];for(var i=0;i<L.length;i++){var p=L[i],e=trDim(p).e;if(Math.abs(p.x-x)<w+e&&Math.abs(p.y-y)<w+e)o.push(p);}return o;}
+/* 견습생끼리 겹치지 않게 서로 밀어냄(쓰러진 친구는 그대로 두고 선 사람만 비켜남) */
+var SEP=HERO_R*2;
+function heroSep(R){var H=R.H;
+  for(var i=0;i<H.length;i++)for(var j=i+1;j<H.length;j++){var a=H[i],b=H[j];if(a.gone||b.gone||(a.down&&b.down))continue;
+    var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=SEP)continue;if(d<.001){dx=(i-j)||1;dy=.3;d=Math.hypot(dx,dy);}
+    var ov=SEP-d,wa=a.down?0:b.down?1:.5,wb=1-wa;a.x-=dx/d*ov*wa;a.y-=dy/d*ov*wa;b.x+=dx/d*ov*wb;b.y+=dy/d*ov*wb;
+    if(wa)solid(R.map,a,HERO_R);if(wb)solid(R.map,b,HERO_R);}
+}
+/* 내 화면에서 움직이는 나(o)를 다른 견습생들(H, s 는 내 자리)에게서 떼어 놓음 */
+function sepFrom(map,o,H,s){for(var j=0;j<H.length;j++){if(j===s)continue;var b=H[j];if(!b||b.gone)continue;var dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy);if(d>=SEP)continue;if(d<.001){dx=1;dy=0;d=1;}o.x=b.x+dx/d*SEP;o.y=b.y+dy/d*SEP;solid(map,o,HERO_R);}}
 var RNG={s:1,x:1,h:1,p:1};
 var FLY={b:1,f:1,g:1,e:1,w:1,h:1,z2:1,z4:1};   /* 날거나 떠다녀서 물체를 넘는 몹 */
 /* 팀킬(방 옵션): 견습생 마법이 다른 견습생에게도 맞음(피해 25%, 같은 사람에게 0.5초에 한 번) */
@@ -586,6 +596,7 @@ function step(R,dt){
     if(l>.05){var k=Math.min(1,l)/l,sp=stat(h,"spd")*terrSpd(R.map,h.x,h.y,true);h.x+=h.mx*k*sp*dt;h.y+=h.my*k*sp*dt;h.fx=h.mx/l;h.fy=h.my/l;solid(R.map,h,HERO_R);wallPush(R.PL,h,HERO_R);}
     var rg=stat(h,"regen");if(rg)h.hp=Math.min(h.mhp,h.hp+rg*dt);
   });
+  heroSep(R);
   R.H.forEach(function(h){if(h.down||h.gone||cat(h).role!=="heal")return;R.H.forEach(function(o){if(o.down||o.gone)return;if(o===h)o.hp=Math.min(o.mhp,o.hp+.6*dt);else if(Math.hypot(o.x-h.x,o.y-h.y)<4.5)o.hp=Math.min(o.mhp,o.hp+1.2*dt);});});
   spawn(R,dt);
   grid(R);
@@ -925,5 +936,5 @@ function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
 window.SV={places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
   newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,nearCombos:nearCombos,comboLv:comboLv,botMove:botMove,score:score,ranking:ranking,
-  stat:stat,need:need,props:props,solid:solid,terrain:terrain,terrAll:function(m){return terrain0(m).L;},terrSpd:terrSpd,terrWet:terrWet,TRK:TRK,TRN:TRN,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
+  stat:stat,need:need,props:props,solid:solid,sepFrom:sepFrom,terrain:terrain,terrAll:function(m){return terrain0(m).L;},terrSpd:terrSpd,terrWet:terrWet,TRK:TRK,TRN:TRN,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
 })();
