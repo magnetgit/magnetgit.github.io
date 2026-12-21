@@ -592,6 +592,9 @@ var tipEl=null,tipT=0;
 function tipShow(t,x,y){var d=$("tip"),p=String(t).split("|");d.innerHTML='<b>'+esc(p[0])+'</b>'+p.slice(1).map(function(q){return '<span>'+esc(q)+'</span>';}).join("");d.hidden=false;
   var w=d.offsetWidth,hh=d.offsetHeight;d.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+"px";d.style.top=(y-hh-14<6?y+18:y-hh-14)+"px";}
 function tipHide(){$("tip").hidden=true;tipEl=null;clearTimeout(tipT);}
+/* 설명 창이 가리키던 것이 사라지거나(카드 고름·창 닫힘) 가려지면(멈춤 창) 설명 창도 닫음 */
+setInterval(function(){if($("tip").hidden||!tipEl)return;var r=tipEl.isConnected&&tipEl.getClientRects().length?tipEl.getBoundingClientRect():null,top=r&&document.elementFromPoint(r.left+r.width/2,r.top+Math.min(8,r.height/2));
+  if(!r||!top||(top!==tipEl&&!tipEl.contains(top)&&top!==$("tip")&&!$("tip").contains(top)))tipHide();},250);
 document.addEventListener("pointerover",function(e){if(e.pointerType!=="mouse")return;var t=e.target.closest&&e.target.closest("[data-tip]");if(!t){if(tipEl)tipHide();return;}if(t===tipEl)return;tipEl=t;var r=t.getBoundingClientRect();tipShow(t.dataset.tip,r.left+r.width/2,r.top);});
 document.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")return;var t=e.target.closest&&e.target.closest("[data-tip]");tipHide();if(!t)return;tipT=setTimeout(function(){tipEl=t;var r=t.getBoundingClientRect();tipShow(t.dataset.tip,r.left+r.width/2,r.top);t._tipped=1;},420);},true);
 document.addEventListener("pointerup",function(e){clearTimeout(tipT);if(tipEl&&e.pointerType!=="mouse")setTimeout(tipHide,1600);},true);

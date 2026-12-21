@@ -278,3 +278,5 @@ body.mgload #cv{opacity:0}
 @keyframes mgspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mgSpin{animation:none}#cv{transition:none}}
 body.mgload #play:not([hidden])::after{content:"고양이와 몹 모델을 받는 중이에요…";position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:10px;background:rgba(20,10,30,.75);color:#ffe7b0;font-size:14px;pointer-events:none;z-index:5}
+/* 대사 창이 떠 있는 동안 채팅 단추가 대사 글자를 가리지 않게 */
+body:has(#vn:not([hidden])) #g3cBtn{display:none}
