@@ -1,4 +1,4 @@
-/* 견습 마법사의 할로윈 밤: 방(대기실·결과)과 실시간 판 연결. 규칙·봇은 engine.js(SV), 3D 는 view.js(MV)
+/* 견습 냥법사의 할로윈 밤: 방(대기실·결과)과 실시간 판 연결. 규칙·봇은 engine.js(SV), 3D 는 view.js(MV)
    ── 실시간 방식 ──
    판의 시작과 끝은 방(G)으로 주고받고(방장이 정함), 판 안의 일(적·마법·사탕)은 방장 기기만 계산합니다.
    방장은 1초에 9번쯤 판 모습을 방 채널로 보내고(t:"rt",k:"s"), 다른 사람은 받은 모습 사이를 부드럽게 이어 그립니다.
@@ -7,7 +7,7 @@
 (function(){
 "use strict";
 var K=window.SV,N=window.G3NET,Q=N.Q,me=N.cid(),V=window.MV,MS=window.MSTORY,MM=window.MM;
-var GAME="mage",GNAME="견습 마법사의 할로윈 밤",MAXP=4,BOTN=["봇 호두","봇 솔방울","봇 도토리"];
+var GAME="mage",GNAME="견습 냥법사의 할로윈 밤",MAXP=4,BOTN=["봇 호두","봇 솔방울","봇 도토리"];
 var LVN={1:"쉬움",2:"보통",3:"어려움"},MINN={5:"5분",10:"10분"},CATS=K.CATS,MAPS=K.MAPS,ROLE=K.ROLE;
 var NODB=Q.has("nodb"),SNAP_MS=110,POS_MS=66,STEP=1/30;
 var acct=null,room=null,G=null,watch=null,overFor=null,msgT=0,toastT=0,SND=window.G3SND;

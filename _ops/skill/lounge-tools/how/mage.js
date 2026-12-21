@@ -19,7 +19,9 @@ const OUT=process.env.OUT||require('path').join(__dirname,'../shots/how/mage');f
   await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);
   await p.evaluate(()=>{const R=__g3.L().R,S=SV;while(R.t<70){R.H.forEach((h,s)=>{S.botMove(R,h);while(h.offer)S.pick(R,s,h.offer.find(x=>x[0]=='w')||h.offer[0]);});R.ev=[];S.step(R,1/30);}R.H[0].hp=R.H[0].mhp;R.H[0].offer=null;R.H[0].pend=0;});
   await p.waitForTimeout(2200);await skip();
-  // 1: move
+  // 1: move (레벨 업 카드가 떠 있으면 하나 골라 닫고, 사탕 줄을 비워 찍는 동안 새 카드가 안 뜨게)
+  for(let i=0;i<6;i++){if(!await p.$('#cards:not([hidden])'))break;await p.click('#cList button');await p.waitForTimeout(300);}
+  await p.evaluate(()=>{const R=__g3.L().R;R.xp=0;R.H.forEach(h=>{h.offer=null;h.pend=0;});});await p.waitForTimeout(300);
   const W=kind==='m'?390:1280,H=kind==='m'?780:760;
   if(kind==='m'){
     await p.touchscreen.tap(1,1);
