@@ -8,7 +8,7 @@
 (function(){
 var S=window.G3SND,K=window.SV;if(!S||!K)return;
 var BASE="../assets/mage/sfx/",HAVE={},NOF=/[?&]noassets/.test(location.search);
-if(!NOF)fetch(BASE+"list.json?v=1221-mgd").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
+if(!NOF)fetch(BASE+"list.json?v=1221-fx1").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
   /* 몹·마법 소리는 바로 받고, 목소리는 그 고양이를 고를 때 받음(데이터 아끼기) */
   S.loadSfx(BASE,a.filter(function(n){return !/^v-\d/.test(n)&&!/^s-(?!base-)/.test(n);}));   /* 마법별 소리(s-<키>)는 처음 쓸 때 받음 */prepQ.forEach(prep);prepQ=[];}).catch(function(){});
 var prepped={},prepQ=[],listOk=false;
@@ -81,7 +81,22 @@ function spName(k){if(HAVE["s-"+k]){var fl=S.files&&S.files()["sfx:s-"+k];if(fl=
 var last={},tot=[];
 function play(name,gap){var now=performance.now();if(!name)return;if(now-(last[name]||0)<gap)return;tot=tot.filter(function(x){return now-x<1000;});if(tot.length>=14)return;last[name]=now;tot.push(now);S.sfx(name);}
 var callT=0;
-window.MSND={voice:voice,hush:hush,prep:prep,have:function(){return Object.keys(HAVE);},
+/* ── 이어지는 소리(광선·블랙홀·숨결 s-<키>-loop.mp3): 1.8초 파일의 0.1~1.7초를 되풀이, 커지고 작아짐은 0.3초에 걸쳐 부드럽게 ──
+   공통 소리 부품은 한 번 소리만 틀어서, 이것만 작은 소리 장치를 따로 씀(효과음 크기·소리 끔 설정은 그대로 따름) */
+var LA=null,LG=null,LB={},LP={};
+function lctx(){if(LA)return LA;try{LA=new (window.AudioContext||window.webkitAudioContext)();LG=LA.createGain();LG.gain.value=1;LG.connect(LA.destination);}catch(e){LA=null;}return LA;}
+function lbuf(k){var b=LB[k];if(b)return b.buf||null;b=LB[k]={buf:null};fetch(BASE+"s-"+k+"-loop.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){return new Promise(function(ok,no){lctx().decodeAudioData(ab,ok,no);});}).then(function(x){b.buf=x;},function(){b.bad=1;});return null;}
+function loops(want){
+  var off=S.mode()>=2||S.vol("sfx")<=0||NOF,lv=S.vol("sfx")/100*.42;if(off)want={};
+  var ks=Object.keys(want).filter(function(k){return HAVE["s-"+k+"-loop"];});
+  if(ks.length&&!lctx())return;
+  if(LA&&LA.state==="suspended"&&ks.length)LA.resume();
+  ks.forEach(function(k){var buf=lbuf(k);if(!buf)return;var p=LP[k],v=Math.max(0,Math.min(1,want[k]))*lv,t=LA.currentTime;
+    if(!p){var s_=LA.createBufferSource(),g=LA.createGain();s_.buffer=buf;s_.loop=true;s_.loopStart=.1;s_.loopEnd=Math.min(1.7,buf.duration-.05);g.gain.setValueAtTime(0.0001,t);g.connect(LG);s_.connect(g);s_.start(t,.1);p=LP[k]={s:s_,g:g};}
+    p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(Math.max(.0001,v),t,.1);p.end=0;});
+  Object.keys(LP).forEach(function(k){if(want[k]&&HAVE["s-"+k+"-loop"])return;var p=LP[k],t=LA.currentTime;if(!p.end){p.end=1;p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(.0001,t,.12);try{p.s.stop(t+.6);}catch(e){}}delete LP[k];});
+}
+window.MSND={loops:loops,voice:voice,hush:hush,prep:prep,have:function(){return Object.keys(HAVE);},
   cast:function(k,mine){var Sp=K.SP[k];if(!Sp)return;play(spName(k),Sp.base?480:Sp.tier>=5?260:140);},
   mob:function(kind,act){if(!MF[kind])return;play("m-"+kind+"-"+act,act==="die"?90:act==="atk"?220:600);},
   /* 둘레 몹 하나가 가끔 소리(1.4~3초마다) */

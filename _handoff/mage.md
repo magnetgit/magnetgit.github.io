@@ -158,3 +158,10 @@
 - msnd.js 의 `list.json?v` 를 올려야 새 목록을 받음.
 - 만드는 스크립트는 학원 PC `C:\AI-tools\magefx`(spec·fix = 그림 글, stills = 그림, vid = 움직임, build = 시트, snd = 소리). 예전 소리 사본 `C:\AI-tools\magefx\bak-1221`.
 - 확인 못 한 것: 소리는 귀로 듣지 못하고 크기·길이·서로 닮은 정도만 기계로 쟀음.
+
+### 연결 상태 (2026-12-21, 게임 스레드)
+- spellfx.js 가 fx/list.json 을 읽고 그림이 있는 마법은 코드 모양 대신 그림으로 그림(`?nofx` 로 예전 코드 모양). 그림 한 장 = InstancedMesh 하나, 처음 볼 때 받음, 일반 섞기·깊이 쓰기 끔, 불투명 0.92 아래.
+- 놓는 법: proj·wave·ring·ground·claw·spin·clock·hit·fan·beam·bolt 는 땅에 눕혀 방향대로, orb·mine·tor·tower·fall 은 카메라를 봄. 광선은 띠를 되풀이해 이음(-root·-hit 함께), 블랙홀은 -core(돎)+-rim, 시계는 판+-hand(아래 끝 축), 탑 쏘기는 -shot.
+- 맞은 자리: 탄이 맞으면(엔진 hit 에 sp 추가) -hit, 터짐·닫힘(impact·pop)은 -hit 없으면 -end, 퍼지는 마법(pulse)은 -hit 없으면 몸통 바닥 그림이 커지며 옅어짐.
+- 효과음: msnd.js list.json ?v=1221-fx1. 이어지는 소리 -loop 는 msnd.js 의 작은 소리 장치로 0.1~1.7초 되풀이(효과음 크기·소리 끔 따름). 내 둘레 14칸 안 광선·블랙홀만, 가까울수록 크게.
+- 같은 이름으로 움직이는 판(f 가 커짐)이 오면 코드 수정 없이 그대로 움직임. fx 그림 ?v(spellfx.js 의 FXV)는 그림을 바꿀 때 올림.
