@@ -176,3 +176,10 @@
   - msnd.js·fx-table 의 `list.json?v`(소리 파일 ?v 포함)를 올려야 새 소리를 받음. → 게임 스레드가 SFV="?v=1221-sfx3" 로 올림(마법 소리 파일도 ?v 붙여 받음). 기본 마법탄은 게임에서 마법 소리의 0.45배로 틂.
   - 아직 약한 것(나뭇잎·방울·새소리 쪽): Hx_spring S5_wild M_grove S7_mist h_wl ll lv rt1 h_is N_cage-loop 등. 더 큰 소리 모델로 다시 해 볼 예정.
   - 지시문은 학원 PC `C:\\AI-tools\\magefx\\snd3spec.py`, 만드는 스크립트 `snd3.py`.
+
+## 지형지물 3D 20종 (2026-12-21, 학원 PC)
+- `assets/mage/3d/t_<종류>.glb` 20개(모두 합쳐 1.3MB, 하나 9~92KB, 288~3,000면)와 `list.json` 20줄. 20종이 다 있어 view.js 의 `drawsTerrain` 이 켜지고 임시 모양이 꺼짐. **view.js 의 `AV`(?v)를 올려야 새 목록을 받음.**
+- 시내는 양 끝 테두리를 잘라 이어 붙게 함. 흙길·언덕은 바닥보다 조금 밝은 색.
+- 로컬 시험: 맵 4곳에서 20종 모두 보임, 오류 없음.
+- 게임 스레드가 볼 것: 맵 물체(나무·비석 등)가 지형지물(계단·산울타리·철문·시내·분수) 위에 겹쳐 놓이는 자리가 있음. 물체 자리를 정할 때 지형지물을 피하면 좋음.
+- 만드는 스크립트: 학원 PC `C:\\AI-tools\\mage3d`(tspec·imgs = 그림, t3d = 3D, gt/fin.mjs = 맞춤·압축, gt/proc.mjs = 언덕·흙길, lathe.py = 분수, red.py = 산울타리).
