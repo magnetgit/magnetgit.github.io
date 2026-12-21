@@ -511,7 +511,7 @@ function hurt(R,e,d,s,kx,ky){
 function dropXP(R,x,y,v){
   if(R.X.length>=MAXX){var b=R.X[0],bd=1e9;R.X.forEach(function(g){var d=(g.x-x)*(g.x-x)+(g.y-y)*(g.y-y);if(d<bd){bd=d;b=g;}});b.v+=v;return;}
   if(terrWet(R.map,x,y)){var o={x:x,y:y};terrPush(R.map,o,.3);x=o.x;y=o.y;}   /* 물에 떨어진 사탕은 물가로 */
-  R.X.push({x:x,y:y,v:v,m:0});
+  R.X.push({x:x,y:y,v:v,m:0,c:Math.floor(Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1*5)});   /* c: 사탕 색(떨어질 때 정해 끝까지 그대로) */
 }
 function alive(R){return R.H.filter(function(h){return !h.down&&!h.gone;});}
 
