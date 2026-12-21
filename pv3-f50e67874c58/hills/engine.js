@@ -17,7 +17,7 @@ Course.prototype.extend=function(to){
   var r=this.r;
   while(this.done<to+400){
     var n=this.kx.length,x0=this.kx[n-1],y0=this.ky[n-1],d=x0;
-    var hard=Math.min(1,d/6000);
+    var hard=Math.min(1,d/3500);    /* 3.5km 에 가장 어려움(예전 6km): 한 판이 너무 길지 않게 */
     /* 얼음 호수: 골짜기 바닥에 가끔 평평하고 미끄러운 얼음판(장애물 없음, 위로 별사탕 호) */
     if(!this.lastUp&&x0>300&&!this.lakeAt&&r()<.14){
       var ll=26+r()*22;this.kx.push(x0+ll);this.ky.push(y0);this.done=x0+ll;this.lakes.push([x0,x0+ll]);this.lakeAt=1;
@@ -38,8 +38,8 @@ Course.prototype.extend=function(to){
 Course.prototype.place=function(a,b,up,hard){
   var r=this.r;if(a<120) return;
   var len=b-a;
-  if(!up&&this.lastAmp>3.5&&r()<.16+hard*.5){ var x=a+len*(.15+r()*.25); this.obs.push({x:x,w:1.2,h:.85,k:r()<.5?0:1}); }
-  else if(!up&&hard>.3&&r()<hard*.3){ var x2=a+len*(.8+r()*.15); this.obs.push({x:x2,w:1.1,h:.8,k:2}); }
+  if(!up&&this.lastAmp>2.5&&r()<.2+hard*.6){ var x=a+len*(.15+hard*.25+r()*.3); this.obs.push({x:x,w:1.2,h:.85,k:r()<.5?0:1}); var h2=Math.min(1,Math.max(0,(a-3500)/5000)); if(h2>0&&r()<h2*.7){ var xb=Math.max(x+5,a+len*(.55+r()*.3)); if(xb<b-1) this.obs.push({x:xb,w:1.2,h:.85,k:r()<.5?0:1}); } }   /* 3.5km 뒤로는 내리막에 하나 더(멀리 날아도 피하기 어렵게) */
+  else if(!up&&hard>.2&&r()<hard*.45){ var x2=a+len*(.8+r()*.15); this.obs.push({x:x2,w:1.1,h:.8,k:2}); }
   this.lastAmp=Math.abs(this.ky[this.ky.length-1]-this.ky[this.ky.length-2]);
   /* 씨앗: 비탈을 따라 한 줄, 또는 꼭대기 위 하늘에 호 모양 */
   if(r()<.55){var n=5+Math.floor(r()*4),s0=a+len*.2;for(var i=0;i<n;i++)this.seeds.push({x:s0+i*1.6,dy:.9});}
@@ -179,12 +179,15 @@ function replay(seed,log,upto){
   return R;
 }
 /* 봇: 내리막이거나 공중에서 내리막을 향해 떨어지면 누름, 오르막이면 뗌. 수준이 낮으면 판단이 늦고 가끔 틀림 */
+var BOTFADE=[2000,5500,8000],BOTSEE=[.15,.8,.9];
 function bot(R,lvl,rand){
-  var c=R.c,look=[.25,.12,.05][lvl-1]||.12,x=R.x+R.vx*look,s=c.dy(x);
+  var c=R.c,look=[-.15,0,.05][lvl-1]||.12,x=R.x+R.vx*look,s=c.dy(x);
   var h;
   if(R.gnd) h=s<-.05;
-  else{var gx=R.x+R.vx*.3,O=c.obs,clear=true,see=rand()<[.04,.2,1][lvl-1];
-    for(var i=R.oi;i<O.length&&O[i].x<R.x+R.vx*1.2;i++)if(see&&O[i].x>R.x&&!O[i].hit)clear=false;   /* 앞에 장애물이 있으면 더 날아가려고 뗌 */
+  else{var gx=R.x+R.vx*.3,O=c.obs,clear=true,bs=R.bs||(R.bs={});
+    for(var i=R.oi;i<O.length&&O[i].x<R.x+R.vx*1.2;i++){
+      if(bs[i]==null)bs[i]=rand()<BOTSEE[lvl-1]*Math.max(.1,1-O[i].x/BOTFADE[lvl-1])?1:0;      /* 장애물마다 한 번: 알아챘나(수준이 낮으면 자주 놓침) */
+      if(bs[i]&&O[i].x>R.x&&!O[i].hit)clear=false;}   /* 앞에 장애물이 있으면 더 날아가려고 뗌 */
     h=clear&&R.vy<0&&c.dy(gx)<-.05;}
   if(rand()<[.12,.05,.01][lvl-1])h=!h;
   return h;

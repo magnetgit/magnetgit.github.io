@@ -70,3 +70,8 @@ body.playing #g3cBtn{bottom:calc(52px + env(safe-area-inset-bottom))}
 .lkList small{opacity:.65;font-size:10px}
 .lkList button.s-eq small{color:#5fd38a;opacity:1}
 .lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
+/* 상점 열린 동안 채팅 버튼이 장착 버튼을 가리지 않게(다른 게임과 같음) */
+body.looking #g3cBtn,body.looking #g3cFloat{display:none}
+/* 결과 창: 좁은 화면에서 "다시 달리기"가 두 줄로 깨지지 않게 한 줄 전체 */
+@media (max-width:480px){#mBtns #mAgain{flex:1 1 100%}}
+#mBtns .btn{white-space:nowrap}
