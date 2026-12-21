@@ -643,8 +643,9 @@ function foeMove(R,e,dt,live){
       break;
     case "dash":
       if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;}
-      else if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.dash=1;e.dvx=ux*sp*4;e.dvy=uy*sp*4;}}
-      else if(d<7&&e.st<=0){e.wind=.7;e.st=3;R.ev.push({k:"warn",x:e.x,y:e.y});}
+      else if(e.wind>0){e.wind-=dt;if(e.wind<=0)e.dash=1;}
+      else if(d<7&&e.st<=0){e.wind=.7;e.st=3;e.dvx=ux*sp*4;e.dvy=uy*sp*4;   /* 방향은 멈칫할 때 정해짐: 그 길을 빨간 띠로 미리 보여 줌 */
+        R.ev.push({k:"warn",x:e.x,y:e.y});R.ev.push({k:"lane",x:e.x,y:e.y,a:Math.atan2(uy,ux),l:sp*4,w:F.r+.3,d:.7});}
       else{e.st-=dt;e.x+=ux*sp*dt;e.y+=uy*sp*dt;}
       break;
     case "spawner":
@@ -653,9 +654,10 @@ function foeMove(R,e,dt,live){
       if(e.st<=0&&R.E.length<MAXE){e.st=3;var a=rnd(R)*TAU;R.E.push(mkFoe(R,"a",e.x+Math.cos(a)*1.2,e.y+Math.sin(a)*1.2,e.mhp/FOE.k.hp*.6));R.ev.push({k:"brew",x:e.x,y:e.y});}
       break;
     case "boss":
+      if(e.wnd>0){e.wnd-=dt;if(e.wnd<=0){e.kx=e.wx*7;e.ky=e.wy*7;}break;}   /* 굴러 돌진 전 멈칫(빨간 길) */
       e.x+=ux*sp*dt;e.y+=uy*sp*dt;e.st-=dt;
       if(e.st<=0){e.st=4.2;
-        if(e.k==="z1"){e.kx=ux*7;e.ky=uy*7;R.ev.push({k:"warn",x:e.x,y:e.y});}                      /* 굴러 돌진 */
+        if(e.k==="z1"){e.wnd=.6;e.wx=ux;e.wy=uy;R.ev.push({k:"warn",x:e.x,y:e.y});R.ev.push({k:"lane",x:e.x,y:e.y,a:Math.atan2(uy,ux),l:5.6,w:F.r*.9,d:.6});}                      /* 굴러 돌진 */
         else{var n=e.k==="z4"?14:10;for(var i=0;i<n;i++){var b=i/n*TAU+e.t;R.EB.push({id:R.bid++,x:e.x,y:e.y,vx:Math.cos(b)*4.5,vy:Math.sin(b)*4.5,life:3.2,dmg:14,k:"hex"});}}
         if(e.k==="z3"||e.k==="z4"){for(var q=0;q<4&&R.E.length<MAXE;q++){var c=rnd(R)*TAU;R.E.push(mkFoe(R,e.k==="z3"?"d":"b",e.x+Math.cos(c)*2,e.y+Math.sin(c)*2,e.mhp/FOE[e.k].hp*.5));}}
       }

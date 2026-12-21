@@ -25,6 +25,11 @@ function init(){
   M.ring=inst(new T.RingGeometry(.82,1,40).rotateX(-Math.PI/2),glow(),120);
   M.fill=inst(new T.CircleGeometry(1,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.16,depthWrite:false}),80);
   M.eb=inst(new T.SphereGeometry(.18,10,8),new T.MeshBasicMaterial({color:0xffffff}),160);
+  /* 적 공격 표시(내 마법과 헷갈리지 않게 늘 같은 빨강): 바닥 채움·띠·굵은 테두리. 보통 섞기라 어두운 테두리도 보임. 번쩍이지 않고 천천히 차오르기만 */
+  var eM=function(o){return new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:o,depthWrite:false});};
+  M.efill=inst(new T.CircleGeometry(1,36).rotateX(-Math.PI/2),eM(.3),60);
+  M.erect=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),eM(.28),40);
+  M.ering=inst(new T.RingGeometry(.86,1,40).rotateX(-Math.PI/2),eM(.9),200);
   M.loot=inst(new T.OctahedronGeometry(.42,0),new T.MeshStandardMaterial({color:0xffffff,emissive:0x332200,roughness:.4}),40);
   /* 마법 모양: 고드름·불덩이 속·빛무리·바람 칼날·별·잎·새·회오리 고리·가시·얼음 결정·번개 마디·작은 알갱이 */
   var add=function(o){return new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});};
@@ -73,7 +78,7 @@ var SHP={
 };
 var WALLC={hut:"#8a6a44",barn:"#a0522d",hollow:"#5a3d2a",witchhut:"#5a4a6a",crypthouse:"#7a7f90",chapel:"#9a9488",classroom:"#a8907a",greenhouse:"#7fb0a0"};
 var LOOTC={chest:"#ffcf5a",page:"#f0e6c8",relic:"#b48cff",pile:"#ff8fb8"};
-var EBC={web:"#e8e8f0",hex:"#b07ae8",bone:"#e8dcc0",bomb:"#f08a2e"};
+var EBC={web:"#f2e4ea",hex:"#d0306a",bone:"#f0d2c4",bomb:"#ff4a3a"},ERED="#ff2f45",EDARK="#4a0610",LANES=[];
 /* ===== 마법 이펙트 (번쩍이지 않게: 알갱이는 천천히 나타나고 옅어지며 사라짐, 같은 자리 깜빡임 없음) ===== */
 var TAU=Math.PI*2,SOFT=!!(window.G3GPU&&G3GPU.soft),RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 var Q=RM?.4:SOFT?.5:1,PCAP=Q<1?420:900,PS=[],FX=[],BOLTS=[],tc2,CC={},dtc=0,cx=0,cy=0;
@@ -384,14 +389,25 @@ function draw(st,now,dt){
   /* 떨어질 자리(내 마법): 안쪽이 차오름 */
   (st.W||[]).forEach(function(w){var f=1-Math.max(0,w.t)/(w.max||1),c=K.spellColor(w.sp);bump("ring",w.x,.07,w.y,w.r,1,w.r,0,c);bump("fill",w.x,.06,w.y,w.r*f,1,w.r*f,0,c);});
   /* 적 탄 · 폭탄 떨어질 자리 */
+  /* 적 공격: 빨간 바닥 표시 = 피해야 할 곳. 폭탄은 떨어질 원이 다 차면 터짐, 날아오는 탄은 발밑에 빨간 고리 + 어두운 테두리 */
   (st.EB||[]).forEach(function(q){
-    if(q.k==="bomb"){var f=1-Math.max(0,q.life);bump("ring",q.tx,.07,q.ty,q.r||1.4,1,q.r||1.4,0,"#ff7a4a");bump("fill",q.tx,.06,q.ty,(q.r||1.4)*f,1,(q.r||1.4)*f,0,"#ff7a4a");bump("eb",q.x,.5+Math.sin(f*Math.PI)*2.2,q.y,2,2,2,0,EBC.bomb);}
-    else bump("eb",q.x,.6,q.y,q.k==="bone"?.9:1.2,q.k==="bone"?.9:1.2,q.k==="bone"?2.2:1.2,Math.atan2(q.vx||0,-(q.vy||0)),EBC[q.k]||"#fff");});
+    if(q.k==="bomb"){var f=1-Math.max(0,q.life),r=q.r||1.4,dh=0;
+      bump("ering",q.tx,.075+dh,q.ty,r,1,r,0,ERED);bump("ering",q.tx,.07+dh,q.ty,r*1.06,1,r*1.06,0,EDARK);bump("efill",q.tx,.06+dh,q.ty,r*f,1,r*f,0,ERED);
+      bump("eb",q.x,.5+Math.sin(f*Math.PI)*2.2,q.y,2,2,2,0,EBC.bomb);}
+    else{var dh2=0,rr=q.k==="bone"?.42:.5;
+      bump("ering",q.x,.07+dh2,q.y,rr,1,rr,0,ERED);bump("ering",q.x,.065+dh2,q.y,rr*1.18,1,rr*1.18,0,EDARK);
+      bump("eb",q.x,.6+dh2,q.y,q.k==="bone"?.9:1.2,q.k==="bone"?.9:1.2,q.k==="bone"?2.2:1.2,Math.atan2(q.vx||0,-(q.vy||0)),EBC[q.k]||"#fff");}});
+  /* 돌진 길(빗자루·호박 대왕): 미리 빨간 띠로, 출발할 때까지 안쪽이 차오름 */
+  LANES=LANES.filter(function(g){g.t+=dt;return g.t<g.d+.25;});
+  LANES.forEach(function(g){var f=Math.min(1,g.t/g.d),out=g.t>g.d?1-(g.t-g.d)/.25:1,cx=g.x+Math.cos(g.a)*g.l/2,cy=g.y+Math.sin(g.a)*g.l/2,ry=Math.atan2(Math.cos(g.a),-Math.sin(g.a)),dh=0;
+    bump("erect",cx,.06+dh,cy,g.w*2,1,g.l,ry,cl(ERED,out));
+    var fx_=g.x+Math.cos(g.a)*g.l*f/2,fy_=g.y+Math.sin(g.a)*g.l*f/2;bump("erect",fx_,.065+dh,fy_,g.w*2,1,g.l*f,ry,cl(ERED,.9*out));
+    for(var e=-1;e<=1;e+=2){var ox=-Math.sin(g.a)*g.w*e,oy=Math.cos(g.a)*g.w*e;seg(g.x+ox,g.y+oy,.07+dh,g.x+ox+Math.cos(g.a)*g.l,g.y+oy+Math.sin(g.a)*g.l,.07+dh,.07,cl(ERED,out));}});
   /* 퍼지는 고리 */
   rings=rings.filter(function(g){g.t+=dt;return g.t<g.d;});
   rings.forEach(function(g){var f=g.t/g.d,r=g.grow?g.r*(.4+.6*f):g.r;tc.set(g.c).multiplyScalar(1-f);bump("ring",g.x,.08,g.y,r,1,r,0,null);M.ring.setColorAt(cnt.ring-1,tc);});
   drawFx(st,t,dt);drawHits(dt);drawSBolt(dt);sprEnd();
-  ["cyl","cone","sph","box","ring","fill","eb","loot","tbox","tdisc","tsph","tcyl"].forEach(function(k){M[k].count=cnt[k]||0;M[k].instanceMatrix.needsUpdate=true;if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;});
+  ["cyl","cone","sph","box","ring","fill","eb","efill","erect","ering","loot","tbox","tdisc","tsph","tcyl"].forEach(function(k){M[k].count=cnt[k]||0;M[k].instanceMatrix.needsUpdate=true;if(M[k].instanceColor)M[k].instanceColor.needsUpdate=true;});
   /* 핑: 땅 고리 + 머리 위 그림(DOM) */
   pingL=pingL.filter(function(p){return now-p.at<6000;});
   if(pingEl.childElementCount!==pingL.length)pingEl.innerHTML=pingL.map(function(p){return '<span class="pg">'+pingPic(p.k,p.e)+'</span>';}).join("");
@@ -470,7 +486,8 @@ window.MFX={ok:function(){return ok;},
       case "pulse":if(vis(e.x,e.y)&&(addHit(hitName(e.sp),e.x,e.y,Math.max(1.4,e.r*2),.5)||sprPulse(e)))break;rings.push({x:e.x,y:e.y,r:e.r,c:K.spellColor(e.sp),t:0,d:.55,grow:1});if(vis(e.x,e.y))pulseFx(info(e.sp),e.x,e.y,e.r);break;
       case "impact":if(vis(e.x,e.y)&&addHit(hitName(e.sp),e.x,e.y,Math.max(1.4,e.r*2.2),.5))break;rings.push({x:e.x,y:e.y,r:e.r,c:K.spellColor(e.sp),t:0,d:.45,grow:1});if(vis(e.x,e.y))burstEl(info(e.sp),e.x,e.y,e.r,1);break;
       case "pop":if(vis(e.x,e.y)&&addHit(hitName(e.sp),e.x,e.y,Math.max(1.1,e.r*2),.4))break;rings.push({x:e.x,y:e.y,r:e.r,c:K.spellColor(e.sp),t:0,d:.35,grow:1});if(vis(e.x,e.y))burstEl(info(e.sp),e.x,e.y,e.r,0);break;
-      case "bomb":rings.push({x:e.x,y:e.y,r:e.r,c:"#ff8a4a",t:0,d:.45,grow:1});if(vis(e.x,e.y))burst(e.x,e.y,.3,10,e.r*1.4,1.2,.6,.09,EP.dust.concat(["#ff9a3a"]),0,1);break;
+      case "lane":LANES.push({x:e.x,y:e.y,a:e.a,l:e.l,w:e.w,d:e.d||.7,t:0});break;
+      case "bomb":rings.push({x:e.x,y:e.y,r:e.r,c:"#ff5a4a",t:0,d:.45,grow:1});if(vis(e.x,e.y))burst(e.x,e.y,.3,10,e.r*1.4,1.2,.6,.09,EP.dust.concat(["#ff9a3a"]),0,1);break;
       case "swing":rings.push({x:e.x,y:e.y,r:e.r,c:"#e8c060",t:0,d:.35,grow:1});break;
       case "warn":if(e.r)rings.push({x:e.x,y:e.y,r:e.r,c:"#ff6a6a",t:0,d:e.t||.7});else rings.push({x:e.x,y:e.y,r:1.2,c:"#ff6a6a",t:0,d:.6});break;
       case "blink":rings.push({x:e.x,y:e.y,r:.9,c:"#c8c0ff",t:0,d:.5,grow:1});break;
