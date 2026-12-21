@@ -175,7 +175,7 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
 /* ── 모델·그림 파일(assets/mage, 이 노트북에서 만든 것: 출처.md). 받기 전이나 못 받으면 위의 코드 도형을 그대로 씁니다.
    모델은 꼭짓점 수천 개짜리 가벼운 GLB(그림 한 장 포함)이고, 적은 종류마다 InstancedMesh 하나라 그리기 횟수는 그대로입니다.
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
-var AS="../assets/mage/",AV="?v=1221-mgr",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
+var AS="../assets/mage/",AV="?v=1221-ter",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
    못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
@@ -289,6 +289,7 @@ function updDecor(cx,cy,mp){
       var k=DS[Math.floor(r()*DS.length)],x=(i+r())*CH,y=(j+r())*CH;
       if(Math.abs(x)<3&&Math.abs(y)<3)continue;           /* 처음 자리는 비움 */
       if(n[k]>=DCAP)continue;
+      if(SK&&SK.terrBusy&&SK.terrBusy(mp,x,y,.6))continue;      /* 지형지물 위 장식은 건너뜀 */
       var s=k==="tree"?.9+r()*.5:.8+r()*.4;
       dm.compose(new T.Vector3(x,0,-y),new T.Quaternion().setFromEuler(new T.Euler(0,k==="lantern"||k==="stone"?(r()-.5)*.8:r()*6.28,0)),new T.Vector3(s,s,s));
       decor[k].setMatrixAt(n[k]++,dm);
