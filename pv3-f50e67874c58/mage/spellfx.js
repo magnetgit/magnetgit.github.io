@@ -48,7 +48,7 @@ function init(){
   pingEl=document.createElement("div");pingEl.id="fxl";document.body.appendChild(pingEl);
   ok=true;return true;
 }
-function put(m,i,x,h,y,sx,sy,sz,ry,col,rx,rz){tv.set(x,h,-y);te.set(rx||0,ry||0,rz||0,"YXZ");tq.setFromEuler(te);one.set(sx,sy,sz);tm.compose(tv,tq,one);m.setMatrixAt(i,tm);if(col!=null){tc.set(col);m.setColorAt(i,tc);}}
+function put(m,i,x,h,y,sx,sy,sz,ry,col,rx,rz){tv.set(x,h+(V.deckAt?V.deckAt(x,y):0),-y);te.set(rx||0,ry||0,rz||0,"YXZ");tq.setFromEuler(te);one.set(sx,sy,sz);tm.compose(tv,tq,one);m.setMatrixAt(i,tm);if(col!=null){tc.set(col);m.setColorAt(i,tc);}}
 /* 물체 모양 표: [모양, 높이 위치, 가로, 세로, 색] 여러 조각 */
 var SHP={
   pumpkin:[["sph",.45,1,.75,"#e8822e"],["cyl",.95,.08,.25,"#4a7a2a"]],
@@ -266,7 +266,7 @@ function spr(n){if(!FXL||NOFX)return null;var L=FXL[n];if(!L)return null;var E=S
 function has(n){return !!(FXL&&FXL[n]&&!NOFX);}
 /* 한 장 그리기: x,y 땅 자리, h 높이, sw·sh 크기, a 방향(라디안, 게임 각도), al 불투명, fr 칸, rep 띠 되풀이 */
 function sp(E,x,h,y,sw,sh,a,al,fr,rep,fl){var i=E.n;if(i>=E.m.instanceMatrix.count)return;E.n=i+1;if(i===0)SPRU.push(E);
-  tv.set(x,h,-y);if(UP[E.L.use]&&!fl)tq.copy(camQ);else{te.set(-Math.PI/2,a||0,0,"YXZ");tq.setFromEuler(te);}
+  tv.set(x,h+(V.deckAt?V.deckAt(x,y):0),-y);if(UP[E.L.use]&&!fl)tq.copy(camQ);else{te.set(-Math.PI/2,a||0,0,"YXZ");tq.setFromEuler(te);}
   one.set(sw,sh,1);tm.compose(tv,tq,one);E.m.setMatrixAt(i,tm);
   /* 화면을 덮을 만큼 큰 바닥 그림(특이점 테두리·태초의 빛 같은 큰 고리)은 눈이 편하게 0.5 안팎으로 */
   var big=!UP[E.L.use]&&!rep&&Math.max(sw,sh)>9?Math.max(.45,.92-(Math.max(sw,sh)-9)*.06):.92;E.a.setXYZ(i,fr||0,Math.min(big,al),rep||0);}
