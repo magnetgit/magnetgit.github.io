@@ -93,3 +93,9 @@
 - SQL 실행 전에는 상점 단추가 "개발중", 기록 창은 빈 목록(오류 없음). 손님·친구 링크·?nodb·zz 는 서버 기록 안 함.
 - g3kit 등록 줄(pv3): acct.js RECG/ACHG 에 mage, deco.js ACH 칭호 2, deco.css 칭호 모양 2 → pv3 모든 페이지 ?v=1221-mgt.
 - 점검: 혼자(PC·휴대폰) 끝까지, 같이 하기 bc 3명, 상점·기록 창 390/1280 오류 없음, check.js --soft 문제 없음. 일반 PC 1280 소프트웨어 그리기 16fps 는 이 클라우드 환경 한계(다른 게임 hills 도 17, 변경 전과 같음).
+
+## HOW TO PLAY 그림 (사용자 규칙 2026-12-21: 화면이 바뀌면 그때그때 다시 찍기)
+- 스크립트 `_ops/skill/lounge-tools/how/mage.js` → `assets/mage/how/{pc,m}-1~5.webp`, how.js `D.mage.v` 와 모든 pv3 페이지 how.js ?v 올림.
+- 장: ① 걷기 ② 사탕·카드 ③ 마법 칸·⚗️ 단추 ④ 조합 창 ⑤ 같이 하기.
+## 공통 3D 테마
+- theme3d.js PROF `mage:{ground:false,props:false}`: 테마 바닥이 걷는 캐릭터를 잘 안 따라와 보인다는 사용자 말(2026-12-21)로 맵 고유 바닥만 씀. 하늘·효과만 테마.
