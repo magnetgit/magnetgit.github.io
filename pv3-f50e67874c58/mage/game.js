@@ -303,6 +303,14 @@ function rtMsg(p){
   else if(p.k==="pk"){if(K.pick(L.R,s,String(p.id)))SND.sfx("click");}
   else if(p.k==="cb"){K.combine(L.R,s,p.ri|0);}
 }
+/* 이어지는 소리(광선·블랙홀·숨결): 내 둘레 14칸 안에서 켜진 것만, 가까울수록 크게. 판 화면이 아니면 0.5초 안에 끔 */
+var loopT=0,LOOPT={beam:1,vortex:1};
+function loopWant(st,mi){var me_=st.H&&st.H[mi],o={};if(!me_)return o;
+  var add=function(k,x,y){var d=Math.hypot(x-me_.x,y-me_.y),v=1-d/14;if(v>0&&(!o[k]||o[k]<v))o[k]=v;};
+  (st.BM||[]).forEach(function(b){var h_=st.H[b.s]||me_;add(b.sp,b.x!=null?b.x:h_.x,b.y!=null?b.y:h_.y);});
+  (st.Z||[]).forEach(function(z){var S_=K.SP[z.sp];if(S_&&S_.t==="vortex")add(z.sp,z.x,z.y);});
+  return o;}
+setInterval(function(){if(window.MSND&&MSND.loops&&performance.now()-loopT>450)MSND.loops({});},500);
 /* 판 안의 일 → 소리·효과·이야기 */
 var DIECOL={a:"#ff9b3d",j:"#9be07a",j2:"#9be07a",p:"#ff9b3d",k:"#7a5ad8",b:"#8a6ad8",f:"#c8a070",c:"#d8c08a",d:"#e8e0d0",x:"#e8e0d0",m:"#e8dcc0",s:"#6a5a8a",w:"#b08050",h:"#b07ae8",g:"#e8e4f6",e:"#e8e4f6"};
 function pname(s){return G.g.P[s]?G.g.P[s].name:"";}
@@ -310,7 +318,7 @@ function fxEv(e){
   var mine=myPi();
   if(window.MFX)MFX.ev(e,mine);
   switch(e.k){
-    case "pulse":V.pulse(e.x,e.y,e.r);break;
+    case "pulse":if(!(window.MFX&&MFX.has&&MFX.has(e.sp)))V.pulse(e.x,e.y,e.r);break;
     case "cast":if(e.s===mine&&window.MSND)MSND.cast(e.sp);break;
     case "swing":if(window.MSND)MSND.mob("c","atk");break;
     case "bomb":if(window.MSND)MSND.mob("p","atk");break;
@@ -411,7 +419,7 @@ function frame(dt,now){
   if(!st) return;
   st.O=K.orbs({t:st.t,H:st.H});st.map=G.g.map||0;
   var mine=myPi();V.show(st,mine<0?0:mine);L.st=st;
-  if(now-lastHud>120){lastHud=now;hud(st,mine);mini(st,mine);if(window.MSND&&!(L&&(L.paused||L.talk)))MSND.ambient(st.E,st.H[mine]);if(!$("mapP").hidden)mapDraw();}
+  if(now-lastHud>120){lastHud=now;hud(st,mine);mini(st,mine);if(window.MSND&&!(L&&(L.paused||L.talk)))MSND.ambient(st.E,st.H[mine]);if(window.MSND&&MSND.loops){loopT=now;MSND.loops(L&&(L.paused||L.talk)?{}:loopWant(st,mine));}if(!$("mapP").hidden)mapDraw();}
 }
 function affHTML(c,h){
   var S=K.SP[c.key];if(S&&S.rd&&!c.fit&&!c.aff)return '<span class="aff off">'+esc(K.ROLE[S.role].n.replace(" 특화","").replace("·지원","")+" 고양이가 들면 "+S.rd.replace(/^[^:]*: /,""))+'</span>';
@@ -851,7 +859,7 @@ var _show=V.show;V.show=function(st,mi){
   var zn={};st.Z.forEach(function(z){zn[z.sp]=(zn[z.sp]||0)+1;});   /* 겹쳐 쌓이는 장판은 개수만큼 옅게(하얗게 번지지 않게) */
   /* 블랙홀·시계·마법 탑·지뢰는 spellfx.js 가 따로 그림(view 의 둥근 장판에서 뺌) */
   var ZSP={vortex:1,clock:1,sentry:1,mine:1};o.ZS=fxOn?st.Z.filter(function(z){return ZSP[(K.SP[z.sp]||{}).t];}):[];
-  o.Z=st.Z.filter(function(z){return !fxOn||!ZSP[(K.SP[z.sp]||{}).t];}).map(function(z){return {x:z.x,y:z.y,r:z.r,life:z.life,max:z.max,sp:z.sp,c:dimC(K.spellColor(z.sp),fxOn?.55*Math.min(1,2.5/zn[z.sp]):1)};});
+  o.Z=st.Z.filter(function(z){return !fxOn||(!ZSP[(K.SP[z.sp]||{}).t]&&!(MFX.has&&MFX.has(z.sp)));}).map(function(z){return {x:z.x,y:z.y,r:z.r,life:z.life,max:z.max,sp:z.sp,c:dimC(K.spellColor(z.sp),fxOn?.55*Math.min(1,2.5/zn[z.sp]):1)};});
   var me_=o.H[mi]||o.H[0];
   if(me_){o.P=K.props(o.map,me_.x,me_.y,22);o.TR=K.terrain?K.terrain(o.map,me_.x,me_.y,26):[];o.PL=placesNow(o.map,me_);}
   if(window.MFX)MFX.draw(o,mi);

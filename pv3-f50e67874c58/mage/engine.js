@@ -942,7 +942,7 @@ function moveShots(R,dt){
     else{
       if(R.ff&&b.life<b.max-.12&&ffHit(R,b.x,b.y,rr,b.s,b.dmg)){b.life=0;}
       var hitOne=null;near(R,b.x,b.y,rr,function(e){if(!hitOne&&!b.hit[e.id])hitOne=e;});
-      if(hitOne){b.hit[hitOne.id]=1;var bl=Math.hypot(b.vx,b.vy)||1;hurt(R,hitOne,b.dmg,b.s,b.vx/bl*.6,b.vy/bl*.6);status(R,hitOne,b.o,b.s);R.ev.push({k:"hit",x:b.x,y:b.y});b.pierce--;
+      if(hitOne){b.hit[hitOne.id]=1;var bl=Math.hypot(b.vx,b.vy)||1;hurt(R,hitOne,b.dmg,b.s,b.vx/bl*.6,b.vy/bl*.6);status(R,hitOne,b.o,b.s);R.ev.push({k:"hit",x:b.x,y:b.y,sp:b.k});b.pierce--;
         if(b.o.boom){boom(R,b.x,b.y,b.o.boom,{dmg:b.dmg*.6,burn:b.o.burn},b.s,0);R.ev.push({k:"pop",x:b.x,y:b.y,r:b.o.boom,sp:b.k});}
         if(b.o.spore){var sp=b.o.spore;R.Z.push({x:b.x,y:b.y,r:sp.r,dps:sp.dps*spellMul(R.H[b.s],b.k),life:sp.life,max:sp.life,tick:0,s:b.s,sp:b.k,o:{pois:sp.pois}});}
         if(b.o.split){for(var sq=0;sq<b.o.split;sq++){var sa=sq/b.o.split*TAU+R.t;shoot(R,b,b.s,b.k,{sp:9,dmg:b.o.sdmg,pierce:1,life:.55,burn:b.o.burn},Math.cos(sa),Math.sin(sa),{shard:1,size:.6,hit:{}}).hit[hitOne.id]=1;}}
