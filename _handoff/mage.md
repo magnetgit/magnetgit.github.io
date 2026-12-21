@@ -147,3 +147,14 @@
 - clock(N_clock): 바닥 시계 문양 512 정사각(바늘은 `-hand` 따로면 코드가 돌림).
 - 효과음: `assets/mage/sfx/s-<키>.mp3`(쓸 때 한 번) + 광선·블랙홀·숨결은 `s-<키>-loop.mp3`(이어지는 소리, 1~2초 이음매 없이). list.json 에 이름 추가.
 - 원래 마법 63종도 같은 방식으로 고유 그림을 받으면 하나씩 바꿔 연결함(키 목록은 engine.js SP). 이 스레드가 spellfx.js·msnd.js 연결을 맡음.
+
+## 이펙트·효과음 에셋 (2026-12-21, 학원 PC 스레드) — 연결은 게임 스레드
+- `pv3-…/assets/mage/fx/<키>[-쓰임].webp` 146장 + `fx/list.json`. 마법 91종(기본 마법탄 5 포함) 모두 서로 다른 그림. 돌려쓴 것 없음.
+- `fx/list.json`: `{"<파일 이름>":{"f":칸 수,"fps":초당 칸,"w":칸 너비,"h":칸 높이,"loop":1 되풀이/0 한 번,"use":"종류","c":"#대표색"}}`. 칸은 가로 한 줄(그림 너비 = w×f). **칸 수는 늘 list.json 의 f 로 읽기**: 지금 f=1 인 것은 정지 그림이고, 움직이는 판이 같은 이름으로 바뀌며 f 만 커짐.
+- 종류(use)와 방향: proj 오른쪽으로 날아감(2:1) · fall 아래로 떨어짐(1:2, 물체가 아래) · orb·mine 정사각 · tor 옆에서 본 회오리(세워 그림) · tower 옆에서 본 탑(아래 가운데가 바닥) · ring·ground·claw 위에서 본 바닥(정사각, 테두리가 반지름) · spin 위에서 본 소용돌이(가운데 검정은 불투명) · clock 바닥 문양 · hit 위에서 본 터짐(한 번) · beam 가로로 이어 붙이는 띠(좌우 이음매 없음) · bolt 번개 한 줄(왼쪽 → 오른쪽) · fan 꼭짓점이 왼쪽 가운데 · wave 오른쪽으로 나아가는 물마루.
+- 쓰임: `-hit` 맞은 자리, `-core` 가운데, `-rim` 테두리, `-end` 닫힘·터짐, `-root` 시작점, `-shot` 탄·빛줄기, `-shard` 조각, `-hand` 시곗바늘(가운데가 회전축이 아니라 아래 끝이 축).
+- 섞기: 투명도가 든 일반 섞기(NormalBlending, depthWrite 끔)로 그리면 됨. 더하기(Additive)로 겹치면 몹이 많을 때 하얗게 번지니 쓰지 말 것. 받기는 그 마법을 배울 때 처음 한 번(한 장 10~80KB).
+- 효과음: `sfx/s-<키>.mp3` 91개를 모두 새로 만듦(전에 ix1=rh1, rh2=rt1, is=base-ice, lp=base-leaf 가 거의 같은 소리였음). 이어지는 소리 `sfx/s-<키>-loop.mp3` 9개(N_prism N_rainbow Hn_eclipse N_hole N_horizon N_singular N_cage N_breath N_frostfire): 1.8초, 되풀이 구간은 0.1~1.7초(loopStart=.1, loopEnd=1.7).
+- msnd.js 의 `list.json?v` 를 올려야 새 목록을 받음.
+- 만드는 스크립트는 학원 PC `C:\AI-tools\magefx`(spec·fix = 그림 글, stills = 그림, vid = 움직임, build = 시트, snd = 소리). 예전 소리 사본 `C:\AI-tools\magefx\bak-1221`.
+- 확인 못 한 것: 소리는 귀로 듣지 못하고 크기·길이·서로 닮은 정도만 기계로 쟀음.
