@@ -300,6 +300,7 @@ function chunk(map,cx,cy){
     if(x*x+y*y<25||Math.abs(x)>MAPHALF-1.5||Math.abs(y)>MAPHALF-1.5)continue;
     if(placeSpots(map).some(function(p){return Math.hypot(p.x-x,p.y-y)<p.r+2.4;})||Math.hypot(x,y+9)<5)continue;
     if(c.some(function(o){return Math.hypot(o.x-x,o.y-y)<o.r+t[1]*sc+1.6;}))continue;
+    if(terrBusy(map,x,y,t[1]*sc+.4))continue;                    /* 지형지물(담·시내·분수·계단…) 위에는 두지 않음 */
     c.push({k:t[0],x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:Math.round(t[1]*sc*100)/100,a:Math.round(r()*628)/100,s:Math.round(sc*100)/100});}
   var ks=Object.keys(pcache);if(ks.length>600)pcache={};
   return pcache[key]=c;
@@ -437,6 +438,8 @@ function terrSpd(map,x,y,hero){var A=trNear(map,x,y),m=1,f=1;
   return m<1?m:f;}
 /* 물 위인지(사탕 떨어질 자리 고치기용) */
 function terrWet(map,x,y){var A=trNear(map,x,y),w=false;for(var i=0;i<A.length;i++){var T=TRK[A[i].k];if(T.fx==="bridge"&&trIn(A[i],x,y,0))return false;if(T.fx==="water"&&trIn(A[i],x,y,0))w=true;}return w;}
+/* (x,y) 가 지형지물 위(둘레 pad 포함)인지. 언덕은 위에 물체가 있어도 됨. 물체·장식 자리 고를 때 씀 */
+function terrBusy(map,x,y,pad){var L=terrain0(map).L;for(var i=0;i<L.length;i++){var p=L[i];if(p.k==="hill")continue;var e=trDim(p).e;if(Math.abs(p.x-x)>e+pad||Math.abs(p.y-y)>e+pad)continue;if(trIn(p,x,y,pad))return true;}return false;}
 /* (x,y) 둘레 w 안의 조각들(그림용) */
 function terrain(map,x,y,w){var L=terrain0(map).L,o=[];for(var i=0;i<L.length;i++){var p=L[i],e=trDim(p).e;if(Math.abs(p.x-x)<w+e&&Math.abs(p.y-y)<w+e)o.push(p);}return o;}
 /* 블랙홀이 견습생에게 미치는 힘(사용자 규칙 2026-12-21): 가까우면(안쪽 고리) 끌려가고, 조금 멀면(바깥 고리) 느려짐.
@@ -1067,7 +1070,7 @@ function orbs(R){
 /* 화면용: 둘레 장판(불 망토·눈보라 등) */
 function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Object.keys(h.W).forEach(function(k){if(SP[k].t==="aura")o.push({s:s,x:h.x,y:h.y,r:spellOpt(h,k,h.W[k]).r,sp:k});});});return o;}
 function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
-window.SV={places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
+window.SV={terrBusy:terrBusy,places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
   newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,nearCombos:nearCombos,comboLv:comboLv,botMove:botMove,score:score,ranking:ranking,
   stat:stat,need:need,props:props,solid:solid,sepFrom:sepFrom,vortexHero:vortexHero,terrain:terrain,terrAll:function(m){return terrain0(m).L;},terrSpd:terrSpd,terrWet:terrWet,TRK:TRK,TRN:TRN,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
