@@ -377,6 +377,7 @@ function clientFrame(dt,now){
     var c=CATS[G.g.P[mine].hero]||CATS[0];
     var sp=4.4*(1+.08*(H[mine].Ps.swift||0)+(c.spd||0))*(H[mine].slowT?.6:1)*(K.terrSpd?K.terrSpd(G.g.map||0,L.my.x,L.my.y,true):1),l=Math.hypot(inp.x,inp.y);
     if(l>.05){var q=Math.min(1,l)/l;L.my.x+=inp.x*q*sp*dt;L.my.y+=inp.y*q*sp*dt;L.my.fx=inp.x/l;L.my.fy=inp.y/l;K.solid(G.g.map||0,L.my,K.HERO_R);}
+    K.sepFrom(G.g.map||0,L.my,H,mine);
     H[mine].x=L.my.x;H[mine].y=L.my.y;H[mine].fx=L.my.fx;H[mine].fy=L.my.fy;H[mine].mv=l>.05;
     if(now-L.posAt>=POS_MS){L.posAt=now;rtSend({t:"rt",g:L.gid,k:"p",f:me,x:r1(L.my.x),y:r1(L.my.y),fx:r1(L.my.fx),fy:r1(L.my.fy),mv:l>.05?1:0});}
   }
@@ -898,6 +899,17 @@ function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,h=pl?$("h
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){MM.init(a,NODB).then(function(){solo.hk=myHero();solo.map=myMap();if(G&&G.phase==="lobby")paint();});if(!a)return;acct=a;myLookLoad();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play(GAME);sndLabel();
+/* 3D 모델 받기 기다리기: view.js 가 고양이·몹 모델(glb)을 받는 동안 화면을 가리고 시작 단추를 잠급니다(옛 모양이 잠깐 보였다 바뀌지 않게).
+   받은 파일은 브라우저 자원 기록으로 셉니다: 18개(고양이 8 + 몹·소품 10) 다 오거나, 첫 파일 뒤 2.5초 동안 새 파일이 없거나, 15초가 지나면 엽니다. */
+var ASSET={ok:/[?&]noassets/.test(location.search)||!window.performance||!performance.getEntriesByType,t0:performance.now(),last:0,n:0};
+function assetDone(){ASSET.ok=true;setTimeout(function(){document.body.classList.remove("mgload");$("mgLoad").hidden=true;},250);}
+function assetPoll(){
+  if(ASSET.ok)return;var now=performance.now(),n=0;
+  performance.getEntriesByType("resource").forEach(function(e){if(/\/assets\/mage\/3d\/[^/]+\.glb/.test(e.name))n++;});
+  if(n!==ASSET.n){ASSET.n=n;ASSET.last=now;}
+  if(n>=18||(n>0&&now-ASSET.last>2500)||now-ASSET.t0>15000)assetDone();else setTimeout(assetPoll,200);
+}
+if(!ASSET.ok){try{performance.setResourceTimingBufferSize(600);}catch(e){}document.body.classList.add("mgload");$("mgLoad").hidden=false;assetPoll();}
 V.init($("cv")).then(function(){fitPad();demoOn();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});

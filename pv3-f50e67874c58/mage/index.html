@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-mgt">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="mage.css?v=1221-mgd">
+<link rel="stylesheet" href="mage.css?v=1221-mgld">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -29,6 +29,7 @@
       <button id="bDex0" class="btn sm ghost">조합식</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <p id="mgLoad" class="mgLoad" hidden><span class="mgSpin"></span>고양이와 몹 모델을 받는 중이에요…</p>
     <button id="bSolo" class="btn pri">혼자 하기</button>
     <button id="bMake" class="btn">방 만들기 (같이 하기)</button>
     <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
@@ -112,7 +113,7 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1220-mg";</script>
-<script src="engine.js?v=1221-mgtr"></script>
+<script src="engine.js?v=1221-mgld"></script>
 <script src="story.js?v=1221-mge"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1214-ops"></script>
@@ -127,7 +128,7 @@
 <script src="view.js?v=1221-mgc"></script>
 <script src="spellfx.js?v=1221-mgtr"></script>
 <script src="meta.js?v=1221-mge"></script>
-<script src="game.js?v=1221-mgtr"></script>
+<script src="game.js?v=1221-mgld"></script>
 <script src="../g3kit/acct.js?v=1221-mgt"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"mage",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
