@@ -377,8 +377,10 @@ function clientFrame(dt,now){
   var t=a.t+(b.t-a.t)*k;
   if(mine>=0&&H[mine]&&!H[mine].down){
     var c=CATS[G.g.P[mine].hero]||CATS[0];
-    var sp=4.4*(1+.08*(H[mine].Ps.swift||0)+(c.spd||0))*(H[mine].slowT?.6:1)*(K.terrSpd?K.terrSpd(G.g.map||0,L.my.x,L.my.y,true):1),l=Math.hypot(inp.x,inp.y);
+    var l=Math.hypot(inp.x,inp.y),vf=b.Z&&b.Z.length?K.vortexHero(b.Z,L.my,l>.05?inp.x:0,l>.05?inp.y:0,dt):1;
+    var sp=4.4*(1+.08*(H[mine].Ps.swift||0)+(c.spd||0))*(H[mine].slowT?.6:1)*(K.terrSpd?K.terrSpd(G.g.map||0,L.my.x,L.my.y,true):1)*vf;
     if(l>.05){var q=Math.min(1,l)/l;L.my.x+=inp.x*q*sp*dt;L.my.y+=inp.y*q*sp*dt;L.my.fx=inp.x/l;L.my.fy=inp.y/l;K.solid(G.g.map||0,L.my,K.HERO_R);}
+    else if(vf<1)K.solid(G.g.map||0,L.my,K.HERO_R);
     K.sepFrom(G.g.map||0,L.my,H,mine);
     H[mine].x=L.my.x;H[mine].y=L.my.y;H[mine].fx=L.my.fx;H[mine].fy=L.my.fy;H[mine].mv=l>.05;
     if(now-L.posAt>=POS_MS){L.posAt=now;rtSend({t:"rt",g:L.gid,k:"p",f:me,x:r1(L.my.x),y:r1(L.my.y),fx:r1(L.my.fx),fy:r1(L.my.fy),mv:l>.05?1:0});}
