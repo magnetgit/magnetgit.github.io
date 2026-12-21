@@ -545,7 +545,7 @@ function draw(now,dt){
   zoneI.count=nz;zoneI.instanceMatrix.needsUpdate=true;zoneI.instanceColor.needsUpdate=true;
   /* 사탕 */
   var nc=0,CC=["#ff8fb8","#ffd25a","#8fe3ff","#b9a6ff","#9cf09c"];
-  st.X.forEach(function(g,q){if(nc>=340)return;var big=g.v>=4;setI(inst.candy,nc,g.x,.3+Math.sin(t*3+q)*.06,g.y,t*1.5+q,big?1.5:1);tc.set(CC[(g.v>=30?3:big?1:q%5)]);inst.candy.setColorAt(nc,tc);nc++;});
+  st.X.forEach(function(g,q){if(nc>=340)return;var big=g.v>=4;setI(inst.candy,nc,g.x,.3+Math.sin(t*3+q)*.06,g.y,t*1.5+q,big?1.5:1);tc.set(CC[(g.v>=30?3:big?1:g.c!=null?g.c%5:q%5)]);inst.candy.setColorAt(nc,tc);nc++;});
   inst.candy.count=nc;inst.candy.instanceMatrix.needsUpdate=true;inst.candy.instanceColor.needsUpdate=true;
   shadowI.count=ns;shadowI.instanceMatrix.needsUpdate=true;
   /* 효과 */
