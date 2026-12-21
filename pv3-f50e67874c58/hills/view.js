@@ -131,7 +131,8 @@ function dressModel(g,k,ghost){
 /* 처음 그리기는 모델·그림을 다 받은 뒤(또는 못 받거나 6초가 지나면)부터: 코드 도형이 잠깐 보였다가 바뀌지 않게 */
 var GLL=null,GLW={},GLF={},asReady=NOAS,asLeft=0;
 function asDone(){if(asReady)return;if(--asLeft<=0)asGo();}
-function asGo(){if(asReady)return;asReady=true;if(GLB[charK]&&peng)setChar(charK,true);if(GLL)setTimeout(function(){needGLB(charK==="deer"?"peng":"deer");},1500);}   /* 다 보인 뒤 다른 캐릭터도 미리 받아 둠(바꿀 때 바로 나오게) */
+var asCb=[];
+function asGo(){if(asReady)return;asReady=true;asCb.splice(0).forEach(function(f){try{f();}catch(e){}});if(GLB[charK]&&peng)setChar(charK,true);if(GLL)setTimeout(function(){needGLB(charK==="deer"?"peng":"deer");},1500);}   /* 다 보인 뒤 다른 캐릭터도 미리 받아 둠(바꿀 때 바로 나오게) */
 function needGLB(k,cb){
   if(GLB[k]||GLF[k]||!GLL){if(cb)cb();return;}
   if(GLW[k]){if(cb)GLW[k].push(cb);return;}GLW[k]=cb?[cb]:[];
@@ -484,6 +485,7 @@ var HV=window.HV={
     build();size();addEventListener("resize",size);requestAnimationFrame(loop);loadAssets();
   });},
   ready:function(){return !!ren;},
+  whenAssets:function(f){if(asReady)f();else asCb.push(f);},   /* 모델·그림을 다 받은 뒤(배경음 같은 큰 파일은 그다음에 받게) */
   demo:function(){mode="demo";},
   play:function(f){mode="play";hook=f;},
   setField:function(k){k=FIELDS[k]?k:"classic";if(k===fieldK)return;fieldK=k;if(scene)applyField();},
