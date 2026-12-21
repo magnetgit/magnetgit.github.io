@@ -261,7 +261,7 @@ function buildTerrain(){
   terrFront=new T.Mesh(frontGeo,new T.MeshBasicMaterial({vertexColors:true}));terrFront.frustumCulled=false;scene.add(terrFront);
   /* 눈 가장자리 띠(윗면과 벽 사이 두툼한 눈) */
 }
-var lip=null,prK=1,fN=0,fT=0;
+var lip=null,fov=40,kick=0,lastVy=0,prK=1,fN=0,fT=0;
 function updTerrain(C,x0){
   var tu=topGeo.attributes.uv.array,tp=topGeo.attributes.position.array,fp=frontGeo.attributes.position.array,fc=frontGeo.attributes.color.array,f=FIELDS[fieldK];
   var ca=new T.Color(f.ice[0]),cb=new T.Color(f.ice[1]),cs=new T.Color(f.snow),dx=SPAN/(NC-1);
@@ -394,10 +394,13 @@ function place(R,C,dt,hold,gh){
   /* 카메라: 높이·빠르기에 따라 조금 멀어짐(높이 날면 땅이 보이도록), 펭귄은 화면 왼쪽 1/3 쯤 */
   var want=(narrow?21:15)+Math.min(14,Math.max(0,hgt)*.7)+Math.min(7,sp*.12);
   camD+=(want-camD)*Math.min(1,dt*2);
-  var aheadK=narrow?.22:.3,vw=2*camD*Math.tan(20*Math.PI/180)*a;
+  var aheadK=narrow?.22:.3,vw=2*camD*Math.tan(fov/2*Math.PI/180)*a;
   var tx=R.x+vw*aheadK,ty=(R.y+gy)/2+(narrow?1.5:2.2)+Math.max(0,hgt)*.2;
   camOff+=(vw*aheadK-camOff)*Math.min(1,dt*3);camX=R.x+camOff;if(Math.abs(camY-ty)>40)camY=ty;camY+=(ty-camY)*Math.min(1,dt*3);
-  cam.position.set(camX,camY+camD*.16,camD);cam.lookAt(camX,camY,0);
+  /* 빠르기 느낌: 빠를수록 화면이 살짝 넓어짐(40→47도), 내려앉을 때 카메라가 살짝 눌렸다 돌아옴. 번쩍임 없이 부드럽게 */
+  var fw=40+Math.min(7,Math.max(0,sp-12)*.3);fov+=(fw-fov)*Math.min(1,dt*2);if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}
+  kick+=(0-kick)*Math.min(1,dt*6);
+  cam.position.set(camX,camY+camD*.16+kick,camD);cam.lookAt(camX,camY+kick*.6,0);
   var x0=Math.floor((camX-BEHIND-camD*.6)/(SPAN/(NC-1)))*(SPAN/(NC-1));
   if(x0!==lastX0){lastX0=x0;updTerrain(C,x0);updPines(C,x0,x0+SPAN);updLakes(C,x0,x0+SPAN);}
   updMts(camX,camY);
@@ -420,7 +423,7 @@ function place(R,C,dt,hold,gh){
   var inv=R.inv>0&&!R.dead;u.mats.forEach(function(m){if(inv!==!!m.userData.inv){m.userData.inv=inv;m.transparent=inv;m.opacity=inv?.5:1;m.needsUpdate=true;}});
   shadowM.position.set(R.x,gy+.03,.2);shadowM.rotation.set(-Math.PI/2,0,0);var sh=Math.max(.15,1-hgt*.08);shadowM.scale.set(sh*1.4,sh*.7,1);shadowM.material.opacity=.22*sh;
   if(R.gnd&&sp>12&&Math.random()<dt*sp*.6)puff(R.x,R.y,sp,1);
-  if(R.gnd&&!wasG)puff(R.x,R.y,sp,6);wasG=R.gnd;
+  if(R.gnd&&!wasG){puff(R.x,R.y,sp,6);kick=-Math.min(.6,.05+lastVy*.04);}wasG=R.gnd;if(!R.gnd)lastVy=Math.max(0,-R.vy);
   updSpray(dt);
   /* 장애물·별사탕·코코아·배달함: 화면 안의 것만 */
   var lo=camX-camD*1.3-6,hi=camX+camD*1.3+6,cnt={},O=C.obs;
