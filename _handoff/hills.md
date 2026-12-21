@@ -38,3 +38,7 @@
 - 캐릭터 모델은 지금 고른 것만 받음(needGLB). 첫 화면 받는 양 약 2.06MB → 1.95MB(압축 전, three 792KB 포함).
 - 경주방 여러 창(방장·손님·봇·중간 참가) 시험 통과.
 - 남은 일: 노트북 쪽 강화 아이콘(assets/hills/icon/*.webp — 지금은 404 뒤 숨김)·BGM 들어오면 마지막 점검.
+
+## 2026-12-21 사용자 규칙: HOW TO PLAY 캡처는 그때그때 최신본으로
+- 화면(모델·그림·HUD·강화 카드)이 바뀌면 같은 PR 에서 HOW 그림을 다시 찍는다: `_ops/skill/lounge-tools/how/run-debug.js hills m|pc how/hills.js` → webp(m 600px, pc 1440px) → how.js 의 hills `v` 와 모든 pv3 페이지 how.js?v 를 올린다.
+- 12-21: 3D 모델·눈밭·먼 산·강화 아이콘이 들어간 화면으로 다시 찍음(v 1221).
