@@ -60,7 +60,7 @@
 - 대사 그림 `assets/mage/vn/<0~7>-<n h s d c a b z m f l>.webp` 88장(512px, 투명). 보스 흉상 `vn/z1~z4-n.webp` 은 파일만 있음: story.js 의 picFor 가 지금 고양이만 그려서, 보스(L.who=z1~z4)에 쓰려면 story.js 쪽에서 붙여야 함.
 - 핑 아이콘 `assets/mage/ping/<here|nogo|help|danger|item|gather>.webp`(64px, 고양이 캐릭터). 지금 게임은 PING[].e 이모지를 씀: game.js 쪽에서 붙여야 함.
 - 배경음 `assets/mage/bgm/mage.mp3`(90초, -18 LUFS) — 404 해결.
-- 소리 list.json 다시 만듦(마법 s-<SP 키>·s-base-<속성>·m-<k>-atk 추가). msnd.js 의 list.json ?v 는 안 바꿨음(GitHub Pages 캐시 10분이면 새로 받음).
+- 소리 list.json 다시 만듦(마법 s-<SP 키>·s-base-<속성>·m-<k>-atk 추가. 12-21: 기본 마법탄 소리는 높은 "삐"가 0.5초마다 나서 s-bolt-<속성>(1.4kHz 아래만, 0.32초, 약 -13dB)으로 바꾸고 간격 0.9초). msnd.js 의 list.json ?v 는 안 바꿨음(GitHub Pages 캐시 10분이면 새로 받음).
 - 고양이 고르기 카드 그림은 아직 코드로 그린 얼굴(meta.js). vn/<hk>-n.webp 를 쓰면 3D·일러스트와 맞음.
 
 ## 고양이 그림 규칙 (사용자 결정 2026-12-21): 3D 모델과 2D 일러스트의 특징은 늘 같게

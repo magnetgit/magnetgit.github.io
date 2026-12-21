@@ -3,12 +3,12 @@
    이름 규칙
      목소리  v-<고양이 0~7>-<표정 n h s d c a b z m f l>, 줄이면 v-<고양이>.  다른 인물: v-z1~v-z4(보스), v-P(교장), v-S(쪽지)
      몹      m-<몹 키>-die / -call / -atk   (몹 키: a b c d x h p g j j2 s w m f k e z1 z2 z3 z4)
-     마법    s-<마법 키>  (없으면 s-<속성>-<종류>-<등급대 0~2> 합성음), 기본 마법탄 s-base-<속성>
+     마법    s-<마법 키>  (없으면 s-<속성>-<종류>-<등급대 0~2> 합성음), 기본 마법탄 s-bolt-<속성>(낮고 짧은 소리, 0.9초에 한 번까지)
    소리 크기는 공통 효과음 막대(G3SND), 멈춤·소리 끔이면 나지 않음. 한꺼번에 몰리지 않게 이름마다·전체 간격을 둠. */
 (function(){
 var S=window.G3SND,K=window.SV;if(!S||!K)return;
 var BASE="../assets/mage/sfx/",HAVE={},NOF=/[?&]noassets/.test(location.search);
-if(!NOF)fetch(BASE+"list.json?v=1221-fx1").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
+if(!NOF)fetch(BASE+"list.json?v=1221-bolt").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){if(!Array.isArray(a))return;a=a.filter(function(n){return /^[a-z0-9_-]{1,40}$/i.test(n);});a.forEach(function(n){HAVE[n]=1;});
   /* 몹·마법 소리는 바로 받고, 목소리는 그 고양이를 고를 때 받음(데이터 아끼기) */
   S.loadSfx(BASE,a.filter(function(n){return !/^v-\d/.test(n)&&!/^s-(?!base-)/.test(n);}));   /* 마법별 소리(s-<키>)는 처음 쓸 때 받음 */prepQ.forEach(prep);prepQ=[];}).catch(function(){});
 var prepped={},prepQ=[],listOk=false;
@@ -71,10 +71,11 @@ Object.keys(ELT).forEach(function(el){
   Object.keys(TY).forEach(function(ty){[0,1,2].forEach(function(b){S.def("s-"+el+"-"+ty+"-"+b,function(k){var e=ELT[el],v=BANDV[b];TY[ty](k,e,v);
     if(b){k.tone(k.t+.02,"sine",e.f*Math.pow(2,BANDH[b]/12),0,.25+b*.1,v*.35);k.tone(k.t,"sine",e.f*.25,0,.3,v*.6);}
     if(b===2)k.tone(k.t+.12,"triangle",e.f*1.5,0,.35,v*.25);});});});
-  S.def("s-base-"+el,function(k){var e=ELT[el];k.tone(k.t,"sine",e.f*1.4,e.f*.9,.05,.03);});
+  /* 기본 마법탄은 계속 나니 높은 "삐" 없이 낮고 부드럽게 */
+  S.def("s-bolt-"+el,function(k){var e=ELT[el];k.noise(k.t,"lowpass",Math.min(900,e.f*1.2),300,.8,.12,.025);k.tone(k.t,"sine",e.f*.35,e.f*.25,.08,.015);});
 });
 var spReq={};
-function spName(k){if(HAVE["s-"+k]){var fl=S.files&&S.files()["sfx:s-"+k];if(fl==="ok"||fl==="got")return "s-"+k;if(!spReq[k]){spReq[k]=1;S.loadSfx(BASE,["s-"+k]);}}var Sp=K.SP[k];if(!Sp)return null;if(Sp.base)return HAVE["s-base-"+Sp.el[0]]?"s-base-"+Sp.el[0]:"s-base-"+Sp.el[0];
+function spName(k){if(HAVE["s-"+k]){var fl=S.files&&S.files()["sfx:s-"+k];if(fl==="ok"||fl==="got")return "s-"+k;if(!spReq[k]){spReq[k]=1;S.loadSfx(BASE,["s-"+k]);}}var Sp=K.SP[k];if(!Sp)return null;if(Sp.base)return "s-bolt-"+Sp.el[0];
   var ty=TY[Sp.t]?Sp.t:"nova",b=Sp.tier>=5?2:Sp.tier>=2?1:0;return "s-"+Sp.el[0]+"-"+ty+"-"+b;}
 
 /* ── 몰림 막기 ── */
@@ -97,7 +98,7 @@ function loops(want){
   Object.keys(LP).forEach(function(k){if(want[k]&&HAVE["s-"+k+"-loop"])return;var p=LP[k],t=LA.currentTime;if(!p.end){p.end=1;p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(.0001,t,.12);try{p.s.stop(t+.6);}catch(e){}}delete LP[k];});
 }
 window.MSND={loops:loops,voice:voice,hush:hush,prep:prep,have:function(){return Object.keys(HAVE);},
-  cast:function(k,mine){var Sp=K.SP[k];if(!Sp)return;play(spName(k),Sp.base?480:Sp.tier>=5?260:140);},
+  cast:function(k,mine){var Sp=K.SP[k];if(!Sp)return;play(spName(k),Sp.base?900:Sp.tier>=5?260:140);},
   mob:function(kind,act){if(!MF[kind])return;play("m-"+kind+"-"+act,act==="die"?90:act==="atk"?220:600);},
   /* 둘레 몹 하나가 가끔 소리(1.4~3초마다) */
   ambient:function(E,me){var now=performance.now();if(now<callT||!me||!E||!E.length)return;callT=now+R(1400,3000);
