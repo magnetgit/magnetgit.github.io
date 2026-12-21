@@ -96,6 +96,31 @@ var SP={
  S7_mist:{n:"천상의 안개",el:["leaf","ice","fire"],tier:7,d:"지나간 자리마다 하늘빛 안개가 오래 남아요",t:"trail",p:function(l){return {every:.25,life:6,r:2.6,dps:up(200,l),slow:.35,burn:12,pois:8};}},
  S8_origin:{n:"태초의 빛",el:["star","leaf","ice","fire","wind"],tier:8,d:"세상이 처음 밝던 빛. 퍼질 때마다 적을 쓸고 모두를 치유해요",t:"nova",p:function(l){return {cd:dn(1.2,l),r:10,dmg:up(320,l),kb:3,healAll:20,mark:4,frz:.8};}},
  S9_dawn:{n:"할로윈의 새벽",el:["fire","ice","wind","star","leaf"],tier:9,d:"새벽빛이 비처럼 쏟아져 밤의 모든 저주를 걷어 내요",t:"rain",p:function(l){return {cd:.7,n:14,r:3.4,dmg:440,delay:.4,kb:2,mark:4,burn:30,frz:1};}},
+ /* ── 새 상위 마법(2026-12-21): 여러 속성을 섞는 조합, 새 모양 ──
+    beam 광선(맵 끝까지, 지형 벽에 막힘) · vortex 블랙홀(끌어당김, 끝에 터짐) · cone 부채꼴 숨결 · wave 해일(밀어냄) · sentry 마법 탑(제자리에서 쏨)
+    mine 지뢰(밟으면 터짐) · spiral 나선 탄막 · bounce 벽에 튕기는 구슬 · clock 시간 멈춤 장판 · shot+split 터지며 갈라짐 */
+ N_prism:{n:"프리즘 광선",el:["star","fire"],tier:3,d:"맵 끝까지 뻗는 빛줄기로 길 위 적을 모두 태워요. 벽에는 막혀요",t:"beam",p:function(l){return {cd:dn(2.6,l),dur:1.2,w:.45,dps:up(70,l),n:1,turn:2.2,burn:6};}},
+ N_hole:{n:"작은 블랙홀",el:["star","wind"],tier:3,d:"적 무리 한가운데 블랙홀을 열어 끌어당기고, 닫힐 때 터져요",t:"vortex",p:function(l){return {cd:dn(4.2,l),life:3.2,pr:6,pull:4.5,r:2,dps:up(65,l),end:up(90,l),er:3.4};}},
+ N_breath:{n:"용의 숨결",el:["fire","wind"],tier:3,d:"앞쪽 부채꼴로 불길을 내뿜어 태워요",t:"cone",p:function(l){return {cd:dn(3.2,l),dur:1.6,rng:5,ang:.55,dps:up(55,l),burn:8};}},
+ N_tide:{n:"얼음 해일",el:["ice","wind"],tier:3,d:"얼음 물결이 줄지어 밀려가 적을 밀어내고 느리게 해요",t:"wave",p:function(l){return {cd:dn(3.6,l),n:5,sp:7,life:1.6,dmg:up(30,l),slow:.5,st:2,kbm:2.5,hit:.3,size:3};}},
+ N_tower:{n:"얼음 수정탑",el:["ice","star"],tier:3,d:"내 자리에 수정탑을 세워 가까운 적을 쏘고 느리게 해요(최대 2개)",t:"sentry",p:function(l){return {cd:dn(6.5,l),life:8,int:.4,rng:9.5,dmg:up(36,l),slow:.6,st:1.2,max:2,sp:13};}},
+ N_mine:{n:"호박 지뢰",el:["fire","leaf"],tier:3,d:"둘레에 호박 지뢰를 묻어요. 적이 밟으면 펑 터지며 불과 독을 남겨요",t:"mine",p:function(l){return {cd:dn(2.8,l),n:3,life:14,r:2.2,dmg:up(60,l),burn:6,pois:3};}},
+ N_spiral:{n:"꽃잎 소용돌이",el:["leaf","wind"],tier:3,d:"꽃잎 탄이 나선을 그리며 사방으로 흩날려요",t:"spiral",p:function(l){return {cd:dn(3.2,l),n:18,dur:1.2,sp:9,dmg:up(20,l),pois:2,life:1.4,pierce:2};}},
+ N_bounce:{n:"튕기는 별 구슬",el:["ice","star"],tier:3,d:"벽과 맵 끝에 튕기며 오래 굴러다니는 차가운 구슬",t:"bounce",p:function(l){return {cd:dn(2.4,l),n:2,sp:11,life:4,dmg:up(28,l),bn:6,hit:.35,size:1.6,frz:.3};}},
+ N_fwork:{n:"불꽃놀이",el:["fire","star"],tier:3,d:"맞은 자리에서 여러 갈래 불꽃으로 터져 퍼져요",t:"shot",v:"bolt",p:function(l){return {cd:dn(1.6,l),n:2,sp:12,dmg:up(30,l),pierce:1,life:1.1,split:8,sdmg:up(14,l),burn:5};}},
+ N_clock:{n:"멈춘 시계",el:["star","ice"],tier:3,d:"적 무리 위에 시계 장판을 펼쳐 안의 시간을 멈춰요",t:"clock",p:function(l){return {cd:dn(6,l),life:3.5,r:3.2,dps:up(20,l),frz:.5};}},
+ N_rainbow:{n:"무지개 광선",el:["star","fire","ice"],tier:4,d:"세 갈래 무지개 빛줄기가 맵 끝까지 뻗어 태우고 얼려요",t:"beam",p:function(l){return {cd:dn(2.2,l),dur:1.4,w:.55,dps:up(105,l),n:3,spread:.35,turn:2,burn:8,slow:.6,st:1};}},
+ N_horizon:{n:"사건의 지평선",el:["star","wind","ice"],tier:4,d:"커다란 블랙홀이 넓게 끌어당기다 닫히며 크게 터지고 얼려요",t:"vortex",p:function(l){return {cd:dn(3.8,l),life:4,pr:8.5,pull:6,r:2.6,dps:up(105,l),end:up(170,l),er:5,efrz:.8};}},
+ N_frostfire:{n:"서리불 숨결",el:["fire","ice","wind"],tier:4,d:"불과 서리가 번갈아 섞인 넓은 숨결",t:"cone",p:function(l){return {cd:dn(2.6,l),dur:2,rng:6.5,ang:.7,dps:up(85,l),burn:10,slow:.5,st:1.5};}},
+ N_lighthouse:{n:"별의 등대",el:["star","fire"],tier:4,d:"등대를 세워 먼 적까지 빛줄기를 쏘아 꿰뚫어요(최대 2개)",t:"sentry",p:function(l){return {cd:dn(6.5,l),life:9,int:1.2,rng:11,dmg:up(60,l),beam:1,w:.4,max:2,burn:6};}},
+ N_tsunami:{n:"대해일",el:["ice","wind","leaf"],tier:4,d:"넓은 해일이 밀려가며 적을 쓸고 독을 묻혀요",t:"wave",p:function(l){return {cd:dn(3.2,l),n:9,sp:7.5,life:2,dmg:up(48,l),slow:.45,st:2,pois:3,kbm:3,hit:.3,size:3.4};}},
+ N_cage:{n:"가시 감옥",el:["leaf","star","ice"],tier:4,d:"별빛 가시 울타리가 적을 가두고 천천히 조여요",t:"vortex",p:function(l){return {cd:dn(4.4,l),life:4,pr:4.5,pull:2.2,r:3.6,dps:up(80,l),pois:4,slow:.5,st:1};}},
+ N_galaxy:{n:"은하 소용돌이",el:["star","wind","leaf"],tier:5,d:"별가루 탄이 은하처럼 두 겹 나선으로 쏟아져요",t:"spiral",p:function(l){return {cd:dn(2.4,l),n:36,arms:2,dur:1.5,sp:10,dmg:up(60,l),pierce:4,life:1.8,mark:2};}},
+ N_singular:{n:"특이점",el:["star","wind","ice","fire"],tier:6,d:"화면을 휘게 하는 블랙홀. 멀리서도 끌어당기고 마지막에 모두 부숴요",t:"vortex",p:function(l){return {cd:dn(4.6,l),life:5,pr:12,pull:8,r:3.2,dps:up(200,l),end:up(380,l),er:7.5,mark:4};}},
+ N_fortress:{n:"프리즘 성채",el:["star","fire","ice","wind","leaf"],tier:7,d:"빛의 탑 셋이 둘레를 지키며 무지개 빛줄기를 쏘아요",t:"sentry",p:function(l){return {cd:dn(8,l),life:10,int:.9,rng:13,dmg:up(160,l),beam:1,w:.5,max:3,n:3,burn:10,slow:.6,st:1};}},
+ Hn_eclipse:{n:"일식",el:["star","fire","wind","ice","leaf"],tier:8,hid:1,d:"검은 해 둘레로 빛줄기 넷이 천천히 돌며 맵 끝까지 쓸어요",t:"beam",p:function(l){return {cd:dn(4.5,l),dur:3,w:.8,dps:up(300,l),n:4,sweep:1.6,mark:4,burn:20};}},
+ Hn_jack:{n:"잭오랜턴 융단폭격",el:["fire","leaf","star"],tier:5,hid:1,d:"웃는 호박 지뢰가 적 쪽으로 줄지어 깔려 차례로 터져요",t:"mine",p:function(l){return {cd:dn(2.2,l),n:8,line:1,life:12,r:2.8,dmg:up(120,l),burn:14};}},
+ Hn_moon:{n:"달토끼 공",el:["star","ice","leaf"],tier:4,hid:1,d:"달토끼가 찬 공이 벽에 열 번 튕기며 적을 얼려요",t:"bounce",p:function(l){return {cd:dn(2,l),n:4,sp:12,life:5,dmg:up(55,l),bn:10,hit:.3,size:2,frz:.4};}},
  /* 숨은 조합(높은 등급 · 도감에 안 보이다가 한 번 만들면 보임) */
  Hx_candy:{n:"별사탕 폭풍",el:["star","leaf"],tier:4,hid:1,d:"별 구슬이 별사탕으로 변해 넓게 돌며 적을 두드려요",t:"orbit",p:function(l){return {n:nstep(7,l),r:2.8,dmg:up(60,l),w:3.4,hit:.3,mark:3,pois:2};}},
  Hx_shroom:{n:"구운 버섯 비",el:["leaf","fire","wind"],tier:4,hid:1,d:"불새가 구운 독버섯이 비처럼 쏟아져요",t:"rain",p:function(l){return {cd:dn(1.2,l),n:nstep(5,l),r:2.2,dmg:up(62,l),delay:.6,burn:14,pois:6};}},
@@ -121,7 +146,14 @@ var RC=[
  {a:"S8_origin",b:"L_fire",o:"S9_dawn",hid:1},
  {a:"L_star",b:"h_ls",o:"Hx_candy",hid:1},{a:"L_leaf",b:"h_wf",o:"Hx_shroom",hid:1},{a:"L_ice",b:"wx1",o:"Hx_snow",hid:1},{a:"L_wind",b:"lx1",o:"Hx_maple",hid:1},
  {a:"rr1",b:"L_star",o:"Hx_snipe",hid:1},{a:"rh1",b:"M_grove",o:"Hx_spring",hid:1},{a:"rt2",b:"M_storm",o:"Hx_quake",hid:1},{a:"rm1",b:"M_dragon",o:"Hx_claw",hid:1},
- {a:"S6_star",b:"L_leaf",o:"Hx_witch",hid:1}
+ {a:"S6_star",b:"L_leaf",o:"Hx_witch",hid:1},
+ /* 새 상위 마법: 다른 속성끼리 섞기 */
+ {a:"fx1",b:"sx1",o:"N_prism"},{a:"wx1",b:"sx1",o:"N_hole"},{a:"h_fw",b:"fx1",o:"N_breath"},{a:"ix1",b:"wx1",o:"N_tide"},{a:"h_is",b:"ix1",o:"N_tower"},
+ {a:"lx1",b:"fx1",o:"N_mine"},{a:"h_wl",b:"lx1",o:"N_spiral"},{a:"h_is",b:"sx1",o:"N_bounce"},{a:"fx1",b:"sm",o:"N_fwork"},{a:"h_si",b:"ix1",o:"N_clock"},
+ {a:"N_prism",b:"L_ice",o:"N_rainbow"},{a:"N_hole",b:"L_wind",o:"N_horizon"},{a:"N_breath",b:"h_fi",o:"N_frostfire"},{a:"N_tower",b:"L_fire",o:"N_lighthouse"},
+ {a:"N_tide",b:"L_leaf",o:"N_tsunami"},{a:"N_clock",b:"lx1",o:"N_cage"},{a:"N_spiral",b:"L_star",o:"N_galaxy"},
+ {a:"N_horizon",b:"N_rainbow",o:"N_singular"},{a:"N_lighthouse",b:"N_tsunami",o:"N_fortress"},
+ {a:"N_singular",b:"S7_halo",o:"Hn_eclipse",hid:1},{a:"N_mine",b:"L_star",o:"Hn_jack",hid:1},{a:"N_bounce",b:"h_ls",o:"Hn_moon",hid:1}
 ];
 var MAXLV=[5,5,5,5,4,3,3,3,2,1];
 var PASS={
@@ -210,7 +242,7 @@ function rhp(c){return c.role==='melee'?10:c.role==='tank'?30:0;}
 function newRun(P,o){
   o=o||{};
   var R={t:0,end:(o.min||10)*60,lv:DIFF[o.lv]?o.lv:2,map:MAPS[o.map]?+o.map:0,ff:!!o.ff,PL:places(MAPS[o.map]?+o.map:0,o.seed|0),got:{},sd:(o.seed>>>0)||12345,
-    H:[],E:[],B:[],EB:[],Z:[],X:[],W:[],eid:1,bid:1,spawnAcc:0,xp:0,tlv:1,need:need(1),kills:0,over:false,win:false,elites:{},boss:false,ev:[]};
+    H:[],E:[],B:[],BM:[],EB:[],Z:[],X:[],W:[],eid:1,bid:1,spawnAcc:0,xp:0,tlv:1,need:need(1),kills:0,over:false,win:false,elites:{},boss:false,ev:[]};
   P.forEach(function(p,i){
     var a=i/Math.max(1,P.length)*TAU,c=CATS[p.hero]||CATS[0];
     var h={id:p.id,name:p.name,bot:p.bot||0,cat:CATS[p.hero]?+p.hero:0,x:Math.cos(a)*1.2,y:Math.sin(a)*1.2,mx:0,my:0,fx:1,fy:0,
@@ -640,12 +672,16 @@ function step(R,dt){
     if(q.life<=0)R.EB.splice(i,1);}
   /* 마법 */
   R.H.forEach(function(h,s){if(!h.down&&!h.gone)cast(R,h,s,dt);});
+  spiralStep(R,dt);
   moveShots(R,dt);
+  beamStep(R,dt);
   /* 떨어질 자리(별똥별 등) */
   for(i=R.W.length-1;i>=0;i--){var w=R.W[i];w.t-=dt;if(w.t<=0){R.W.splice(i,1);boom(R,w.x,w.y,w.r,w.o,w.s,w.kb);R.ev.push({k:"impact",x:w.x,y:w.y,r:w.r,sp:w.sp});}}
   /* 장판 */
   for(i=R.Z.length-1;i>=0;i--){
-    var z=R.Z[i];z.life-=dt;z.tick-=dt;
+    var z=R.Z[i];z.life-=dt;
+    if(z.z&&zoneSpecial(R,z,dt)){if(z.life<=0)R.Z.splice(i,1);continue;}
+    z.tick-=dt;
     if(z.tick<=0){z.tick=.25;near(R,z.x,z.y,z.r,function(e){hurt(R,e,z.dps*.25,z.s,0,0);status(R,e,z.o,z.s);});}
     if(z.life<=0)R.Z.splice(i,1);
   }
@@ -776,6 +812,44 @@ function cast(R,h,s,dt){
       case "chain":
         e=nearest(R,h.x,h.y,9);if(!e){h.cd[k]=.25;return;}
         chain(R,h.x,h.y,e,o,s,o.jumps,k);h.cd[k]=cd;break;
+      case "beam":
+        e=nearest(R,h.x,h.y,14);if(!e&&!o.sweep){h.cd[k]=.3;return;}
+        var ba=e?Math.atan2(e.y-h.y,e.x-h.x):Math.atan2(h.fy,h.fx);
+        for(n=0;n<o.n;n++){var off=o.sweep?n/o.n*TAU:(n-(o.n-1)/2)*(o.spread||0);R.BM.push({id:R.bid++,s:s,sp:k,x:h.x,y:h.y,a:ba+off,off:off,len:0,w:o.w,life:o.dur,max:o.dur,tick:0,o:o,lt:0});}
+        h.cd[k]=cd;break;
+      case "cone":
+        e=nearest(R,h.x,h.y,o.rng+1.5);if(!e){h.cd[k]=.3;return;}
+        R.BM.push({id:R.bid++,s:s,sp:k,cone:1,x:h.x,y:h.y,a:Math.atan2(e.y-h.y,e.x-h.x),len:o.rng,w:o.ang,life:o.dur,max:o.dur,tick:0,o:o});
+        h.cd[k]=cd;break;
+      case "vortex":case "clock":
+        var dz=densest(R,h.x,h.y,11);if(!dz){h.cd[k]=.3;return;}
+        R.Z.push({x:dz.x,y:dz.y,r:S.t==="clock"?o.r:o.r,pr:o.pr||0,dps:o.dps,life:o.life,max:o.life,tick:0,s:s,sp:k,z:S.t,q:o,o:o.st?{slow:o.slow,st:o.st,pois:o.pois,mark:o.mark}:{frz:o.frz,pois:o.pois,mark:o.mark}});
+        h.cd[k]=cd;break;
+      case "sentry":
+        var mine_=R.Z.filter(function(z){return z.z==="tower"&&z.s===s&&z.sp===k;});
+        var nt=o.n||1;for(n=0;n<nt;n++){if(mine_.length>=o.max){var old=mine_.shift();old.life=0;}
+          var ta=n/nt*TAU+R.t,tx=h.x+(nt>1?Math.cos(ta)*2.2:0),ty=h.y+(nt>1?Math.sin(ta)*2.2:0),tz={x:tx,y:ty,r:.7,dps:0,life:o.life,max:o.life,tick:o.int*rnd(R),s:s,sp:k,z:"tower",o:o};
+          solid(R.map,tz,.6);R.Z.push(tz);mine_.push(tz);}
+        h.cd[k]=cd;break;
+      case "mine":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        var me2=nearest(R,h.x,h.y,12),la=me2?Math.atan2(me2.y-h.y,me2.x-h.x):rnd(R)*TAU;
+        for(n=0;n<o.n;n++){var mx,my;if(o.line){mx=h.x+Math.cos(la)*(1.6+n*1.5);my=h.y+Math.sin(la)*(1.6+n*1.5);}else{var a4=rnd(R)*TAU,d4=2+rnd(R)*4;mx=h.x+Math.cos(a4)*d4;my=h.y+Math.sin(a4)*d4;}
+          var mz={x:mx,y:my,r:.6,dps:0,life:o.life,max:o.life,tick:.5+(o.line?n*.12:0),s:s,sp:k,z:"mine",o:o};solid(R.map,mz,.3);R.Z.push(mz);}
+        h.cd[k]=cd;break;
+      case "spiral":
+        if(!nearest(R,h.x,h.y,10)){h.cd[k]=.3;return;}
+        (h.spr=h.spr||{})[k]={t:0,done:0,a:rnd(R)*TAU,o:o};
+        h.cd[k]=cd;break;
+      case "wave":
+        e=nearest(R,h.x,h.y,10);if(!e){h.cd[k]=.3;return;}
+        var wa=Math.atan2(e.y-h.y,e.x-h.x),px=-Math.sin(wa),py=Math.cos(wa);
+        for(n=0;n<o.n;n++){var sx_=(n-(o.n-1)/2)*1.15;shoot(R,{x:h.x+px*sx_,y:h.y+py*sx_},s,k,o,Math.cos(wa),Math.sin(wa),{pierce:99,wave:1});}
+        h.cd[k]=cd;break;
+      case "bounce":
+        if(!R.E.length){h.cd[k]=.3;return;}
+        for(n=0;n<o.n;n++){e=nearest(R,h.x,h.y,12);var ab=(e?Math.atan2(e.y-h.y,e.x-h.x):rnd(R)*TAU)+(n-(o.n-1)/2)*.6;shoot(R,h,s,k,o,Math.cos(ab),Math.sin(ab),{pierce:99,bn:o.bn});}
+        h.cd[k]=cd;break;
       case "roots":
         if(!R.E.length){h.cd[k]=.3;return;}
         var c2=R.E.filter(function(x){return Math.abs(x.x-h.x)<10&&Math.abs(x.y-h.y)<8;});if(!c2.length){h.cd[k]=.3;return;}
@@ -785,6 +859,49 @@ function cast(R,h,s,dt){
     if(cd>.05&&h.cd[k]>=cd*.99){R.ev.push({k:"cast",s:s,sp:k});if(o.windHeal&&cd>.5)healNear(R,h,4.5,o.windHeal);}
   });
 }
+
+/* 적이 가장 많이 모인 자리(둘레 maxd 안 적 몇 마리를 견줘 봄) */
+function densest(R,x,y,maxd){var c=R.E.filter(function(e){return e.hp>0&&Math.abs(e.x-x)<maxd&&Math.abs(e.y-y)<maxd*.8;});if(!c.length)return null;
+  var best=c[0],bn=-1;for(var i=0;i<Math.min(16,c.length);i++){var q=c[Math.floor(rnd(R)*c.length)],nn=0;for(var j=0;j<c.length;j++)if(Math.abs(c[j].x-q.x)<2.6&&Math.abs(c[j].y-q.y)<2.6)nn++;if(nn>bn){bn=nn;best=q;}}
+  return {x:best.x,y:best.y};}
+/* 광선 길이: 지형 벽(담·울타리·바위 등)이나 맵 끝까지. 물은 넘어감 */
+function rayLen(map,x,y,a,max){var c=Math.cos(a),s=Math.sin(a),H=MAPHALF;
+  for(var d=.5;d<max;d+=.4){var px=x+c*d,py=y+s*d;if(Math.abs(px)>H||Math.abs(py)>H)return d;var A=trNear(map,px,py);
+    for(var i=0;i<A.length;i++)if(TRK[A[i].k].fx==="wall"&&trIn(A[i],px,py,0))return d;}
+  return max;}
+/* 선분(광선) 둘레 w 안 적 */
+function nearSeg(R,x,y,a,len,w,f){var c=Math.cos(a),s=Math.sin(a);R.E.forEach(function(e){if(e.hp<=0)return;var dx=e.x-x,dy=e.y-y,u=dx*c+dy*s;if(u<0||u>len)return;var v=Math.abs(-dx*s+dy*c);if(v<w+e.r)f(e);});}
+/* 광선·숨결 움직이기 */
+function beamStep(R,dt){
+  for(var i=R.BM.length-1;i>=0;i--){var b=R.BM[i],h=R.H[b.s];b.life-=dt;
+    if(b.life<=0||!h||h.down||h.gone){R.BM.splice(i,1);continue;}
+    b.x=h.x;b.y=h.y;var o=b.o;
+    if(o.sweep)b.a+=o.sweep*dt;
+    else{var e=nearest(R,h.x,h.y,b.cone?o.rng+2:14);if(e){var ta=Math.atan2(e.y-h.y,e.x-h.x)+(b.off||0),da=Math.atan2(Math.sin(ta-b.a),Math.cos(ta-b.a)),tr=(o.turn||2.5)*dt;b.a+=Math.max(-tr,Math.min(tr,da));}}
+    if(!b.cone){b.lt-=dt;if(b.lt<=0){b.lt=.1;b.len=rayLen(R.map,b.x,b.y,b.a,130);}}
+    b.tick-=dt;if(b.tick>0)continue;b.tick=.15;
+    var dmg=o.dps*.15;
+    if(b.cone){near(R,b.x,b.y,o.rng,function(e){var a=Math.atan2(e.y-b.y,e.x-b.x),d=Math.abs(Math.atan2(Math.sin(a-b.a),Math.cos(a-b.a)));if(d<=o.ang){hurt(R,e,dmg,b.s,0,0);status(R,e,o,b.s);}});}
+    else nearSeg(R,b.x,b.y,b.a,b.len,b.w,function(e){hurt(R,e,dmg,b.s,0,0);status(R,e,o,b.s);});
+  }
+}
+/* 나선 탄막: 정해진 시간 동안 조금씩 쏨 */
+function spiralStep(R,dt){R.H.forEach(function(h,s){if(!h.spr)return;Object.keys(h.spr).forEach(function(k){var q=h.spr[k],o=q.o;q.t+=dt;
+  var want=Math.min(o.n,Math.floor(q.t/o.dur*o.n)),arms=o.arms||1;
+  while(q.done<want){var a=q.a+q.done*(TAU/o.n)*2.2;for(var m=0;m<arms;m++){var aa=a+m*TAU/arms;shoot(R,h,s,k,o,Math.cos(aa),Math.sin(aa));}q.done++;}
+  if(q.done>=o.n||h.down||h.gone)delete h.spr[k];});});}
+/* 블랙홀·마법 탑·지뢰 */
+function zoneSpecial(R,z,dt){var o=z.q||z.o;
+  if(z.z==="vortex"){near(R,z.x,z.y,z.pr,function(e){if(FOE[e.k].boss)return;var dx=z.x-e.x,dy=z.y-e.y,d=Math.hypot(dx,dy)||1;if(d<.3)return;var p=Math.min(d,o.pull*dt*(1+1.5*(1-d/z.pr)));e.x+=dx/d*p;e.y+=dy/d*p;});
+    if(z.life<=dt&&o.end){boom(R,z.x,z.y,o.er,{dmg:o.end*spellMul(R.H[z.s],z.sp),frz:o.efrz,mark:o.mark},z.s,1.5);R.ev.push({k:"impact",x:z.x,y:z.y,r:o.er,sp:z.sp});}}
+  else if(z.z==="tower"){z.tick-=dt;if(z.tick>0)return true;z.tick=o.int;var e=nearest(R,z.x,z.y,o.rng);if(!e)return true;var m=1,a=Math.atan2(e.y-z.y,e.x-z.x);
+    if(o.beam){var ln=Math.min(o.rng+2,rayLen(R.map,z.x,z.y,a,o.rng+2));nearSeg(R,z.x,z.y,a,ln,o.w,function(q){hurt(R,q,o.dmg*m,z.s,0,0);status(R,q,o,z.s);});R.ev.push({k:"zap",x:r1(z.x),y:r1(z.y),a:Math.round(a*100)/100,l:r1(ln),sp:z.sp});}
+    else shoot(R,z,z.s,z.sp,{sp:o.sp||13,dmg:o.dmg*m,pierce:1,life:1,slow:o.slow,st:o.st,burn:o.burn},e.x-z.x,e.y-z.y);
+    return true;}
+  else if(z.z==="mine"){z.tick-=dt;if(z.tick>0)return true;var hit=false;near(R,z.x,z.y,.9,function(){hit=true;});
+    if(hit){boom(R,z.x,z.y,o.r,{dmg:o.dmg,burn:o.burn,pois:o.pois},z.s,1.2);R.ev.push({k:"impact",x:z.x,y:z.y,r:o.r,sp:z.sp});z.life=0;}
+    return true;}
+  return false;}
 function healNear(R,h,r,v){R.H.forEach(function(o){if(o.down||o.gone)return;if(o===h||Math.hypot(o.x-h.x,o.y-h.y)<r)o.hp=Math.min(o.mhp,o.hp+v);});}
 function chain(R,x0,y0,e,o,s,jumps,k){
   var pts=[[r1(x0),r1(y0)]],seen={},cur=e;
@@ -804,14 +921,19 @@ function moveShots(R,dt){
     else if(b.wander){var wa=Math.atan2(b.vy,b.vx)+(rnd(R)-.5)*dt*5,tg2=nearest(R,b.x,b.y,6);if(tg2){var ta=Math.atan2(tg2.y-b.y,tg2.x-b.x);wa+=Math.sin(ta-wa)*dt*1.5;}b.vx=Math.cos(wa)*b.o.sp;b.vy=Math.sin(wa)*b.o.sp;
       if(b.o.pull)near(R,b.x,b.y,b.o.size*1.2,function(e){if(FOE[e.k].boss)return;var dx=b.x-e.x,dy=b.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*b.o.pull*dt;e.y+=dy/d*b.o.pull*dt;});}
     b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.bn){var bo={x:b.x,y:b.y};var bh=terrPush(R.map,bo,.25*b.size)||wallPush(R.PL,bo,.25*b.size);   /* 튕기는 구슬: 지형 벽·건물 벽·맵 끝에서 튕김 */
+      var nx_=0,ny_=0;if(bh){nx_=bo.x-b.x;ny_=bo.y-b.y;var nl=Math.hypot(nx_,ny_)||1;nx_/=nl;ny_/=nl;b.x=bo.x;b.y=bo.y;}
+      var HM=MAPHALF-.5;if(Math.abs(b.x)>HM){nx_=b.x>0?-1:1;ny_=0;b.x=Math.max(-HM,Math.min(HM,b.x));bh=true;}if(Math.abs(b.y)>HM){ny_=b.y>0?-1:1;nx_=0;b.y=Math.max(-HM,Math.min(HM,b.y));bh=true;}
+      if(bh){var dv=b.vx*nx_+b.vy*ny_;if(dv<0){b.vx-=2*dv*nx_;b.vy-=2*dv*ny_;b.bn--;R.ev.push({k:"hit",x:b.x,y:b.y});}if(b.bn<=0)b.life=0;}}
     var multi=b.pierce>=99,rr=.25*b.size;
-    if(multi){near(R,b.x,b.y,rr,function(e){var last=e.oh["b"+b.id]||-9;if(R.t-last>=(b.o.hit||.4)){e.oh["b"+b.id]=R.t;hurt(R,e,b.dmg,b.s,b.vx*.03,b.vy*.03);status(R,e,b.o,b.s);}});}
+    if(multi){near(R,b.x,b.y,rr,function(e){var last=e.oh["b"+b.id]||-9;if(R.t-last>=(b.o.hit||.4)){e.oh["b"+b.id]=R.t;var kq=b.o.kbm?.08*b.o.kbm:.03;hurt(R,e,b.dmg,b.s,b.vx*kq,b.vy*kq);status(R,e,b.o,b.s);}});}
     else{
       if(R.ff&&b.life<b.max-.12&&ffHit(R,b.x,b.y,rr,b.s,b.dmg)){b.life=0;}
       var hitOne=null;near(R,b.x,b.y,rr,function(e){if(!hitOne&&!b.hit[e.id])hitOne=e;});
       if(hitOne){b.hit[hitOne.id]=1;var bl=Math.hypot(b.vx,b.vy)||1;hurt(R,hitOne,b.dmg,b.s,b.vx/bl*.6,b.vy/bl*.6);status(R,hitOne,b.o,b.s);R.ev.push({k:"hit",x:b.x,y:b.y});b.pierce--;
         if(b.o.boom){boom(R,b.x,b.y,b.o.boom,{dmg:b.dmg*.6,burn:b.o.burn},b.s,0);R.ev.push({k:"pop",x:b.x,y:b.y,r:b.o.boom,sp:b.k});}
         if(b.o.spore){var sp=b.o.spore;R.Z.push({x:b.x,y:b.y,r:sp.r,dps:sp.dps*spellMul(R.H[b.s],b.k),life:sp.life,max:sp.life,tick:0,s:b.s,sp:b.k,o:{pois:sp.pois}});}
+        if(b.o.split){for(var sq=0;sq<b.o.split;sq++){var sa=sq/b.o.split*TAU+R.t;shoot(R,b,b.s,b.k,{sp:9,dmg:b.o.sdmg,pierce:1,life:.55,burn:b.o.burn},Math.cos(sa),Math.sin(sa),{shard:1,size:.6,hit:{}}).hit[hitOne.id]=1;}}
         if(b.o.chain)chain(R,b.x,b.y,hitOne,{dmg:b.dmg*.6,mark:b.o.mark,range:3.5},b.s,b.o.chain,b.k);}
     }
     if(b.life<=0||b.pierce<=0)R.B.splice(i,1);
