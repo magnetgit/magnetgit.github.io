@@ -488,8 +488,8 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){down
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
-SND.play("hills");sndLabel();
-HV.init($("cv")).then(function(){myLook();paint();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");paint();});
+sndLabel();
+HV.init($("cv")).then(function(){HV.whenAssets(function(){SND.play("hills");});   /* 배경음(1.2MB)은 모델·그림을 다 받은 뒤에 받기 시작 */myLook();paint();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");paint();});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,hold:setHold,pick:pickUp,solo:function(n,lv){solo.n=n|0;solo.lv=lv||2;startSolo();}};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0,lateJoin);});startWatch();}
