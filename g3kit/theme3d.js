@@ -24,6 +24,7 @@ var PROF={
   golf:{ground:false,props:false,sky:false,fx:.8},
   freecell:{back:true,avoid:"#board,.fc-board,#tab,#tableau,#cols"},
   spider:{back:true,avoid:"#board,#tab,#tableau,#cols"},
+  klondike:{back:true,avoid:"#board"},
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>클론다이크 · 게임 라운지</title>
+<meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 클론다이크 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼 · 눈썰매 배달 · 견습 냥법사의 할로윈 밤"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 22종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 클론다이크 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼 · 눈썰매 배달 · 견습 냥법사의 할로윈 밤"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 클론다이크 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼 · 눈썰매 배달 · 견습 냥법사의 할로윈 밤"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob-live">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
+<link rel="stylesheet" href="klondike.css?v=1221-kl-live">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>클론다이크</h1>
+    <p class="sub">흔히 "솔리테어"라고 부르는 카드놀이예요. 더미를 넘기며 카드 52장을 무늬별로 A부터 K까지 다 올리면 끝! 모두 같은 판을 동시에 풀어 겨뤄요. 1장·3장 뒤집기를 고르고, 판 중간에도 들어올 수 있어요. 1~8명.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bMake" class="btn">방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>더미 뒤집기</h2>
+      <div class="seg" id="oDr"><button data-v="1">1장씩</button><button data-v="3">3장씩</button></div>
+      <h2>판 시간</h2>
+      <div class="seg" id="oLim"><button data-v="10">10분</button><button data-v="15">15분</button><button data-v="20">20분</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div id="board" hidden></div>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">순위</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="toast"></div>
+  <footer id="foot">
+    <div id="fTurn"></div>
+    <div class="row"><button id="bUndo" class="btn sm">되돌리기</button><button id="bAuto" class="btn sm pri" hidden>자동 완성</button><button id="bGive" class="btn sm ghost">그만하기</button></div>
+    <div id="fTimer"><span></span></div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkDemo" class="lkDemo"></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="table">탁자</button><button data-t="back">카드 뒷면</button><button data-t="face">카드 앞면</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">카드 뒷면·앞면은 모든 카드 게임이, 탁자는 프리셀·스파이더와 같이 써요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="engine.js?v=1221-kl-live"></script>
+<script src="../g3kit/net.js?v=1218-nofind-live"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1218-qm-live"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
+<script src="bgm.js?v=1221-kl-live"></script>
+<script src="../g3kit/stickers.js?v=1208-0252"></script>
+<script src="../g3kit/deco.js?v=1221-mg-live"></script>
+<script src="../g3kit/chat.js?v=1218-inv-live"></script>
+<script src="../g3kit/gpu.js?v=1221-kl-live"></script>
+<script src="../onecard/cards.js?v=1217-cdshare-live"></script>
+<script src="../g3kit/cardlook.js?v=1217-cdshare-live"></script>
+<script src="view.js?v=1221-kl-live"></script>
+<script src="game.js?v=1221-kl-live"></script>
+<script src="../g3kit/acct.js?v=1221-kl-live"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"klondike",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1221-kl-live"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"klondike"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1221-kl-live"></script>
+</body>
+</html>

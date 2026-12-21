@@ -14,7 +14,7 @@ var TEST=!K.live();
 function fmtD(s){var d=new Date(s),p=function(n){return String(n).padStart(2,"0");};return isNaN(d)?"":d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());}
 
 /* ── 같이 보내는 정보: 게임 · 화면 · 버전 · 화면 크기 · 브라우저 종류 (계정·별명·채팅은 안 보냄) ── */
-var GNAME={yacht:"요트 다이스",onecard:"원카드",darts:"다트",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",omok:"오목",lounge:"첫 화면",zztest:"테스트"};
+var GNAME={yacht:"요트 다이스",onecard:"원카드",darts:"다트",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",omok:"오목",lounge:"첫 화면",zztest:"테스트"};
 var SNAME={home:"첫 화면",lobby:"대기실",game:"게임 중",over:"결과 화면"};
 function game(){return TEST?"zztest":(K.game()||"lounge");}
 function screen(){try{var r=N.cur;if(!r||r.closed||!r.G)return "home";var p=r.G.phase;return p==="lobby"?"lobby":p==="over"?"over":"game";}catch(e){return "home";}}

@@ -1,6 +1,8 @@
-# 클론다이크 인계 (미리보기 /pv3-f50e67874c58/klondike/, 정식 아직 없음)
+# 클론다이크 인계 (공개 /klondike/, 미리보기 /pv3-f50e67874c58/klondike/)
 
 ## 지금 상태 (2026-12-21)
+- 2026-12-21 정식 공개(수한님 "둘다 하자"): 루트 `klondike/`, `assets/klondike/`, 첫 화면 카드(NEW 2026-12-21), 소개 문구 22종, 루트 공통 파일에 klondike 줄, ?v=1221-kl-live. 미리보기와 js·css 가 같음(고칠 때 둘 다).
+- 2026-12-21 19:22 KST 운영 SQL g3-27 적용(이 스레드에서 승인). 처음 보낸 판은 2) 블록의 `do $$` 가 안쪽 `$$`(정규식 끝 `$` + `$q$`)와 겹쳐 문법 오류로 아무것도 안 바뀜 → `$do$` 로 고쳐 다시 적용. 적용 뒤 확인: g3k_ 함수 6개, 업적 12개 290P, 세 함수·체크에 klondike, 서버 다시 두기 결과가 engine.js 와 같음(두 판 전체·절반).
 - 수한님 요청("클론다이크도 만들어주면 좋겠어")으로 새로 만듦. 스파이더 틀(같은 판 멀티, 이동 기록을 방장·서버가 다시 둬 봄)을 그대로 씀. 미리보기에만 있음.
 - 파일: `pv3-f50e67874c58/klondike/`(engine.js 규칙·봇 풀이, game.js 방·화면, view.js 3D 탁자, bgm.js 곡·효과음, klondike.css, index.html), 그림 `pv3-…/assets/klondike/`.
 - 규칙(널리 알려진 클론다이크): 52장, 7줄 1~7장(맨 위만 앞면), 더미 24장. 줄에는 색 번갈아 하나 작은 숫자, 빈 줄엔 K, 앞면 묶음 통째 이동, 올린 칸은 무늬별 A→K, 올린 칸 카드를 줄로 내리기 가능. 더미 1장·3장씩(대기실에서 고름), 다시 돌리기 횟수 제한 없음.
@@ -8,7 +10,7 @@
   되돌리기는 뒷면 카드가 뒤집히기 전까지만. 방장이 시작할 때 봇 풀이로 풀리는 판을 고름(3번까지). 뒷면이 다 열리고 더미가 비면 "자동 완성" 단추.
 - 봇: 좋아 보이는 판부터 넓혀 가는 탐색(engine.js Solver, 쉬움 3천·보통 1만2천·어려움 4만 판). 20판 시험: 1장씩 16/20, 3장씩 14/20 풀림(판당 평균 0.2초). 한 수 2~4초(더미 넘기기는 절반).
 - 공통 등록(pv3 만): acct.js·wrap.js·news.js·qmatch.js·ops.js·how.js(규칙 + 그림 3장), theme3d.js PROF(back), sw.js DIRS, pv3 home·lounge 카드(NEW 2026-12-21), news.json 한 줄, ?v=1221-kl.
-- 서버 SQL `_sql/klondike/g3-27-klondike.sql` (g3k_replay·open·report·close·claim·best_board, 업적 12개 290P, 게임 체크·g3_practice_add·stat_bump2·wrap_g3 에 klondike). **아직 실행 안 함(사용자 승인 필요).** 실행 전에는 기록·순위·업적·포인트가 안 남고 기록 창은 "불러오지 못했습니다".
+- 서버 SQL `_sql/klondike/g3-27-klondike.sql` (g3k_replay·open·report·close·claim·best_board, 업적 12개 290P, 게임 체크·g3_practice_add·stat_bump2·wrap_g3 에 klondike). 2026-12-21 운영 적용함.
   - 안전장치: 2026-12-21 운영 md5(g3_practice_add 98cbe480…, stat_bump2 2166178e…, wrap_g3 a6f34981…, 체크 3개)를 대조. 세 함수는 운영 본문에서 글자 바꾸기로 고침(바꿀 자리가 한 번인지 운영에서 확인함).
   - 시험: PGlite 에서 g3k_replay 와 engine.js replay 결과 675가지(풀이·잘린 기록·틀린 기록·무작위 이동) 모두 같음, open→report→close→claim→best_board 두 사람 판 정상(점수 화면과 같음).
 - 상점: 새 물건 없음. 카드 앞면·뒷면·탁자는 공용 꾸미기(cface·cback·cdtable)를 그대로 씀.
