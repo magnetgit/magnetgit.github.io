@@ -69,7 +69,7 @@ h2{font-size:16px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid v
    게임 소리와 같은 크기(효과음 막대 0.7배)로 들으려면 크기 막대 70. */
 (function(){
 "use strict";
-var K=window.SV,FXB="../assets/mage/fx/",SFB="../assets/mage/sfx/",V="?v=1221-tbl";
+var K=window.SV,FXB="../assets/mage/fx/",SFB="../assets/mage/sfx/",V="?v=1221-sfx3";
 var FX={},SF={},$=function(i){return document.getElementById(i);};
 var ELS=Object.keys(K.EL),fEl="";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -130,7 +130,7 @@ function stopAll(){Object.keys(playing).forEach(function(n){try{playing[n].pause
 $("fVol").addEventListener("input",function(){Object.keys(playing).forEach(function(n){playing[n].volume=vol();});});
 $("list").addEventListener("click",function(ev){var b=ev.target.closest("button[data-s]");if(!b)return;var n=b.getAttribute("data-s"),lp=b.hasAttribute("data-loop");
   if(lp&&playing[n]){playing[n].pause();delete playing[n];b.classList.remove("on");return;}
-  var a=new Audio(SFB+n+".mp3");a.volume=vol();
+  var a=new Audio(SFB+n+".mp3"+V);a.volume=vol();
   if(lp){a.loop=true;playing[n]=a;b.classList.add("on");}
   else{b.classList.add("on");a.addEventListener("ended",function(){b.classList.remove("on");});}
   a.play().catch(function(){b.classList.remove("on");});});
