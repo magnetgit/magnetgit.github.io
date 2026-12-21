@@ -14,7 +14,7 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   ev.push([o,"kick"],[o+2,"kick"],[o+1,"brush"],[o+3,"brush"]);for(var k=0;k<4;k++)ev.push([o+k+.5,"hat",0]);
   lead[b].forEach(function(n){ev.push([o+n[0],p?"vibe":"pluck",n[1],n[2]]);});
 }
-S.tracks.hills={bpm:132,len:64,vol:.26,ev:ev};
+S.tracks.hills={bpm:132,len:64,vol:.26,ev:ev,file:/[?&]noassets/.test(location.search)?null:"../assets/hills/bgm/hills.mp3?v=1221-hlb"};   /* 음원 파일(AI 작곡, 출처.md)을 못 받으면 위 합성 곡 */
 /* 날아오름(바람 휙), 착지(눈 사각), 부드러운 착지(맑은 딩), 부딪힘(낮은 퍽, 번쩍임 없음), 별사탕(톡), 코코아(따뜻한 화음), 강화 고름, 배달 끝 */
 S.def("hlhop",function(k){k.noise(k.t,"bandpass",900,2600,1.1,.12,.22);});
 S.def("hlland",function(k){k.noise(k.t,"lowpass",1800,600,1,.14,.1);});
