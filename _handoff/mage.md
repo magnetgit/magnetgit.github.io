@@ -189,3 +189,11 @@
 - **강 배치 (게임 스레드, 2026-12-21)**: engine `TRK` 에 river·riverbend. 호박밭(map 0)은 맵 한쪽 끝에서 반대쪽까지 강 한 줄(조각 11개 이상, 이음매마다 riverbend, 이음매 꺾임 ±0.28), 건물 자리·가운데·표지물은 비켜 감. 다리 4개(bridge, 배율 1.25)를 맵 안쪽 조각에 직각으로. 연못은 꾸밈용 작은 것 2개(다리 없음). 물은 걷는 것 못 들어감, 다리로만 건넘(시험: 다리 4개 모두 건넘, 다리 없는 강·이음매는 새지 않음).
 - 다리 위 높이: `SV.deckH(map,x,y)` = 0.28 × 다리 배율. view.js 가 고양이·걷는 몹·탄을 그만큼 올려 그림. 다른 지형지물은 `free()` 에서 다리 위에도 놓이지 않음.
 - 걷는 몹 다리 찾기(engine foeMove): 목표까지 선분이 물을 지나면(segWet) 가장 짧은 다리 두 끝(bridgeVia)을 차례로 감, 0.5초마다 다시 봄, 다리에서 밀려 떨어지면 다시. 시험(/tmp 스크립트): 강 건너 20마리 중 19~20마리가 10~20초 안에 다리로 건너옴(호박밭 강·숲 시냇물). 나는 몹은 그대로 넘어감.
+
+## 정식 공개 (2026-12-21 17시 KST, 수한님 카드 승인 "공개 + 기록 SQL 둘 다")
+- `_sql/mage/g3-22-mage-records.sql` 운영 적용(Supabase 커넥터). 확인: 업적 14·395P, 상점 mgrobe 8·mgtrail 8, 칭호 2, g3mg_claim·g3mg_best_board, 체크 조건·g3_practice_add·stat_bump2·wrap_g3·mage_run_end 모두 mage 들어감.
+- 루트 `mage/`(pv3 복사, fx-table.html 은 미리보기에만), `assets/mage/` 복사, `G3PREVIEW=""`, 게임 파일 ?v `…-live`.
+- 루트 g3kit 등록 줄: acct.js(GN·URL_·RECG·ACHG·GN2·G3G·MAXG·UGN·OGN·USEG), wrap.js(GN·GE·GBG), deco.js ACH + deco.css 칭호 2줄, news.js GAMES, theme3d.js PROF, how.js D.mage. 루트 모든 페이지 해당 g3kit ?v = `1221-mg-live`(gpu·loungeth 안 theme3d ?v 도).
+- 첫 화면 카드(NEW 2026-12-21), 공유 문구 "· 견습 마법사의 할로윈 밤", 21종. news.json 루트·pv3 맨 위 한 줄, pv3 news.js?v 1221-mgn.
+- 공개 판 시험: 혼자 한 판(PC)·3명 함께 끝까지 오류 없음. zz 시험 계정 2개로 실서버(?srv): 기록 g3_practice 저장, 업적 mg_first·mg_dawn1·mg_long 받음.
+- 이후 고치는 것은 pv3 먼저 → 루트 같은 내용, ?v 둘 다(루트 -live).
