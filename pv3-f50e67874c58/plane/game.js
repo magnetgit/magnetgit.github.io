@@ -2,7 +2,7 @@
    - 혼자 하는 게임. 새 판은 늘 동체부터. 그 판 안에서 터질 때마다 부품이 하나씩 붙고, 네 번째 비행부터 완성 비행기. 그 뒤로는 더 강해지지 않음.
    - 첫 화면에서 출발하거나 완주한 뒤 다시 하면 새 판. 부품은 저장하지 않고 최고 기록만 이 기기에 남음.
    - 현관문을 나가면 끊김 없이 집 밖으로 이어짐(내구도가 다시 참). 어디서 터져도 다락방에서 다시 출발.
-   - 시험판: 서버 기록·업적·상점 구매·함께 하기는 아직 없음. */
+   - 아직 없는 것: 서버 기록·업적·상점 구매, 함께 하기. 상점 색은 칠해 보기만 되고 비행에는 기본 색을 씀. */
 (function(){
 "use strict";
 var N=window.G3NET,Q=N.Q,me=N.cid(),PL=window.PL,V=window.PLV,SND=window.G3SND,M=window.PLMAP,DBG=Q.has("debug");
@@ -15,8 +15,8 @@ function say(t){var m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(msgT)
 function toast(t){var e=$("toast");e.textContent=t;e.className="on";clearTimeout(toastT);toastT=setTimeout(function(){e.className="";},2400);}
 function pop(t,c){var e=$("pop");e.textContent=t;e.className="on "+(c||"");clearTimeout(e._t);e._t=setTimeout(function(){e.className="";},900);}
 function show(id){["home","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");if(id!=="play")document.body.classList.remove("flying");}
-var COURSE=M.build(),sv={parts:0,best:+store("pl-best")||0,runs:+store("pl-runs")||0,done:+store("pl-done")||0,paint:store("pl-paint")||"classic",inv:store("pl-inv")==="1"};
-function save(){store("pl-best",String(sv.best));store("pl-runs",String(sv.runs));store("pl-done",String(sv.done));store("pl-paint",sv.paint);store("pl-inv",sv.inv?"1":"0");}
+var COURSE=M.build(),sv={parts:0,best:+store("pl-best")||0,runs:+store("pl-runs")||0,done:+store("pl-done")||0,paint:"classic",inv:store("pl-inv")==="1"};
+function save(){store("pl-best",String(sv.best));store("pl-runs",String(sv.runs));store("pl-done",String(sv.done));store("pl-inv",sv.inv?"1":"0");}
 var R=null,acc=0,phase="home",boomAt=0,t0=0,paused=false,propT=0,bonP=0,scrT=0,flT=0,best0=0;
 var touch=matchMedia&&matchMedia("(pointer: coarse)").matches;
 
@@ -162,9 +162,9 @@ $("mBtns").addEventListener("click",function(e){var i=e.target.id;
   else if(i==="mQuit")home();});
 $("mBody").addEventListener("change",function(e){if(e.target.id==="oInv"){sv.inv=e.target.checked;save();}});
 on("bQuit",function(){if(phase==="fly"){paused=true;clearIn();modal("그만할까요?",'<p>지금 비행은 여기서 끝나요.</p>','<button class="btn pri" id="mClose">계속 날기</button><button class="btn ghost" id="mQuit">나가기</button>');}else home();});
-on("bRec",function(){modal("다락방 비행기 기록",'<table class="sheet"><tbody><tr><td>가장 멀리</td><td class="big">'+(sv.best?sv.best.toLocaleString()+"m":"-")+'</td></tr><tr><td>비행 횟수</td><td class="num">'+sv.runs+'</td></tr><tr><td>완주</td><td class="num">'+sv.done+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">시험판이라 이 기기에만 남아요. 순위와 업적은 준비 중이에요.</p>','<button class="btn" id="mClose">닫기</button>');});
+on("bRec",function(){modal("다락방 비행기 기록",'<table class="sheet"><tbody><tr><td>가장 멀리</td><td class="big">'+(sv.best?sv.best.toLocaleString()+"m":"-")+'</td></tr><tr><td>비행 횟수</td><td class="num">'+sv.runs+'</td></tr><tr><td>완주</td><td class="num">'+sv.done+'</td></tr></tbody></table><p class="dim" style="margin-top:8px">기록은 이 기기에만 남아요. 순위와 업적은 준비 중이에요.</p>','<button class="btn" id="mClose">닫기</button>');});
 function lookPaint(){$("lkList").innerHTML=Object.keys(V.PAINT).map(function(k){var p=V.PAINT[k];return '<button data-k="'+k+'"'+(sv.paint===k?' class="on"':'')+'><i style="background:linear-gradient(120deg,'+p[1]+' 0 45%,'+p[2]+' 45% 72%,'+p[3]+' 72%)"></i>'+p[0]+'</button>';}).join("");}
-on("bLook",function(){show("look");V.look();lookPaint();});on("lkBack",function(){V.demo();show("home");});
+on("bLook",function(){show("look");V.look();lookPaint();});on("lkBack",function(){V.paint(sv.paint="classic");V.demo();show("home");});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;sv.paint=b.dataset.k;save();V.paint(sv.paint);SND.sfx("click");lookPaint();});
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 function sndNext(){SND.setMode(SND.mode()+1);sndLabel();SND.sfx("click");}on("bSnd",sndNext);on("bSnd0",sndNext);
