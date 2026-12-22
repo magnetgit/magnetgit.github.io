@@ -8,7 +8,9 @@
 #g3wrap .wprog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.25)}
 #g3wrap .wprog i.on{background:#f0c86e}
 #g3wrap .wx{border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px}
-#g3wrap .wslide{flex:1;min-height:0;overflow:auto;padding:22px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;cursor:pointer;user-select:none}
+#g3wrap .wslide{flex:1;min-height:0;overflow:auto;padding:22px 26px;display:flex;flex-direction:column;gap:12px;text-align:center;cursor:pointer;user-select:none}
+/* 가운데 두되, 내용이 길면 맨 위부터 보이고 굴려 볼 수 있게(justify-content:center 는 위쪽이 잘림) */
+#g3wrap .wslide>*{flex:none}#g3wrap .wslide>:first-child{margin-top:auto}#g3wrap .wslide>:last-child{margin-bottom:auto}
 #g3wrap .wslide>*{animation:g3wIn .5s both}
 #g3wrap .wslide>*:nth-child(2){animation-delay:.08s}#g3wrap .wslide>*:nth-child(3){animation-delay:.16s}#g3wrap .wslide>*:nth-child(4){animation-delay:.24s}#g3wrap .wslide>*:nth-child(5){animation-delay:.32s}
 @keyframes g3wIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -17,7 +19,7 @@
 #g3wrap h2{font-weight:800;font-size:clamp(30px,8vw,40px);line-height:1.15;margin:0;color:#fff}
 #g3wrap .wbig{font-weight:800;font-size:clamp(52px,16vw,76px);line-height:1;color:#ffe08a;text-shadow:0 4px 18px rgba(240,200,110,.35)}
 #g3wrap .wname{font-size:clamp(24px,7vw,32px);font-weight:800;color:#fff}
-#g3wrap .wsub{font-size:15px;color:#e9dfc4;line-height:1.6;margin:0}
+#g3wrap .wsub{word-break:keep-all;font-size:15px;color:#e9dfc4;line-height:1.6;margin:0}
 #g3wrap .wsub b{color:#ffe08a}
 #g3wrap .wlist{list-style:none;margin:6px auto 0;padding:0;display:flex;flex-direction:column;gap:8px;width:min(300px,100%)}
 #g3wrap .wlist li{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700}
@@ -36,3 +38,15 @@
 #g3wrap .wdots{flex:1;text-align:center;font-size:12.5px;color:#e9dfc4;font-variant-numeric:tabular-nums}
 #g3wrap .wemoji{font-size:54px;line-height:1}
 #g3wrap .wname .ttl{font-size:14px;vertical-align:middle}
+/* 인기 게임 순위 막대 · 게임이 많을 때 세 칸 표 */
+#g3wrap .wrank{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+#g3wrap .wrank li{position:relative;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.07);font-weight:700;font-size:14.5px}
+#g3wrap .wrank i{position:absolute;left:0;top:0;bottom:0;background:rgba(240,200,110,.24)}
+#g3wrap .wrank span{position:relative;z-index:1}
+#g3wrap .wrank .r{width:20px;color:#f0c86e;text-align:left}
+#g3wrap .wrank .n{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#g3wrap .wrank .v{color:#ffe08a;font-variant-numeric:tabular-nums}
+#g3wrap .wgrid.many{grid-template-columns:repeat(3,1fr);gap:5px}
+#g3wrap .wgrid.many div{padding:3px 4px 4px}
+#g3wrap .wgrid.many b{font-size:16.5px}
+#g3wrap .wgrid.many span{font-size:11.5px;word-break:keep-all}
