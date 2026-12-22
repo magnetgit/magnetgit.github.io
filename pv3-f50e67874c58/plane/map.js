@@ -129,17 +129,27 @@ function boxes(it,room){
   });
   return o;
 }
+/* 부딪히면 밀리거나 넘어지는 물건의 무게(비행기는 1.2~2.8). 여기 없는 것은 붙박이. LOW = 무게 중심이 낮은 정도 */
+var MASS={ball:.8,kettle:1.4,books:2.4,blocks:1.6,box:2,chair:3.6,lamp:3,fan:3.6,plant:6,coat:4.5,trunk:7,bin:4},LOW={lamp:.3,plant:.32,coat:.36,fan:.34,chair:.42};
+function body(S,it){
+  var a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];it.b.forEach(function(q){[["x","w"],["y","h"],["z","d"]].forEach(function(k,i){a[i]=Math.min(a[i],q[k[0]]-q[k[1]]);b[i]=Math.max(b[i],q[k[0]]+q[k[1]]);});});
+  it.mass=MASS[it.k];it.cx=(a[0]+b[0])/2;it.cz=(a[2]+b[2])/2;it.hx=(b[0]-a[0])/2;it.hz=(b[2]-a[2])/2;it.hy=(b[1]-a[1])/2;it.top=b[1];it.bot=a[1];it.cy=a[1]+(b[1]-a[1])*(LOW[it.k]||.46);
+}
 function roomAt(S,z){for(var i=0;i<S.rooms.length;i++)if(z<S.rooms[i].z1)return S.rooms[i];return S.rooms[S.rooms.length-1];}
 function build(n){
-  var S=n===2?stage2():stage1();S.i=n===2?2:1;S.bx=[];S.dyn=[];
-  S.it.forEach(function(it){
+  var S=n===2?stage2():stage1();S.i=n===2?2:1;S.bx=[];S.dyn=[];S.mv=[];S.mgrid={};
+  S.it.forEach(function(it,id){
+    it.id=id;
     var rm=roomAt(S,it.z),base=S.i===1&&it.z<LIP&&it.k!=="beam"?44.9:S.floor(it.z);
     it.by=it.y!=null&&!(HANG[it.k])?base+it.y:HANG[it.k]?(it.y!=null?base+it.y:base+(S.i===1&&it.z<92?66-base:rm.c)-(it.hy||0)):base;
     if((it.k==="beam"||it.k==="rope")&&it.y!=null)it.by=base+it.y;
     if(it.k==="cabinet")it.by=base+rm.c-3;
     it.b=boxes(it);
     if(it.m){var r=0;it.b.forEach(function(b){r=Math.max(r,Math.abs(b.z)+b.d);});it.rz=r;S.dyn.push(it);}
-    else it.b.forEach(function(b){S.bx.push({x:it.x+b.x,y:it.by+b.y,z:it.z+b.z,w:b.w,h:b.h,d:b.d,s:b.s,k:it.k});});
+    if(MASS[it.k])body(S,it);
+    if(it.m)return;
+    if(it.mass){S.mv.push(it);for(var c=Math.floor((it.z+it.cz-it.hz-4)/10);c<=Math.floor((it.z+it.cz+it.hz+4)/10);c++)(S.mgrid[c]||(S.mgrid[c]=[])).push(it);}
+    else it.b.forEach(function(b){S.bx.push({x:it.x+b.x,y:it.by+b.y,z:it.z+b.z,w:b.w,h:b.h,d:b.d,s:b.s,k:it.k,it:HANG[it.k]&&it.k!=="cabinet"?it:null});});
   });
   /* 방 사이 벽(문틀) */
   S.doors.forEach(function(d){
@@ -154,5 +164,5 @@ function build(n){
 }
 /* 움직이는 가구가 t 초에 있는 자리(더할 값) */
 function off(it,t){var m=it.m,a=(t/m.T+(m.ph||0))*Math.PI*2;return [m.ax?Math.sin(a)*m.ax:m.wx?Math.sin(a)*m.wx:0,m.by?Math.abs(Math.sin(a))*m.by:0,m.wx?Math.cos(a):0];}
-root.PLMAP={PR:PR,HANG:HANG,build:build,roomAt:roomAt,off:off,rot:rot,LIP:LIP,STEPS:STEPS,ST_TOP:ST_TOP,ST_END:ST_END};
+root.PLMAP={PR:PR,MASS:MASS,HANG:HANG,build:build,roomAt:roomAt,off:off,rot:rot,LIP:LIP,STEPS:STEPS,ST_TOP:ST_TOP,ST_END:ST_END};
 })(typeof window!=="undefined"?window:globalThis);

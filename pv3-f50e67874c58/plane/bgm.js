@@ -9,7 +9,9 @@ for(var p=0;p<2;p++)for(var b=0;b<8;b++){
   var o=(p*8+b)*4;ev.push([o,"bass",root[b],1.4],[o+2,"bass",root[b]+7,1]);ch[b].forEach(function(n,i){ev.push([o+1+i*.04,"pluck",n-12,.5],[o+3+i*.04,"pluck",n-12,.5]);});ev.push([o,"pad",ch[b][0]-12,4],[o,"pad",ch[b][2]-12,4]);
   ev.push([o+1,"brush"],[o+3,"brush"],[o,"kick"],[o+2.5,"hat",0]);lead[b].forEach(function(n){ev.push([o+n[0],p?"vibe":"pluck",n[1],n[2]]);});
 }
-S.tracks.plane={bpm:112,len:64,vol:.24,ev:ev};
+/* 음원 파일이 있으면 파일(집 안 house, 집 밖 outside), 없으면 위 합성 곡 */
+var A=window.PLAST||{},no=/[?&]noassets/.test(location.search);
+[["plane","house"],["planeout","outside"]].forEach(function(p){S.tracks[p[0]]={bpm:112,len:64,vol:.24,ev:ev,file:!no&&(A.bgm||[]).indexOf(p[1])>=0?A.base+"bgm/"+p[1]+".mp3?v="+A.v:null};});
 S.def("plslide",function(k){k.noise(k.t,"bandpass",500,1500,.8,1.3,.16,.2);});
 S.def("pllaunch",function(k){k.noise(k.t,"bandpass",600,2400,1,.4,.24,.08);k.tone(k.t,"triangle",k.hz(67),k.hz(79),.3,.08);});
 S.def("plhit",function(k){k.tone(k.t,"triangle",210,90,.14,.3);k.noise(k.t,"lowpass",1500,400,1,.12,.24);});
