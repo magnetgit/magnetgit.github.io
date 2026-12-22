@@ -1,4 +1,4 @@
-/* 연말 결산: 라운지 요트 다이스에 있던 결산(wrap / wrap_more)과 새 3D 게임 결산(wrap_g3)을 한 번에 보여 줍니다.
+/* 연말 결산: 라운지 요트 다이스에 있던 결산(wrap / wrap_more)과 새 3D 게임 결산(wrap_g3), 인기 게임 순위(wrap_top)를 한 번에 보여 줍니다.
    12월 20일 ~ 1월 15일에는 첫 화면에서 기기마다 한 해에 한 번 저절로 열리고, 첫 화면 위쪽 버튼으로 언제든 다시 볼 수 있어요.
    ?wrap=2026 으로 아무 때나 열어 볼 수 있어요. 숫자는 그때그때 서버가 셉니다. 번쩍이는 효과는 없습니다. */
 (function(){
@@ -7,6 +7,10 @@ var N=window.G3NET,W={yr:0,i:0,S:[],seq:0},ov=null,btn=null;
 var DOW=["일","월","화","수","목","금","토"],GN={bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",plane:"다락방 비행기",blackjack:"블랙잭",holdem:"텍사스 홀덤",mage:"견습 냥법사"},
     GE={bowling:"🎳",golf:"⛳",pool:"🎱",carom:"🔴",ludo:"🎲",darts:"🎯",yut:"🪵",hockey:"🏒",tabletennis:"🏓",freecell:"🃏",spider:"🕸️",klondike:"♦️",crossword:"✏️",mines:"🚩",omok:"⚫",alkkagi:"⚫",curling:"🥌",quiz:"❓",hills:"🐧",plane:"🛩️",blackjack:"🂡",holdem:"♠️",mage:"🎃"},
     GBG={bowling:"linear-gradient(160deg,#3b2a6b,#120c26)",golf:"linear-gradient(160deg,#2f6b33,#0b230c)",pool:"linear-gradient(160deg,#1f7a52,#06261a)",carom:"linear-gradient(160deg,#2a62a8,#071a33)",ludo:"linear-gradient(160deg,#a93a2a,#2a0c08)",darts:"linear-gradient(160deg,#7a3b1f,#1f0d05)",yut:"linear-gradient(160deg,#c8452f,#2a120a)",hockey:"linear-gradient(160deg,#1f5f8a,#06121f)",tabletennis:"linear-gradient(160deg,#1f5fa8,#0a1626)",freecell:"linear-gradient(160deg,#2f7a4a,#08200f)",spider:"linear-gradient(160deg,#3b3f6b,#0b0c1f)",crossword:"linear-gradient(160deg,#1f6a5c,#0a2620)",klondike:"linear-gradient(160deg,#2f6b8a,#08161f)",mines:"linear-gradient(160deg,#4f8a3c,#14260c)",omok:"linear-gradient(160deg,#b98336,#2b1d14)",alkkagi:"linear-gradient(160deg,#a8743a,#2a1806)",curling:"linear-gradient(160deg,#2c6f8a,#06202b)",quiz:"linear-gradient(160deg,#3a3f9a,#0b1020)",hills:"linear-gradient(160deg,#4f86b8,#14223c)",plane:"linear-gradient(160deg,#c2553f,#2a120c)",blackjack:"linear-gradient(160deg,#1c7a55,#06261a)",holdem:"linear-gradient(160deg,#274f86,#0a1830)",mage:"linear-gradient(160deg,#5a2a8a,#140a24)"};
+/* 인기 순위(wrap_top)에는 3D 새 게임이 아닌 것도 나옴 */
+var TN={yacht:"요트 다이스",onecard:"원카드",rogue:"요트 로그라이크"},TE={yacht:"🎲",onecard:"🃏",rogue:"⛵"};
+function gname(k){return TN[k]||GN[k];}
+function gicon(k){return TE[k]||GE[k];}
 /* 받침 있으면 '이었어요', 없으면 '였어요' */
 function iera(w){var c=String(w||"").charCodeAt(String(w||"").length-1)-0xAC00;return c>=0&&c<11172&&c%28?"이":"여";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -17,12 +21,22 @@ function list(a,v){return a.length?'<ul class="wlist">'+a.map(function(t,i){retu
 function grid(cells){return '<div class="wgrid">'+cells.filter(Boolean).join("")+'</div>';}
 function cell(b,s,wide){return '<div'+(wide?' style="grid-column:span 2"':'')+'><b>'+b+'</b><span>'+s+'</span></div>';}
 
-function slides(w,x,g,uid){
+/* 인기 게임 순위: 1위는 크게, 2~10위는 막대로. 판 수가 같으면 같은 등수 */
+function topSlide(T){
+  var a=T[0],mx=a.n,rk=1,rows=T.slice(0,10).map(function(t,i){if(i&&t.n<T[i-1].n)rk=i+1;t.rk=rk;return t;});
+  return '<div class="we">올해의 인기 게임</div><div class="wemoji" style="font-size:42px">'+gicon(a.game)+'</div><div class="wname">'+gname(a.game)+'</div><p class="wsub">올해 <b>'+a.n+'판</b>으로 가장 많이 했어요.</p>'+
+    (rows.length>1?'<ul class="wrank">'+rows.slice(1).map(function(t){return '<li><span class="r">'+t.rk+'</span><span class="n">'+gicon(t.game)+" "+gname(t.game)+'</span><span class="v">'+t.n+'판</span><i style="width:'+Math.max(3,Math.round(t.n/mx*100))+'%"></i></li>';}).join("")+'</ul>':"")+
+    '<p class="wsub" style="font-size:12.5px;opacity:.8">혼자, 봇과, 사람끼리 끝까지 한 판을 모두 셌어요.</p>';
+}
+function slides(w,x,g,uid,top){
   var S=[];w=w||{};x=x||{};
-  var g3t=g&&g.total||0;
+  /* 순위가 있으면 새 3D 게임 장면의 판 수도 같은 숫자를 씀(손님이 한 판까지) */
+  var T=((top&&top.games)||[]).filter(function(t){return gname(t.game)&&t.n>0;}),TM={};T.forEach(function(t){TM[t.game]=t.n;});
+  var g3t=T.length?T.reduce(function(s,t){return s+(GN[t.game]?t.n:0);},0):g&&g.total||0;
   S.push({bg:"linear-gradient(160deg,#0f4a3f,#07241f)",h:'<div class="wemoji">🎲</div><div class="we">게임 라운지</div><h2 id="wrapHead">'+W.yr+' 결산</h2>'+
     '<p class="wsub">'+(w.games?'올해 우리는 요트 다이스를 온라인에서<br><b>'+w.games+'판</b> 함께 굴렸어요.':'올해 라운지에서 함께한 한 해를 돌아봐요.')+'</p>'+
     grid([cell(w.players||0,"요트를 함께한 사람"),cell(w.bot_games||0,"요트봇과 한 판"),w.yachts?cell(w.yachts+"번","올해 나온 요트",1):"",g3t?cell(g3t+"판","새 3D 게임에서 한 판",1):""])});
+  if(T.length)S.push({bg:"linear-gradient(160deg,#7a3f12,#241004)",h:topSlide(T)});
   var tw=w.top_wins||[];
   if(tw.length)S.push({bg:"linear-gradient(160deg,#5a3d0b,#1d1203)",h:'<div class="we">요트 챔피언</div><div class="wemoji">🏆</div><div class="wname">'+nm(tw[0].nm,tw[0].user_id)+'</div><div class="wbig">'+tw[0].w+'승</div><p class="wsub">'+tw[0].g+'판 중 <b>'+tw[0].w+'번</b> 1등을 했어요.</p>'+list(tw.slice(1),function(t){return t.w+"승";})});
   var tg=w.top_games||[];
@@ -39,12 +53,13 @@ function slides(w,x,g,uid){
   if(x.oc_games||x.oc_bot_games)S.push({bg:"linear-gradient(160deg,#7a1424,#240509)",h:'<div class="we">원카드</div><div class="wemoji">🃏</div>'+grid([cell((x.oc_games||0)+"판","온라인 원카드"),cell((x.oc_bot_games||0)+"판","원카드 봇전")])+
     (x.oc_king?'<p class="wsub">원카드 챔피언</p><div class="wname">'+nm(x.oc_king.nm,x.oc_king.user_id)+'</div><p class="wsub">'+x.oc_king.g+'판 중 <b>'+x.oc_king.w+'번</b> 1등</p>':"")});
   /* 새 3D 게임 */
-  var GS=(g&&g.games)||{},ks=Object.keys(GN).filter(function(k){var o=GS[k];return o&&(o.g||o.bot);});
+  var GS=(g&&g.games)||{},cnt=function(k){var o=GS[k];return T.length?TM[k]||0:o?o.g+o.bot:0;},
+    ks=Object.keys(GN).filter(cnt).sort(function(a,b){return cnt(b)-cnt(a);}),many=ks.length>8,fav=T.length?ks[0]:g&&g.fav&&g.fav.game;
   if(ks.length){
-    S.push({bg:"linear-gradient(160deg,#2a3f6b,#0a1226)",h:'<div class="we">새 3D 게임</div><div class="wemoji">✨</div><p class="wsub">올해 새로 문을 연 테이블에서<br><b>'+g3t+'판</b>을 했어요.</p>'+
-      grid(ks.map(function(k){var o=GS[k];return cell(GE[k]+" "+(o.g+o.bot)+"판",GN[k]+(o.g?" · 사람끼리 "+o.g:""));}))+
-      (g.fav?'<p class="wsub">가장 인기 있던 게임은 <b>'+GN[g.fav.game]+'</b>'+(iera(GN[g.fav.game])==="이"?"이었어요":"였어요")+'.</p>':"")});
-    ks.forEach(function(k){var o=GS[k];if(!o.king&&!o.top)return;
+    S.push({bg:"linear-gradient(160deg,#2a3f6b,#0a1226)",h:'<div class="we">새 3D 게임</div>'+(many?"":'<div class="wemoji">✨</div>')+'<p class="wsub">올해 새로 문을 연 테이블에서<br><b>'+g3t+'판</b>을 했어요.</p>'+
+      grid(ks.map(function(k){var o=GS[k]||{};return cell(GE[k]+" "+cnt(k)+"판",GN[k]+(o.g&&!many?" · 사람끼리 "+o.g:""));})).replace('class="wgrid"','class="wgrid'+(many?" many":"")+'"')+
+      (GN[fav]?'<p class="wsub">그중 가장 인기 있던 게임은 <b>'+GN[fav]+'</b>'+(iera(GN[fav])==="이"?"이었어요":"였어요")+'.</p>':"")});
+    ks.forEach(function(k){var o=GS[k];if(!o||!o.king&&!o.top)return;
       S.push({bg:GBG[k],h:'<div class="we">'+GN[k]+' 챔피언</div><div class="wemoji">'+GE[k]+'</div>'+
         (o.king?'<div class="wname">'+nm(o.king.nm,o.king.user_id)+'</div><div class="wbig">'+o.king.w+'승</div><p class="wsub">사람끼리 한 '+o.king.g+'판 중 <b>'+o.king.w+'번</b> 1등을 했어요.</p>':"")+
         (o.top&&(!o.king||o.top.user_id!==o.king.user_id)?'<p class="wsub">가장 많이 한 사람 · <b>'+nm(o.top.nm,o.top.user_id)+'</b> '+o.top.g+'판</p>':"")+
@@ -84,7 +99,7 @@ function build(){
 }
 function show(){
   var n=W.S.length;W.i=Math.max(0,Math.min(n-1,W.i));var s=W.S[W.i];
-  ov.querySelector(".wslide").innerHTML=s.h;ov.querySelector(".wbox").style.setProperty("--wbg",s.bg);
+  ov.querySelector(".wslide").innerHTML=s.h;ov.querySelector(".wslide").scrollTop=0;ov.querySelector(".wbox").style.setProperty("--wbg",s.bg);
   ov.querySelector(".wprog").innerHTML=W.S.map(function(_,k){return '<i class="'+(k<=W.i?"on":"")+'"></i>';}).join("");
   ov.querySelector(".wdots").textContent=(W.i+1)+" / "+n;ov.querySelector(".wprev").disabled=W.i===0;ov.querySelector(".wnext").textContent=W.i===n-1?"닫기":"다음";
 }
@@ -97,12 +112,12 @@ function open(yr){
   function q(c,n){return c.rpc(n,{yr:yr}).then(function(r){return r.error?null:r.data;},function(){return null;});}
   var uid=null;
   Promise.all([N.sb(),N.account?N.account().then(null,function(){return null;}):null]).then(function(a){var c=a[0];uid=a[1]&&a[1].uid||null;
-    return Promise.all([c.rpc("wrap",{yr:yr}).then(function(r){if(r.error)throw r.error;return r.data;}),q(c,"wrap_more"),q(c,"wrap_g3")]);
+    return Promise.all([c.rpc("wrap",{yr:yr}).then(function(r){if(r.error)throw r.error;return r.data;}),q(c,"wrap_more"),q(c,"wrap_g3"),q(c,"wrap_top")]);
   }).then(function(r){
     if(seq!==W.seq)return;var w=r[0]||{},x=r[1]||{},g=r[2];
     /* 이름에 칭호·닉네임 효과: 나오는 사람들 것을 먼저 한 번에 불러 둠 */
     var ids={};JSON.stringify([w,x,g],function(k,v){if((k==="user_id"||k==="ua"||k==="ub")&&typeof v==="string")ids[v]=1;return v;});if(uid)ids[uid]=1;
-    var D=window.G3DECO;return Promise.resolve(D&&D.prep?D.prep(Object.keys(ids)):0).then(function(){if(seq!==W.seq)return;W.S=slides(w,x,g,uid);show();});
+    var D=window.G3DECO;return Promise.resolve(D&&D.prep?D.prep(Object.keys(ids)):0).then(function(){if(seq!==W.seq)return;W.S=slides(w,x,g,uid,r[3]);show();});
   }).then(null,function(){if(seq===W.seq)msg("결산을 불러오지 못했어요.<br>기록 서버가 잠시 쉬고 있을 수 있어요. 잠시 후 다시 열어 주세요.");});
 }
 window.G3WRAP={
