@@ -52,7 +52,11 @@ var PR={
 var HANG={chandelier:1,pendant:1,curtain:1,sheet:1,towel:1,cabinet:1};
 /* 1스테이지 바닥 높이: 다락 널빤지(비탈) → 계단 → 평평 */
 var LIP=4,STEPS=11,ST_TOP=36,ST_END=92;
-function floor1(z){if(z<LIP)return 45-z*.25;if(z>=ST_END)return 0;var i=Math.floor((z-LIP)/((ST_END-LIP)/STEPS));return ST_TOP*(1-i/STEPS);}
+/* 다락 점프대: 곧은 내리막(기울기 RD0) → 끝 16 구간에서 둥글게 휘어 올라감(끝 기울기 RUP). 그림·미끄러짐·바닥이 모두 이 곡선 하나를 씀 */
+var RD0=.42,RUP=.28,RC=-12,RY=45.1;
+function rampY(z){var d=z-RC;return d<0?RY-RD0*d:RY-RD0*d+(RD0+RUP)/(2*(LIP-RC))*d*d;}
+function rampS(z){var d=z-RC;return d<0?-RD0:-RD0+(RD0+RUP)/(LIP-RC)*Math.min(d,LIP-RC);}
+function floor1(z){if(z<LIP)return rampY(z);if(z>=ST_END)return 0;var i=Math.floor((z-LIP)/((ST_END-LIP)/STEPS));return ST_TOP*(1-i/STEPS);}
 function flat(){return 0;}
 
 function stage1(){
@@ -164,5 +168,5 @@ function build(n){
 }
 /* 움직이는 가구가 t 초에 있는 자리(더할 값) */
 function off(it,t){var m=it.m,a=(t/m.T+(m.ph||0))*Math.PI*2;return [m.ax?Math.sin(a)*m.ax:m.wx?Math.sin(a)*m.wx:0,m.by?Math.abs(Math.sin(a))*m.by:0,m.wx?Math.cos(a):0];}
-root.PLMAP={PR:PR,MASS:MASS,HANG:HANG,build:build,roomAt:roomAt,off:off,rot:rot,LIP:LIP,STEPS:STEPS,ST_TOP:ST_TOP,ST_END:ST_END};
+root.PLMAP={PR:PR,MASS:MASS,HANG:HANG,build:build,roomAt:roomAt,off:off,rot:rot,rampY:rampY,rampS:rampS,LIP:LIP,STEPS:STEPS,ST_TOP:ST_TOP,ST_END:ST_END};
 })(typeof window!=="undefined"?window:globalThis);

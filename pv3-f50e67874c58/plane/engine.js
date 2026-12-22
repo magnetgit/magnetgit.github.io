@@ -10,13 +10,14 @@ var M=root.PLMAP,F=root.PLPHY,DT=1/60,G=14,HP=100,BMAX=100;
 var PARTS=[{k:"body",n:"동체"},{k:"tail",n:"미익",d:"이제 기수를 좌우, 위아래로 움직일 수 있어요."},{k:"prop",n:"프로펠러",d:"스스로 앞으로 밀고 나가요. 가속도 쓸 수 있어요."},{k:"wing",n:"주익",d:"완성! 떨어지지 않고 마음대로 날 수 있어요."}];
 /* m 무게, th 추력 가속, bo 가속 단추로 더하는 추력, cd 공기 저항, cn 몸통·미익이 받음각으로 받는 힘, st 바람개비 안정성(음수면 제멋대로 돎), ct 조종 힘, in 기본 받음각, sd 옆 조종 */
 var SP=[{m:1.2,th:0,bo:0,cd:.0125,cn:.012,st:-1.5,ct:2,in:0,sd:4},{m:1.5,th:0,bo:0,cd:.0042,cn:.026,st:38,ct:11,in:.05,sd:13},{m:2.2,th:9,bo:9,cd:.0155,cn:.021,st:38,ct:12,in:.2,sd:14},{m:2.8,th:9,bo:9,cd:.0178}];
+var PUSH=16;   /* 출발할 때 등을 떠미는 속도 */
 var CLM=.125,KI=1.5;   /* 완성 비행기: 낼 수 있는 가장 큰 양력(×속도²), 양력을 크게 낼 때 생기는 저항 */
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function newRun(stage,parts){
   var S=stage&&stage.bx?stage:M.build(stage||1),z=S.start;
-  return {S:S,n:parts|0,f:0,x:0,y:S.i===1?S.floor(z)+1:11,z:z,vx:0,vy:0,vz:S.i===1?0:20,yaw:0,pitch:S.i===1?-.24:0,roll:0,hp:HP,bo:BMAX,bon:0,mode:S.i===1?"ready":"fly",inv:0,still:0,best:0,hits:0,dead:0,clear:0,soft:0,pr:0,yr:0,rr:0,ld:1,ob:{},sw:{},ev:[]};
+  return {S:S,n:parts|0,f:0,x:0,y:S.i===1?S.floor(z)+1:11,z:z,vx:0,vy:0,vz:S.i===1?0:20,yaw:0,pitch:S.i===1?Math.atan(M.rampS(z)):0,roll:0,hp:HP,bo:BMAX,bon:0,mode:S.i===1?"ready":"fly",inv:0,still:0,best:0,hits:0,spd:0,dead:0,clear:0,soft:0,pr:0,yr:0,rr:0,ld:1,ob:{},sw:{},ev:[]};
 }
-function launch(R){if(R.mode!=="ready")return false;R.mode="slide";R.vz=7;R.ev.push(["slide"]);return true;}
+function launch(R){if(R.mode!=="ready")return false;R.mode="slide";R.spd=PUSH;R.vz=PUSH;R.ev.push(["slide"]);return true;}
 function hurt(R,d,kind,vn){R.hp-=d;R.hits++;R.ev.push([kind,vn,d]);if(R.hp<=0){R.hp=0;R.dead=R.f||1;R.mode="boom";burst(R);R.ev.push(["boom"]);}}
 /* 터지면 붙어 있던 부품이 저마다 떨어져 나감(동체, 미익, 프로펠러, 주익). 그 뒤는 phys.js 가 굴림 */
 var PCS=[[.45,.45,1.2,0,.9],[.6,.36,.25,1.04,.3],[.35,.35,.1,-1.27,.4],[1.42,.1,.34,-.0,.8]];
@@ -90,8 +91,10 @@ function step(R,ux,uy,b){
   ux=Math.round(clamp(ux||0,-1,1)*8)/8;uy=Math.round(clamp(uy||0,-1,1)*8)/8;
   var S=R.S,P=SP[R.n],t=++R.f*DT,V,fl;
   if(R.mode==="slide"){   /* 널빤지: 비탈을 따라 미끄러짐 */
-    R.vz+=(G*.7+P.th*.55)*DT;R.z+=R.vz*DT;R.y=S.floor(Math.min(R.z,M.LIP-.01))+1;R.vy=-R.vz*.25;
-    if(R.z>=M.LIP-.5){R.mode="fly";R.vy=-R.vz*.12;R.ev.push(["launch"]);}
+    /* 점프대 곡선을 따라: 중력의 비탈 성분 + 프로펠러 추력. 끝에서는 그 방향 그대로 날아오름 */
+    var a0=Math.atan(M.rampS(R.z));R.spd+=(-G*Math.sin(a0)+P.th*.55)*DT;R.z+=R.spd*Math.cos(a0)*DT;var a1=Math.atan(M.rampS(R.z));
+    R.y=S.floor(Math.min(R.z,M.LIP-.01))+1;R.vy=R.spd*Math.sin(a1);R.vz=R.spd*Math.cos(a1);R.pitch=a1;
+    if(R.z>=M.LIP-.5){R.mode="fly";R.ev.push(["launch"]);}
     return R;
   }
   /* 가속 */

@@ -154,12 +154,21 @@ function colMat(c){return MT["c"+c]||(MT["c"+c]=mat(c));}
 function each(it,f){var lg=it.k==="beam"||it.k==="rope"?(it.sx||1):1,k=it.s||1;M.PR[it.k].forEach(function(p){var a=M.rot(it.r,p[2],p[4]);f(p,a[0]*k,p[3]*k,a[1]*k,p[5]*lg*k,p[6]*k,p[7]*k,(it.r||0)*Math.PI/2);});}
 function box(g,c,x,y,z,w,h,d,cast){var o=new T.Mesh(G.b,typeof c==="string"?colMat(c):c);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=!!cast;g.add(o);return o;}
 function plateAt(g,k,w,h,s,x,y,z,rx,ry){var o=plate(w,h,k,s);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,0);g.add(o);kill.push(o.geometry);return o;}
+/* 점프대: map.js 의 곡선 그대로 윗판과 두께를 만듦 */
+function ramp(g){
+  var n=40,z0=-44,z1=M.LIP,o=plateAt(g,"wood",9,48,14,0,0,0,0,0),u=o.geometry,p,uv,sh=new T.Shape(),i,z;u.dispose();kill.pop();
+  u=new T.PlaneGeometry(9,48,1,n);p=u.attributes.position;uv=u.attributes.uv;
+  for(i=0;i<p.count;i++){z=z1-(z1-z0)*Math.floor(i/2)/n;p.setXYZ(i,i%2?4.5:-4.5,M.rampY(z),-z);uv.setXY(i,(i%2)*9/14,z/14);}
+  u.computeVertexNormals();o.geometry=u;kill.push(u);
+  sh.moveTo(-z0,M.rampY(z0)-.06);for(i=1;i<=n;i++){z=z0+(z1-z0)*i/n;sh.lineTo(-z,M.rampY(z)-.06);}for(i=n;i>=0;i--){z=z0+(z1-z0)*i/n;sh.lineTo(-z,M.rampY(z)-1.1);}
+  var e=new T.ExtrudeGeometry(sh,{depth:9.6,bevelEnabled:false}),m=new T.Mesh(e,colMat("#8f6540"));m.rotation.y=-Math.PI/2;m.position.x=4.8;m.castShadow=m.receiveShadow=true;g.add(m);kill.push(e);
+  [[-4,2.4],[4,2.4],[-4,-14],[4,-14]].forEach(function(a){var h=M.rampY(a[1])-1;box(g,"#7a5434",a[0],h-7,-a[1],.9,14,.9,1);});
+}
 function buildRoom(S,r){
   var g=r.g,L=r.z1-r.z0,zc=-(r.z0+r.z1)/2,i,z;
   if(S.i===1&&r.z1<=92){
     if(r.z0<0){   /* 다락: 비탈 널빤지 */
-      var len=Math.hypot(48,12),o=plateAt(g,"wood",9,len,14,0,51,20,0,0);o.rotation.set(-Math.PI/2+Math.atan(.25),0,0);o.position.set(0,45-(-20)*.25,20);
-      box(g,"#8f6540",0,49.3,20,9.6,1,len,1).rotation.x=Math.atan(.25);plateAt(g,"attic",30,40,16,0,46,44,0,0);
+      ramp(g);plateAt(g,"attic",30,40,16,0,46,44,0,0);
       [[-11],[10.8]].forEach(function(a){box(g,"#a9784a",a[0],44.2,20,9,1.4,48);});
       
     }else{for(i=0;i<M.STEPS;i++){var d=(92-4)/M.STEPS,y=M.ST_TOP*(1-i/M.STEPS);box(g,i%2?"#c89a68":"#bf8f5d",0,y/2,-(4+d*(i+.5)),30,y,d,1);box(g,"#d8604c",0,y+.04,-(4+d*(i+.5)),12,.12,d);}}
