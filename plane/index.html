@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>다락방 비행기 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob-live">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
+<link rel="stylesheet" href="plane.css?v=1222-pl-live">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>다락방 비행기</h1>
+    <p class="sub">다락방 널빤지에서 미끄러져 거대한 집 안을 날아가요. 처음엔 날개도 없는 동체뿐이지만, 부딪혀 터질 때마다 부품이 하나씩 붙어요. 가구를 피해 현관문을 나가면 마당과 골목, 놀이터까지 쭉 이어져요. 혼자 하는 게임이에요.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">기록</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기</button>
+    <p id="homeNote" class="dim"></p>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div id="tap"></div>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode">다락방 비행기</span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hMe"><div class="dist"><span id="hDist">0</span><small>m</small></div><div class="hpw"><span>내구도</span><div class="hp"><i id="hHp"></i></div></div></div>
+    <div id="hMap"><div id="hRooms"></div><i id="hBest" title="내 최고"></i><b id="hPos"></b></div>
+  </header>
+  <div id="stick" hidden><i></i></div>
+  <div id="pop"></div>
+  <div id="toast"></div>
+  <div id="card" hidden></div>
+  <footer id="foot"><div id="fTurn"></div></footer>
+  <button id="bBoost" hidden><span>가속</span><i><b id="hBo"></b></i></button>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal">개발중... 기다려주세요</span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="paint" class="on">비행기 색</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">지금은 칠해 보기만 돼요. 겉모습만 바뀌고 성능은 같아요</span></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="map.js?v=1222-pl-live"></script>
+<script src="list.js?v=1222-pl-live"></script>
+<script src="phys.js?v=1222-pl-live"></script>
+<script src="hunt.js?v=1222-pl-live"></script>
+<script src="engine.js?v=1222-pl-live"></script>
+<script src="../g3kit/net.js?v=1218-nofind-live"></script>
+<script src="../g3kit/pvgate.js?v=1222-noshare-live"></script>
+<script src="../g3kit/nick.js?v=1218-qm-live"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
+<script src="bgm.js?v=1222-pl-live"></script>
+<script src="../g3kit/stickers.js?v=1208-0252"></script>
+<script src="../g3kit/deco.js?v=1221-mg-live"></script>
+<script src="../g3kit/chat.js?v=1218-inv-live"></script>
+<script src="../g3kit/gpu.js?v=1222-pl-live"></script>
+<script src="look.js?v=1222-pl-live"></script>
+<script src="view.js?v=1222-pl-live"></script>
+<script src="game.js?v=1222-pl-live"></script>
+<script src="../g3kit/acct.js?v=1222-pl-live"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"plane",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1222-pl-live"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"plane"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1222-pl-live"></script>
+</body>
+</html>

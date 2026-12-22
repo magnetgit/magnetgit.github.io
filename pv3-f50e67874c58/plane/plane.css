@@ -71,3 +71,4 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #mBtns .btn{white-space:nowrap}
 
 #card:not([hidden])~#bBoost{visibility:hidden}
+#lkBal{word-break:keep-all}
