@@ -192,7 +192,7 @@ function recTable(gr){
 var MYT=[["rec","전적"],["ach","업적"],["att","출석"],["set","설정"]];
 var TTSV={basic:{n:"기본",p:1,r:1},low:{n:"낮고 굵은 목소리",p:.6,r:.95,g:"m"},high:{n:"높고 맑은 목소리",p:1.45,r:1.05,g:"f"},fast:{n:"빠른 말투",p:1.05,r:1.45},slow:{n:"느긋한 말투",p:.95,r:.78},
   anchor:{n:"아나운서",p:1,r:1.12,g:"f"},kid:{n:"아이",p:1.9,r:1.15,g:"f"},grandpa:{n:"할아버지",p:.45,r:.8,g:"m"},robot:{n:"로봇",p:.1,r:1.05}};
-var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구"],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],["spider","스파이더"],["klondike","클론다이크"],["crossword","십자말풀이"],["mines","지뢰찾기 대전"],["omok","오목"],["alkkagi","알까기"],["curling","컬링"],["quiz","퀴즈쇼"],["hills","눈썰매 배달"],["mage","견습 냥법사"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭"],["holdem","홀덤"]];
+var ACHG=[["yacht","요트 다이스"],["onecard","원카드"],["darts","다트"],["bowling","볼링"],["golf","골프"],["pool","포켓볼"],["carom","3구·4구"],["ludo","루도"],["yut","윷놀이"],["hockey","에어하키"],["tabletennis","탁구"],["freecell","프리셀"],["spider","스파이더"],["klondike","클론다이크"],["crossword","십자말풀이"],["mines","지뢰찾기 대전"],["omok","오목"],["alkkagi","알까기"],["curling","컬링"],["quiz","퀴즈쇼"],["hills","눈썰매 배달"],["mage","견습 냥법사"],["rogue","요트 로그라이크"],["raid","주사위 원정대"],["blackjack","블랙잭",1],["holdem","홀덤",1]];
 var MY={ach:null};
 function myTabs(b){
   var t=b.querySelector("[data-mytabs]");if(!t)return;
@@ -208,7 +208,7 @@ function myAch(p){
     if(r[0].error||r[1].error)throw 0;var all=r[0].data||[],got={};(r[1].data||[]).forEach(function(x){got[x.ach_id]=x.at;});
     var tot=all.filter(function(a){return got[a.id];}).length;
     var h='<div class="g3aQh"><b>업적 '+tot+' / '+all.length+'</b><small class="dim">게임을 누르면 목록이 열려요</small></div>';
-    ACHG.forEach(function(g){var L=all.filter(function(a){return a.game===g[0];});if(!L.length)return;var n=L.filter(function(a){return got[a.id];}).length;
+    ACHG.forEach(function(g){var L=all.filter(function(a){return a.game===g[0];});if(!L.length)return;var n=L.filter(function(a){return got[a.id];}).length;if(g[2]&&!n)return;   /* 1 = 닫은 게임: 받은 업적이 있을 때만 */
       h+='<details class="g3myA"><summary><b>'+g[1]+'</b><span class="g3myAn">'+n+' / '+L.length+'</span><i class="g3myAb"><i style="width:'+Math.round(n*100/L.length)+'%"></i></i></summary><ul class="g3myAL">'+L.map(function(a){var on=!!got[a.id],sec=a.hidden&&!on;
         return '<li class="'+(on?"on":"")+'"><span class="g3myAi" aria-hidden="true">'+(on?"🏆":sec?"❔":"🔒")+'</span><span class="g3myAt"><b>'+(sec?"???":esc(a.name))+'</b><small>'+(sec?"히든 업적 · 조건은 달성하면 공개돼요":esc(a.descr||""))+'</small></span><span class="g3myAp">'+(on?dt(got[a.id]):"+"+(+a.points||0)+"P")+'</span></li>';}).join("")+'</ul></details>';});
     p.innerHTML=h;

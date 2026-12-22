@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,noai,noimageai">
-<title>블랙잭 · 게임 라운지</title>
+<title>블랙잭 · 잠시 닫았습니다</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob">
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
@@ -12,8 +12,14 @@
 <link rel="stylesheet" href="../onecard/nk.css?v=1214-hktt">
 <link rel="stylesheet" href="../onecard/onecard.css?v=1213-rep">
 <link rel="stylesheet" href="../tablekit/table.css?v=1217-tbl">
+<style>/* 닫아 둔 동안 보이는 안내(tablekit/closed.js 가 걷음). 모양은 예전 닫힘 화면 그대로 */
+body.closed>*:not(#closed){visibility:hidden!important}
+#closed{box-sizing:border-box;padding:24px;position:fixed;inset:0;z-index:2147483647;overflow:auto;display:flex;background:#f3efe6;color:#1f2328;font:16px/1.7 system-ui,-apple-system,"Malgun Gothic",sans-serif;text-align:center;user-select:text}
+#closed main{box-sizing:content-box;max-width:420px;margin:auto;padding:28px 24px;background:#fffdf8;border:1px solid #d9cdb4;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+#closed h1{display:block;text-align:center;letter-spacing:normal;line-height:1.7;font-size:22px;margin:0 0 10px;color:inherit;font-weight:700}#closed p{margin:8px 0;color:#4a4f57}#closed a.btn{display:inline-block;width:auto;margin-top:16px;padding:12px 22px;border:0;border-radius:12px;background:#c0392b;color:#fff;font:700 16px/1.7 system-ui,-apple-system,"Malgun Gothic",sans-serif;text-decoration:none}</style>
 </head>
-<body>
+<body class="closed" data-name="블랙잭">
+<div id="closed"><main><h1>블랙잭은(는) 잠시 닫았습니다</h1><p>확인할 것이 있어 당분간 쉬어 가요.</p><p>모아 둔 포인트와 꾸미기, 전적은 그대로 남아 있어요.</p><a class="btn" href="/yacht-dice/">요트 다이스 라운지로 가기</a></main></div>
 <canvas id="cv"></canvas>
 
 <section id="home" class="scr">
@@ -89,13 +95,14 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1216-2100";</script>
+<script>window.G3PREVIEW="1216-2100";window.G3NOSHARE=true;</script>
 <script src="engine.js?v=1217-tbl"></script>
 <script src="../onecard/cards.js?v=1217-cdshare"></script>
 <script src="../g3kit/cardlook.js?v=1217-cdshare"></script>
 <script src="../onecard/seal.js?v=1208-1330"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
-<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/pvgate.js?v=1222-noshare"></script>
+<script src="../tablekit/closed.js?v=1222-close"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
 <script src="../g3kit/snd.js?v=1216-vol"></script>
 <script src="../tablekit/sfx.js?v=1217-tbl"></script>
@@ -104,7 +111,7 @@
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/report.js?v=1213-rep"></script>
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
-<script src="../g3kit/acct.js?v=1222-pl"></script>
+<script src="../g3kit/acct.js?v=1222-close"></script>
 <script src="../g3kit/gpu.js?v=1222-pl"></script>
 <script src="../tablekit/view.js?v=1217-tbl"></script>
 <script src="../tablekit/tgame.js?v=1217-rl-cd"></script>
