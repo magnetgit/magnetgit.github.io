@@ -20,7 +20,7 @@ var R=null,acc=0,phase="home",boomAt=0,stageNo=1,t0=0,paused=false,propT=0,bonP=
 var touch=matchMedia&&matchMedia("(pointer: coarse)").matches;
 
 /* ── 소리: 파일(assets/plane/sfx)이 있으면 파일, 없으면 bgm.js 의 합성음. 프로펠러는 0.1~1.1초를 되풀이하고 속도에 따라 높낮이가 바뀜 ── */
-var AST=window.PLAST||{},SF={plslide:"slide",pllaunch:"launch",plhit1:"hit1",plhit:"hit2",plhit2:"hit3",plsoft:"soft",plboom:"boom",plpart:"part",plboost:"boost",pldoor:"door",plgoal:"goal",plscrape:"scrape"},SB={plhit1:"plhit",plgoal:"pldoor",plscrape:""};
+var AST=window.PLAST||{},SF={plslide:"slide",pllaunch:"launch",plhit1:"hit1",plhit:"hit2",plhit2:"hit3",plsoft:"soft",plboom:"boom",plpart:"part",plboost:"boost",pldoor:"door",plgoal:"goal",plscrape:"scrape",plmeow:"meow",plvac:"vacuum",plpop:"pop",plcaw:"caw"},SB={plhit1:"plhit",plgoal:"pldoor",plscrape:""};
 if((AST.sfx||[]).length&&!Q.has("noassets"))SND.loadSfx(AST.base+"sfx/",AST.sfx.filter(function(n){return n!=="prop";}));
 function snd(k){var f=SND.files()["sfx:"+SF[k]];if(f==="ok"||f==="got")SND.sfx(SF[k]);if(f!=="ok"){k=k in SB?SB[k]:k;if(k)SND.sfx(k);}}
 var PC=null,PG,PS=null,PB=null,PW=0;
@@ -94,11 +94,18 @@ function frame(dt){
   if(R.dead&&!paused){acc=Math.min(.1,acc+dt);while(acc>=PL.DT){acc-=PL.DT;PL.after(R);}}
   hud();return {R:R,boom:!!R.dead};
 }
+/* 비행기를 노리는 방해꾼: 소리, 처음 만났을 때의 도움말, 맞았을 때의 말 */
+var told={},WS={cat:"plmeow",vacuum:"plvac",cannon:"plaim",magpie:"plcaw"},WP={cat:"냥펀치!",vacuum:"청소기에 쿵!",cannon:"대포에 쿵!",magpie:"까치가 콕!",shot:"고무공에 퍽!"},
+  WT={cat:"고양이가 노려요! 뛰어오르면 방향을 바꿔요",vacuum:"로봇 청소기가 빨아들여요! 높이 올라가요",cannon:"장난감 대포가 겨눠요! 쏘면 방향을 바꿔요",magpie:"까치가 노려요! 내려오면 방향을 바꿔요"};
+function tell(t){$("fTurn").textContent=t;clearTimeout(flT);flT=setTimeout(function(){$("fTurn").textContent="";},2600);}
 function events(){
   R.ev.slice().forEach(function(e){
     if(e[0]==="launch"){snd("pllaunch");}
     else if(e[0]==="hit"){if(e[2]>=1){snd(e[1]>12?"plhit2":"plhit");V.hit(R,e[1]>8?e[1]:0);if(e[2]>=8){pop("쿵! 내구도 -"+Math.round(e[2]),"bad");if(navigator.vibrate)try{navigator.vibrate(25);}catch(_){}}}}
     else if(e[0]==="knock"){if(e[1]>5)snd(e[1]>15?"plhit":"plhit1");}
+    else if(e[0]==="warn"){snd(WS[e[1]]);if(!told[e[1]]){told[e[1]]=1;tell(WT[e[1]]);}}
+    else if(e[0]==="leap"){snd(e[1]==="cannon"?"plpop":"plsoft");}
+    else if(e[0]==="swat"){snd("plhit2");V.hit(R,10);pop(WP[e[1]]+" 내구도 -"+Math.round(e[2]),"bad");if(navigator.vibrate)try{navigator.vibrate(25);}catch(_){}}
     else if(e[0]==="soft"){snd("plsoft");}
     else if(e[0]==="boom"){snd("plboom");V.boom(R);boomed();}
     else if(e[0]==="clear")cleared();
