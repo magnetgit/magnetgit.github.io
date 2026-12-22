@@ -6,7 +6,7 @@
    - 부딪힌 세기만큼 내구도가 줄고 0 이면 폭발. 바닥에 끌리거나 멈춰도 계속 닳음. */
 (function(root){
 "use strict";
-var M=root.PLMAP,F=root.PLPHY,DT=1/60,G=14,HP=100,BMAX=100;
+var M=root.PLMAP,F=root.PLPHY,H=root.PLHUNT,DT=1/60,G=14,HP=100,BMAX=100;
 var PARTS=[{k:"body",n:"동체"},{k:"tail",n:"미익",d:"이제 기수를 좌우, 위아래로 움직일 수 있어요."},{k:"prop",n:"프로펠러",d:"스스로 앞으로 밀고 나가요. 가속도 쓸 수 있어요."},{k:"wing",n:"주익",d:"완성! 떨어지지 않고 마음대로 날 수 있어요."}];
 /* m 무게, th 추력 가속, bo 가속 단추로 더하는 추력, cd 공기 저항, cn 몸통·미익이 받음각으로 받는 힘, st 바람개비 안정성(음수면 제멋대로 돎), ct 조종 힘, in 기본 받음각, sd 옆 조종 */
 var SP=[{m:1.2,th:0,bo:0,cd:.0125,cn:.012,st:-1.5,ct:2,in:0,sd:4},{m:1.5,th:0,bo:0,cd:.0042,cn:.026,st:38,ct:11,in:.05,sd:13},{m:2.2,th:9,bo:9,cd:.0155,cn:.021,st:38,ct:12,in:.2,sd:14},{m:2.8,th:9,bo:9,cd:.0178}];
@@ -15,7 +15,7 @@ var CLM=.125,KI=1.5;   /* 완성 비행기: 낼 수 있는 가장 큰 양력(×�
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function newRun(stage,parts){
   var S=stage&&stage.bx?stage:M.build(stage||1),z=S.start;
-  return {S:S,n:parts|0,f:0,x:0,y:S.i===1?S.floor(z)+1:11,z:z,vx:0,vy:0,vz:S.i===1?0:20,yaw:0,pitch:S.i===1?Math.atan(M.rampS(z)):0,roll:0,hp:HP,bo:BMAX,bon:0,mode:S.i===1?"ready":"fly",inv:0,still:0,best:0,hits:0,spd:0,dead:0,clear:0,soft:0,pr:0,yr:0,rr:0,ld:1,ob:{},sw:{},ev:[]};
+  return {h:H.init(S),S:S,n:parts|0,f:0,x:0,y:S.i===1?S.floor(z)+1:11,z:z,vx:0,vy:0,vz:S.i===1?0:20,yaw:0,pitch:S.i===1?Math.atan(M.rampS(z)):0,roll:0,hp:HP,bo:BMAX,bon:0,mode:S.i===1?"ready":"fly",inv:0,still:0,best:0,hits:0,spd:0,dead:0,clear:0,soft:0,pr:0,yr:0,rr:0,ld:1,ob:{},sw:{},ev:[]};
 }
 function launch(R){if(R.mode!=="ready")return false;R.mode="slide";R.spd=PUSH;R.vz=PUSH;R.ev.push(["slide"]);return true;}
 function hurt(R,d,kind,vn){R.hp-=d;R.hits++;R.ev.push([kind,vn,d]);if(R.hp<=0){R.hp=0;R.dead=R.f||1;R.mode="boom";burst(R);R.ev.push(["boom"]);}}
@@ -27,7 +27,7 @@ function burst(R){
     o.q=[0,Math.sin(R.yaw/2),0,Math.cos(R.yaw/2)];o.v=[R.vx*.45+Math.cos(a)*4.5,Math.abs(R.vy)*.2+5+i*1.3,R.vz*.45+Math.sin(a)*4];o.w=[Math.sin(a)*6,Math.cos(a)*4,5-i*3];R.pc.push(o);}
 }
 /* 터진 뒤에도 조각과 물건은 멈출 때까지 움직임 */
-function after(R){F.step(R);(R.pc||[]).forEach(function(o){if(!o.slp)F.one(R,o);});}
+function after(R){F.step(R);H.step(R,HF);(R.pc||[]).forEach(function(o){if(!o.slp)F.one(R,o);});}
 function harm(R,vn,soft,floor){
   if(vn<=2.5||(R.inv>0&&!floor))return;
   hurt(R,soft?Math.max(0,vn-6)*.35:Math.max(0,vn-2.5)*(floor?1.35:1.3),soft?"soft":"hit",vn);if(!floor)R.inv=.35;
@@ -85,6 +85,7 @@ function sphere(R,ox,oy,oz,r,b,bx,by,bz){
   }
   return 1;
 }
+var HF={hurt:hurt,spin:spin};   /* 방해꾼(hunt.js)이 쓰는 것 */
 var PTS=[[0,0,0,.75]],PTW=[[0,0,0,.7],[1.35,.1,0,.35],[-1.35,.1,0,.35]];
 function step(R,ux,uy,b){
   R.ev.length=0;if(R.dead||R.clear||R.mode==="ready")return R;
@@ -132,9 +133,9 @@ function step(R,ux,uy,b){
     for(i=0;i<L.length&&!R.dead;i++){var bx=S.bx[L[i]];if(Math.abs(bx.z-R.z)>bx.d+2||Math.abs(bx.x-R.x)>bx.w+3||Math.abs(bx.y-R.y)>bx.h+3)continue;sphere(R,ox,oy,0,p[3],bx,bx.x,bx.y,bx.z);}
     var K=S.mgrid[Math.floor(R.z/10)]||[];for(i=0;i<K.length&&!R.dead;i++)if(!R.ob[K[i].id])knock(R,K[i],ox,oy,p[3]);
     for(i in R.ob){if(R.dead)break;if(Math.abs(R.ob[i].z-R.z)<14)knock(R,S.it[i],ox,oy,p[3]);}
-    for(i=0;i<S.dyn.length&&!R.dead;i++){var it=S.dyn[i];if(it.mass){if(!R.ob[it.id])knock(R,it,ox,oy,p[3]);continue;}if(Math.abs(it.z-R.z)>it.rz+2)continue;var o=M.off(it,t);for(var q2=0;q2<it.b.length&&!R.dead;q2++){var bb=it.b[q2];sphere(R,ox,oy,0,p[3],bb,it.x+o[0]+bb.x,it.by+o[1]+bb.y,it.z+bb.z);}}
+    for(i=0;i<S.dyn.length&&!R.dead;i++){var it=S.dyn[i];if(it.h)continue;if(it.mass){if(!R.ob[it.id])knock(R,it,ox,oy,p[3]);continue;}if(Math.abs(it.z-R.z)>it.rz+2)continue;var o=M.off(it,t);for(var q2=0;q2<it.b.length&&!R.dead;q2++){var bb=it.b[q2];sphere(R,ox,oy,0,p[3],bb,it.x+o[0]+bb.x,it.by+o[1]+bb.y,it.z+bb.z);}}
   }
-  F.step(R);
+  F.step(R);if(!R.dead)H.step(R,HF);
   if(R.dead)return R;
   /* 방 벽·천장·바닥 */
   var rm=M.roomAt(S,R.z),rr=R.n===3?1.3:.75;fl=S.floor(R.z);

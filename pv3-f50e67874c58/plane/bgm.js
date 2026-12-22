@@ -23,4 +23,10 @@ S.def("plprop",function(k){k.tone(k.t,"triangle",92,90,.13,.05,.03);k.tone(k.t+.
 S.def("plboost",function(k){k.noise(k.t,"bandpass",700,2200,1,.35,.14,.06);});
 S.def("pldoor",function(k){[67,71,74,79,83].forEach(function(m,i){k.tone(k.t+i*.1,"sine",k.hz(m),0,.5,.09);});});
 S.def("plnear",function(k){k.noise(k.t,"bandpass",900,2600,1.4,.16,.12,.05);});
+/* 비행기를 노리는 방해꾼(파일이 있으면 파일이 먼저) */
+S.def("plmeow",function(k){k.tone(k.t,"triangle",620,880,.14,.13);k.tone(k.t+.13,"triangle",880,520,.26,.13);});
+S.def("plvac",function(k){k.tone(k.t,"triangle",120,210,.5,.1);k.noise(k.t,"bandpass",500,1100,.9,.9,.16,.2);});
+S.def("plaim",function(k){[0,.13,.26].forEach(function(d){k.noise(k.t+d,"bandpass",1700,1300,3,.05,.14);k.tone(k.t+d,"triangle",300,260,.05,.08);});});
+S.def("plpop",function(k){k.tone(k.t,"sine",190,520,.09,.32);k.noise(k.t,"lowpass",1600,500,1,.1,.2);});
+S.def("plcaw",function(k){[0,.17,.34].forEach(function(d){k.noise(k.t+d,"bandpass",1500,1050,4,.11,.22);k.tone(k.t+d,"triangle",760,600,.1,.07);});});
 })();

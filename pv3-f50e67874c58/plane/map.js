@@ -37,6 +37,10 @@ var PR={
   towel:[["b",TE,0,-3.6,0,4,7.2,.5,"s"]],
   rope:[["b",GY,0,0,0,1,.18,.18,"n"]],
   cat:[["s","#e2a45e",0,2.4,0,3,3.6,6],["s","#e9b676",0,5.2,2.6,3,2.8,2.8],["k","#e2a45e",-.9,6.8,2.6,.9,1.2,.7],["k","#e2a45e",.9,6.8,2.6,.9,1.2,.7],["s",DK,-.6,5.5,3.9,.4,.5,.2,"n"],["s",DK,.6,5.5,3.9,.4,.5,.2,"n"],["c","#e2a45e",0,4.6,-3.4,.7,4,.7,"n"]],
+  /* 비행기를 노리는 방해꾼(hunt.js) */
+  vacuum:[["c","#e9ecef",0,1,0,7,1.7,7],["c","#8fb8a8",0,1.95,0,4.4,.3,4.4],["s",YL,-1.1,1.3,3.3,.7,.5,.4,"n"],["s",YL,1.1,1.3,3.3,.7,.5,.4,"n"]],
+  cannon:[["b",WD,0,1.6,0,3,1,4.6],["c",RD,-2,1.7,.4,.7,3.4,3.4,"n"],["c",RD,2,1.7,.4,.7,3.4,3.4,"n"],["s",TE,0,3.6,-.8,3.2,3.2,3.6],["s",TE,0,4.3,1,2.6,2.6,3.6],["s",DK,0,4.9,2.5,1.9,1.9,.7,"n"]],
+  magpie:[["s","#2f3440",0,0,0,1.8,1.6,4],["s",WL,0,-.35,.3,1.5,1.2,2.4,"n"],["s","#2f3440",0,.5,1.9,1.4,1.3,1.4,"n"],["k",YL,0,.4,2.7,.4,.4,.7,"n"],["b","#3c5f8c",-2.1,.3,0,3,.2,1.5,"n"],["b","#3c5f8c",2.1,.3,0,3,.2,1.5,"n"],["b","#2f3440",0,.1,-2.5,.8,.2,2,"n"]],
   beam:[["b",WD,0,0,0,1,1.4,1.4]],
   tree:[["c",WD,0,5,0,1.8,10,1.8],["s",GN,0,13.4,0,12,11,12,"s"],["s",GD,1.5,17,1,8,6,8,"s"]],
   bush:[["s",GN,0,1.8,0,6,4,6,"s"]],
@@ -74,29 +78,33 @@ function stage1(){
   /* 거실: 프로펠러 단계의 무대 + 완성 비행기의 첫 연습 */
   R("shelf",-25,108,{r:1});R("plant",23,112);R("shelf",-25,122,{r:1});
   R("coffee",7,132);R("sofa",8,146,{r:2});R("lamp",-15,150);
-  R("chandelier",-3,166,{hy:26,m:{ax:5,T:4.2}});R("cat",-8,178,{m:{wx:13,T:9}});R("tv",25,176,{r:3});
+  R("chandelier",-3,166,{hy:26,m:{ax:5,T:4.2}});R("cat",-8,178,{h:{},m:{wx:13,T:9}});R("tv",25,176,{r:3});
   R("shelf",-20,204);R("shelf",-10.8,204);R("shelf",-1.6,204);R("plant",22,206);
   R("armchair",15,226,{r:2});R("ball",1,236,{m:{by:12,T:1.7}});
   R("rope",0,254,{y:32,sx:54});R("curtain",12,254,{hy:28});R("curtain",21,254,{hy:28});R("curtain",3,254,{hy:28});R("lamp",-16,252);
   R("chandelier",-8,274,{hy:28,m:{ax:6,T:4.8}});R("sofa",13,284);R("clock",-23,290);
+  R("vacuum",10,212,{h:{z1:250}});
   /* 식당: 식탁 위로 갈지 밑으로 갈지, 의자 다리 사이 */
   R("plant",18,310);R("chair",-13,326,{r:1});R("table",0,346);R("chair",-10.6,338,{r:1});R("chair",-10.6,352,{r:1});R("chair",10.6,340,{r:3});R("chair",10.6,354,{r:3});
   R("pendant",0,338,{m:{ax:3,T:3.4}});R("pendant",0,354,{m:{ax:3,T:3.4,ph:1.6}});
   R("shelf",-17,378);R("shelf",-7.6,378);R("shelf",16.6,378);R("chair",4,392,{r:2});R("trunk",-12,398);
   R("table",9,418,{});R("pendant",-10,412);R("fan",-18,424,{r:0});R("lamp",-6,434);
   S.zones.push({z0:424,z1:446,x0:-22,x1:-10,fx:0,fy:0,fz:16,n:"fan"});
+  R("cannon",0,442,{h:{}});
   /* 주방: 조리대 줄과 매달린 찬장 사이, 주전자 김은 위로 밀어 줌 */
   R("fridge",-15,464);R("counter",-14,480);R("cabinet",14,474,{});
   R("counter",0,500);R("counter",12,500);R("kettle",2,500,{y:9});S.zones.push({z0:496,z1:506,x0:-2,x1:6,y1:26,fx:0,fy:22,fz:0,n:"steam"});
   R("cabinet",-13,502,{});R("chair",-10,520);R("ball",6,528,{m:{by:10,T:1.5}});
   R("fridge",15,546);R("fridge",5.6,546);R("counter",-13,552);R("pendant",-10,552);
   R("table",-6,582);R("pendant",6,574,{m:{ax:4,T:3}});R("cabinet",-12,592);R("chair",13,588,{r:3});
-  R("counter",14,612);R("counter",2,612);R("cabinet",12,612);R("cat",-10,622,{m:{wx:6,T:7}});
+  R("counter",14,612);R("counter",2,612);R("cabinet",12,612);R("cat",-10,622,{h:{},m:{wx:6,T:7}});
+  R("vacuum",2,522,{h:{z1:570}});
   /* 세탁실: 좁고, 빨래는 푹신해서 뚫고 지나가도 덜 다침 */
   R("washer",12,656,{});R("washer",4.6,656);R("rope",0,664,{y:22,sx:32});R("sheet",-9,664,{hy:3});R("towel",-1,664,{hy:3});
   R("box",-12,682);R("box",-12,682,{y:5});R("sheet",8,692,{hy:3,m:{ax:3,T:4}});R("rope",0,692,{y:22,sx:32});R("sheet",-2,692,{hy:3,m:{ax:3,T:4}});
   R("fan",13,714,{r:3});S.zones.push({z0:706,z1:722,x0:-16,x1:12,fx:-13,fy:0,fz:0,n:"fan"});
   R("washer",-11,730);R("washer",-3.6,730);R("shelf",11,742);R("towel",-6,752,{hy:2,m:{ax:3,T:3}});R("towel",1,752,{hy:2,m:{ax:3,T:3,ph:.6}});R("rope",0,752,{y:23,sx:32});R("box",-8,772);R("blocks",10,774);
+  R("cannon",6,782,{h:{}});
   /* 현관: 신발장, 옷걸이, 그리고 열린 문 */
   R("shoes",11,812);R("coat",-8,820);R("trunk",2,834);R("pendant",6,836,{m:{ax:5,T:3.2}});R("coat",11,850);R("shoes",-11,856);R("plant",0,866);R("ball",-5,880,{m:{by:8,T:1.4}});R("plant",13,888);R("plant",-13,888);
   return S;
@@ -108,17 +116,20 @@ function stage2(){
   function R(k,x,z,o){S.it.push(Object.assign({k:k,x:x,z:z},o||{}));}
   R("bush",-12,30);R("bush",13,34);R("tree",-17,60);R("mailbox",7,64);R("tree",12,92);R("bench",-8,100,{r:2});
   R("rope",0,126,{y:22,sx:50});R("sheet",-14,126,{y:22,m:{ax:3,T:4}});R("sheet",-3,126,{y:22,m:{ax:3,T:4}});R("sheet",8,126,{y:22,m:{ax:3,T:4}});R("lampost",-26,126);R("lampost",26,126);
-  R("tree",-6,160);R("bush",16,164);R("cat",10,182,{m:{wx:12,T:8}});R("tree",20,196);R("tree",-21,202);R("bench",2,214);R("ball",0,236,{m:{by:16,T:1.8}});
+  R("tree",-6,160);R("bush",16,164);R("cat",10,182,{h:{},m:{wx:12,T:8}});R("tree",20,196);R("tree",-21,202);R("bench",2,214);R("ball",0,236,{m:{by:16,T:1.8}});
+  R("magpie",4,118,{y:24,h:{}});R("magpie",-6,262,{y:26,h:{}});
   R("tree",12,256);R("tree",-14,264);R("fence",-22,286);R("fence",22,286);
   S.zones.push({z0:140,z1:190,x0:-32,x1:32,fx:9,fy:0,fz:0,n:"wind"});
   R("bin",-12,320);R("bin",-7,321);R("lampost",13,330);R("rope",0,352,{y:26,sx:34});R("sheet",-6,352,{y:26,m:{ax:3,T:4}});R("sheet",6,352,{y:26,m:{ax:3,T:4}});
-  R("trunk",8,372);R("box",3,374);R("box",3,374,{y:5});R("cat",0,392,{m:{wx:9,T:6}});R("lampost",-13,404);R("bench",11,414,{r:3});
+  R("trunk",8,372);R("box",3,374);R("box",3,374,{y:5});R("cat",0,392,{h:{},m:{wx:9,T:6}});R("lampost",-13,404);R("bench",11,414,{r:3});
   R("beam",0,432,{y:14,sx:34});R("rope",0,456,{y:30,sx:34});R("towel",-8,456,{y:30,m:{ax:2,T:3}});R("sheet",2,456,{y:30,m:{ax:2,T:3}});R("bin",-9,470);R("mailbox",9,480);
   R("beam",0,506,{y:9,sx:34});R("beam",0,506,{y:27,sx:34});R("box",-11,528);R("box",-6,529);R("box",-8.5,528,{y:5});R("lampost",12,540);R("ball",2,556,{m:{by:14,T:1.6}});
   R("sheet",-8,580,{y:24,m:{ax:3,T:4}});R("sheet",3,580,{y:24,m:{ax:3,T:4}});R("rope",0,580,{y:24,sx:34});R("bin",11,596);R("bench",-10,612,{r:1});R("lampost",-4,624);
   S.zones.push({z0:530,z1:576,x0:-17,x1:17,fx:-9,fy:0,fz:0,n:"wind"});
+  R("cannon",-6,498,{h:{}});R("magpie",0,600,{y:20,h:{}});
   R("tree",-22,672);R("tree",20,684);R("bush",0,690);R("swing",-4,716);R("tree",24,738);R("slide",10,760,{r:2});R("bench",-20,762);R("ball",-8,782,{m:{by:15,T:1.7}});
-  R("swing",10,812);R("tree",-18,822);R("cat",0,842,{m:{wx:14,T:8}});R("slide",-12,866);R("tree",16,876);R("lampost",0,896);R("bush",-14,906);R("bush",14,906);R("tree",-26,926);R("tree",26,926);R("arch",0,950);[[-20,985],[17,1004],[-9,1030],[24,1052],[-24,1078],[5,1100]].forEach(function(a){R("tree",a[0],a[1]);});
+  R("swing",10,812);R("tree",-18,822);R("cat",0,842,{h:{},m:{wx:14,T:8}});R("slide",-12,866);R("tree",16,876);R("lampost",0,896);R("bush",-14,906);R("bush",14,906);R("tree",-26,926);R("tree",26,926);R("arch",0,950);[[-20,985],[17,1004],[-9,1030],[24,1052],[-24,1078],[5,1100]].forEach(function(a){R("tree",a[0],a[1]);});
+  R("vacuum",4,700,{h:{z1:752}});R("cannon",-14,800,{h:{}});R("magpie",6,932,{y:26,h:{}});
   return S;
 }
 /* 가구 → 부딪힘 상자. 움직이는 것은 it.dyn 에 상대 상자로 남김 */
@@ -141,7 +152,7 @@ function body(S,it){
 }
 function roomAt(S,z){for(var i=0;i<S.rooms.length;i++)if(z<S.rooms[i].z1)return S.rooms[i];return S.rooms[S.rooms.length-1];}
 function build(n){
-  var S=n===2?stage2():stage1();S.i=n===2?2:1;S.bx=[];S.dyn=[];S.mv=[];S.mgrid={};
+  var S=n===2?stage2():stage1();S.i=n===2?2:1;S.bx=[];S.dyn=[];S.hn=[];S.mv=[];S.mgrid={};
   S.it.forEach(function(it,id){
     it.id=id;
     var rm=roomAt(S,it.z),base=S.i===1&&it.z<LIP&&it.k!=="beam"?44.9:S.floor(it.z);
@@ -149,6 +160,7 @@ function build(n){
     if((it.k==="beam"||it.k==="rope")&&it.y!=null)it.by=base+it.y;
     if(it.k==="cabinet")it.by=base+rm.c-3;
     it.b=boxes(it);
+    if(it.h){S.hn.push(it);S.dyn.push(it);return;}
     if(it.m){var r=0;it.b.forEach(function(b){r=Math.max(r,Math.abs(b.z)+b.d);});it.rz=r;S.dyn.push(it);}
     if(MASS[it.k])body(S,it);
     if(it.m)return;
@@ -167,6 +179,6 @@ function build(n){
   return S;
 }
 /* 움직이는 가구가 t 초에 있는 자리(더할 값) */
-function off(it,t){var m=it.m,a=(t/m.T+(m.ph||0))*Math.PI*2;return [m.ax?Math.sin(a)*m.ax:m.wx?Math.sin(a)*m.wx:0,m.by?Math.abs(Math.sin(a))*m.by:0,m.wx?Math.cos(a):0];}
+function off(it,t){var m=it.m;if(!m)return [0,0,0];var a=(t/m.T+(m.ph||0))*Math.PI*2;return [m.ax?Math.sin(a)*m.ax:m.wx?Math.sin(a)*m.wx:0,m.by?Math.abs(Math.sin(a))*m.by:0,m.wx?Math.cos(a):0];}
 root.PLMAP={PR:PR,MASS:MASS,HANG:HANG,build:build,roomAt:roomAt,off:off,rot:rot,rampY:rampY,rampS:rampS,LIP:LIP,STEPS:STEPS,ST_TOP:ST_TOP,ST_END:ST_END};
 })(typeof window!=="undefined"?window:globalThis);
