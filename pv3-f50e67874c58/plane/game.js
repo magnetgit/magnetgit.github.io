@@ -19,6 +19,21 @@ function save(){store("pl-parts",String(sv.parts));store("pl-best",String(sv.bes
 var R=null,acc=0,phase="home",boomAt=0,stageNo=1,t0=0,paused=false,propT=0,bonP=0,scrT=0,flT=0,best0=0;
 var touch=matchMedia&&matchMedia("(pointer: coarse)").matches;
 
+/* ── 소리: 파일(assets/plane/sfx)이 있으면 파일, 없으면 bgm.js 의 합성음. 프로펠러는 0.1~1.1초를 되풀이하고 속도에 따라 높낮이가 바뀜 ── */
+var AST=window.PLAST||{},SF={plslide:"slide",pllaunch:"launch",plhit1:"hit1",plhit:"hit2",plhit2:"hit3",plsoft:"soft",plboom:"boom",plpart:"part",plboost:"boost",pldoor:"door",plgoal:"goal",plscrape:"scrape"},SB={plhit1:"plhit",plgoal:"pldoor",plscrape:""};
+if((AST.sfx||[]).length&&!Q.has("noassets"))SND.loadSfx(AST.base+"sfx/",AST.sfx.filter(function(n){return n!=="prop";}));
+function snd(k){var f=SND.files()["sfx:"+SF[k]];if(f==="ok"||f==="got")SND.sfx(SF[k]);if(f!=="ok"){k=k in SB?SB[k]:k;if(k)SND.sfx(k);}}
+var PC=null,PG,PS=null,PB=null,PW=0;
+function propLoop(on,rate,vol){
+  if((AST.sfx||[]).indexOf("prop")<0||Q.has("noassets"))return false;
+  if(on&&!PC&&!PW){PW=1;try{PC=new (window.AudioContext||window.webkitAudioContext)();PG=PC.createGain();PG.gain.value=0;PG.connect(PC.destination);
+    fetch(AST.base+"sfx/prop.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(b){return PC.decodeAudioData(b);}).then(function(b){PB=b;},function(){PW=2;});}catch(e){PW=2;}}
+  if(PW===2)return false;if(!PC||!PB)return true;
+  if(on&&!PS){PS=PC.createBufferSource();PS.buffer=PB;PS.loop=true;PS.loopStart=.1;PS.loopEnd=1.1;PS.connect(PG);PS.start();if(PC.state==="suspended")PC.resume();}
+  var v=on&&SND.mode()<2?vol*SND.vol("sfx")/100:0;PG.gain.setTargetAtTime(v,PC.currentTime,.12);if(PS&&on)PS.playbackRate.setTargetAtTime(rate,PC.currentTime,.15);
+  if(!on&&PS){PS.stop(PC.currentTime+.6);PS=null;}return true;
+}
+
 /* ── 조작: 끌기(손가락·마우스)와 키보드 ── */
 var keys={},drag=null,boostB=false;
 function input(){
@@ -28,7 +43,7 @@ function input(){
 }
 function clearIn(){keys={};drag=null;boostB=false;$("stick").hidden=true;$("bBoost").classList.remove("on");}
 function go(){
-  if(phase==="ready"&&PL.launch(R)){phase="fly";SND.sfx("plslide");document.body.classList.add("flying");t0=Date.now();hint();}
+  if(phase==="ready"&&PL.launch(R)){phase="fly";snd("plslide");document.body.classList.add("flying");t0=Date.now();hint();}
 }
 $("tap").addEventListener("pointerdown",function(e){
   e.preventDefault();if(phase==="ready"){go();return;}
@@ -54,7 +69,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden)clear
 /* ── 진행 ── */
 function begin(no,rv){
   stageNo=no;R=PL.newRun(ST[no],no===2?3:sv.parts);acc=0;best0=sv.best;phase=no===2?"fly":"ready";paused=false;clearIn();$("card").hidden=true;$("modal").hidden=true;
-  show("play");V.reset();V.setParts(R.n);if(rv)V.reveal(R.n);V.play(frame);SND.play("plane");
+  show("play");V.reset();V.setParts(R.n);if(rv)V.reveal(R.n);V.play(frame);SND.play(no===2?"planeout":"plane");
   document.body.classList.toggle("flying",no===2);t0=Date.now();mapBar();hint();
   $("bBoost").hidden=R.n<2;
 }
@@ -71,17 +86,21 @@ function frame(dt){
   if(phase==="fly"&&!paused&&!R.dead){
     acc=Math.min(.1,acc+dt);
     while(acc>=PL.DT&&!R.dead&&!R.clear){acc-=PL.DT;var i=input();PL.step(R,i[0],i[1],i[2]);if(R.ev.length)events();}
-    if(R.n>=2&&(propT-=dt)<=0){propT=.12;SND.sfx("plprop");}
-    if(R.bon&&!bonP)SND.sfx("plboost");bonP=R.bon;
+    var pv=Math.hypot(R.vx,R.vy,R.vz);if(R.n>=2&&!propLoop(true,.75+pv*.012+(R.bon?.12:0),.22+(R.bon?.1:0))&&(propT-=dt)<=0){propT=.12;SND.sfx("plprop");}
+    if(R.scr&&pv>4&&(scrT-=dt)<=0){scrT=.5;snd("plscrape");}
+    if(R.bon&&!bonP)snd("plboost");bonP=R.bon;
   }
+  else if(PS)propLoop(false);
+  if(R.dead&&!paused){acc=Math.min(.1,acc+dt);while(acc>=PL.DT){acc-=PL.DT;PL.after(R);}}
   hud();return {R:R,boom:!!R.dead};
 }
 function events(){
   R.ev.slice().forEach(function(e){
-    if(e[0]==="launch"){SND.sfx("pllaunch");}
-    else if(e[0]==="hit"){if(e[2]>=1){SND.sfx(e[1]>12?"plhit2":"plhit");V.hit(R,e[1]>8?e[1]:0);if(e[2]>=8){pop("쿵! 내구도 -"+Math.round(e[2]),"bad");if(navigator.vibrate)try{navigator.vibrate(25);}catch(_){}}}}
-    else if(e[0]==="soft"){SND.sfx("plsoft");}
-    else if(e[0]==="boom"){SND.sfx("plboom");V.boom(R);boomed();}
+    if(e[0]==="launch"){snd("pllaunch");}
+    else if(e[0]==="hit"){if(e[2]>=1){snd(e[1]>12?"plhit2":"plhit");V.hit(R,e[1]>8?e[1]:0);if(e[2]>=8){pop("쿵! 내구도 -"+Math.round(e[2]),"bad");if(navigator.vibrate)try{navigator.vibrate(25);}catch(_){}}}}
+    else if(e[0]==="knock"){if(e[1]>5)snd(e[1]>15?"plhit":"plhit1");}
+    else if(e[0]==="soft"){snd("plsoft");}
+    else if(e[0]==="boom"){snd("plboom");V.boom(R);boomed();}
     else if(e[0]==="clear")cleared();
   });
 }
@@ -94,7 +113,7 @@ function boomed(){
 function partsHtml(now){return '<div class="pts">'+PL.PARTS.map(function(p,i){return '<span class="'+(i===now?"now":i<=sv.parts?"on":"")+'">'+p.n+'</span>';}).join("")+'</div>';}
 function card(d,nb,add){
   phase="card";boomAt=Date.now();var p=PL.PARTS[sv.parts],h='<h2>완전히 부서졌어요</h2><div class="big">'+d.toLocaleString()+'m</div><div class="nb">'+(nb?"새 최고 기록!":"내 최고 "+sv.best.toLocaleString()+"m")+'</div>';
-  if(add){h+='<div class="new">새 부품<b>+ '+p.n+'</b><p>'+p.d+'</p></div>'+partsHtml(sv.parts);SND.sfx("plpart");}
+  if(add){h+='<div class="new">새 부품<b>+ '+p.n+'</b><p>'+p.d+'</p></div>'+partsHtml(sv.parts);snd("plpart");}
   else if(stageNo===1)h+='<p style="font-size:14px;line-height:1.5;margin:10px 0">'+tip(d)+'</p>';
   h+=stageNo===2?'<button class="btn pri" data-a="s2">집 밖에서 다시</button><button class="btn ghost" data-a="s1">다락방부터 다시</button>':'<button class="btn pri" data-a="'+(add?"new":"s1")+'">'+(add?p.n+" 달고 다시 출발":"다시 출발")+'</button>';
   h+='<button class="btn ghost" data-a="home">나가기</button>';$("card").innerHTML=h;$("card").hidden=false;
@@ -102,12 +121,12 @@ function card(d,nb,add){
 function tip(d){return d<300?"문틀이 보이면 높이를 먼저 맞추고 가운데로 들어가요.":d<450?"식탁은 위로 넘는 길이 넓고, 밑으로 지나는 길이 빨라요.":d<640?"주전자 김은 위로 밀어 줘요. 찬장 아래로 낮게 날아 보세요.":d<790?"빨래는 푹신해서 스쳐도 덜 다쳐요. 세탁기는 피하세요!":"현관문이 바로 앞이에요. 옷걸이 사이를 조심해요.";}
 function cleared(){
   var d=Math.floor(PL.dist(R)),nb=rec();clearIn();document.body.classList.remove("flying");
-  if(stageNo===1){sv.s2=1;save();phase="gate";SND.sfx("pldoor");toast("현관문 통과! 이제 집 밖이에요");var r0=R;setTimeout(function(){if(R===r0&&!$("play").hidden)begin(2);},1500);return;}
-  sv.done++;sv.runs++;save();phase="card";boomAt=Date.now();SND.sfx("pldoor");
+  if(stageNo===1){sv.s2=1;save();phase="gate";snd("pldoor");toast("현관문 통과! 이제 집 밖이에요");var r0=R;setTimeout(function(){if(R===r0&&!$("play").hidden)begin(2);},1500);return;}
+  sv.done++;sv.runs++;save();phase="card";boomAt=Date.now();snd("plgoal");
   $("card").innerHTML='<h2>놀이터 도착!</h2><div class="big">'+d.toLocaleString()+'m</div><div class="nb">집 안과 집 밖을 모두 지나왔어요</div><p style="font-size:14px;line-height:1.5">남은 내구도 '+Math.ceil(R.hp)+' · 완주 '+sv.done+'번째</p><button class="btn pri" data-a="s1">다락방부터 다시</button><button class="btn ghost" data-a="s2">집 밖 다시</button><button class="btn ghost" data-a="home">나가기</button>';$("card").hidden=false;
 }
 $("card").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;SND.sfx("click");var a=b.dataset.a;if(a==="home")home();else if(a==="s2")begin(2);else begin(1,a==="new");});
-function home(){R=null;phase="home";clearIn();$("card").hidden=true;$("modal").hidden=true;V.reset();V.demo();show("home");note();}
+function home(){R=null;if(PS)propLoop(false);phase="home";clearIn();$("card").hidden=true;$("modal").hidden=true;V.reset();V.demo();show("home");note();SND.play("plane");}
 function note(){$("homeNote").textContent=sv.runs?"내 비행기: "+PL.PARTS.slice(0,sv.parts+1).map(function(p){return p.n;}).join(" + ")+" · 최고 "+sv.best.toLocaleString()+"m":"첫 비행은 동체뿐이에요. 부서져도 괜찮아요!";}
 var hk="";
 function hud(){
