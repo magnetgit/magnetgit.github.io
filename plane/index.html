@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
-<link rel="stylesheet" href="plane.css?v=1222-plrk-live">
+<link rel="stylesheet" href="plane.css?v=1222-pl-live">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -53,11 +53,11 @@
 </section>
 
 <section id="look" hidden>
-  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal">개발중... 기다려주세요</span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="paint" class="on">비행기 색</button><button data-t="trail">바람 줄기</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="paint" class="on">비행기 색</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">겉모습만 바뀌고 성능은 같아요</span><button id="lkAct" class="btn sm pri"></button></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">지금은 칠해 보기만 돼요. 겉모습만 바뀌고 성능은 같아요</span></div>
   </div>
 </section>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
@@ -65,29 +65,29 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="map.js?v=1222-plrk-live"></script>
-<script src="list.js?v=1222-plrk-live"></script>
-<script src="phys.js?v=1222-plrk-live"></script>
-<script src="hunt.js?v=1222-plrk-live"></script>
-<script src="engine.js?v=1222-plrk-live"></script>
+<script src="map.js?v=1222-pl-live"></script>
+<script src="list.js?v=1222-pl-live"></script>
+<script src="phys.js?v=1222-pl-live"></script>
+<script src="hunt.js?v=1222-pl-live"></script>
+<script src="engine.js?v=1222-pl-live"></script>
 <script src="../g3kit/net.js?v=1218-nofind-live"></script>
 <script src="../g3kit/pvgate.js?v=1222-noshare-live"></script>
 <script src="../g3kit/nick.js?v=1218-qm-live"></script>
 <script src="../g3kit/snd.js?v=1216-vol"></script>
-<script src="bgm.js?v=1222-plrk-live"></script>
+<script src="bgm.js?v=1222-pl-live"></script>
 <script src="../g3kit/stickers.js?v=1208-0252"></script>
 <script src="../g3kit/deco.js?v=1221-mg-live"></script>
 <script src="../g3kit/chat.js?v=1218-inv-live"></script>
 <script src="../g3kit/gpu.js?v=1222-pl-live"></script>
-<script src="look.js?v=1222-plrk-live"></script>
-<script src="view.js?v=1222-plrk-live"></script>
-<script src="game.js?v=1222-plrk-live"></script>
-<script src="../g3kit/acct.js?v=1222-plrk-live"></script>
+<script src="look.js?v=1222-pl-live"></script>
+<script src="view.js?v=1222-pl-live"></script>
+<script src="game.js?v=1222-pl-live"></script>
+<script src="../g3kit/acct.js?v=1222-pl-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"plane",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1222-plrk-live"></script>
+<script src="../g3kit/how.js?v=1222-pl-live"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"plane"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1222-plrk-live"></script>
+<script src="../g3kit/news.js?v=1222-pl-live"></script>
 </body>
 </html>

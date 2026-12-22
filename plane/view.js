@@ -6,10 +6,7 @@
 "use strict";
 var T=null,ren,scene,cam,cv,W=1,H=1,GP=window.G3GPU||{ratio:function(){return Math.min(devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(r){return r;},shadow:function(n){return n;},go:function(){return true;},soft:false};
 var M=window.PLMAP,PL=window.PL,LK=window.PLLOOK,RM=false;try{RM=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
-var PAINT={classic:["빨강 비행기","#e0604c","#f8efdc","#4f9d96"],sky:["하늘 비행기","#5f9bd0","#ffffff","#f0b84e"],mint:["박하 비행기","#5fb79a","#fbf6e6","#e58a7c"],plum:["자두 비행기","#8a6bb0","#f4ecf8","#f0c25a"],wood:["나무 비행기","#c08a52","#f1dcb8","#6d8f5c"],
-  lemon:["레몬 비행기","#ecc552","#fffaf0","#5f8fb0"],peach:["복숭아 비행기","#f0a088","#fff3ea","#8fb996"],forest:["숲빛 비행기","#47765a","#f0e8cf","#d08a4a"],night:["밤하늘 비행기","#3b4a7c","#dfe5f5","#e8c870"],cloud:["구름 비행기","#e9edf2","#ffffff","#8fb4d6"],gold:["황동 비행기","#c79a45","#f6ead0","#7a4a3a"]};
-/* 날개 끝 바람 줄기 색(완성 비행기가 돌거나 가속할 때) */
-var TRAIL={classic:["흰 바람","#ffffff"],sky:["하늘색 바람","#9fd2ff"],mint:["박하 바람","#a6efcf"],pink:["벚꽃 바람","#ffb8cf"],sunset:["노을 바람","#ffb074"],violet:["보랏빛 바람","#c9b0ff"],gold:["금빛 바람","#ffdc86"]};
+var PAINT={classic:["빨강 비행기","#e0604c","#f8efdc","#4f9d96"],sky:["하늘 비행기","#5f9bd0","#ffffff","#f0b84e"],mint:["박하 비행기","#5fb79a","#fbf6e6","#e58a7c"],plum:["자두 비행기","#8a6bb0","#f4ecf8","#f0c25a"],wood:["나무 비행기","#c08a52","#f1dcb8","#6d8f5c"]};
 var paintK="classic",G={},MT={},TX={},stage=null,root=null,rooms=[],dyn=[],plane=null,sun,hemi,blob,smoke=[],bits=[],wind=[],cb=null,mode="demo",last=0,tm=0,cp={x:0,y:0,z:0,ok:0},prK=1,fpsN=0,fpsT=0,shake=0,reveal=null;
 
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
@@ -289,7 +286,7 @@ function draw(now){
     if(it.m.wx&&!ob){d.g.rotation.set(0,o[2]>0?Math.PI/2:-Math.PI/2,Math.sin(tt*9)*.04);d.g.position.y+=Math.abs(Math.sin(tt*9))*.18;}else if(it.k==="ball"&&!ob)d.g.rotation.x=-tt*3;});
   fxStep(dt);
   sun.position.set(cp.tx+26,cp.ty+46,cp.tz+14);sun.target.position.set(cp.tx,cp.ty-4,cp.tz-24);
-  LK.frame(R,plane,dt,tm,mode==="look");LK.render();
+  LK.frame(R,plane,dt,tm);LK.render();
 }
 function spin(dt,k){var u=plane.userData,on=u.parts[2].visible;if(on){u.bl.rotation.z+=dt*(RM?6:26)*k;u.disc.material.opacity=k>.5?.22:0;}}
 /* ── 비행기를 노리는 방해꾼(hunt.js): 자세, 느낌표, 노리는 자리 동그라미, 고무공 ── */
@@ -373,7 +370,7 @@ function demo(dt){
   if(!demoS)demoS=M.build();if(stage!==demoS)build(demoS);
   setParts(3);plane.visible=true;blob.visible=true;clearFxOnce();
   var a=tm*.32,x=Math.sin(a)*15,z=190+Math.cos(a)*22,y=20+Math.sin(a*1.7)*3,yaw=Math.atan2(Math.cos(a)*15,-Math.sin(a)*22);
-  if(mode==="look"){var px=0,py=25,pz=224;plane.position.set(px,py,-pz);plane.rotation.set(.12,tm*.5,0);cam.position.set(0,py+1.6,-pz+(H>W?8.5:6.2));cam.lookAt(0,py-(H>W?1.2:H<480?1.75:.7),-pz);cam.fov=46;cp.tx=px;cp.ty=py;cp.tz=-pz;tint(0);blob.visible=false;vis(pz);}
+  if(mode==="look"){var px=0,py=25,pz=224;plane.position.set(px,py,-pz);plane.rotation.set(.12,tm*.5,0);cam.position.set(0,py+1.6,-pz+(H>W?8.5:6.2));cam.lookAt(0,py-(H>W?1.2:.7),-pz);cam.fov=46;cp.tx=px;cp.ty=py;cp.tz=-pz;tint(0);blob.visible=false;vis(pz);}
   else{plane.position.set(x,y,-z);plane.rotation.order="YXZ";plane.rotation.set(Math.cos(a*1.7)*.12,-yaw,-.45);tint(0);cam.position.set(Math.sin(tm*.05)*5,19,-150);cam.lookAt(x*.35,18,-z+4);cam.fov=H>W?70:58;blob.position.set(x,.1,-z);blob.scale.set(2,2,1);blob.material.opacity=.15;cp.tx=x;cp.ty=y;cp.tz=-z;vis(150);}
   plane.userData.b.scale.set(1,1,1);cp.z=-160;cam.updateProjectionMatrix();spin(dt,1);cp.ok=0;
 }
@@ -393,6 +390,6 @@ function init(c){
     requestAnimationFrame(draw);
   });
 }
-window.PLV={init:init,PAINT:PAINT,TRAIL:TRAIL,trail:function(k){LK.trail((TRAIL[k]||TRAIL.classic)[1],!!TRAIL[k]&&k!=="classic");},paint:paintPlane,setParts:setParts,reveal:revealPart,
+window.PLV={init:init,PAINT:PAINT,paint:paintPlane,setParts:setParts,reveal:revealPart,
   play:function(f){cb=f;mode="play";fxOn=true;},demo:function(){mode="demo";},look:function(){mode="look";},reset:function(){clearFx();cp.ok=0;shake=0;reveal=null;},boom:boom,hit:hitFx,debug:function(){return {ren:ren,cam:cam,scene:scene};}};
 })();

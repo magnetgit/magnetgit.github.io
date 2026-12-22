@@ -160,18 +160,14 @@ function stepDust(t){if(!dust)return;var p=dust.geometry.attributes.position,a=p
 /* ── 날개 끝 바람 줄기: 빠르게 돌거나 가속할 때만 옅게 ── */
 var RN=22;
 function ribbons(){if(!q)return;for(var s=0;s<2;s++){var g=new T.BufferGeometry(),ix=[],i;g.setAttribute("position",new T.BufferAttribute(new Float32Array(RN*6),3));g.setAttribute("color",new T.BufferAttribute(new Float32Array(RN*8),4));for(i=0;i<RN-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);
-  var m=new T.Mesh(g,new T.MeshBasicMaterial({color:tCol,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.renderOrder=6;m.layers.set(1);m.visible=false;scene.add(m);trail.push({m:m,p:[]});}}
-var tCol="#ffffff",tK=.42;
-function trailColor(c,b){tCol=c;tK=b?.6:.42;trail.forEach(function(o){o.m.material.color.set(c);});}
-/* 상점: 가만히 도는 비행기의 날개 끝에서 뒤로 흐르는 모습을 그대로 놓아 보여 줌 */
-function showTrail(plane,t){trail.forEach(function(o,s){o.p=[];for(var i=0;i<RN;i++){var v=new T.Vector3(s?1.42:-1.42,.12+Math.sin(t*1.6-i*.22)*.004*i,.1+i*.11).applyMatrix4(plane.matrixWorld);o.p.push({x:v.x,y:v.y,z:v.z,k:1});}ribbon(o,2.2,.85);});}
-function ribbon(o,wd,op){var a=o.m.geometry.attributes.position.array,c=o.m.geometry.attributes.color.array,vis=0;
-  for(var i=0;i<RN;i++){var q0=o.p[Math.min(i,o.p.length-1)],w=(.05*(1-i/RN)+.012)*wd,al=q0.k*(op||tK)*(1-i/RN);vis=Math.max(vis,al);a[i*6]=q0.x-w;a[i*6+1]=q0.y;a[i*6+2]=q0.z;a[i*6+3]=q0.x+w;a[i*6+4]=q0.y+w;a[i*6+5]=q0.z;for(var j=0;j<2;j++){var e=(i*2+j)*4;c[e]=c[e+1]=c[e+2]=1;c[e+3]=al;}}
-  o.m.visible=vis>.02;o.m.geometry.attributes.position.needsUpdate=o.m.geometry.attributes.color.needsUpdate=true;}
+  var m=new T.Mesh(g,new T.MeshBasicMaterial({color:"#ffffff",vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.renderOrder=6;m.layers.set(1);m.visible=false;scene.add(m);trail.push({m:m,p:[]});}}
 function stepTrail(R,plane,dt){
   trail.forEach(function(o,s){
     if(!R||R.n<3||R.dead||R.mode!=="fly"){o.p=[];o.m.visible=false;return;}
-    var v=new T.Vector3(s?1.42:-1.42,.12,.1).applyMatrix4(plane.matrixWorld),k=Math.min(1,Math.max(0,Math.abs(R.roll)-.3)*1.3+(R.bon?.55:0));o.p.unshift({x:v.x,y:v.y,z:v.z,k:k,l:0});if(o.p.length>RN)o.p.pop();ribbon(o,1);});
+    var v=new T.Vector3(s?1.42:-1.42,.12,.1).applyMatrix4(plane.matrixWorld),k=Math.min(1,Math.max(0,Math.abs(R.roll)-.3)*1.3+(R.bon?.55:0));o.p.unshift({x:v.x,y:v.y,z:v.z,k:k,l:0});if(o.p.length>RN)o.p.pop();
+    var a=o.m.geometry.attributes.position.array,c=o.m.geometry.attributes.color.array,vis=0;
+    for(var i=0;i<RN;i++){var q0=o.p[Math.min(i,o.p.length-1)],w=.05*(1-i/RN)+.012,al=q0.k*.42*(1-i/RN);vis=Math.max(vis,al);a[i*6]=q0.x-w;a[i*6+1]=q0.y;a[i*6+2]=q0.z;a[i*6+3]=q0.x+w;a[i*6+4]=q0.y+w;a[i*6+5]=q0.z;for(var j=0;j<2;j++){var e=(i*2+j)*4;c[e]=c[e+1]=c[e+2]=1;c[e+3]=al;}}
+    o.m.visible=vis>.02;o.m.geometry.attributes.position.needsUpdate=o.m.geometry.attributes.color.needsUpdate=true;});
 }
 
 /* ── 후처리(PC): 구석 그늘(GTAO), 창과 하늘의 옅은 번짐, 색감 ── */
@@ -193,8 +189,8 @@ function level(n){q=n;if(ao)ao.enabled=n>=3;}
 /* 느리면 한 단계 내림. 내릴 것이 없으면 false(그때는 화면 크기를 줄임) */
 function slower(){if(Q)return true;if(comp&&q>=2){level(q-1);return true;}return false;}
 function render(){if(comp&&q>=2)comp.render();else ren.render(scene,cam);}
-function frame(R,plane,dt,t,look){if(dome)dome.position.set(cam.position.x,0,cam.position.z);stepDust(t);if(look){plane.updateMatrixWorld();showTrail(plane,t);}else stepTrail(R,plane,dt);}
+function frame(R,plane,dt,t){if(dome)dome.position.set(cam.position.x,0,cam.position.z);stepDust(t);stepTrail(R,plane,dt);}
 /* 비치는 것(연기, 표시, 그림자 얼룩)은 구석 그늘 계산에서 뺌 */
 function sift(o){o.traverse(function(c){if(c.material&&c.material.transparent)c.layers.set(1);});}
-window.PLLOOK={trail:trailColor,sift:sift,init:init,room:room,win:win,items:items,shade:shade,mood:mood,finish:finish,surface:surface,relief:relief,fit:function(k,t,m){thin(t,512);fit(k,t);if(m&&FIT[k]&&FIT[k][2])m.color.set(FIT[k][2]);},roof:roof,houseMat:houseMat,size:size,slower:slower,render:render,frame:frame,q:function(){return q;}};
+window.PLLOOK={sift:sift,init:init,room:room,win:win,items:items,shade:shade,mood:mood,finish:finish,surface:surface,relief:relief,fit:function(k,t,m){thin(t,512);fit(k,t);if(m&&FIT[k]&&FIT[k][2])m.color.set(FIT[k][2]);},roof:roof,houseMat:houseMat,size:size,slower:slower,render:render,frame:frame,q:function(){return q;}};
 })();
