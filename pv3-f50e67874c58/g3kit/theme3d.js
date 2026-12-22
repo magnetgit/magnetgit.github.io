@@ -25,6 +25,7 @@ var PROF={
   freecell:{back:true,avoid:"#board,.fc-board,#tab,#tableau,#cols"},
   spider:{back:true,avoid:"#board,#tab,#tableau,#cols"},
   klondike:{back:true,avoid:"#board"},
+  crossword:{back:true,avoid:"#area"},
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
