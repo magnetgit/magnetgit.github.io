@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,noai,noimageai">
+<title>십자말풀이 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob-live">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
+<link rel="stylesheet" href="crossword.css?v=1222-cw-live">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>십자말풀이</h1>
+    <p class="sub">뜻풀이를 보고 가로세로 낱말을 채워요. 솔로는 작은 판을 차분히, 멀티는 큰 판 하나를 다 같이 보며 먼저 맞히기! 많이 맞힌 사람이 이겨요. 1~8명.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">솔로 모드</button>
+    <button id="bMake" class="btn">멀티 모드 방 만들기</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <h2>판 크기</h2>
+      <div class="seg" id="oSz"><button data-v="b">크게 · 40낱말</button><button data-v="h">아주 크게 · 60낱말</button></div>
+      <h2>문제 난이도</h2>
+      <div class="seg" id="oDf"><button data-v="1">쉬움</button><button data-v="2">보통</button><button data-v="3">어려움</button></div>
+      <h2>판 시간</h2>
+      <div class="seg" id="oLim"><button data-v="10">10분</button><button data-v="15">15분</button><button data-v="20">20분</button></div>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode"></span>
+      <span class="grow"></span>
+      <button id="bList" class="btn sm ghost">목록</button>
+      <button id="bSheet" class="btn sm ghost">순위</button>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="mid">
+    <aside id="list"><div class="lsTop"><b>뜻풀이 목록</b><button id="lsX" class="btn sm ghost">닫기</button></div><div id="lsBody"></div></aside>
+    <div id="area"><div id="bd"></div>
+      <div id="zoom"><button id="bZi" class="btn sm" aria-label="크게 보기">+</button><button id="bZo" class="btn sm" aria-label="작게 보기">−</button></div>
+      <div id="toast"></div>
+    </div>
+  </div>
+  <footer id="foot">
+    <div id="clue"></div>
+    <div id="ansRow">
+      <button id="bPrev" class="btn sm" aria-label="앞 낱말">‹</button>
+      <input id="ans" lang="ko" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="답">
+      <button id="bOk" class="btn sm pri">확인</button>
+      <button id="bNext" class="btn sm" aria-label="다음 낱말">›</button>
+    </div>
+    <div id="fNote" class="dim" hidden></div>
+    <div id="fTool"><button id="bHint" class="btn sm">힌트 · 한 글자 열기</button><button id="bGive" class="btn sm ghost">정답 보기</button></div>
+  </footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkDemo" class="lkDemo"></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="desk">책상</button><button data-t="paper">판 종이</button><button data-t="pen">글씨</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">모두 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="bank.js?v=1222-cw-live"></script>
+<script src="engine.js?v=1222-cw-live"></script>
+<script src="../g3kit/net.js?v=1218-nofind-live"></script>
+<script src="../g3kit/pvgate.js?v=1214-ops"></script>
+<script src="../g3kit/nick.js?v=1218-qm-live"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
+<script src="bgm.js?v=1222-cw-live"></script>
+<script src="../g3kit/stickers.js?v=1208-0252"></script>
+<script src="../g3kit/deco.js?v=1221-mg-live"></script>
+<script src="../g3kit/chat.js?v=1218-inv-live"></script>
+<script src="../g3kit/gpu.js?v=1222-cw-live"></script>
+<script src="view.js?v=1222-cw-live"></script>
+<script src="game.js?v=1222-cw-live"></script>
+<script src="../g3kit/acct.js?v=1222-cw-live"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"crossword",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1222-cw-live"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"crossword"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1222-cw-live"></script>
+</body>
+</html>

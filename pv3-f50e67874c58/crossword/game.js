@@ -1,7 +1,7 @@
 /* 십자말풀이: 방 규칙(방장 쪽)과 화면 연결. 퍼즐 만들기·점수는 engine.js, 낱말은 bank.js, 뒤 책상 3D 는 view.js.
    - 솔로: 작은 판을 혼자 풂. 힌트(한 글자 열기)를 쓸 수 있고 걸린 시간이 기록됨. 새로고침해도 이어서 할 수 있음.
    - 멀티: 큰 판 하나를 모두가 같이 봄. 먼저 맞힌 사람이 그 낱말을 가져가고(10점), 다 풀리거나 시간이 끝나면 점수가 가장 많은 사람이 1등.
-   - 방장이 답을 받은 순서대로 확인해 주인을 정함. 틀리면 그 낱말만 3초 쉼. 한동안 아무도 못 맞히면 한 글자가 저절로 열림(막히지 않게). */
+   - 방장이 답을 받은 순서대로 확인해 주인을 정함. 틀리면 그 낱말의 글자 수만큼 깎이고(글자당 1점, 0점까지만) 그 낱말만 3초 쉼. 한동안 아무도 못 맞히면 한 글자가 저절로 열림(막히지 않게). */
 (function(){
 "use strict";
 var CW=window.CW,CWB=window.CWB,N=window.G3NET,Q=N.Q,me=N.cid(),FV=window.FV,SND=window.G3SND;
@@ -95,6 +95,10 @@ function reduce0(G,from,a){
       if(a.bad>0) g.P[i].bad+=Math.min(50,a.bad|0);
       if(g.own[a.k]!==-1||typeof a.s!=="string"||a.s.length>20||!CW.check(g,L_(g),a.k,a.s)) return !!a.bad;
       CW.award(g,L_(g),i,a.k,now);g.ev++;fin(G,now);return true;
+    case "miss":                                   /* 멀티: 틀린 답. 그 사이 남이 맞힌 낱말이면 깎지 않음 */
+      if(G.phase!=="play"||isSolo(G)||a.gid!==G.gid) return false;
+      i=seatOf(G,from);if(i<0||g.P[i].bot||!(a.k>=0&&a.k<g.W.length)||g.own[a.k]!==-1) return false;
+      CW.miss(g,L_(g),i,a.k,now);return true;
     case "hint":                                   /* 솔로만: 한 글자 열기 */
       if(G.phase!=="play"||!isSolo(G)||from!==G.host||!(a.k>=0&&a.k<g.W.length)||g.own[a.k]!==-1) return false;
       if(CW.openCell(g,L_(g),Math.random,a.k,a.c)<0) return false;
@@ -271,7 +275,7 @@ function paintRoom(){
   $("rHost").hidden=!host;$("bBot").disabled=n>=MAXP;
   seg("oSz",G.opts.sz);seg("oDf",G.opts.df);seg("oLim",G.opts.lim);
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  $("oDesc").textContent="낱말 "+S.w+"개짜리 큰 판 하나를 다 같이 봐요("+LVN[G.opts.df]+"). 먼저 맞힌 사람이 그 낱말을 가져가고 10점을 얻어요. 틀리면 그 낱말만 3초 쉬어요. "+G.opts.lim+"분이 지나거나 다 풀리면 끝나고, 점수가 가장 많은 사람이 1등이에요.";
+  $("oDesc").textContent="낱말 "+S.w+"개짜리 큰 판 하나를 다 같이 봐요("+LVN[G.opts.df]+"). 먼저 맞힌 사람이 그 낱말을 가져가고 10점을 얻어요. 틀리면 글자당 1점씩 깎이고(네 글자 낱말이면 4점) 그 낱말만 3초 쉬어요. "+G.opts.lim+"분이 지나거나 다 풀리면 끝나고, 점수가 가장 많은 사람이 1등이에요.";
   $("rInfo").textContent=host?(n<2?"친구를 부르거나 봇을 넣어 겨뤄 보세요.":""):"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
@@ -363,8 +367,10 @@ function submit(){
   if(!s){return;}
   if(lockLeft(k)){return;}
   if(CW.check(G.g,L_(G.g),k,s)){send(k,s);return;}
-  badN++;if(!isSolo(G)){lockTill[k]=Date.now()+CW.LOCK;}
-  SND.sfx("cwno");var n=L_(G.g).K[k].length;toast(s.length<n&&s.length!==blanks(k)?n+"글자예요":"아니에요","bad");
+  var n=L_(G.g).K[k].length,short=s.length<n&&s.length!==blanks(k),cut=0;   /* 글자를 덜 쓴 것은 쉬기만 하고 깎지 않음 */
+  if(isSolo(G)||short)badN++;
+  if(!isSolo(G)){lockTill[k]=Date.now()+CW.LOCK;if(!short){cut=Math.min(n,G.g.P[myPi()].sc);room.act({t:"miss",gid:G.gid,k:k});}}
+  SND.sfx("cwno");toast(short?n+"글자예요":cut?"아니에요 · "+cut+"점 깎였어요":"아니에요","bad");
   comp=false;$("ans").value="";eat="";L_(G.g).K[k].forEach(function(c){var e=CEL[c];e.classList.remove("no");void e.offsetWidth;e.classList.add("no");});
   paintCells();paintFoot();
 }
@@ -463,7 +469,7 @@ function sheetHTML(){
   return '<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>점수</th><th>맞힌 낱말</th><th>글자</th><th>오답</th></tr></thead><tbody>'+ord.map(function(i){
     var p=g.P[i];
     return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%8]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="big">'+p.sc+'</td><td class="num">'+p.n+'</td><td class="num">'+p.ch+'</td><td class="num">'+(p.bot?"-":p.bad)+'</td></tr>';
-  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">낱말 하나에 10점이에요. 점수가 같으면 맞힌 글자가 많은 사람, 그것도 같으면 먼저 그 점수에 닿은 사람이 앞이에요.</p>';
+  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">낱말 하나에 10점, 틀리면 글자당 1점씩 깎여요. 점수가 같으면 맞힌 글자가 많은 사람, 그것도 같으면 먼저 그 점수에 닿은 사람이 앞이에요.</p>';
 }
 function soloHTML(){
   var g=G.g,ms=g.stop-g.t0,t=CW.soloMs(ms,g.hint),bk="cw-best-"+g.sz+g.df,b=+store(bk)||0,nw=false;
@@ -503,7 +509,7 @@ function srvMine(){
   }
   var s2=sv;if(s2.bad||s2.rep||G.phase!=="over") return;
   s2.rep=true;
-  s2.p.then(function(){return rpc("g3cw_report",{p_key:s2.key,p_cid:scid(),p_secret:s2.secret,p_n:p.n,p_ch:p.ch,p_at:Math.max(0,Math.min(g.lim,(p.at||g.t0)-g.t0)),p_bad:Math.min(999,p.bad)});})
+  s2.p.then(function(){return rpc("g3cw_report",{p_key:s2.key,p_cid:scid(),p_secret:s2.secret,p_n:p.n,p_ch:p.ch,p_at:Math.max(0,Math.min(g.lim,(p.at||g.t0)-g.t0)),p_bad:Math.min(999,p.bad),p_sc:p.sc});})
     .then(function(){s2.ok=true;srvClose(s2,0);},function(){});
 }
 function srvClose(s,n){

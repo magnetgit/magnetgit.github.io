@@ -25,6 +25,7 @@ var PROF={
   freecell:{back:true,avoid:"#board,.fc-board,#tab,#tableau,#cols"},
   spider:{back:true,avoid:"#board,#tab,#tableau,#cols"},
   klondike:{back:true,avoid:"#board"},
+  crossword:{back:true,avoid:"#area"},
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},

@@ -10,7 +10,7 @@
 if(window.G3QM) return;
 var N=window.G3NET;if(!N||N.Q.has("nodb")) return;
 var $=function(id){return document.getElementById(id);};
-var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",blackjack:"블랙잭",holdem:"텍사스 홀덤"};
+var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",blackjack:"블랙잭",holdem:"텍사스 홀덤"};
 var MAXG={ludo:4,yut:4,hockey:2,tabletennis:2,omok:2,alkkagi:2,curling:4,quiz:20,blackjack:4,holdem:4};   /* 나머지 8명 */
 var WAIT_MAX=3500,SETTLE=700;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}

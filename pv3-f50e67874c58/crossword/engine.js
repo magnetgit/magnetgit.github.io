@@ -118,6 +118,10 @@ function award(g,L,seat,k,now){
   g.own[k]=seat;var got=[k].concat(settle(g,L,seat)),p=g.P[seat];
   got.forEach(function(q){p.n++;p.sc+=PT;p.ch+=L.K[q].length;});p.at=now;g.last=now;return got;
 }
+/* 멀티에서 틀린 답: 그 낱말의 글자 수만큼 깎음(0점 아래로는 안 내려감). 돌려주는 값은 깎인 점수 */
+function miss(g,L,seat,k,now){
+  var p=g.P[seat],d=Math.min(p.sc,L.K[k].length);p.bad++;if(d){p.sc-=d;p.at=now;}return d;
+}
 function left(g){var n=0;g.own.forEach(function(o){if(o===-1)n++;});return n;}
 /* 한 글자 열기. k 를 주면 그 낱말에서, 안 주면 남은 낱말 가운데 빈칸이 많은 것부터(그 칸으로 낱말이 끝나 버리지 않는 칸을 먼저) */
 function openCell(g,L,r,k,want){
@@ -137,5 +141,5 @@ function ranks(P){
 }
 /* 솔로 기록: 걸린 시간 + 힌트 하나에 20초 */
 function soloMs(ms,h){return Math.round(ms+h*HINT_MS);}
-root.CW={W:W,SIZES:SIZES,PT:PT,LOCK:LOCK,OPEN_MS:OPEN_MS,OPEN_FAST:OPEN_FAST,HINT_MS:HINT_MS,rng:rng,pickSeed:pickSeed,gen:gen,lay:lay,word:word,clue:clue,filled:filled,norm:norm,align:align,check:check,settle:settle,award:award,left:left,openCell:openCell,ranks:ranks,soloMs:soloMs};
+root.CW={W:W,SIZES:SIZES,PT:PT,LOCK:LOCK,OPEN_MS:OPEN_MS,OPEN_FAST:OPEN_FAST,HINT_MS:HINT_MS,rng:rng,pickSeed:pickSeed,gen:gen,lay:lay,word:word,clue:clue,filled:filled,norm:norm,align:align,check:check,settle:settle,award:award,miss:miss,left:left,openCell:openCell,ranks:ranks,soloMs:soloMs};
 })(typeof window!=="undefined"?window:globalThis);
