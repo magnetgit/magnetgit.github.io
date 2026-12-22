@@ -47,7 +47,7 @@ function one(R,o){
   for(i=0;i<P.length;i++){var r=P[i],x=o.x+r[0],y=o.y+r[1],z=o.z+r[2],fl=S.floor(z);
     if(y<fl)contact(o,r,[0,1,0],fl-y,e,mu);
     if(x>rm.hw)contact(o,r,[-1,0,0],x-rm.hw,e,mu);else if(x<-rm.hw)contact(o,r,[1,0,0],-rm.hw-x,e,mu);
-    if(y>rm.c&&!S.out)contact(o,r,[0,-1,0],y-rm.c,e,mu);
+    if(y>rm.c&&!rm.o)contact(o,r,[0,-1,0],y-rm.c,e,mu);
     for(j=0;j<L.length;j++){var b=S.bx[L[j]];if(b.s||b.it)continue;var ax=b.w-Math.abs(x-b.x),ay=b.h-Math.abs(y-b.y),az=b.d-Math.abs(z-b.z);if(ax<=0||ay<=0||az<=0)continue;
       if(ay<=ax&&ay<=az)contact(o,r,[0,y>b.y?1:-1,0],ay,e,mu);else if(ax<az)contact(o,r,[x>b.x?1:-1,0,0],ax,e,mu);else contact(o,r,[0,0,z>b.z?1:-1],az,e,mu);}
   }

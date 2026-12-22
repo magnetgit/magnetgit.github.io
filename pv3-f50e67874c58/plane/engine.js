@@ -14,8 +14,8 @@ var PUSH=16;   /* 출발할 때 등을 떠미는 속도 */
 var CLM=.125,KI=1.5;   /* 완성 비행기: 낼 수 있는 가장 큰 양력(×속도²), 양력을 크게 낼 때 생기는 저항 */
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function newRun(stage,parts){
-  var S=stage&&stage.bx?stage:M.build(stage||1),z=S.start;
-  return {h:H.init(S),S:S,n:parts|0,f:0,x:0,y:S.i===1?S.floor(z)+1:11,z:z,vx:0,vy:0,vz:S.i===1?0:20,yaw:0,pitch:S.i===1?Math.atan(M.rampS(z)):0,roll:0,hp:HP,bo:BMAX,bon:0,mode:S.i===1?"ready":"fly",inv:0,still:0,best:0,hits:0,spd:0,dead:0,clear:0,soft:0,pr:0,yr:0,rr:0,ld:1,ob:{},sw:{},ev:[]};
+  var S=stage&&stage.bx?stage:M.build(),z=S.start;
+  return {h:H.init(S),S:S,n:parts|0,f:0,x:0,y:S.floor(z)+1,z:z,vx:0,vy:0,vz:0,yaw:0,pitch:Math.atan(M.rampS(z)),roll:0,hp:HP,bo:BMAX,bon:0,mode:"ready",out:0,inv:0,still:0,best:0,hits:0,spd:0,dead:0,clear:0,soft:0,pr:0,yr:0,rr:0,ld:1,ob:{},sw:{},ev:[]};
 }
 function launch(R){if(R.mode!=="ready")return false;R.mode="slide";R.spd=PUSH;R.vz=PUSH;R.ev.push(["slide"]);return true;}
 function hurt(R,d,kind,vn){R.hp-=d;R.hits++;R.ev.push([kind,vn,d]);if(R.hp<=0){R.hp=0;R.dead=R.f||1;R.mode="boom";burst(R);R.ev.push(["boom"]);}}
@@ -140,11 +140,11 @@ function step(R,ux,uy,b){
   /* 방 벽·천장·바닥 */
   var rm=M.roomAt(S,R.z),rr=R.n===3?1.3:.75;fl=S.floor(R.z);
   if(R.x>rm.hw-rr){R.x=rm.hw-rr;bounce(R,-1,0,0,0);}if(R.x<-rm.hw+rr){R.x=-rm.hw+rr;bounce(R,1,0,0,0);}
-  if(R.y>rm.c-.8){R.y=rm.c-.8;if(S.out)R.vy=Math.min(0,R.vy);else bounce(R,0,-1,0,0);}
+  if(R.y>rm.c-.8){R.y=rm.c-.8;if(rm.o)R.vy=Math.min(0,R.vy);else bounce(R,0,-1,0,0);}
   R.gnd=0;
   if(R.y<fl+.75){R.y=fl+.75;R.gnd=1;
     /* 계단은 비탈처럼 밀어 줘서 굴러 내려감 */
-    var st=S.i===1&&R.z>M.LIP&&R.z<M.ST_END,ny=st?.89:1,nz=st?.456:0,v0=-(R.vy*ny+R.vz*nz);
+    var st=R.z>M.LIP&&R.z<M.ST_END,ny=st?.89:1,nz=st?.456:0,v0=-(R.vy*ny+R.vz*nz);
     if(v0>2.5)bounce(R,0,ny,nz,0,1);else if(st){var vt=R.vz*ny-R.vy*nz;if(v0>0){R.vy+=ny*v0;R.vz+=nz*v0;}vt=.22*G*ny*DT*Math.sign(vt);R.vz-=vt*ny;R.vy+=vt*nz;}else{R.vy=0;R.vx*=1-1.2*DT;R.vz*=1-(R.n>=2?.25:1.2)*DT;}
     if(!R.dead){R.hp-=(R.n===3?9:15)*DT;R.scr=1;if(R.hp<=0){R.hp=0;hurt(R,0,"hit",3);}}
     if(R.n<3){R.pr*=.9;R.pitch*=.96;}
@@ -153,9 +153,11 @@ function step(R,ux,uy,b){
   /* 멈추면 금방 닳음(오도 가도 못하는 일이 없게) */
   if(R.vz<2.5){R.still+=DT;if(R.still>1.2){R.hp-=30*DT;if(R.hp<=0){R.hp=0;hurt(R,0,"hit",3);}}}else R.still=Math.max(0,R.still-DT*2);
   if(R.z>R.best)R.best=R.z;
+  /* 현관문을 지나면 멈춤 없이 집 밖으로 이어지고, 내구도와 가속이 다시 가득 참 */
+  if(!R.out&&R.z>=S.door){R.out=R.f;R.hp=HP;R.bo=BMAX;R.ev.push(["door"]);}
   if(R.z>=S.len&&!R.dead){R.clear=R.f;R.best=S.len;R.ev.push(["clear"]);}
   return R;
 }
-function dist(R){return Math.max(0,Math.min(R.S.len,R.best))+(R.S.i===2?900:0);}
+function dist(R){return Math.max(0,Math.min(R.S.len,R.best));}
 root.PL={PARTS:PARTS,HP:HP,DT:DT,BMAX:BMAX,newRun:newRun,launch:launch,step:step,after:after,SP:SP,dist:dist,TOTAL:1860};
 })(typeof window!=="undefined"?window:globalThis);
