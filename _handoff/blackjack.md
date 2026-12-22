@@ -32,13 +32,18 @@
 - 서로 다른 두 기기의 실제 네트워크, 실제 휴대폰, 귀로 듣는 소리 크기와 느낌.
 
 ## 정식 경로에 올리되 닫아 둠 (2026-12-17, 사용자 지시)
-- 루트 `blackjack/`, `tablekit/`, `assets/blackjack/` 에 미리보기와 같은 3D판을 둠. 일반 사용자에게는 예전과 같은 "잠시 닫았습니다" 안내만 보이고, 관리자 로그인이나 친구용 열쇠 링크일 때만 열림(`pvgate.js` + `tablekit/closed.js`, G3PREVIEW="closed").
+- 루트 `blackjack/`, `tablekit/`, `assets/blackjack/` 에 미리보기와 같은 3D판을 둠. 일반 사용자에게는 예전과 같은 "잠시 닫았습니다" 안내만 보이고, 관리자 로그인일 때만 열림(친구용 열쇠는 2026-12-22 부터 막음, 맨 아래 참고. `pvgate.js` + `tablekit/closed.js`, G3PREVIEW="closed").
 - 첫 화면 카드는 숨긴 그대로. 루트 `acct.js`·`wrap.js` 에는 **일부러 등록하지 않음**: GN 에 넣으면 모든 사람의 공통 순위 창에 탭이 생김. 루트 `how.js` 에는 설명서 항목만 더함(다른 화면에 안 보임).
 - 예전 판 파일(app.*.js, app.*.css, notes, version.txt)은 지우지 않고 둠. 쓰이지 않음.
 
 ## 정식으로 열 때 할 일 (사용자 승인 뒤)
-- 두 index.html 에서 `#closed`·`body.closed`·닫힘 style·`closed.js`·`pvgate.js` 를 빼고 G3PREVIEW="", 제목을 "게임 이름 · 게임 라운지" 로.
+- 두 index.html 에서 `#closed`·`body.closed`·닫힘 style·`closed.js`·`pvgate.js` 를 빼고 G3PREVIEW=""(같은 줄의 G3NOSHARE 도 뺌), 제목을 "게임 이름 · 게임 라운지" 로.
 - 루트 g3kit `acct.js`·`wrap.js` 등록 줄, 루트 첫 화면 카드의 `display:none` 빼기와 새 설명·NEW 날짜·`data-live`, 공유 문구의 게임 목록, 버전 올리기.
 
 ## 꾸미기 함께 쓰기 (2026-12-17)
 - 카드 앞면·뒷면·탁자 상점은 공용으로 바뀜(미리보기). `_handoff/cardlook.md` 먼저 읽기.
+
+## 친구용 링크 막음 (2026-12-22, 사용자 지시)
+- 가상 칩 베팅과 배당 때문에 등급분류 없이는 공개하기 어렵다는 답변을 받음. 지금 형태로 정식 공개하지 않음.
+- 정식·미리보기 두 index.html 에 `window.G3NOSHARE=true` 를 둠. `g3kit/pvgate.js` 가 이 값을 보면 주소의 `?t=` 열쇠와 기기가 기억한 열쇠를 모두 무시하고 관리자만 엶. 다른 게임의 친구용 링크는 그대로.
+- 확인 못 한 것: 실제 관리자 계정으로 열리는지(관리자 응답을 흉내 낸 시험으로는 열림).
