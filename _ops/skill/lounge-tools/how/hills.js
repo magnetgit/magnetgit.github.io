@@ -34,13 +34,10 @@ module.exports=async(p,K,shot)=>{
  const labels=[[Math.max(m?120:200,Math.min(K.W-(m?125:200),os[0])),os[1]+(m?50:66),m?'장애물에 부딪히면\n체력 −1, 날아서 넘어요':'장애물에 부딪히면 체력 −1\n날아서 넘어가요','t'],[hs[0]+hs[2]/2,hs[1]+hs[3]+16,'체력','t']];
  if(fs&&Math.abs(fs[0]-os[0])>70&&fs[0]<K.W-30){holes.push({r:[(fs[0]-26)/K.W,(fs[1]-20)/K.Hh,52/K.W,40/K.Hh],round:16});labels.push([fs[0],fs[1]-30,'별사탕 = 점수','b']);}
  await shot(3,{dim:.5,holes,labels});
- // 4) 강화 고르기
- await runUntil('!!R.ch',90000);await p.waitForTimeout(400);
- await shot(4,{dim:.25,holes:[{el:'#pick .pkBox',pad:4}],labels:[[m?195:640,m?150:120,'400m 마다 우체통을 지나면\n강화 세 개 중 하나를 골라요','c']]});
- // 5) 타임어택: 남은 시간과 하늘(해가 지고 밤이 오면 끝)
- await p.evaluate(()=>{__g3.pick(0);window.__hlPause=0;__g3.leave();});await p.waitForTimeout(1500);
+ // 4) 타임어택: 남은 시간과 하늘(해가 지고 밤이 오면 끝)
+ await p.evaluate(()=>{window.__hlPause=0;__g3.leave();});await p.waitForTimeout(1500);
  await p.evaluate(()=>__g3.solo(0,2,1));await p.waitForTimeout(1500);
  await runUntil('R.ta&&R.tl<60*8&&R.gnd',180000);await p.waitForTimeout(1500);
- await shot(5,{dim:.45,holes:[{el:'#hMe .tl',pad:6},{r:[0,.12,1,.3],round:10}],
+ await shot(4,{dim:.45,holes:[{el:'#hMe .tl',pad:6},{r:[0,.12,1,.3],round:10}],
    labels:[[m?195:640,m?260:300,m?'타임어택: 별사탕을 먹어야만\n시간이 늘어요. 해가 지고\n밤이 되면 끝!':'타임어택: 장애물 없이 별사탕을 먹어야만 시간이 늘어요\n남은 시간이 줄면 해가 지고, 밤이 되면 끝!','c']]});
 };

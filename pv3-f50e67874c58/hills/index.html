@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="hills.css?v=1221-ta1">
+<link rel="stylesheet" href="hills.css?v=1222-nu1">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -20,7 +20,7 @@
     <a class="back" href="../">← 게임 라운지</a>
     <div id="acctBar"></div>
     <h1>눈썰매 배달</h1>
-    <p class="sub">선물 썰매를 탄 순록 방울이가 눈 내리는 설산을 미끄러져 내려가요. 꾹 누르면 몸을 웅크려 빨리 떨어지고, 내리막에서 속도를 붙여 오르막 끝에서 날아올라요. 장애물에 부딪히면 체력이 줄고, 400m 마다 강화를 하나씩 골라요. 멀리 갈수록 점수가 올라가요. 혼자 또는 같은 코스 경주 1~8명.</p>
+    <p class="sub">선물 썰매를 탄 순록 방울이가 눈 내리는 설산을 미끄러져 내려가요. 꾹 누르면 몸을 웅크려 빨리 떨어지고, 내리막에서 속도를 붙여 오르막 끝에서 날아올라요. 장애물에 부딪히면 체력이 줄어요. 멀리 갈수록 점수가 올라가요. 혼자 또는 같은 코스 경주 1~8명.</p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
@@ -85,7 +85,7 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1220-hl";</script>
-<script src="engine.js?v=1221-ta1"></script>
+<script src="engine.js?v=1222-nu1"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1222-noshare"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
@@ -95,14 +95,14 @@
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1222-pl"></script>
-<script src="view.js?v=1221-ta1"></script>
-<script src="game.js?v=1221-ta1"></script>
+<script src="view.js?v=1222-nu1"></script>
+<script src="game.js?v=1222-nu1"></script>
 <script src="../g3kit/acct.js?v=1222-close"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"hills",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1222-plv"></script>
+<script src="../g3kit/how.js?v=1222-hnu"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"hills"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1222-plv"></script>
+<script src="../g3kit/news.js?v=1222-hnu"></script>
 </body>
 </html>
