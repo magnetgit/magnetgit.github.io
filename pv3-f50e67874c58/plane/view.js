@@ -31,7 +31,7 @@ var DRAW={
 function T_(k){if(TX[k])return TX[k];var c=canvas(256,256);DRAW[k](c.getContext("2d"),rnd(77));return TX[k]=tex(c,1);}
 function plate(w,h,k,s){   /* 이어 붙는 그림 판. s = 그림 한 장이 덮는 길이 */
   var g=new T.PlaneGeometry(w,h),u=g.attributes.uv,i;for(i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/s,u.getY(i)*h/s);
-  var m=MT["p"+k]||(MT["p"+k]=new T.MeshStandardMaterial({map:T_(k),roughness:.92}));if(k==="ceil"&&!m.emissiveMap){m.emissiveMap=m.map;m.emissive.set("#fff");m.emissiveIntensity=LK.q()?.36:.42;m.needsUpdate=true;}if(!m.userData.s){m.userData.s=1;LK.surface(k,m);}var o=new T.Mesh(g,m);o.receiveShadow=true;return o;
+  var m=MT["p"+k]||(MT["p"+k]=new T.MeshStandardMaterial({map:T_(k),roughness:.92}));if(k==="ceil"&&!m.emissiveMap){m.emissiveMap=m.map;m.emissive.set("#fff");m.emissiveIntensity=LK.q()?.36:.42;m.needsUpdate=true;}if(!m.userData.s){m.userData.s=1;if(FT[k])LK.fit(k,m.map,m);LK.surface(k,m);}var o=new T.Mesh(g,m);o.receiveShadow=true;return o;
 }
 function roundBox(){   /* 모서리가 둥근 1×1×1 상자 */
   var g=new T.BoxGeometry(1,1,1,3,3,3),p=g.attributes.position,n=g.attributes.normal,r=.055,v=new T.Vector3(),q=new T.Vector3(),f=function(a){return Math.abs(a)>.4?Math.sign(a)*.5:Math.sign(a)*(.5-r);};
@@ -118,10 +118,13 @@ function moveItems(R,dt){
 function loadAssets(){
   var A=window.PLAST;if(!A||/[?&]noassets/.test(location.search))return;
   var IL=new T.TextureLoader(),im=function(d,n,f){if((A[d]||[]).indexOf(n)>=0)IL.load(A.base+d+"/"+n+".webp?v="+A.v,function(t){t.colorSpace=T.SRGBColorSpace;f(t);},undefined,function(){});};
-  im("tex","rug",function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;TX.rug=t;MT.rug=mat("#ffffff",{map:t});if(stage){var s=stage;stage=null;build(s);}});
+  im("tex","rug-motif",function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;TX.rug=t;MT.rug=mat("#ffffff",{map:t});if(stage){var s=stage;stage=null;build(s);}});
+  im("tex","roof",function(t){LK.roof(MT.roof=colMat("#c96a52"),t);});if(LK.q())im("tex","roof-n",function(t){LK.roof(MT.roof=colMat("#c96a52"),null,t);});
   im("fx","smoke1",function(t){FXT.smoke=t;});im("fx","dust",function(t){FXT.dust=t;});
   im("fx","scrap",function(t){scrap.forEach(function(o,i){var c=t.clone();c.repeat.set(.25,1);c.offset.set((i%4)*.25,0);c.needsUpdate=true;o.s.material.map=c;o.s.material.needsUpdate=true;o.ok=1;});});
-  [["wood","floor-wood"],["tile","floor-tile"],["attic","wall-attic"],["living","wall-living"],["kitchen","wall-kitchen"],["grass","grass"],["brick","brick"]].forEach(function(p){im("tex",p[1],function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());TX[p[0]]=t;var m=MT["p"+p[0]];if(m){m.map=t;m.needsUpdate=true;LK.surface(p[0],m);}});});
+  [["wood","floor-wood"],["tile","floor-tile"],["attic","wall-attic"],["living","wall-living"],["kitchen","wall-kitchen"],["grass","grass"],["brick","brick"],["dining","wall-dining"],["laundry","wall-laundry"],["road","road"],["sand","sand"]].forEach(function(p){
+    if(LK.q())im("tex",p[1]+"-n",function(t){LK.relief(p[0],t,ren.capabilities.getMaxAnisotropy());if(MT["p"+p[0]])LK.surface(p[0],MT["p"+p[0]]);});
+    im("tex",p[1],function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());TX[p[0]]=t;FT[p[0]]=1;var m=MT["p"+p[0]];if(m){m.map=t;LK.fit(p[0],t,m);m.needsUpdate=true;LK.surface(p[0],m);}});});
   if(!(A.glb||[]).length)return;
   import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
     var L=new m.GLTFLoader();
@@ -297,7 +300,7 @@ function warnStep(R,dt){
   for(;n<wrn.length;n++){wrn[n].id=-1;wrn[n].s.visible=wrn[n].r.visible=false;}for(;m<shots.length;m++)shots[m].visible=false;
 }
 /* ── 뼈대가 든 모델(고양이): 동작 이름 idle, walk, crouch, pounce, land. 상태에 맞춰 부드럽게 이어 틂 ── */
-var RIG={},SKC=null;
+var RIG={},SKC=null,FT={};
 function rigOf(k,g){
   var m=SKC(RIG[k].sc),mx=new T.AnimationMixer(m),a={};g.add(m);
   RIG[k].cl.forEach(function(c){var q=a[c.name.toLowerCase()]=mx.clipAction(c);if(/crouch|pounce|land/i.test(c.name)){q.setLoop(T.LoopOnce,1);q.clampWhenFinished=true;}});

@@ -48,7 +48,15 @@ function bump(t,k){
   x.putImageData(d,0,0);var n=new T.CanvasTexture(c);n.wrapS=n.wrapT=T.RepeatWrapping;n.flipY=t.flipY;n.anisotropy=t.anisotropy;return n;
 }
 var SURF={wood:[.4,2.2],tile:[.22,2.6],attic:[.7,3],living:[.88,1],kitchen:[.3,2.4],brick:[.88,3.5],grass:[1,2.5],road:[.9,2],sand:[1,1.6],dining:[.88,.8],laundry:[.8,.8]};
-function surface(k,m){var s=SURF[k];if(!s||!q)return;m.roughness=s[0];if(m.map&&m.map.image)try{var o=m.normalMap;m.normalMap=bump(m.map,s[1]);if(o)o.dispose();}catch(e){}m.needsUpdate=true;}
+var REL={};function relief(k,t,a){t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,a);fit(k,t);t.needsUpdate=true;REL[k]=t;}
+/* 이웃집 지붕의 기와(그림, 요철) */
+function roof(m,t,n){[t,n].forEach(function(x){if(!x)return;x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(9,1.6);x.needsUpdate=true;});if(t){m.map=t;m.color.set("#ffffff");}if(n){n.colorSpace=T.NoColorSpace;m.normalMap=n;}m.needsUpdate=true;}
+/* 그림마다 크기(1보다 작으면 무늬가 커짐), 요철 세기, 입히는 색 */
+var FIT={wood:[.75,.45,"#ffdcb2"],attic:[.62,.5,"#e6b985"],living:[.72,.3],dining:[.8,.3],kitchen:[.66,.32],laundry:[.7,.3,"#f4fbff"],tile:[.8,.35],brick:[.72,.5],grass:[1,.7],road:[1,.4,"#e6e2d8"],sand:[.8,.7]};
+function fit(k,t){if(FIT[k])t.repeat.setScalar(FIT[k][0]);}
+function surface(k,m){var s=SURF[k];if(!s||!q)return;m.roughness=s[0];
+  if(REL[k]){if(m.normalMap&&m.normalMap!==REL[k])m.normalMap.dispose();m.normalMap=REL[k];m.normalScale.setScalar(FIT[k][1]);m.needsUpdate=true;return;}
+  if(m.map&&m.map.image)try{var o=m.normalMap;m.normalMap=bump(m.map,s[1]);if(o)o.dispose();}catch(e){}m.needsUpdate=true;}
 
 /* ── 방 꾸밈 ── */
 function quad(g,kill,m,a,b,c,d,ord){   /* a b (위) d c (아래) 네 점. 그림 u: a→b, v: 위→아래 */
@@ -175,5 +183,5 @@ function render(){if(comp&&q>=2)comp.render();else ren.render(scene,cam);}
 function frame(R,plane,dt,t){if(dome)dome.position.set(cam.position.x,0,cam.position.z);stepDust(t);stepTrail(R,plane,dt);}
 /* 비치는 것(연기, 표시, 그림자 얼룩)은 구석 그늘 계산에서 뺌 */
 function sift(o){o.traverse(function(c){if(c.material&&c.material.transparent)c.layers.set(1);});}
-window.PLLOOK={sift:sift,init:init,room:room,win:win,items:items,shade:shade,sky:sky,finish:finish,surface:surface,houseMat:houseMat,size:size,slower:slower,render:render,frame:frame,q:function(){return q;}};
+window.PLLOOK={sift:sift,init:init,room:room,win:win,items:items,shade:shade,sky:sky,finish:finish,surface:surface,relief:relief,fit:function(k,t,m){fit(k,t);if(m&&FIT[k]&&FIT[k][2])m.color.set(FIT[k][2]);},roof:roof,houseMat:houseMat,size:size,slower:slower,render:render,frame:frame,q:function(){return q;}};
 })();
