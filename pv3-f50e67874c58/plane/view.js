@@ -57,7 +57,7 @@ function makePlane(){
   g.userData={b:b,parts:[body,tail,prop,wing],bl:bl,disc:disc,A:A,B:B,C:C,GL:GL,xt:[]};
   return g;
 }
-function paintPlane(k){if(!PAINT[k])k="classic";paintK=k;if(!plane)return;var u=plane.userData,p=PAINT[k];u.base=[new T.Color(p[1]),new T.Color(p[2]),new T.Color(p[3])];tint(0);}
+function paintPlane(k){if(!PAINT[k])k="classic";paintK=k;if(!plane)return;var u=plane.userData,p=PAINT[k];u.base=[new T.Color(p[1]),new T.Color(p[2]),new T.Color(p[3])];repaint(k);tint(0);}
 var DARK;function tint(d){var u=plane.userData;DARK=DARK||new T.Color("#4b4038");[u.A,u.B,u.C].forEach(function(m,i){m.color.copy(u.base[i]).lerp(DARK,d*.5);});u.xt.forEach(function(m){m.color.copy(m.userData.c0||(m.userData.c0=m.color.clone())).lerp(DARK,d*.4);});}
 function setParts(n){plane.userData.parts.forEach(function(p,i){p.visible=i<=n;p.position.copy(p.userData.p);});}
 
@@ -117,6 +117,7 @@ function moveItems(R,dt){
 function loadAssets(){
   var A=window.PLAST;if(!A||/[?&]noassets/.test(location.search))return;
   var IL=new T.TextureLoader(),im=function(d,n,f){if((A[d]||[]).indexOf(n)>=0)IL.load(A.base+d+"/"+n+".webp?v="+A.v,function(t){t.colorSpace=T.SRGBColorSpace;f(t);},undefined,function(){});};
+  im("tex","rug",function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;TX.rug=t;MT.rug=mat("#ffffff",{map:t});if(stage){var s=stage;stage=null;build(s);}});
   im("fx","smoke1",function(t){FXT.smoke=t;});im("fx","dust",function(t){FXT.dust=t;});
   im("fx","scrap",function(t){scrap.forEach(function(o,i){var c=t.clone();c.repeat.set(.25,1);c.offset.set((i%4)*.25,0);c.needsUpdate=true;o.s.material.map=c;o.s.material.needsUpdate=true;o.ok=1;});});
   [["wood","floor-wood"],["tile","floor-tile"],["attic","wall-attic"],["living","wall-living"],["kitchen","wall-kitchen"],["grass","grass"],["brick","brick"]].forEach(function(p){im("tex",p[1],function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());TX[p[0]]=t;var m=MT["p"+p[0]];if(m){m.map=t;m.needsUpdate=true;}});});
@@ -132,7 +133,21 @@ function loadAssets(){
 function usePlane(){
   var u=plane.userData;["body","tail","prop","wing"].forEach(function(n,i){var m=AS[n];if(!m)return;var g=u.parts[i],tg=n==="prop"?u.bl:g,keep=n==="prop"?[u.bl,u.disc]:[];
     g.children.slice().forEach(function(c){if(keep.indexOf(c)<0)g.remove(c);});if(n==="prop")tg.children.slice().forEach(function(c){tg.remove(c);});
-    m.forEach(function(p){var mt=p.mt;if(/^[ABC]$/.test(mt.name))mt=u[mt.name];else u.xt.push(mt);var o=new T.Mesh(p.ge,mt);o.matrixAutoUpdate=false;o.matrix.copy(p.l);o.castShadow=true;tg.add(o);});});
+    m.forEach(function(p){var mt=p.mt;if(/^[ABC]$/.test(mt.name))mt=u[mt.name];else u.xt.push(mt);var o=new T.Mesh(p.ge,mt);o.matrixAutoUpdate=false;o.matrix.copy(p.l);o.castShadow=true;tg.add(o);});
+    if(n==="prop"){g.userData.p.set(0,0,-1.12);g.position.copy(g.userData.p);u.disc.scale.setScalar(.68);u.disc.position.z=-.06;}});
+  paintPlane(paintK);
+}
+/* 그림이 입혀진 비행기 칠하기: 그림 속 빨강·청록·크림색을 고른 칠의 세 색으로 바꿈(밝기와 무늬는 그대로) */
+function repaint(k){
+  var c=PAINT[k].slice(1).map(function(h){var v=parseInt(h.slice(1),16);return [v>>16,v>>8&255,v&255];}),ref=[118,120,238];
+  plane.userData.xt.forEach(function(m){
+    if(!m.map)return;var u=m.userData;if(!u.m0){u.m0=m.map;}if(k==="classic"){m.map=u.m0;m.needsUpdate=true;return;}
+    u.pt=u.pt||{};if(!u.pt[k]){var im=u.m0.image,cv2=canvas(im.width,im.height),x=cv2.getContext("2d");x.drawImage(im,0,0);var d=x.getImageData(0,0,im.width,im.height),p=d.data;
+      for(var i=0;i<p.length;i+=4){var a=p[i],b=p[i+1],e=p[i+2],mx=Math.max(a,b,e),mn=Math.min(a,b,e),sat=mx?(mx-mn)/mx:0,j=-1;
+        if(a===mx&&sat>.42&&b-e<.45*(mx-mn))j=0;else if(a===mn&&sat>.3&&b>=e*.92&&b>60)j=2;else if(mx>150&&sat<.34&&a>=b&&b>=e)j=1;
+        if(j<0)continue;var L=(.3*a+.59*b+.11*e)/ref[j];for(var q=0;q<3;q++)p[i+q]=Math.min(255,c[j][q]*L);}
+      x.putImageData(d,0,0);var t=new T.CanvasTexture(cv2);t.colorSpace=T.SRGBColorSpace;t.flipY=u.m0.flipY;t.wrapS=u.m0.wrapS;t.wrapT=u.m0.wrapT;u.pt[k]=t;}
+    m.map=u.pt[k];m.needsUpdate=true;});
 }
 function colMat(c){return MT["c"+c]||(MT["c"+c]=mat(c));}
 /* 가구 하나의 조각들(돌린 뒤 자리). 모델 앞면 = 엔진 -z = 화면 +z */
@@ -149,8 +164,11 @@ function buildRoom(S,r){
       
     }else{for(i=0;i<M.STEPS;i++){var d=(92-4)/M.STEPS,y=M.ST_TOP*(1-i/M.STEPS);box(g,i%2?"#c89a68":"#bf8f5d",0,y/2,-(4+d*(i+.5)),30,y,d,1);box(g,"#d8604c",0,y+.04,-(4+d*(i+.5)),12,.12,d);}}
   }else plateAt(g,r.f,r.hw*2+(S.out?160:2),L,S.out?22:26,0,0,zc,-Math.PI/2,0);
+  if(S.out&&r.w==="fence"&&AS.fence){
+    AS.fence.forEach(function(p){var n2=Math.floor(L/12),im=new T.InstancedMesh(p.ge,p.mt,n2*2),n=0,m=new T.Matrix4();[-1,1].forEach(function(s){for(var i=0;i<n2;i++){m.makeRotationY(-s*Math.PI/2).setPosition(s*(r.hw+.6),0,-(r.z0+12*(i+.5)));im.setMatrixAt(n++,m.multiply(p.l));}});im.computeBoundingSphere();im.castShadow=true;g.add(im);kill.push(im);});
+  }
   if(S.out&&r.w==="fence"){
-    var FL=Math.max(1,Math.floor(L/12));var im=new T.InstancedMesh(G.b,colMat("#fbfaf5"),FL*2*3),m=new T.Matrix4(),n=0;
+    var FL=AS.fence?0:Math.max(1,Math.floor(L/12));var im=new T.InstancedMesh(G.b,colMat("#fbfaf5"),FL*2*3),m=new T.Matrix4(),n=0;
     [-1,1].forEach(function(s){for(i=0;i<FL;i++){z=-(r.z0+12*(i+.5));m.makeScale(.6,8,10.6).setPosition(s*(r.hw+.6),4,z);im.setMatrixAt(n++,m);m.makeScale(.8,1,12).setPosition(s*(r.hw+.6),2.4,z);im.setMatrixAt(n++,m);m.makeScale(.8,1,12).setPosition(s*(r.hw+.6),6,z);im.setMatrixAt(n++,m);}});im.computeBoundingSphere();im.castShadow=true;g.add(im);kill.push(im);
     for(i=0;i<L/38;i++){[-1,1].forEach(function(s){var x=s*(r.hw+26+(i*37%17)),h=20+(i*53%16);box(g,["#f3dcb8","#cfe0d2","#f0c7b4","#d5dfee"][(i+(s>0?2:0))%4],x,h/2,-(r.z0+20+i*38),26,h,26);var rf=new T.Mesh(G.k,colMat("#c96a52"));rf.position.set(x,h+5,-(r.z0+20+i*38));rf.scale.set(40,10,40);rf.rotation.y=Math.PI/4;g.add(rf);});}
     return;
@@ -167,7 +185,7 @@ function buildRoom(S,r){
       box(g,"#fffaf0",wx,yb,-z,.7,.6,ww);box(g,"#fffaf0",wx,yb,-z,.7,hh,.6);box(g,"#fffaf0",wx,yb+hh/2,-z,.9,.9,ww+1.4);box(g,"#fffaf0",wx,yb-hh/2,-z,1.3,.9,ww+2);box(g,"#fffaf0",wx,yb,-z-ww/2,.9,hh,.9);box(g,"#fffaf0",wx,yb,-z+ww/2,.9,hh,.9);}
     /* 벽 액자 */
     for(i=0,z=r.z0+40;z<r.z1-8;z+=38,i++){var s2=i%2?1:-1,yp=r.z1<=92?46:Math.min(20,r.c*.55);box(g,"#b98a5a",s2*(r.hw-.2),yp,-z,.6,7,9);box(g,["#8fb8a8","#e6a88c","#8fa9cc","#ecc976"][i%4],s2*(r.hw-.35),yp,-z,.6,5.6,7.6);}
-    if(r.f==="wood"&&r.z0>=92){var rg=plate(r.hw*.9,L*.5,"ceil",20);rg.material=colMat(r.hw>20?"#d98a78":"#8fb5a5");rg.position.set(0,.06,zc);rg.rotation.x=-Math.PI/2;g.add(rg);kill.push(rg.geometry);}
+    if(r.f==="wood"&&r.z0>=92){var rg=plate(r.hw*.9,L*.5,"ceil",20);rg.material=MT.rug||colMat(r.hw>20?"#d98a78":"#8fb5a5");if(MT.rug){var ru=rg.geometry.attributes.uv,rw=r.hw*.9,rl=L*.5;for(i=0;i<ru.count;i++)ru.setXY(i,ru.getX(i)*20/rw,ru.getY(i)*20/rl*Math.max(1,Math.round(rl/rw/1.4)));}rg.position.set(0,.06,zc);rg.rotation.x=-Math.PI/2;g.add(rg);kill.push(rg.geometry);}
   }
 }
 function buildDoors(S){
