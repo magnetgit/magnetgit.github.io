@@ -21,7 +21,7 @@ function init(t,r,s,c){
     [["#b9dba0",190,30],["#94c67d",212,22],["#74ad62",234,16]].forEach(function(h,k){x.fillStyle=h[0];x.beginPath();x.moveTo(0,256);for(var i=0;i<=256;i+=8)x.lineTo(i,h[1]-Math.sin(i/256*Math.PI*(1.4+k*.8)+k*2)*h[2]*.6);x.lineTo(256,256);x.fill();});});
   MT.dark=new T.MeshBasicMaterial({map:TX.lin,color:"#3a2415",transparent:true,opacity:.42,depthWrite:false});
   MT.under=new T.MeshBasicMaterial({map:TX.rad,color:"#2e1c10",transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-  MT.pane=new T.MeshBasicMaterial({map:TX.pane,color:"#ffd894",transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  MT.pane=new T.MeshBasicMaterial({map:TX.pane,color:"#ffd894",transparent:true,opacity:.36,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   MT.shaft=new T.MeshBasicMaterial({map:TX.shaft,color:"#ffe2ab",transparent:true,opacity:.1,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false});
   MT.view=new T.MeshBasicMaterial({map:TX.view,color:new T.Color(1.3,1.3,1.3),fog:false});
   if(q){env=[makeEnv(0),makeEnv(1)];}
@@ -38,7 +38,7 @@ function makeEnv(out){
 }
 /* 재질 다듬기: 모델마다 겉감에 맞는 광택 */
 var SH={body:.34,tail:.36,prop:.3,wing:.36,fridge:.3,washer:.3,tv:.34,kettle:.24,ball:.36,mailbox:.38,slide:.36,swing:.42,fan:.36,chandelier:.35,pendant:.38,lampost:.42,vacuum:.3,cannon:.36,cabinet:.5,counter:.45,table:.46,coffee:.46,chair:.5,shelf:.55,clock:.45,trunk:.55,blocks:.45,shoes:.55,bin:.5,plant:.62,arch:.42,bench:.55,cat:.85};
-function finish(n,m){m.metalness=n==="kettle"?.25:0;m.roughness=q?(SH[n]||.82):Math.max(.55,m.roughness);if(m.name==="glow"){m.emissive=new T.Color("#ffd58a");m.emissiveIntensity=q>=2?1.6:.8;m.emissiveMap=m.map;}
+function finish(n,m){if(m.roughnessMap){m.roughness=1;m.metalness=m.metalnessMap?1:0;}else{m.metalness=n==="kettle"?.25:0;m.roughness=q?(SH[n]||.82):Math.max(.55,m.roughness);}if(m.name==="glow"){m.emissive=new T.Color("#ffd58a");m.emissiveIntensity=q>=2?1.6:.8;m.emissiveMap=m.map;}
 }
 /* 그림의 밝기를 높낮이로 보고 요철 그림을 만듦(바닥·벽) */
 function bump(t,k){
