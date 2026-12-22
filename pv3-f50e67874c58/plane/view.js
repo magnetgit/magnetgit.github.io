@@ -63,12 +63,12 @@ function setParts(n){plane.userData.parts.forEach(function(p,i){p.visible=i<=n;p
 
 /* ── 스테이지 짓기 ── */
 var kill=[];
-function clear(){if(root){scene.remove(root);kill.forEach(function(x){x.dispose();});}kill=[];rooms=[];dyn=[];root=new T.Group();scene.add(root);}
+function clear(){dyn.forEach(function(d){if(d.rig)d.g.traverse(function(o){if(o.isSkinnedMesh)o.skeleton.dispose();});});if(root){scene.remove(root);kill.forEach(function(x){x.dispose();});}kill=[];rooms=[];dyn=[];root=new T.Group();scene.add(root);}
 function build(S){
   if(stage===S)return;stage=S;clear();
   var q=LK.q();   /* 반사 환경이 있으면 고르게 비추는 빛을 줄이고 해를 세게 해서 볼륨이 살아나게 */
-  scene.background=new T.Color(S.out?"#cfe8f4":"#f0dfc2");scene.fog=new T.Fog(S.out?"#d2eaf5":"#f3dfbd",S.out?130:120,S.out?345:310);
-  hemi.color.set(S.out?"#dff1ff":"#fff0da");hemi.groundColor.set(S.out?"#a8c48a":"#b98f68");hemi.intensity=q?(S.out?.8:.55):S.out?1.5:1.55;sun.color.set(S.out?"#fff0d0":"#ffe6bd");sun.intensity=q?(S.out?2.5:2.05):S.out?2.3:1.9;LK.sky(S);
+  scene.background=new T.Color(S.out?"#cfe8f4":"#f0dfc2");scene.fog=new T.Fog(S.out?"#bfe2f7":"#f3dfbd",S.out?170:120,S.out?420:310);
+  hemi.color.set(S.out?"#dff1ff":"#fff0da");hemi.groundColor.set(S.out?"#a8c48a":"#b98f68");hemi.intensity=q?(S.out?.8:.55):S.out?1.5:1.55;sun.color.set(S.out?"#fff0d0":"#ffe6bd");sun.intensity=q?(S.out?3:2.05):S.out?2.3:1.9;LK.sky(S);
   S.rooms.forEach(function(r){r.g=new T.Group();root.add(r.g);rooms.push(r);buildRoom(S,r);LK.room(S,r,r.g,kill,box,AS);LK.items(S,r,r.g,kill);});
   buildDoors(S);
   /* 가구: 방·모양(또는 모델)별로 한 묶음. slots[물건 번호] = 그 물건의 조각들이 들어 있는 칸 */
@@ -80,7 +80,7 @@ function build(S){
       g.a.forEach(function(a,i){im.setMatrixAt(i,mA.multiplyMatrices(home0(a.it,mB),a.l));if(a.c)im.setColorAt(i,cT.set(a.c));(slots[a.it.id]||(slots[a.it.id]=[])).push({im:im,i:i,l:a.l});});
       im.computeBoundingSphere();im.boundingSphere.radius+=30;r.g.add(im);kill.push(im);});
   });
-  S.dyn.forEach(function(it){var g=new T.Group();parts(it).forEach(function(p){var o=new T.Mesh(p.ge,p.c?colMat(p.c):p.mt);o.matrixAutoUpdate=false;o.matrix.copy(p.l);o.castShadow=o.receiveShadow=true;g.add(o);});root.add(g);dyn.push({it:it,g:g});});
+  S.dyn.forEach(function(it){var g=new T.Group();if(it.h&&RIG[it.k]&&SKC){root.add(g);dyn.push({it:it,g:g,rig:rigOf(it.k,g)});return;}parts(it).forEach(function(p){var o=new T.Mesh(p.ge,p.c?colMat(p.c):p.mt);o.matrixAutoUpdate=false;o.matrix.copy(p.l);o.castShadow=o.receiveShadow=true;g.add(o);});root.add(g);dyn.push({it:it,g:g});});
   if(S.i===1){arrow=null;}
   windSet(S);
 }
@@ -127,7 +127,8 @@ function loadAssets(){
     var L=new m.GLTFLoader();
     return Promise.all(A.glb.map(function(n){return new Promise(function(ok){L.load(A.base+"3d/"+n+".glb?v="+A.v,function(g){
       var a=[];g.scene.updateMatrixWorld(true);g.scene.traverse(function(o){if(!o.isMesh)return;var mt=o.material;LK.finish(n,mt);if(mt.map)mt.map.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());a.push({ge:o.geometry,mt:mt,l:o.matrixWorld.clone()});});
-      if(a.length)AS[n]=a;ok();},undefined,function(){ok();});});}));
+      if(a.length){AS[n]=a;if(g.animations.length){g.scene.traverse(function(o){if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;}});RIG[n]={sc:g.scene,cl:g.animations};}}ok();},undefined,function(){ok();});});}));
+  }).then(function(){return Object.keys(RIG).length?import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js").then(function(m){SKC=m.clone;},function(){}):0;
   }).then(function(){usePlane();var s=stage;stage=null;if(s)build(s);},function(){});
 }
 /* 비행기 부품 모델: 재질 이름 A/B/C(주색/보조색/포인트)면 칠을 바꿀 수 있음 */
@@ -295,6 +296,27 @@ function warnStep(R,dt){
     var g=h.k!=="vacuum";w.q+=((g?1:0)-w.q)*Math.min(1,dt*6);w.r.visible=g&&h.tz>R.z-1;w.r.material.opacity=w.q*(h.s===1?.5:.85);w.r.position.set(h.tx,h.ty,-h.tz);w.r.scale.setScalar(h.s===1?1.5-.5*Math.min(1,h.t/window.PLHUNT.AIM[h.k]):1);});
   for(;n<wrn.length;n++){wrn[n].id=-1;wrn[n].s.visible=wrn[n].r.visible=false;}for(;m<shots.length;m++)shots[m].visible=false;
 }
+/* ── 뼈대가 든 모델(고양이): 동작 이름 idle, walk, crouch, pounce, land. 상태에 맞춰 부드럽게 이어 틂 ── */
+var RIG={},SKC=null;
+function rigOf(k,g){
+  var m=SKC(RIG[k].sc),mx=new T.AnimationMixer(m),a={};g.add(m);
+  RIG[k].cl.forEach(function(c){var q=a[c.name.toLowerCase()]=mx.clipAction(c);if(/crouch|pounce|land/i.test(c.name)){q.setLoop(T.LoopOnce,1);q.clampWhenFinished=true;}});
+  return {mx:mx,a:a,now:null};
+}
+function clip(r,n,fade,rate){
+  var q=r.a[n]||r.a.idle||r.a.walk;if(!q)return;q.timeScale=rate==null?1:rate;
+  if(r.now===q)return;q.reset();q.timeScale=rate==null?1:rate;q.setEffectiveWeight(1);q.play();if(r.now)r.now.crossFadeTo(q,fade,false);r.now=q;
+}
+/* 걷는 속도에 발이 맞게: 한 바퀴에 나아가는 거리(list.js stride)로 재생 속도를 정함. 거의 멈추면 서서 쉼 */
+function catRig(r,it,h,tt,dt){
+  var s=h?h.s:0,st=((window.PLAST||{}).stride||{})[it.k]||4;
+  if(s===0){var a=(tt/it.m.T+(it.m.ph||0))*Math.PI*2,v=Math.abs(Math.cos(a))*it.m.wx*Math.PI*2/it.m.T,w=r.a.walk;
+    if(v<(r.now===w?.9:1.5)||!w)clip(r,"idle",.35);else clip(r,"walk",.3,Math.max(.35,v*w.getClip().duration/st));}
+  else if(s===1)clip(r,"crouch",.16);
+  else if(s===2){var p=r.a.pounce;if(r.now!==p){var y=h.y-it.by,air=(h.vy+Math.sqrt(Math.max(0,h.vy*h.vy+80*y)))/40;clip(r,"pounce",.08,p?p.getClip().duration/Math.max(.3,air):1);}}
+  else{var l=r.a.land;if(r.now!==l&&r.now!==r.a.idle)clip(r,"land",.08);else if(!l||r.now===l&&!l.isRunning())clip(r,"idle",.4);}
+  r.mx.update(dt);
+}
 function face(g,a,dt){var d=a-g.rotation.y;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;g.rotation.y+=d*Math.min(1,dt*9);}
 function hunter(d,R,dt){
   var it=d.it,g=d.g,h=R&&R.h.filter(function(q){return q.i===it.id;})[0],tt=R?R.f/60:tm,o=M.off(it,tt),x=h?h.x:it.x+o[0],y=h?h.y:it.by,z=h?h.z:it.z,s=h?h.s:0,k=1,sq=1,rx=0,rz=0;
@@ -303,6 +325,7 @@ function hunter(d,R,dt){
     else if(s===1){face(g,Math.atan2(h.tx-x,6),dt);sq=1-.24*Math.min(1,h.t*3);rz=Math.sin(tt*16)*.03;}
     else if(s===2){rx=clampV(-h.vy*.028,-.8,.6);sq=1.08;}
     else face(g,0,dt);
+    if(d.rig){if(s===0)y=h?h.y:it.by;rz=0;sq=1;rx*=.45;if(!R||g.visible)catRig(d.rig,it,h,tt,R&&R.dead?dt*.6:dt);}
   }else if(it.k==="vacuum"){if(s===1)face(g,Math.atan2(h.vx,-Math.max(2,h.vz)),dt);y+=s===1?Math.abs(Math.sin(tt*22))*.06:0;}
   else if(it.k==="cannon"){if(h&&(s===1||h.n))face(g,Math.atan2(h.tx-x,Math.max(4,h.z-h.tz)),dt);if(h&&h.n&&h.t<.35){sq=1-.12*Math.sin(h.t/.35*Math.PI);}}
   else{   /* 까치: 맴돌 때는 날갯짓하듯 흔들리고, 내려올 때는 부리를 목표로 */
