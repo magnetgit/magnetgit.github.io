@@ -186,7 +186,7 @@ function joinRoom(code,late){
 function leave(){
   if(room){room.leave();room=null;}
   window.G3CHAT.setRoom(null);
-  G=null;sent=null;overFor=null;sheetOpen=false;viewSeat=-1;$("modal").hidden=true;
+  G=null;sent=null;overFor=null;sheetOpen=false;viewSeat=-1;$("modal").hidden=true;YCOMBO.hide();
   if(location.hash) history.replaceState(null,"",location.pathname+location.search);
   YV.demo();YV.setLook(myLook());
   paint();startWatch();
@@ -246,24 +246,27 @@ function advanceView(){
   if(pendH&&s===myPi()){var bh=pendH.h.split(",").map(Number);b=JSON.parse(JSON.stringify(b));b.h=bh;}
   if(shown.key===key&&shown.n===b.n&&shown.k===b.k&&shown.h===b.h.join()&&shown.sh===(b.sh?1:0)) return true;
   var rolled=shown.key===key&&b.n===shown.n+1&&b.r>0;
-  var prevK=shown.k,sameKey=shown.key===key;
-  shown={key:key,n:b.n,k:b.k,h:b.h.join(),sh:b.sh?1:0};
+  var prevK=shown.k,sameKey=shown.key===key,before=sameKey&&prevK===b.k&&shown.r>0?shown.d:null;   /* before: 같은 차례에 다시 굴리기 전 눈 */
+  shown={key:key,n:b.n,k:b.k,h:b.h.join(),sh:b.sh?1:0,r:b.r,d:b.d.slice()};
   YV.show(b,key,function(){
-    if(rolled) afterRoll(s,b);
+    if(rolled) afterRoll(s,b,before);
     if(sameKey&&b.k===prevK+1) afterScore(s,b);
     setTimeout(paint,0);
   });
   return !rolled;
 }
 function nm(s){return G.g.P[s].name;}
-function afterRoll(s,b){
-  if(b.d.every(function(x){return x===b.d[0];})){toast((s===myPi()?"":nm(s)+" · ")+"요트!","good");SND.sfx("yacht");}
+/* 족보가 나오면 큰 글씨와 음성(combo.js) */
+function afterRoll(s,b,before){
+  var id=YCOMBO.find(b.d,b.sc,before);if(!id) return;
+  if(id==="yacht") SND.sfx("yacht");
+  YCOMBO.show(id,s===myPi()?"":nm(s));
 }
 function afterScore(s,b){
   var l=b.last;if(!l) return;
   var mine=s===myPi(),t=Y.totals(b.sc);
   if(mine){SND.sfx(l[1]?"yscore":"yzero");}
-  if(l[0]<6&&t.bonus&&Y.totals(b.sc.map(function(v,i){return i===l[0]?null:v;})).bonus===0){toast((mine?"":nm(s)+" · ")+"보너스 +35!","good");SND.sfx("ybonus");}
+  if(l[0]<6&&t.bonus&&Y.totals(b.sc.map(function(v,i){return i===l[0]?null:v;})).bonus===0){YCOMBO.show("bonus",mine?"":nm(s));SND.sfx("ybonus");}
   else if(mine&&l[1]) toast(Y.KO[l[0]]+" +"+l[1],"");
 }
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1400);}
@@ -300,7 +303,12 @@ function paintPlay(){
   var lbl=pend?"던지는 중…":shk?(sent?"던지는 중…":"던지기"):b.r===0?"흔들기":b.r<3?"다시 흔들기<small>"+(3-b.r)+"번 남음</small>":"다 굴렸어요";
   if(rb._l!==lbl){rb._l=lbl;rb.innerHTML=lbl;}
   paintCard(b,cur,canScore&&!busy&&!shk);
-  if(G.phase==="over"&&overFor!==G.gid&&caught&&!busy){overFor=G.gid;openSheet(true);SND.sfx("over");record();}
+  if(G.phase==="over"&&overFor!==G.gid&&caught&&!busy){
+    overFor=G.gid;record();
+    /* 마지막 칸에서 보너스가 나오면 글씨를 다 보여 준 뒤 결과를 엶 */
+    var endId=G.gid,openEnd=function(){if(!G||G.gid!==endId||G.phase!=="over")return;openSheet(true);SND.sfx("over");};
+    if(YCOMBO.on()) setTimeout(openEnd,2000); else openEnd();
+  }
   else if(sheetOpen) openSheet(G.phase==="over");
 }
 /* 위쪽 이름표: 사람마다 작은 판(흔들고 던지는 모습이 보임). 누르면 그 사람 판을 크게 봄 */
@@ -529,6 +537,7 @@ function myLook(){var l=acct&&LK[acct.uid],o=l?{dice:l.dice||null,felt:l.felt||n
 var SITE={theme:"",bgm:"",felt:null};
 function siteApply(){
   var info=window.YTHEME&&SITE.theme?window.YTHEME.info(SITE.theme):null;
+  YCOMBO.theme(info?SITE.theme:"");
   var k=info?SITE.theme:"";
   /* 3D 풍경(g3kit/pano3d.js)이 있는 테마는 판 뒤를 3D 로, 없으면 2D 그림 */
   var done=function(scene){YV.setBackdrop(scene);};
@@ -669,8 +678,8 @@ on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈
 on("bStart","click",function(){room.act({t:"start"});});
 on("bRoll","click",mainBtn);on("bCancel","click",cancelNow);
 on("card","click",function(e){var b=e.target.closest("[data-c]");if(b&&b.classList.contains("can"))scoreNow(+b.dataset.c);});
-on("hChips","click",function(e){if(e.target.id==="bChipT"){setChipMode(chipMode==="dice"?"full":"dice");return;}var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;viewSeat=+b.dataset.seat;armZero=-1;paint();});
-on("fTurn","click",function(e){if(e.target.id==="bBack"){viewSeat=myPi();paint();}
+on("hChips","click",function(e){if(e.target.id==="bChipT"){setChipMode(chipMode==="dice"?"full":"dice");return;}var b=e.target.closest("[data-seat]");if(!b||!G||!G.g)return;if(viewSeat!==+b.dataset.seat)YCOMBO.hide();viewSeat=+b.dataset.seat;armZero=-1;paint();});
+on("fTurn","click",function(e){if(e.target.id==="bBack"){YCOMBO.hide();viewSeat=myPi();paint();}
   else if(e.target.id==="bAwayOff"&&room&&G&&G.g){var b=G.g.B[myPi()];if(b){room.act({t:"back",gid:G.gid});say("자동 진행을 껐어요. 이어서 두세요.");}}});
 window.addEventListener("keydown",function(e){
   if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||"")||$("play").hidden) return;
