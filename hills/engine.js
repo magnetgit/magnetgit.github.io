@@ -1,7 +1,7 @@
 /* 언덕 달리기 규칙 엔진(그림 없음). 같은 판 번호(seed)면 누구에게나 같은 언덕·장애물·강화 후보가 나옵니다.
    - 앞으로는 저절로 달림. 누르고 있으면(hold) 아래로 더 세게 끌려감: 내리막에서 누르면 빨라지고, 오르막 끝에서 놓으면 멀리 날아오름.
    - 장애물에 부딪히면 체력 -1(잠깐 무적). 체력 0이면 끝. 멀리 갈수록·별사탕을 많이 주울수록 점수.
-   - 400m 마다 강화 세 개 중 하나를 고름(그동안 내 달리기는 멈춤).
+   - (12-22 사용자 요청으로 강화 고르기는 없앰)
    - 고정 시간(1/60초) 걸음이라 입력 기록(누름/뗌 바뀐 걸음 번호 + 고른 강화)만 있으면 처음부터 똑같이 다시 달려 볼 수 있음. */
 (function(root){
 "use strict";
@@ -151,7 +151,7 @@ function step(R,hold){
     if(ex*ex+ey*ey<1.6*1.6){h["g"+R.id]=1;if(R.hp<R.mhp)R.hp++;R.ev.push("heal");}}
   if(lv(R,"shield")&&!R.shield&&R.x-R.shT>UPG_EVERY)R.shield=1;
   R.best=Math.max(R.best,R.x);
-  if(R.x>=R.next){R.next+=UPG_EVERY;offer(R);}
+  /* 강화 고르기는 없앰(사용자 12-22 "스킬 고르는건 아예 없애자"). offer/choose 는 예전 기록 재생용으로만 남김 */
   if(R.ta){R.tl--;if(R.tl<=0){R.tl=0;R.dead=R.f;R.ev.push("timeup");R.ev.push("dead");return R;}}
   if(R.f>=MAXSTEP){R.dead=R.f;R.ev.push("dead");}
   return R;

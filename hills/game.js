@@ -1,9 +1,9 @@
 /* 눈썰매 배달: 방 규칙(방장 쪽)과 화면 연결. 달리기 규칙은 engine.js(RN), 3D 는 view.js(HV).
    - 혼자 하기가 중심. 봇을 넣으면 같은 코스를 달리는 유령 썰매이 생김.
    - 경주 방: 모두 같은 판 번호(같은 언덕·장애물)를 각자 달림. 부딪힘 없음. 다른 사람은 반투명 유령 썰매과 위쪽 거리로 보임.
-     강화는 각자 고름(고르는 동안 내 달리기만 멈춤, 12초 지나면 첫째 것으로). 판 중간에도 들어와 처음부터 달릴 수 있음(8명까지).
+     판 중간에도 들어와 처음부터 달릴 수 있음(8명까지).
    - 위쪽 MAX: 지금 1등(다른 사람)의 거리·점수. 내가 넘어서면 내 거리·점수가 MAX 로 바뀌어 계속 올라감. 혼자면 이 기기의 내 최고 기록.
-   - 끝나면 내 입력 기록(누름/뗌 걸음 번호 + 고른 강화)을 방장에게 보내고, 방장은 처음부터 다시 달려 본 결과로 순위를 정함.
+   - 끝나면 내 입력 기록(누름/뗌 걸음 번호)을 방장에게 보내고, 방장은 처음부터 다시 달려 본 결과로 순위를 정함.
    - 초안: 서버 기록(순위·업적·포인트)은 아직 붙이지 않음. 상점은 입혀 보기만. */
 (function(){
 "use strict";
@@ -14,7 +14,8 @@ var lateWant=false,lateJoin=Q.has("fj"),acct=null,room=null,G=null,watch=null,ov
 var solo={n:+store("hl-bn")||0,lv:+store("hl-lv")||2,ta:store("hl-ta")==="1"};
 /* 타임어택(G.g.ta): 시간은 별사탕으로만 늘어남, 장애물·코코아 없음. 내 최고 기록은 모드마다 따로(이 기기 hl-best / hl-best-ta) */
 function isTA(){return !!(G&&G.g&&G.g.ta);}
-function BK(k,ta){return k+((ta==null?isTA():ta)?"-ta":"");}
+/* 12-22 강화 없앰 + 순위 새로 시작: 이 기기 최고 기록도 새 키(hl2-)로 */
+function BK(k,ta){return k.replace(/^hl-/,"hl2-")+((ta==null?isTA():ta)?"-ta":"");}
 if(!(solo.n>=0&&solo.n<=7))solo.n=0;if(!LVN[solo.lv])solo.lv=2;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -327,7 +328,7 @@ function paintRoom(){
   $("bBot").disabled=n>=MAXP;
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
   var ta=!!(G.opts&&G.opts.ta),om=$("oMode");Array.prototype.forEach.call(om.children,function(b){b.classList.toggle("on",+b.dataset.v===(ta?1:0));b.disabled=!host;});
-  $("oDesc").textContent="모두 같은 눈 언덕 코스를 각자 달려요. 서로 부딪히지 않고, 다른 사람은 반투명 썰매로 보여요. 400m 마다 강화를 각자 하나씩 골라요. "+(ta?"타임어택: 장애물 없이 30초로 시작하고, 별사탕을 먹어야만 시간이 늘어요. 시간이 다 되면(밤이 되면) 그 사람의 배달은 끝":"체력이 다 떨어지면 그 사람의 배달은 끝")+", 모두 끝나면 점수(거리 + 별사탕)가 높은 순이에요. 달리는 중에도 들어와 처음부터 달릴 수 있어요(최대 8명).";
+  $("oDesc").textContent="모두 같은 눈 언덕 코스를 각자 달려요. 서로 부딪히지 않고, 다른 사람은 반투명 썰매로 보여요. "+(ta?"타임어택: 장애물 없이 30초로 시작하고, 별사탕을 먹어야만 시간이 늘어요. 시간이 다 되면(밤이 되면) 그 사람의 배달은 끝":"체력이 다 떨어지면 그 사람의 배달은 끝")+", 모두 끝나면 점수(거리 + 별사탕)가 높은 순이에요. 달리는 중에도 들어와 처음부터 달릴 수 있어요(최대 8명).";
   $("rInfo").textContent=host?(n<2?"혼자서도 시작할 수 있어요. 봇을 넣거나 친구를 불러 보세요.":""):"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
@@ -376,7 +377,7 @@ function sheetHTML(){
   return '<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>거리</th><th>별사탕</th><th>점수</th></tr></thead><tbody>'+ord.map(function(i){
     var p=g.P[i];
     return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%8]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+(p.dead?"":' <small class="dim">달리는 중</small>')+'</td><td class="num">'+fmt(p.x)+'m</td><td class="num">'+(p.sd||0)+'</td><td class="big">'+fmt(p.sc)+'</td></tr>';
-  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">점수 = 간 거리(m) + 별사탕 하나에 10점(강화로 늘어남). 모두 같은 코스를 달려요.</p>';
+  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">점수 = 간 거리(m) + 별사탕 하나에 10점. 모두 같은 코스를 달려요.</p>';
 }
 function openSheet(final){
   sheetOpen=true;
