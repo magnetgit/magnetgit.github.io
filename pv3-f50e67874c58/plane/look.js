@@ -24,16 +24,18 @@ function init(t,r,s,c){
   MT.pane=new T.MeshBasicMaterial({map:TX.pane,color:"#ffd894",transparent:true,opacity:.36,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   MT.shaft=new T.MeshBasicMaterial({map:TX.shaft,color:"#ffe2ab",transparent:true,opacity:.1,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false});
   MT.view=new T.MeshBasicMaterial({map:TX.view,color:new T.Color(1.3,1.3,1.3),fog:false});
-  if(q){env=[makeEnv(0),makeEnv(1)];}
+  if(q){env=[0,.33,.67,1].map(makeEnv);}
   motes();ribbons();
   if(q>=2)post();
 }
 /* ── 반사 환경: 작은 방과 바깥 하늘을 그려서 모든 재질에 비침 ── */
-function makeEnv(out){
-  var s=new T.Scene(),g=new T.BoxGeometry(1,1,1),p=new T.PMREMGenerator(ren);
-  function b(c,k,x,y,z,w,h,d,side){var m=new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:side||T.FrontSide}));m.position.set(x,y,z);m.scale.set(w,h,d);s.add(m);}
-  if(out){b("#8cc6f4",.66,0,30,0,120,60,120,T.BackSide);b("#86b45e",.36,0,-1,0,120,2,120);b("#fff1cf",9,30,46,10,16,1,16);b("#ffffff",1,-20,48,-20,50,1,40);}
-  else{b("#c79f78",.42,0,10,0,40,30,60,T.BackSide);b("#fff3df",.7,0,24,0,38,.5,58);b("#a97443",.34,0,-4,0,40,1,60);for(var i=-1;i<2;i++){b("#fff0cf",5,19,13,i*18,.5,9,8);b("#d9efff",2.6,-19,13,i*18+8,.5,9,8);}}
+function makeEnv(o){   /* o: 0 집 안 → 1 집 밖. 사이값은 현관문을 지날 때 부드럽게 넘어가는 데 씀 */
+  var s=new T.Scene(),g=new T.BoxGeometry(1,1,1),p=new T.PMREMGenerator(ren),C=function(c,k){return new T.Color(c).multiplyScalar(k);};
+  function b(c,x,y,z,w,h,d,side){var m=new T.Mesh(g,new T.MeshBasicMaterial({color:c,side:side||T.FrontSide}));m.position.set(x,y,z);m.scale.set(w,h,d);s.add(m);}
+  var bg=C("#c79f78",.42).lerp(C("#8cc6f4",.66),o),L=function(c,k,on){return bg.clone().lerp(C(c,k),on);};
+  b(bg,0,10+20*o,0,40+80*o,30+30*o,60+60*o,T.BackSide);b(C("#a97443",.34).lerp(C("#86b45e",.36),o),0,-4+3*o,0,40+80*o,1+o,60+60*o);
+  if(o<1){b(L("#fff3df",.7,1-o),0,24,0,38,.5,58);for(var i=-1;i<2;i++){b(L("#fff0cf",5,1-o),19,13,i*18,.5,9,8);b(L("#d9efff",2.6,1-o),-19,13,i*18+8,.5,9,8);}}
+  if(o>0){b(L("#fff1cf",9,o),30,46,10,16,1,16);b(L("#ffffff",1,o),-20,48,-20,50,1,40);}
   var t=p.fromScene(s,.03).texture;p.dispose();return t;
 }
 /* 재질 다듬기: 모델마다 겉감에 맞는 광택 */
@@ -74,7 +76,7 @@ function strip(g,kill,x0,y0,z0,x1,y1,z1,ox,oy,oz){   /* (x0..z0)-(x1..z1) 모서
 function room(S,r,g,kill,box,AS){
   MT.darkD=MT.darkD||(function(){var m=MT.dark.clone();m.side=T.DoubleSide;return m;})();
   var a=-r.z0,b=-r.z1,hw=r.hw,c=r.c+.35,w=5.5,i;
-  if(S.out){if(r.w!=="fence")[-1,1].forEach(function(s){var x=s*(hw-.06);strip(g,kill,x,.07,a,x,.07,b,-s*4,0,0);strip(g,kill,x,0,a,x,0,b,0,5,0);});else yard(r,g,kill);return;}
+  if(r.o){if(r.w!=="fence")[-1,1].forEach(function(s){var x=s*(hw-.06);strip(g,kill,x,.07,a,x,.07,b,-s*4,0,0);strip(g,kill,x,0,a,x,0,b,0,5,0);});else yard(r,g,kill);return;}
   if(r.z1<=92)return;
   [-1,1].forEach(function(s){var x=s*(hw-.62),wx=s*(hw-.1);
     strip(g,kill,x,.09,a,x,.09,b,-s*w,0,0);strip(g,kill,wx,c,a,wx,c,b,0,-w*1.2,0);strip(g,kill,s*hw,c-.06,a,s*hw,c-.06,b,-s*w,0,0);
@@ -105,7 +107,7 @@ function win(g,kill,s,hw,yb,z,ww,hh,fl,AS,cloth){
 var und={};
 function items(S,r,g,kill){
   und=S.rooms[0]===r?{}:und;
-  var a=S.it.filter(function(it){return !it.m&&!it.h&&it.b&&it.b.length&&M.roomAt(S,it.z)===r&&Math.abs(it.by-S.floor(it.z))<.2&&!(S.i===1&&it.z<92)&&["beam","rope"].indexOf(it.k)<0;});if(!a.length)return;
+  var a=S.it.filter(function(it){return !it.m&&!it.h&&it.b&&it.b.length&&M.roomAt(S,it.z)===r&&Math.abs(it.by-S.floor(it.z))<.2&&!(it.z<92)&&["beam","rope"].indexOf(it.k)<0;});if(!a.length)return;
   var ge=new T.PlaneGeometry(1,1);ge.rotateX(-Math.PI/2);var im=new T.InstancedMesh(ge,MT.under,a.length),m=new T.Matrix4();
   a.forEach(function(it,i){var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;it.b.forEach(function(b){if(b.y-b.h>7)return;x0=Math.min(x0,b.x-b.w);x1=Math.max(x1,b.x+b.w);z0=Math.min(z0,b.z-b.d);z1=Math.max(z1,b.z+b.d);});if(x1<x0){x0=z0=-1;x1=z1=1;}
     m.makeScale((x1-x0)*1.25+2.4,1,(z1-z0)*1.25+2.4).setPosition(it.x+(x0+x1)/2,.1,-(it.z+(z0+z1)/2));im.setMatrixAt(i,m);und[it.id]={im:im,i:i,m:m.clone(),on:1};});
@@ -114,16 +116,18 @@ function items(S,r,g,kill){
 var Z0;function shade(id,on){var u=und[id];if(!u||u.on===on)return;u.on=on;Z0=Z0||new T.Matrix4().makeScale(0,0,0);u.im.setMatrixAt(u.i,on?u.m:Z0);u.im.instanceMatrix.needsUpdate=true;}
 
 /* ── 집 밖 ── */
-function sky(S){
-  scene.environment=q?env[S.out?1:0]:null;
-  if(dome){scene.remove(dome);dome.geometry.dispose();dome.material.map.dispose();dome.material.dispose();dome.children.forEach(function(c){c.material.map.dispose();c.material.dispose();});dome=null;}
-  if(!S.out)return;
+/* 하늘은 한 번만 만들고, 멀리 있을 때는 숨겼다가 현관문이 보일 거리(z 600)부터 서서히 나타남 */
+function mood(z,k){
+  scene.environment=q?env[Math.round(k*(env.length-1))]:null;
+  if(!dome)sky();var a=Math.min(1,Math.max(0,(z-600)/60));dome.visible=a>0;dome.material.opacity=a;dome.children[0].material.opacity=a;
+}
+function sky(){
   var t=cv(1024,512,function(x,w,h){var g=x.createLinearGradient(0,0,0,h),R=rnd(41);g.addColorStop(0,"#1f78d6");g.addColorStop(.3,"#3f9bea");g.addColorStop(.44,"#86c8f5");g.addColorStop(.52,"#d3edfb");g.addColorStop(.54,"#e9f5ee");g.addColorStop(1,"#cfe3c0");x.fillStyle=g;x.fillRect(0,0,w,h);
     for(var k=0;k<13;k++){var cx=k*w/13+R()*30,cy=h*(.24+R()*.17),s=.6+R()*.9,i;x.filter="blur(2px)";x.fillStyle="rgba(196,218,236,.75)";for(i=0;i<8;i++){x.beginPath();x.ellipse(cx+(i-3.5)*11*s,cy+5*s,15*s,8*s,0,0,7);x.fill();}
       x.fillStyle="rgba(255,255,255,.96)";for(i=0;i<9;i++){x.beginPath();x.arc(cx+(i-4)*9.5*s,cy-Math.sin(i/8*Math.PI)*11*s*(.7+R()*.6),(7+R()*6)*s,0,7);x.fill();}}
     x.filter="blur(1px)";[["#a9c6df",.512,34],["#9fcf96",.52,15],["#7cbd68",.532,9]].forEach(function(l,j){x.fillStyle=l[0];x.beginPath();x.moveTo(0,h);for(var i=0;i<=w;i+=8)x.lineTo(i,h*l[1]-Math.abs(Math.sin(i/w*Math.PI*(7+j*4)))*l[2]);x.lineTo(w,h);x.fill();});});
   var so=cv(256,256,function(x){var g=x.createRadialGradient(128,128,4,128,128,126);g.addColorStop(0,"rgba(255,252,235,1)");g.addColorStop(.13,"rgba(255,246,214,.95)");g.addColorStop(.22,"rgba(255,240,196,.38)");g.addColorStop(1,"rgba(255,240,196,0)");x.fillStyle=g;x.fillRect(0,0,256,256);});
-  dome=new T.Mesh(new T.SphereGeometry(390,32,20),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-10;dome.layers.set(1);scene.add(dome);
+  dome=new T.Mesh(new T.SphereGeometry(390,32,20),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,depthWrite:false,transparent:true}));dome.renderOrder=-10;dome.layers.set(1);scene.add(dome);
   var su=new T.Sprite(new T.SpriteMaterial({map:so,transparent:true,depthWrite:false,fog:false}));su.position.set(150,118,-320);su.scale.setScalar(150);su.renderOrder=-9;su.layers.set(1);dome.add(su);
 }
 /* 마당·놀이터 잔디 포기와 작은 꽃 */
@@ -188,5 +192,5 @@ function render(){if(comp&&q>=2)comp.render();else ren.render(scene,cam);}
 function frame(R,plane,dt,t){if(dome)dome.position.set(cam.position.x,0,cam.position.z);stepDust(t);stepTrail(R,plane,dt);}
 /* 비치는 것(연기, 표시, 그림자 얼룩)은 구석 그늘 계산에서 뺌 */
 function sift(o){o.traverse(function(c){if(c.material&&c.material.transparent)c.layers.set(1);});}
-window.PLLOOK={sift:sift,init:init,room:room,win:win,items:items,shade:shade,sky:sky,finish:finish,surface:surface,relief:relief,fit:function(k,t,m){thin(t,512);fit(k,t);if(m&&FIT[k]&&FIT[k][2])m.color.set(FIT[k][2]);},roof:roof,houseMat:houseMat,size:size,slower:slower,render:render,frame:frame,q:function(){return q;}};
+window.PLLOOK={sift:sift,init:init,room:room,win:win,items:items,shade:shade,mood:mood,finish:finish,surface:surface,relief:relief,fit:function(k,t,m){thin(t,512);fit(k,t);if(m&&FIT[k]&&FIT[k][2])m.color.set(FIT[k][2]);},roof:roof,houseMat:houseMat,size:size,slower:slower,render:render,frame:frame,q:function(){return q;}};
 })();

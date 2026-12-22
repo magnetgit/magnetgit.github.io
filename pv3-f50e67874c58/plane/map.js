@@ -61,10 +61,11 @@ var RD0=.42,RUP=.28,RC=-12,RY=45.1;
 function rampY(z){var d=z-RC;return d<0?RY-RD0*d:RY-RD0*d+(RD0+RUP)/(2*(LIP-RC))*d*d;}
 function rampS(z){var d=z-RC;return d<0?-RD0:-RD0+(RD0+RUP)/(LIP-RC)*Math.min(d,LIP-RC);}
 function floor1(z){if(z<LIP)return rampY(z);if(z>=ST_END)return 0;var i=Math.floor((z-LIP)/((ST_END-LIP)/STEPS));return ST_TOP*(1-i/STEPS);}
-function flat(){return 0;}
 
-function stage1(){
-  var S={n:"집 안",len:900,floor:floor1,start:-34,rooms:[
+/* 한 코스: 다락에서 놀이터까지 끊김 없이 이어짐. 집 밖 물건의 자리는 현관문(DOOR)부터 잰 거리로 적고 course() 가 더함 */
+var DOOR=900;
+function inside(){
+  var S={len:DOOR+960,door:DOOR,floor:floor1,start:-34,rooms:[
     {z0:-44,z1:4,hw:15,c:66,n:"다락방",w:"attic",f:"wood"},{z0:4,z1:92,hw:15,c:66,n:"계단",w:"attic",f:"wood"},
     {z0:92,z1:300,hw:27,c:60,n:"거실",w:"living",f:"wood"},{z0:300,z1:450,hw:22,c:32,n:"식당",w:"dining",f:"wood"},
     {z0:450,z1:640,hw:20,c:28,n:"주방",w:"kitchen",f:"tile"},{z0:640,z1:790,hw:16,c:25,n:"세탁실",w:"laundry",f:"tile"},
@@ -109,9 +110,9 @@ function stage1(){
   R("shoes",11,812);R("coat",-8,820);R("trunk",2,834);R("pendant",6,836,{m:{ax:5,T:3.2}});R("coat",11,850);R("shoes",-11,856);R("plant",0,866);R("ball",-5,880,{m:{by:8,T:1.4}});R("plant",13,888);R("plant",-13,888);
   return S;
 }
-function stage2(){
-  var S={n:"집 밖",len:960,floor:flat,start:2,out:1,rooms:[
-    {z0:-20,z1:300,hw:32,c:48,n:"마당",w:"fence",f:"grass"},{z0:300,z1:640,hw:17,c:48,n:"골목",w:"brick",f:"road"},{z0:640,z1:1200,hw:34,c:52,n:"놀이터",w:"fence",f:"sand"}],
+function outside(){
+  var S={rooms:[
+    {z0:0,z1:300,hw:32,c:48,n:"마당",w:"fence",f:"grass"},{z0:300,z1:640,hw:17,c:48,n:"골목",w:"brick",f:"road"},{z0:640,z1:1200,hw:34,c:52,n:"놀이터",w:"fence",f:"sand"}],
     doors:[{z:300,x:0,w:30,h:48,gate:1}],it:[],zones:[]};
   function R(k,x,z,o){S.it.push(Object.assign({k:k,x:x,z:z},o||{}));}
   R("bush",-12,30);R("bush",13,34);R("tree",-17,60);R("mailbox",7,64);R("tree",12,92);R("bench",-8,100,{r:2});
@@ -130,6 +131,13 @@ function stage2(){
   R("tree",-22,672);R("tree",20,684);R("bush",0,690);R("swing",-4,716);R("tree",24,738);R("slide",10,760,{r:2});R("bench",-20,762);R("ball",-8,782,{m:{by:15,T:1.7}});
   R("swing",10,812);R("tree",-18,822);R("cat",0,842,{h:{},m:{wx:14,T:8}});R("slide",-12,866);R("tree",16,876);R("lampost",0,896);R("bush",-14,906);R("bush",14,906);R("tree",-26,926);R("tree",26,926);R("arch",0,950);[[-20,985],[17,1004],[-9,1030],[24,1052],[-24,1078],[5,1100]].forEach(function(a){R("tree",a[0],a[1]);});
   R("vacuum",4,700,{h:{z1:752}});R("cannon",-14,800,{h:{}});R("magpie",6,932,{y:26,h:{}});
+  return S;
+}
+/* 두 구간을 잇기. 방의 o=1 은 지붕이 없는 집 밖 */
+function course(){
+  var S=inside(),O=outside();
+  O.rooms.forEach(function(r){r.z0+=DOOR;r.z1+=DOOR;r.o=1;S.rooms.push(r);});O.doors.forEach(function(d){d.z+=DOOR;S.doors.push(d);});
+  O.zones.forEach(function(q){q.z0+=DOOR;q.z1+=DOOR;S.zones.push(q);});O.it.forEach(function(it){it.z+=DOOR;if(it.h&&it.h.z1)it.h.z1+=DOOR;S.it.push(it);});
   return S;
 }
 /* 가구 → 부딪힘 상자. 움직이는 것은 it.dyn 에 상대 상자로 남김 */
@@ -151,12 +159,13 @@ function body(S,it){
   it.mass=MASS[it.k];it.cx=(a[0]+b[0])/2;it.cz=(a[2]+b[2])/2;it.hx=(b[0]-a[0])/2;it.hz=(b[2]-a[2])/2;it.hy=(b[1]-a[1])/2;it.top=b[1];it.bot=a[1];it.cy=a[1]+(b[1]-a[1])*(LOW[it.k]||.46);
 }
 function roomAt(S,z){for(var i=0;i<S.rooms.length;i++)if(z<S.rooms[i].z1)return S.rooms[i];return S.rooms[S.rooms.length-1];}
-function build(n){
-  var S=n===2?stage2():stage1();S.i=n===2?2:1;S.bx=[];S.dyn=[];S.hn=[];S.mv=[];S.mgrid={};
+var ONE=null;
+function build(){
+  if(ONE)return ONE;var S=ONE=course();S.bx=[];S.dyn=[];S.hn=[];S.mv=[];S.mgrid={};
   S.it.forEach(function(it,id){
     it.id=id;
-    var rm=roomAt(S,it.z),base=S.i===1&&it.z<LIP&&it.k!=="beam"?44.9:S.floor(it.z);
-    it.by=it.y!=null&&!(HANG[it.k])?base+it.y:HANG[it.k]?(it.y!=null?base+it.y:base+(S.i===1&&it.z<92?66-base:rm.c)-(it.hy||0)):base;
+    var rm=roomAt(S,it.z),base=it.z<LIP&&it.k!=="beam"?44.9:S.floor(it.z);
+    it.by=it.y!=null&&!(HANG[it.k])?base+it.y:HANG[it.k]?(it.y!=null?base+it.y:base+(it.z<92?66-base:rm.c)-(it.hy||0)):base;
     if((it.k==="beam"||it.k==="rope")&&it.y!=null)it.by=base+it.y;
     if(it.k==="cabinet")it.by=base+rm.c-3;
     it.b=boxes(it);
