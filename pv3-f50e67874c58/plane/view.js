@@ -158,8 +158,8 @@ function buildRoom(S,r){
   var g=r.g,L=r.z1-r.z0,zc=-(r.z0+r.z1)/2,i,z;
   if(S.i===1&&r.z1<=92){
     if(r.z0<0){   /* 다락: 비탈 널빤지 */
-      var len=Math.hypot(48,12),o=plateAt(g,"wood",9,len,14,0,51,20,0,0);o.rotation.set(-Math.PI/2+Math.atan(.25),0,0);o.position.set(0,45-(-20)*.25,20);
-      box(g,"#8f6540",0,49.3,20,9.6,1,len,1).rotation.x=Math.atan(.25);plateAt(g,"attic",30,40,16,0,46,44,0,0);
+      var len=Math.hypot(48,12),o=plateAt(g,"wood",9,len,14,0,51,20,0,0);o.rotation.set(-Math.PI/2-Math.atan(.25),0,0);o.position.set(0,45-(-20)*.25,20);
+      box(g,"#8f6540",0,49.3,20,9.6,1,len,1).rotation.x=-Math.atan(.25);plateAt(g,"attic",30,40,16,0,46,44,0,0);
       [[-11],[10.8]].forEach(function(a){box(g,"#a9784a",a[0],44.2,20,9,1.4,48);});
       
     }else{for(i=0;i<M.STEPS;i++){var d=(92-4)/M.STEPS,y=M.ST_TOP*(1-i/M.STEPS);box(g,i%2?"#c89a68":"#bf8f5d",0,y/2,-(4+d*(i+.5)),30,y,d,1);box(g,"#d8604c",0,y+.04,-(4+d*(i+.5)),12,.12,d);}}
