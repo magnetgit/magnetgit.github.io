@@ -11,7 +11,7 @@
 - 답은 방장 화면이 판정함(방 상태를 방장이 가짐). 문제은행이 공개 파일이라 답을 찾아보는 것까지는 막지 않음.
 - 낱말 더하기: bank.js 는 `[낱말, 뜻풀이, 난이도 1~3]`. 답 2~7글자 한글만, 뜻풀이에 답이 들어가면 안 됨.
 - 공통 등록(루트·pv3): acct.js·wrap.js·news.js·qmatch.js·ops.js·how.js(규칙 + 그림 4장), theme3d.js PROF, sw.js DIRS, pv3 home·lounge 카드(NEW 2026-12-22), news.json 한 줄, ?v=1222-cw.
-- 서버 SQL `_sql/crossword/g3-28-crossword.sql`(g3cw_open·report·close·solo·claim·best_board, 업적 14개 350P, 상점 19개, 칭호 2개). 2026-12-22 10:28 KST 운영 적용(이 스레드에서 승인). 감점에 맞춘 `g3-29-crossword-penalty.sql`(점수로 순위·봇전 점수 확인)은 파일 첫 줄에 적용 여부를 적음.
+- 서버 SQL `_sql/crossword/g3-28-crossword.sql`(g3cw_open·report·close·solo·claim·best_board, 업적 14개 350P, 상점 19개, 칭호 2개). 2026-12-22 10:28 KST 운영 적용(이 스레드에서 승인). 감점에 맞춘 `g3-29-crossword-penalty.sql`(점수로 순위·봇전 점수 확인)은 2026-12-22 10:57 KST 운영 적용(이 스레드에서 승인).
 
 ## 시험한 것 (클라우드 Chromium, 소리 끔)
 - 판 짜기: 크기·난이도 15가지마다 25판, 모두 낱말 수를 채우고 이어져 있고 풀림(한 판 0.2초 안).
