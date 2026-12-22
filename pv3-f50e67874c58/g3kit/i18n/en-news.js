@@ -2,6 +2,8 @@
 G3I18N.add({
 "언어를 한국어와 영어 중에 고를 수 있어요. 첫 화면 맨 위 오른쪽의 'English' 단추를 누르면 게임 화면·상점·게임 방법까지 영어로 바뀌고, 다시 누르면 한국어로 돌아와요. 고른 언어는 이 기기에 저장돼요.":"You can now choose Korean or English. Tap the 'English' button at the top right of the home screen to switch game screens, shops and guides to English, and tap again to go back to Korean. Your choice is saved on this device.",
 "퀴즈쇼와 십자말풀이의 문제, 지난 업데이트 내역 일부, 게임 방법의 사진 속 글자는 아직 한국어예요.":"Quiz Show and Crossword questions, some older update notes and the text inside guide pictures are still in Korean.",
+"연말 결산에 '올해의 인기 게임' 순위가 생겼어요. 혼자, 봇과, 사람끼리 끝까지 한 판을 모두 세서 1위부터 10위까지 보여 줘요.":"The year-end recap has a 'Most popular games of the year' ranking. It counts every finished game (solo, with bots, with people) and shows the top 10.",
+"결산의 새 3D 게임 장면이 많이 한 순서로 바뀌었고, 게임이 많아 맨 위가 잘리던 것도 고쳤어요.":"New 3D game scenes in the recap are now in order of most played, and the top no longer gets cut off when there are many games.",
 "눈썰매 배달에서 400m 마다 강화를 고르던 것을 없앴어요. 이제 모두 같은 조건으로, 내 손 실력만으로 달려요(타임어택도 같아요).":"Removed the upgrade picks every 400 m in Sleigh Delivery. Everyone now runs under the same conditions, on skill alone (time attack too).",
 "그래서 순위를 새로 시작해요. 예전 기록은 지웠고, 업적·경험치·상점 물건은 그대로예요.":"So the rankings start fresh. Old records were cleared; achievements, XP and shop items stay as they were.",
 "다락방 비행기에 순위와 업적 13개가 생겼어요. 로그인하고 완성된 비행기로 날면 기록이 남아요. 멀리 간 순이고, 완주한 사람끼리는 빠른 순이에요.":"Attic Plane now has rankings and 13 achievements. Log in and fly a complete plane to be recorded. Ranked by distance, and by time among those who finish.",

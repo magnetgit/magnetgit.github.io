@@ -14,7 +14,7 @@ G3I18N.add({
 "일반룰: 흑백 모두 삼삼(열린 삼 두 줄을 한 번에 만드는 수)을 둘 수 없고, 딱 다섯 개만 이겨요. 여섯 개 이상(장목)은 이긴 걸로 치지 않아요.":"Standard: neither side may play double-three (one move making two open threes), and only exactly five wins. Six or more (overline) doesn't count.",
 "렌주룰: 흑만 삼삼·사사·장목을 둘 수 없고 딱 다섯 개만 이겨요. 백은 금지된 자리가 없고 다섯 개 이상이면 이겨요.":"Renju: only black is barred from double-three, double-four and overline, and needs exactly five. White has no forbidden spots and wins with five or more.",
 "다섯 줄 완성":"Five in a row",
-"기권":"Resigned",
+"기권":"Resign",
 "시간 초과 세 번":"Out of time three times",
 "판이 가득 참":"Board full",
 "{0} 한 수에 {1}이고, 넘기면 저절로 한 수를 둬요(세 번 잇달아 넘기면 져요). {2} 한 판 더 하면 흑백이 바뀌어요.":"{0} Each move is {1}; if time runs out a move is made for you (three in a row loses). {2} Play again swaps colors.",

@@ -91,7 +91,7 @@ G3I18N.add({
 "겉모습만 바뀌고 성능은 같아요":"Looks only, performance is the same",
 "다락방":"Attic",
 "계단":"Stairs",
-"거실":"Living room",
+"거실":"Living",
 "식당":"Dining room",
 "주방":"Kitchen",
 "세탁실":"Laundry room",
