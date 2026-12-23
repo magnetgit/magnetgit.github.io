@@ -1,5 +1,7 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"새 게임 '털뭉치 보더즈'가 나왔어요. 옷을 챙겨 입은 추운 나라 동물 여섯 마리가 스노보드로 다섯 개의 산을 내려가요. 레일과 점프대에서 기술을 부려 점수와 도착 순위를 겨뤄요. 혼자(봇전) 하거나 방을 만들어 8명까지 함께 출발해요.":"New game: Fluffball Boarders. Six cold-country animals in winter clothes snowboard down five mountains. Do tricks on rails and kickers and compete on points and finishing place. Play solo with bots or make a room and start together with up to 8 players.",
+"순위 기록·업적·상점 구매는 곧 열려요. 캐릭터는 더 개성 있게 다시 만드는 중이에요.":"Rankings, achievements and shop purchases open soon. The characters are being remade with more personality.",
 "카드 놀이(스파이더·프리셀·지뢰찾기·퀴즈쇼)에서는 하늘 장식을 띄우지 않아요.":"Card and board games (Spider, FreeCell, Minesweeper, Quiz Show) no longer show sky decorations.",
 "십자말풀이·스파이더·프리셀·클론다이크·지뢰찾기·퀴즈쇼 첫 화면에서 상점 테마의 배경 소품(화산 등)이 생겼다 사라졌다 하던 것을 고쳤어요. 소품이 글자 블록이나 연필 속에 파묻히던 것도 고쳤어요.":"Fixed theme decorations (like the volcano) popping in and out on the title screens of Crossword, Spider, FreeCell, Klondike, Minesweeper and Quiz Show. They also no longer get buried inside letter blocks or pencils.",
 "언어를 한국어와 영어 중에 고를 수 있어요. 첫 화면 맨 위 오른쪽의 'English' 단추를 누르면 게임 화면·상점·게임 방법까지 영어로 바뀌고, 다시 누르면 한국어로 돌아와요. 고른 언어는 이 기기에 저장돼요.":"You can now choose Korean or English. Tap the 'English' button at the top right of the home screen to switch game screens, shops and guides to English, and tap again to go back to Korean. Your choice is saved on this device.",

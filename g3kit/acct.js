@@ -14,8 +14,8 @@ var o={},acc=null,me={},box=null,ov=null,busy=false;
 var SNAP="g3-acct-snap",pre=null,LD=false;
 function snapRead(){if(NODB||!lsGet("yd-auth"))return null;try{var x=JSON.parse(lsGet(SNAP)||"null");return x&&typeof x.uid==="string"&&x.me?x:null;}catch(e){return null;}}
 function snapSave(){if(!acc)return;lsSet(SNAP,JSON.stringify({uid:acc.uid,name:acc.name||"",me:{username:me.username,level:me.level,wins:me.wins,admin:me.admin,admN:me.admN,qleft:me.qleft,frN:me.frN}}));}
-var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",mage:"견습 냥법사",plane:"다락방 비행기"};
-var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",carom:"../carom/",ludo:"../ludo/",darts:"../darts/",yut:"../yut/",hockey:"../hockey/",tabletennis:"../tabletennis/",freecell:"../freecell/",spider:"../spider/",klondike:"../klondike/",crossword:"../crossword/",mines:"../mines/",omok:"../omok/",alkkagi:"../alkkagi/",curling:"../curling/",quiz:"../quiz/",hills:"../hills/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1",mage:"../mage/",plane:"../plane/"};
+var GN={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",mage:"견습 냥법사",plane:"다락방 비행기",board:"털뭉치 보더즈"};
+var URL_={yacht:"../yacht/",bowling:"../bowling/",golf:"../golf/",pool:"../pool/",carom:"../carom/",ludo:"../ludo/",darts:"../darts/",yut:"../yut/",hockey:"../hockey/",tabletennis:"../tabletennis/",freecell:"../freecell/",spider:"../spider/",klondike:"../klondike/",crossword:"../crossword/",mines:"../mines/",omok:"../omok/",alkkagi:"../alkkagi/",curling:"../curling/",quiz:"../quiz/",hills:"../hills/",onecard:"/onecard/",raid:"/raid/",rogue:"/yacht-dice/?rg=1",mage:"../mage/",plane:"../plane/",board:"../board/"};
 var QGO={yacht:"요트 다이스로",rogue:"요트 로그라이크로",onecard:"원카드로",raid:"주사위 원정대로"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a||{});}).then(function(r){if(r.error)throw r.error;return r.data;});}
@@ -421,10 +421,10 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)setT
    접속 상태는 라운지와 같은 "lounge" 실시간 채널로 서로 알립니다(옛 라운지 화면과도 서로 보임).
    친구 요청이 오면 그 채널로 바로 알림이 오고(freq), 놓친 요청은 30초마다 목록을 다시 읽어 알려 줍니다.
    난입하기·관전하기는 친구 목록에서만: 친구가 공개방에 있을 때만 그 방 코드를 알립니다(비공개방·혼자 하기는 안 알림). ── */
-var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤",mage:"견습 냥법사",plane:"다락방 비행기"};
-var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,spider:1,klondike:1,crossword:1,mines:1,omok:1,alkkagi:1,curling:1,quiz:1,hills:1,mage:1};
+var GN2={yacht:"요트 다이스",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",lounge:"게임 고르는 중",raid:"주사위 원정대",blackjack:"블랙잭",holdem:"홀덤",mage:"견습 냥법사",plane:"다락방 비행기",board:"털뭉치 보더즈"};
+var G3G={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,spider:1,klondike:1,crossword:1,mines:1,omok:1,alkkagi:1,curling:1,quiz:1,hills:1,mage:1,board:1};
 var LATE={yacht:"새 점수판으로 1라운드부터 시작해요.",freecell:"같은 판을 처음부터 시작해요.",spider:"같은 판을 처음부터 시작해요.",klondike:"같은 판을 처음부터 시작해요.",crossword:"남은 낱말부터 같이 풀어요.",mines:"같은 판을 처음부터 시작해요.",hills:"같은 코스를 처음부터 달려요."};   /* 판이 시작된 뒤에도 들어갈 수 있는 게임: 들어갈 때 보여 줄 안내 */
-var MAXG={ludo:4,yut:4,hockey:2,tabletennis:2,freecell:8,spider:8,klondike:8,crossword:8,mines:8,omok:2,alkkagi:2,curling:4,quiz:20,hills:8,mage:4};
+var MAXG={ludo:4,yut:4,hockey:2,tabletennis:2,freecell:8,spider:8,klondike:8,crossword:8,mines:8,omok:2,alkkagi:2,curling:4,quiz:20,hills:8,mage:4,board:8};
 var OLD_DIR={yacht:"/yacht-dice/",raid:"/raid/",onecard:"/onecard/",blackjack:"/blackjack/",holdem:"/holdem/"};
 var FR={list:[],inc:[],out:{},loaded:0,away:false,ch:null,people:[],all:[],seen:{},first:true,last:"",open:false,ls:[],tm:0,mine:{}};
 try{FR.away=localStorage.getItem("yd-away")==="1";}catch(e){}
@@ -822,7 +822,7 @@ function nickEdit(b){
 }
 
 /* ── 관리자: 이용 통계(최근 14일, 모든 게임). admin_usage2 는 관리자만 읽을 수 있음 ── */
-var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",blackjack:"블랙잭",holdem:"홀덤",mage:"견습 냥법사",plane:"다락방 비행기"};
+var UGN={lounge:"첫 화면",yacht:"요트",onecard:"원카드",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",blackjack:"블랙잭",holdem:"홀덤",mage:"견습 냥법사",plane:"다락방 비행기",board:"털뭉치 보더즈"};
 /* 관리자: 연말 결산을 기간(12/20~1/15) 전에도 지금 데이터로 열어 봄. 첫 화면이 아니면 첫 화면 ?wrap=연도 로 이동 */
 function openWrapEarly(){
   var d=new Date(),yr=d.getMonth()===0?d.getFullYear()-1:d.getFullYear();
@@ -854,7 +854,7 @@ function useHTML(L){
 var ADM={tab:"rep",seq:0,arm:null,n:{rep:0,op:0}};
 var ADT=[["rep","신고"],["ban","이용 제한"],["err","오류"],["usage","이용 통계"],["op","의견"]];
 var REASON={abuse:"욕설·비매너",spam:"광고·스팸",cheat:"부정행위",nickname:"부적절한 닉네임",other:"기타"};
-var OGN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",raid:"주사위 원정대",rogue:"요트 로그라이크",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",lounge:"첫 화면",zztest:"테스트",mage:"견습 냥법사",plane:"다락방 비행기"};
+var OGN={yacht:"요트 다이스",onecard:"원카드",blackjack:"블랙잭",holdem:"텍사스 홀덤",raid:"주사위 원정대",rogue:"요트 로그라이크",bowling:"볼링",golf:"골프",pool:"포켓볼",carom:"3구·4구",ludo:"루도",darts:"다트",yut:"윷놀이",hockey:"에어하키",tabletennis:"탁구",freecell:"프리셀",spider:"스파이더",klondike:"클론다이크",crossword:"십자말풀이",mines:"지뢰찾기 대전",omok:"오목",alkkagi:"알까기",curling:"컬링",quiz:"퀴즈쇼",hills:"눈썰매 배달",lounge:"첫 화면",zztest:"테스트",mage:"견습 냥법사",plane:"다락방 비행기",board:"털뭉치 보더즈"};
 var OSN={home:"첫 화면",lobby:"대기실",game:"게임 중",over:"결과 화면",rogue:"로그라이크"};
 function fmtD(s){var d=new Date(s),p=function(n){return String(n).padStart(2,"0");};return isNaN(d)?"":(d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());}
 function devTag(c){return c?'<span class="dim">기기 '+esc(String(c).slice(-6))+'</span>':"";}
@@ -988,7 +988,7 @@ function admAct(e,b){
    방문 = 하루에 한 번(게임마다, 첫 화면은 lounge). 시작/끝 = 그 판을 돌리는 기기(방장, 혼자 하기는 나)만 한 번씩.
    미리보기·내 컴퓨터에서 연 화면은 zztest 로 셈(관리 통계에서 빠짐). */
 var USE={r:null,ph:"",t0:0};
-var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,spider:1,klondike:1,crossword:1,mines:1,omok:1,alkkagi:1,curling:1,quiz:1,hills:1,lounge:1,mage:1,plane:1};
+var USEG={yacht:1,onecard:1,bowling:1,golf:1,pool:1,carom:1,ludo:1,darts:1,yut:1,hockey:1,tabletennis:1,freecell:1,spider:1,klondike:1,crossword:1,mines:1,omok:1,alkkagi:1,curling:1,quiz:1,hills:1,lounge:1,mage:1,plane:1,board:1};
 function useEnv(){try{var u=navigator.userAgent||"";return /KAKAOTALK/i.test(u)?"kakao":/Android/i.test(u)?"android":/iPhone|iPad|iPod/.test(u)?"ios":/Windows|Macintosh|Mac OS X|Linux|CrOS/.test(u)?"pc":"other";}catch(e){return "other";}}
 function useGame(){return N.NS==="live"&&!/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)?o.game:"zztest";}
 function bump(kind,x){x=x||{};if(NODB||!USEG[o.game])return;

@@ -172,10 +172,11 @@ Rider.prototype.pose=function(st,dt){
   /* 엉덩이·등 */
   var bf=mix(s,"bf",G?P.b[0]:.18+.62*c+(st.up>.3&&!air?.3:0)-be*.0,q),bs=mix(s,"bs",G?P.b[1]:0,q),hy=.60-.27*c-.05*gh+(air?.04:0),H=B.hips;
   var lean=be*.34;   /* 도는 쪽으로 기울임: 가슴 쪽(+Z)이 오른쪽 돌기 */
-  H.position.set(-.02*spd+bal*.0,hy,-.10*c-.035+lean*.22+(tr>0?-.03:0));H.rotation.set(bf*.42-lean*.25,.22*(1-gh),bs*.3+bal*.22+w*.12);
-  B.spine.rotation.set(bf*.36-lean*.35,.2*(1-gh),bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.26*(1-gh)+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
+  H.position.set(-.02*spd+bal*.0,hy,-.10*c-.035+lean*.22+(tr>0?-.03:0));var yw=mix(s,"yw",st.idle||cr?.55:st.sw?-1:1,q)*(1-gh);   /* 내려가는 쪽으로 윗몸을 엶(뒤로 탈 때는 반대로) */
+  H.rotation.set(bf*.42-lean*.25,.22+.14*(yw-.4),bs*.3+bal*.22+w*.12);
+  B.spine.rotation.set(bf*.36-lean*.35,.3*yw,bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.4*yw+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
   /* 머리: 나아가는 쪽을 봄 */
-  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.35:st.sw?-.95:1.0,q);B.head.rotation.set(-bf*.62+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
+  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.35:st.sw?-.9:.72,q);B.head.rotation.set(-bf*.62+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
   var g=new V3(),p=new V3(),arm=[new V3(),new V3()],i;
   if(sg)this.special(sg,st);
   D.updateMatrix();

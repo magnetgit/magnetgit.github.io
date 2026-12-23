@@ -255,7 +255,7 @@ if(M) C2.measureText=function(s){return M.call(this,typeof s==="string"&&H.test(
 ["alert","confirm","prompt"].forEach(function(k){var f=window[k];if(typeof f==="function")window[k]=function(s,d){return arguments.length>1?f.call(window,tr(String(s)),d):f.call(window,tr(String(s==null?"":s)));};});
 
 /* ── 사전: 페이지보다 먼저 있어야 한국어가 잠깐 비치지 않음 ── */
-var GAMES=/^(alkkagi|bowling|carom|crossword|curling|darts|freecell|golf|hills|hockey|klondike|ludo|mage|mines|omok|onecard|plane|pool|quiz|spider|tabletennis|yacht|yut)$/;
+var GAMES=/^(alkkagi|board|bowling|carom|crossword|curling|darts|freecell|golf|hills|hockey|klondike|ludo|mage|mines|omok|onecard|plane|pool|quiz|spider|tabletennis|yacht|yut)$/;
 var root=base.replace(/g3kit\/$/,""),rel=location.href.split(/[?#]/)[0];rel=rel.indexOf(root)===0?rel.slice(root.length).split("/")[0]:"";
 ["common","server","news"].concat(GAMES.test(rel)?[rel]:[]).forEach(function(n){document.write('<script src="'+base+"i18n/en-"+n+".js"+ver+'"><\/script>');});
 })();
