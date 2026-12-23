@@ -468,7 +468,7 @@ G3I18N.add({
 "어깨춤":"Shoulder dance",
 "빙글 점프":"Spin jump",
 "뒤로 공중제비":"Backflip",
-"의상·모자·보드·승리 모션은 같은 방의 모두에게 보여요. 속도와 점수는 달라지지 않아요":"Outfits, hats, boards and victory moves are visible to everyone in the room. They don't change speed or score."
+"의상·모자·보드·승리 모션은 같은 방의 모두에게 보여요. 속도와 점수는 달라지지 않아요":"Outfits, hats, boards and victory moves are visible to everyone in the room. They don't change speed or score.",
 "와이어 정면 타기":"Wire front ride",
 "↑ 정면 타기 (균형 잡으면 점수 더)":"Up: face forward (balance for more points)",
 "스틱 위로: 정면 타기 (균형 잡으면 점수 더)":"Stick up: face forward (balance for more points)",
