@@ -12,6 +12,7 @@ for g in G:
 t, c = re.subn(r'(<div class="game duo">(?:(?!<div class="body">).)*?)' + ART, lambda m: m[1] + '<div class="art two" aria-hidden="true">' + img('raid', ' data-k="rogue"').replace('home-card', 'home-card-rogue') + img('raid', ' data-k="raid"') + '</div>', t, count=1, flags=re.S); n += c
 # 그 게임 대화가 svg 안에 넣어 둔 그림 카드(예: 털뭉치 보더즈)도 주소·?v 는 그대로 두고 같은 모양으로
 t = re.sub(r'<svg viewBox="0 0 300 160"><rect [^>]*/><image href="([^"]+)"[^>]*/></svg>', r'<img class="pic" src="\1" width="900" height="480" alt="" loading="lazy" decoding="async">', t)
+t = re.sub(r'(<img class="pic" src="[^"]*assets/board/home-card[^"]*") width', r'\1 style="object-position:100% 50%" width', t)  # 여우가 오른쪽 끝에 있어 오른쪽을 살림
 CSS = '''/* 3D 그림 카드: 카드 위 칸을 그림으로 꽉 채움(요트 로그라이크·주사위 원정대 카드는 도트 그림 둘을 나란히) */
 .art .pic{display:block;width:100%;height:100%;min-height:0;object-fit:cover;transition:transform .4s}
 .game:hover .art .pic{transform:scale(1.04)}
