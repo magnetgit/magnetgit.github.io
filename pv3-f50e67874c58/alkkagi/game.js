@@ -544,7 +544,10 @@ setInterval(function(){
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
-function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,h=$("hud").getBoundingClientRect().height,f=$("foot").getBoundingClientRect().height;PV.setPad(pl?Math.round(h):20,pl?Math.round(f):20);}
+function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,h=$("hud").getBoundingClientRect().height,f=$("foot").getBoundingClientRect().height;
+  /* 단추·글줄이 생겼다 없어질 때마다 판이 가까워졌다 멀어졌다 하지 않게: 같은 화면 크기에서는 가장 컸던 높이를 유지(요트와 같은 방식) */
+  var key=innerWidth+"x"+innerHeight+(pl?"p":"");if(fitPad.k!==key){fitPad.k=key;fitPad.h=0;fitPad.f=0;}
+  h=fitPad.h=Math.max(fitPad.h,h);f=fitPad.f=Math.max(fitPad.f,f);PV.setPad(pl?Math.round(h):20,pl?Math.round(f):20);}
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play(GAME);sndLabel();
