@@ -70,6 +70,8 @@ var B3="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
 function post(){var B=B3+"postprocessing/";
   Promise.all(["EffectComposer","RenderPass","UnrealBloomPass","OutputPass","ShaderPass","GTAOPass"].map(function(n){return import(B+n+".js");})).then(function(m){
     var s=ren.getDrawingBufferSize(new T.Vector2()),rt=new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:4}),c=new m[0].EffectComposer(ren,rt);c.addPass(new m[1].RenderPass(scene,cam));
+    /* 안전망: NaN·무한대 픽셀이 번짐 단계에서 큰 검은 네모로 퍼지지 않게 걸러 냄 */
+    c.addPass(new m[4].ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:"varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform sampler2D tDiffuse;varying vec2 u;void main(){vec4 c=texture2D(tDiffuse,u);if(!(c.r>=0.&&c.r<1e4&&c.g>=0.&&c.g<1e4&&c.b>=0.&&c.b<1e4))c.rgb=vec3(.5);gl_FragColor=vec4(min(c.rgb,vec3(64.)),1.);}"}));
     ao=new m[5].GTAOPass(scene,cam,s.x,s.y);ao.updateGtaoMaterial({radius:.9,distanceExponent:1.3,thickness:1.2,scale:1.1,samples:10,distanceFallOff:1,screenSpaceRadius:false});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:5,radiusExponent:1,rings:2,samples:10});ao.blendIntensity=.8;
     var f=ao.render;ao.render=function(){cam.layers.disable(1);var o=cam.far;f.apply(ao,arguments);cam.far=o;cam.layers.enable(1);};c.addPass(ao);
     bloom=new m[2].UnrealBloomPass(new T.Vector2(s.x/2,s.y/2),BLM[0],BLM[1],BLM[2]);c.addPass(bloom);c.addPass(new m[3].OutputPass());LO=LO||new T.Vector3(1,1,1);HI=HI||new T.Vector3(1,1,1);gr=new m[4].ShaderPass(GRADE);gr.uniforms.lo.value=LO;gr.uniforms.hi.value=HI;c.addPass(gr);

@@ -32,8 +32,13 @@ function init(t,gl){T=t;loader=gl;V3=T.Vector3;Qn=T.Quaternion;Z=new V3(0,0,1);X
 var GC={};
 function load(base,v){var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
   return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
-    return L.indexOf(k)<0?old():loader.loadAsync(base+"chr/"+k+".glb"+v).then(function(g){GL[k]=g;GC[k]=1;},old);}));}
+    return L.indexOf(k)<0?old():loader.loadAsync(base+"chr/"+k+".glb"+v).then(function(g){fixN(g.scene);GL[k]=g;GC[k]=1;},old);}));}
 /* 블렌더 모델 재질: 이름으로 옷 색을 곱하고(coat pants gear trim), 가까이 온 남은 반투명 무늬로 */
+/* 길이 0 인 법선은 실제 그래픽 카드에서 NaN 이 되어 후처리에서 검은 네모로 번진다: 이웃 삼각형 법선으로 메움 */
+function fixN(root){var done=new Set();root.traverse(function(q){var g=q.geometry;if(!g||done.has(g)||!g.attributes.normal)return;done.add(g);var n=g.attributes.normal,p=g.attributes.position,bad=[],i;for(i=0;i<n.count;i++){var x=n.getX(i),y=n.getY(i),z=n.getZ(i),l=x*x+y*y+z*z;if(!(l>1e-8))bad.push(i);}if(!bad.length)return;
+  var acc={},ix=g.index,m=ix?ix.count:p.count,A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),key=function(i){return p.getX(i).toFixed(4)+","+p.getY(i).toFixed(4)+","+p.getZ(i).toFixed(4);};bad.forEach(function(i){acc[key(i)]=new T.Vector3();});
+  for(i=0;i<m;i+=3){var a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;A.fromBufferAttribute(p,a);B.fromBufferAttribute(p,b);C.fromBufferAttribute(p,c);B.sub(A);C.sub(A);B.cross(C);[a,b,c].forEach(function(v){var o=acc[key(v)];if(o)o.add(B);});}
+  bad.forEach(function(i){var o=acc[key(i)];if(o.lengthSq()>1e-16)o.normalize();else o.set(0,1,0);n.setXYZ(i,o.x,o.y,o.z);});n.needsUpdate=true;});}
 function chrMat(m,U,R){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
   c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");};return c;}
 /* 옷·털 재질: 부위 번호(색의 네 번째 칸)로 색과 무늬를 고름 */
