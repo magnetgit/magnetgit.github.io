@@ -88,16 +88,40 @@ function deck2(x,k,W,H,R){var i,j,F=function(c,p){x.fillStyle=c;x.beginPath();p.
    [이름, 윗옷(소매), 바지, 장갑·부츠, 포인트]. 아직 상점 품목이 아니라 SUIT 와 따로 둠: 미리보기에서는 Object.assign(BDR.SUIT,BDR.SUIT3) */
 var SUIT3={
   vest:["숏 패딩 조끼", "#e6e1d6", "#6f727a", "#25262b", "#e08a3a"],
-  anorak:["아노락", "#a9abae", "#2f3034", "#1f2023", "#2f9c94"]};
+  anorak:["아노락", "#a9abae", "#2f3034", "#1f2023", "#2f9c94"],
+  knit:["니트와 롱 머플러", "#ded6c6", "#2f3034", "#26272b", "#c43a63"]};
 var WG={},WH={};
 function wearGLB(ch,k){var n=ch+"-"+k,L=(window.BDLIST&&window.BDLIST.suit)||[];if(!SUIT3[k]||!GC[ch]||!C2[ch]||L.indexOf(n)<0)return null;
   if(!WG[n])WG[n]={p:loader.loadAsync(HB+"suit2/"+n+".glb"+HV).then(function(g){g.scene.traverse(function(q){if(q.isMesh)WG[n].m=q;});return WG[n].g=g;},function(){WG[n].bad=1;return null;})};return WG[n];}
-function wearCut(g,h,id){if(WH[id])return WH[id];var ix=g.index,n=ix.count/3,b=atob(h[1]),o=[],i;if(n!==h[0])return g;for(i=0;i<n;i++)if(!(b.charCodeAt(i>>3)>>(i&7)&1))o.push(ix.getX(i*3),ix.getX(i*3+1),ix.getX(i*3+2));var c=new T.BufferGeometry();for(var k in g.attributes)c.setAttribute(k,g.attributes[k]);c.setIndex(o);return WH[id]=c;}
-function wearOff(me){(me.wp||[]).forEach(function(a){if(a[0].parent)a[0].geometry=a[1];});(me.wm||[]).forEach(function(q){if(q.parent)q.parent.remove(q);me.tint=me.tint.filter(function(t){return t[0]!==q.material;});q.material.dispose();});me.wp=[];me.wm=null;}
+function wearCut(g,h,id){if(WH[id])return WH[id];var ix=g.index,n=ix.count/3,b=atob(h[1]),o=[],i;if(n!==h[0])return g;for(i=0;i<n;i++)if(!(b.charCodeAt(i>>3)>>(i&7)&1))o.push(ix.getX(i*3),ix.getX(i*3+1),ix.getX(i*3+2));var c=new T.BufferGeometry();for(var k in g.attributes)c.setAttribute(k,g.attributes[k]);c.morphAttributes=g.morphAttributes;c.morphTargetsRelative=g.morphTargetsRelative;c.setIndex(o);return WH[id]=c;}
+/* 날리는 천(12-24): 옷 모형에 적힌 뼈 사슬(ch: 머플러 끝, 옷자락)을 몸에 달고, 바람·중력·몸 충돌로 움직임. 바람은 진행 반대쪽(root +z), 오르내림(vy)도 반영 */
+function flowOn(me,b,x){var bs=b.skeleton.bones.slice(),iv=b.skeleton.boneInverses.slice(),F={c:[],o:[],l:x.ln||[],m:[],t:me.t},v=function(p,i){return new T.Vector3(p[0],p[1],p[2]).applyMatrix4(iv[i]);},use=function(i){var k=F.m.findIndex(function(a){return a.b===bs[i];});if(k<0){k=F.m.length;F.m.push({b:bs[i],m:new T.Matrix4()});}return F.m[k].m;};
+  x.ch.forEach(function(h){var pi=x.bones.indexOf(h.p),wi=iv[pi].clone().invert(),pr=bs[pi],pv=iv[pi],B=[],i;for(i=0;i<h.q.length-1;i++){var o=new T.Bone(),w=wi.clone().setPosition(h.q[i][0],h.q[i][1],h.q[i][2]);pv.clone().multiply(w).decompose(o.position,o.quaternion,o.scale);pr.add(o);B.push(o);bs.push(o);pr=o;pv=w.invert();iv.push(pv);}
+    F.c.push({m:use(pi),q:h.q.map(function(p){return v(p,pi);}),B:B,k:h.k||0,d:h.d||2.2,f:h.f==null?1:h.f,w:h.w||0,g:0,s:h.s||0,R:h.q.map(function(){return new T.Vector3();}),P:null,V:h.q.map(function(){return new T.Vector3();})});});
+  (x.co||[]).forEach(function(c){var i=x.bones.indexOf(c[0]),j=x.bones.indexOf(c[2]);F.o.push({a:v(c[1],i),b:v(c[3],j),ma:use(i),mb:use(j),r:c[4],A:new T.Vector3(),B:new T.Vector3()});});me.fl=F;return new T.Skeleton(bs,iv);}
+function flowOff(me){if(me.fl)me.fl.c.forEach(function(c){if(c.B[0].parent)c.B[0].parent.remove(c.B[0]);});me.fl=null;}
+var _f=null;
+Rider.prototype.flow=function(st){var F=this.fl;if(!_f)_f={a:new T.Vector3(),b:new T.Vector3(),o:new T.Vector3(),w:new T.Vector3(),q:new T.Quaternion(),p:new T.Quaternion(),c:new T.Quaternion(),i:new T.Quaternion(),s:new T.Vector3(),t:new T.Vector3()};
+  var me=this,dt=Math.min(.05,this.fd||.016),n=Math.max(1,Math.ceil(dt/.018)),h=dt/n,z=_f,k,i,j,s,calm=st.pod||st.idle,v=calm?.7:Math.min(15,st.v||0)*.85+.5,vy=calm?0:Math.max(-9,Math.min(9,st.vy||0))*.6,C=F.c;
+  F.m.forEach(function(e){var o=e.b;e.m.identity();while(o&&o!==me.root){o.updateMatrix();e.m.premultiply(o.matrix);o=o.parent;}});
+  C.forEach(function(c){for(i=0;i<c.q.length;i++)c.R[i].copy(c.q[i]).applyMatrix4(c.m);if(!c.P||c.P[0].distanceTo(c.R[0])>.9){c.P=c.R.map(function(p){return p.clone();});c.V.forEach(function(p){p.set(0,0,0);});}});
+  F.o.forEach(function(o){o.A.copy(o.a).applyMatrix4(o.ma);o.B.copy(o.b).applyMatrix4(o.mb).sub(o.A);o.L=o.B.lengthSq()||1e-6;});
+  for(s=0;s<n;s++){F.t+=h;
+    for(k=0;k<C.length;k++){var c=C[k],P=c.P,e=1/(1+h*c.d);c.P0=P.map(function(p){return p.clone();});P[0].copy(c.R[0]);
+      for(i=1;i<P.length;i++){var u=F.t*(calm?2.2:8+v*.35)-i*1.15+k*2.1,m=v*.3*c.f*Math.min(1,i/2);z.w.set(Math.sin(u)*m+Math.sin(u*.43+k)*m*.6,-vy+Math.sin(u*.8+1.3)*m*.8,calm?0:v);c.V[i].addScaledVector(z.w,h*c.d);c.V[i].y-=h*7;c.V[i].multiplyScalar(e);P[i].addScaledVector(c.V[i],h);var K=c.k*(c.s?Math.pow(c.s,i-1):1)+(calm?5:v<5?2:0);if(K)P[i].lerp(c.R[i],Math.min(1,K*h));}}
+    for(j=0;j<7;j++){F.l.forEach(function(l){var a=C[l[0]],b=C[l[2]],p=a.P[l[1]],q=b.P[l[3]],r=a.R[l[1]].distanceTo(b.R[l[3]]);z.a.copy(q).sub(p);var d=z.a.length()||1e-6,g=(d-r)/d*.5;if(l[1])p.addScaledVector(z.a,l[3]?g:g*2);if(l[3])q.addScaledVector(z.a,l[1]?-g:-g*2);});
+      for(k=0;k<C.length;k++){c=C[k];P=c.P;for(i=1;i<P.length;i++){z.a.copy(P[i]).sub(P[i-1]);var d=z.a.length()||1e-6,g=(d-c.R[i].distanceTo(c.R[i-1]))/d;if(i>1){P[i].addScaledVector(z.a,-g*.5);P[i-1].addScaledVector(z.a,g*.5);}else P[i].addScaledVector(z.a,-g);if(i>1){z.a.copy(P[i]).sub(P[i-2]);d=z.a.length()||1e-6;g=c.R[i].distanceTo(c.R[i-2])*.8;if(d<g){g=(g-d)/d;P[i].addScaledVector(z.a,g*.5);if(i>2)P[i-2].addScaledVector(z.a,-g*.5);}}if(j>3)me.hit(F,P[i]);}}}
+    for(k=0;k<C.length;k++){c=C[k];for(i=1;i<c.P.length;i++){c.V[i].copy(c.P[i]).sub(c.P0[i]).divideScalar(h);var L=c.V[i].length();if(L>14)c.V[i].multiplyScalar(14/L);}
+      for(i=1;i<c.P.length;i++){z.a.copy(c.P[i]).sub(c.P[i-1]);c.P[i].copy(c.P[i-1]).addScaledVector(z.a,c.R[i].distanceTo(c.R[i-1])/(z.a.length()||1e-6));}}}
+  C.forEach(function(c){c.m.decompose(z.t,z.c,z.s);z.p.copy(z.c);for(i=0;i<c.B.length;i++){z.a.copy(c.R[i+1]).sub(c.R[i]).normalize();z.b.copy(c.P[i+1]).sub(c.P[i]).normalize();z.q.setFromUnitVectors(z.a,z.b).multiply(z.c);
+      if(c.w){z.w.set(1,0,0).applyQuaternion(z.q);z.o.set(0,1,0).addScaledVector(z.b,-z.b.y);var U=z.o.length();if(U>.08){z.o.divideScalar(U);var e=z.w.dot(z.o);if(!c.g||e*c.g<-.35)c.g=e<0?-1:1;z.s.copy(z.w).cross(z.o);z.i.setFromAxisAngle(z.b,Math.atan2(z.s.dot(z.b)*c.g,e*c.g)*U*c.w*Math.min(1,(i+1)/3));z.q.premultiply(z.i);}}
+      c.B[i].quaternion.copy(z.i.copy(z.p).invert()).multiply(z.q);z.p.copy(z.q);}});};
+Rider.prototype.hit=function(F,p){var z=_f,g,o,y,D;for(g=0;g<F.o.length;g++){o=F.o[g];z.a.copy(p).sub(o.A);y=Math.max(0,Math.min(1,z.a.dot(o.B)/o.L));z.a.addScaledVector(o.B,-y);D=z.a.length();if(D<o.r&&D>1e-5)p.addScaledVector(z.a,(o.r-D)/D);}};
+function wearOff(me){flowOff(me);(me.wp||[]).forEach(function(a){if(a[0].parent)a[0].geometry=a[1];});(me.wm||[]).forEach(function(q){if(q.parent)q.parent.remove(q);me.tint=me.tint.filter(function(t){return t[0]!==q.material;});q.material.dispose();});me.wp=[];me.wm=null;}
 function wearOn(me,k){var id=me.ch+"-"+k,src=WG[id].m,x=src.userData,b=null;me.sk.traverse(function(q){if(q.isSkinnedMesh&&q.name!=="outline"&&!b&&!q.morphTargetInfluences)b=q;});
   if(!b||!x.bones||x.bones.some(function(n,i){return !b.skeleton.bones[i]||b.skeleton.bones[i].name!==n;}))return;
-  var m=new T.SkinnedMesh(src.geometry,chrMat(src.material,me.U,me));m.skeleton=b.skeleton;m.bindMatrix.copy(b.bindMatrix);m.bindMatrixInverse.copy(b.bindMatrixInverse);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;b.parent.add(m);me.wm=[m];var ol=outline(m,me.U,me);if(ol){b.parent.add(ol);me.wm.push(ol);}
-  me.wp=[];b.parent.children.forEach(function(q){if(!q.isSkinnedMesh||me.wm.indexOf(q)>=0||q.morphTargetInfluences||q.name==="outline")return;var h=x.hide[q.material.name],g=q.geometry;if(!h)return;var c=wearCut(g,h,id+q.material.name);b.parent.children.forEach(function(w){if(w.isSkinnedMesh&&w.geometry===g){me.wp.push([w,g]);w.geometry=c;}});});}
+  var m=new T.SkinnedMesh(src.geometry,chrMat(src.material,me.U,me));m.skeleton=x.ch?flowOn(me,b,x):b.skeleton;m.bindMatrix.copy(b.bindMatrix);m.bindMatrixInverse.copy(b.bindMatrixInverse);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;b.parent.add(m);me.wm=[m];var ol=outline(m,me.U,me);if(ol){b.parent.add(ol);me.wm.push(ol);}
+  me.wp=[];var all=[];me.sk.traverse(function(q){all.push(q);});all.forEach(function(q){if(!q.isSkinnedMesh||me.wm.indexOf(q)>=0||q.name==="outline")return;var f=q.morphTargetInfluences,h=f?q.material.name==="fur"&&x.hf:x.hide[q.material.name],g=q.geometry;if(!h||f&&h[0]!==g.index.count/3)return;var c=wearCut(g,h,id+q.material.name+(f?"f":""));all.forEach(function(w){if(w.isSkinnedMesh&&w.geometry===g){me.wp.push([w,g]);w.geometry=c;}});});}
 function chrMat(m,U,R,Q){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
   c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s,n);if(Q)s2mat(s,n,Q,R);};if(Q){var bk=Q.skeleton.bones.map(function(b){return b.name;}).join();c.customProgramCacheKey=function(){return 's2'+n+bk;};}return c;}
 /* 캐릭터만 카툰(12-23): 해 빛을 밝은 면/그늘 면 두 단계로 나누고 반짝임을 줄임. 배경 재질은 그대로 */
@@ -778,7 +802,7 @@ Rider.prototype.reach=function(c,L,dt){
   H.quaternion.copy(_r0[0]);B.spine.quaternion.copy(_r0[1]);B.head.quaternion.copy(_r0[2]);D.position.copy(_r0[3]).add(Z.d);D.updateMatrix();if(Z.b>.0005)bend(Z.b);cap();
   this.body.updateWorldMatrix(true,true);
 };
-Rider.prototype.pose=function(st,dt){
+Rider.prototype.pose=function(st,dt){this.fd=dt;
   var an=actName(this,st)||(rideOK(this,st)?"ride":""),dA=Math.min(.05,dt);if(an){if(!this.acOn&&this.psd)this.mixFrom();this.t+=dA;this.act(an,st,dA);this.acOn=1;this.mixIn(dA);return;}this.psd=1;if(this.acOn){this.acOn=0;this.mixFrom();this.body.rotation.set(0,Math.PI/2,0);this.body.position.y=0;this.ac.k0="";(this.mm||[]).forEach(function(q){var d=q.morphTargetDictionary,n;for(n in d)if(n!=="hat")q.morphTargetInfluences[d[n]]=0;});}
   dt=Math.min(.05,dt);this.t+=dt;var B=this.b,r=this.r,s=this.sm,t=this.t,q=1-Math.exp(-dt*11),qf=1-Math.exp(-dt*18),air=st.md==="air",rail=st.md==="rail",cr=st.md==="crash",G=st.gr?GP[st.gr]:null,sg=st.sg>0&&st.sg<1?st.sg:0,e=st.edge||0,w=st.wob>0?Math.sin(t*22)*st.wob:0;
   if(s.gk!==st.gr&&st.gr)s.gk=st.gr;var gh=mix(s,"gh",G?1:0,qf),P=GP[s.gk||1];
@@ -875,7 +899,7 @@ var SPIN={fox:function(e){return [0,0,-e*4*Math.PI];},bear:function(e){return [e
 Rider.prototype.spin=function(p){var e=p*p*(3-2*p);return SPIN[this.ch](e);};
 /* 바람에 흔들림(12-23): 이름이 w_ 로 시작하는 뼈(귀·꼬리·앞머리·볼 털·옷자락)를 쉬는 자세에서 속도만큼 뒤로 눕히고 살랑거림 */
 var WAMP={ear:.13,tail:.2,tuft:.2,cheek:.1,cloth:.26,x:.12},_we,_wq;
-Rider.prototype.wind=function(st){
+Rider.prototype.wind=function(st){if(this.fl)this.flow(st);
   var w=this.wb;if(!w||!w.length)return;if(!_we){_we=new T.Euler();_wq=new Qn();}
   var v=Math.min(1,(st.v||0)/24),air=st.md==="air"?1.25:1,t=this.t,i,k=.18+.82*v;if(st.pod||st.idle)k=.16;
   for(i=0;i<w.length;i++){var o=w[i],a=(WAMP[o.k]||WAMP.x)*k*air*(1+.25*(o.d-1)),f=o.k==="tail"?7:o.k==="cloth"?9:12,p=t*f+o.ph-o.d*.8;
