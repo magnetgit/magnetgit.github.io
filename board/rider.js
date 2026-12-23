@@ -202,11 +202,12 @@ Rider.prototype.pose=function(st,dt){
   if(!G&&!cr&&!st.pod&&B.head.parent===B.chest){tmp();H.updateMatrix();_q.copy(H.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion).invert();
     _q2.setFromEuler(new T.Euler(.1+(air?.1:0)+.04*Math.sin(t*1.7),H.rotation.y+B.spine.rotation.y+B.chest.rotation.y+hy_,.03*Math.sin(t*1.3),"YXZ"));B.head.quaternion.slerp(_q.multiply(_q2),.85);}
   var g=new V3(),p=new V3(),arm=[new V3(),new V3()],i;
-  if(sg)this.special(sg,st);
+  if(sg)this.special(sg,st);else if(st.cm)this.comboPose(st.cm,st.ct||0);
+  D.visible=!st.pod;   /* 시상식에서는 보드를 벗고 섬 */
   D.updateMatrix();
   /* 다리: 발목이 보드에 붙어 있음 */
   this.body.updateWorldMatrix(true,true);
-  for(i=0;i<2;i++){var L=i?"R":"L";g.set(FX[i],.128,-.012).applyMatrix4(D.matrix);p.set(i?-.45:.45,.05,1);if(tr>.4)p.set(i?-.3:.3,-1.2,.6);limb(this,"thi"+L,"shi"+L,"foo"+L,g,p,1.35);
+  for(i=0;i<2;i++){var L=i?"R":"L";g.set(FX[i]*(st.pod?.5:1),.128,-.012).applyMatrix4(D.matrix);p.set(i?-.45:.45,.05,1);if(tr>.4)p.set(i?-.3:.3,-1.2,.6);limb(this,"thi"+L,"shi"+L,"foo"+L,g,p,1.35);
     var pb=B["shi"+L];pb.updateWorldMatrix(true,false);_m.copy(this.body.matrixWorld).invert().multiply(pb.matrixWorld);_iv.setFromRotationMatrix(_m).invert();B["foo"+L].quaternion.copy(_iv).multiply(_q.setFromEuler(D.rotation)).multiply(_q2.setFromAxisAngle(Y_,i?-.12:.16));}
   /* 팔 */
   var sw=Math.sin(t*2.1)*.03,sp=air?.1+Math.min(.12,Math.abs(st.sv||0)*.02):0;
@@ -270,6 +271,16 @@ Rider.prototype.special=function(p,st){
 };
 var SPIN={fox:function(e){return [0,0,-e*4*Math.PI];},bear:function(e){return [e*2*Math.PI,0,0];},rabbit:function(e){return [0,e*6*Math.PI,0];},panda:function(e){return [e*4*Math.PI,0,0];},leopard:function(e){return [-Math.sin(e*Math.PI)*1.25,0,e*2*Math.PI];},husky:function(e){return [0,e*4*Math.PI,Math.sin(e*Math.PI)*.7];}};
 Rider.prototype.spin=function(p){var e=p*p*(3-2*p);return SPIN[this.ch](e);};
+/* 조합 기술 몸짓(engine COMBO 1~4). 몸 전체 돌리기는 combo() */
+Rider.prototype.comboPose=function(id,p){
+  var B=this.b,D=this.deck,k=Math.sin(Math.min(1,p/.16)*Math.PI/2)*Math.sin(Math.min(1,(1-p)/.16)*Math.PI/2),a=[new V3(),new V3()],H=B.hips,t=this.t;
+  if(id===1){a[0].set(.34,.74,.16);a[1].set(.12,.7,.2);H.rotation.x-=.25*k;B.spine.rotation.x+=.3*k;B.chest.rotation.x+=.25*k;B.head.rotation.x-=.3*k;}
+  else if(id===2){a[0].set(.72,1.0,.04);a[1].set(-.72,1.0,.04);B.spine.rotation.x-=.12*k;B.chest.rotation.x-=.1*k;B.head.rotation.x-=.1*k;}
+  else if(id===3){a[0].set(.3,1.34,.3);a[1].set(-.3,1.34,.3);H.rotation.x-=.3*k;B.spine.rotation.x-=.28*k;B.chest.rotation.x-=.22*k;B.head.rotation.x-=.35*k;}
+  else{a[0].set(.2,.5,.3);a[1].set(-.2,.5,.3);H.position.y-=.12*k;H.rotation.x+=.35*k;B.spine.rotation.x+=.5*k;B.chest.rotation.x+=.4*k;B.head.rotation.x+=.45*k;}
+  this.sa=a;
+};
+Rider.prototype.combo=function(id,p){var e=p*p*(3-2*p),b=Math.sin(p*Math.PI);return id===1?[-.95*b,0,0]:id===2?[.3*b,e*4*Math.PI,0]:id===3?[1.15*b,0,e*2*Math.PI]:[e*6*Math.PI,0,0];};
 /* 승리 모션(시상식 단상에서): [이름, 견본 색] */
 var WIN={cheer:["만세","#ffd866"],pump:["주먹 불끈","#ff9d5c"],bow:["멋진 인사","#9ad0ff"],dance:["어깨춤","#ff8fc7"],spin:["빙글 점프","#9be29b"],flip:["뒤로 공중제비","#c9a0ff"]};
 window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,HAT:HAT,DECK:DECK,WIN:WIN,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};

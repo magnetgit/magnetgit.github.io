@@ -337,14 +337,14 @@ function place(r,e,dt){
   var tY=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),-(t+R.h)),fl=new T.Quaternion().setFromAxisAngle(new V3(1,0,0),R.fl||0),sp=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),-(R.sp+(R.sw?Math.PI:0)));
   v.root.quaternion.copy(up).multiply(tY);
   var ed=air||R.md==="rail"?0:R.edge||0;r.ed=(r.ed||0)+(ed-(r.ed||0))*Math.min(1,dt*10);
-  var c=.72,rq=fl.clone().multiply(sp),sg=R.sg>0&&R.sg<1?R.sg:0;if(sg){var a=v.spin(sg);rq.multiply(new T.Quaternion().setFromEuler(new T.Euler(a[0],a[1],a[2])));}
+  var c=.72,rq=fl.clone().multiply(sp),sg=R.sg>0&&R.sg<1?R.sg:0;if(sg){var a=v.spin(sg);rq.multiply(new T.Quaternion().setFromEuler(new T.Euler(a[0],a[1],a[2])));}var cmv=R.md==="air"&&R.cm?R.cm:0;if(cmv){var a2=v.combo(cmv,R.ct||0);rq.multiply(new T.Quaternion().setFromEuler(new T.Euler(a2[0],a2[1],a2[2],"YXZ")));}
   var lean=new T.Quaternion().setFromAxisAngle(new V3(0,0,1),-r.ed*.36*Math.min(1,spd/9)-(R.md==="rail"?(R.bal||0)*.55:0));
   var tum=0;if(R.md==="crash"){r.tu=(r.tu||0);var ct=Math.min(1,R.cr/Math.max(.6,(R.crT||1.6)-.45)),e2=1-Math.pow(1-ct,2);r.tu=e2;rq=new T.Quaternion().setFromEuler(new T.Euler(-e2*Math.PI*2*Math.max(1,Math.round(Math.min(22,r.cv||12)/11)),Math.sin(e2*9)*.6*(1-ct),Math.sin(e2*7)*.8*(1-ct)-1.25*Math.sin(Math.min(1,ct*1.3)*Math.PI)));}
   if(air||sg||R.md==="crash"){v.turn.quaternion.copy(rq);v.turn.position.set(0,c,0).sub(new V3(0,c,0).applyQuaternion(rq));if(R.md==="crash")v.turn.position.y=Math.max(-.1,v.turn.position.y*.42+Math.abs(Math.sin(r.tu*9))*.25*(1-r.tu));}
   else{v.turn.quaternion.copy(lean).multiply(sp);v.turn.position.set(0,0,0);}
   /* 착지 눌림 */
   if(r.md==="air"&&R.md==="gnd"){r.ld=1;}r.ld=Math.max(0,r.ld-dt*2.6);
-  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.pod=e.pod||0;st.vm=e.vm||"";st.win=!!R.fin&&spd<4?1:0;
+  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.cm=R.md==="air"?R.cm||0:0;st.ct=R.ct||0;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.pod=e.pod||0;st.vm=e.vm||"";st.win=!!R.fin&&spd<4?1:0;
   /* 반응(표정·몸짓): 넘어짐 → 어질어질, 부딪힘, 거친 착지, 물에 빠짐, 큰 점수 */
   var re=st.re;if(re)re.t+=dt;if(R.rx&&R.rx[2]!==r.rxn){if(r.rxn!=null){var rk=R.rx[0],ra=R.rx[1];if(rk==="bump"&&ra>2.5)st.re={k:"bump",t:0};else if(rk==="land"&&ra===0)st.re={k:"wob",t:0};else if(rk==="land"&&ra===3||rk==="bank"&&ra>=600||rk==="special")st.re={k:"yay",t:0};}r.rxn=R.rx[2];}
   if(r.md==="crash"&&R.md!=="crash"&&R.md!=="sink")st.re={k:"dizzy",t:0};
@@ -496,7 +496,7 @@ function podMake(){var s0=Math.min(M.L-24,M.len+44),t=th(s0),g=new T.Group(),i;s
 }
 function podStep(dt){
   if(!M||!ready)return;if(!podO)podMake();var s0=podO.s,keep={},L3=pod.list,n4=L3.filter(function(a){return a.rk>3;}).length,k4=0;
-  L3.forEach(function(a,i){var top=a.rk<=3,j4=top?0:k4++,wd=W>H*1.15,u=top?PODU[a.rk-1]+(a.dup||0)*.5:wd?(j4%2?-1:1)*(3.5+1.5*(j4>>1)):(j4-(n4-1)/2)*1.45,s=top?s0:wd?s0+1+.5*(j4>>1):s0+4.7+(j4%2)*.5,y=G(s,u)+(top?PODH[a.rk-1]:0),k="pod"+i;keep[k]=1;
+  L3.forEach(function(a,i){var top=a.rk<=3,j4=top?0:k4++,wd=W>H*1.15,u=top?PODU[a.rk-1]+(a.dup||0)*.5:wd?(j4%2?-1:1)*(3.5+1.5*(j4>>1)):(j4-(n4-1)/2)*1.45,s=top?s0:wd?s0+1+.5*(j4>>1):s0+4.7+(j4%2)*.5,y=G(s,u)+(top?PODH[a.rk-1]+.1:0)-.1,k="pod"+i;keep[k]=1;
     var e={k:k,ch:a.ch,o:a.o,me:0,idle:1,pod:top?1:a.fin&&i%2?3:2,vm:a.vm,R:{s:s,u:u,y:y,vs:0,vu:0,vy:0,h:-Math.PI/2,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:0}},r=rider(k,e),o=place(r,e,dt);r.md="gnd";
     var lb=podO.lab[k];if(!lb){lb=podO.lab[k]=new T.Sprite(new T.SpriteMaterial({map:podTex(a.name||"",320,64,"800 34px system-ui,sans-serif",a.me?"#ffe27a":"#ffffff"),depthTest:false,transparent:true,fog:false,toneMapped:false}));lb.scale.set(1.5,.3,1);lb.renderOrder=9;podO.g.add(lb);}
     lb.position.copy(o.p);lb.position.y+=1.72;});
