@@ -518,7 +518,7 @@ function trickSheet(){
 
 /* ───── 맵 고르기 · 캐릭터 고르기 화면 ───── */
 var PK=null;
-var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
+var FEAT={pine:["깃발 슬라롬","무지개 레일","새들만 아는 길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
 function mapCard(th){var sel=MP.D[PK.sel],on=sel.th===th,id=on?PK.sel:th,d=MP.D[id],b=jget("bd-best",{})[id],fr=PK.from==="room";
   return '<div class="mpC'+(on?" on":"")+(!fr&&!isOpen(th)?" lock":"")+'" data-th="'+th+'" role="button" tabindex="0"><i class="mpI" style="background-image:url(../assets/board/map/'+th+'.webp'+AV+'),linear-gradient(160deg,'+MPG[th]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span>'+
     '<span class="lvR">'+[1,2,3].map(function(l){var c=cid(th,l),op=fr||isOpen(c);return '<button class="lvB'+(c===PK.sel?" on":"")+(op?"":" lock")+'" data-map="'+c+'">'+(op?"":"🔒 ")+MP.LVN[l]+'</button>';}).join("")+'</span>'+
@@ -533,7 +533,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd27-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd28-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();

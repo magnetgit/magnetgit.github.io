@@ -72,7 +72,7 @@ function crash(R,why,hard){
 function knock(R){if(R.md==="crash"||R.md==="back"||R.md==="sink"||R.fin||!R.go)return false;R.md="crash";R.cr=0;R.crT=1.15;R.rail=null;R.st.cr++;say(R,"lose","snow",0,R.pend);R.pend=0;R.list=[];R.mult=0;R.cb=0;R.gr=0;R.rel=0;R.sg=0;say(R,"crash","snow");return true;}
 function toAir(R){R.md="air";R.air=0;R.sp=0;R.sv=0;R.fl=0;R.fv=0;R.gr=0;R.rel=0;R.sg=0;R.ah=R.y;R.pop=0;R.sn=0;R.fn=0;R.atk=0;R.cm=0;R.ct=0;R.cu=0;}
 function reset(R,why,pen){   /* 정상 길로 돌아가기 */
-  if(R.md==="back"||R.fin)return;if(pen||R.pend)lose(R,why,pen||0);R.md="back";R.cr=0;R.rail=null;var s=R.safe,i,g;
+  if(R.md==="back"||R.fin)return;if(pen||R.pend)lose(R,why,pen||0);R.md="back";R.cr=0;R.rail=null;R.wfl=0;var s=R.safe,i,g;
   for(i=0;i<R.M.gap.length;i++){g=R.M.gap[i];if(R.s>=g.s-2&&R.s<=g.e+2)s=g.u0==null?g.e+3:R.s;}
   R.bs=Math.max(0,s);R.av=null;say(R,"back",why);
 }
@@ -88,6 +88,7 @@ function grabEnd(R){
 }
 function land(R,g){
   var sv=Math.hypot(R.vs,R.vu),dir=sv>1?Math.atan2(R.vu,R.vs):0,d=wrap(R.h+R.sp-dir),r=wrap(R.fl),half=Math.abs(d)>PI/2,dd=half?PI-Math.abs(d):Math.abs(d),vn=Math.max(0,-(R.vy-R.vs*g[0]-R.vu*g[1]))/Math.sqrt(1+g[0]*g[0]+g[1]*g[1]),q=2,long=R.air>.45;
+  if(R.wfl===1){R.wfl=2;lose0(R);if(crash(R,"wire")){R.crT=2.2;R.vs*=.35;R.vu*=.35;}return;}
   if(R.gr||R.sg>0&&R.sg<1||R.cm){lose0(R);return crash(R,"grab");}
   if(Math.abs(r)>.95&&long||dd>1&&long)return crash(R,"land");
   settle(R);
@@ -174,6 +175,7 @@ function ground(R,I,st,up,g,k){
   R.skid=Math.max(R.skid,Math.min(1,Math.abs(sl)*1.3));R.edge+=(clamp(st*.8+sl*.7,-1,1)-R.edge)*.14;
   /* 저항·제동·가속 */
   var tuck=up>.3||I.jmp,cd=tuck?.0025:.0037,ac=-cd*v*v-.35*(ice?.4:1);if(up<-.3){ac-=9*-up;R.skid=Math.max(R.skid,.8);}
+  var dp=0,gi;for(gi=0;gi<R.M.gap.length;gi++)if(R.M.gap[gi].road)dp=Math.max(dp,M_.gapd(R.M.gap[gi],R.s,R.u));if(R.wfl){if(chanU(R.M,R.s,R.u))dp=1;else R.wfl=0;}if(dp>.3){ac-=(.3+.0042*v*v)*dp;R.skid=Math.max(R.skid,.5*dp);}   /* 와이어 아래 골짜기는 깊은 눈: 느림 */
   if(R.bon)ac+=v<38?7.5:0;if(v<7&&!R.fin&&up>=-.3)ac+=3.2;if(v>40)ac-=(v-40)*2;
   var p=zone(R,"pool");
   if(p&&R.u>p.u0&&R.u<p.u1&&R.s>p.s+2&&R.s<p.e-1){   /* 온천: 빠르면 물 위를 스침 */
@@ -211,7 +213,7 @@ function railStep(R,I,st){
     R.wa+=((R.wf?0:1)-R.wa)*.14;R.sp+=(0-R.sp)*.08;
     if(R.wf){R.bv+=(R.bal*2.1+st*4.4+(Math.sin(R.f*.043)*.75+Math.sin(R.f*.019+1)*.6)*wk)*DT;R.bv*=.985;R.bal+=R.bv*DT;R.wft+=DT;R.bo=Math.min(100,R.bo+5*DT);}
     else{R.bal+=(0-R.bal)*.12;R.bv*=.8;}
-    if(Math.abs(R.bal)>1){R.vs=R.rv*.7;R.vu=Math.sign(R.bal)*3;R.vy=0;R.rail=null;toAir(R);R.noR=2;lose(R,"wire",150);return;}
+    if(Math.abs(R.bal)>1){R.vs=R.rv*.7;R.vu=Math.sign(R.bal)*3;R.vy=0;R.rail=null;toAir(R);R.noR=2;R.wfl=1;say(R,"wfall");return;}   /* 떨어지면 아래 골짜기 깊은 눈에 처박힘(land 에서 넘어짐). 본길에 닿을 때까지 느림 */
   }else if(Math.abs(st)>.3){R.sv+=(st*5-R.sv)*.15;}
   else{var t=Math.round((R.sp+R.sv*.15)/(PI/2))*(PI/2);R.sv+=((t-R.sp)*6-R.sv)*.2;}
   if(r.k!=="wire"){R.sp+=R.sv*DT;R.rp+=R.sv*DT;}
@@ -264,13 +266,13 @@ function ici(o,t){var p=((t+o.ph)%o.per+o.per)%o.per;return {p:p,warn:p>o.per-1.
 function chanU(M,s,u){for(var i=0;i<M.chan.length;i++){var c=M.chan[i];if(s>c.s&&s<c.e){var uc=M_.key(c.pu,s);if(Math.abs(u-uc)<c.w+5&&Math.abs(uc)>12)return uc;}}return 0;}
 /* 길 밖, 물, 멈춤, 도착 */
 function moveEnd(R){
-  var M=R.M,w=M_.at(M,M.W,R.s),v=Math.hypot(R.vs,R.vu),i,g,cu=chanU(M,R.s,R.u),d=Math.abs(R.u-cu)-(cu?9:w+3);
+  var M=R.M,w=M_.at(M,M.W,R.s),v=Math.hypot(R.vs,R.vu),i,g,cu=chanU(M,R.s,R.u),d=Math.abs(R.u-cu)-(cu?9:w+3);for(i=0;i<M.gap.length;i++)if(M.gap[i].road&&M_.gapd(M.gap[i],R.s,R.u)>.05)d=Math.min(d,-1);
   R.max=Math.max(R.max,Math.min(R.s,M.len));
   var fl=w+1.6,au=Math.abs(R.u),pu=R.pu==null?au:R.pu;R.pu=au;
   if(!cu&&pu<fl&&au>=fl&&!R.fin&&R.md!=="back"&&R.md!=="sink"&&R.md!=="rail"&&R.y<M_.terr(M,R.s,R.u)+1.3&&!zone(R,"tube")&&!zone(R,"pipe")&&!zone(R,"pool")){
     var gp=false;for(i=0;i<M.gap.length;i++){g=M.gap[i];if(R.s>g.s-4&&R.s<g.e+4&&g.u0==null)gp=true;}
     if(!gp){R.vs*=.55;R.vu*=.35;R.fx=[R.u>0?1:-1,R.s,(R.fx?R.fx[2]:0)+1];say(R,"fence",v);}}
-  for(i=0;i<M.gap.length;i++){g=M.gap[i];if(R.s<g.s||R.s>g.e||g.u0!=null&&(R.u<g.u0||R.u>g.u1))continue;
+  for(i=0;i<M.gap.length;i++){g=M.gap[i];if(R.s<g.s||R.s>g.e||g.road||g.u0!=null&&(R.u<g.u0||R.u>g.u1))continue;
     if(g.k==="river"){if(R.y<g.wy+.1&&R.md!=="sink"){R.md="sink";R.cr=0;R.wy=g.wy;R.rail=null;lose(R,"river",300);say(R,"splash");R.bu=0;return;}}
     else if(R.md!=="rail"&&R.y<Math.min(g.y0,g.y1)-7){say(R,"fall");R.bu=0;reset(R,"fall",300);if(g.k==="ravine"||g.k==="cliff"){R.bu=0;R.bs=Math.min(R.s,g.e);}return;}}
   if(R.md==="gnd"&&d<0){var bad=false;for(i=0;i<M.gap.length;i++){g=M.gap[i];if(R.s>g.s-8&&R.s<g.e+2)bad=true;}if(!bad){R.safe=R.s;R.bu=R.u;}}
