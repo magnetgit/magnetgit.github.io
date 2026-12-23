@@ -328,6 +328,7 @@ G3I18N.add({
 "신나면 하늘에 대고 노래해요":"Sings to the sky when excited",
 "달빛 하울링":"Moonlight Howl",
 "빨강 파카":"Red Parka",
+"기본 옷":"Default outfit",
 "박하 파카":"Mint Parka",
 "나무꾼 체크":"Lumberjack Check",
 "산딸기 줄무늬":"Raspberry Stripes",
