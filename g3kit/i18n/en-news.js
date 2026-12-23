@@ -114,5 +114,6 @@ G3I18N.add({
 "휴대폰 고급 판에서 채팅 단추가 오른쪽 아래 칸을 가리던 것을 고쳤어요.":"Fixed the chat button covering the bottom-right squares on Expert boards on phones.",
 "차례 모드 점수가 등수 점수에 내가 연 안전한 칸 수×10점을 더하는 방식으로 바뀌었어요.":"Turns mode scoring now adds 10 points for each safe square you opened to your rank points.",
 "차례 모드 결과 표에 내가 연 칸 수가 나와요.":"Turns mode results now show how many squares you opened.",
-"음원을 못 받으면 예전 가락이 대신 나와요.":"If the music can't load, the old tune plays instead."
+"음원을 못 받으면 예전 가락이 대신 나와요.":"If the music can't load, the old tune plays instead.",
+"털뭉치 보더즈: 와이어를 넓게 탈 때 몸과 시선이 나아가는 쪽을 보고, 보드가 좌우로 미끄러져 균형을 잡아야 해요. 낮은 난간을 그냥 통과하던 것을 고쳤고, 고르는 화면의 인사는 바라보는 쪽으로 손을 흔들어요.":"Fluffball Boarders: riding a wire in the wide stance now faces forward, and the board slides side to side so you have to keep your balance. Low fences no longer let you pass through, and the greeting on the select screen waves toward where the rider looks."
 });
