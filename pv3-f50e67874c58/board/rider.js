@@ -90,7 +90,8 @@ var SUIT3={
   vest:["숏 패딩 조끼", "#e6e1d6", "#6f727a", "#25262b", "#e08a3a"],
   anorak:["아노락", "#a9abae", "#2f3034", "#1f2023", "#2f9c94"],
   knit:["니트와 롱 머플러", "#ded6c6", "#2f3034", "#26272b", "#c43a63"],
-  parka:["롱 파카", "#3b3e44", "#33353a", "#232428", "#3f9a55"]};
+  parka:["롱 파카", "#3b3e44", "#33353a", "#232428", "#3f9a55"],
+  jump:["점프슈트", "#2e3036", "#cbb998", "#232428", "#2f66dc"]};
 var WG={},WH={};
 function wearGLB(ch,k){var n=ch+"-"+k,L=(window.BDLIST&&window.BDLIST.suit)||[];if(!SUIT3[k]||!GC[ch]||!C2[ch]||L.indexOf(n)<0)return null;
   if(!WG[n])WG[n]={p:loader.loadAsync(HB+"suit2/"+n+".glb"+HV).then(function(g){g.scene.traverse(function(q){if(q.isMesh)WG[n].m=q;});return WG[n].g=g;},function(){WG[n].bad=1;return null;})};return WG[n];}
