@@ -1,5 +1,7 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"털뭉치 보더즈: 공중 조합 기술 4가지가 생겼어요. 공중에서 C 키(휴대폰은 ‘조합’ 단추)를 누른 채 방향을 넣으면 로켓 에어·프로펠러·별똥별·눈덩이 구르기가 나가요. 동작이 길수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요.":"Fluffball Boarders: four air combo tricks. Hold C (the ‘Combo’ button on phones) in the air and push a direction for Rocket air, Propeller, Shooting star or Snowball roll. Longer moves score more, but landing before they end makes you fall.",
+"캐릭터가 만화처럼 또렷한 그늘과 외곽선으로 보여요. 달릴 때 고개가 옆으로 눕던 것도 바로잡았어요.":"Riders now have crisp cartoon shading and outlines. The head no longer tilts sideways while riding.",
 "털뭉치 보더즈: 경기가 끝나면 시상식이 열려요. 1·2·3등은 단상에 올라 승리 몸짓을 하고, 나머지는 옆에서 아쉬워하거나 분해해요.":"Fluffball Boarders: a podium ceremony now plays after each race. The top three step up and show a victory move, while the others sulk or fume beside it.",
 "상점에 ‘승리 모션’ 칸이 생겼어요. 만세·주먹 불끈은 누구나 쓰고, 더 화려한 몸짓은 곧 포인트로 살 수 있어요(겉모습만 달라져요).":"The shop has a new ‘Victory moves’ tab. Cheer and Fist pump are free for everyone; fancier moves will be buyable with points soon (looks only).",
 "털뭉치 보더즈: 산마다 쉬움·보통·어려움 코스가 생겼어요(모두 15코스). 어려울수록 가파르고 좁고, 강·크레바스·벼랑이 늘어나요. 대신 기술을 걸 곳도 많아요.":"Fluffball Boarders: every mountain now has Easy, Normal and Hard courses (15 in all). Harder courses are steeper and narrower with more rivers, crevasses and cliffs, and more places to land tricks.",
