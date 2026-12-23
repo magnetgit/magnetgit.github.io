@@ -34,5 +34,14 @@ S.def("bdgeyser",function(k){k.noise(k.t,"bandpass",400,1800,.8,.6,.22);});
 S.def("bddrum",function(k){k.tone(k.t,"sine",120,62,.4,.4);k.noise(k.t,"lowpass",500,200,1,.1,.1);});
 S.def("bdaval",function(k){k.noise(k.t,"lowpass",260,120,.8,1.4,.3);});
 S.def("bdsplash",function(k){k.noise(k.t,"bandpass",1400,500,.8,.5,.25);});
+/* 동물 목소리(말이 아닌 짧은 소리). 파일 v-<동물>-<종류>.mp3 가 있으면 game.js 가 그쪽을 씀 */
+var VP={fox:79,bear:57,rabbit:86,panda:74,leopard:64,husky:69};
+Object.keys(VP).forEach(function(a){var p=VP[a];
+  S.def("bdv-"+a+"-hurt",function(k){k.tone(k.t,"triangle",k.hz(p+7),k.hz(p-2),.13,.07);k.tone(k.t+.14,"triangle",k.hz(p+3),k.hz(p-5),.16,.05);});
+  S.def("bdv-"+a+"-fall",function(k){k.tone(k.t,"triangle",k.hz(p+9),k.hz(p-7),.42,.06);});
+  S.def("bdv-"+a+"-yay",function(k){k.tone(k.t,"triangle",k.hz(p),k.hz(p+5),.1,.05);k.tone(k.t+.11,"triangle",k.hz(p+7),k.hz(p+12),.2,.06);});
+  S.def("bdv-"+a+"-effort",function(k){k.tone(k.t,"triangle",k.hz(p-3),k.hz(p+2),.12,.05);});
+  S.def("bdv-"+a+"-brr",function(k){for(var i=0;i<5;i++)k.tone(k.t+i*.07,"triangle",k.hz(p+4-(i%2)*2),0,.05,.045);});
+});
 S.def("bdgoal",function(k){[74,78,81,86,90].forEach(function(m,i){k.tone(k.t+i*.1,"triangle",k.hz(m),0,.4,.08);});});
 })();

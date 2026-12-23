@@ -257,14 +257,15 @@ function events(R){
     if(k==="trick"){SND.sfx("bdtrick");comboPaint(R);}
     else if(k==="bank"){SND.sfx("bdbank");bankPop(e[1],e[2]);comboPaint(R);}
     else if(k==="lose"){comboPaint(R);if(e[2]||e[3])losePop(LOSE[e[1]]||"",e[2],e[3]);}
-    else if(k==="crash"){SND.sfx("bdcrash");buzz(40);}
-    else if(k==="land"){SND.sfx(e[1]===0?"bdlandhard":"bdland");if(e[3]>.45&&R.list.length&&LANDN[e[1]])note(LANDN[e[1]],e[1]===3?"good":e[1]===0?"bad":"");if(e[1]===3)SND.sfx("bdperfect");}
+    else if(k==="crash"){SND.sfx("bdcrash");buzz(40);if(e[1]==="land"||e[1]==="grab")vox("fall");else vox("hurt",3);}
+    else if(k==="bump"){if(e[1]>4)vox("hurt",3);}
+    else if(k==="land"){SND.sfx(e[1]===0?"bdlandhard":"bdland");if(e[3]>.45&&R.list.length&&LANDN[e[1]])note(LANDN[e[1]],e[1]===3?"good":e[1]===0?"bad":"");if(e[1]===3){SND.sfx("bdperfect");if(R.list.length)vox("yay",2);}}
     else if(k==="air"){note("체공 "+e[1].toFixed(1)+"초 +"+e[2],"");}
     else if(k==="jump")SND.sfx("bdjump");
     else if(k==="rail")SND.sfx("bdrail");
     else if(k==="grind"){grindPaint(R,e[2]);}
     else if(k==="grab")SND.sfx("bdgrab");
-    else if(k==="special"){SND.sfx("bdspecial");note("특기! "+BDR.CH[myLook().ch].sp,"good");}
+    else if(k==="special"){SND.sfx("bdspecial");vox("effort");note("특기! "+BDR.CH[myLook().ch].sp,"good");}
     else if(k==="boost")SND.sfx("bdboost");
     else if(k==="flake")SND.sfx("bdflake");
     else if(k==="pt"){SND.sfx("bdbank");note(e[1]+" +"+e[2],"good");}
@@ -272,11 +273,11 @@ function events(R){
     else if(k==="geyser")SND.sfx("bdgeyser");
     else if(k==="drum")SND.sfx("bddrum");
     else if(k==="aval"){if(e[1]===1){note("눈사태다! 달아나요","bad");SND.sfx("bdaval");}}
-    else if(k==="splash")SND.sfx("bdsplash");
+    else if(k==="splash"){SND.sfx("bdsplash");vox("brr");}
     else if(k==="skim")note("물수제비!","good");
     else if(k==="wade")note("느려서 물에 빠졌어요","bad");
     else if(k==="back"){if(e[1]==="off")note("길로 돌아가요","");}
-    else if(k==="goal"){SND.sfx("bdgoal");}
+    else if(k==="goal"){SND.sfx("bdgoal");vox("yay",2);}
   });
 }
 function buzz(n){if(navigator.vibrate)try{navigator.vibrate(n);}catch(_){}}
@@ -356,8 +357,11 @@ function wantMap(id){if(lastMap===id){ldFull();return;}lastMap=id;if(LD.boot)ldS
 var SFM={bdcount:"count",bdgo:"go",bdland:"land",bdlandhard:"landhard",bdperfect:"perfect",bdtrick:"trick",bdbank:"bank",bdspecial:"special",bdboost:"boost",bdsmash:"smash",bdgeyser:"geyser",bdsplash:"splash",bdgoal:"goal"},bgmNow="";
 function sndFiles(){var A=window.BDLIST||{},base="../assets/board/",b0=SND.tracks.board;if(Q.has("nosnd"))return;
   (A.bgm||[]).forEach(function(n){var tr=Object.assign({},b0,{file:base+"bgm/"+n+".mp3"+AV});SND.tracks[n==="menu"?"board":"board-"+n]=tr;});
-  var have=(A.sfx||[]).filter(function(n){for(var k in SFM)if(SFM[k]===n)return true;return false;});if(!have.length)return;SND.loadSfx(base+"sfx/",have);
+  var have=(A.sfx||[]).filter(function(n){if(n.slice(0,2)==="v-")return true;for(var k in SFM)if(SFM[k]===n)return true;return false;});if(!have.length)return;SND.loadSfx(base+"sfx/",have);
   var f0=SND.sfx;SND.sfx=function(k){var f=SFM[k];if(f&&SND.files()["sfx:"+f]==="ok")return f0.call(SND,f);return f0.apply(SND,arguments);};}
+/* 내 동물 목소리: 파일(v-<동물>-<종류>[번호])이 있으면 파일, 없으면 합성 소리. 너무 잦지 않게 */
+var voxT=0;
+function vox(kind,n){var now=Date.now();if(now-voxT<500)return;voxT=now;var ch=myLook().ch,f="v-"+ch+"-"+kind+(n?1+Math.floor(Math.random()*n):"");if(SND.files&&SND.files()["sfx:"+f]==="ok")SND.sfx(f);else SND.sfx("bdv-"+ch+"-"+kind);}
 function bgmFor(){var k=G&&G.g&&G.phase!=="lobby"&&G.phase!=="over"&&SND.tracks["board-"+G.g.map]?"board-"+G.g.map:"board";if(k!==bgmNow){bgmNow=k;SND.play(k);}}
 function paint(){
   bgmFor();
@@ -505,7 +509,7 @@ function trickSheet(){
 var PK=null;
 var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
 function mapCard(id,on){var d=MP.D[id],b=jget("bd-best",{})[id];return '<button class="mpC'+(on?" on":"")+'" data-map="'+id+'"><i class="mpI" style="background-image:url(../assets/board/map/'+id+'.webp'+AV+'),linear-gradient(160deg,'+MPG[id]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span><span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(4-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+FEAT[id].join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</button>';}
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd10";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd11";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
