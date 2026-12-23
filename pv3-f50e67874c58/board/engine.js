@@ -152,7 +152,7 @@ function step(R,I){
     R.vy-=G*DT;R.y=y0+R.vy*DT;R.air+=DT;airStep(R,I,st,up,h);
     if(R.y<=h){g=grad(M,R.s,R.u,h,k);var vn=R.vs*g[0]+R.vu*g[1];R.y=h;if(R.vy<=vn+.5){land(R,g);if(R.md==="gnd"){var im=R.vy-vn,n2=1+g[0]*g[0]+g[1]*g[1];if(im<0){R.vs+=im*g[0]/n2*.8;R.vu+=im*g[1]/n2*.8;}R.vy=R.vs*g[0]+R.vu*g[1];}}else R.vy=Math.max(R.vy,vn);}
   }else if(R.md==="crash"){
-    R.cr+=DT;var gd=R.y<=h+.05;g=grad(M,R.s,R.u,h,k);if(!gd){R.vy-=G*DT;R.y=Math.max(h,y0+R.vy*DT);}else{R.y=h;R.vy=R.vs*g[0]+R.vu*g[1];}
+    R.cr+=DT;var gd=R.y+R.vy*DT<=h+.05;g=grad(M,R.s,R.u,h,k);if(!gd){R.vy-=G*DT;R.y=Math.max(h,y0+R.vy*DT);}else{R.y=h;R.vy=R.vs*g[0]+R.vu*g[1];}
     if(gd){var fr=Math.exp(-(R.cr>.35?2.4:1.15)*DT);R.vs=R.vs*fr-G*g[0]*.35*DT;R.vu=R.vu*fr-G*g[1]*.35*DT+st*7*DT;}   /* 구르는 동안에도 옆으로 조금 비켜 갈 수 있고, 멀리 미끄러지지 않음 */
     railBlock(R,h);
     if(R.cr>R.crT&&gd){R.md="gnd";R.inv=1.6;R.h=st*.45;R.sp=0;R.fl=0;R.vs=clamp(R.vs,6,13);R.vu=R.vu*.3+st*2.5;R.sw=0;var sd=sideOf(M,R.s,R.u);if(sd){R.vs=2;R.vu=sd*7;R.h=sd*1.3;R.inv=2.6;}say(R,"up");}
