@@ -117,5 +117,6 @@ G3I18N.add({
 "음원을 못 받으면 예전 가락이 대신 나와요.":"If the music can't load, the old tune plays instead.",
 "털뭉치 보더즈: 와이어를 넓게 탈 때 몸과 시선이 나아가는 쪽을 보고, 보드가 좌우로 미끄러져 균형을 잡아야 해요. 낮은 난간을 그냥 통과하던 것을 고쳤고, 고르는 화면의 인사는 바라보는 쪽으로 손을 흔들어요.":"Fluffball Boarders: riding a wire in the wide stance now faces forward, and the board slides side to side so you have to keep your balance. Low fences no longer let you pass through, and the greeting on the select screen waves toward where the rider looks.",
 "털뭉치 보더즈: 레일과 난간도 보드를 가로로 놓고 넓게 타면 좌우로 미끄러져요. 방향 키를 짧게 눌러 균형을 잡고, 길게 누르면 보드를 돌려요. 균형을 놓치면 옆으로 미끄러져 내려와요.":"Fluffball Boarders: on rails and fences too, riding with the board across now slides side to side. Tap the direction keys to balance, hold to spin the board. Lose your balance and you slip off to the side.",
-"털뭉치 보더즈: 빠르게 달리거나 부스터를 쓰면 화면 가장자리에 바람 줄이 흘러 속도감이 느껴져요.":"Fluffball Boarders: when you go fast or use the booster, wind streaks flow along the screen edges so you can feel the speed."
+"털뭉치 보더즈: 빠르게 달리거나 부스터를 쓰면 화면 가장자리에 바람 줄이 흘러 속도감이 느껴져요.":"Fluffball Boarders: when you go fast or use the booster, wind streaks flow along the screen edges so you can feel the speed.",
+"털뭉치 보더즈: 강 앞 점프대가 땅 위에 떠 보이던 것을 고쳤어요. 점프대가 땅 모양을 따라 붙고, 강둑과 골짜기 벽이 층이 진 바위와 눈으로 바뀌었어요.":"Fluffball Boarders: fixed the jump ramps before rivers looking like they floated above the ground. Ramps now follow the shape of the ground, and river banks and valley walls are layered rock and snow."
 });
