@@ -109,12 +109,13 @@ function tryRail(R){
     if(R.sg>0&&R.sg<1||R.cm||R.gr&&!wr)continue;if(R.gr)grabEnd(R);
     var dd=Math.abs(wrap(R.fl));if(R.md==="air"&&dd>1.1)continue;
     if(R.md==="air"){settle(R);var n=Math.round(R.sp/PI);R.sw=(n%2)?R.sw^1:R.sw;R.fl=0;R.fv=0;R.sp=R.sp-n*PI;}else{R.sp=0;}
-    R.md="rail";R.rail=r;R.q=r.Q[j]+(r.Q[j+1]-r.Q[j])*t;R.rv=Math.max(11,Math.hypot(R.vs,R.vu)*.99);R.rt=0;R.rp=0;R.sv=0;R.bal=(R.u-u)*.2;R.bv=0;R.sn=0;R.rs0=R.sp;R.cb=0;say(R,"rail",r.k);return;}
+    R.md="rail";R.rail=r;R.q=r.Q[j]+(r.Q[j+1]-r.Q[j])*t;R.rv=Math.max(11,Math.hypot(R.vs,R.vu)*.99);R.rt=0;R.rp=0;R.sv=0;R.bal=(R.u-u)*.2;R.bv=0;R.sn=0;R.rs0=R.sp;R.cb=0;R.wf=0;R.wft=0;R.wa=R.wa||0;say(R,"rail",r.k);return;}
 }
 function railPos(r,q){var a=r.Q,i=0,j=a.length-1;while(j-i>1){var m=(i+j)>>1;if(a[m]<=q)i=m;else j=m;}var t=clamp((q-a[i])/(a[j]-a[i]),0,1);return {i:i,s:r.S[i]+(r.S[j]-r.S[i])*t,u:r.U[i]+(r.U[j]-r.U[i])*t,y:r.Y[i]+(r.Y[j]-r.Y[i])*t,gy:(r.Y[j]-r.Y[i])/(a[j]-a[i]),gu:(r.U[j]-r.U[i])/(a[j]-a[i])};}
 function railEnd(R,full){
   var r=R.rail,p=railPos(r,R.q),v=R.rv,sec=R.rt,pt=Math.round((60+RAILV[r.k]*sec)/10)*10;
   if(sec>.15)add(R,"r"+r.k,RAILN[r.k]+" 타기",pt);R.st.rail=Math.max(R.st.rail,sec);var sp=Math.round(Math.abs(R.rp)/PI);if(sp>0)add(R,"rs"+sp,"레일 회전 "+sp*180+"°",80*sp);
+  if(r.k==="wire"&&R.wft>.3){add(R,"wfwd","와이어 정면 타기",Math.round(110*R.wft/10)*10);}R.wft=0;
   if(full&&r.goal){add(R,"goal"+r.id,"와이어 완주",r.goal);R.st.wire++;}
   R.vs=v*Math.sqrt(Math.max(0,1-p.gu*p.gu-p.gy*p.gy));R.vu=v*p.gu;R.vy=v*p.gy;R.rail=null;var a=R.sp;toAir(R);R.sp=a;R.noR=.35;
 }
@@ -123,7 +124,7 @@ function step(R,I){
   var M=R.M,k=M_.at(M,M.K,R.s),i,o,g,h,y0;R.f++;R.ev.length=0;I=I||{};
   if(!R.go){R.y=surf(M,R.s,R.u,R.y+1);R.ch=I.jmp?Math.min(1,R.ch+DT*1.4):Math.max(0,R.ch-DT*3);return;}
   if(!R.fin)R.t+=DT;var st=clamp(+I.st||0,-1,1),up=clamp(+I.up||0,-1,1);
-  if(R.inv>0)R.inv-=DT;if(R.wob>0)R.wob-=DT;if(R.noR>0)R.noR-=DT;if(R.rel>0)R.rel-=DT;R.skid*=.9;R.wind=0;
+  if(R.inv>0)R.inv-=DT;if(R.wob>0)R.wob-=DT;if(R.noR>0)R.noR-=DT;if(R.rel>0)R.rel-=DT;R.skid*=.9;R.wind=0;if(R.wa&&R.md!=="rail")R.wa=R.wa<.02?0:R.wa*.85;
   var W=zone(R,"wind");if(W)R.wind=W.d*W.p*(.65+.35*Math.sin(R.f*.05));
   if(R.md==="back"){R.cr+=DT;if(R.cr>.55&&!R.bm){R.bm=1;R.s=R.bs;R.u=chanU(M,R.s,R.bu||0);R.y=surf(M,R.s,R.u,1e9);R.vs=0;R.vu=0;R.vy=0;R.h=0;R.sp=0;R.fl=0;}if(R.cr>1.05){R.md="gnd";R.bm=0;R.vs=9;R.inv=2.2;R.off=0;R.slow=0;R.pg=R.s-5;}return;}
   if(I.rst&&!R.fin&&R.t>1&&R.md!=="sink"){reset(R,"btn",0);return;}
@@ -205,7 +206,11 @@ function airStep(R,I,st,up,h){
 function railStep(R,I,st){
   var r=R.rail,p=railPos(r,R.q),v=R.rv;R.rt+=DT;v+=(-G*p.gy-.12-.0016*v*v)*DT;if(v<10)v+=4*DT;R.rv=Math.max(7,v);
   if(r.k==="wire"){   /* 와이어는 균형을 잡아야 함 */
-    R.bv+=(R.bal*2.1+st*4.4+Math.sin(R.f*.043)*.75+Math.sin(R.f*.019+1)*.6)*DT;R.bv*=.985;R.bal+=R.bv*DT;R.sp+=(0-R.sp)*.08;
+    /* 옆으로 타면(기본) 안정, ↑ 정면으로 타면 좌우 균형을 잡아야 하고 점수·부스트를 더 받음. ↓ 로 다시 옆으로. 흔들림은 코스 난이도(lv)만큼 */
+    var wu=+I.up||0,wk=[.7,1,1.3][(R.M.lv||1)-1]||1;if(wu>.3&&!R.wf){R.wf=1;say(R,"wfwd");}else if(wu<-.3&&R.wf){R.wf=0;say(R,"wside");}
+    R.wa+=((R.wf?0:1)-R.wa)*.14;R.sp+=(0-R.sp)*.08;
+    if(R.wf){R.bv+=(R.bal*2.1+st*4.4+(Math.sin(R.f*.043)*.75+Math.sin(R.f*.019+1)*.6)*wk)*DT;R.bv*=.985;R.bal+=R.bv*DT;R.wft+=DT;R.bo=Math.min(100,R.bo+5*DT);}
+    else{R.bal+=(0-R.bal)*.12;R.bv*=.8;}
     if(Math.abs(R.bal)>1){R.vs=R.rv*.7;R.vu=Math.sign(R.bal)*3;R.vy=0;R.rail=null;toAir(R);R.noR=2;lose(R,"wire",150);return;}
   }else if(Math.abs(st)>.3){R.sv+=(st*5-R.sv)*.15;}
   else{var t=Math.round((R.sp+R.sv*.15)/(PI/2))*(PI/2);R.sv+=((t-R.sp)*6-R.sv)*.2;}
@@ -317,7 +322,7 @@ function bot(R,lv,rnd){
       else if(P.a<.82){if(z<P.T-.35)I.st=P.d;if(z>.15&&z<P.T-.1)I.gr=P.g;}
       if(P.a>=.62&&z>.12&&z<P.T-.05)I.gr=P.g;}
   }else if(R.md==="rail"){
-    if(R.rail.k==="wire"){I.st=clamp(-(R.bal*2.6+R.bv*1.7)+(rnd()-.5)*[0,1.6,.7,.3][lv],-1,1);}
+    if(R.rail.k==="wire"){if(lv>2){I.up=1;I.st=clamp(-(R.bal*2.6+R.bv*1.7)+(rnd()-.5)*.3,-1,1);}else{I.up=-1;I.st=0;}}
     else if(lv>1&&R.rt>.5&&R.rt<1.05)I.st=B.e>3?1:-1;
   }
   return I;

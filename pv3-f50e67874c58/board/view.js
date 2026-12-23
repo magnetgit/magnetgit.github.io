@@ -325,7 +325,7 @@ function rider(k,e){var sig=e.ch+"|"+JSON.stringify(e.o||{}),r=RD[k];
   return r;}
 var a1=null,PW=null;
 function place(r,e,dt){
-  var R=e.R,v=r.v,p=P(R.s,R.u,R.y),t=th(R.s),air=R.md==="air",n,h=R.h+R.sp+(R.sw?Math.PI:0),spd=Math.hypot(R.vs,R.vu),N=r.N,Q=1-Math.exp(-dt*(air?3:16)),fw=new V3(Math.sin(t),0,-Math.cos(t)),rt=new V3(Math.cos(t),0,Math.sin(t));a1=a1||new T.Quaternion();
+  var R=e.R,v=r.v,p=P(R.s,R.u,R.y),t=th(R.s),air=R.md==="air",n,h=R.h+R.sp+(R.wa||0)*1.5708+(R.sw?Math.PI:0),spd=Math.hypot(R.vs,R.vu),N=r.N,Q=1-Math.exp(-dt*(air?3:16)),fw=new V3(Math.sin(t),0,-Math.cos(t)),rt=new V3(Math.cos(t),0,Math.sin(t));a1=a1||new T.Quaternion();
   if(R.md==="rail"&&R.rail){var q=EN.railPos(R.rail,Math.min(R.q,R.rail.len));n=new V3().copy(fw).multiplyScalar(-q.gy).add(new V3(0,1,0)).normalize();}
   else if(air){var pt=Math.max(-.55,Math.min(.35,Math.atan2(R.vy,Math.max(6,R.vs))*.55));n=new V3().copy(fw).multiplyScalar(-Math.sin(pt)).add(new V3(0,Math.cos(pt),0)).normalize();}
   else{var g=EN.grad(M,R.s,R.u,R.y,MP.at(M,M.K,R.s));n=new V3(0,1,0).addScaledVector(fw,-g[0]).addScaledVector(rt,-g[1]).normalize();}
@@ -334,7 +334,7 @@ function place(r,e,dt){
   v.root.position.copy(p);
   var yaw=-(t+h),up=new T.Quaternion().setFromUnitVectors(new V3(0,1,0),N);
   /* 진행 방향 기준 축에서 공중제비 → 회전 순서 */
-  var tY=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),-(t+R.h)),fl=new T.Quaternion().setFromAxisAngle(new V3(1,0,0),R.fl||0),sp=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),-(R.sp+(R.sw?Math.PI:0)));
+  var tY=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),-(t+R.h)),fl=new T.Quaternion().setFromAxisAngle(new V3(1,0,0),R.fl||0),sp=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),-(R.sp+(R.wa||0)*1.5708+(R.sw?Math.PI:0)));
   v.root.quaternion.copy(up).multiply(tY);
   var ed=air||R.md==="rail"?0:R.edge||0;r.ed=(r.ed||0)+(ed-(r.ed||0))*Math.min(1,dt*10);
   var c=.72,rq=fl.clone().multiply(sp),sg=R.sg>0&&R.sg<1?R.sg:0;if(sg){var a=v.spin(sg);rq.multiply(new T.Quaternion().setFromEuler(new T.Euler(a[0],a[1],a[2])));}var cmv=R.md==="air"&&R.cm?R.cm:0;if(cmv){var a2=v.combo(cmv,R.ct||0);rq.multiply(new T.Quaternion().setFromEuler(new T.Euler(a2[0],a2[1],a2[2],"YXZ")));}
@@ -355,7 +355,7 @@ function place(r,e,dt){
 }
 /* 자국·눈가루·넘어진 자리 */
 function marks(r,e,o,dt){
-  var R=e.R,gd=(R.md==="gnd"||R.md==="crash")&&(Math.abs(R.y-EN.surf(M,R.s,R.u,R.y+.3))<.1),H=R.h+R.sp,ang=o.t+H,bx=new V3(Math.sin(ang),0,-Math.cos(ang)),mv=new V3().copy(o.fw).multiplyScalar(R.vs).addScaledVector(o.rt,R.vu);
+  var R=e.R,gd=(R.md==="gnd"||R.md==="crash")&&(Math.abs(R.y-EN.surf(M,R.s,R.u,R.y+.3))<.1),H=R.h+R.sp+(R.wa||0)*1.5708,ang=o.t+H,bx=new V3(Math.sin(ang),0,-Math.cos(ang)),mv=new V3().copy(o.fw).multiplyScalar(R.vs).addScaledVector(o.rt,R.vu);
   var ice=false,wet=false,i,z;for(i=0;i<M.zone.length;i++){z=M.zone[i];if((z.t==="ice"||z.t==="tube")&&R.s>z.s&&R.s<z.e)ice=true;if(z.t==="pool"&&R.s>z.s&&R.s<z.e&&R.u>z.u0&&R.u<z.u1)wet=true;}
   var onP=R.y-G(R.s,R.u)>.9||M.gap.some(function(q){return q.br&&R.s>q.s&&R.s<q.e;}),far=e.d>150;
   if(o.spd>.3){var dr=mv.clone().normalize(),rs=new V3().crossVectors(dr,o.N).normalize(),sk=Math.abs(dr.x*bx.z-dr.z*bx.x),w=R.md==="crash"?.42:.135+.62*sk*.75,d=R.md==="crash"?.9:Math.min(1,.35+Math.abs(R.edge||0)*.5+sk*.5);
