@@ -58,7 +58,7 @@ var STEP=40,UC=null;
 function cols(){if(UC)return UC;var a=[0],x=0,d=GP.soft?1.5:FX.q>1?.7:1;while(x<118){x+=d;if(x>46)d=Math.min(9,d*1.16);else if(x>24&&!GP.soft)d=1;a.push(x);}UC=a.slice(1).reverse().map(function(v){return -v;}).concat(a);return UC;}
 function mask(s,u,o){var w=MP.at(M,M.W,s),i,z,g=1-MP.sm((Math.abs(u)-w+2.5)/3),ic=0,k;
   for(i=0;i<M.zone.length;i++){z=M.zone[i];if(z.t==="ice"&&s>z.s-8&&s<z.e+8)ic=Math.max(ic,MP.sm((s-z.s+8)/12)*(1-MP.sm((s-z.e+4)/12))*(1-MP.sm((Math.abs(u)-w-1)/4)));if(z.t==="tube"&&s>z.s-14&&s<z.e+14)ic=Math.max(ic,MP.sm((s-z.s+14)/14)*(1-MP.sm((s-z.e)/14))*(1-MP.sm((Math.abs(u)-z.r*1.3)/3)));}
-  var rk=0;for(i=0;i<M.gap.length;i++){z=M.gap[i];if(s>=z.s&&s<=z.e){k=MP.gapd(z,s,u);if(k>.02&&k<.999||k>=.999&&z.k!=="river")rk=Math.max(rk,Math.min(1,k*6));}}
+  var rk=0;for(i=0;i<M.gap.length;i++){z=M.gap[i];if(s>=z.s&&s<=z.e){k=MP.gapd(z,s,u);if(k>.02&&k<.999||k>=.999&&z.k!=="river"&&!z.road)rk=Math.max(rk,Math.min(1,k*6));}}
   if(M.id==="glacier"&&rk){ic=Math.max(ic,rk);rk=0;g*=1-ic;}
   o[0]=g;o[1]=ic;o[2]=rk;o[3]=0;return o;}
 function rows(s0,s1){var a=[],s,d=GP.soft?2:1,i,g;for(s=s0;s<s1-.01;s+=d)a.push(s);a.push(s1);M.gap.forEach(function(g){[g.s,g.e].forEach(function(q){for(i=-1;i<=4;i++){var v=q===g.s?q+i*.45:q-i*.45;if(v>s0&&v<s1)a.push(v);}});});a.sort(function(x,y){return x-y;});return a.filter(function(v,i){return !i||v-a[i-1]>.12;});}
@@ -431,7 +431,8 @@ function dynStep(e,dt,t,s){
 }
 function shatter(p,R){dyn.sh=[];var t=th(R.s),f=new V3(Math.sin(t),0,-Math.cos(t)),i;for(i=0;i<60;i++){var a=(Math.random()-.5)*12;dyn.sh.push({p:new V3(p.x+Math.cos(t)*a,p.y+Math.random()*5,p.z+Math.sin(t)*a),v:f.clone().multiplyScalar(R.vs*(.3+Math.random()*.7)).add(new V3((Math.random()-.5)*7,2+Math.random()*6,(Math.random()-.5)*7)),f:p.y-4,r:Math.random()*6,w:3+Math.random()*7,k:.3+Math.random()*.6,l:2.6});}dyn.shm.visible=true;shake=.8;
   for(i=0;i<50*(FX.q?1:.4);i++)FX.puff(p.x+(Math.random()-.5)*8,p.y+Math.random()*4,p.z+(Math.random()-.5)*8,f.x*8+(Math.random()-.5)*6,2+Math.random()*3,f.z*8+(Math.random()-.5)*6,1.2,.7,2,.5,2,1,L._pc||C(L.snow));}
-function sunAt(p){var d=sd(),k=FX.q>1?34:24;sunT.position.copy(p);var x=Math.round(p.x*2)/2;sun.position.copy(p).addScaledVector(d,120);sunT.updateMatrixWorld();}
+/* z: 그림자를 계산하는 네모의 반지름. 첫 화면처럼 멀리까지 보이는 장면은 넓게 잡아야 카메라가 다가갈 때 그림자가 갑자기 생기지 않음 */
+function sunAt(p,z){var d=sd(),k=FX.q>1?34:24,c=sun.shadow.camera;z=z||(FX.q>1?40:24);if(c.right!==z){c.left=c.bottom=-z;c.right=c.top=z;c.updateProjectionMatrix();}sunT.position.copy(p);var x=Math.round(p.x*2)/2;sun.position.copy(p).addScaledVector(d,120);sunT.updateMatrixWorld();}
 function draw(dt){
   var V=mode==="play"&&cb?cb(dt):null,s,p,main=null,i;bordStep(dt);
   if(V&&V.rs){if(!M||V.map!==M.id||!ready){return;}
@@ -444,7 +445,7 @@ function draw(dt){
   }else if(mode==="podium"&&pod){podStep(dt);return;}
   else if(mode==="look"&&lookR){lookStep(dt);return;}
   else{if(!M||!ready)return;clearRiders();demoS+=dt*11;if(demoS>M.len-160)demoS=30;s=demoS;var dy=G(s,0);p=P(s,0,dy);var u=Math.sin(tm*.13)*5,cp=P(s,u,Math.max(G(s,u)+4.6,at0(s)+4.6)),lk=P(s+26,u*.4,at0(s+26)+1.5);cam.position.copy(cp);if(cam.fov!==58){cam.fov=58;cam.updateProjectionMatrix();}cam.lookAt(lk);VS=s;dynStep(null,dt,tm,s);FX.sp=0;}
-  cull(s,p);sunAt(p);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);
+  cull(s,p);if(V&&V.rs)sunAt(p);else sunAt(P(s+38,0,G(s+38,0)),FX.q>1?70:52);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);
   FX.stepParts(dt,L.w.v[0]*.6,L.w.v[2]*.6);FX.stepSnow(dt,tm);if(dyn.gm)dyn.gm.uniforms.H.value=H*ren.getPixelRatio()*.5/Math.tan(cam.fov*Math.PI/360);FX.render(FX.sp);
 }
 /* 머리 위 이름표 자리(화면 좌표)와 나와의 거리: 글자는 game.js 가 HTML 로 그림 */

@@ -62,7 +62,7 @@ G3I18N.add({
 "③ 착지와 감점":"③ Landing and penalties",
 "기술은 모아 두었다가 <b>착지 뒤 1.5초</b>를 버티면 점수가 돼요. 그랩을 잡은 채, 또는 덜 돌고 착지하면 넘어지고 <b>감점</b>이에요.":"Tricks are banked when you stay up for <b>1.5 seconds after landing</b>. Landing while still grabbing, or before a rotation is complete, makes you fall and <b>lose points</b>.",
 "④ 레일과 지름길":"④ Rails and shortcuts",
-"레일·난간·통나무 위로 뛰어올라 닿으면 타요. <b>와이어 지름길</b>은 균형을 잡고 끝까지 타야만 통해요. 강 앞 점프대는 느리면 물에 빠져요.":"Jump onto rails, railings and logs to ride them. The <b>wire shortcut</b> only works if you keep your balance to the very end. If you are too slow at the river jump, you fall in.",
+"레일·난간·통나무 위로 뛰어올라 닿으면 타요. 하늘에 걸린 <b>줄</b>은 끝까지 타는 보더에게만 길을 내줘요. 떨어지면 깊은 눈밭을 헤치고 돌아가야 해요. 강 앞 점프대는 느리면 물에 빠져요.":"Jump onto rails, fences and logs to ride them. The <b>line</b> hung in the sky only opens the way to riders who stay on to the end. Fall, and you wade back through deep snow. The ramp before the river drops you in the water if you are slow.",
 "⑤ 부스터와 특기":"⑤ Boost and special",
 "기술을 쓸 때마다 오른쪽 <b>부스터 게이지</b>가 차요. <b>부스터</b> 단추로 가속, 60 넘게 모이면 높이 떴을 때 <b>특기</b>!":"Every trick fills the <b>boost gauge</b> on the right. Use the <b>Boost</b> button to speed up; with 60 or more, hit <b>Special</b> when you are high in the air!",
 "기술을 쓸 때마다 오른쪽 <b>부스터 게이지</b>가 차요. <b>Shift</b> 로 가속, 60 넘게 모이면 높이 떴을 때 <b>F</b> 로 특기!":"Every trick fills the <b>boost gauge</b> on the right. <b>Shift</b> to speed up; with 60 or more, press <b>F</b> for a special when you are high in the air!",
@@ -474,4 +474,6 @@ G3I18N.add({
 "↑ 정면 타기 (균형 잡으면 점수 더)":"Up: face forward (balance for more points)",
 "스틱 위로: 정면 타기 (균형 잡으면 점수 더)":"Stick up: face forward (balance for more points)",
 "정면 타기! 좌우로 균형":"Facing forward! Balance left and right",
+"새들만 아는 길":"A path only birds know",
+"더 멀리 이어진 새들의 길":"The birds' path, stretching farther",
 });
