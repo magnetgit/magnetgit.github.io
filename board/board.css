@@ -136,3 +136,6 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (max-width:520px){#hud .bar .btn{padding:5px 8px;font-size:12px;min-height:32px}#hud>.bar{gap:4px}#hL,#hR{top:calc(48px + env(safe-area-inset-top))}}
 #oMapR{flex-wrap:wrap;gap:6px}#oMapN{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
 .vt{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}.vt b{margin-left:2px}.vt.top{background:rgba(92,200,245,.3)}.vt.my{box-shadow:0 0 0 1.5px var(--acc) inset}
+
+/* 코스 난이도 고르기 · 잠긴 코스 */
+.mpC .lvR{display:flex;gap:4px;margin:3px 0}.lvB{appearance:none;flex:1;border:1px solid var(--line);background:#0c1830;color:inherit;font:inherit;font-size:11px;font-weight:700;border-radius:8px;padding:5px 2px;cursor:pointer;white-space:nowrap}.lvB.on{background:var(--acc);border-color:var(--acc);color:#06121f}.lvB.lock{opacity:.55}.mpC.lock .mpI{filter:grayscale(.8) brightness(.6)}#pkOk:disabled{opacity:.45;cursor:not-allowed}

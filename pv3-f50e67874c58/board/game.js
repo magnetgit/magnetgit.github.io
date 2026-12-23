@@ -29,7 +29,13 @@ function tfmt(t){if(!t)return "-";var m=Math.floor(t/60),s=t-m*60;return m+":"+(
 var LOOK0={ch:"fox",suit:"classic",hat:"goggle",deck:"classic"},mine=Object.assign({},LOOK0,jget("bd-look",{}));
 function okLook(o){o=o||{};return {ch:BDR.CH[o.ch]?o.ch:"fox",suit:BDR.SUIT[o.suit]?o.suit:"classic",hat:BDR.HAT[o.hat]?o.hat:"goggle",deck:BDR.DECK[o.deck]?o.deck:"classic"};}
 mine=okLook(mine);
-var solo=Object.assign({n:3,lv:2,md:0,map:"pine"},jget("bd-solo",{}));if(!MP.D[solo.map])solo.map="pine";if(!(solo.n>=0&&solo.n<=7))solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(!MDN[solo.md])solo.md=0;
+/* 코스 = 산 다섯 × 난이도 셋. 혼자 하기에서는 앞 코스를 1등으로 완주해야 다음이 열림(쉬움 1등 → 그 산 보통 + 다음 산 쉬움, 보통 1등 → 어려움). 같이 하기는 모두 열림. 이 기기에 저장 */
+function cnm(id){var d=MP.D[id];return d?d.n+" · "+MP.LVN[d.lv]:"";}
+function cid(th,lv){return lv>1?th+lv:th;}
+function needOf(id){var d=MP.D[id],i=MP.LIST.indexOf(d.th);return d.lv===3?d.th+"2":d.lv===2?d.th:i>0?MP.LIST[i-1]:null;}
+function isOpen(id){var n=needOf(id);return !n||!!jget("bd-win",{})[n]||!!jget("bd-best",{})[id];}
+function winSave(id){var w=jget("bd-win",{});if(w[id])return [];var was=MP.ALL.filter(isOpen);w[id]=1;store("bd-win",JSON.stringify(w));return MP.ALL.filter(function(c){return was.indexOf(c)<0&&isOpen(c);});}
+var solo=Object.assign({n:3,lv:2,md:0,map:"pine"},jget("bd-solo",{}));if(!MP.D[solo.map]||!isOpen(solo.map))solo.map="pine";if(!(solo.n>=0&&solo.n<=7))solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(!MDN[solo.md])solo.md=0;
 
 /* ───── 방장 쪽 규칙 ───── */
 var absent={},botR={},dirty=false,hitAt={};
@@ -73,7 +79,7 @@ function reduce0(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||G.players.length<1) return false;
       if(acct)G.players.forEach(function(p){if(p.id===me&&!p.u)p.u=acct.uid;});
-      if(!G.solo){var tl=tally(G),top=MP.LIST.filter(function(m){return tl.n[m]===tl.max;}),rb=new Uint32Array(1);crypto.getRandomValues(rb);G.opts.map=top[rb[0]%top.length];G.voted={n:tl.n,tie:top.length>1&&tl.max>0,none:!tl.max};}   /* 가장 많이 받은 산, 같으면 그중 무작위(아무도 안 찍었으면 다섯 곳 중 무작위) */
+      if(!G.solo){var tl=tally(G),top=(tl.max?MP.ALL:MP.LIST).filter(function(m){return tl.n[m]===tl.max;}),rb=new Uint32Array(1);crypto.getRandomValues(rb);G.opts.map=top[rb[0]%top.length];G.voted={n:tl.n,tie:top.length>1&&tl.max>0,none:!tl.max};}   /* 가장 많이 받은 산, 같으면 그중 무작위(아무도 안 찍었으면 다섯 곳 중 무작위) */
       G.gid=String(Math.floor(now/100));
       G.g={map:G.opts.map,md:G.opts.md|0,t0:now+COUNT,P:G.players.map(newP),over:0,rk:null,end:0,T:[],H:[],tn:0};hitAt={};
       G.g.P.forEach(function(p,i){var R=BD.newRun(G.g.map,i);p.s=R.s;p.u=R.u;p.y=R.y;});
@@ -105,7 +111,7 @@ function reduce0(G,from,a){
   }
   return false;
 }
-function tally(G){var n={},max=0;MP.LIST.forEach(function(m){n[m]=0;});G.players.forEach(function(p){if(!p.bot&&MP.D[p.vote]){n[p.vote]++;if(n[p.vote]>max)max=n[p.vote];}});var lead=MP.LIST.filter(function(m){return n[m]===max;});return {n:n,max:max,lead:max?lead[0]:G.opts.map};}
+function tally(G){var n={},max=0;MP.ALL.forEach(function(m){n[m]=0;});G.players.forEach(function(p){if(!p.bot&&MP.D[p.vote]){n[p.vote]++;if(n[p.vote]>max)max=n[p.vote];}});var lead=MP.ALL.filter(function(m){return n[m]===max;});return {n:n,max:max,lead:max?lead[0]:G.opts.map};}
 function statOk(s){s=s||{};return {tr:s.tr|0,cr:s.cr|0,cb:Math.max(0,s.cb|0),wire:s.wire?1:0,pf:s.pf|0};}
 function setPos(p,a,now){p.s=+a.s||0;p.u=+a.u||0;p.y=+a.y||0;p.vs=+a.vs||0;p.vu=+a.vu||0;p.vy=+a.vy||0;p.h=+a.h||0;p.sp=+a.sp||0;p.fl=+a.fl||0;p.sw=a.sw?1:0;p.m=String(a.m||"gnd").slice(0,5);p.gr=a.gr|0;p.sg=+a.sg||0;p.sc=Math.max(0,Math.min(99990,a.sc|0));p.pd=Math.max(0,a.pd|0);p.hb=a.hb?1:0;p.at=now;}
 function posOf(R){return {s:+R.s.toFixed(2),u:+R.u.toFixed(2),y:+R.y.toFixed(2),vs:+R.vs.toFixed(1),vu:+R.vu.toFixed(1),vy:+R.vy.toFixed(1),h:+R.h.toFixed(2),sp:+R.sp.toFixed(2),fl:+R.fl.toFixed(2),sw:R.sw?1:0,m:R.md,gr:R.gr,sg:R.sg>0&&R.sg<1?+R.sg.toFixed(2):0,sc:R.sc,pd:Math.round(R.pend*Math.max(1,R.mult))};}
@@ -208,7 +214,7 @@ function startWatch(){
   watch=N.watchRooms("board",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){var n=+r.n||0,c=esc(r.code),lbl='<span>'+esc(r.name)+'의 방 · '+esc((MP.D[r.mp]||{}).n||"")+' · '+(r.st?"달리는 중":"기다리는 중")+'</span><span>'+n+'/'+MAXP+' ';
+    el.innerHTML=list.slice(0,12).map(function(r){var n=+r.n||0,c=esc(r.code),lbl='<span>'+esc(r.name)+'의 방 · '+esc(cnm(r.mp))+' · '+(r.st?"달리는 중":"기다리는 중")+'</span><span>'+n+'/'+MAXP+' ';
       if(!r.st&&n<MAXP) return '<div class="rmRow"><button class="btn sm" data-code="'+c+'">'+lbl+'들어가기</span></button><button class="btn sm ghost rmW" data-code="'+c+'" data-w="1">관전</button></div>';
       return '<button class="btn sm" data-code="'+c+'" data-w="1">'+lbl+'관전</span></button>';}).join("");
   });
@@ -353,7 +359,7 @@ function ldSet(p,name){LD.p=Math.max(LD.p,Math.min(1,p));if(name)$("ldN").textCo
 function ldShow(name){LD.t0=Date.now();LD.p=.04;LD.on=1;$("load").hidden=false;ldSet(.04,name);}
 function ldHide(){LD.on=0;$("load").hidden=true;$("load").classList.remove("full");}
 function ldFull(){$("load").classList.toggle("full",!!(LD.on&&G&&G.phase&&G.phase!=="lobby"));}
-function wantMap(id){if(lastMap===id){ldFull();return;}lastMap=id;if(LD.boot)ldShow(MP.D[id].n);else $("ldN").textContent=MP.D[id].n;LD.boot=1;ldFull();var b0=LD.p;
+function wantMap(id){if(lastMap===id){ldFull();return;}lastMap=id;if(LD.boot)ldShow(cnm(id));else $("ldN").textContent=cnm(id);LD.boot=1;ldFull();var b0=LD.p;
   BDV.open(id,function(p){if(lastMap===id)ldSet(b0+(1-b0)*p*.98);}).then(function(){if(lastMap===id)ldHide();},function(){ldHide();say("맵을 불러오지 못했습니다. 새로고침해 주세요.");});}
 /* 소리 파일(assets/board/bgm·sfx): 있으면 파일, 없으면 bgm.js 의 합성음. 곡은 첫 화면 menu, 달릴 때는 산마다 한 곡 */
 var SFM={bdcount:"count",bdgo:"go",bdland:"land",bdlandhard:"landhard",bdperfect:"perfect",bdtrick:"trick",bdbank:"bank",bdspecial:"special",bdboost:"boost",bdsmash:"smash",bdgeyser:"geyser",bdsplash:"splash",bdgoal:"goal"},bgmNow="";
@@ -364,7 +370,7 @@ function sndFiles(){var A=window.BDLIST||{},base="../assets/board/",b0=SND.track
 /* 내 동물 목소리: 파일(v-<동물>-<종류>[번호])이 있으면 파일, 없으면 합성 소리. 너무 잦지 않게 */
 var voxT=0;
 function vox(kind,n){var now=Date.now();if(now-voxT<500)return;voxT=now;var ch=myLook().ch,f="v-"+ch+"-"+kind+(n?1+Math.floor(Math.random()*n):"");if(SND.files&&SND.files()["sfx:"+f]==="ok")SND.sfx(f);else SND.sfx("bdv-"+ch+"-"+kind);}
-function bgmFor(){var k=G&&G.g&&G.phase!=="lobby"&&G.phase!=="over"&&SND.tracks["board-"+G.g.map]?"board-"+G.g.map:"board";if(k!==bgmNow){bgmNow=k;SND.play(k);}}
+function bgmFor(){var k=G&&G.g&&G.phase!=="lobby"&&G.phase!=="over"&&SND.tracks["board-"+MP.D[G.g.map].th]?"board-"+MP.D[G.g.map].th:"board";if(k!==bgmNow){bgmNow=k;SND.play(k);}}
 function paint(){
   bgmFor();
   if(!G){if($("look").hidden&&$("pickS").hidden)show("home");wantMap(solo.map);return;}
@@ -372,9 +378,9 @@ function paint(){
   if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,st:G.phase==="lobby"?0:1,mp:G.phase==="lobby"?tally(G).lead:G.opts.map}:null);}
   if(G.phase==="lobby"){wantMap(myVote()||tally(G).lead);if($("pickS").hidden){show("room");}paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;if($("pickS").hidden)BDV.demo();return;}
   closePick(1);wantMap(G.g.map);show("play");ensureMine();BDV.play(frame);
-  $("hMode").textContent=MP.D[G.g.map].n+" · "+MDN[G.g.md];
-  if(G.voted&&votedFor!==G.gid&&G.phase==="play"){votedFor=G.gid;toast((G.voted.none?"무작위로 고른 산: ":G.voted.tie?"동률! 무작위로 고른 산: ":"투표 결과: ")+MP.D[G.g.map].n,"good");}
-  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1500);SND.sfx("over");}
+  $("hMode").textContent=cnm(G.g.map)+" · "+MDN[G.g.md];
+  if(G.voted&&votedFor!==G.gid&&G.phase==="play"){votedFor=G.gid;toast((G.voted.none?"무작위로 고른 산: ":G.voted.tie?"동률! 무작위로 고른 산: ":"투표 결과: ")+cnm(G.g.map),"good");}
+  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;winCheck();setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1500);SND.sfx("over");}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
 function face(l,c){var a=BDR.CH[l.ch];return '<span class="fc" style="background:'+a.c+';border-color:'+(c||"#fff")+'">'+a.k.slice(-2,-1)+a.k.slice(-1)+'</span>';}
@@ -392,9 +398,9 @@ function paintRoom(){
   }).join("");
   $("rHost").hidden=!host;$("bBot").disabled=n>=MAXP;
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  var tl=tally(G),mv=myVote(),vs=MP.LIST.filter(function(m){return tl.n[m]>0;}).sort(function(a,b){return tl.n[b]-tl.n[a];});
-  $("oMapN").innerHTML=vs.length?vs.map(function(m){return '<span class="vt'+(tl.n[m]===tl.max?" top":"")+(m===mv?" my":"")+'">'+MP.D[m].n+' <b>'+tl.n[m]+'표</b></span>';}).join(""):'<span class="dim">아직 아무도 투표하지 않았어요</span>';
-  $("bMap").hidden=!myIn();$("bMap").textContent=mv?"내 표: "+MP.D[mv].n+" · 바꾸기":"산 투표하기";
+  var tl=tally(G),mv=myVote(),vs=MP.ALL.filter(function(m){return tl.n[m]>0;}).sort(function(a,b){return tl.n[b]-tl.n[a];});
+  $("oMapN").innerHTML=vs.length?vs.map(function(m){return '<span class="vt'+(tl.n[m]===tl.max?" top":"")+(m===mv?" my":"")+'">'+cnm(m)+' <b>'+tl.n[m]+'표</b></span>';}).join(""):'<span class="dim">아직 아무도 투표하지 않았어요</span>';
+  $("bMap").hidden=!myIn();$("bMap").textContent=mv?"내 표: "+cnm(mv)+" · 바꾸기":"산 투표하기";
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",+b.dataset.v===(G.opts.md|0));b.disabled=!host;});
   var ml=okLook((G.players.filter(function(p){return p.id===me;})[0]||{}).lk||mine);$("bChar").textContent="내 보더: "+BDR.CH[ml.ch].k+" "+BDR.CH[ml.ch].n+" · 바꾸기";$("bChar").hidden=!myIn();
   $("oDesc").textContent=MDD[G.opts.md|0]+" 산은 투표로 정해요. 가장 많이 받은 산으로 가고, 같으면 그중에서 무작위예요. 모두 출발선에서 함께 출발해요. 서로 부딪히지 않고, 달리는 중에는 새로 들어올 수 없어요(관전은 돼요). 첫 도착 뒤 45초가 지나면 끝나요. 최대 8명.";
@@ -510,18 +516,26 @@ function trickSheet(){
 /* ───── 맵 고르기 · 캐릭터 고르기 화면 ───── */
 var PK=null;
 var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
-function mapCard(id,on){var d=MP.D[id],b=jget("bd-best",{})[id];return '<button class="mpC'+(on?" on":"")+'" data-map="'+id+'"><i class="mpI" style="background-image:url(../assets/board/map/'+id+'.webp'+AV+'),linear-gradient(160deg,'+MPG[id]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span><span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(4-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+FEAT[id].join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</button>';}
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd16";
+function mapCard(th){var sel=MP.D[PK.sel],on=sel.th===th,id=on?PK.sel:th,d=MP.D[id],b=jget("bd-best",{})[id],fr=PK.from==="room";
+  return '<div class="mpC'+(on?" on":"")+(!fr&&!isOpen(th)?" lock":"")+'" data-th="'+th+'" role="button" tabindex="0"><i class="mpI" style="background-image:url(../assets/board/map/'+th+'.webp'+AV+'),linear-gradient(160deg,'+MPG[th]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span>'+
+    '<span class="lvR">'+[1,2,3].map(function(l){var c=cid(th,l),op=fr||isOpen(c);return '<button class="lvB'+(c===PK.sel?" on":"")+(op?"":" lock")+'" data-map="'+c+'">'+(op?"":"🔒 ")+MP.LVN[l]+'</button>';}).join("")+'</span>'+
+    '<span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(5-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+(d.ft||FEAT[th]).join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</div>';}
+function pickLock(){return PK&&PK.kind==="map"&&PK.from!=="room"&&!isOpen(PK.sel);}
+function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 다음 코스가 열림 */
+  var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
+  var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
+}
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd17";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
 }
 function paintPick(){
   if(!PK)return;var m=PK.kind==="map";$("pkT").textContent=m?"어느 산을 탈까요?":"누구와 탈까요?";$("pickS").className=m?"map":"ch";
-  if(m){$("pkList").innerHTML=MP.LIST.map(function(id){return mapCard(id,id===PK.sel);}).join("");$("pkInfo").innerHTML="";wantMap(PK.sel);}
+  if(m){$("pkList").innerHTML=MP.LIST.map(mapCard).join("");var lk=pickLock();$("pkInfo").innerHTML=lk?'<b>🔒 '+cnm(PK.sel)+'</b><span>'+cnm(needOf(PK.sel))+' 코스를 1등으로 완주하면 열려요.</span><span class="dim">봇이나 친구가 한 명 이상 함께 탄 판이어야 해요. 같이 하기 방에서는 모든 코스가 열려 있어요.</span>':"";wantMap(PK.sel);}
   else{$("pkList").innerHTML=CHK.map(function(k){var a=BDR.CH[k];return '<button class="chC'+(k===PK.sel?" on":"")+'" data-ch="'+k+'"><i style="background:'+a.c+'"></i><b>'+a.n+'</b><span class="dim">'+a.k+'</span></button>';}).join("");
     var a=BDR.CH[PK.sel];$("pkInfo").innerHTML='<b>'+a.k+' '+a.n+'</b><span>'+a.d+'</span><span class="sp">특기 · '+a.sp+'</span><span class="dim">누구를 골라도 속도와 점수는 같아요. 모습과 특기 몸짓만 달라요.</span>';}
-  $("pkOk").textContent=PK.done.label||"고르기";
+  $("pkOk").textContent=PK.done.label||"고르기";$("pkOk").disabled=pickLock();
 }
 function closePick(silent){if(!PK)return;var from=PK.from;PK=null;$("pickS").hidden=true;if(silent)return;BDV.demo();if(G)paint();else show("home");}
 function soloFlow(){   /* 혼자 하기: 맵 → 캐릭터 → 출발 */
@@ -549,20 +563,20 @@ function pump(k){
   },function(e){if(k<2&&/too fast/.test(String(e&&e.message||e)))setTimeout(function(){pump(k+1);},31000);else next();});
 }
 /* ───── 기록 창: 순위(산·기간) · 내 전적 · 업적 · 이 기기 ───── */
-var recTab="best",recPer="week",recMap="pine",PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
+var recTab="best",recPer="week",recMap="pine",recLv=1,PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
 function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
 function recOpen(){
   function tabs(id,at,o,cur,hide){return '<div class="seg" id="'+id+'" style="margin-top:6px;flex-wrap:wrap"'+(hide?" hidden":"")+'>'+o.map(function(t){return '<button '+at+'="'+t[0]+'"'+(cur===t[0]?' class="on"':"")+'>'+t[1]+'</button>';}).join("")+'</div>';}
   sheetOpen=false;$("mTitle").textContent="털뭉치 보더즈 기록";
-  $("mBody").innerHTML=tabs("recTabs","data-tab",[["best","순위"],["hist","내 전적"],["ach","업적"],["dev","이 기기"]],recTab)+tabs("recMap","data-rmap",MP.LIST.map(function(id){return [id,MP.D[id].n];}),recMap,recTab!=="best")+tabs("recPer","data-per",Object.keys(PERN).map(function(k){return [k,PERN[k]];}),recPer,recTab!=="best")+'<div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
+  $("mBody").innerHTML=tabs("recTabs","data-tab",[["best","순위"],["hist","내 전적"],["ach","업적"],["dev","이 기기"]],recTab)+tabs("recMap","data-rmap",MP.LIST.map(function(id){return [id,MP.D[id].n];}),recMap,recTab!=="best")+tabs("recLv","data-rlv",[1,2,3].map(function(l){return [l,MP.LVN[l]];}),recLv,recTab!=="best")+tabs("recPer","data-per",Object.keys(PERN).map(function(k){return [k,PERN[k]];}),recPer,recTab!=="best")+'<div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
-  var tab=recTab,per=recPer,mp=recMap,box=$("recBox");
+  var tab=recTab,per=recPer,mp=cid(recMap,recLv),box=$("recBox");
   function put(h){if($("recBox")===box)box.innerHTML=h;}
   function none(x){put('<p class="dim">'+x+'</p>');}
   function fail(){none("기록을 불러오지 못했습니다. (인터넷 문제일 수 있어요)");}
   if(tab==="dev"){var b=jget("bd-best",{});
-    return put('<table class="sheet"><thead><tr><th>산</th><th>내 최고 기술 점수</th><th>가장 빠른 도착</th></tr></thead><tbody>'+MP.LIST.map(function(id){var o=b[id];return '<tr><td class="nm">'+MP.D[id].n+'</td><td class="big">'+(o&&o.sc?fmt(o.sc):"-")+'</td><td class="num">'+(o&&o.t?tfmt(o.t):"-")+'</td></tr>';}).join("")+'</tbody></table><p class="dim" style="margin-top:8px">이 기기에 남은 기록이에요. 로그인하고 끝까지 내려가면 순위·전적·업적에 남아요.</p>');}
+    return put('<table class="sheet"><thead><tr><th>산</th><th>내 최고 기술 점수</th><th>가장 빠른 도착</th></tr></thead><tbody>'+MP.ALL.filter(function(id){return MP.D[id].lv===1||b[id];}).map(function(id){var o=b[id];return '<tr><td class="nm">'+cnm(id)+'</td><td class="big">'+(o&&o.sc?fmt(o.sc):"-")+'</td><td class="num">'+(o&&o.t?tfmt(o.t):"-")+'</td></tr>';}).join("")+'</tbody></table><p class="dim" style="margin-top:8px">이 기기에 남은 기록이에요. 로그인하고 끝까지 내려가면 순위·전적·업적에 남아요.</p>');}
   if(SRVOFF)return none("서버를 쓰지 않는 시험 주소입니다.");
   if(tab==="hist"&&!acct)return none("로그인하면 내 전적이 남습니다.");
   if(tab==="best")rpc("g3bd_best_board",{p_period:per,p_map:mp}).then(dprep).then(function(a){
@@ -578,7 +592,7 @@ function recOpen(){
   else rpc("g3_my_history",{p_game:"board",p_limit:30}).then(function(a){
     if(!a||!a.length)return none("아직 끝까지 내려간 기록이 없습니다.");
     put('<table class="sheet"><thead><tr><th>날짜</th><th>산</th><th>기술 점수</th><th>시간</th><th>도착</th></tr></thead><tbody>'+a.map(function(r){var d=new Date(r.at),s=r.stat||{};
-      return '<tr'+(+s.pb?' class="me"':"")+'><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td class="nm">'+(MP.D[r.mode]?MP.D[r.mode].n:"-")+'</td><td class="big">'+fmt(+r.score||0)+'</td><td class="num">'+tfmt((+s.ms||0)/1000)+'</td><td class="num">'+(+s.n>1?(+s.pl||1)+"/"+s.n:"혼자")+'</td></tr>';}).join("")+'</tbody></table>');
+      return '<tr'+(+s.pb?' class="me"':"")+'><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td class="nm">'+(MP.D[r.mode]?cnm(r.mode):"-")+'</td><td class="big">'+fmt(+r.score||0)+'</td><td class="num">'+tfmt((+s.ms||0)/1000)+'</td><td class="num">'+(+s.n>1?(+s.pl||1)+"/"+s.n:"혼자")+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
 }
 /* ───── 상점(의상 bdsuit · 모자 bdhat · 보드 bddeck, 겉모습만). 품목은 서버 items, 포인트로 사고 g3_equip 에 장착. 기본 묶음은 누구나 ───── */
@@ -660,8 +674,8 @@ on("oMode","click",function(e){var b=e.target.closest("[data-v]");if(b&&room&&G&
 on("bMap","click",function(){if(!G||!myIn())return;openPick("map",{label:"이 산에 투표",f:function(id){room.act({t:"vote",map:id});closePick();}},myVote()||tally(G).lead);});
 on("bChar","click",function(){openPick("ch",{label:"이 보더로",f:function(ch){setChar(ch);closePick();}},mine.ch);});
 on("bChar0","click",function(){openPick("ch",{label:"이 보더로",f:function(ch){setChar(ch);closePick();}},mine.ch);});
-on("pkList","click",function(e){var b=e.target.closest("[data-map],[data-ch]");if(!b||!PK)return;PK.sel=b.dataset.map||b.dataset.ch;SND.sfx("click");paintPick();if(PK.kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});});
-on("pkOk","click",function(){if(PK)PK.done.f(PK.sel);});
+on("pkList","click",function(e){var b=e.target.closest("[data-map],[data-ch],[data-th]");if(!b||!PK)return;if(b.dataset.th){var th=b.dataset.th,l=MP.D[PK.sel].lv;if(MP.D[PK.sel].th===th)return;while(l>1&&PK.from!=="room"&&!isOpen(cid(th,l)))l--;PK.sel=cid(th,l);}else PK.sel=b.dataset.map||b.dataset.ch;SND.sfx("click");paintPick();if(PK.kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});});
+on("pkOk","click",function(){if(PK&&!pickLock())PK.done.f(PK.sel);});
 on("pkBack","click",function(){closePick();});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;
@@ -671,7 +685,7 @@ on("bRec","click",recOpen);
 on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
 on("lkAct","click",lookAct);
-on("mBody","click",function(e){var b=e.target.closest("[data-tab],[data-per],[data-rmap]");if(!b)return;if(b.dataset.tab)recTab=b.dataset.tab;else if(b.dataset.per)recPer=b.dataset.per;else recMap=b.dataset.rmap;SND.sfx("click");recOpen();});
+on("mBody","click",function(e){var b=e.target.closest("[data-tab],[data-per],[data-rmap],[data-rlv]");if(!b)return;if(b.dataset.tab)recTab=b.dataset.tab;else if(b.dataset.per)recPer=b.dataset.per;else if(b.dataset.rlv)recLv=+b.dataset.rlv;else recMap=b.dataset.rmap;SND.sfx("click");recOpen();});
 $("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.sel[SHOP.tab]=b.dataset.k;SHOP.arm=null;lookPaint();}});
 on("mBody","click",function(e){
@@ -736,7 +750,7 @@ sndLabel();
 BDV.opt.v=AV;
 ldSet(.06);var ldI=setInterval(function(){if(LD.boot||!LD.on){clearInterval(ldI);return;}ldSet(Math.min(.28,LD.p+.02));},400);
 BDV.init().then(function(){ldSet(.3);sndFiles();paint();bgmFor();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(e){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");if(DBG)console.error(e);});
-if(DBG) window.__g3={state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,key:KEY,tch:TCH,solo:function(n,lv,md,map,ch){solo.n=n|0;solo.lv=lv||2;solo.md=md|0;if(map)solo.map=map;if(ch)mine.ch=ch;startSolo();},leave:function(){leave();},pick:openPick,tricks:trickSheet,look:lookOpen,sb:sb,sbThrow:sbThrow,sbMake:sbMake,sbAsk:sbAsk};
+if(DBG) window.__g3={winSave:winSave,winCheck:winCheck,isOpen:isOpen,state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,key:KEY,tch:TCH,solo:function(n,lv,md,map,ch){solo.n=n|0;solo.lv=lv||2;solo.md=md|0;if(map)solo.map=map;if(ch)mine.ch=ch;startSolo();},leave:function(){leave();},pick:openPick,tricks:trickSheet,look:lookOpen,sb:sb,sbThrow:sbThrow,sbMake:sbMake,sbAsk:sbAsk};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&(!NODB||N.MODE==="bc")) joinRoom(h0); else startWatch();
