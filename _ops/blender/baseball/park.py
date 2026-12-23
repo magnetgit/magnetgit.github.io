@@ -76,7 +76,7 @@ def lt(i,ph,d,h):
     boxm('lb%d'%i,(x,y,h+2.6),(5.6,.35,3.1),'dark',g,14)
     for a in range(6):
         for b in range(3):
-            o=R@np.array([(a-2.5)*1.75,-.55,(b-1)*1.8]);boxm('ll%d_%d_%d'%(i,a,b),(x+o[0],y+o[1],h+2.6+o[2]),(.62,.18,.62),'lamp',g,14)
+            o=R @ np.array([(a-2.5)*1.75,-.55,(b-1)*1.8]);boxm('ll%d_%d_%d'%(i,a,b),(x+o[0],y+o[1],h+2.6+o[2]),(.62,.18,.62),'lamp',g,14)
 for i,(ph,d,h) in enumerate([(-31,17,34),(31,17,34),(-64,22,38),(64,22,38),(-112,31,42),(112,31,42)]):lt(i,ph,d,h)
 # 파울 기둥
 for s in(-1,1):

@@ -45,7 +45,19 @@ function fixN(root){var done=new Set();root.traverse(function(q){var g=q.geometr
   for(i=0;i<m;i+=3){var a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;A.fromBufferAttribute(p,a);B.fromBufferAttribute(p,b);C.fromBufferAttribute(p,c);B.sub(A);C.sub(A);B.cross(C);[a,b,c].forEach(function(v){var o=acc[key(v)];if(o)o.add(B);});}
   bad.forEach(function(i){var o=acc[key(i)];if(o.lengthSq()>1e-16)o.normalize();else o.set(0,1,0);n.setXYZ(i,o.x,o.y,o.z);});n.needsUpdate=true;});}
 function chrMat(m,U,R){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
-  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");};return c;}
+  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s);};return c;}
+/* 캐릭터만 카툰(12-23): 해 빛을 밝은 면/그늘 면 두 단계로 나누고 반짝임을 줄임. 배경 재질은 그대로 */
+var TOON={on:!/[?&]notoon/.test(location.search),th:.3,sm:.035,lit:.92,sh:.1,spec:.25,ow:.011,oc:"#2a2f45"};
+function toon(s){if(!TOON.on)return;
+  s.fragmentShader=s.fragmentShader.replace("vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
+    "vec3 tnD=reflectedLight.directDiffuse;\n#if NUM_DIR_LIGHTS > 0\n{vec3 tnL=directionalLights[0].color*diffuseColor.rgb*RECIPROCAL_PI;float tnK=dot(tnD,vec3(.3,.59,.11))/max(dot(tnL,vec3(.3,.59,.11)),1e-4);tnD=tnL*mix("+TOON.sh.toFixed(3)+","+TOON.lit.toFixed(3)+",smoothstep("+(TOON.th-TOON.sm).toFixed(3)+","+(TOON.th+TOON.sm).toFixed(3)+",tnK));}\n#endif\nvec3 totalDiffuse = tnD + reflectedLight.indirectDiffuse;")
+   .replace("vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;","vec3 totalSpecular = (reflectedLight.directSpecular + reflectedLight.indirectSpecular)*"+TOON.spec.toFixed(3)+";");}
+/* 외곽선: 같은 뼈대·같은 모양을 뒤집어 살짝 부풀려 한 번 더 그림(저사양에서는 생략) */
+function outline(c,U,R){if(!TOON.on||(window.G3GPU&&G3GPU.soft))return null;
+  var OLM=new T.MeshBasicMaterial({color:TOON.oc,side:T.BackSide});R.tint.push([OLM,"ol"]);OLM.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed+=normalize(objectNormal)*"+TOON.ow.toFixed(4)+";");s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.)discard;");};
+  var o=new T.SkinnedMesh(c.geometry,OLM);o.skeleton=c.skeleton;o.bindMatrix.copy(c.bindMatrix);o.bindMatrixInverse.copy(c.bindMatrixInverse);o.frustumCulled=false;o.name="outline";
+  if(c.morphTargetInfluences){o.morphTargetInfluences=c.morphTargetInfluences;o.morphTargetDictionary=c.morphTargetDictionary;}
+  return o;}
 /* 옷·털 재질: 부위 번호(색의 네 번째 칸)로 색과 무늬를 고름 */
 function mat(U){
   var m=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
@@ -131,7 +143,7 @@ Rider.prototype.set=function(ch,o){
     var src=GL[ch].scene,map=new Map(),cl=src.clone(true);   /* 뼈대까지 복사 */
     (function par(a,b){map.set(a,b);for(var i=0;i<a.children.length;i++)par(a.children[i],b.children[i]);})(src,cl);
     this.b={};this.r={};this.mm=[];this.fc={};cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();}});
-    src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;if(c.morphTargetDictionary)me.mm.push(c);}});
+    src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;if(c.morphTargetDictionary)me.mm.push(c);if(me.chr){var ol=outline(c,me.U,me);if(ol)c.parent.add(ol);}}});
     this.sk=cl;this.body.add(cl);this.ch=ch;this.hk=null;
     this.len={th:this.r.shiL.length(),sh:this.r.fooL.length(),ua:this.r.farL.length(),fa:this.r.hanL.length()};
   }
@@ -186,6 +198,9 @@ Rider.prototype.pose=function(st,dt){
   B.spine.rotation.set(bf*.36-lean*.35,.42*yw,bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.52*yw+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
   /* 머리: 나아가는 쪽을 봄 */
   var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.3:st.sw?-.6:.46,q);B.head.rotation.set(-bf*.48+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
+  /* 고개 바로 세우기(12-23): 윗몸이 숙고 기운 만큼을 몸 기준으로 되돌려, 고개가 옆으로 눕지 않고 내려가는 쪽을 똑바로 봄 */
+  if(!G&&!cr&&!st.pod&&B.head.parent===B.chest){tmp();H.updateMatrix();_q.copy(H.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion).invert();
+    _q2.setFromEuler(new T.Euler(.1+(air?.1:0)+.04*Math.sin(t*1.7),H.rotation.y+B.spine.rotation.y+B.chest.rotation.y+hy_,.03*Math.sin(t*1.3),"YXZ"));B.head.quaternion.slerp(_q.multiply(_q2),.85);}
   var g=new V3(),p=new V3(),arm=[new V3(),new V3()],i;
   if(sg)this.special(sg,st);
   D.updateMatrix();
