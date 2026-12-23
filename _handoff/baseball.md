@@ -3,7 +3,7 @@
 번갈아 던지고 치는 3D 야구. 2명 또는 봇. 맡은 대화: 프로젝트 스레드 "던지고 치는 야구 게임 만들기"(가지 `claude/project-thread-g57jem`).
 
 ## 지금 상태 (2026-12-23)
-- 숨은 미리보기 `pv3-f50e67874c58/baseball/` 에 올라감(PR #314). 정식 공개 전, 사용자 컨펌 대기.
+- 숨은 미리보기 `pv3-f50e67874c58/baseball/`: 첫 판 PR #314·#315 합쳐짐. 현실 야구 규칙(투수 체력·교체, 좌우, 대타, 번트, 도루·저지·견제, 자동/수동 주루)은 `?v=1223-bb4` 판(가지 claude/project-thread-g57jem)이며 사용자 확인을 받고 합침. 정식 공개 전.
 - 파일: `engine.js`(규칙·공 움직임·봇, window.BB) `view.js`(3D 장면, window.BV) `game.js`(방·조작·상점) `bgm.js`(직접 지은 가락·효과음) `baseball.css`.
 - 규칙: 1·3·5이닝, 3아웃 교대, 수비는 자동. 주루는 치는 사람이 각자 자동/수동(기기에 저장 `bb-run`). 동점이면 연장 두 이닝까지(주자 2루에서 시작). 방 옵션은 이닝과 공 빠르기.
 - 현실 야구 넓히기(사용자 12-23 15:40): 투수 체력·교체(5명), 좌완·좌타, 대타(4명), 번트, 리드·도루·도루 저지(포수 송구 때 맞추기)·견제(한 타석 두 번, 세 번째 실패는 보크).
@@ -15,7 +15,7 @@
 - 모델은 블렌더로 만듦: `_ops/blender/baseball/`(README). 출처는 `assets/baseball/출처.md`.
 - 등록 줄: pv3 `acct.js how.js wrap.js news.js i18n.js theme3d.js sw.js`, 첫 화면 카드(home·lounge), 사전 `i18n/en-baseball.js`.
 - 서버 SQL `_sql/baseball/g3-34-baseball.sql`: 만들어 두기만 함. 운영에서 실행 안 함(승인 필요). 실행 전에는 기록·업적·구매가 저장되지 않고 상점은 입혀 보기만.
-- 설명서 그림 다시 찍기: `_ops/skill/lounge-tools/how/baseball.js`. (클라우드에서 PC 7번 장은 이어 찍으면 소프트웨어 그래픽이 멈춤: 7번만 따로 띄워 찍을 것)
+- 설명서 그림 다시 찍기: `_ops/skill/lounge-tools/how/baseball.js`. (클라우드 소프트웨어 그래픽에서 PC 7번 장은 1분 넘게 걸림. 멈춘 것이 아니니 시간 제한을 2분으로)
 - 시험할 때 `BV.clock=()=>초` 를 넣으면 그리기가 멈추고 시계를 손으로 돌릴 수 있음(`BV.tick`, `BV.step_`, `BV.draw`).
 
 ## 시험한 것 (클라우드, 소리 끔)
