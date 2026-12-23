@@ -150,10 +150,35 @@ C.onsen={n:"노을 화산 온천",sub:"김 나는 물 위를 스치며",d:3,len:
 /* 물건 크기: [반지름, 높이] 부딪힘. 0 이면 지나감 */
 var OB={pine1:[.75,9],pine2:[.6,7],pine3:[.6,4.4],snowman:[.8,2.2],spire1:[1.9,11],spire2:[2.6,6],igloo:[3,3.4],stonelamp:[.5,2.1],persim:[.5,6],jang:[1.7,1.5],stall:[2.4,3.8],boulder1:[2.2,3.6],boulder2:[3.4,6.4],deadtree:[.5,7],cairn:[.8,2.1],sled:[1.2,1.3],basalt1:[2.2,5.6],basalt2:[3.1,9.5],maple:[.6,7],vent:[1.5,1.3],hanok1:[6,6],hanok2:[4.6,5.4],chalet:[5,8],groomer:[2.6,3],station:[5,9],hut:[3.6,5],bath:[4.4,5],monkey:[.5,1],spout:[.7,1.5],mill:[3,7],lifttower:[.7,14]};
 
+/* ───────── 빈 구간 채우기 ─────────
+   손으로 놓은 장치 사이가 길게 비면 점프할 지형을 번갈아 놓음: 그 산의 점프대(작은 것) → 눈 둔덕 두 개(물결 타기) → 옆 둔덕.
+   자리는 산마다 정해진 씨앗으로 계산(모두 같은 자리). 손으로 놓은 것과 18m 안으로는 겹치지 않음 */
+var FILLK={pine:"snow",glacier:"ice",town:"cart",storm:"rock",onsen:"plank"};
+function fill(id){
+  var D=C[id];if(D._fill)return;D._fill=1;var R=rng(D.seed*131+5),busy=[],i,add=[];
+  function b(a,e){busy.push([a-18,e+18]);}
+  D.f.forEach(function(f){var t=f.t;if(t==="flake"||t==="sign"||t==="chan"||t==="ice"||t==="wind"||t==="aval")return;
+    if(f.a){f.a.forEach(function(q){b(q[0],q[0]);});return;}
+    if(f.p){b(f.p[0][0]-(f.lead||0),f.p[f.p.length-1][0]);return;}
+    if(t==="ob"){busy.push([f.s-9,f.s+9]);return;}
+    if(t==="plat"){b(f.s-f.l/2-(f.ramp||0),f.s+f.l/2);return;}
+    if(t==="mound"){b(f.s-f.rs,f.s+f.rs);return;}
+    if(t==="kick"){b(f.s,f.s+f.len+22);return;}
+    if(f.s!=null)b(f.s,f.e!=null?f.e:f.s+(f.len||f.l||0));});
+  busy.push([-1e9,170],[D.len-190,1e9]);busy.sort(function(x,y){return x[0]-y[0];});
+  var free=[],end=-1e9;busy.forEach(function(q){if(q[0]-end>=46)free.push([end,q[0]]);if(q[1]>end)end=q[1];});
+  var n=0;free.forEach(function(fr){var s=fr[0]+6;while(fr[1]-s>=40){var W=key(D.w,s+10),side=(n%2?1:-1)*(R()<.5?1:.55),u=side*Math.min(8,W*.36),k=n%3;
+      if(k===0){var h=1.4+R()*.7;add.push({t:"kick",s:s+8,u:u,w:7,len:6.5,h:+h.toFixed(2),k:FILLK[id],auto:1},{t:"flake",s:s+20,e:s+32,u:u,h:3.2+h});s+=64;}
+      else if(k===1&&fr[1]-s>=58){add.push({t:"mound",s:s+14,u:u*.5,rs:11,ru:11,h:1.5,auto:1},{t:"mound",s:s+38,u:u*.5,rs:11,ru:11,h:1.7,auto:1},{t:"flake",s:s+22,e:s+30,u:u*.5,h:4});s+=74;}
+      else{add.push({t:"mound",s:s+14,u:-u*1.15,rs:13,ru:7,h:2.1,auto:1},{t:"flake",s:s+22,e:s+28,u:-u*1.15,h:4.4});s+=52;}
+      n++;}});
+  D.f=D.f.concat(add);D.auto=n;
+}
+
 /* ───────── 계산 ───────── */
 var cache={};
 function build(id){
-  if(cache[id])return cache[id];var D=C[id],L=D.len+120,n=L+1,M={id:id,D:D,n:D.n,len:D.len,L:L,X:new Float64Array(n+1),Z:new Float64Array(n+1),TH:new Float64Array(n+1),K:new Float64Array(n+1),Y:new Float64Array(n+1),W:new Float64Array(n+1),SD:new Float64Array(n+1),kick:[],rail:[],gap:[],plat:[],chan:[],ob:[],flake:[],mound:[],zone:[],dyn:[],sign:[],gate:[],hoop:[],deco:[],corn:[],smash:[],all:D.f};
+  if(cache[id])return cache[id];fill(id);var D=C[id],L=D.len+120,n=L+1,M={id:id,D:D,n:D.n,len:D.len,L:L,X:new Float64Array(n+1),Z:new Float64Array(n+1),TH:new Float64Array(n+1),K:new Float64Array(n+1),Y:new Float64Array(n+1),W:new Float64Array(n+1),SD:new Float64Array(n+1),kick:[],rail:[],gap:[],plat:[],chan:[],ob:[],flake:[],mound:[],zone:[],dyn:[],sign:[],gate:[],hoop:[],deco:[],corn:[],smash:[],all:D.f};
   var i,x=0,z=0,th=0,y=0;
   for(i=0;i<=n;i++){var s=i,k=key(D.k,s);M.X[i]=x;M.Z[i]=z;M.TH[i]=th;M.K[i]=k;M.Y[i]=y;M.W[i]=key(D.w,s);M.SD[i]=key(D.side,s);var tm=th+k/2;x+=Math.sin(tm);z-=Math.cos(tm);th+=k;y-=s>D.len?.04:key(D.g,s);}
   D.f.forEach(function(f){var t=f.t;

@@ -210,7 +210,8 @@ function hits(R){
   for(i=0;i<M.gate.length;i++){o=M.gate[i];if(!R.got["g"+i]&&R.s>=o.s&&R.s<o.s+3){R.got["g"+i]=Math.abs(R.u-o.u)<o.w?1:2;if(R.got["g"+i]===1){R.bo=Math.min(100,R.bo+6);R.sc+=100;say(R,"pt","깃발 통과",100);}}}
   for(i=0;i<M.hoop.length;i++){o=M.hoop[i];if(!R.got["h"+i]&&R.s>=o.s&&R.s<o.s+3){var q=Math.hypot(R.u-o.u,R.y+.8-o.y)<o.r+.3;R.got["h"+i]=q?1:2;if(q){R.sc+=300;R.bo=Math.min(100,R.bo+10);say(R,"pt","등 고리 통과",300);}}}
   for(i=0;i<M.smash.length;i++){o=M.smash[i];if(R.brk[i]||Math.abs(R.s-o.s)>1.4||Math.abs(R.u-o.u)>o.w/2||R.y>o.y+6)continue;
-    if(v>=o.need){R.brk[i]=R.f;R.vs*=.93;R.sc+=500;say(R,"smash",i);say(R,"pt","얼음벽 돌파",500);}else{R.s=o.s-1.6;R.vs*=-.25;if(v>9)crash(R,"wall",1);else say(R,"bump",v,"ice");}}
+    if(v>=o.need){R.brk[i]=R.f;R.vs*=.93;R.sc+=500;say(R,"smash",i);say(R,"pt","얼음벽 돌파",500);}else if(R.crk&&R.crk[i]){R.brk[i]=R.f;R.vs*=.8;say(R,"smash",i);}   /* 한 번 부딪혀 금 간 벽은 다음엔 느려도 깨짐(점수 없음): 벽 앞에 갇히지 않게 */
+    else{(R.crk=R.crk||{})[i]=1;R.s=o.s-1.6;R.vs*=-.25;if(v>9)crash(R,"wall",1);else say(R,"bump",v,"ice");}}
   var tm=R.f*DT;
   for(i=0;i<M.dyn.length;i++){o=M.dyn[i];
     if(o.t==="geyser"){if(gey(o,tm)>.3&&Math.hypot(R.s-o.s,R.u-o.u)<o.r&&R.y<o.y+4&&R.vy<8&&R.md!=="crash"){if(R.md==="rail")continue;R.vy=o.v;R.vu=R.vu*.4+(o.du||0);if(R.md!=="air")toAir(R);R.air=Math.max(R.air,.05);say(R,"geyser",i);}}
