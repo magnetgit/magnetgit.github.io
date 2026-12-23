@@ -103,6 +103,7 @@ function sky(){
   return {dome:dome,rt:rt,env:env};
 }
 function sd(){var a=L.sd[0],e=L.sd[1];return new V3(Math.sin(a)*Math.cos(e)*1,Math.sin(e),-Math.cos(a)*Math.cos(e)).normalize();}
+function bgRing(k){var o=new T.Group();PR.part(k).parts.forEach(function(p){p.mt.fog=false;var c=new T.Mesh(p.ge,p.mt);c.frustumCulled=false;o.add(c);});o.scale.y=.7;return o;}   /* 블렌더로 만든 먼 산 고리(안개는 받지 않음) */
 function mountains(){   /* 카메라를 따라다니는 먼 산줄기 두 겹 */
   var n=FX.q?260:140,R=FX.q?20:12,ps=[],ix=[],i,j,seed=M.D.seed;
   for(j=0;j<=R;j++)for(i=0;i<=n;i++){var a=i/n*6.28318,t=j/R,r=680+t*900,bk=Math.max(0,Math.cos(a)),x=Math.sin(a)*r,z=Math.cos(a)*r,ca=Math.cos(a)*5,sa=Math.sin(a)*5;
@@ -133,8 +134,8 @@ function kicker(k){   /* 점프대: 윗면은 땅 재질(다진 눈), 옆면과 
     b.set(0);[-1,1].forEach(function(d){var u=k.u+d*(k.w/2+.5),y=G(k.e-1,u);put(b,k.e-1,u,y);b.add(PR.cyl(1,1,6),"#e8ecf3",0,(k.h+1.8)/2,0,0,0,0,.045,k.h+1.8,.045);b.add(PR.box(),cp,-.36*d,k.h+1.5,0,0,0,0,.72,.5,.03);b.m.identity();});});
 }
 /* 블렌더 모델(assets/board/3d)로 바꿔 끼우는 것들: 없으면 아래 코드 모양 그대로 */
-var XR={fence:"rail-fence",rainbow:"rail-rainbow",hand:"rail-hand",wallt:"rail-wallt",log:"rail-log",bamboo:"rail-bamboo",ridge:"rail-ridge"},XKK={wood:"kick-wood",cart:"kick-cart",plank:"kick-plank"};
-function xkinds(m){var s={};m.rail.forEach(function(r){if(XR[r.k])s[XR[r.k]]=1;if(r.k==="wire")s["wire-post"]=1;});m.kick.forEach(function(k){if(XKK[k.k])s[XKK[k.k]]=1;});if(m.gate.length)s.gate=s["gate-b"]=1;if(m.hoop.length)s.hoop=1;if(m.sign.length)s.sign=1;if(m.smash.length)s.icewall=1;s.arch=1;m.dyn.forEach(function(d){s[d.t==="ball"?"snowball":d.t==="geyser"?"geyser-rim":d.t]=1;});m.gap.forEach(function(g){if(g.br)s.bridge=1;});return Object.keys(s);}
+var XR={bone:"rail-bone",fence:"rail-fence",rainbow:"rail-rainbow",hand:"rail-hand",wallt:"rail-wallt",log:"rail-log",bamboo:"rail-bamboo",ridge:"rail-ridge"},XKK={wood:"kick-wood",cart:"kick-cart",plank:"kick-plank",snow:"kick-snow",ice:"kick-ice",rock:"kick-rock"};
+function xkinds(m){var s={};m.rail.forEach(function(r){if(XR[r.k])s[XR[r.k]]=1;if(r.k==="wire")s["wire-post"]=1;});m.kick.forEach(function(k){if(XKK[k.k])s[XKK[k.k]]=1;});if(m.gate.length)s.gate=s["gate-b"]=1;if(m.hoop.length)s.hoop=1;if(m.sign.length)s.sign=1;if(m.smash.length)s.icewall=1;s.arch=1;s["bg-"+m.id]=1;m.dyn.forEach(function(d){s[d.t==="ball"?"snowball":d.t==="geyser"?"geyser-rim":d.t]=1;});m.gap.forEach(function(g){if(g.br)s.bridge=1;});return Object.keys(s);}
 function seg(A,B,sx,sy,L){var o=new T.Object3D();o.position.copy(A);o.lookAt(B);o.scale.set(sx,sy,A.distanceTo(B)/L);o.updateMatrix();return o.matrix.clone();}
 function at(s,u,y,ry,sx,sy,sz){return new M4().compose(P(s,u,y),new T.Quaternion().setFromEuler(new T.Euler(0,-th(s)+(ry||0),0)),new V3(sx||1,sy||sx||1,sz||sx||1));}
 function inst(k,ms,s){PR.part(k).parts.forEach(function(p){var im=new T.InstancedMesh(p.ge,p.mt,ms.length);ms.forEach(function(m,i){im.setMatrixAt(i,m);});im.castShadow=im.receiveShadow=true;im.computeBoundingSphere();im.userData.s=s;root.add(im);dyn.st.push(im);});}
@@ -280,7 +281,7 @@ function nearS(x,z){var b=0,bd=1e18,i,d;for(i=0;i<M.L;i+=20){d=(M.X[i]-x)*(M.X[i
 /* ── 맵 열기 ── */
 var skyO=null,mtn=null,opening=0,bi=0;
 function wipe(){if(root){scene.remove(root);root.traverse(function(o){if(o.isInstancedMesh)o.dispose();var g=o.geometry;if(g&&!shared(g))g.dispose();var m=o.material;if(m&&m!==PR.MAT&&!m.userData.keep&&m!==TM[T.FrontSide]&&m!==TM[T.DoubleSide]&&!isPart(m)){if(m.map&&m.map.isCanvasTexture&&m.map!==FX.rad)m.map.dispose();m.dispose();}});}
-  if(skyO){scene.remove(skyO.dome);skyO.dome.geometry.dispose();skyO.dome.material.dispose();skyO.rt.dispose();skyO.env.dispose();}if(mtn){scene.remove(mtn);mtn.geometry.dispose();mtn.material.dispose();}PR.clearImp();CH=[];clearRiders();FX.reset();}
+  if(skyO){scene.remove(skyO.dome);skyO.dome.geometry.dispose();skyO.dome.material.dispose();skyO.rt.dispose();skyO.env.dispose();}if(mtn){scene.remove(mtn);if(mtn.geometry){mtn.geometry.dispose();mtn.material.dispose();}}PR.clearImp();CH=[];clearRiders();FX.reset();}
 var PG=new Set(),PMt=new Set();function shared(g){return PG.has(g);}function isPart(m){return PMt.has(m);}
 function note(k){var r=PR.part(k);if(r)r.parts.forEach(function(p){PG.add(p.ge);PMt.add(p.mt);});}
 function kinds(m){var s={};m.ob.forEach(function(o){s[o.k]=1;});m.deco.forEach(function(o){s[o.k]=1;});if(m.id==="town")s.lantern=1;if(m.id==="glacier")s.icicle=1;if(m.id==="pine")s.chair=1;xkinds(m).forEach(function(k){if(LSTN.glb.indexOf(k)>=0)s[k]=1;});return Object.keys(s);}
@@ -294,7 +295,7 @@ function open(id,prog){   /* 맵을 열고 앞쪽 조각을 만든 뒤 풀림 */
         st++;prog&&prog((ks.length+st*.4)/(ks.length+6));setTimeout(nx,0);})();});});});
 }
 function light(){
-  skyO=sky();scene.add(skyO.dome);mtn=mountains();scene.add(mtn);scene.environment=skyO.env.texture;scene.environmentIntensity=L.ei;envI(L.ei);
+  skyO=sky();scene.add(skyO.dome);mtn=PR.has("bg-"+M.id)?bgRing("bg-"+M.id):mountains();scene.add(mtn);scene.environment=skyO.env.texture;scene.environmentIntensity=L.ei;envI(L.ei);
   scene.fog=new T.Fog(L.hor,L.fn,L.ff*(GP.soft?.7:1));scene.background=C(L.hor);sun.color.set(L.sun);sun.intensity=L.si;hemi.color.set(L.h1);hemi.groundColor.set(L.h2);hemi.intensity=L.hi;ren.toneMappingExposure=L.ex;
   terrMat(T.FrontSide);terrMat(T.DoubleSide);TU.tS.value=img("snow",1);TU.tSn.value=img("snow-n");TU.tG.value=img("groom",1);TU.tGn.value=img("groom-n");TU.tI.value=img("ice",1);var rk=L.rock==="ice"?"ice":L.rock;TU.tR.value=img(rk,1);TU.tRn.value=img(rk+"-n");TU.cS.value.set(L.snow);TU.cSh.value.set(L.sh);TU.cP.value.set(L.pc);TU.cR.value.set(L.rock==="ice"?"#d5e6ef":"#ffffff");TU.rI.value=M.id==="glacier"?1:0;
   PR.UN.uSnow.value.set(L.snow);PR.UN.uEm.value=L.em||1;LIT={id:M.id,env:skyO.env.texture,ei:L.ei,sun:L.sun,si:L.si,h1:L.h1,h2:L.h2,hi:L.hi};

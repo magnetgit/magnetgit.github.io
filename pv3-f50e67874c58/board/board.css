@@ -84,7 +84,9 @@ body.playing #g3cBtn{bottom:calc(170px + env(safe-area-inset-bottom));left:8px;r
 #oMapR{align-items:center}#oMapR .btn{width:auto}#bChar{margin-top:8px}
 #oMode{margin-top:4px;flex:none}#oMode button:disabled{opacity:.75;cursor:default}#oMode button.on:disabled{opacity:1}
 @media (max-width:520px){#hL{width:128px}#hRank b{font-size:32px}#hTime{font-size:15px}#hR .sc b{font-size:24px}#mm{width:70px;height:91px}.rkR:nth-child(n+5){display:none}#cbLive{font-size:18px}#bank{font-size:26px}#bst{width:130px}#cd{font-size:64px}}
-@media (max-height:480px) and (orientation:landscape){#hL{top:calc(40px + env(safe-area-inset-top))}#hR{top:calc(40px + env(safe-area-inset-top))}#hRank b{font-size:28px}.rkR:nth-child(n+4){display:none}#mm{width:60px;height:78px}#hR .sc b{font-size:22px}#hB{bottom:calc(140px + env(safe-area-inset-bottom));right:calc(190px + env(safe-area-inset-right))}#cb{left:calc(160px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}#tGr{bottom:calc(132px + env(safe-area-inset-bottom))}#tSnow{bottom:auto;top:calc(150px + env(safe-area-inset-top))}}
+@media (max-height:480px) and (orientation:landscape){#hL{top:calc(52px + env(safe-area-inset-top))}#hR{top:calc(52px + env(safe-area-inset-top))}#hRank b{font-size:28px}.rkR:nth-child(n+4){display:none}#mm{width:60px;height:78px}#hR .sc b{font-size:22px}#tSnow{bottom:auto;top:calc(150px + env(safe-area-inset-top))}}
+/* 손가락 단추가 있는 기기에서만 속도·부스터를 단추 옆으로 옮김(작은 PC 창에서는 제자리) */
+@media (max-height:480px) and (orientation:landscape) and (pointer:coarse){#hB{bottom:calc(140px + env(safe-area-inset-bottom));right:calc(190px + env(safe-area-inset-right))}#cb{left:calc(160px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}#tGr{bottom:calc(132px + env(safe-area-inset-bottom))}}
 /* 상점 · 고르기 화면(아래 서랍, 위는 3D 미리보기) */
 #look,#pickS{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
 #look[hidden],#pickS[hidden]{display:none}#look>*,#pickS>*{pointer-events:auto}
