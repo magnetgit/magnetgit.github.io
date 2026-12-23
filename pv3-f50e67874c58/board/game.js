@@ -288,6 +288,7 @@ function finish(){
   var R=my.R,b=jget("bd-best",{}),o=b[G.g.map]||{sc:0,t:0},nb=0;
   if(R.sc>o.sc){o.sc=R.sc;nb=1;}if(!o.t||R.fin<o.t){o.t=+R.fin.toFixed(2);nb=nb||2;}b[G.g.map]=o;store("bd-best",JSON.stringify(b));my.newBest=my.best0?nb:0;
   toast("도착! "+tfmt(R.fin)+" · 기술 "+fmt(R.sc)+"점",my.newBest?"good":"");
+  srvSave(R);
   var a=posOf(R);a.t="fin";a.gid=my.gid;a.fin=+R.fin.toFixed(2);a.st={tr:R.st.tr,cr:R.st.cr,cb:R.st.combo,wire:R.st.wire,pf:R.st.perf};if(room)room.act(a);
 }
 /* ── 숨은 요소: 넘어져 멈췄을 때 눈덩이를 뭉쳐 들고 다니다 던지기. 맞은 보더는 넘어짐(점수는 깎이지 않음). 설명서에는 적지 않음 ── */
@@ -510,7 +511,7 @@ function trickSheet(){
 var PK=null;
 var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
 function mapCard(id,on){var d=MP.D[id],b=jget("bd-best",{})[id];return '<button class="mpC'+(on?" on":"")+'" data-map="'+id+'"><i class="mpI" style="background-image:url(../assets/board/map/'+id+'.webp'+AV+'),linear-gradient(160deg,'+MPG[id]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span><span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(4-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+FEAT[id].join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</button>';}
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd14";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd15";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -529,26 +530,107 @@ function soloFlow(){   /* 혼자 하기: 맵 → 캐릭터 → 출발 */
 }
 function setChar(ch){mine.ch=ch;mine=okLook(mine);store("bd-look",JSON.stringify(mine));sendMe();}
 
-/* ───── 기록(이 기기) ───── */
-function recOpen(){
-  sheetOpen=false;$("mTitle").textContent="털뭉치 보더즈 기록";var b=jget("bd-best",{});
-  $("mBody").innerHTML='<div class="sheetwrap"><table class="sheet"><thead><tr><th>산</th><th>내 최고 기술 점수</th><th>가장 빠른 도착</th></tr></thead><tbody>'+MP.LIST.map(function(id){var o=b[id];return '<tr><td class="nm">'+MP.D[id].n+'</td><td class="big">'+(o&&o.sc?fmt(o.sc):"-")+'</td><td class="num">'+(o&&o.t?tfmt(o.t):"-")+'</td></tr>';}).join("")+'</tbody></table></div><p class="dim" style="margin-top:8px">지금은 시험판이라 이 기기에만 남아요. 순위·전적·업적은 정식으로 열 때 함께 붙어요.</p>';
-  $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
+/* ───── 서버: 끝까지 내려간 판을 한 줄씩(_sql/board/g3-31). 로그인했을 때만, 친구 링크·?nodb 는 남기지 않음 ───── */
+var SRVOFF=NODB||!!window.G3PVFRIEND,sendQ=[],sending=false;
+function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
+function srvSave(R){
+  if(SRVOFF||!acct||!G||!G.g||!R.fin)return;var P=G.g.P,pl=1,i;for(i=0;i<P.length;i++)if(i!==my.seat&&P[i].fin)pl++;
+  sendQ.push({p_key:"bd-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1e9).toString(36),p_map:G.g.map,p_md:G.g.md|0,p_n:P.length,p_place:Math.min(pl,P.length),p_sc:Math.min(200000,Math.max(0,Math.round(R.sc))),p_ms:Math.round(R.fin*1000),
+    p_st:{tr:R.st.tr|0,cr:R.st.cr|0,pf:R.st.perf|0,wire:R.st.wire|0,sp:R.st.sp|0,spin:R.st.spin|0}});pump();
 }
-/* ───── 상점(의상·모자·보드, 겉모습만). 품목 등록(SQL) 전이라 지금은 입혀 보기와 기본 묶음만 ───── */
-var CAT={suit:{list:Object.keys(BDR.SUIT).map(function(k){return [k,BDR.SUIT[k][0]];})},hat:{list:Object.keys(BDR.HAT).map(function(k){return [k,BDR.HAT[k][0]];})},deck:{list:Object.keys(BDR.DECK).map(function(k){return [k,BDR.DECK[k][0]];})}};
-var FREE={suit:{classic:1,mint:1},hat:{none:1,goggle:1,beanie:1},deck:{classic:1,wave:1}},SHOP={tab:"suit",sel:{}};
+function pump(k){
+  if(sending&&!k||!sendQ.length)return;sending=true;k=k||0;
+  function next(){sendQ.shift();sending=false;pump();}
+  rpc("g3bd_add",sendQ[0]).then(function(){
+    next();
+    return rpc("g3bd_claim",{}).then(function(x){if(x&&x.length)say("업적 달성: "+x.map(function(y){return y.name+" (+"+y.points+"P)";}).join(", "));},function(){})
+      .then(function(){return rpc("g3_claim_items",{});}).then(null,function(){})
+      .then(function(){return rpc("claim_level_rewards",{});}).then(function(l){if(l&&l.length)say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},function(){});
+  },function(e){if(k<2&&/too fast/.test(String(e&&e.message||e)))setTimeout(function(){pump(k+1);},31000);else next();});
+}
+/* ───── 기록 창: 순위(산·기간) · 내 전적 · 업적 · 이 기기 ───── */
+var recTab="best",recPer="week",recMap="pine",PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
+function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
+function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
+function recOpen(){
+  function tabs(id,at,o,cur,hide){return '<div class="seg" id="'+id+'" style="margin-top:6px;flex-wrap:wrap"'+(hide?" hidden":"")+'>'+o.map(function(t){return '<button '+at+'="'+t[0]+'"'+(cur===t[0]?' class="on"':"")+'>'+t[1]+'</button>';}).join("")+'</div>';}
+  sheetOpen=false;$("mTitle").textContent="털뭉치 보더즈 기록";
+  $("mBody").innerHTML=tabs("recTabs","data-tab",[["best","순위"],["hist","내 전적"],["ach","업적"],["dev","이 기기"]],recTab)+tabs("recMap","data-rmap",MP.LIST.map(function(id){return [id,MP.D[id].n];}),recMap,recTab!=="best")+tabs("recPer","data-per",Object.keys(PERN).map(function(k){return [k,PERN[k]];}),recPer,recTab!=="best")+'<div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
+  $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
+  var tab=recTab,per=recPer,mp=recMap,box=$("recBox");
+  function put(h){if($("recBox")===box)box.innerHTML=h;}
+  function none(x){put('<p class="dim">'+x+'</p>');}
+  function fail(){none("기록을 불러오지 못했습니다. (인터넷 문제일 수 있어요)");}
+  if(tab==="dev"){var b=jget("bd-best",{});
+    return put('<table class="sheet"><thead><tr><th>산</th><th>내 최고 기술 점수</th><th>가장 빠른 도착</th></tr></thead><tbody>'+MP.LIST.map(function(id){var o=b[id];return '<tr><td class="nm">'+MP.D[id].n+'</td><td class="big">'+(o&&o.sc?fmt(o.sc):"-")+'</td><td class="num">'+(o&&o.t?tfmt(o.t):"-")+'</td></tr>';}).join("")+'</tbody></table><p class="dim" style="margin-top:8px">이 기기에 남은 기록이에요. 로그인하고 끝까지 내려가면 순위·전적·업적에 남아요.</p>');}
+  if(SRVOFF)return none("서버를 쓰지 않는 시험 주소입니다.");
+  if(tab==="hist"&&!acct)return none("로그인하면 내 전적이 남습니다.");
+  if(tab==="best")rpc("g3bd_best_board",{p_period:per,p_map:mp}).then(dprep).then(function(a){
+    if(!a||!a.length)return none("아직 기록이 없습니다. 로그인하고 끝까지 내려가면 순위에 들어가요.");
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>최고 기술 점수</th><th>가장 빠른 도착</th><th>판</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':"")+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+fmt(+r.best)+'</td><td class="num">'+tfmt(+r.best_ms/1000)+'</td><td class="num">'+r.games+'</td></tr>';}).join("")+'</tbody></table><p class="dim" style="margin-top:8px">기술 점수가 높은 순이에요. 같으면 빨리 도착한 사람이 앞이에요.</p>');
+  },fail);
+  else if(tab==="ach")N.sb().then(function(c){return Promise.all([c.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","board").order("sort"),acct?c.from("user_achievements").select("ach_id").eq("user_id",acct.uid):Promise.resolve({data:[]})]);}).then(function(r){
+    if(r[0].error)return fail();var a=r[0].data||[],got={};(r[1].data||[]).forEach(function(x){got[x.ach_id]=1;});
+    if(!a.length)return none("업적이 아직 준비 중입니다.");
+    put((acct?"":'<p class="dim">로그인하면 업적을 받을 수 있습니다.</p>')+'<table class="sheet"><tbody>'+a.map(function(x){var hide=x.hidden&&!got[x.id];
+      return '<tr'+(got[x.id]?' class="me"':"")+'><td>'+(got[x.id]?"✔":"")+'</td><td class="nm" style="max-width:none;white-space:normal">'+esc(hide?"숨은 업적":x.name)+'<br><small class="dim" style="font-weight:400">'+esc(hide?"해내면 알 수 있어요":x.descr)+'</small></td><td class="num">'+x.points+'P</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
+  else rpc("g3_my_history",{p_game:"board",p_limit:30}).then(function(a){
+    if(!a||!a.length)return none("아직 끝까지 내려간 기록이 없습니다.");
+    put('<table class="sheet"><thead><tr><th>날짜</th><th>산</th><th>기술 점수</th><th>시간</th><th>도착</th></tr></thead><tbody>'+a.map(function(r){var d=new Date(r.at),s=r.stat||{};
+      return '<tr'+(+s.pb?' class="me"':"")+'><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td class="nm">'+(MP.D[r.mode]?MP.D[r.mode].n:"-")+'</td><td class="big">'+fmt(+r.score||0)+'</td><td class="num">'+tfmt((+s.ms||0)/1000)+'</td><td class="num">'+(+s.n>1?(+s.pl||1)+"/"+s.n:"혼자")+'</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
+}
+/* ───── 상점(의상 bdsuit · 모자 bdhat · 보드 bddeck, 겉모습만). 품목은 서버 items, 포인트로 사고 g3_equip 에 장착. 기본 묶음은 누구나 ───── */
+var CAT={suit:{kind:"bdsuit",list:Object.keys(BDR.SUIT).map(function(k){return [k,BDR.SUIT[k][0]];})},hat:{kind:"bdhat",list:Object.keys(BDR.HAT).map(function(k){return [k,BDR.HAT[k][0]];})},deck:{kind:"bddeck",list:Object.keys(BDR.DECK).map(function(k){return [k,BDR.DECK[k][0]];})}};
+var FREE={suit:{classic:1,mint:1},hat:{none:1,goggle:1,beanie:1},deck:{classic:1,wave:1}},SLOTT={bdsuit:"suit",bdhat:"hat",bddeck:"deck"},ACHN={bd_maps:"업적 ‘다섯 산 정복’",bd_win10:"업적 ‘결승선 단골’",bd_pf100:"업적 ‘착지의 달인’"};
+var SHOP={tab:"suit",sel:{},by:{},owned:{},bal:null,busy:false,arm:null,got:0};
 function swatch(t,k){if(t==="suit"){var s=BDR.SUIT[k];return "linear-gradient(180deg,"+s[1]+" 0 55%,"+s[4]+" 55%)";}if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":BDR.HAT[k][1];var d=BDR.DECK[k];return "linear-gradient(90deg,"+d[1]+" 0 50%,"+d[2]+" 50% 75%,"+d[3]+" 75%)";}
-function shopState(t,k){var eq=mine[t]===k;if(FREE[t][k])return {st:eq?"eq":"own",txt:eq?"장착 중":"가진 것"};return {st:"none",txt:"개발중"};}
+/* 계정에 장착해 둔 것을 내 모습에 맞춤(다른 기기에서 산 것도 보이게). 사지 않은 것이 이 기기에 남아 있으면 기본으로 */
+function lookSync(){if(SRVOFF||!acct)return Promise.resolve();
+  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){var got={},t;(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&BDR[t.toUpperCase()][k])got[t]=k;});
+    for(t in CAT){if(got[t])mine[t]=got[t];else if(!FREE[t][mine[t]])mine[t]=t==="hat"?"goggle":"classic";}
+    mine=okLook(mine);store("bd-look",JSON.stringify(mine));sendMe();},function(){});}
+function shopLoad(){
+  if(SRVOFF)return Promise.resolve();
+  return N.sb().then(function(c){return Promise.all([c.from("items").select("id,kind,name,price,data").in("kind",["bdsuit","bdhat","bddeck"]),
+      acct?rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{}).then(null,function(){});}).then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;})]);}):null]);})
+  .then(function(r){SHOP.got=1;SHOP.by={};((r[0]&&r[0].data)||[]).forEach(function(it){var t=SLOTT[it.kind],k=it.data&&it.data.k;if(t&&BDR[t.toUpperCase()][k])SHOP.by[t+":"+k]=it;});
+    if(r[1]){SHOP.owned={};((r[1][0]&&r[1][0].data)||[]).forEach(function(o){SHOP.owned[o.item_id]=true;});var pt=r[1][1];SHOP.bal=pt&&typeof pt.balance==="number"?pt.balance:null;}},function(){SHOP.got=1;});
+}
+function shopState(t,k){
+  var eq=mine[t]===k,it=SHOP.by[t+":"+k];
+  if(FREE[t][k])return {st:eq?"eq":"own",txt:eq?"장착 중":"기본",free:true};
+  if(!it)return {st:"none",txt:SRVOFF?"시험 주소":SHOP.got?"준비 중":"불러오는 중"};
+  if(SHOP.owned[it.id])return {st:eq?"eq":"own",txt:eq?"장착 중":"가진 것",it:it};
+  var d=it.data||{};
+  if(d.ach)return {st:"rew",txt:ACHN[d.ach]||"업적 보상",it:it};
+  if(d.lv)return {st:"rew",txt:"레벨 "+d.lv+" 보상",it:it};
+  return {st:"buy",txt:it.price+"P",it:it};
+}
 function lookPaint(){
   Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===SHOP.tab);});
-  var t=SHOP.tab,sel=SHOP.sel[t],b=$("lkAct"),s=shopState(t,sel);
-  $("lkList").innerHTML=CAT[t].list.map(function(it){var q=shopState(t,it[0]);return '<button data-k="'+it[0]+'" class="'+(sel===it[0]?"on ":"")+"s-"+q.st+'"><i style="background:'+swatch(t,it[0])+'"></i><span>'+it[1]+'</span><small>'+q.txt+'</small></button>';}).join("");
-  $("lkBal").textContent="시험판 · 입혀 보기";b.hidden=false;
-  if(s.st==="eq"){b.textContent="장착 중";b.disabled=true;}else if(s.st==="own"){b.textContent="장착";b.disabled=false;}else{b.textContent="개발중... 기다려주세요";b.disabled=true;}
+  var t=SHOP.tab,sel=SHOP.sel[t],b=$("lkAct"),s=shopState(t,sel),ls=$("lkList"),sx=ls.scrollLeft;
+  ls.innerHTML=CAT[t].list.map(function(it){var q=shopState(t,it[0]);return '<button data-k="'+it[0]+'" class="'+(sel===it[0]?"on ":"")+"s-"+q.st+'"><i style="background:'+swatch(t,it[0])+'"></i><span>'+it[1]+'</span><small>'+q.txt+'</small></button>';}).join("");ls.scrollLeft=sx;
+  $("lkBal").textContent=SRVOFF?"시험 주소 · 입혀 보기만":!acct?"로그인하면 사고 장착할 수 있어요":SHOP.bal==null?"":"내 포인트 "+SHOP.bal.toLocaleString()+"P";
+  var short=s.st==="buy"&&SHOP.bal!=null&&SHOP.bal<s.it.price,can=!SHOP.busy&&(s.free||acct&&!SRVOFF);b.hidden=false;
+  b.textContent=s.st==="eq"?"장착 중":s.st==="own"?"장착":s.st!=="buy"?s.txt:!acct?"로그인하면 살 수 있어요":short?"포인트 부족 ("+s.it.price+"P)":SHOP.arm===s.it.id?"한 번 더 누르면 삽니다":"사기 "+s.it.price+"P";
+  b.disabled=!can||short||(s.st!=="own"&&s.st!=="buy");
   BDV.look({ch:mine.ch,o:okLook(Object.assign({},mine,SHOP.sel)),gr:0});
 }
-function lookOpen(){if(locked())return;SHOP.sel={suit:mine.suit,hat:mine.hat,deck:mine.deck};show("look");lookPaint();}
+function lookAct(){
+  var t=SHOP.tab,k=SHOP.sel[t],s=shopState(t,k),p;if(SHOP.busy)return;
+  function wear(){mine[t]=k;store("bd-look",JSON.stringify(mine));sendMe();SND.sfx("click");}
+  if(s.st==="own"&&(SRVOFF||!acct)){if(s.free){wear();lookPaint();}return;}
+  if(SRVOFF||!acct)return;
+  if(s.st==="buy"){
+    if(SHOP.arm!==s.it.id){SHOP.arm=s.it.id;lookPaint();return;}
+    p=rpc("buy_item",{item:s.it.id}).then(function(){SHOP.owned[s.it.id]=true;SND.sfx("bdbank");return rpc("my_points",{});}).then(function(pt){if(pt&&typeof pt.balance==="number")SHOP.bal=pt.balance;},function(e){say("사지 못했습니다. "+(e&&e.message||""));});
+  }else if(s.st==="own")p=rpc("g3_equip_set",{p_slot:CAT[t].kind,p_item:s.free?null:s.it.id}).then(wear,function(e){say("장착하지 못했습니다. "+(e&&e.message||""));});
+  else return;
+  SHOP.busy=true;SHOP.arm=null;lookPaint();p.then(function(){SHOP.busy=false;if(!$("look").hidden)lookPaint();});
+}
+function lookOpen(){if(locked())return;SHOP.sel={suit:mine.suit,hat:mine.hat,deck:mine.deck};SHOP.arm=null;show("look");lookPaint();shopLoad().then(function(){if(!$("look").hidden)lookPaint();});}
 function lookClose(){BDV.demo();show("home");}
 
 /* ───── 버튼·입력 ───── */
@@ -588,9 +670,10 @@ on("bCopy","click",function(){
 on("bRec","click",recOpen);
 on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
-on("lkAct","click",function(){var t=SHOP.tab,k=SHOP.sel[t];if(shopState(t,k).st!=="own")return;mine[t]=k;store("bd-look",JSON.stringify(mine));SND.sfx("click");lookPaint();});
-$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;lookPaint();}});
-$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.sel[SHOP.tab]=b.dataset.k;lookPaint();}});
+on("lkAct","click",lookAct);
+on("mBody","click",function(e){var b=e.target.closest("[data-tab],[data-per],[data-rmap]");if(!b)return;if(b.dataset.tab)recTab=b.dataset.tab;else if(b.dataset.per)recPer=b.dataset.per;else recMap=b.dataset.rmap;SND.sfx("click");recOpen();});
+$("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
+$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.sel[SHOP.tab]=b.dataset.k;SHOP.arm=null;lookPaint();}});
 on("mBody","click",function(e){
   var s=e.target.closest("#sM [data-v],#sN [data-v],#sLv [data-v]");
   if(s){var k={sM:"md",sN:"n",sLv:"lv"}[s.parentNode.id];solo[k]=+s.dataset.v;store("bd-solo",JSON.stringify(solo));paintSolo();}
@@ -648,7 +731,7 @@ window.addEventListener("blur",drop);document.addEventListener("visibilitychange
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
+N.account().then(function(a){if(!a)return;acct=a;lookSync();if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 sndLabel();
 BDV.opt.v=AV;
 ldSet(.06);var ldI=setInterval(function(){if(LD.boot||!LD.on){clearInterval(ldI);return;}ldSet(Math.min(.28,LD.p+.02));},400);
