@@ -88,7 +88,7 @@ function grabEnd(R){
 }
 function land(R,g){
   var sv=Math.hypot(R.vs,R.vu),dir=sv>1?Math.atan2(R.vu,R.vs):0,d=wrap(R.h+R.sp-dir),r=wrap(R.fl),half=Math.abs(d)>PI/2,dd=half?PI-Math.abs(d):Math.abs(d),vn=Math.max(0,-(R.vy-R.vs*g[0]-R.vu*g[1]))/Math.sqrt(1+g[0]*g[0]+g[1]*g[1]),q=2,long=R.air>.45;
-  if(R.wfl===1){R.wfl=2;lose0(R);if(crash(R,"wire")){R.crT=2.2;R.vs*=.35;R.vu*=.35;}return;}
+  if(R.wfl===1){R.wfl=2;lose0(R);if(crash(R,"wire")){R.crT=1.7;R.vs*=.35;R.vu*=.35;}return;}
   if(R.gr||R.sg>0&&R.sg<1||R.cm){lose0(R);return crash(R,"grab");}
   if(Math.abs(r)>.95&&long||dd>1&&long)return crash(R,"land");
   settle(R);
@@ -175,7 +175,7 @@ function ground(R,I,st,up,g,k){
   R.skid=Math.max(R.skid,Math.min(1,Math.abs(sl)*1.3));R.edge+=(clamp(st*.8+sl*.7,-1,1)-R.edge)*.14;
   /* 저항·제동·가속 */
   var tuck=up>.3||I.jmp,cd=tuck?.0025:.0037,ac=-cd*v*v-.35*(ice?.4:1);if(up<-.3){ac-=9*-up;R.skid=Math.max(R.skid,.8);}
-  var dp=0,gi;for(gi=0;gi<R.M.gap.length;gi++)if(R.M.gap[gi].road)dp=Math.max(dp,M_.gapd(R.M.gap[gi],R.s,R.u));if(R.wfl){if(chanU(R.M,R.s,R.u))dp=1;else R.wfl=0;}if(dp>.3){ac-=(.3+.0042*v*v)*dp;R.skid=Math.max(R.skid,.5*dp);}   /* 와이어 아래 골짜기는 깊은 눈: 느림 */
+  var dp=0,gi,gv=0,gg;for(gi=0;gi<R.M.gap.length;gi++){gg=R.M.gap[gi];if(!gg.road)continue;var gq=M_.gapd(gg,R.s,R.u);if(gq>dp){dp=gq;gv=R.s<gg.e-25?gg.vv||30:gg.rv||13;}else if(R.wfl&&!gv&&R.s>=gg.e-25&&R.s<gg.e+130)gv=gg.rv||13;}if(R.wfl){if(chanU(R.M,R.s,R.u))dp=Math.max(dp,gv?1:0);else R.wfl=0;}if(dp>.3&&gv){ac+=clamp((gv-v)*1.6,-9,7)*dp;R.skid=Math.max(R.skid,.35*dp);}   /* 와이어 아래 골짜기 길: 골짜기는 vv 빠르기로 흘러가고, 본길로 돌아가는 끝 구간은 깊은 눈(rv)이라 느림. 떨어져도 본길과 비슷한 시간에 합쳐지되 더 빠르지는 않게 */
   if(R.bon)ac+=v<38?7.5:0;if(v<7&&!R.fin&&up>=-.3)ac+=3.2;if(v>40)ac-=(v-40)*2;
   var p=zone(R,"pool");
   if(p&&R.u>p.u0&&R.u<p.u1&&R.s>p.s+2&&R.s<p.e-1){   /* 온천: 빠르면 물 위를 스침 */
