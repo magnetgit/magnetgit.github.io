@@ -450,9 +450,12 @@ function splat(s,u,y){var p=P(s,u,y),i,c=L._pc||C(L.snow);for(i=0;i<(FX.q?22:8);
 function at0(s){var y=0,i;for(i=-3;i<=3;i++)y+=EN.surf(M,Math.max(0,s+i*3),0,1e9);return y/7;}
 var demoS=40;
 /* 상점: 눈밭 위에 선 보더를 돌려 봄 */
-var LKS=70;
+var LKS=70,LKM=null;
+/* 고르기 화면 자리: 둘레 9m 안에 깃발·기둥·소품이 없는 곳(카메라가 돌다가 가려지지 않게) */
+function lookSpot(){if(LKM===M.id)return;LKM=M.id;var pts=[],s,i;M.gate.forEach(function(g){pts.push([g.s,g.u-g.w],[g.s,g.u+g.w]);});M.ob.concat(M.deco,M.sign,M.dyn,M.hoop,M.flake,M.smash).forEach(function(o){pts.push([o.s,o.u||0]);});M.rail.forEach(function(r){for(i=0;i<r.S.length;i+=2)pts.push([r.S[i],r.U[i]]);});M.kick.forEach(function(k){for(s=k.s-2;s<=k.e+2;s+=3)pts.push([s,k.u]);});
+  var best=70,bd=-1;for(s=26;s<=200;s+=2){if(MP.at(M,M.W,s)<10)continue;var d=1e9;for(i=0;i<pts.length;i++)d=Math.min(d,Math.hypot(pts[i][0]-s,pts[i][1]));d=Math.min(d,s-12);if(d>=9){best=s;bd=d;break;}if(d>bd){bd=d;best=s;}}LKS=best;}
 function lookStep(dt){
-  if(!M||!ready)return;var k="look",e={k:k,ch:lookR.ch,o:lookR.o,me:1,idle:2,R:{s:LKS,u:0,y:G(LKS,0),vs:0,vu:0,vy:0,h:Math.PI*.5,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:lookR.gr||0}},r;
+  if(!M||!ready)return;lookSpot();var k="look",e={k:k,ch:lookR.ch,o:lookR.o,me:1,idle:2,R:{s:LKS,u:0,y:G(LKS,0),vs:0,vu:0,vy:0,h:Math.PI*.5,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:lookR.gr||0}},r;
   Object.keys(RD).forEach(function(q){if(q!==k)drop(q);});if(lookR.gr){e.R.md="air";e.R.y+=.45+.12*Math.sin(tm*2);}r=rider(k,e);var o=place(r,e,dt);r.md=e.R.md;
   var w=(lookR.t=(lookR.t||0)+dt)*.45+lookY,q=o.p.clone(),D=H>W?4.6:4.3;cam.position.set(q.x+Math.sin(w)*D,q.y+1.35,q.z+Math.cos(w)*D);var sh=H>W?.35:.3;cam.position.y=Math.max(cam.position.y,q.y+1);cam.lookAt(q.x,q.y+.62-sh*.35,q.z);if(cam.fov!==40){cam.fov=40;cam.updateProjectionMatrix();}
   VS=LKS;dynStep(null,dt,tm,LKS);cull(LKS,q);sunAt(q);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);FX.stepParts(dt,0,0);FX.stepSnow(dt,tm);FX.render(0);
