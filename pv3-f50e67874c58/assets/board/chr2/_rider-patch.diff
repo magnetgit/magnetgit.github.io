@@ -1,135 +1,22 @@
 diff --git a/pv3-f50e67874c58/board/rider.js b/pv3-f50e67874c58/board/rider.js
-index ccbf0db..a35addd 100644
+index a35addd..b14f92c 100644
 --- a/pv3-f50e67874c58/board/rider.js
 +++ b/pv3-f50e67874c58/board/rider.js
-@@ -229,7 +229,7 @@ var GP=[null,
-    hp 엉덩이 [옆,위,앞] m · hr 엉덩이 / sp 등 / ch 가슴 [숙임,돌림,기움]° · hd 고개(몸 기준, 윗몸이 움직여도 그대로 봄)
-    aL aR 팔 [방향(0 앞, 90 옆), 높이(-90 아래, 90 위), 뻗음 0~1, 팔꿈치를 옆으로 0~100] · wL wR 손목 [손바닥 쪽 굽힘,좌우,비틂(-80 이면 든 손바닥이 앞을 봄)] · fL fR 발 [옆,위,앞,발끝 숙임]
-    up 뛴 높이 m · fl 공중제비° · yw 몸 돌림° · tl 꼬리 [들기,옆] · er 귀 [뒤로,벌림,한쪽만] · ey 시선 [옆,위] · 나머지는 표정 모프 */
--var DR=Math.PI/180,AB={hp:[0,0,0],hr:[0,0,0],sp:[0,0,0],ch:[0,0,0],hd:[0,0,0],aL:[52,-68,.93,0],aR:[52,-68,.93,0],wL:[0,0,0],wR:[0,0,0],fL:[0,0,0,0],fR:[0,0,0,0],up:[0],fl:[0],yw:[0],tl:[0,0],er:[0,0,0],ey:[0,0]};
-+var DR=Math.PI/180,AB={hp:[0,0,0],hr:[0,0,0],sp:[0,0,0],ch:[0,0,0],hd:[0,0,0],aL:[52,-68,.93,0],aR:[52,-68,.93,0],wL:[0,0,0],wR:[0,0,0],fL:[0,0,0,0],fR:[0,0,0,0],up:[0],fl:[0],yw:[0],tl:[0,0],er:[0,0,0],ey:[0,0],kn:[0]};
- /* 동물 성격: 빠르기, 크기, 꼬리·귀 세기. ae az: 든 팔을 낮추고 벌림(팔이 짧고 머리가 큰 단풍은 손이 귀를 가려서) */
- var AS={fox:{v:1.04,m:.95,t:1},bear:{v:.86,m:.82,t:.6},rabbit:{v:1.08,m:.95,t:.7},panda:{v:1.1,m:1.06,t:1.15,ae:.70,az:10},leopard:{v:.94,m:.85,t:1.1,ae:.88},husky:{v:1.08,m:1.1,t:1.25}};
- var ACT={
-@@ -377,7 +377,7 @@ function actGet(ch,k){var A=ACT[k];if(!A)return null;if(!A.C)A.C={};if(A.C[ch])r
- var _ae,_aq=[],_av=[];
- function qe(i,x,y,z){return _aq[i].setFromEuler(_ae.set(x*DR,y*DR,z*DR,"YXZ"));}
- /* 지금 상태에 맞는 연기 이름 */
--function actName(R,st){if(!R.p2||st.gr||st.md==="air"||/[?&]noact/.test(location.search))return "";if(st.pod===1){var k=st.vm||"cheer";return ACT[k]?k:"";}if(st.pod)return ACT["pod"+st.pod]?"pod"+st.pod:"";if(st.idle)return st.idle>1&&ACT.wave?"wave":ACT.idle?"idle":"";return "";}
-+function actName(R,st){if(!R.p2||st.gr||st.md==="air"||/[?&]noact/.test(location.search))return "";if(st.pod===1){var k=st.vm||"cheer",a1=R.ch+(R.sgn?2:1),ac=R.ac;if(k==="cheer"&&ACT[a1]){if(ac&&ac.k===a1&&ac.t*AS[R.ch].v>=ACT[a1].T){R.sgn=!R.sgn;a1=R.ch+(R.sgn?2:1);}return a1;}return ACT[k]?k:"";}if(st.pod===2&&ACT[R.ch+"l"])return R.ch+"l";if(st.pod)return ACT["pod"+st.pod]?"pod"+st.pod:"";if(st.idle)return st.idle>1&&ACT.wave?"wave":ACT.idle?"idle":"";return "";}
- Rider.prototype.act=function(k,st,dt){
-   var A=this.ac,me=this,B=this.b,r=this.r,S=AS[this.ch],i,n;
-   if(!_ae){_ae=new T.Euler();for(i=0;i<8;i++){_aq.push(new Qn());_av.push(new V3());}}
-@@ -399,7 +399,7 @@ Rider.prototype.act=function(k,st,dt){
-   var bd=this.body,dk=c.dk,D=this.deck;bd.rotation.order="YXZ";bd.rotation.set(rd?c.rl*DR:0,Math.PI/2+(rd?c.yb*DR:0),0);bd.position.y=rd?c.lf:st.pod?0:.03;
-   this.deck.visible=!st.pod;if(!st.pod){D.rotation.set(0,0,0);D.position.set(0,0,0);if(rd){D.rotation.set(dk[0]*DR,dk[1]*DR,dk[2]*DR,"ZXY");D.position.set(dk[3],dk[4],dk[5]);}}D.updateMatrix();
-   this.body.updateWorldMatrix(true,true);if(rd&&c.hold)this.reach(c,L,dt);
--  for(i=0;i<2;i++){var s=i?"R":"L",x=i?-1:1,f=c["f"+s],p=_av[2],q=_av[3];q.set(FX[i]*w+f[0]*x,fy+f[1]*(L/.63),-.012+f[2]*(L/.63));if(rd)q.applyMatrix4(D.matrix);p.set(x*(st.pod?.28:.42),.05,1);if(rd&&A.rs.trk&&A.rs.trk[0]>.01){var kw=Math.min(1,A.rs.trk[0]),kd=_av[4].copy(r["thi"+s]).applyQuaternion(H.quaternion).add(H.position).sub(q).negate().normalize();p.lerp(_av[5].set(x*.42,Math.max(.05,kd.z),Math.max(.12,-kd.y)),kw);}limb(this,"thi"+s,"shi"+s,"foo"+s,q,p,1.12);
-+  for(i=0;i<2;i++){var s=i?"R":"L",x=i?-1:1,f=c["f"+s],p=_av[2],q=_av[3];q.set(FX[i]*w+f[0]*x,fy+f[1]*(L/.63),-.012+f[2]*(L/.63));if(rd)q.applyMatrix4(D.matrix);p.set(x*(st.pod?.28:.42),.05,1);if(rd&&A.rs.trk&&A.rs.trk[0]>.01){var kw=Math.min(1,A.rs.trk[0]),kd=_av[4].copy(r["thi"+s]).applyQuaternion(H.quaternion).add(H.position).sub(q).negate().normalize();p.lerp(_av[5].set(x*.42,Math.max(.05,kd.z),Math.max(.12,-kd.y)),kw);}if(c.kn[0]>.01)p.lerp(_av[5].set(x*.35,1,.25),c.kn[0]);limb(this,"thi"+s,"shi"+s,"foo"+s,q,p,1.12);
-     var pb=B["shi"+s];pb.updateWorldMatrix(true,false);_m.copy(this.body.matrixWorld).invert().multiply(pb.matrixWorld);_iv.setFromRotationMatrix(_m).invert();if(rd)_iv.multiply(D.quaternion);B["foo"+s].quaternion.copy(_iv).multiply(qe(0,f[3],st.pod?x*14:(i?-7:9),0));}
-   /* 팔: 어깨에서 방향·높이·뻗음으로. 방향으로 섞으므로 손이 저절로 호를 그림 */
-   _m.copy(this.body.matrixWorld).invert().multiply(B.chest.matrixWorld);_aq[6].setFromRotationMatrix(_m);
-@@ -434,6 +434,103 @@ Rider.prototype.mixIn=function(dt){var M=this.xm;if(!M)return;M.t+=dt;var k=Math
- Rider.prototype.mixFrom=function(){var o={t:0,q:{},p:{}},n;for(n in this.b){if(n.indexOf("w_")===0)continue;o.q[n]=this.b[n].quaternion.clone();o.p[n]=this.b[n].position.clone();}this.xm=o;};
- /* ───── 달리는 자세(12-24): 상태(빠르기·날 세움·웅크림·공중 시간)를 용수철로 따라가 자세를 섞음. 물리·판정 값은 읽기만 함 ─────
-    날을 세우면 발끝 쪽 돌기는 골반을 앞으로 밀고, 뒤꿈치 쪽 돌기는 앉음. 날이 바뀌는 순간 몸이 떴다가 다시 눌림. 눈 → 고개 → 어깨 → 골반 순서로 따라감 */
-+/* ───── 동물별 전용 동작(12-24): 승리 둘(이름+1, +2)·아쉬움 하나(이름+l). 컨셉 그림의 세 컷을 이어지는 동작으로 옮김 ─────
-+   sig(길이, 뛰는 구간, [[때, 머무는 시간, 자세], …]): 적지 않은 부위는 앞 자세를 그대로 씀. 가슴 → 팔 → 고개 → 손목 → 꼬리 순서로 조금씩 늦게 따라옴 */
-+function sig(T_,air,L){var LG={ch:.03,aL:.045,aR:.045,hd:.07,wL:.08,wR:.08,er:.05,tl:.11,ey:-.05},k={},c={},f0,M={},n;
-+  for(n in AB)c[n]=AB[n].slice();L.forEach(function(l){for(var m in l[2].fc||{})M[m]=1;});var first=null,fc={};
-+  L.forEach(function(l,i){var t=l[0],h=l[1],p=l[2],z=t<=0||t>=T_,n;if(t>=T_){for(n in AB)c[n]=first[n];fc=f0;}
-+    for(n in p)if(n!=="fc")c[n]=typeof p[n]==="number"?[p[n]]:p[n].concat(AB[n].slice(p[n].length));if(p.fc)fc=p.fc;if(!i){first={};for(n in c)first[n]=c[n];f0=fc;}
-+    var put=function(n,v,g){(k[n]=k[n]||[]).push([t+(z?0:g)].concat(v));if(h>0)k[n].push([t+h+(z?0:g)].concat(v));};
-+    for(n in AB)put(n,c[n],LG[n]||0);for(n in M)put(n,[fc[n]||0],.02);});
-+  return {T:T_,air:air,k:k};}
-+(function(){
-+var HL={aL:[88,-50,.6,100],wL:[26,0,0]},HR={aR:[88,-50,.6,100],wR:[26,0,0]},DN={aL:[46,-70,.93,0],aR:[46,-70,.93,0],wL:[6,0,0],wR:[6,0,0]},CX={aL:[-30,-46,.52,45],aR:[-34,-36,.50,50],wL:[0,0,0],wR:[0,0,0]},
-+ CR={aL:[-12,-30,.70,62],aR:[-14,-20,.72,62],wL:[8,0,0],wR:[8,0,0]},CP={aL:[-4,-34,.80,60],aR:[-4,-22,.82,60],wL:[22,0,0],wR:[22,0,0]},
-+ P=function(){var o={},i,n;for(i=0;i<arguments.length;i++)for(n in arguments[i])o[n]=arguments[i][n];return o;},Z={hp:[0,-.012,0],hr:[2,0,0],sp:[2,0,0],ch:[0,0,0],hd:[2,0,0],fL:[0,0,0,0],fR:[0,0,0,0],tl:[8,0],er:[0,0,0],ey:[0,0]},
-+ WA={aR:[84,52,.94,0],wR:[-8,-18,-75]},WB={aR:[66,58,.88,0],wR:[-8,16,-75]},SL={hp:[0,-.04,-.02],hr:[7,0,0],sp:[16,0,0],ch:[13,0,0],hd:[30,0,3],aL:[24,-80,.95,0],aR:[24,-80,.95,0],tl:[-28,0],er:[34,12,0],ey:[0,-.6]};
-+/* 포포 1: 냅다 뛰어올라 하늘 찌르기 */
-+ACT.fox1=sig(4.6,[[.46,.92,.32]],[[0,0,P(Z,DN,{fc:{smile:.6}})],[.32,.04,{hp:[0,-.16,-.04],hr:[16,0,0],sp:[22,0,0],ch:[12,0,0],hd:[-10,0,0],aL:[104,-38,.8,90],aR:[104,-38,.8,90],tl:[-16,0],er:[20,0,0],fc:{effort:.6,smile:1}}],
-+ [.50,0,{hp:[0,.03,.01],hr:[-6,-8,0],sp:[-8,-6,-4],ch:[-8,-4,-6],hd:[-16,0,4],aL:[104,-22,.8,80],aR:[76,48,.9,60],wR:[0,0,0],fL:[0,.05,0,34],fR:[0,.03,-.02,36],tl:[30,0],er:[-10,0,0],fc:{laugh:1,oh:.3}}],
-+ [.70,0,{aR:[46,84,1,0],fL:[0,.24,.10,16],fR:[0,.10,-.12,48],tl:[6,-18],ey:[0,.7]}],[.92,0,{fL:[.02,0,0,4],fR:[.02,0,0,4],aR:[56,70,1,0]}],
-+ [1.06,0,{hp:[0,-.13,-.03],hr:[12,0,0],sp:[13,0,0],ch:[6,0,0],hd:[2,0,0],aR:[50,30,.7,20],aL:[80,-30,.8,30],fL:[.03,0,0,0],fR:[.03,0,0,0],tl:[34,0],ey:[0,0],fc:{laugh:.8}}],
-+ [1.42,.5,P(HL,{hp:[.045,.0,.01],hr:[-3,8,-5],sp:[-5,4,7],ch:[-7,4,6],hd:[-9,4,-6],aR:[42,82,1,0],wR:[-6,0,-30],fR:[.03,.0,.03,8],tl:[24,22],er:[-6,0,0],ey:[0,.3],fc:{smile:1,browUp:.5,laugh:.5}})],
-+ [2.3,.9,{hp:[.05,-.012,.01],hd:[-4,10,-10],sp:[-3,4,7],aR:[40,78,.98,0],tl:[24,-20],ey:[0,0],fc:{winkL:1,smile:1}}],[3.6,.1,{hd:[-6,-4,4],aR:[60,40,.7,20],tl:[20,14],fc:{smile:1,browUp:.3}}],[4.6,0,{}]]);
-+/* 포포 2: 허리에 손 얹고 으스대며 손 흔들기 */
-+ACT.fox2=sig(5.2,[],[[0,0,P(Z,DN,{fc:{smile:.6}})],[.3,0,{hp:[-.02,-.05,-.01],hr:[6,0,0],sp:[7,0,0],hd:[10,-6,0],aL:[70,-30,.75,40]}],
-+ [.62,.45,P(HL,{hp:[.05,.006,.01],hr:[-3,10,-6],sp:[-6,4,8],ch:[-9,4,5],hd:[-14,2,-5],fR:[.04,0,.04,10],tl:[26,18],er:[-8,0,0],fc:{smirk:1,half:.35,browUp:.5}})],
-+ [1.38,0,P(WA,{hd:[-6,12,-12],tl:[24,-18],fc:{smile:1,eyeSmile:1}})],[1.62,0,WB],[1.86,0,P(WA,{hd:[-5,8,-10]})],[2.1,0,WB],[2.34,0,WA],[2.58,0,P(WB,{hd:[-5,-8,8],tl:[24,20],fc:{laugh:.9,eyeSmile:.8}})],[2.82,0,WA],[3.06,0,WB],
-+ [3.5,.75,P(HR,{hp:[-.045,.004,.01],hr:[-4,-8,5],sp:[-7,-4,-6],ch:[-11,0,-4],hd:[-15,-6,6],fR:[.0,0,0,0],fL:[.04,0,.04,10],tl:[30,-20],fc:{smirk:1,half:.3}})],[5.2,0,{}]]);
-+/* 포포 아쉬움: 고개 숙였다가 머리 긁적, 어깨 으쓱 */
-+ACT.foxl=sig(6.4,[],[[0,.5,P(Z,SL,{fc:{browSad:1,half:.4}})],[1.2,.35,{sp:[17,0,0],ch:[15,0,0],hd:[33,0,4],fc:{browSad:1,blink:1,oh:.3}}],
-+ [2.0,0,{hp:[.02,-.02,-.01],hr:[4,4,-2],sp:[8,4,4],ch:[5,4,4],hd:[14,10,10],aR:[76,44,.50,70],wR:[34,0,-40],tl:[-8,10],er:[18,6,0],ey:[.6,-.2],fc:{browSad:.8,smile:.5}}],[2.18,0,{aR:[72,49,.47,70],wR:[14,0,-40]}],[2.36,0,{aR:[76,44,.50,70],wR:[34,0,-40]}],[2.54,0,{aR:[72,49,.47,70],wR:[14,0,-40],hd:[13,6,11]}],[2.72,0,{aR:[76,44,.50,70],wR:[34,0,-40]}],[2.9,.2,{aR:[72,49,.47,70],wR:[14,0,-40]}],
-+ [3.6,.9,{hp:[0,-.006,0],hr:[0,0,0],sp:[-1,0,0],ch:[-6,0,0],hd:[-2,-4,13],aL:[66,-22,.66,0],aR:[66,-22,.66,0],wL:[-30,0,95],wR:[-30,0,95],tl:[8,-16],er:[6,8,0],ey:[0,.1],fc:{smile:1,eyeSmile:.7,browSad:.7}}],
-+ [5.0,.3,P(DN,{sp:[6,0,0],ch:[4,0,0],hd:[8,2,4],tl:[2,8],fc:{smile:.7,browSad:.5}})],[6.4,0,{}]]);
-+/* 뭉치 1: 배를 번갈아 두드리며 껄껄 */
-+var B1={aL:[-4,-58,.60,55],aR:[-4,-46,.60,55],wL:[10,0,0],wR:[-14,0,0]},B2={aL:[-4,-46,.60,55],aR:[-4,-58,.60,55],wL:[-14,0,0],wR:[10,0,0]};
-+ACT.bear1=sig(5.4,[],[[0,0,P(Z,DN,{fL:[.05,0,0,0],fR:[.05,0,0,0],fc:{smile:.6}})],[.5,0,P(B1,{hp:[0,-.03,0],hr:[4,0,0],sp:[8,0,0],hd:[16,0,0],ey:[0,-.5],fc:{smile:1}})],[.78,0,P(B2,{hp:[.02,-.02,0],hd:[13,0,4]})],[1.06,0,P(B1,{hp:[-.02,-.03,0],hd:[16,0,-4]})],[1.34,0,P(B2,{hp:[.02,-.02,0],hd:[8,0,0]})],
-+ [1.7,0,P(B1,{hp:[0,.0,.03],hr:[-6,0,0],sp:[-9,0,0],ch:[-9,0,0],hd:[-15,0,0],ey:[0,0],er:[-6,4,0],fc:{laugh:1,eyeSmile:1}})],[1.92,0,{sp:[-5,0,3],hd:[-9,0,3]}],[2.14,0,{sp:[-9,0,0],hd:[-15,0,0]}],[2.36,0,{sp:[-5,0,-3],hd:[-9,0,-3]}],[2.58,0,{sp:[-9,0,0],hd:[-15,0,0]}],[2.8,0,{sp:[-5,0,2],hd:[-9,0,2]}],[3.02,.1,{sp:[-9,0,0],hd:[-14,0,0]}],
-+ [3.6,.9,{hp:[.03,-.02,0],hr:[0,6,-3],sp:[-2,4,4],ch:[-3,4,3],hd:[0,6,-8],aR:[78,-6,.8,10],wR:[-20,0,60],aL:[-4,-54,.60,55],fc:{smile:1,eyeSmile:.8}}],[5.4,0,{}]]);
-+/* 뭉치 2: 두 팔 만세 */
-+ACT.bear2=sig(5,[[.62,.96,.15]],[[0,0,P(Z,DN,{fL:[.05,0,0,0],fR:[.05,0,0,0],fc:{smile:.6}})],[.44,.06,{hp:[0,-.13,-.04],hr:[16,0,0],sp:[20,0,0],ch:[10,0,0],hd:[-6,0,0],aL:[104,-36,.85,90],aR:[104,-36,.85,90],fc:{effort:.7,smile:.6}}],
-+ [.72,0,{hp:[0,.02,0],hr:[-6,0,0],sp:[-9,0,0],ch:[-9,0,0],hd:[-14,0,0],aL:[78,70,1,50],aR:[78,70,1,50],wL:[-14,0,-50],wR:[-14,0,-50],fL:[.08,.03,0,24],fR:[.08,.03,0,24],er:[-10,0,0],fc:{laugh:1,browUp:1}}],[.96,0,{fL:[.09,0,0,0],fR:[.09,0,0,0]}],
-+ [1.12,0,{hp:[0,-.11,-.02],hr:[8,0,0],sp:[6,0,0],ch:[0,0,0],hd:[2,0,0],aL:[80,46,.95,0],aR:[80,46,.95,0]}],[1.5,.1,{hp:[.03,.0,.01],hr:[-3,0,-3],sp:[-6,0,5],ch:[-8,0,4],hd:[-10,0,-6],aL:[80,70,1,0],aR:[80,62,1,0],fc:{laugh:1,eyeSmile:1}}],
-+ [2.0,.1,{hp:[-.03,-.01,.01],hr:[-3,0,3],sp:[-6,0,-5],ch:[-8,0,-4],hd:[-10,0,6],aL:[80,62,1,0],aR:[80,70,1,0]}],[2.5,.1,{hp:[.03,.0,.01],hr:[-3,0,-3],sp:[-6,0,5],ch:[-8,0,4],hd:[-10,0,-6],aL:[80,70,1,0],aR:[80,62,1,0]}],[3.0,.4,{hp:[0,-.01,.01],hr:[-3,0,0],sp:[-7,0,0],ch:[-8,0,0],hd:[-12,0,0],aL:[80,66,1,0],aR:[80,66,1,0]}],
-+ [3.9,.2,{hp:[0,-.03,0],hr:[3,0,0],sp:[4,0,0],ch:[2,0,0],hd:[6,0,0],aL:[60,-40,.85,0],aR:[60,-40,.85,0],wL:[6,0,0],wR:[6,0,0],fc:{smile:1,eyeSmile:.5}}],[5,0,{}]]);
-+/* 뭉치 아쉬움: 털썩 주저앉아 배를 만짐 */
-+var ST={hp:[0,-.43,-.12],hr:[-8,0,0],sp:[18,0,0],ch:[10,0,0],fL:[.10,.02,.40,-34],fR:[.10,.02,.40,-34],kn:1};
-+ACT.bearl=sig(8,[],[[0,.5,P(Z,SL,{fL:[.04,0,0,0],fR:[.04,0,0,0],fc:{browSad:1}})],[.95,0,{hp:[0,-.16,-.06],hr:[22,0,0],sp:[18,0,0],hd:[4,0,0],aL:[110,-40,.9,0],aR:[110,-40,.9,0],fc:{oh:.7,wide:.6}}],[1.22,0,P(ST,{hp:[0,-.46,-.12],hd:[24,0,0],aL:[96,-34,.9,0],aR:[96,-34,.9,0],er:[24,8,0],fc:{hurt:.8}})],[1.42,.9,{hp:[0,-.42,-.12],sp:[13,0,0],hd:[8,0,0],aL:[70,-66,.86,0],aR:[70,-66,.86,0],er:[10,8,0],ey:[0,0],fc:{browSad:1,oh:.45,browUp:.4}}],
-+ [2.9,.3,{sp:[20,0,0],ch:[14,0,0],hd:[24,0,5],aL:[-4,-60,.58,45],aR:[-4,-54,.60,45],er:[34,12,0],ey:[0,-.7],fc:{browSad:1,half:.4,pout:.6}}],[3.7,.2,{hd:[22,10,7],sp:[19,0,3]}],[4.5,.2,{hd:[22,-10,-7],sp:[19,0,-3]}],[5.3,.5,{hd:[30,0,3],sp:[23,0,0],fc:{browSad:1,blink:1,oh:.35}}],
-+ [6.5,0,{hp:[0,-.22,-.05],hr:[26,0,0],sp:[22,0,0],ch:[8,0,0],hd:[4,0,0],aL:[40,-50,.9,0],aR:[40,-50,.9,0],fL:[.07,0,.05,0],fR:[.07,0,.05,0],kn:.4,fc:{effort:.6,browSad:.6}}],[8,0,{}]]);
-+/* 솜이 1: 돌아섰다가 어깨 너머로 보고, 돌아 나와 인사 */
-+ACT.rabbit1=sig(6.6,[],[[0,0,P(Z,DN,{fc:{soft:.6,smile:.4}})],[.25,0,{hp:[0,-.03,0],ch:[0,-10,0],hd:[2,-16,0],fL:[0,.05,.02,12]}],[.55,0,{yw:-90,fL:[0,0,0,0],fR:[0,.05,.02,12],hd:[2,-10,0]}],[.85,.5,{yw:-150,hp:[0,0,0],ch:[-3,0,0],hd:[-3,0,0],fR:[0,0,0,0],er:[-8,0,0],fc:{blink:1}}],
-+ [1.75,.7,P(HL,{hp:[.04,0,0],hr:[0,8,-5],sp:[-2,18,6],ch:[-2,22,4],hd:[-4,60,-6],ey:[.5,0],er:[0,0,14],fc:{smirk:1,half:.3}})],[2.75,0,{yw:-250,hp:[0,-.02,0],hr:[2,0,0],sp:[2,8,0],ch:[0,10,0],hd:[0,30,0],aL:[80,-24,.95,0],aR:[70,-40,.9,0],wL:[0,0,0],fR:[0,.05,.02,14],ey:[0,0]}],[3.05,.05,{yw:-360,sp:[-2,0,0],ch:[-4,0,0],hd:[-6,0,0],fR:[0,0,0,0],fc:{smile:.8}}],
-+ [3.6,1.1,{hp:[0,-.07,-.05],hr:[16,0,0],sp:[18,0,0],ch:[10,0,0],hd:[10,8,4],aR:[-26,-30,.50,45],wR:[10,0,0],aL:[128,-26,.96,0],wL:[-24,0,0],fR:[-.03,.02,-.13,22],er:[-16,8,0],fc:{blink:1,smile:.8}}],[5.3,.3,{hp:[0,.004,0],hr:[0,0,0],sp:[-3,0,0],ch:[-4,0,0],hd:[-5,-4,-5],aL:[60,-60,.93,0],aR:[52,-62,.92,0],fR:[0,0,0,0],er:[-4,0,12],fc:{smile:1,soft:.6}}],[6.6,0,{yw:-360}]]);
-+/* 솜이 2: 가장 높이 뛰고 새침하게 착지 */
-+ACT.rabbit2=sig(5,[[.56,1.2,.56]],[[0,0,P(Z,DN,{fc:{soft:.5,smile:.3}})],[.42,.04,{hp:[0,-.20,-.05],hr:[20,0,0],sp:[24,0,0],ch:[12,0,0],hd:[-10,0,0],aL:[106,-34,.85,90],aR:[106,-34,.85,90],er:[34,0,0],ey:[0,.5],fc:{browDown:.4,smile:.4}}],
-+ [.60,0,{hp:[0,.03,.01],hr:[-6,0,0],sp:[-9,0,0],ch:[-8,0,0],hd:[-12,0,0],aL:[92,26,.95,60],aR:[92,26,.95,60],fL:[0,.03,-.02,46],fR:[0,.03,-.02,46],er:[24,0,0]}],[.86,.06,{aL:[90,14,1,0],aR:[90,14,1,0],wL:[-20,0,0],wR:[-20,0,0],fL:[.12,.12,-.05,44],fR:[.12,.12,-.05,44],er:[-18,14,0],fc:{laugh:1,eyeSmile:.6}}],[1.2,0,{fL:[0,0,0,8],fR:[0,0,0,8]}],
-+ [1.36,0,{hp:[0,-.12,-.03],hr:[10,0,0],sp:[10,0,0],ch:[4,0,0],hd:[6,0,0],aL:[88,-20,.9,0],aR:[88,-20,.9,0],fL:[0,0,0,0],fR:[0,0,0,0],er:[14,0,0],fc:{smile:.5}}],
-+ [1.85,.5,P(CR,{hp:[.045,.004,.01],hr:[-2,-10,-5],sp:[-4,-6,6],ch:[-6,-4,4],hd:[-10,-28,6],fR:[.02,0,.04,10],er:[-4,0,0],fc:{blink:1,smile:.6}})],[2.7,.45,{hd:[-6,6,-4],ey:[.5,0],fc:{half:.4,smirk:1}}],[3.5,.35,{hd:[-11,-30,6],ey:[0,0],fc:{blink:1,smile:.7}}],[5,0,{}]]);
-+/* 솜이 아쉬움: 발을 구르고 홱 돌아섬 */
-+var FF={aL:[60,-56,.78,30],aR:[60,-56,.78,30],wL:[20,0,0],wR:[20,0,0]};
-+ACT.rabbitl=sig(6.8,[],[[0,.3,P(Z,FF,{hp:[0,-.03,0],hr:[6,0,0],sp:[9,0,0],ch:[6,0,0],hd:[12,0,0],er:[24,0,0],ey:[0,-.2],fc:{angry:.7,pout:.6}})],[.62,0,{hp:[-.05,.004,0],hr:[0,0,5],sp:[2,0,-5],ch:[-4,0,-4],hd:[-2,0,-5],fL:[0,.22,.08,6],er:[-14,0,0]}],[.80,0,{hp:[-.02,-.07,0],hr:[8,0,2],sp:[13,0,-2],ch:[8,0,0],hd:[14,0,3],fL:[0,0,0,0],er:[32,0,0]}],
-+ [1.10,0,{hp:[-.05,.004,0],hr:[0,0,5],sp:[2,0,-5],ch:[-4,0,-4],hd:[-2,0,-5],fL:[0,.24,.08,6],er:[-14,0,0]}],[1.28,.35,{hp:[-.02,-.08,0],hr:[9,0,2],sp:[14,0,-2],ch:[9,0,0],hd:[15,0,3],fL:[0,0,0,0],er:[34,0,0]}],
-+ [1.95,0,{yw:-60,hp:[0,-.01,0],hr:[0,0,0],sp:[0,-8,0],ch:[-3,-12,0],hd:[-8,-40,0],fR:[0,.05,0,10],er:[-6,0,0]}],[2.25,1.0,P(CR,{yw:-140,hp:[.03,.004,0],sp:[-3,0,4],ch:[-5,0,3],hd:[-9,-6,4],fR:[0,0,0,0],er:[-12,0,0],fc:{blink:1,pout:.8}})],
-+ [3.7,.55,{sp:[-1,14,3],ch:[-3,20,2],hd:[2,56,-4],ey:[.7,0],er:[4,0,20],fc:{browSad:.6,half:.3,pout:.4}}],[4.6,.5,{sp:[-3,0,4],ch:[-5,-4,3],hd:[-10,-14,5],ey:[0,0],er:[-12,0,0],fc:{blink:1,pout:.8}}],[5.6,0,{yw:-60,hp:[0,-.02,0],hr:[2,0,0],sp:[4,0,0],ch:[2,0,0],hd:[8,10,0],fL:[0,.05,0,10],aL:[60,-56,.8,20],aR:[60,-56,.8,20],fc:{angry:.4,pout:.6}}],[6.0,.1,{yw:0,fL:[0,0,0,0],hd:[12,0,0]}],[6.8,0,{}]]);
-+/* 단풍 1: 두 팔 벌려 꼭 안기 */
-+ACT.panda1=sig(5.8,[],[[0,0,P(Z,DN,{fc:{smile:.6,soft:.4}})],[.5,.25,{hd:[4,0,15],sp:[2,0,-3],hp:[-.02,-.01,0],tl:[20,16],fc:{smile:1,eyeSmile:.6}}],[1.15,.5,{hp:[.02,.0,.02],hr:[-3,0,-2],sp:[-7,0,2],ch:[-8,0,0],hd:[-6,0,-8],aL:[62,4,1,0],aR:[62,4,1,0],wL:[-24,0,40],wR:[-24,0,40],fL:[.02,0,.05,0],tl:[34,-16],er:[-8,6,0],fc:{laugh:1,browUp:.6}}],
-+ [2.1,.25,P(CP,{hp:[0,-.03,0],hr:[4,0,0],sp:[9,0,0],ch:[8,0,0],hd:[13,0,-10],fL:[.02,0,.0,0],tl:[26,10],er:[16,0,0],fc:{eyeSmile:1,smile:1}})],[2.75,.05,{hp:[-.03,-.03,0],sp:[9,8,-5],hd:[13,6,12],tl:[26,-14]}],[3.3,.05,{hp:[.03,-.03,0],sp:[9,-8,5],hd:[13,-6,-12],tl:[26,14]}],[3.85,.3,{hp:[0,-.03,0],sp:[9,0,-2],hd:[13,0,14],tl:[26,-10]}],[5.8,0,{}]]);
-+/* 단풍 2: 늘어지게 기지개 켜고 손 흔들기 */
-+ACT.panda2=sig(6.4,[],[[0,0,P(Z,DN,{fc:{half:.5,smile:.4}})],[.5,0,{hp:[0,-.05,-.01],sp:[10,0,0],ch:[6,0,0],hd:[14,0,0],aL:[30,-20,.6,30],aR:[30,-20,.6,30],fc:{half:.7,oh:.3}}],
-+ [1.25,.55,{hp:[0,.03,.02],hr:[-5,0,0],sp:[-9,0,5],ch:[-12,0,4],hd:[-18,0,8],aL:[40,84,1,0],aR:[46,78,1,0],wL:[-24,0,-40],wR:[-24,0,-40],fL:[0,.01,0,18],fR:[0,.01,0,18],tl:[40,0],er:[20,8,0],fc:{blink:1,oh:1}}],[2.25,.15,{hp:[0,-.05,-.01],hr:[5,0,0],sp:[9,0,0],ch:[6,0,0],hd:[13,0,0],aL:[60,-50,.9,0],aR:[60,-50,.9,0],wL:[6,0,0],wR:[6,0,0],fL:[0,0,0,0],fR:[0,0,0,0],tl:[0,10],er:[10,6,0],fc:{half:.7}}],
-+ [2.8,.15,{hd:[2,0,0],sp:[0,0,0],ch:[-2,0,0],hp:[0,-.004,0],ey:[0,.2],fc:{wide:.7,oh:.4,browUp:1}}],[3.35,0,P(HL,WA,{hp:[.04,0,.01],hr:[-2,6,-4],sp:[-3,4,5],ch:[-4,4,4],hd:[0,6,-10],tl:[24,-14],ey:[0,0],fc:{smile:1,half:.3}})],[3.65,0,WB],[3.95,0,WA],[4.25,0,P(WB,{hd:[0,2,10],tl:[24,14],fc:{laugh:.8,eyeSmile:1}})],[4.55,0,WA],[4.85,.1,WB],[5.5,.1,P(DN,{hp:[0,-.02,0],hr:[2,0,0],sp:[4,0,0],ch:[0,0,0],hd:[4,0,4],fc:{half:.4,smile:.7}})],[6.4,0,{}]]);
-+/* 단풍 아쉬움: 축 늘어져 앉아 꾸벅 */
-+ACT.pandal=sig(8.4,[],[[0,.5,P(Z,SL,{fc:{browSad:1,half:.4}})],[1.1,0,{hp:[0,-.2,-.06],hr:[22,0,0],sp:[18,0,0],hd:[10,0,0],aL:[100,-46,.9,0],aR:[100,-46,.9,0],fc:{browSad:1,half:.6}}],[1.5,.7,P(ST,{hd:[12,0,4],aL:[34,-70,.8,0],aR:[34,-70,.8,0],tl:[10,14],er:[20,10,0],fc:{browSad:1,pout:.5}})],
-+ [2.9,.3,{sp:[24,0,8],ch:[14,0,4],hd:[20,0,14],er:[30,14,0],ey:[0,-.6],fc:{half:.8,browSad:.6}}],[3.9,.2,{sp:[28,0,9],hd:[34,0,16],fc:{blink:1,browSad:.4}}],[4.35,0,{sp:[18,0,4],hd:[4,0,4],er:[-6,0,0],ey:[0,.2],fc:{wide:.8,browUp:.8,oh:.3}}],[4.8,.3,{hd:[8,-14,0],er:[8,4,0],fc:{half:.4,pout:.4}}],[5.8,.7,{sp:[27,0,9],hd:[32,0,16],er:[32,14,0],ey:[0,-.6],fc:{blink:1,browSad:.4}}],
-+ [7.1,0,{hp:[0,-.22,-.05],hr:[26,0,0],sp:[22,0,0],ch:[8,0,0],hd:[6,0,0],aL:[40,-50,.9,0],aR:[40,-50,.9,0],fL:[.05,0,.05,0],fR:[.05,0,.05,0],kn:.4,fc:{effort:.4,half:.4,browSad:.6}}],[8.4,0,{}]]);
-+/* 설기 1: 팔짱 끼고 한 번 끄덕 */
-+ACT.leopard1=sig(6,[],[[0,0,P(Z,DN,{fc:{half:.2}})],[.35,0,{hp:[0,-.03,0],sp:[5,0,0],hd:[6,0,0],aL:[40,-30,.75,20],aR:[40,-30,.75,20]}],[.8,.6,P(CX,{hp:[.03,.004,0],hr:[-2,4,-3],sp:[-4,4,4],ch:[-6,4,3],hd:[-5,4,-3],fR:[.03,0,.03,6],tl:[10,-24],fc:{half:.3}})],[1.75,0,{hd:[-9,4,-3],tl:[10,24]}],[2.05,.3,{hd:[17,4,-2],ch:[-2,4,3],er:[8,0,0],fc:{blink:1,smile:.3}}],
-+ [2.75,.45,{hd:[-6,4,-3],ch:[-6,4,3],er:[0,0,0],tl:[12,-20],fc:{half:.35,smirk:.9}}],[3.7,1.0,{hp:[.04,0,0],hd:[-9,-34,5],ey:[-.3,.2],tl:[12,22],er:[0,0,10],fc:{half:.4,smirk:.8}}],[6,0,{}]]);
-+/* 설기 2: 손 들어 보이고 뒤돌아 감 */
-+ACT.leopard2=sig(7,[],[[0,0,P(Z,DN,{fc:{half:.2}})],[.55,.45,{sp:[5,0,0],ch:[3,-4,0],hd:[17,-10,4],aR:[14,-16,.56,20],wR:[-10,0,80],ey:[-.2,-.5],tl:[8,-16],fc:{half:.4}}],[1.35,.6,{hp:[.03,0,0],hr:[-2,6,-4],sp:[-4,4,5],ch:[-6,2,3],hd:[-7,4,-5],aR:[56,42,.58,20],wR:[14,0,-30],ey:[0,0],tl:[12,18],fc:{smirk:1,half:.3}}],
-+ [2.25,0,{yw:60,hp:[0,-.02,0],hr:[0,0,0],sp:[0,10,0],ch:[0,14,0],hd:[-2,30,0],fL:[0,.06,.03,12],aR:[60,20,.8,0]}],[2.6,0,{yw:130,sp:[0,4,0],ch:[0,6,0],hd:[-2,10,0],fL:[0,0,0,0],fR:[0,.06,.03,12]}],[2.95,0,{yw:180,hp:[.03,0,0],hr:[0,0,-4],sp:[-2,0,4],ch:[-4,0,4],hd:[-4,0,-4],fR:[0,0,0,0],aR:[84,52,.90,0],wR:[-6,-14,-60],tl:[16,-26]}],
-+ [3.3,0,{wR:[-6,14,-60],aR:[76,56,.88,0],hp:[-.03,-.01,0],hr:[0,0,4],fL:[0,.05,.05,12]}],[3.65,0,{wR:[-6,-14,-60],aR:[84,52,.90,0],hp:[.03,0,0],hr:[0,0,-4],fL:[0,0,0,0],fR:[0,.05,.05,12],tl:[16,26]}],[4.0,0,{wR:[-6,14,-60],aR:[76,56,.88,0],hp:[-.03,-.01,0],hr:[0,0,4],fR:[0,0,0,0],fL:[0,.05,.05,12]}],[4.35,.5,{wR:[0,0,-40],aR:[70,50,.8,0],hp:[0,0,0],hr:[0,0,0],sp:[-2,0,0],ch:[-3,0,0],fL:[0,0,0,0],tl:[14,-20]}],
-+ [5.4,0,{yw:250,hd:[0,24,0],ch:[0,12,0],aR:[60,-40,.9,0],wR:[6,0,0],fR:[0,.06,.03,12]}],[5.8,0,{yw:330,fR:[0,0,0,0],fL:[0,.05,.02,10],hd:[0,8,0],ch:[0,4,0]}],[6.1,.2,{yw:360,fL:[0,0,0,0],hd:[2,0,0],ch:[0,0,0],aR:[46,-70,.93,0],tl:[8,14]}],[7,0,{yw:360}]]);
-+/* 설기 아쉬움: 깃에 얼굴을 묻고 한숨 */
-+ACT.leopardl=sig(7,[],[[0,.4,P(Z,DN,{hp:[0,-.02,0],sp:[7,0,0],ch:[5,0,0],hd:[20,0,0],tl:[-14,0],er:[16,6,0],fc:{half:.5}})],[1.1,.5,{sp:[8,0,0],ch:[6,0,0],hd:[22,0,3],aR:[4,26,.40,50],wR:[34,0,0],ey:[0,-.5],fc:{half:.6,browSad:.4}}],[2.1,.2,{sp:[2,0,0],ch:[-3,0,0],hd:[14,0,3],fc:{blink:1,browSad:.4}}],[2.75,.7,{hp:[0,-.045,-.01],sp:[13,0,0],ch:[13,0,0],hd:[27,0,4],er:[30,10,0],tl:[-24,0],fc:{blink:1,browSad:.6}}],
-+ [4.2,1.1,P(HL,{hp:[-.035,-.004,0],hr:[0,-6,4],sp:[1,-4,-4],ch:[-2,-6,-3],hd:[4,-40,-3],aR:[40,-72,.94,0],wR:[6,0,0],er:[8,4,0],ey:[-.4,.1],tl:[-4,20],fc:{half:.5,browSad:.3}})],[7,0,{}]]);
-+/* 보리 1: 뛰어올라 주먹, 두 팔 알통 */
-+var FX={aL:[88,8,.62,-55],aR:[88,8,.62,-55],wL:[34,0,-70],wR:[34,0,-70]};
-+ACT.husky1=sig(5,[[.52,.98,.36]],[[0,0,P(Z,DN,{fL:[.03,0,0,0],fR:[.03,0,0,0],fc:{smile:.6}})],[.36,.05,{hp:[0,-.17,-.04],hr:[18,8,0],sp:[20,10,0],ch:[10,12,0],hd:[-8,-16,0],aL:[40,-10,.7,20],aR:[104,-34,.72,90],wR:[20,0,0],tl:[-10,0],er:[24,0,0],fc:{angry:.4,effort:1}}],
-+ [.57,0,{hp:[0,.03,.01],hr:[-6,-8,0],sp:[-8,-8,-4],ch:[-9,-8,-4],hd:[-16,0,0],aR:[76,48,.9,60],aL:[60,-30,.6,30],fL:[0,.05,0,34],fR:[0,.03,0,34],fc:{laugh:1}}],[.78,0,{aR:[44,84,1,0],fL:[0,.24,.10,16],fR:[0,.10,-.12,46],tl:[26,0],er:[-12,0,0]}],[.98,0,{fL:[.07,0,0,4],fR:[.07,0,0,4],aR:[50,66,1,0]}],[1.14,0,{hp:[0,-.13,-.03],hr:[12,0,0],sp:[14,0,0],ch:[8,0,0],hd:[2,0,0],aL:[70,-20,.8,10],aR:[70,-20,.8,10],fL:[.08,0,0,0],fR:[.08,0,0,0],tl:[34,0]}],
-+ [1.55,.4,P(FX,{hp:[0,.0,.01],hr:[-4,0,0],sp:[-6,0,0],ch:[-9,0,0],hd:[-6,0,0],tl:[28,30],er:[-4,0,0],fc:{laugh:1,browUp:.4}})],[2.25,0,{ch:[-5,0,0],hp:[0,-.03,0],aL:[88,4,.72,-40],aR:[88,4,.72,-40],tl:[28,-30]}],[2.5,.35,P(FX,{hp:[.03,.0,.01],sp:[-6,8,4],ch:[-10,8,4],hd:[-6,14,-4],tl:[28,30],fc:{smile:1,browDown:.3}})],[3.1,0,{hp:[0,-.03,0],ch:[-5,0,0],hd:[-2,0,0],aL:[88,4,.72,-40],aR:[88,4,.72,-40],tl:[28,-30]}],[3.35,.45,P(FX,{hp:[-.03,.0,.01],sp:[-6,-8,-4],ch:[-10,-8,-4],hd:[-6,-14,4],tl:[28,30],fc:{laugh:1,eyeSmile:.7}})],[5,0,{}]]);
-+/* 보리 2: 차렷하고 경례 */
-+var AT={aL:[70,-86,.98,0],aR:[70,-86,.98,0],wL:[0,0,0],wR:[0,0,0]};
-+ACT.husky2=sig(5.6,[],[[0,0,P(Z,DN,{fc:{smile:.4}})],[.3,0,{hp:[0,-.03,0],sp:[4,0,0],fR:[.05,.05,0,10],aL:[80,-60,.95,0],aR:[80,-60,.95,0]}],[.52,.35,P(AT,{hp:[0,.012,0],hr:[-2,0,0],sp:[-4,0,0],ch:[-6,0,0],hd:[-1,0,0],fL:[-.03,0,0,0],fR:[-.03,0,0,0],tl:[18,0],er:[-8,0,0],fc:{browDown:.4}})],[1.15,1.1,{aR:[54,50,.52,70],wR:[-16,0,-20],hd:[-1,0,0],ch:[-8,0,0],fc:{browDown:.3,smile:1}}],
-+ [2.5,.12,{aR:[34,10,.92,0],wR:[-10,0,-30],hd:[4,4,-2],sp:[0,0,0],fc:{smile:1}}],[3.05,.1,{hp:[.03,-.01,0],hr:[0,6,-3],sp:[-3,4,4],ch:[-4,4,3],hd:[-4,8,-8],aR:[60,-56,.9,0],aL:[60,-66,.93,0],wR:[6,0,0],fL:[0,0,0,0],fR:[.02,0,.03,6],tl:[28,34],er:[4,4,0],fc:{laugh:1,eyeSmile:1}}],[3.35,0,{tl:[28,-34]}],[3.65,0,{tl:[28,34],hd:[-4,4,8]}],[3.95,0,{tl:[28,-34]}],[4.25,.2,{tl:[28,30]}],[5.6,0,{}]]);
-+/* 보리 아쉬움: 숙였다가 다시 다짐 */
-+ACT.huskyl=sig(7,[],[[0,.6,P(Z,SL,{fc:{browSad:1}})],[1.4,.2,{hp:[0,-.05,-.02],sp:[17,0,0],ch:[14,0,0],hd:[32,0,0],aL:[-10,-22,.48,45],aR:[-10,-22,.48,45],wL:[30,0,-60],wR:[30,0,-60],fc:{blink:1,browSad:.7}}],[2.0,.5,{ch:[16,0,0],hd:[34,0,0],hp:[0,-.055,-.02],aL:[-10,-24,.46,45],aR:[-10,-24,.46,45],fc:{blink:1,effort:.6,browDown:.5}}],
-+ [3.0,.3,{hp:[0,.0,0],hr:[0,0,0],sp:[-2,0,0],ch:[-6,0,0],hd:[-3,0,0],er:[0,0,0],tl:[4,0],aL:[50,-66,.92,0],aR:[36,-30,.6,20],ey:[0,0],wL:[10,0,0],fc:{browDown:.6,half:.1}}],[3.6,.8,{hp:[0,-.01,.01],hr:[-1,-4,0],sp:[-3,-4,0],ch:[-7,-4,0],hd:[-5,2,0],aR:[20,8,.70,10],wR:[24,0,-40],fL:[.05,0,.02,0],fR:[.05,0,0,0],tl:[20,14],er:[-6,0,0],fc:{browDown:.8,smile:.5}}],[4.75,.5,{hd:[8,2,0],aR:[24,16,.52,20],fc:{browDown:.6,smile:.6}}],[7,0,{}]]);
-+})();
- ACT.ride={T:1e9,k:{}};
- function rideOK(R,st){return !!R.p2&&(st.md==="gnd"||st.md==="air"||st.md==="rail"||st.md==="crash")&&!st.idle&&!st.pod&&!/[?&]noact/.test(location.search);}
- /* 자세 표: 덧셈으로 섞임. hp m, 나머지 °. fa ba 앞손·뒷손 [방향, 높이, 뻗음, 팔꿈치] */
+@@ -38,6 +38,8 @@ var GC={};
+ var HG={},HB="",HV="",HMAT={};
+ function hatGLB(ch,h){var k=ch+"-"+h,L=(window.BDLIST&&window.BDLIST.hat)||[];if(!GC[ch]||L.indexOf(k)<0)return null;
+   if(!HG[k])HG[k]={p:loader.loadAsync(HB+(C2[k.split("-")[0]]?"hat2/":"hat/")+k+".glb"+HV).then(function(g){fixN(g.scene);HG[k].g=g;return g;},function(){HG[k].bad=1;return null;})};return HG[k];}
++/* 귀 덮개(12-24): 뼈 무게가 든 부분은 머리·귀 뼈를 같이 따라감 */
++function hatSkin(me){var a=[],sk=me.mesh&&me.mesh.skeleton;me.hm.traverse(function(q){if(q.isMesh&&!q.isSkinnedMesh&&q.geometry.attributes.skinIndex)a.push(q);});if(!a.length||!sk)return;var nm=["head","earL","w_earL","earR","w_earR"],id=nm.map(function(n){for(var i=0;i<sk.bones.length;i++)if(sk.bones[i].name===n)return i;return -1;});if(id[0]<0)return;var hb=new T.Vector3().setFromMatrixPosition(sk.boneInverses[id[0]].clone().invert()),mv=new T.Matrix4().makeTranslation(hb.x,hb.y,hb.z);id=id.map(function(i){return i<0?id[0]:i;});var s=new T.Skeleton(id.map(function(i){return sk.bones[i];}),id.map(function(i){return sk.boneInverses[i].clone().multiply(mv);}));me.root.updateMatrixWorld(true);a.forEach(function(q){var m=new T.SkinnedMesh(q.geometry,q.material);m.castShadow=true;m.frustumCulled=false;m.name=q.name;q.parent.add(m);q.parent.remove(q);m.updateMatrixWorld(true);m.bind(s,new T.Matrix4());});me.hs=s;}
+ function hatMake(k,h){var o=HG[k].g.scene.clone(true),c=new T.Color(C2[k.split("-")[0]]&&HAT2[h]||HAT[h][1]);o.traverse(function(q){if(!q.isMesh)return;q.castShadow=true;q.frustumCulled=false;if(q.material&&q.material.name==="main"){var id=h;if(!HMAT[id]){HMAT[id]=q.material.clone();HMAT[id].name="main";HMAT[id].color.copy(c);}q.material=HMAT[id];}});return o;}
+ function load(base,v){HB=base;HV=v;var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
+   return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
+@@ -195,7 +197,7 @@ Rider.prototype.set=function(ch,o){
+   this.dk.material.map=deckTex(o.deck||"classic",this.chr&&C2[ch]);this.dk.material.needsUpdate=true;
+   var h=o.hat||"goggle";if(C2[ch]&&!H2)h="none";   /* 새 머리에 맞춘 모자(hat2)가 올 때까지 새 모습은 맨머리 */
+   if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
+-    var hg=h==="none"?null:hatGLB(ch,h),put=function(){if(me.hk!==h||me.ch!==ch)return;if(me.hm&&me.hm.parent)me.hm.parent.remove(me.hm);me.hm=hatMake(ch+"-"+h,h);me.b.head.add(me.hm);};
++    var hg=h==="none"?null:hatGLB(ch,h),put=function(){if(me.hk!==h||me.ch!==ch)return;if(me.hm&&me.hm.parent)me.hm.parent.remove(me.hm);if(me.hs){me.hs.dispose();me.hs=null;}me.hm=hatMake(ch+"-"+h,h);me.b.head.add(me.hm);hatSkin(me);};
+     if(hg&&hg.g)put();else{if(h!=="none"&&!(hg&&!hg.bad&&this.mm&&this.mm.length)){this.hm=hat(h,HD[ch]);if(this.chr&&HC[ch]){var hc=HC[ch];this.hm.scale.set(hc[0],hc[1],hc[2]);this.hm.position.set(0,hc[3],hc[4]);}this.b.head.add(this.hm);}if(hg&&!hg.bad)hg.p.then(function(g){if(g)put();});}
+     var hv=h==="beanie"||h==="cap"||h==="helmet"||h==="crown"?1:0;(this.mm||[]).forEach(function(m){var d=m.morphTargetDictionary;if(d.hat!=null)m.morphTargetInfluences[d.hat]=hv;});}
+ };
