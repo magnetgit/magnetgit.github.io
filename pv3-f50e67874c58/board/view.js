@@ -17,6 +17,8 @@ function C(c){return new T.Color(c);}
 function P(s,u,y){var o=MP.world(M,s,u,y==null?MP.terr(M,s,u):y);return new V3(o.x,o.y,o.z);}
 function th(s){return MP.at(M,M.TH,s);}
 function G(s,u){return MP.terr(M,s,u);}
+/* 카메라가 점프대 속으로 들어가 속이 뚫려 보이지 않게: 땅 + 점프대 높이 */
+function camG(s,u){s=Math.max(-3,s);var h=MP.terr(M,s,u),b=h,i,k;for(i=0;i<M.kick.length;i++){k=M.kick[i];if(s>=k.s-1&&s<=k.e+.6)b=Math.max(b,h+MP.kickd(k,Math.max(k.s,Math.min(k.e,s)),Math.max(k.u-k.w/2,Math.min(k.u+k.w/2,u))));}return b;}
 
 /* ── 그림 ── */
 function img(k,srgb){if(TX[k])return TX[k];var t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=GP.soft?1:Math.min(8,ren.capabilities.getMaxAnisotropy());var c=document.createElement("canvas");c.width=c.height=4;var x=c.getContext("2d");x.fillStyle=srgb?({ice:"#7cc0e4",rock:"#5c677c",basalt:"#5d3a34",wood:"#8f6c4c",roof:"#3c4960"}[k]||"#f2f6fb"):"#8080ff";x.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true;TX[k]=t;
@@ -374,7 +376,7 @@ function chase(e,o,dt){
   var k=1-Math.exp(-dt*5),kf=1-Math.exp(-dt*9),drift=R.vs>4?Math.max(-.6,Math.min(.6,R.vu/R.vs)):0;q.d+=(d-q.d)*(1-Math.exp(-dt*2.5));
   if(Math.abs(R.s-q.ls)>30||q.ls==null){q.u=R.u;q.y=R.y+4;q.ly=R.y+1;q.lu=R.u;}q.ls=R.s;
   q.u+=(R.u-drift*q.d*.7-q.u)*kf;q.lu+=(R.u+drift*4-q.lu)*kf;
-  var sc=R.s-q.d,bg=G(Math.max(-3,sc),q.u),ty=Math.max(R.y+1.75+(air?-.1:0)+q.d*.2,bg+1.35);
+  var sc=R.s-q.d,bg=Math.max(camG(sc,q.u),camG(sc+1.2,q.u)),ty=Math.max(R.y+1.75+(air?-.1:0)+q.d*.2,bg+1.35);
   var grd=(MP.at(M,M.Y,Math.max(0,R.s-4))-MP.at(M,M.Y,R.s+4))/8;ty=Math.max(ty,R.y+1.35+q.d*(.10+grd*.75));q.y+=(ty-q.y)*(1-Math.exp(-dt*(ty>q.y?9:6.5)));q.y=Math.max(q.y,bg+.9);
   for(var z=0;z<M.zone.length;z++){var tb=M.zone[z];if(tb.t==="tube"&&sc>tb.s-4&&sc<tb.e+4)q.y=Math.min(q.y,G(sc,0)+9.5);}
   q.ly+=(R.y+.95-q.ly)*(1-Math.exp(-dt*12));
