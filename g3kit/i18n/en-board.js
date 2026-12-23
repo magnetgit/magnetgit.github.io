@@ -430,5 +430,13 @@ G3I18N.add({
 "지름길 위 간헐천":"Geyser on the shortcut",
 "연달아 솟는 마지막":"Back-to-back geyser finale",
 "물수제비: 아주 빠르게!":"Skim: go very fast!",
-"간헐천 지름길: 때를 맞춰요":"Geyser shortcut: time it"
+"간헐천 지름길: 때를 맞춰요":"Geyser shortcut: time it",
+"승리 모션":"Victory moves",
+"만세":"Hooray",
+"주먹 불끈":"Fist pump",
+"멋진 인사":"Grand bow",
+"어깨춤":"Shoulder dance",
+"빙글 점프":"Spin jump",
+"뒤로 공중제비":"Backflip",
+"의상·모자·보드·승리 모션은 같은 방의 모두에게 보여요. 속도와 점수는 달라지지 않아요":"Outfits, hats, boards and victory moves are visible to everyone in the room. They don't change speed or score."
 });
