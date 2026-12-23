@@ -1198,6 +1198,6 @@ G3I18N.add({
 "한 점도 안 줘요":"Not a Single Run","3이닝 이상 경기를 무실점으로 이기기":"Win a game of 3+ innings without allowing a run",
 "끝내기의 주인공":"Walk-off Hero","끝내기로 이기기":"Win with a walk-off",
 "병살 콤비":"Double Play Duo","병살을 모두 3번 잡기":"Turn 3 double plays in total",
-"빨강 유니폼":"Red uniform","숲 유니폼":"Forest uniform","벚꽃 유니폼":"Cherry blossom uniform","밤하늘 유니폼":"Night sky uniform","호랑이 유니폼":"Tiger uniform","황금 유니폼":"Golden uniform",
+"빨강 유니폼":"Red uniform","숲 유니폼":"Forest uniform","벚꽃 유니폼":"Cherry blossom uniform","밤하늘 유니폼":"Night sky uniform","귤 유니폼":"Tangerine uniform","황금 유니폼":"Golden uniform",
 "노을 구장":"Sunset ballpark","첫눈 구장":"First snow ballpark"
 });

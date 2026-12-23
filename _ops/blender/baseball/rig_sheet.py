@@ -21,7 +21,7 @@ s=bpy.context.scene;first=True;rows=[]
 for spec in sys.argv[1:]:
     c,ts,cam=spec.split(':');ts=[float(x) for x in ts.split(',')];cx,cy,cz,ax,ay,az,ln=[float(x) for x in cam.split(',')]
     for n in('helmet','gear','glove','cap'):bpy.data.objects[n].hide_render=True
-    B=c in('bidle','swing');bpy.data.objects['helmet' if B or c=='crouch' else 'cap'].hide_render=False;bpy.data.objects['glove'].hide_render=B or c in('run','cheer','sad');bat.hide_render=not B;bpy.data.objects['gear'].hide_render=c!='crouch'
+    B=c in('bidle','swing','bunt');bpy.data.objects['helmet' if B or c=='crouch' else 'cap'].hide_render=False;bpy.data.objects['glove'].hide_render=B or c in('run','cheer','sad','slide');bat.hide_render=not B;bpy.data.objects['gear'].hide_render=c!='crouch'
     row=[]
     for t in ts:
         apply(C[c][2](t),None);bpy.context.view_layer.update()

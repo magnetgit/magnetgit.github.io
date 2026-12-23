@@ -8,7 +8,7 @@ arm.animation_data_create()
 info={}
 for n,(L,loop,f) in C.items():
     act=bpy.data.actions.new(n);arm.animation_data.action=act;lastq.clear()
-    st=1 if n in('swing','throw') else 2
+    st=1 if n in('swing','throw','slide') else 2
     N=round(L*FPS/st)
     for i in range(N+1):
         apply(f(min(L,i/N*L)if not loop else (i%N)/N*L),i*st)
