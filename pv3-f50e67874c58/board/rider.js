@@ -337,7 +337,7 @@ Rider.prototype.mixFrom=function(){var o={t:0,q:{},p:{}},n;for(n in this.b){if(n
 /* ───── 달리는 자세(12-24): 상태(빠르기·날 세움·웅크림·공중 시간)를 용수철로 따라가 자세를 섞음. 물리·판정 값은 읽기만 함 ─────
    날을 세우면 발끝 쪽 돌기는 골반을 앞으로 밀고, 뒤꿈치 쪽 돌기는 앉음. 날이 바뀌는 순간 몸이 떴다가 다시 눌림. 눈 → 고개 → 어깨 → 골반 순서로 따라감 */
 ACT.ride={T:1e9,k:{}};
-function rideOK(R,st){return !!R.p2&&(st.md==="gnd"||st.md==="air")&&!st.gr&&!(st.sg>0&&st.sg<1)&&!st.cm&&!st.idle&&!st.pod&&!st.sink&&!st.win&&!/[?&]noact/.test(location.search);}
+function rideOK(R,st){return !!R.p2&&(st.md==="gnd"||st.md==="air"||st.md==="rail")&&!st.gr&&!(st.sg>0&&st.sg<1)&&!st.cm&&!st.idle&&!st.pod&&!st.sink&&!st.win&&!/[?&]noact/.test(location.search);}
 /* 자세 표: 덧셈으로 섞임. hp m, 나머지 °. fa ba 앞손·뒷손 [방향, 높이, 뻗음, 팔꿈치] */
 var RP={
  base:{hp:[0,0,-.012],hr:[4,12,0],sp:[5,15,0],ch:[2,16,0],hd:[3,80,0],fa:[60,-36,.86,10],ba:[74,-42,.80,12]},
@@ -368,7 +368,7 @@ Rider.prototype.rideK=function(c,st,dt,A){
   var aw=sprg(A,"aw",air?sm(.02,.14,A.at):0,air?260:300,air?30:32,dt),spd=sprg(A,"v",Math.min(1,(st.v||0)/28),30,11,dt),up=sprg(A,"up",st.up>.3&&!air?1:0,70,14,dt),bk=sprg(A,"bk",st.brake&&!air&&st.v>2?1:0,60,13,dt),bo=sprg(A,"bo",st.bon?1:0,60,13,dt);
   A.pch=air?0:st.ch||0;
   /* 앞쪽: 뒤로 탈 때는 반대. 공중에서는 몸이 실제로 향한 쪽 */
-  var fv=_rw[2].set(0,0,-1).applyQuaternion(_rw[1].copy(tq).multiply(_rw[3].setFromAxisAngle(Y_,Math.PI/2)).invert());if(air){if(rot<.3&&Math.abs(fv.x)>.5)A.f=fv.x>0?1:-1;}else A.f=fv.x>=0?1:-1;var f=cl(sprg(A,"f",A.f,70,15,dt),-1.05,1.05);
+  var fv=_rw[2].set(0,0,-1).applyQuaternion(_rw[1].copy(tq).multiply(_rw[3].setFromAxisAngle(Y_,Math.PI/2)).invert());if(air){if(rot<.3&&Math.abs(fv.x)>.5)A.f=fv.x>0?1:-1;}else if(st.md!=="rail"||Math.abs(fv.x)>.4)A.f=fv.x>=0?1:-1;var f=cl(sprg(A,"f",A.f,70,15,dt),-1.05,1.05);
   /* 날: e>0 발끝 쪽. 다리가 먼저, 윗몸은 조금 늦게 */
   var e0=air?0:(st.edge||0)*A.f,sk=.45+.55*Math.min(1,(st.v||0)/9),e=sprg(A,"e",e0*sk,190,25,dt),eu=sprg(A,"eu",e0*sk,95,15,dt),eh=sprg(A,"eh",e0,260,30,dt),ev=A.rs.e[1],toe=Math.max(0,e),heel=Math.max(0,-e),tu=Math.max(0,eu),hu=Math.max(0,-eu);
   /* 날이 바뀌는 순간 가벼워짐 */
@@ -409,6 +409,7 @@ Rider.prototype.rideK=function(c,st,dt,A){
   c.er[0]=16*spd+cl(-vy*(air?3.2:0),-20,14)*-1*0+(air?(vy>0?14:-14*rc):0)+10*up+cl(cv*2.2,-14,18);c.er[1]=2+4*spd;
   /* 시선: 고개보다 먼저 */
   c.ey[0]=cl(-(e0-eu)*1.6,-1,1)*(1-bk);c.ey[1]=cl((air?(vy>1?.25:-.5*rc):0)-.15*ch,-1,1);
+  var rl_=this.railK(c,st,dt,A,fv,f);
   /* 표정 */
   var F={},cool=this.ch==="leopard",big=this.ch==="husky"||this.ch==="panda"||this.ch==="rabbit";
   F.soft=.35*(1-spd*.6);F.browDown=cl(.30*spd+.6*ch+.5*up+.55*Math.abs(e)*spd+.7*bk,0,1);F.smile=cl(.45-.4*ch,0,1);
@@ -417,6 +418,7 @@ Rider.prototype.rideK=function(c,st,dt,A){
   else if(A.lt<.9&&A.lh>7){var L1=1-sm(.12,.26,A.lt);F.effort=Math.max(F.effort||0,L1*.8);if(A.lt>.18&&!wob){var L2=sm(.18,.34,A.lt)*(1-sm(.7,.9,A.lt));if(cool)F.smirk=L2;else F.laugh=L2*(big?.7:.4);}}
   if(bo>.3){F.browDown=.8*bo;if(cool)F.smirk=bo;else F.laugh=bo*.55;F.smile=0;}
   if(wob>.15){F.oh=.8*wob;F.wide=.6*wob;F.browUp=wob;F.laugh=F.smirk=F.browDown=0;F.effort=.2;}
+  if(rl_>.02&&A.rk)railF(F,A.rk,this.ch);
   /* 반응: 부딪힘, 어질어질, 잘 내려섬 */
   if(rk==="bump"&&rt<.55){var b1=Math.sin(Math.PI*Math.min(1,rt/.55)),b2=sm(0,.07,rt)*Math.exp(-rt*6);c.ch[0]-=20*b2;c.hd[0]+=16*b1;c.aL[0]+=(24-c.aL[0])*b1;c.aR[0]+=(24-c.aR[0])*b1;c.aL[1]+=(6-c.aL[1])*b1;c.aR[1]+=(6-c.aR[1])*b1;c.aL[2]+=(.6-c.aL[2])*b1;c.aR[2]+=(.6-c.aR[2])*b1;c.hp[2]-=.05*b1;F={hurt:b1};}
   else if(rk==="dizzy"&&rt<1.3){var d1=(1-sm(.7,1.3,rt));c.hd[2]+=15*d1*Math.sin(rt*7.5);c.hd[0]+=9*d1*Math.cos(rt*7.5);c.sp[2]+=6*d1*Math.sin(rt*7.5-.7);var h=f>0?c.aR:c.aL;h[0]+=(34-h[0])*d1;h[1]+=(52-h[1])*d1;h[2]+=(.55-h[2])*d1;F={dizzy:d1};}
@@ -424,6 +426,33 @@ Rider.prototype.rideK=function(c,st,dt,A){
   var qf=1-Math.exp(-dt*16);for(n in F)if(A.F[n]==null)A.F[n]=0;for(n in A.F){A.F[n]+=((F[n]||0)-A.F[n])*qf;if(A.F[n]<.004)A.F[n]=0;}c.F={};for(n in A.F)c.F[n]=A.F[n];
   if(re&&rk!=="yay"&&rk!=="bump"&&rk!=="dizzy"&&rk!=="wob")c.F.happy=0;
 };
+/* ───── 레일·와이어 균형(12-24): 기운 쪽의 반대로 골반·윗몸·팔을 보내 버팀. st.bal(-1~1, + 오른쪽)만 읽음 ─────
+   d = 버티는 쪽(몸 기준 x 왼손 쪽, z 앞). 앞보고 넓게 탈 때는 옆으로, 와이어를 정면으로 탈 때는 발끝·뒤꿈치 쪽으로 버팀 */
+Rider.prototype.railK=function(c,st,dt,A,fv,f){
+  var t=this.t,m=AS[this.ch].m,i,j,cl=function(v,a,b){return v<a?a:v>b?b:v;},sm=function(a,b,v){v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v);},on=sprg(A,"on",st.md==="rail"?1:0,120,22,dt);
+  if(on<.01&&st.md!=="rail"){A.ra0=A.ra1=null;A.pb=0;A.rel=9;A.rk=null;return 0;}
+  var bl=st.md==="rail"?cl(st.bal||0,-1,1):0,bv=dt>0?(bl-(A.pb||0))/dt:0;A.pb=bl;bv=sprg(A,"bv",cl(bv,-5,5),150,22,dt);
+  /* 몸이 보드보다 조금 늦게, 조금 지나치게 따라가 버팀 */
+  var b=sprg(A,"b",bl,150,17,dt),ab=Math.min(1.15,Math.abs(b)),dg=sm(.62,.9,Math.abs(bl)),dgs=sprg(A,"dg",dg,120,18,dt),fl=sprg(A,"flap",cl((Math.abs(bv)-.75)*.9+dg*.75,0,1),fl_up(bv,dg),18,dt);A.wq=(A.wq||0)+dt*(11+4*dgs);
+  if(Math.abs(bl)>.5)A.hot=1;if(A.hot&&Math.abs(bl)<.22){A.hot=0;A.rel=0;}A.rel=(A.rel==null?9:A.rel)+dt;var rel=A.rel<1?sm(0,.16,A.rel)*(1-sm(.45,1,A.rel)):0;
+  /* 오른쪽(+u)을 몸 기준으로: 앞쪽 fv 를 세로축으로 돌린 것 */
+  var rx=-fv.z,rz=fv.x,l=Math.hypot(rx,rz)||1;rx/=l;rz/=l;var dx=-rx*b,dz=-rz*b,F=Math.atan2(fv.x,fv.z)/DR;if(Math.abs(F)>140)F=(A.fs||1)*Math.abs(F);else if(Math.abs(F)>20)A.fs=F>0?1:-1;
+  var bkw=sm(100,150,Math.abs(F)),yb=cl(F*.52,-50,50)*(1-.45*bkw),hy=cl(F,-98,98),K={hp:[dx*.115,-.075-.05*ab-.03*dgs+.02*rel,-.02+dz*.10],hr:[9+dz*17,yb*.26,-dx*15],sp:[8+dz*17,yb*.36,-dx*17],ch:[2+dz*9,yb*.38,-dx*11]},n;
+  for(n in K)for(j=0;j<3;j++)c[n][j]+=(K[n][j]-c[n][j])*on;
+  c.hd[0]+=(2-dz*7+5*rel-c.hd[0])*on;c.hd[1]+=(hy-c.hd[1])*on;c.hd[2]+=(dx*13-c.hd[2])*on;
+  /* 팔: 버티는 쪽은 멀리 뻗고, 기우는 쪽은 높이 들어 무게를 넘김. 급하면 번갈아 휘저음 */
+  for(i=0;i<2;i++){var o=i?-1:1,a=i?c.aR:c.aL,w=i?c.wR:c.wL,al=dx*o,p=Math.max(0,al),q=Math.max(0,-al),wv=Math.sin(A.wq+i*2.6),wc=Math.cos(A.wq+i*2.6),B=[88-dz*52-2*q+fl*24*wc,2+12*p+40*q+14*Math.abs(dz)+fl*30*wv+3*Math.sin(t*1.9+i*2)-16*rel,.90+.10*p+.04*q-.10*rel,8+4*q*m+14*rel];
+    var Z=A["ra"+i]||(A["ra"+i]=B.slice()),zk=1-Math.exp(-dt*13);for(j=0;j<4;j++){Z[j]+=(B[j]-Z[j])*zk;a[j]+=(Z[j]-a[j])*on;}a[1]=cl(a[1],-82,80);a[2]=cl(a[2],.42,1);w[0]+=((14+14*p-26*q-fl*24*wv)-w[0])*on;w[2]+=(-10-w[2])*on;}
+  /* 거의 떨어질 때: 보드가 시소처럼 더 들리고 다리 하나가 접힘 */
+  var te=(dgs*7+fl*2.5*Math.sin(A.wq*1.3))*Math.sign(b);c.dk[2]+=-rx*te*on;c.dk[0]+=rz*te*on;c.rl*=1-on;c.yb*=1-on;
+  c.tl[0]+=(16+14*ab-c.tl[0])*on;c.tl[1]+=(cl(dx*62+bv*9*rx,-70,70)-c.tl[1])*on;c.er[0]+=(8*fl-10*dgs-6*rel)*on;c.er[1]+=10*dgs*on;
+  c.ey[0]+=(cl(-dx*.35,-1,1)*(1-dgs)-c.ey[0])*on;c.ey[1]+=(-.28-.35*dgs-c.ey[1])*on;
+  A.rk={on:on,dg:dgs,ab:ab,fl:fl,rel:rel};return on;
+};
+function fl_up(v,d){return Math.abs(v)>.75||d>.1?260:60;}
+/* 균형 표정: 집중 → 놀람 → 안도 */
+function railF(F,q,ch){var o=q.on,cool=ch==="leopard",n;for(n in F)F[n]*=1-o;F.browDown=(.35+.35*q.ab)*(1-q.dg)*o*(1-q.rel);F.soft=.2*o;F.smile=(.35*(1-q.ab))*o*(1-q.rel);F.effort=.35*q.ab*(1-q.dg)*o*(1-q.rel);
+  F.wide=q.dg*(cool?.5:.9)*o;F.browUp=q.dg*o;F.oh=q.dg*(cool?.25:.85)*o;if(q.rel>.02){if(cool)F.smirk=q.rel*o;else{F.eyeSmile=q.rel*.8*o;F.laugh=q.rel*.45*o;}F.browSad=q.rel*.45*o;}}
 Rider.prototype.pose=function(st,dt){
   var an=actName(this,st)||(rideOK(this,st)?"ride":""),dA=Math.min(.05,dt);if(an){if(!this.acOn&&this.psd)this.mixFrom();this.t+=dA;this.act(an,st,dA);this.acOn=1;this.mixIn(dA);return;}this.psd=1;if(this.acOn){this.acOn=0;this.mixFrom();this.body.rotation.set(0,Math.PI/2,0);this.body.position.y=0;this.ac.k0="";(this.mm||[]).forEach(function(q){var d=q.morphTargetDictionary,n;for(n in d)if(n!=="hat")q.morphTargetInfluences[d[n]]=0;});}
   dt=Math.min(.05,dt);this.t+=dt;var B=this.b,r=this.r,s=this.sm,t=this.t,q=1-Math.exp(-dt*11),qf=1-Math.exp(-dt*18),air=st.md==="air",rail=st.md==="rail",cr=st.md==="crash",G=st.gr?GP[st.gr]:null,sg=st.sg>0&&st.sg<1?st.sg:0,e=st.edge||0,w=st.wob>0?Math.sin(t*22)*st.wob:0;
