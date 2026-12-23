@@ -144,7 +144,7 @@ Rider.prototype.set=function(ch,o){
     if(this.sk){this.body.remove(this.sk);this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});}(this.tint||[]).forEach(function(a){a[0].dispose();});this.tint=[];this.chr=!!GC[ch];
     var src=GL[ch].scene,map=new Map(),cl=src.clone(true);   /* 뼈대까지 복사 */
     (function par(a,b){map.set(a,b);for(var i=0;i<a.children.length;i++)par(a.children[i],b.children[i]);})(src,cl);
-    this.b={};this.r={};this.mm=[];this.fc={};cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();}});
+    this.b={};this.r={};this.mm=[];this.fc={};this.wb=[];cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();if(q.name.indexOf("w_")===0){var m=/^w_([a-z]+?)([LR]?)(\d*)$/.exec(q.name)||[0,"x","",""];me.wb.push({b:q,q:q.quaternion.clone(),k:m[1],d:+(m[3]||1),ph:me.wb.length*1.7+(m[2]==="R"?.9:0)});}}});
     src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;if(c.morphTargetDictionary)me.mm.push(c);if(me.chr){var ol=outline(c,me.U,me);if(ol)c.parent.add(ol);}}});
     this.sk=cl;this.body.add(cl);this.ch=ch;this.hk=null;
     this.len={th:this.r.shiL.length(),sh:this.r.fooL.length(),ua:this.r.farL.length(),fa:this.r.hanL.length()};
@@ -206,6 +206,7 @@ Rider.prototype.pose=function(st,dt){
     _q2.setFromEuler(new T.Euler(.1+(air?.1:0)+.04*Math.sin(t*1.7),H.rotation.y+B.spine.rotation.y+B.chest.rotation.y+hy_,.03*Math.sin(t*1.3),"YXZ"));B.head.quaternion.slerp(_q.multiply(_q2),.85);}
   var g=new V3(),p=new V3(),arm=[new V3(),new V3()],i;
   if(sg)this.special(sg,st);else if(st.cm)this.comboPose(st.cm,st.ct||0);
+  this.wind(st);
   D.visible=!st.pod;   /* 시상식에서는 보드를 벗고 섬 */
   D.updateMatrix();
   /* 다리: 발목이 보드에 붙어 있음 */
@@ -237,7 +238,7 @@ Rider.prototype.pose=function(st,dt){
   var re=st.re,rk=re?re.k:"",rt=re?re.t:9,k2=0,hurt=0,fk="",hh=hy+.7;
   if(cr){hurt=1;fk=st.cp<.3?"shock":"hurt";}
   else if(st.sink){fk="shock";hurt=1;arm[0].set(.12,hh-.22,.2+.02*Math.sin(t*38));arm[1].set(-.12,hh-.22,.2-.02*Math.sin(t*38));H.position.x+=.012*Math.sin(t*40);}
-  else if(rk==="dizzy"&&rt<.55){k2=1-rt/.55;hurt=k2;fk="dizzy";B.head.rotation.z+=.28*k2*Math.sin(t*7);B.head.rotation.x+=.12*k2*Math.cos(t*7);H.rotation.z+=.1*k2*Math.sin(t*5);g.set(-.15,hh+.08+.03*Math.sin(t*15),.1);arm[1].lerp(g,Math.min(1,k2*2));}
+  else if(rk==="dizzy"&&rt<.3){k2=1-rt/.3;hurt=k2;fk="dizzy";B.head.rotation.z+=.28*k2*Math.sin(t*7);B.head.rotation.x+=.12*k2*Math.cos(t*7);H.rotation.z+=.1*k2*Math.sin(t*5);g.set(-.15,hh+.08+.03*Math.sin(t*15),.1);arm[1].lerp(g,Math.min(1,k2*2));}
   else if(rk==="bump"&&rt<.5){k2=Math.sin(Math.PI*rt/.5);hurt=k2;fk="hurt";B.chest.rotation.x-=.3*k2;B.head.rotation.x+=.3*k2;g.set(.24,hh-.08,.3);arm[0].lerp(g,k2);g.set(-.24,hh-.08,.3);arm[1].lerp(g,k2);}
   else if(rk==="wob"&&rt<.7&&!air){k2=1-rt/.7;fk="effort";arm[0].y+=.28*k2*Math.sin(t*19);arm[1].y-=.28*k2*Math.sin(t*19);arm[0].x+=.08*k2;arm[1].x-=.08*k2;B.chest.rotation.z+=.16*k2*Math.sin(t*19);}
   else if(rk==="yay"&&rt<.9&&!air&&!rail&&!G){k2=Math.sin(Math.PI*Math.min(1,rt/.9));fk="happy";g.set(-.36,hh+.3+.04*Math.sin(t*16),.1);arm[1].lerp(g,k2);B.head.rotation.x-=.15*k2;}
@@ -274,6 +275,14 @@ Rider.prototype.special=function(p,st){
 };
 var SPIN={fox:function(e){return [0,0,-e*4*Math.PI];},bear:function(e){return [e*2*Math.PI,0,0];},rabbit:function(e){return [0,e*6*Math.PI,0];},panda:function(e){return [e*4*Math.PI,0,0];},leopard:function(e){return [-Math.sin(e*Math.PI)*1.25,0,e*2*Math.PI];},husky:function(e){return [0,e*4*Math.PI,Math.sin(e*Math.PI)*.7];}};
 Rider.prototype.spin=function(p){var e=p*p*(3-2*p);return SPIN[this.ch](e);};
+/* 바람에 흔들림(12-23): 이름이 w_ 로 시작하는 뼈(귀·꼬리·앞머리·볼 털·옷자락)를 쉬는 자세에서 속도만큼 뒤로 눕히고 살랑거림 */
+var WAMP={ear:.13,tail:.2,tuft:.2,cheek:.1,cloth:.26,x:.12},_we,_wq;
+Rider.prototype.wind=function(st){
+  var w=this.wb;if(!w||!w.length)return;if(!_we){_we=new T.Euler();_wq=new Qn();}
+  var v=Math.min(1,(st.v||0)/24),air=st.md==="air"?1.25:1,t=this.t,i,k=.18+.82*v;if(st.pod||st.idle)k=.16;
+  for(i=0;i<w.length;i++){var o=w[i],a=(WAMP[o.k]||WAMP.x)*k*air*(1+.25*(o.d-1)),f=o.k==="tail"?7:o.k==="cloth"?9:12,p=t*f+o.ph-o.d*.8;
+    _we.set(a*(.55*v+.6*Math.sin(p)+.25*Math.sin(p*2.3+1)),0,a*.6*Math.sin(p*.77+2));o.b.quaternion.copy(o.q).multiply(_wq.setFromEuler(_we));}
+};
 /* 조합 기술 몸짓(engine COMBO 1~12). 표: [앞팔 xyz, 뒷팔 xyz, 엉덩이·등·가슴·고개 숙임(+앞), 몸 낮춤]. 몸 전체 돌리기는 combo() */
 var CMP=[null,
   [[.34,.74,.16],[.12,.7,.2],-.25,.3,.25,-.3,0],

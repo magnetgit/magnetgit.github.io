@@ -792,14 +792,30 @@ function layout(force){
   m.props.forEach(function(p){D.remove(p);});m.props=[];
   if(PF.props!==false)placeProps(a);
   m.band=flyBand(a);
-  m.sig=sig(cam,ren);m.nChild=m.scene.children.length;
+  m.sig=sig(cam,ren);m.nChild=m.scene.children.length;m.sigAt=0;m.base={w:ren.domElement.width,h:ren.domElement.height};
 }
-/* 탁자 게임(back)의 첫 화면은 카메라가 천천히 좌우로 흔들림: 그때마다 자리를 새로 뽑으면 소품이 생겼다 사라졌다 하므로,
-   앞 장면과 견줘 조금만 움직였으면(판 거리의 3% 안, 화면 크기 같음) 흔들림으로 보고 소품을 그대로 둠. 첫 화면 ↔ 판은 카메라가 한 번에 뛰므로 자리를 다시 잡음 */
-function swayOnly(){
-  var m=S.main,A=m.at,c=m.cam,e=m.ren.domElement,ok=!!(PF.back&&A&&m.info&&A.f===c.fov&&A.w===e.width&&A.h===e.height&&A.p.distanceTo(c.position)<m.info.dist*.03);
-  if(!A)A=m.at={p:c.position.clone()};else A.p.copy(c.position);A.f=c.fov;A.w=e.width;A.h=e.height;
-  return ok;
+/* 지금 화면: 첫 화면·대기실 / 놀이 판(#play) / 꾸미기(#look). 소품과 바닥 자리는 이것이나 창 크기가 바뀔 때만 새로 잡음 */
+var EP,EL;
+function viewKey(){EP=EP||document.getElementById("play");EL=EL||document.getElementById("look");return (EP&&!EP.hidden?"p":"")+(EL&&!EL.hidden?"l":"");}
+/* 놀이 중에 카메라가 움직였거나(따라가기·돌려 보기·단추 줄 높이에 맞춘 확대) 게임 물건 수가 바뀐 경우: 놓아 둔 소품·바닥은 그대로 두고,
+   판 앞을 가리게 된 소품만 스르르 숨기고, 보이는 소품이 하나도 없는 새 쪽을 볼 때만 그쪽에 더 놓음(이미 놓은 것은 안 옮김) */
+function settle(){
+  var m=S.main;if(!m)return;var T=S.T,cam=m.cam,e=m.ren.domElement,B=m.base;
+  if(!B||B.w!==e.width||Math.abs(e.height-B.h)>B.h*.25||(m.floorObj&&!m.floorObj.parent)){layout();return;}   /* 휴대폰 주소창이 접히는 정도의 높이 변화는 그대로 */
+  var a=analyse(T,m.scene,cam,m.ren);m.info=a;m.sig=sig(cam,m.ren);m.nChild=m.scene.children.length;
+  if(!PF.back&&PF.props!==false){
+    var seen=0;
+    m.props.forEach(function(o){
+      var u=o.userData,h=u.h,w=h*.45,p=o.position,q=screenRect(T,cam,new T.Box3(new T.Vector3(p.x-w,p.y,p.z-w),new T.Vector3(p.x+w,p.y+h,p.z+w)),{}),R=a.R,g=.08;
+      var cover=!!q&&p.distanceTo(cam.position)<a.dist*1.02&&q.x0<R.x1-g&&q.x1>R.x0+g&&q.y0<R.y1-g&&q.y1>R.y0+g;
+      u.show=cover?0:1;if(q&&!cover)seen++;
+    });
+    if(!seen&&m.props.length<16)placeProps(a,true);
+  }
+  /* 바닥이 멀어지며 녹는 가운데와 효과가 날리는 자리는, 카메라가 아주 다른 곳으로 갔을 때만 따라감 */
+  if(m.ground){var U=m.ground.userData.U;if(Math.hypot(a.tgt.x-U.uC.value.x,a.tgt.z-U.uC.value.y)>U.uR0.value*.6)U.uC.value.set(a.tgt.x,a.tgt.z);}
+  if(m.fx){var F=m.fx.userData.U;if(F.uC.value.distanceTo(a.tgt)>F.uR.value*.5)F.uC.value.copy(a.tgt);}
+  m.band=flyBand(a);
 }
 /* 탁자 게임이 스스로 놓은 물건(글자 블록·연필·카드 등)이 화면에서 차지하는 칸: 소품이 그 속에 파묻히지 않게 피함. 바닥·종이처럼 납작한 것과 아주 큰 것은 뺌 */
 function ownItems(){
@@ -811,7 +827,7 @@ function ownItems(){
   });
   return out;
 }
-function placeProps(a){
+function placeProps(a,add){
   var m=S.main,T=S.T,cam=m.cam,mk=propMaker(T,S.key),list=[],th=m.th;
   var H=2*a.dist*Math.tan(cam.fov*Math.PI/360)*(PF.back?.085:.13);   /* 소품 키: 화면 높이의 약 13%(판 거리 기준) */
   if(PF.back)H*=1;
@@ -836,8 +852,9 @@ function placeProps(a){
     var dr=Math.min(Math.abs(nx-Math.max(a.R.x0,Math.min(a.R.x1,nx))),1)+Math.min(Math.abs(ny-Math.max(a.R.y0,Math.min(a.R.y1,ny))),1);
     cand.push({p:p,nx:nx,ny:ny,s:r()*.6+(1-Math.min(dr,1))*.8});
   }
+  if(add){maxN=Math.min(maxN,4);cand=cand.filter(function(c){return !m.props.some(function(o){return o.position.distanceTo(c.p)<H*1.5;});});}
   cand.sort(function(x,y){return y.s-x.s;});
-  var picked=[],sg=th.sig||[],LS=1.45,cx=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new T.Vector3(0,1,0);
+  var picked=[],sg=add?[]:(th.sig||[]),LS=1.45,cx=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new T.Vector3(0,1,0);
   /* 테마 대표 요소(화산·오두막·범선 등) 하나는 조금 크게, 판에서 먼 쪽(배경처럼)에 둠: 꼭대기·양옆이 판에 걸리지 않는 자리만 */
   if(sg.length){var best=null,bd=-1;cand.forEach(function(c){var d=c.p.distanceTo(cam.position);if(d>a.dist*2.6)return;var HL=H*LS;if(own.length&&hitOwn(c.p,LS))return;
       var tp=V3.copy(c.p).addScaledVector(up,HL*1.1).project(cam);if(inR(tp.x,tp.y,a.R,mg*.5)||Math.abs(tp.x)>.97||tp.y>.94)return;
@@ -850,7 +867,7 @@ function placeProps(a){
   picked.forEach(function(c,ix){
     var type=bag[Math.floor(r()*bag.length)],big=false;if(ix===0)type=bag[0];
     if(sg.length&&ix<sg.length){type=sg[ix];big=!!c.land&&ix===0;}
-    var o=mk(type),s=H*(big?LS:(.8+r()*.45));o.scale.setScalar(s);o.position.copy(c.p);o.userData.ph=r()*6.28;
+    var o=mk(type),s=H*(big?LS:(.8+r()*.45));o.position.copy(c.p);o.userData.ph=r()*6.28;o.userData.s=s;o.userData.h=s;o.userData.show=1;o.userData.k=RM?1:.02;o.scale.setScalar(s*o.userData.k);   /* 나타나고 숨을 때 스르르 커지고 작아짐 */
     o.rotation.y=sg.indexOf(type)>=0?Math.atan2(cam.position.x-c.p.x,cam.position.z-c.p.z)+(r()-.5)*.5:r()*6.28;   /* 대표 요소는 앞모습이 보이게 */
     m.D.add(o);m.props.push(o);
   });
@@ -948,13 +965,17 @@ function update(now){
       else if(q.t==="smoke"){var u=(ta*q.sp+q.off+ph)%1;o.position.set(q.x+u*q.dx,q.y+u*q.h,q.z);o.scale.setScalar(q.s*(.55+u*1.3));o.material.opacity=q.op*Math.sin(u*Math.PI);}}}
   flyUpdate(now,t);
   if(m.fx&&m.th.gust&&!RM){var gp=(t%13)/4,env=gp<1?Math.pow(Math.sin(gp*Math.PI),2):0,dt=Math.min(.1,Math.max(0,t-(m.lastT||t)));m.gu=(m.gu||0)+env*dt*1.6;m.fx.userData.U.uG.value=m.gu;}
-  m.lastT=t;
-  /* 카메라나 화면 크기가 바뀌면 소품 자리를 다시 잡음(잠깐 쉰 뒤) */
-  var s=sig(cam,m.ren);
-  var sway=swayOnly();
-  if(s!==m.sig){if(!sway)m.sigAt=now;m.sig=s;}
-  if(m.sigAt&&now-m.sigAt>350){m.sigAt=0;layout();}
-  if(now-(m.lastCheck||0)>2500){m.lastCheck=now;var c=m.scene.children.length;if(c!==m.nChild){m.nChild=c;layout();}}
+  var pdt=Math.max(0,t-(m.lastT==null?t:m.lastT));m.lastT=t;
+  for(i=0;i<m.props.length;i++){var pu=m.props[i].userData;if(pu.k===pu.show)continue;
+    pu.k=RM?pu.show:pu.show>pu.k?Math.min(1,pu.k+Math.min(.06,pdt)/.45):Math.max(0,pu.k-Math.min(.06,pdt)/.3);m.props[i].visible=pu.k>.01;m.props[i].scale.setScalar(pu.s*Math.max(.01,pu.k*(2-pu.k)));}
+  /* 카메라가 움직였으면 멈춘 뒤에 살핌(settle: 자리는 그대로). 화면이 첫 화면 ↔ 판 ↔ 꾸미기로 바뀌었으면 새로 잡음(layout) */
+  var s=sig(cam,m.ren),vk=viewKey();
+  if(m.vk==null){m.vk=vk;m.t0=now;}
+  if(vk!==m.vk){m.vk=vk;m.vkAt=now;}
+  if(s!==m.sig){m.sigAt=now;m.sig=s;}
+  if(m.vkAt){if(now-m.vkAt>350&&(!m.sigAt||now-m.sigAt>350||now-m.vkAt>1500)){m.vkAt=0;layout();}}
+  else if(m.sigAt&&now-m.sigAt>350){m.sigAt=0;settle();}
+  if(now-(m.lastCheck||0)>2500){m.lastCheck=now;var c=m.scene.children.length;if(c!==m.nChild){m.nChild=c;if(now-m.t0<4000)layout();else settle();}}
   S.stat.upd++;S.stat.updMs+=performance.now()-t0;
 }
 

@@ -40,5 +40,5 @@ module.exports=async(p,K,shot)=>{
   const q0=JSON.parse(JSON.stringify(g));BB.throwIt(q0,{k:'fast',x:.07,y:.76,q:0,lv:1},7);let sd=1;for(;sd<1500;sd++){const r=pv(sd,q0)[1];if(r&&r.live===1&&!r.fl.fly&&r.fl.f===8&&r.fl.t>3.4)break;}
   BB.seedOf=(a,n,k)=>k===2?sd:7;__g3.act({t:'pitch',k:'fast',x:.07,y:.76,q:0,lv:1});adv(.1);let i=0;while(i++<200&&TT<BV.live().arr-.1)adv(1/30);const P=BV.live().pit;__g3.cur.x=P.x;__g3.cur.y=P.y-.02;__g3.act({t:'swing',sw:{dt:.012,x:P.x,y:P.y-.02,pw:1,m:1}});adv(2.6);__g3.runner(1);adv(1.1);});
  const gg=await mid('#bGo'),mm=await mid('#mini');
- await shot(7,{dim:.4,holes:[{el:'#mini',pad:5,round:18},{el:'#bGo',pad:6,round:60},{el:'#bBack',pad:5,round:60}],labels:[[m?195:gg[0]-190,gg[1]-(m?gg[3]/2+190:104),m?'갈 수 있으면 진루, 위험하면 귀루':'갈 수 있으면 진루(↑), 위험하면 귀루(↓)','c'],[m?120:mm[0]+30,mm[1]+(m?-108:118),m?'주자를 누르면 따로 지시':'주자를 누르면 그 주자만 지시해요','t']],...(m?{touch:[[gg[0]+22,gg[1]+34]]}:{cursor:[[gg[0]+18,gg[1]+18,'']]})});
+ await shot(7,{dim:.4,holes:[{el:'#mini',pad:5,round:18},{el:'#bGo',pad:6,round:60},{el:'#bBack',pad:5,round:60}],labels:[[m?195:gg[0]-190,gg[1]-(m?gg[3]/2+190:104),m?'갈 수 있으면 진루, 위험하면 귀루':'갈 수 있으면 진루(↑), 위험하면 귀루(↓)','c'],[m?120:mm[0]+105,mm[1]+(m?-108:118),m?'주자를 누르면 따로 지시':'주자를 누르면 그 주자만 지시해요','t']],...(m?{touch:[[gg[0]+22,gg[1]+34]]}:{cursor:[[gg[0]+18,gg[1]+18,'']]})});
 };
