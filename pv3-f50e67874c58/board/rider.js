@@ -47,12 +47,12 @@ function fixN(root){var done=new Set();root.traverse(function(q){var g=q.geometr
   for(i=0;i<m;i+=3){var a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;A.fromBufferAttribute(p,a);B.fromBufferAttribute(p,b);C.fromBufferAttribute(p,c);B.sub(A);C.sub(A);B.cross(C);[a,b,c].forEach(function(v){var o=acc[key(v)];if(o)o.add(B);});}
   bad.forEach(function(i){var o=acc[key(i)];if(o.lengthSq()>1e-16)o.normalize();else o.set(0,1,0);n.setXYZ(i,o.x,o.y,o.z);});n.needsUpdate=true;});}
 function chrMat(m,U,R){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
-  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s);};return c;}
+  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s,n);};return c;}
 /* 캐릭터만 카툰(12-23): 해 빛을 밝은 면/그늘 면 두 단계로 나누고 반짝임을 줄임. 배경 재질은 그대로 */
 var TOON={on:!/[?&]notoon/.test(location.search),th:.3,sm:.035,lit:.92,sh:.1,spec:.25,ow:.011,oc:"#2a2f45"};
-function toon(s){if(!TOON.on)return;
+function toon(s,n){if(!TOON.on)return;var th=n==='fur'?.261:n==='eye'||n==='nose'?.13:.241,sm=n==='eye'||n==='nose'?.03:.012,sh=n==='eye'||n==='nose'?.55:TOON.sh;   /* 재질마다 그늘 경계: 털·옷은 또렷하게, 눈·코는 그늘을 옅게 */
   s.fragmentShader=s.fragmentShader.replace("vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
-    "vec3 tnD=reflectedLight.directDiffuse;\n#if NUM_DIR_LIGHTS > 0\n{vec3 tnL=directionalLights[0].color*diffuseColor.rgb*RECIPROCAL_PI;float tnK=dot(tnD,vec3(.3,.59,.11))/max(dot(tnL,vec3(.3,.59,.11)),1e-4);tnD=tnL*mix("+TOON.sh.toFixed(3)+","+TOON.lit.toFixed(3)+",smoothstep("+(TOON.th-TOON.sm).toFixed(3)+","+(TOON.th+TOON.sm).toFixed(3)+",tnK));}\n#endif\nvec3 totalDiffuse = tnD + reflectedLight.indirectDiffuse;")
+    "vec3 tnD=reflectedLight.directDiffuse;\n#if NUM_DIR_LIGHTS > 0\n{vec3 tnL=directionalLights[0].color*diffuseColor.rgb*RECIPROCAL_PI;float tnK=dot(tnD,vec3(.3,.59,.11))/max(dot(tnL,vec3(.3,.59,.11)),1e-4);tnD=tnL*mix("+sh.toFixed(3)+","+TOON.lit.toFixed(3)+",smoothstep("+(th-sm).toFixed(3)+","+(th+sm).toFixed(3)+",tnK));}\n#endif\nvec3 totalDiffuse = tnD + reflectedLight.indirectDiffuse;")
    .replace("vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;","vec3 totalSpecular = (reflectedLight.directSpecular + reflectedLight.indirectSpecular)*"+TOON.spec.toFixed(3)+";");}
 /* 외곽선: 같은 뼈대·같은 모양을 뒤집어 살짝 부풀려 한 번 더 그림(저사양에서는 생략) */
 function outline(c,U,R){if(!TOON.on||(window.G3GPU&&G3GPU.soft))return null;var mn=c.material&&c.material.name;if(mn==="eye"||mn==="nose"||c.material.transparent||c.material.alphaTest>0)return null;   /* 눈·코·눈썹 판에는 외곽선을 두르지 않음(어두운 네모로 보임) */
