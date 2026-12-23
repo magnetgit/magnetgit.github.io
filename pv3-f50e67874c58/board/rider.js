@@ -398,15 +398,15 @@ Rider.prototype.act=function(k,st,dt){
   _aq[5].copy(_aq[4]).multiply(_aq[3]).multiply(_aq[4].invert());if(!st.pod)_aq[5].identity();var pc=_av[0].set(0,.80,0);if(!rd){this.turn.quaternion.copy(_aq[5]);this.turn.position.copy(pc).sub(_av[1].copy(pc).applyQuaternion(_aq[5]));this.turn.position.y+=c.up[0];}
   var bd=this.body,dk=c.dk,D=this.deck;bd.rotation.order="YXZ";bd.rotation.set(rd?c.rl*DR:0,Math.PI/2+(rd?c.yb*DR:0),0);bd.position.y=rd?c.lf:st.pod?0:.03;
   this.deck.visible=!st.pod;if(!st.pod){D.rotation.set(0,0,0);D.position.set(0,0,0);if(rd){D.rotation.set(dk[0]*DR,dk[1]*DR,dk[2]*DR,"ZXY");D.position.set(dk[3],dk[4],dk[5]);}}D.updateMatrix();
-  this.body.updateWorldMatrix(true,true);
-  for(i=0;i<2;i++){var s=i?"R":"L",x=i?-1:1,f=c["f"+s],p=_av[2],q=_av[3];q.set(FX[i]*w+f[0]*x,fy+f[1]*(L/.63),-.012+f[2]*(L/.63));if(rd)q.applyMatrix4(D.matrix);p.set(x*(st.pod?.28:.42),.05,1);limb(this,"thi"+s,"shi"+s,"foo"+s,q,p,1.12);
+  this.body.updateWorldMatrix(true,true);if(rd&&c.hold)this.reach(c,L,dt);
+  for(i=0;i<2;i++){var s=i?"R":"L",x=i?-1:1,f=c["f"+s],p=_av[2],q=_av[3];q.set(FX[i]*w+f[0]*x,fy+f[1]*(L/.63),-.012+f[2]*(L/.63));if(rd)q.applyMatrix4(D.matrix);p.set(x*(st.pod?.28:.42),.05,1);if(rd&&A.rs.trk&&A.rs.trk[0]>.01){var kw=Math.min(1,A.rs.trk[0]),kd=_av[4].copy(r["thi"+s]).applyQuaternion(H.quaternion).add(H.position).sub(q).negate().normalize();p.lerp(_av[5].set(x*.42,Math.max(.05,kd.z),Math.max(.12,-kd.y)),kw);}limb(this,"thi"+s,"shi"+s,"foo"+s,q,p,1.12);
     var pb=B["shi"+s];pb.updateWorldMatrix(true,false);_m.copy(this.body.matrixWorld).invert().multiply(pb.matrixWorld);_iv.setFromRotationMatrix(_m).invert();if(rd)_iv.multiply(D.quaternion);B["foo"+s].quaternion.copy(_iv).multiply(qe(0,f[3],st.pod?x*14:(i?-7:9),0));}
   /* 팔: 어깨에서 방향·높이·뻗음으로. 방향으로 섞으므로 손이 저절로 호를 그림 */
   _m.copy(this.body.matrixWorld).invert().multiply(B.chest.matrixWorld);_aq[6].setFromRotationMatrix(_m);
   for(i=0;i<2;i++){s=i?"R":"L";x=i?-1:1;var a=c["a"+s],W=c["w"+s];if(a[1]>0){a[0]+=(S.az||0)*Math.min(1,a[1]/40);a[1]*=S.ae||1;}var az=a[0]*DR,el=a[1]*DR,le=(r["far"+s].length()+r["han"+s].length())*a[2],S0=_av[4].copy(r["uar"+s]).applyMatrix4(_m);
     var d=_av[5].set(x*Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));p=_av[2].set(x*(.55+.3*Math.max(0,a[1]/90)),-1,-.55);p.lerp(_av[6].set(x*.4,-.1,-1),Math.max(0,Math.min(1,(-a[1]-25)/40)));p.lerp(_av[6].set(x,.15,-.45),a[3]/100);   /* 내린 팔은 팔꿈치가 뒤로, a[3] 이면 옆으로(허리 손) */
    p.applyQuaternion(_aq[6]);d.applyQuaternion(_aq[6]);
-    q=_av[3].copy(S0).addScaledVector(d,le);if(PZ&&PZ[2]>.1)q.x+=x*PZ[2]*.35*Math.max(0,1-Math.abs(a[1]+90)/60);limb(this,"uar"+s,"far"+s,"han"+s,q,p,1);
+    q=_av[3].copy(S0).addScaledVector(d,le);if(PZ&&PZ[2]>.1)q.x+=x*PZ[2]*.35*Math.max(0,1-Math.abs(a[1]+90)/60);var hw=rd&&c.hold?c.hold[i]:0;if(hw>.02){var gq=_av[6].fromArray(c.gp[i]).applyMatrix4(D.matrix),gl=_av[5].copy(S0).sub(gq);gq.addScaledVector(gl.normalize(),.075*(L/.63));handArc(S0,q,gq,hw);}limb(this,"uar"+s,"far"+s,"han"+s,q,p,1+.18*hw);
     /* 비틂은 아래팔과 손이 나눠 가짐 */
     var ax=_av[6].copy(r["han"+s]).normalize();B["far"+s].quaternion.multiply(_aq[7].setFromAxisAngle(ax,x*W[2]*.5*DR));B["han"+s].quaternion.setFromAxisAngle(ax,x*W[2]*.5*DR).multiply(qe(0,0,x*W[1],-x*W[0]));}
   /* 꼬리·귀: 연기 + 몸의 움직임을 뒤늦게 따라오는 용수철 */
@@ -435,7 +435,7 @@ Rider.prototype.mixFrom=function(){var o={t:0,q:{},p:{}},n;for(n in this.b){if(n
 /* ───── 달리는 자세(12-24): 상태(빠르기·날 세움·웅크림·공중 시간)를 용수철로 따라가 자세를 섞음. 물리·판정 값은 읽기만 함 ─────
    날을 세우면 발끝 쪽 돌기는 골반을 앞으로 밀고, 뒤꿈치 쪽 돌기는 앉음. 날이 바뀌는 순간 몸이 떴다가 다시 눌림. 눈 → 고개 → 어깨 → 골반 순서로 따라감 */
 ACT.ride={T:1e9,k:{}};
-function rideOK(R,st){return !!R.p2&&(st.md==="gnd"||st.md==="air"||st.md==="rail")&&!st.gr&&!(st.sg>0&&st.sg<1)&&!st.cm&&!st.idle&&!st.pod&&!st.sink&&!st.win&&!/[?&]noact/.test(location.search);}
+function rideOK(R,st){return !!R.p2&&(st.md==="gnd"||st.md==="air"||st.md==="rail")&&!st.idle&&!st.pod&&!st.sink&&!st.win&&!/[?&]noact/.test(location.search);}
 /* 자세 표: 덧셈으로 섞임. hp m, 나머지 °. fa ba 앞손·뒷손 [방향, 높이, 뻗음, 팔꿈치] */
 var RP={
  base:{hp:[0,0,-.012],hr:[4,12,0],sp:[5,15,0],ch:[2,16,0],hd:[3,80,0],fa:[60,-36,.86,10],ba:[74,-42,.80,12]},
@@ -507,7 +507,7 @@ Rider.prototype.rideK=function(c,st,dt,A){
   c.er[0]=16*spd+cl(-vy*(air?3.2:0),-20,14)*-1*0+(air?(vy>0?14:-14*rc):0)+10*up+cl(cv*2.2,-14,18);c.er[1]=2+4*spd;
   /* 시선: 고개보다 먼저 */
   c.ey[0]=cl(-(e0-eu)*1.6,-1,1)*(1-bk);c.ey[1]=cl((air?(vy>1?.25:-.5*rc):0)-.15*ch,-1,1);
-  var rl_=this.railK(c,st,dt,A,fv,f);
+  var rl_=this.railK(c,st,dt,A,fv,f),tw=this.trick(c,st,dt,A);
   /* 표정 */
   var F={},cool=this.ch==="leopard",big=this.ch==="husky"||this.ch==="panda"||this.ch==="rabbit";
   F.soft=.35*(1-spd*.6);F.browDown=cl(.30*spd+.6*ch+.5*up+.55*Math.abs(e)*spd+.7*bk,0,1);F.smile=cl(.45-.4*ch,0,1);
@@ -517,6 +517,7 @@ Rider.prototype.rideK=function(c,st,dt,A){
   if(bo>.3){F.browDown=.8*bo;if(cool)F.smirk=bo;else F.laugh=bo*.55;F.smile=0;}
   if(wob>.15){F.oh=.8*wob;F.wide=.6*wob;F.browUp=wob;F.laugh=F.smirk=F.browDown=0;F.effort=.2;}
   if(rl_>.02&&A.rk)railF(F,A.rk,this.ch);
+  if(tw>.02&&A.tc){for(n in F)F[n]*=1-Math.min(1,tw);for(n in A.tc){var tv=A.tc[n]*Math.min(1,tw),tn=n;if(cool&&n==="laugh"){tn="smirk";}if(cool&&n==="eyeSmile"){tn="half";tv*=.6;}F[tn]=Math.max(F[tn]||0,tv);}}
   /* 반응: 부딪힘, 어질어질, 잘 내려섬 */
   if(rk==="bump"&&rt<.55){var b1=Math.sin(Math.PI*Math.min(1,rt/.55)),b2=sm(0,.07,rt)*Math.exp(-rt*6);c.ch[0]-=20*b2;c.hd[0]+=16*b1;c.aL[0]+=(24-c.aL[0])*b1;c.aR[0]+=(24-c.aR[0])*b1;c.aL[1]+=(6-c.aL[1])*b1;c.aR[1]+=(6-c.aR[1])*b1;c.aL[2]+=(.6-c.aL[2])*b1;c.aR[2]+=(.6-c.aR[2])*b1;c.hp[2]-=.05*b1;F={hurt:b1};}
   else if(rk==="dizzy"&&rt<1.3){var d1=(1-sm(.7,1.3,rt));c.hd[2]+=15*d1*Math.sin(rt*7.5);c.hd[0]+=9*d1*Math.cos(rt*7.5);c.sp[2]+=6*d1*Math.sin(rt*7.5-.7);var h=f>0?c.aR:c.aL;h[0]+=(34-h[0])*d1;h[1]+=(52-h[1])*d1;h[2]+=(.55-h[2])*d1;F={dizzy:d1};}
@@ -551,6 +552,90 @@ function fl_up(v,d){return Math.abs(v)>.75||d>.1?260:60;}
 /* 균형 표정: 집중 → 놀람 → 안도 */
 function railF(F,q,ch){var o=q.on,cool=ch==="leopard",n;for(n in F)F[n]*=1-o;F.browDown=(.35+.35*q.ab)*(1-q.dg)*o*(1-q.rel);F.soft=.2*o;F.smile=(.35*(1-q.ab))*o*(1-q.rel);F.effort=.35*q.ab*(1-q.dg)*o*(1-q.rel);
   F.wide=q.dg*(cool?.5:.9)*o;F.browUp=q.dg*o;F.oh=q.dg*(cool?.25:.85)*o;if(q.rel>.02){if(cool)F.smirk=q.rel*o;else{F.eyeSmile=q.rel*.8*o;F.laugh=q.rel*.45*o;}F.browSad=q.rel*.45*o;}}
+/* ───── 공중 기술 자세(12-24): 그랩 g1~g6, 조합 c1~c12, 특기 s_동물. 앞발이 왼발일 때 기준이고 뒤로 탈 때는 좌우를 뒤집음 ─────
+   dk 보드 [날 세움, 비틈, 앞코 들림°, 위, 앞 m] · g 손이 잡는 보드 위 자리 {L,R} · rb 몸 전체 [젖힘, 돌림]° · fc 표정 · 나머지는 연기 표와 같음. 여러 장이면 [진행, 자세] 사이를 섞음 */
+var TK={
+g1:{hp:[.03,-.09,-.04],hr:[20,6,-10],sp:[26,8,-12],ch:[14,8,-8],hd:[14,52,-6],aR:[78,62,.98,0],dk:[4,0,30,.20,-.02],g:{L:[.62,.09,.05]},fc:{smirk:.8,browDown:.4}},
+g2:{hp:[.02,-.10,-.07],hr:[22,-2,2],sp:[22,-8,4],ch:[14,-14,5],hd:[4,58,8],aR:[84,52,1,0],dk:[10,-16,6,.27,.02],g:{L:[.06,.03,.14]},rb:[0,-10],fc:{browDown:.5,smirk:.9}},
+g3:{hp:[0,-.03,.06],hr:[2,8,-3],sp:[-6,8,-7],ch:[-12,8,-7],hd:[-16,66,-4],aR:[70,72,1,0],aL:[40,-80,1,0],dk:[46,-6,6,.26,-.16],g:{L:[.12,.03,.14]},rb:[-6,6],fc:{browUp:.7,laugh:.7}},
+g4:{hp:[.02,-.11,-.02],hr:[14,16,0],sp:[14,16,-10],ch:[4,18,-10],hd:[2,78,-6],aR:[92,34,1,0],dk:[-24,14,8,.24,.06],g:{L:[.04,.03,-.14]},rb:[8,14],fc:{soft:.4,smirk:1}},
+g5:{hp:[-.02,-.12,-.07],hr:[24,14,-2],sp:[22,16,-8],ch:[12,16,-8],hd:[2,78,-6],aL:[78,22,1,0],dk:[12,12,-4,.26,.02],g:{R:[-.05,.03,.14]},fc:{browDown:.6,smile:.8}},
+g6:{hp:[-.04,-.09,-.03],hr:[14,14,12],sp:[18,14,14],ch:[8,14,10],hd:[2,80,4],aL:[82,58,1,0],dk:[-4,0,-30,.20,-.02],g:{R:[-.62,.09,.03]},rb:[0,10],fc:{laugh:.6,browUp:.5}},
+/* 로켓: 앞코를 두 손으로 잡고 뒷다리를 쭉 */
+c1:{hp:[-.05,-.03,-.03],hr:[14,34,8],sp:[20,18,2],ch:[14,14,0],hd:[-10,84,0],dk:[0,0,26,.17,0],g:{L:[.58,.09,.10],R:[.56,.09,-.08]},fc:{effort:.35,browDown:.8}},
+/* 프로펠러: 팔을 끝까지 펴 비스듬한 날개 */
+c2:[[.0,{hr:[8,-22,0],sp:[8,-20,0],ch:[4,-18,0],aL:[20,6,.9,0],aR:[120,-6,.9,0]}],[.16,{hp:[0,-.05,-.02],hr:[8,0,0],sp:[2,0,9],ch:[-6,0,9],aL:[88,20,1,0],aR:[88,-14,1,0],dk:[4,0,0,.19,0],fc:{laugh:.7,wide:.3}}],[.84,{hp:[0,-.05,-.02],hr:[8,0,0],sp:[2,0,-9],ch:[-6,0,-9],aL:[88,-14,1,0],aR:[88,20,1,0],dk:[4,0,0,.19,0],fc:{laugh:.7,wide:.3}}]],
+/* 별똥별: 한 팔은 앞으로 뻗고 한 팔은 몸 옆, 온몸을 길게 */
+c3:{hp:[0,.05,.02],hr:[-8,0,0],sp:[-12,4,0],ch:[-14,6,0],hd:[-28,24,0],aL:[14,84,1,0],aR:[96,-66,1,0],dk:[34,0,0,-.01,-.05],fc:{browDown:.5,smile:1}},
+/* 동그랗게: 두 손으로 보드 날을 안고 턱을 당김 */
+c4:[[0,{sp:[-6,0,0],aL:[50,60,1,0],aR:[50,60,1,0],fc:{wide:.5}}],[.14,{hp:[0,-.12,-.09],hr:[34,0,0],sp:[36,0,0],ch:[22,0,0],hd:[70,0,0],dk:[14,0,0,.34,.03],g:{L:[.16,.03,.13],R:[-.16,.03,.13]},fc:{blink:1,effort:.5}}],[.86,{hp:[0,-.12,-.09],hr:[34,0,0],sp:[36,0,0],ch:[22,0,0],hd:[66,20,0],dk:[14,0,0,.34,.03],g:{L:[.16,.03,.13],R:[-.16,.03,.13]},fc:{blink:.6,effort:.3}}]],
+/* 만세: 무릎을 당기며 두 팔과 가슴을 엶 */
+c5:[[0,{hp:[0,-.03,0],sp:[12,0,0],ch:[8,0,0],hd:[10,40,0],aL:[30,-50,.7,0],aR:[30,-50,.7,0]}],[.28,{hp:[0,-.03,0],hr:[-2,0,0],sp:[-10,0,-3],ch:[-16,0,-3],hd:[-22,26,6],aL:[72,66,1,0],aR:[72,72,1,0],wL:[-14,0,-70],wR:[-14,0,-70],dk:[8,0,4,.30,-.05],fc:{laugh:1,browUp:.9}}],[.7,{hp:[0,-.03,0],hr:[-2,0,0],sp:[-10,0,4],ch:[-16,0,4],hd:[-22,26,-7],aL:[72,74,1,0],aR:[72,64,1,0],wL:[-14,0,-70],wR:[-14,0,-70],dk:[8,0,-4,.30,-.05],fc:{laugh:1,browUp:.9,eyeSmile:1}}]],
+/* 회오리: 한 팔은 하늘, 한 팔은 가슴에 감음 */
+c6:{hp:[0,.0,0],hr:[2,12,0],sp:[-2,20,-6],ch:[-6,22,-6],hd:[-8,40,-8],aL:[50,82,1,0],aR:[14,-20,.52,40],dk:[10,-10,0,.10,-.02],fc:{half:.4,smile:1}},
+/* 구름 침대: 머리 뒤에 두 손, 한쪽 무릎만 접고 느긋하게 */
+c7:{hp:[0,-.02,.02],hr:[-6,0,0],sp:[4,0,0],ch:[6,0,0],hd:[16,8,8],aL:[118,58,.50,100],aR:[118,58,.50,100],dk:[-8,8,12,.07,.10],fc:{eyeSmile:1,smile:1,soft:.6}},
+/* 물구나무: 두 팔로 하늘을 짚듯 버팀 */
+c8:[[0,{sp:[16,0,0],ch:[10,0,0],aL:[30,-30,.8,0],aR:[30,-30,.8,0]}],[.28,{hp:[0,.05,0],hr:[-2,0,0],sp:[-6,0,2],ch:[-8,0,2],hd:[-40,10,0],aL:[34,84,1,0],aR:[34,84,1,0],wL:[-60,0,0],wR:[-60,0,0],dk:[-4,0,3,-.01,0],fc:{effort:.8,browDown:.5}}],[.5,{hp:[0,.05,0],hr:[2,0,3],sp:[-6,0,-5],ch:[-8,0,-4],hd:[-40,-6,0],aL:[34,84,1,0],aR:[34,84,1,0],wL:[-60,0,0],wR:[-60,0,0],dk:[6,8,-4,.03,0],fc:{oh:.6,browUp:.8}}],[.72,{hp:[0,.05,0],hr:[-2,0,0],sp:[-6,0,2],ch:[-8,0,2],hd:[-40,10,0],aL:[34,84,1,0],aR:[34,84,1,0],wL:[-60,0,0],wR:[-60,0,0],dk:[-4,0,3,-.01,0],fc:{laugh:.7}}]],
+/* 독수리: 가슴을 젖히고 날개를 크게 두 번 */
+c9:[[0,{hp:[0,-.06,-.04],sp:[20,0,0],ch:[14,0,0],hd:[10,40,0],aL:[24,-30,.7,0],aR:[24,-30,.7,0]}],[.22,{hp:[0,.03,.04],hr:[-12,0,0],sp:[-16,0,0],ch:[-18,0,0],hd:[-30,16,0],aL:[96,34,1,0],aR:[96,34,1,0],wL:[-20,0,0],wR:[-20,0,0],dk:[30,0,0,.10,-.12],fc:{smile:1,browUp:.5}}],[.45,{hp:[0,.05,.04],hr:[-12,0,0],sp:[-16,0,0],ch:[-20,0,0],hd:[-30,16,0],aL:[92,-10,1,0],aR:[92,-10,1,0],wL:[18,0,0],wR:[18,0,0],dk:[34,0,0,.12,-.14],fc:{laugh:.6,browUp:.7}}],[.72,{hp:[0,.03,.04],hr:[-12,0,0],sp:[-16,0,0],ch:[-18,0,0],hd:[-28,20,0],aL:[96,40,1,0],aR:[96,40,1,0],wL:[-20,0,0],wR:[-20,0,0],dk:[26,0,0,.10,-.10],fc:{laugh:.9,browUp:.7}}]],
+/* 팽이: 웅크려 빨라졌다가 펴고, 다시 웅크림 */
+c10:[[0,{hr:[10,-20,0],sp:[10,-20,0],ch:[4,-20,0],aL:[20,0,.95,0],aR:[126,0,.95,0]}],[.2,{hp:[0,-.12,-.06],hr:[20,0,0],sp:[22,0,0],ch:[12,0,0],hd:[8,40,0],aL:[12,-26,.46,30],aR:[8,-14,.46,30],dk:[6,0,0,.28,0],fc:{effort:.6,browDown:.6}}],[.5,{hp:[0,.04,0],hr:[-2,0,0],sp:[-6,0,0],ch:[-8,0,0],hd:[-8,40,0],aL:[60,80,1,0],aR:[60,80,1,0],dk:[0,0,0,.03,0],fc:{laugh:.8,wide:.4}}],[.8,{hp:[0,-.12,-.06],hr:[20,0,0],sp:[22,0,0],ch:[12,0,0],hd:[8,40,0],aL:[12,-26,.46,30],aR:[8,-14,.46,30],dk:[6,0,0,.28,0],fc:{effort:.6,browDown:.6}}]],
+/* 꽈배기: 한 팔 위 한 팔 아래로 감아 쥐었다가 반대로 */
+c11:[[0,{sp:[12,-14,0],ch:[6,-14,0],aL:[40,-50,.7,0],aR:[100,40,.9,0]}],[.22,{hp:[0,-.06,-.03],hr:[12,14,0],sp:[8,20,-6],ch:[2,20,-6],hd:[-4,60,-6],aL:[40,78,.98,0],aR:[20,-34,.56,30],dk:[10,-12,8,.20,0],fc:{browDown:.5,effort:.4}}],[.62,{hp:[0,-.06,-.03],hr:[12,-8,0],sp:[8,-16,6],ch:[2,-16,6],hd:[-4,30,6],aL:[20,-34,.56,30],aR:[40,78,.98,0],dk:[10,12,-8,.20,0],fc:{browDown:.4,smile:1}}],[.84,{hp:[0,-.04,-.02],hr:[8,8,0],sp:[4,8,0],ch:[-4,8,0],hd:[0,60,0],aL:[84,30,1,0],aR:[84,30,1,0],dk:[4,0,0,.16,0],fc:{laugh:.7}}]],
+/* 눈사태: 동그랗게 구르다 마지막에 활짝 */
+c12:[[0,{sp:[-8,0,0],ch:[-6,0,0],aL:[50,70,1,0],aR:[50,70,1,0],fc:{wide:.6}}],[.10,{hp:[0,-.12,-.09],hr:[34,0,0],sp:[36,0,0],ch:[22,0,0],hd:[70,0,0],dk:[14,0,0,.34,.03],g:{L:[.16,.03,.13],R:[-.16,.03,.13]},fc:{blink:1,effort:.6}}],[.76,{hp:[0,-.12,-.09],hr:[34,0,0],sp:[36,0,0],ch:[22,0,0],hd:[70,0,0],dk:[14,0,0,.34,.03],g:{L:[.16,.03,.13],R:[-.16,.03,.13]},fc:{blink:1,effort:.6}}],[.86,{hp:[0,.03,.02],hr:[-6,0,0],sp:[-10,0,0],ch:[-14,0,0],hd:[-14,30,0],aL:[84,46,1,0],aR:[84,46,1,0],dk:[4,0,0,.04,0],fc:{laugh:1,browUp:.9}}]],
+/* 특기 */
+s_fox:{hp:[0,.02,0],hr:[0,8,0],sp:[-2,10,0],ch:[-4,8,0],hd:[-4,40,0],aL:[16,-22,.50,25],aR:[10,-12,.50,25],dk:[4,0,0,.10,0],fc:{half:.3,smirk:1}},
+s_bear:{hp:[0,-.03,-.10],hr:[-24,0,0],sp:[-2,0,0],ch:[4,0,0],hd:[-2,20,8],aL:[118,58,.52,100],aR:[118,58,.52,100],dk:[-64,0,0,.34,.24],fc:{eyeSmile:1,smile:1}},
+s_rabbit:[[0,{sp:[14,-10,0],aL:[30,-40,.7,0],aR:[30,-40,.7,0]}],[.2,{hp:[0,-.03,-.04],hr:[-6,20,0],sp:[-6,14,-6],ch:[-8,10,-6],hd:[-6,40,8],aL:[74,66,1,0],aR:[92,20,1,0],dk:[-30,34,6,.24,.16],fc:{laugh:1,browUp:.7}}],[.5,{hp:[0,-.03,-.04],hr:[-6,-20,0],sp:[-6,-14,6],ch:[-8,-10,6],hd:[-6,20,-8],aL:[92,20,1,0],aR:[74,66,1,0],dk:[-30,-34,-6,.24,.16],fc:{laugh:1,browUp:.7}}],[.8,{hp:[0,-.03,-.04],hr:[-6,16,0],sp:[-6,10,-4],ch:[-8,8,-4],hd:[-6,40,6],aL:[74,66,1,0],aR:[84,40,1,0],dk:[-24,24,4,.22,.12],fc:{eyeSmile:1,laugh:1}}]],
+s_panda:{hp:[0,.0,.02],hr:[-8,0,0],sp:[-8,0,0],ch:[-12,0,0],hd:[-20,14,0],aL:[50,74,1,0],aR:[50,74,1,0],wL:[-10,0,-70],wR:[-10,0,-70],dk:[14,0,0,.16,-.08],fc:{laugh:1,browUp:1}},
+s_leopard:{hp:[0,.02,.05],hr:[-10,10,0],sp:[-14,16,-4],ch:[-16,14,-4],hd:[-28,36,-8],aL:[40,82,1,0],aR:[96,-30,1,0],dk:[44,0,6,.18,-.18],fc:{half:.5,smirk:1}},
+s_husky:{hp:[0,.02,.03],hr:[-6,0,0],sp:[-8,0,0],ch:[-11,0,0],hd:[-30,20,0],aL:[110,-14,1,0],aR:[110,-14,1,0],dk:[20,0,0,.14,-.10],fc:{oh:1,blink:.8,browUp:1}}
+};
+var TB={hp:3,hr:3,sp:3,ch:3,hd:3,aL:4,aR:4,wL:3,wR:3,dk:5,rb:2};
+function tkAt(k,p){var a=TK[k];if(!a)return null;if(!Array.isArray(a))return [a,a,0];var i=0;while(i<a.length-1&&p>a[i+1][0])i++;if(i===a.length-1)return [a[i][1],a[i][1],0];if(p<a[0][0])p=a[0][0];var u=(p-a[i][0])/(a[i+1][0]-a[i][0]);return [a[i][1],a[i+1][1],u*u*(3-2*u)];}
+/* 달리는 자세 위에 기술 자세를 얹음. 값마다 부드럽게 따라가므로 기술을 바꾸거나 놓아도 이어짐 */
+Rider.prototype.trick=function(c,st,dt,A){
+  var sg=st.sg>0&&st.sg<1?st.sg:0,k=st.gr?"g"+st.gr:sg?"s_"+this.ch:st.cm?"c"+st.cm:"",p=sg||(st.cm?st.ct||0:0),n,j,t=this.t,T=A.T||(A.T={}),me=this;
+  if(k&&k!==A.tk){if(!(A.rs.trk&&A.rs.trk[0]>.05)){A.T=T={};}A.tf=A.f>=0?1:-1;A.tt=0;A.tk=k;}if(k)A.tt+=dt;
+  var on=k&&(st.gr||p<.86)?1:0,w=sprg(A,"trk",on,on?(st.gr?210:260):150,on?25:23,dt),q=k?1-Math.exp(-dt*15):0;c.hold=[0,0];c.gp=[null,null];if(!A.tk||w<.004&&!on){if(!on)A.T={};return 0;}w=Math.max(0,Math.min(1.06,w));
+  var P=k?tkAt(k,p):null,f=A.tf,G=A.G||(A.G={L:[0,0,0,0],R:[0,0,0,0]});
+  if(P){var a=P[0],b=P[1],u=P[2],pk=st.gr?.80+.20*Math.min(1,A.tt/.45):1;
+    for(n in TB){var x=a[n],y=b[n];if(!x&&!y)continue;x=x||y;y=y||x;var v=T[n]||(T[n]=[]);for(j=0;j<TB[n];j++){var z=x[j]+(y[j]-x[j])*u;if(n==="dk"||n==="rb")z*=pk;v[j]=v[j]==null?z:v[j]+(z-v[j])*q;}}
+    ["L","R"].forEach(function(s){var x=a.g&&a.g[s],y=b.g&&b.g[s],h=(x?1-u:0)+(y?u:0),o=y||x,g=G[s];if(o){g[0]=o[0];g[1]=o[1];g[2]=o[2];}g[3]+=((o?h:0)-g[3])*(1-Math.exp(-dt*14));});
+    A.tc={};for(n in (a.fc||{}))A.tc[n]=(1-u)*a.fc[n];for(n in (b.fc||{}))A.tc[n]=(A.tc[n]||0)+u*b.fc[n];}
+  else{G.L[3]*=Math.exp(-dt*8);G.R[3]*=Math.exp(-dt*8);}
+  /* 숨 쉬듯 조금씩 움직임 */
+  var fl=Math.sin(t*3.4),f2=Math.sin(t*2.3+1);
+  for(n in T){var m=n,v=T[n],o=v.slice();if(f<0&&(n==="aL"||n==="aR"||n==="wL"||n==="wR"))m=n[0]+(n[1]==="L"?"R":"L");
+    if(n==="dk"){o[0]+=fl*2.2;o[2]+=f2*2;if(f<0){o[1]=-o[1];o[2]=-o[2];}var d=[o[0],o[1],o[2],0,o[3],o[4]];for(j=0;j<6;j++)c.dk[j]+=(d[j]-c.dk[j])*w;continue;}
+    if(n==="rb"){c.rl+=(o[0]-c.rl)*w;c.yb+=(o[1]*f-c.yb)*w;continue;}
+    if(f<0){if(n==="hr"||n==="sp"||n==="ch"||n==="hd"){o[1]=-o[1];o[2]=-o[2];}if(n==="hp")o[0]=-o[0];}
+    if(n==="aL"||n==="aR"){o[1]+=(n==="aL"?fl:f2)*3;}
+    for(j=0;j<o.length;j++)c[m][j]+=(o[j]-c[m][j])*w;}
+  for(j=0;j<2;j++){var g=G[(j?-f:f)>0?"L":"R"];c.hold[j]=g[3]*Math.min(1,w);c.gp[j]=[g[0]*f,g[1],g[2]];}
+  return w;
+};
+/* 손을 어깨 둘레로 호를 그리며 옮김. 똑바로 옮기면 어깨 가까이를 지나며 팔꿈치가 튐 */
+var _h1,_h2,_hq;
+function handArc(S,q,g,k){if(!_h1){_h1=new V3();_h2=new V3();_hq=new Qn();}k=k>1?1:k;k=k*k*(3-2*k);_h1.copy(q).sub(S);_h2.copy(g).sub(S);var a=_h1.length(),b=_h2.length();if(a<.01||b<.01){q.lerp(g,k);return;}_h1.divideScalar(a);_h2.divideScalar(b);_hq.setFromUnitVectors(_h1,_h2);_q.identity().slerp(_hq,k);q.copy(S).addScaledVector(_h1.applyQuaternion(_q),a+(b-a)*k);}
+/* 손이 보드에 닿도록: 1) 허리를 굽힘 2) 보드를 당김 3) 발이 골반에 너무 붙으면 보드를 내림 */
+var _r0=null;
+Rider.prototype.reach=function(c,L,dt){
+  tmp();if(!_r0)_r0=[new Qn(),new Qn(),new Qn(),new V3(),new V3()];var A=this.ac,B=this.b,D=this.deck,r=this.r,H=B.hips,i,k,Z=A.rz||(A.rz={b:0,d:new V3()}),on=c.hold[0]>.02||c.hold[1]>.02,sum=0,
+  cap=function(){var i,mx=0;for(i=0;i<2;i++){var u=i?"thiR":"thiL",h=_c.copy(r[u]).applyQuaternion(H.quaternion).add(H.position),g=_d.set(FX[i],.128,-.012).applyMatrix4(D.matrix);mx=Math.max(mx,g.y-(h.y-.50*L));}if(mx>0){D.position.y-=mx;D.updateMatrix();}},
+  bend=function(b){H.quaternion.multiply(_q.setFromAxisAngle(_a.set(1,0,0),b*.5));B.spine.quaternion.multiply(_q.setFromAxisAngle(_a.set(1,0,0),b*.5));B.head.quaternion.premultiply(_q.setFromAxisAngle(_a.set(1,0,0),-b));};
+  _r0[0].copy(H.quaternion);_r0[1].copy(B.spine.quaternion);_r0[2].copy(B.head.quaternion);_r0[3].copy(D.position);
+  if(on)for(k=0;k<3;k++){this.body.updateWorldMatrix(true,true);_m.copy(this.body.matrixWorld).invert().multiply(B.chest.matrixWorld);var de=0;
+    for(i=0;i<2;i++)if(c.hold[i]>.02){var s=i?"R":"L",sh=_a.copy(r["uar"+s]).applyMatrix4(_m),pt=_b.fromArray(c.gp[i]).applyMatrix4(D.matrix),rc=(r["far"+s].length()+r["han"+s].length())*1.0+.07*(L/.63);sh.sub(pt);var d=sh.length();
+      if(d>rc){de=Math.max(de,(d-rc)*c.hold[i]);D.position.addScaledVector(sh,Math.min(.10,(d-rc)*.45)/d*c.hold[i]);}}
+    D.updateMatrix();var b=Math.min(.22,de*1.5);sum+=b;bend(b);}
+  /* 구한 값을 바로 쓰지 않고 시간에 따라 부드럽게 따라감: 한 장 사이에 다리가 튀지 않음 */
+  _r0[4].copy(D.position).sub(_r0[3]);var q=1-Math.exp(-dt*16);Z.b+=(sum-Z.b)*q;Z.d.lerp(_r0[4],q);
+  H.quaternion.copy(_r0[0]);B.spine.quaternion.copy(_r0[1]);B.head.quaternion.copy(_r0[2]);D.position.copy(_r0[3]).add(Z.d);D.updateMatrix();if(Z.b>.0005)bend(Z.b);cap();
+  this.body.updateWorldMatrix(true,true);
+};
 Rider.prototype.pose=function(st,dt){
   var an=actName(this,st)||(rideOK(this,st)?"ride":""),dA=Math.min(.05,dt);if(an){if(!this.acOn&&this.psd)this.mixFrom();this.t+=dA;this.act(an,st,dA);this.acOn=1;this.mixIn(dA);return;}this.psd=1;if(this.acOn){this.acOn=0;this.mixFrom();this.body.rotation.set(0,Math.PI/2,0);this.body.position.y=0;this.ac.k0="";(this.mm||[]).forEach(function(q){var d=q.morphTargetDictionary,n;for(n in d)if(n!=="hat")q.morphTargetInfluences[d[n]]=0;});}
   dt=Math.min(.05,dt);this.t+=dt;var B=this.b,r=this.r,s=this.sm,t=this.t,q=1-Math.exp(-dt*11),qf=1-Math.exp(-dt*18),air=st.md==="air",rail=st.md==="rail",cr=st.md==="crash",G=st.gr?GP[st.gr]:null,sg=st.sg>0&&st.sg<1?st.sg:0,e=st.edge||0,w=st.wob>0?Math.sin(t*22)*st.wob:0;
@@ -675,10 +760,11 @@ Rider.prototype.comboPose=function(id,p){
   H.rotation.x+=c[2]*k*o;B.spine.rotation.x+=c[3]*k*o;B.chest.rotation.x+=c[4]*k*o;B.head.rotation.x+=c[5]*k*o;H.position.y-=c[6]*k*o;
   this.sa=a;
 };
-Rider.prototype.combo=function(id,p){var e=p*p*(3-2*p),b=Math.sin(p*Math.PI),PI=Math.PI,h=p<.3?p/.3:p>.7?(1-p)/.3:1;h=h*h*(3-2*h);
-  switch(id){case 1:return [-.95*b,0,0];case 2:return [.3*b,e*4*PI,0];case 3:return [1.15*b,0,e*2*PI];case 4:return [e*6*PI,0,0];
-    case 5:return [-.2*b,0,0];case 6:return [.6*b,e*2*PI,e*2*PI];case 7:return [-1.35*h,0,0];case 8:return [p<.5?PI*h:2*PI-PI*h,0,0];
-    case 9:return [-e*2*PI,0,0];case 10:return [0,e*8*PI,.2*b];case 11:return [e*2*PI,0,e*4*PI];default:return [Math.min(1,p/.8)*10*PI,0,0];}};
+Rider.prototype.combo=function(id,p){var o=this.combo_(id,p);if(this.p2&&this.ac&&this.ac.tf<0)o[0]=-o[0];return o;};
+Rider.prototype.combo_=function(id,p){var e=p*p*(3-2*p),b=Math.sin(p*Math.PI),PI=Math.PI,h=p<.3?p/.3:p>.7?(1-p)/.3:1;h=h*h*(3-2*h);
+  switch(id){case 1:return [.95*b,0,0];case 2:return [.3*b,e*4*PI,0];case 3:return [1.15*b,0,e*2*PI];case 4:return [e*6*PI,0,0];
+    case 5:return [-.2*b,0,0];case 6:return [.6*b,e*2*PI,e*2*PI];case 7:return this.p2?[.12*h,0,1.35*h]:[-1.35*h,0,0];case 8:return [p<.5?PI*h:2*PI-PI*h,0,0];
+    case 9:return [e*2*PI,0,0];case 10:return [0,e*8*PI,.2*b];case 11:return [e*2*PI,0,e*4*PI];default:return [Math.min(1,p/.8)*10*PI,0,0];}};
 /* 승리 모션(시상식 단상에서): [이름, 견본 색] */
 var WIN={cheer:["만세","#ffd866"],pump:["주먹 불끈","#ff9d5c"],bow:["멋진 인사","#9ad0ff"],dance:["어깨춤","#ff8fc7"],spin:["빙글 점프","#9be29b"],flip:["뒤로 공중제비","#c9a0ff"]};
 window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,SUIT2:S2,HAT:HAT,DECK:DECK,WIN:WIN,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};
