@@ -1,5 +1,8 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"털뭉치 보더즈: 산마다 쉬움·보통·어려움 코스가 생겼어요(모두 15코스). 어려울수록 가파르고 좁고, 강·크레바스·벼랑이 늘어나요. 대신 기술을 걸 곳도 많아요.":"Fluffball Boarders: every mountain now has Easy, Normal and Hard courses (15 in all). Harder courses are steeper and narrower with more rivers, crevasses and cliffs, and more places to land tricks.",
+"혼자 하기에서는 앞 코스를 1등으로 완주하면 다음 코스가 열려요(봇이 한 명 이상 있는 판). 같이 하기 방에서는 모든 코스가 열려 있고, 투표로 난이도까지 골라요.":"In solo play, finish a course in 1st place to unlock the next one (in a run with at least one bot). In multiplayer rooms every course is open and the vote picks the difficulty too.",
+"새 캐릭터 여섯 마리와 머리에 꼭 맞는 모자·고글, 넘어질 때 표정과 목소리가 들어갔어요. 순위·업적·상점도 열렸어요.":"Six new riders, hats and goggles fitted to each head, plus faces and voices when you fall. Rankings, achievements and the shop are open too.",
 "새 게임 '털뭉치 보더즈'가 나왔어요. 옷을 챙겨 입은 추운 나라 동물 여섯 마리가 스노보드로 다섯 개의 산을 내려가요. 레일과 점프대에서 기술을 부려 점수와 도착 순위를 겨뤄요. 혼자(봇전) 하거나 방을 만들어 8명까지 함께 출발해요.":"New game: Fluffball Boarders. Six cold-country animals in winter clothes snowboard down five mountains. Do tricks on rails and kickers and compete on points and finishing place. Play solo with bots or make a room and start together with up to 8 players.",
 "순위 기록·업적·상점 구매는 곧 열려요. 캐릭터는 더 개성 있게 다시 만드는 중이에요.":"Rankings, achievements and shop purchases open soon. The characters are being remade with more personality.",
 "카드 놀이(스파이더·프리셀·지뢰찾기·퀴즈쇼)에서는 하늘 장식을 띄우지 않아요.":"Card and board games (Spider, FreeCell, Minesweeper, Quiz Show) no longer show sky decorations.",
