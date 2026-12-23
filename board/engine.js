@@ -141,7 +141,7 @@ function step(R,I){
     if(front){R.s=S0;R.vs=-1.5-R.vs*.12;var pk=sideOf(M,S0,U0);if(pk)R.vu=pk*7;}
     if(side){R.u=U0;R.vu*=-.35;}
     if(!front&&!side){R.s=S0;R.u=U0;R.vu*=-.35;}
-    h=surf(M,R.s,R.u,R.y+.3);if(front&&hor>9)crash(R,"wall",1);}
+    h=surf(M,R.s,R.u,R.y+.3);if(front&&hor>9&&R.inv<=0)crash(R,"wall",1);}
   if(R.md==="gnd"){
     g=grad(M,R.s,R.u,h,k);var vg=R.vs*g[0]+R.vu*g[1],drop=R.y+R.vy*DT-h;
     if(drop>.02&&(R.vy-vg>G*2.1*DT+.25||drop>.14)){R.vy-=G*DT;R.y+=R.vy*DT;toAir(R);R.y=Math.max(R.y,h);}
@@ -151,9 +151,9 @@ function step(R,I){
     if(R.y<=h){g=grad(M,R.s,R.u,h,k);var vn=R.vs*g[0]+R.vu*g[1];R.y=h;if(R.vy<=vn+.5){land(R,g);if(R.md==="gnd"){var im=R.vy-vn,n2=1+g[0]*g[0]+g[1]*g[1];if(im<0){R.vs+=im*g[0]/n2*.8;R.vu+=im*g[1]/n2*.8;}R.vy=R.vs*g[0]+R.vu*g[1];}}else R.vy=Math.max(R.vy,vn);}
   }else if(R.md==="crash"){
     R.cr+=DT;var gd=R.y<=h+.05;g=grad(M,R.s,R.u,h,k);if(!gd){R.vy-=G*DT;R.y=Math.max(h,y0+R.vy*DT);}else{R.y=h;R.vy=R.vs*g[0]+R.vu*g[1];}
-    if(gd){var fr=Math.exp(-1.15*DT);R.vs=R.vs*fr-G*g[0]*.35*DT;R.vu=R.vu*fr-G*g[1]*.35*DT;}
+    if(gd){var fr=Math.exp(-(R.cr>.35?2.4:1.15)*DT);R.vs=R.vs*fr-G*g[0]*.35*DT;R.vu=R.vu*fr-G*g[1]*.35*DT+st*7*DT;}   /* 구르는 동안에도 옆으로 조금 비켜 갈 수 있고, 멀리 미끄러지지 않음 */
     railBlock(R,h);
-    if(R.cr>R.crT&&gd){R.md="gnd";R.inv=1.6;R.h=0;R.sp=0;R.fl=0;R.vs=Math.max(R.vs,6);R.vu*=.3;R.sw=0;var sd=sideOf(M,R.s,R.u);if(sd){R.vs=2;R.vu=sd*7;R.h=sd*1.3;R.inv=2.6;}say(R,"up");}
+    if(R.cr>R.crT&&gd){R.md="gnd";R.inv=1.6;R.h=st*.45;R.sp=0;R.fl=0;R.vs=clamp(R.vs,6,13);R.vu=R.vu*.3+st*2.5;R.sw=0;var sd=sideOf(M,R.s,R.u);if(sd){R.vs=2;R.vu=sd*7;R.h=sd*1.3;R.inv=2.6;}say(R,"up");}
   }
   hits(R);moveEnd(R);
 }
@@ -236,7 +236,7 @@ function hits(R){
   for(i=0;i<M.hoop.length;i++){o=M.hoop[i];if(!R.got["h"+i]&&R.s>=o.s&&R.s<o.s+3){var q=Math.hypot(R.u-o.u,R.y+.8-o.y)<o.r+.3;R.got["h"+i]=q?1:2;if(q){R.sc+=300;R.bo=Math.min(100,R.bo+10);say(R,"pt","등 고리 통과",300);}}}
   for(i=0;i<M.smash.length;i++){o=M.smash[i];if(R.brk[i]||Math.abs(R.s-o.s)>1.4||Math.abs(R.u-o.u)>o.w/2||R.y>o.y+6)continue;
     if(v>=o.need){R.brk[i]=R.f;R.vs*=.93;R.sc+=500;say(R,"smash",i);say(R,"pt","얼음벽 돌파",500);}else if(R.crk&&R.crk[i]){R.brk[i]=R.f;R.vs*=.8;say(R,"smash",i);}   /* 한 번 부딪혀 금 간 벽은 다음엔 느려도 깨짐(점수 없음): 벽 앞에 갇히지 않게 */
-    else{(R.crk=R.crk||{})[i]=1;R.s=o.s-1.6;R.vs*=-.25;if(v>9)crash(R,"wall",1);else say(R,"bump",v,"ice");}}
+    else{(R.crk=R.crk||{})[i]=1;R.s=o.s-1.6;R.vs*=-.25;if(v>9&&R.inv<=0)crash(R,"wall",1);else say(R,"bump",v,"ice");}}
   var tm=R.f*DT;
   for(i=0;i<M.dyn.length;i++){o=M.dyn[i];
     if(o.t==="geyser"){if(gey(o,tm)>.3&&Math.hypot(R.s-o.s,R.u-o.u)<o.r&&R.y<o.y+4&&R.vy<8&&R.md!=="crash"){if(R.md==="rail")continue;R.vy=o.v;R.vu=R.vu*.4+(o.du||0);if(R.md!=="air")toAir(R);R.air=Math.max(R.air,.05);say(R,"geyser",i);}}
