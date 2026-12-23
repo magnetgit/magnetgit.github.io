@@ -75,3 +75,22 @@ body.playing #g3cBtn{right:auto;left:10px;bottom:calc(14px + env(safe-area-inset
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .lkTop{padding-top:calc(24px + env(safe-area-inset-top))}.lkTop .dim{font-size:11px;line-height:1.3}
 @media (max-width:480px){.lkTop{flex-wrap:wrap}.lkTop #lkBal{order:9;flex:1 0 100%;text-shadow:0 1px 3px #000}.lkTop #lkBack{margin-left:auto}}
+/* 투수·타자 소개 줄, 체력 */
+#hVs{display:flex;justify-content:center;gap:6px;margin-top:4px;font-size:12px;line-height:1}
+#hVs>span{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;background:rgba(7,20,15,.80);white-space:nowrap}
+#hVs em{font-style:normal;color:var(--acc);font-weight:700}#hVs small{color:var(--dim)}
+.stm{display:inline-block;width:52px;height:8px;border-radius:4px;background:#24382f;overflow:hidden;flex:none}.stm i{display:block;height:100%;border-radius:4px;background:#57d77a}.stm.mid i{background:#ffcf4d}.stm.low i{background:#ff6a5a}
+/* 작전 단추 */
+#ops{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;justify-content:center;margin-right:118px}#ops.bat{margin:0 190px 0 80px;align-self:flex-start;justify-content:flex-start}
+#ops button{min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:rgba(14,30,28,.92);color:var(--ink);font:inherit;font-size:13px;font-weight:700;touch-action:manipulation;white-space:nowrap}
+#ops button small{margin-left:6px;font-size:10px;color:var(--dim);font-weight:500}#ops button.on{border-color:var(--acc);background:#3a3413;color:#ffe9a8}#ops button.hot{border-color:#ff6a5a;color:#ffc2ba}#ops button.warn{border-color:#e0a03a}
+#bGo{background:#35a35c;color:#fff;border-color:#c9f5d6}#bCs{font-size:22px}
+#mini{position:absolute;left:12px;top:150px;width:180px;height:180px;pointer-events:auto;touch-action:none}
+/* 투수 교체·대타 창 */
+.subs{display:flex;flex-direction:column;gap:6px}.subs button{display:grid;grid-template-columns:30px 64px 1fr auto;align-items:center;gap:2px 8px;text-align:left;padding:9px 10px;border-radius:12px;border:1.5px solid var(--line);background:#0f2019;color:inherit;font:inherit;min-height:52px}
+.subs button:disabled{opacity:.5}.subs button>small{grid-column:2/-1;color:var(--dim);font-size:11px}.subs button>small:empty{display:none}.subs .h{grid-row:1/3;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#2c5b8f;color:#fff}.subs .h.L{background:#b5523a}.subs .ab{font-size:12px;color:var(--dim)}
+.b5{display:inline-flex;gap:2px;margin:0 6px 0 4px}.b5 i{width:7px;height:9px;border-radius:2px;background:#2b4236}.b5 i.on{background:var(--acc)}
+@media (max-width:700px){#ops{margin:0;gap:5px}#ops button{min-height:38px;padding:0 10px;font-size:12.5px}#ops button small{display:none}#ops.bat{margin:0;align-self:center;justify-content:center}#mini{left:8px;top:auto;bottom:calc(58px + env(safe-area-inset-bottom));width:150px;height:150px}#hVs{gap:4px;font-size:11.5px}#hVs>span{padding:5px 8px;gap:5px}.stm{width:40px}.subs .ab .b5{margin:0 3px 0 2px}.subs button{grid-template-columns:30px 44px 1fr auto}}
+@media (max-height:520px){#ops.bat{margin:0 190px 0 84px}.chips{left:64px!important;transform:none!important;width:min(340px,38vw)!important}#foot:has(#ops.pit:not([hidden])) #fTurn{margin-bottom:42px}#hVs{position:absolute;left:12px;top:44px;flex-direction:column;align-items:flex-start;margin:0}#ops.pit{position:absolute;left:134px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;max-width:calc(100% - 270px);justify-content:flex-start}#ops button{min-height:34px}#mini{top:auto;bottom:10px;left:92px;width:140px;height:140px}}
+.subs .ab>span{white-space:nowrap;display:inline-block}
+@media (max-width:700px){#mini:not([hidden])~#foot #fTurn{padding-left:150px}}

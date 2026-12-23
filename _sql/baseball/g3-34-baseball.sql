@@ -77,7 +77,7 @@ begin
 end $do$;
 
 -- 2) 사람끼리 한 판 기록 ----------------------------------------------------------------
--- 값이 이상하면 true. 점수는 안타와 볼넷으로만 나므로 홈런 <= 안타, 홈런 <= 점수, 끝내기는 1점 이상 이겼을 때만
+-- 값이 이상하면 true. 점수는 안타·볼넷·보크·땅볼 등으로 나므로 홈런 <= 안타, 홈런 <= 점수, 끝내기는 1점 이상 이겼을 때만
 create function public.g3bb_bad(v jsonb)
  returns boolean language sql immutable set search_path to ''
 as $function$
@@ -214,7 +214,7 @@ insert into public.items (id, kind, name, price, data, sort) values
   ('bbu_green',  'bbuni',   '숲 유니폼',       60,  '{"k":"green","tier":"rare"}', 2),
   ('bbu_sakura', 'bbuni',   '벚꽃 유니폼',     120, '{"k":"sakura","tier":"epic"}', 3),
   ('bbu_night',  'bbuni',   '밤하늘 유니폼',   140, '{"k":"night","tier":"epic"}', 4),
-  ('bbu_tiger',  'bbuni',   '호랑이 유니폼',   200, '{"k":"tiger","tier":"legend"}', 5),
+  ('bbu_tang',   'bbuni',   '귤 유니폼',       200, '{"k":"tang","tier":"legend"}', 5),
   ('bbu_gold',   'bbuni',   '황금 유니폼',     0,   '{"k":"gold","lv":999,"ach":"bb_wins10","tier":"legend"}', 920),
   ('bbb_black',  'bbbat',   '검정 배트',       60,  '{"k":"black","tier":"rare"}', 1),
   ('bbb_metal',  'bbbat',   '은빛 배트',       100, '{"k":"metal","tier":"epic"}', 2),
