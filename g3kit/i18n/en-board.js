@@ -474,6 +474,7 @@ G3I18N.add({
 "↑ 정면 타기 (균형 잡으면 점수 더)":"Up: face forward (balance for more points)",
 "스틱 위로: 정면 타기 (균형 잡으면 점수 더)":"Stick up: face forward (balance for more points)",
 "정면 타기! 좌우로 균형":"Facing forward! Balance left and right",
+"미끄러졌어요! 넓게 탈 땐 좌우로 균형":"Slipped off! Balance left and right in the wide stance",
 "새들만 아는 길":"A path only birds know",
 "더 멀리 이어진 새들의 길":"The birds' path, stretching farther",
 });
