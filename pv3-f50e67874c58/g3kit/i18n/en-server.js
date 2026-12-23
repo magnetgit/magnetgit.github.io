@@ -1183,5 +1183,21 @@ G3I18N.add({
 "항해 한 번":"One voyage",
 "시즌 {0} 챔피언":"Season {0} Champion",
 "시즌 {0}":"Season {0}",
-"익명":"Anonymous"
+"익명":"Anonymous",
+"첫 경기":"First Game","한 경기를 끝까지 하기":"Play one game to the end",
+"첫 승":"First Win","다른 사람과의 경기에서 이기기":"Beat another player",
+"홈구장의 주인":"Home Field Hero","다른 사람과의 경기에서 10번 이기기":"Beat other players 10 times",
+"강속구도 문제없어":"Heat? No Problem","어려움 봇을 3번 이기기":"Beat the Hard bot 3 times",
+"안타 제조기":"Hit Machine","안타를 모두 50개 치기":"Get 50 hits in total",
+"넘어갔다!":"It's Gone!","첫 홈런 치기":"Hit your first home run",
+"담장 밖 단골":"Over the Fence Regular","홈런을 모두 30개 치기":"Hit 30 home runs in total",
+"구름까지":"Up to the Clouds","140m 이상 날아가는 홈런 치기":"Hit a home run of 140 m or more",
+"총알 타구":"Bullet Off the Bat","시속 175km 이상 타구 치기":"Hit a ball at 175 km/h or more",
+"손도 못 대네":"Untouchable","한 경기에서 삼진 5개 잡기":"Strike out 5 in one game",
+"삼진 수집가":"Strikeout Collector","삼진을 모두 50개 잡기":"Strike out 50 in total",
+"한 점도 안 줘요":"Not a Single Run","3이닝 이상 경기를 무실점으로 이기기":"Win a game of 3+ innings without allowing a run",
+"끝내기의 주인공":"Walk-off Hero","끝내기로 이기기":"Win with a walk-off",
+"병살 콤비":"Double Play Duo","병살을 모두 3번 잡기":"Turn 3 double plays in total",
+"빨강 유니폼":"Red uniform","숲 유니폼":"Forest uniform","벚꽃 유니폼":"Cherry blossom uniform","밤하늘 유니폼":"Night sky uniform","호랑이 유니폼":"Tiger uniform","황금 유니폼":"Golden uniform",
+"노을 구장":"Sunset ballpark","첫눈 구장":"First snow ballpark"
 });
