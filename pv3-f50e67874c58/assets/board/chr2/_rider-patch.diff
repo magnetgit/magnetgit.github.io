@@ -1,0 +1,32 @@
+diff --git a/pv3-f50e67874c58/board/rider.js b/pv3-f50e67874c58/board/rider.js
+index 549526e..90b5607 100644
+--- a/pv3-f50e67874c58/board/rider.js
++++ b/pv3-f50e67874c58/board/rider.js
+@@ -14,7 +14,8 @@ var CH={
+   husky:{n:"보리",k:"허스키",d:"신나면 하늘에 대고 노래해요",sp:"달빛 하울링",c:"#6d7788"}};
+ /* 의상: [이름, 윗옷 색, 무늬 색, 무늬, 바지 색, 바지 무늬색, 장갑·부츠, 털깃]  무늬 0 어깨 덧댐 1 가로줄 2 체크 3 눈송이 점 4 물듦 5 얼룩 6 사선 띠 7 별밤 */
+ /* 동물별 기본 옷 색: 재킷, 바지, 장비, 포인트 */
+-var CHC={fox:["#22958b","#50545f","#474b57","#ff7d2e"],bear:["#3f8fd0","#4a4d57","#3f434e","#ffb52e"],rabbit:["#ec7f86","#6a6470","#4c4753","#ffe08a"],panda:["#5d7a35","#5a534e","#443d3a","#ffc53d"],leopard:["#6b4fa0","#3d3f4a","#34363f","#7fe0d0"],husky:["#d8432f","#5b6270","#3c424e","#f5f0e6"]};
++var CHC={fox:["#2a2c33","#77787c","#1d1e23","#f0762b"],bear:["#3f8fd0","#4a4d57","#3f434e","#ffb52e"],rabbit:["#ec7f86","#6a6470","#4c4753","#ffe08a"],panda:["#5d7a35","#5a534e","#443d3a","#ffc53d"],leopard:["#6b4fa0","#3d3f4a","#34363f","#7fe0d0"],husky:["#d8432f","#5b6270","#3c424e","#f5f0e6"]};
++var C2={fox:1};   /* 방향 1 새 모습(chr2)으로 바뀐 동물 */
+ var SUIT={
+   classic:["기본 옷","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
+   mint:["박하 파카","#3fb8a0","#f5f0df",6,"#3a3f58","#4c5272","#e8a33d","#fbf7ec"],
+@@ -39,7 +40,7 @@ function hatGLB(ch,h){var k=ch+"-"+h,L=(window.BDLIST&&window.BDLIST.hat)||[];if
+ function hatMake(k,h){var o=HG[k].g.scene.clone(true),c=new T.Color(HAT[h][1]);o.traverse(function(q){if(!q.isMesh)return;q.castShadow=true;q.frustumCulled=false;if(q.material&&q.material.name==="main"){var id=h;if(!HMAT[id]){HMAT[id]=q.material.clone();HMAT[id].name="main";HMAT[id].color.copy(c);}q.material=HMAT[id];}});return o;}
+ function load(base,v){HB=base;HV=v;var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
+   return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
+-    return L.indexOf(k)<0?old():loader.loadAsync(base+"chr/"+k+".glb"+v).then(function(g){fixN(g.scene);GL[k]=g;GC[k]=1;},old);}));}
++    return L.indexOf(k)<0?old():loader.loadAsync(base+(C2[k]?"chr2/":"chr/")+k+".glb"+v).then(function(g){fixN(g.scene);GL[k]=g;GC[k]=1;},old);}));}
+ /* 블렌더 모델 재질: 이름으로 옷 색을 곱하고(coat pants gear trim), 가까이 온 남은 반투명 무늬로 */
+ /* 길이 0 인 법선은 실제 그래픽 카드에서 NaN 이 되어 후처리에서 검은 네모로 번진다: 이웃 삼각형 법선으로 메움 */
+ function fixN(root){var done=new Set();root.traverse(function(q){var g=q.geometry;if(!g||done.has(g)||!g.attributes.normal)return;done.add(g);var n=g.attributes.normal,p=g.attributes.position,bad=[],i;for(i=0;i<n.count;i++){var x=n.getX(i),y=n.getY(i),z=n.getZ(i),l=x*x+y*y+z*z;if(!(l>1e-8))bad.push(i);}if(!bad.length)return;
+@@ -49,7 +50,7 @@ function fixN(root){var done=new Set();root.traverse(function(q){var g=q.geometr
+ function chrMat(m,U,R){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
+   c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s,n);};return c;}
+ /* 캐릭터만 카툰(12-23): 해 빛을 밝은 면/그늘 면 두 단계로 나누고 반짝임을 줄임. 배경 재질은 그대로 */
+-var TOON={on:!/[?&]notoon/.test(location.search),th:.3,sm:.035,lit:.92,sh:.1,spec:.25,ow:.011,oc:"#2a2f45"};
++var TOON={on:!/[?&]notoon/.test(location.search),th:.3,sm:.035,lit:.92,sh:.1,spec:.25,ow:.006,oc:"#2a2f45"};
+ function toon(s,n){if(!TOON.on)return;var th=n==='fur'?.261:n==='eye'||n==='nose'?.13:.241,sm=n==='eye'||n==='nose'?.03:.012,sh=n==='eye'||n==='nose'?.55:TOON.sh;   /* 재질마다 그늘 경계: 털·옷은 또렷하게, 눈·코는 그늘을 옅게 */
+   s.fragmentShader=s.fragmentShader.replace("vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
+     "vec3 tnD=reflectedLight.directDiffuse;\n#if NUM_DIR_LIGHTS > 0\n{vec3 tnL=directionalLights[0].color*diffuseColor.rgb*RECIPROCAL_PI;float tnK=dot(tnD,vec3(.3,.59,.11))/max(dot(tnL,vec3(.3,.59,.11)),1e-4);tnD=tnL*mix("+sh.toFixed(3)+","+TOON.lit.toFixed(3)+","+(n==='fur'?".5*smoothstep("+(th-.11).toFixed(3)+","+(th-.05).toFixed(3)+",tnK)+.5*smoothstep("+(th+.03).toFixed(3)+","+(th+.09).toFixed(3)+",tnK)":"smoothstep("+(th-sm).toFixed(3)+","+(th+sm).toFixed(3)+",tnK)")+");}\n#endif\n"+(n==='fur'?"tnD+=diffuseColor.rgb*pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6)*.2;\n":"")+"vec3 totalDiffuse = tnD + reflectedLight.indirectDiffuse;")   /* 털은 밝음·중간·그늘 세 단계 + 가장자리 옅은 빛으로 둥근 느낌(너무 평면처럼 보이지 않게) */
