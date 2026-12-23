@@ -1,5 +1,5 @@
 diff --git a/pv3-f50e67874c58/board/rider.js b/pv3-f50e67874c58/board/rider.js
-index 549526e..90b5607 100644
+index 549526e..5667757 100644
 --- a/pv3-f50e67874c58/board/rider.js
 +++ b/pv3-f50e67874c58/board/rider.js
 @@ -14,7 +14,8 @@ var CH={
@@ -7,8 +7,8 @@ index 549526e..90b5607 100644
  /* 의상: [이름, 윗옷 색, 무늬 색, 무늬, 바지 색, 바지 무늬색, 장갑·부츠, 털깃]  무늬 0 어깨 덧댐 1 가로줄 2 체크 3 눈송이 점 4 물듦 5 얼룩 6 사선 띠 7 별밤 */
  /* 동물별 기본 옷 색: 재킷, 바지, 장비, 포인트 */
 -var CHC={fox:["#22958b","#50545f","#474b57","#ff7d2e"],bear:["#3f8fd0","#4a4d57","#3f434e","#ffb52e"],rabbit:["#ec7f86","#6a6470","#4c4753","#ffe08a"],panda:["#5d7a35","#5a534e","#443d3a","#ffc53d"],leopard:["#6b4fa0","#3d3f4a","#34363f","#7fe0d0"],husky:["#d8432f","#5b6270","#3c424e","#f5f0e6"]};
-+var CHC={fox:["#2a2c33","#77787c","#1d1e23","#f0762b"],bear:["#3f8fd0","#4a4d57","#3f434e","#ffb52e"],rabbit:["#ec7f86","#6a6470","#4c4753","#ffe08a"],panda:["#5d7a35","#5a534e","#443d3a","#ffc53d"],leopard:["#6b4fa0","#3d3f4a","#34363f","#7fe0d0"],husky:["#d8432f","#5b6270","#3c424e","#f5f0e6"]};
-+var C2={fox:1};   /* 방향 1 새 모습(chr2)으로 바뀐 동물 */
++var CHC={fox:["#2a2c33","#77787c","#1d1e23","#f0762b"],bear:["#cfc1b0","#292b2e","#17181b","#1f5dab"],rabbit:["#e9e3d6","#232126","#1c1b1f","#c03a78"],panda:["#2d2c2f","#4d553b","#1d1c1e","#dc9a34"],leopard:["#28282b","#6d6d73","#1c1c1e","#35b3aa"],husky:["#a8a9ae","#2f7d49","#1b1b1d","#2aa58a"]};
++var C2={fox:1,bear:1,rabbit:1,panda:1,leopard:1,husky:1};   /* 방향 1 새 모습(chr2)으로 바뀐 동물 */
  var SUIT={
    classic:["기본 옷","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
    mint:["박하 파카","#3fb8a0","#f5f0df",6,"#3a3f58","#4c5272","#e8a33d","#fbf7ec"],
