@@ -360,7 +360,7 @@ function camera(dt){
   cam.fov=cf;cam.setViewOffset(W,H,0,(pad.bot-pad.top)/2,W,H);cam.updateProjectionMatrix();
   /* 그림자는 보는 곳 둘레만 */
   if(sun.castShadow){var fx=live&&live.hit?ballM.position.x*.9:0,fz=live&&live.hit?ballM.position.z*.9:mode==="pit"?-9:mode==="look"?-6:-8,d=SKY[skyK].sd;sun.target.position.set(fx,0,fz);sun.position.set(fx+d[0],d[1],fz+d[2]);sun.target.updateMatrixWorld();}
-  var bv=mode==="bat"&&!(live&&(live.hit||live.ph>=3));catcher.o.visible=!bv;
+  var bv=mode==="bat"&&!(live&&live.hit);catcher.o.visible=!bv;if(bv&&live&&live.ph>=3)ballM.visible=ballS.visible=false;
 }
 var lastF=0,frames=0;
 function frame(ts){
