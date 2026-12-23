@@ -38,6 +38,8 @@ var GC={};
 var HG={},HB="",HV="",HMAT={};
 function hatGLB(ch,h){var k=ch+"-"+h,L=(window.BDLIST&&window.BDLIST.hat)||[];if(!GC[ch]||L.indexOf(k)<0)return null;
   if(!HG[k])HG[k]={p:loader.loadAsync(HB+(C2[k.split("-")[0]]?"hat2/":"hat/")+k+".glb"+HV).then(function(g){fixN(g.scene);HG[k].g=g;return g;},function(){HG[k].bad=1;return null;})};return HG[k];}
+/* 귀 덮개(12-24): 뼈 무게가 든 부분은 머리·귀 뼈를 같이 따라감 */
+function hatSkin(me){var a=[],sk=me.mesh&&me.mesh.skeleton;me.hm.traverse(function(q){if(q.isMesh&&!q.isSkinnedMesh&&q.geometry.attributes.skinIndex)a.push(q);});if(!a.length||!sk)return;var nm=["head","earL","w_earL","earR","w_earR"],id=nm.map(function(n){for(var i=0;i<sk.bones.length;i++)if(sk.bones[i].name===n)return i;return -1;});if(id[0]<0)return;var hb=new T.Vector3().setFromMatrixPosition(sk.boneInverses[id[0]].clone().invert()),mv=new T.Matrix4().makeTranslation(hb.x,hb.y,hb.z);id=id.map(function(i){return i<0?id[0]:i;});var s=new T.Skeleton(id.map(function(i){return sk.bones[i];}),id.map(function(i){return sk.boneInverses[i].clone().multiply(mv);}));me.root.updateMatrixWorld(true);a.forEach(function(q){var m=new T.SkinnedMesh(q.geometry,q.material);m.castShadow=true;m.frustumCulled=false;m.name=q.name;q.parent.add(m);q.parent.remove(q);m.updateMatrixWorld(true);m.bind(s,new T.Matrix4());});me.hs=s;}
 function hatMake(k,h){var o=HG[k].g.scene.clone(true),c=new T.Color(C2[k.split("-")[0]]&&HAT2[h]||HAT[h][1]);o.traverse(function(q){if(!q.isMesh)return;q.castShadow=true;q.frustumCulled=false;if(q.material&&q.material.name==="main"){var id=h;if(!HMAT[id]){HMAT[id]=q.material.clone();HMAT[id].name="main";HMAT[id].color.copy(c);}q.material=HMAT[id];}});return o;}
 function load(base,v){HB=base;HV=v;var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
   return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
@@ -195,7 +197,7 @@ Rider.prototype.set=function(ch,o){
   this.dk.material.map=deckTex(o.deck||"classic",this.chr&&C2[ch]);this.dk.material.needsUpdate=true;
   var h=o.hat||"goggle";if(C2[ch]&&!H2)h="none";   /* 새 머리에 맞춘 모자(hat2)가 올 때까지 새 모습은 맨머리 */
   if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
-    var hg=h==="none"?null:hatGLB(ch,h),put=function(){if(me.hk!==h||me.ch!==ch)return;if(me.hm&&me.hm.parent)me.hm.parent.remove(me.hm);me.hm=hatMake(ch+"-"+h,h);me.b.head.add(me.hm);};
+    var hg=h==="none"?null:hatGLB(ch,h),put=function(){if(me.hk!==h||me.ch!==ch)return;if(me.hm&&me.hm.parent)me.hm.parent.remove(me.hm);if(me.hs){me.hs.dispose();me.hs=null;}me.hm=hatMake(ch+"-"+h,h);me.b.head.add(me.hm);hatSkin(me);};
     if(hg&&hg.g)put();else{if(h!=="none"&&!(hg&&!hg.bad&&this.mm&&this.mm.length)){this.hm=hat(h,HD[ch]);if(this.chr&&HC[ch]){var hc=HC[ch];this.hm.scale.set(hc[0],hc[1],hc[2]);this.hm.position.set(0,hc[3],hc[4]);}this.b.head.add(this.hm);}if(hg&&!hg.bad)hg.p.then(function(g){if(g)put();});}
     var hv=h==="beanie"||h==="cap"||h==="helmet"||h==="crown"?1:0;(this.mm||[]).forEach(function(m){var d=m.morphTargetDictionary;if(d.hat!=null)m.morphTargetInfluences[d.hat]=hv;});}
 };
