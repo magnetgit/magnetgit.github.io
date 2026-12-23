@@ -533,7 +533,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd35";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd36";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -608,7 +608,7 @@ var TBL={suit:BDR.SUIT,hat:BDR.HAT,deck:BDR.DECK,win:BDR.WIN};
 var CAT={win:{kind:"bdwin",list:Object.keys(BDR.WIN).map(function(k){return [k,BDR.WIN[k][0]];})},suit:{kind:"bdsuit",list:Object.keys(BDR.SUIT).map(function(k){return [k,BDR.SUIT[k][0]];})},hat:{kind:"bdhat",list:Object.keys(BDR.HAT).map(function(k){return [k,BDR.HAT[k][0]];})},deck:{kind:"bddeck",list:Object.keys(BDR.DECK).map(function(k){return [k,BDR.DECK[k][0]];})}};
 var FREE={suit:{classic:1,mint:1},hat:{none:1,goggle:1,beanie:1},deck:{classic:1,wave:1},win:{cheer:1,pump:1}},SLOTT={bdsuit:"suit",bdhat:"hat",bddeck:"deck",bdwin:"win"},ACHN={bd_maps:"업적 ‘다섯 산 정복’",bd_win10:"업적 ‘결승선 단골’",bd_pf100:"업적 ‘착지의 달인’"};
 var SHOP={tab:"suit",sel:{},by:{},owned:{},bal:null,busy:false,arm:null,got:0};
-function swatch(t,k){if(t==="suit"){var s=BDR.SUIT[k];return "linear-gradient(180deg,"+s[1]+" 0 55%,"+s[4]+" 55%)";}if(t==="win")return "radial-gradient(circle at 50% 35%,#fff 0 18%,"+BDR.WIN[k][1]+" 19%)";if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":BDR.HAT[k][1];var d=BDR.DECK[k];return "linear-gradient(90deg,"+d[1]+" 0 50%,"+d[2]+" 50% 75%,"+d[3]+" 75%)";}
+function swatch(t,k){if(t==="suit"){var s=BDR.SUIT[k],s2=BDR.SUIT2&&BDR.SUIT2[k];if(s2)return "linear-gradient(180deg,"+s2[0]+" 0 40%,"+s2[1]+" 40% 55%,"+s2[4]+" 55%)";return "linear-gradient(180deg,"+s[1]+" 0 55%,"+s[4]+" 55%)";}if(t==="win")return "radial-gradient(circle at 50% 35%,#fff 0 18%,"+BDR.WIN[k][1]+" 19%)";if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":BDR.HAT[k][1];var d=BDR.DECK[k];return "linear-gradient(90deg,"+d[1]+" 0 50%,"+d[2]+" 50% 75%,"+d[3]+" 75%)";}
 /* 계정에 장착해 둔 것을 내 모습에 맞춤(다른 기기에서 산 것도 보이게). 사지 않은 것이 이 기기에 남아 있으면 기본으로 */
 function lookSync(){if(SRVOFF||!acct)return Promise.resolve();
   return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){var got={},t;(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&TBL[t][k])got[t]=k;});
