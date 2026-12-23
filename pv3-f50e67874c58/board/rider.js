@@ -15,7 +15,7 @@ var CH={
 /* 의상: [이름, 윗옷 색, 무늬 색, 무늬, 바지 색, 바지 무늬색, 장갑·부츠, 털깃]  무늬 0 어깨 덧댐 1 가로줄 2 체크 3 눈송이 점 4 물듦 5 얼룩 6 사선 띠 7 별밤 */
 /* 동물별 기본 옷 색: 재킷, 바지, 장비, 포인트 */
 var CHC={fox:["#2a2c33","#77787c","#1d1e23","#f0762b"],bear:["#cfc1b0","#292b2e","#17181b","#1f5dab"],rabbit:["#e9e3d6","#232126","#1c1b1f","#c03a78"],panda:["#2d2c2f","#4d553b","#1d1c1e","#dc9a34"],leopard:["#28282b","#6d6d73","#1c1c1e","#35b3aa"],husky:["#a8a9ae","#2f7d49","#1b1b1d","#2aa58a"]};
-var H2=0,C2={fox:1,bear:1,rabbit:1,panda:1,leopard:1,husky:1};   /* 방향 1 새 모습(chr2)으로 바뀐 동물 */
+var H2=1,C2={fox:1,bear:1,rabbit:1,panda:1,leopard:1,husky:1};   /* 방향 1 새 모습(chr2)으로 바뀐 동물 */
 var P2={fox:[.17,.8,0],bear:[.09,.6,.15],rabbit:[.13,.66,.03],panda:[.10,.7,.02],leopard:[.17,.72,.03],husky:[.13,.75,.02]},B2={bear:[1.3,1.1,1.35],leopard:[1.2,1.1,1.25]};   /* 새 모습의 타는 자세(엉덩이 낮춤, 숙임 배율, 팔 벌림)와 바인딩 크기 */
 var SUIT={
   classic:["기본 옷","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
@@ -37,7 +37,7 @@ var GC={};
 /* 동물마다 머리 곡면에 맞춰 만든 머리 아이템(assets/board/hat/<동물>-<이름>.glb): 쓸 때 한 번 받아 둠. 원점이 머리 뼈라 그대로 붙임 */
 var HG={},HB="",HV="",HMAT={};
 function hatGLB(ch,h){var k=ch+"-"+h,L=(window.BDLIST&&window.BDLIST.hat)||[];if(!GC[ch]||L.indexOf(k)<0)return null;
-  if(!HG[k])HG[k]={p:loader.loadAsync(HB+"hat/"+k+".glb"+HV).then(function(g){fixN(g.scene);HG[k].g=g;return g;},function(){HG[k].bad=1;return null;})};return HG[k];}
+  if(!HG[k])HG[k]={p:loader.loadAsync(HB+(C2[k.split("-")[0]]?"hat2/":"hat/")+k+".glb"+HV).then(function(g){fixN(g.scene);HG[k].g=g;return g;},function(){HG[k].bad=1;return null;})};return HG[k];}
 function hatMake(k,h){var o=HG[k].g.scene.clone(true),c=new T.Color(HAT[h][1]);o.traverse(function(q){if(!q.isMesh)return;q.castShadow=true;q.frustumCulled=false;if(q.material&&q.material.name==="main"){var id=h;if(!HMAT[id]){HMAT[id]=q.material.clone();HMAT[id].name="main";HMAT[id].color.copy(c);}q.material=HMAT[id];}});return o;}
 function load(base,v){HB=base;HV=v;var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
   return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
@@ -161,7 +161,7 @@ Rider.prototype.set=function(ch,o){
   if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
     var hg=h==="none"?null:hatGLB(ch,h),put=function(){if(me.hk!==h||me.ch!==ch)return;if(me.hm&&me.hm.parent)me.hm.parent.remove(me.hm);me.hm=hatMake(ch+"-"+h,h);me.b.head.add(me.hm);};
     if(hg&&hg.g)put();else{if(h!=="none"&&!(hg&&!hg.bad&&this.mm&&this.mm.length)){this.hm=hat(h,HD[ch]);if(this.chr&&HC[ch]){var hc=HC[ch];this.hm.scale.set(hc[0],hc[1],hc[2]);this.hm.position.set(0,hc[3],hc[4]);}this.b.head.add(this.hm);}if(hg&&!hg.bad)hg.p.then(function(g){if(g)put();});}
-    var hv=h==="beanie"||h==="cap"||h==="helmet"?1:0;(this.mm||[]).forEach(function(m){var d=m.morphTargetDictionary;if(d.hat!=null)m.morphTargetInfluences[d.hat]=hv;});}
+    var hv=h==="beanie"||h==="cap"||h==="helmet"||h==="crown"?1:0;(this.mm||[]).forEach(function(m){var d=m.morphTargetDictionary;if(d.hat!=null)m.morphTargetInfluences[d.hat]=hv;});}
 };
 Rider.prototype.dispose=function(){if(this.root.parent)this.root.parent.remove(this.root);this.mt.dispose();(this.tint||[]).forEach(function(a){a[0].dispose();});if(this.sk)this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});};
 
