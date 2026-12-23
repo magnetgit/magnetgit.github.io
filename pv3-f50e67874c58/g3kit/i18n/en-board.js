@@ -481,4 +481,5 @@ G3I18N.add({
 "⑦ 조합 기술":"⑦ Combo tricks",
 "공중에서 <b>조합A</b>·<b>조합B</b> 단추를 누른 채 막대를 한쪽으로 밀면 조합 기술이 나와요. 긴 기술일수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요.":"In the air, hold <b>Combo A</b> or <b>Combo B</b> and push the stick one way for a combo trick. Longer tricks score more, but landing before one ends makes you fall.",
 "공중에서 <b>C</b>·<b>V</b>(또는 둘 다)를 누른 채 <b>방향키</b>를 누르면 조합 기술이 나와요. 긴 기술일수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요.":"In the air, hold <b>C</b>, <b>V</b> (or both) and press an <b>arrow key</b> for a combo trick. Longer tricks score more, but landing before one ends makes you fall.",
+"1등 도착! {0}초 안에 들어오세요":"1st place is in! Finish within {0}s",
 });

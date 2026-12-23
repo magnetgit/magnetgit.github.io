@@ -17,6 +17,9 @@ function C(c){return new T.Color(c);}
 function P(s,u,y){var o=MP.world(M,s,u,y==null?MP.terr(M,s,u):y);return new V3(o.x,o.y,o.z);}
 function th(s){return MP.at(M,M.TH,s);}
 function G(s,u){return MP.terr(M,s,u);}
+/* 눈보라 고개: 코스 밖(가운데에서 46m 너머) 높은 비탈이 칼로 자른 산처럼 보이지 않게, 그릴 때만 앞뒤 높이를 완만히 잇고, 24m 위를 낮추고 능선을 울퉁불퉁하게. 달리는 땅 계산은 그대로 */
+function GV(s,u){var y=G(s,u),a=Math.abs(u);if(!M||M.th!=="storm"||a<46)return y;var Y=MP.at(M,M.Y,s),h=y-Y,q=MP.sm((a-58)/40);if(q>0){var i,m=0;for(i=-3;i<=3;i++){var z=Math.max(0,Math.min(M.L-1,s+i*24));m+=(G(z,u)-MP.at(M,M.Y,z))*(4-Math.abs(i));}h+=(m/16-h)*q;y=Y+h;}if(h<=24)return y;var k=MP.sm((a-46)/16),t=MP.sm((h-24)/22);
+  return y-k*((h-24)*.52+t*((MP.noise(s/23,u/19,71)-.5)*15+(MP.noise(s/9,u/8,72)-.5)*5));}
 /* 카메라가 점프대 속으로 들어가 속이 뚫려 보이지 않게: 땅 + 점프대 높이 */
 function camG(s,u){s=Math.max(-3,s);var h=MP.terr(M,s,u),b=h,i,k;for(i=0;i<M.kick.length;i++){k=M.kick[i];if(s>=k.s-1&&s<=k.e+.6)b=Math.max(b,h+MP.kickd(k,Math.max(k.s,Math.min(k.e,s)),Math.max(k.u-k.w/2,Math.min(k.u+k.w/2,u))));}return b;}
 
@@ -88,7 +91,8 @@ function seat(o){   /* 비탈에 놓인 물건: 바위·나무는 낮은 쪽까�
   if(o.dy!=null)return;var mn=1e9,mx=-1e9,i,r=o.r*(FLAT.test(o.k)?1:.8);for(i=0;i<8;i++){var y=G(o.s+Math.cos(i*.7854)*r,o.u+Math.sin(i*.7854)*r);if(y<mn)mn=y;if(y>mx)mx=y;}
   var lo=Math.max(0,o.y-mn),hi=Math.max(0,mx-o.y);o.fd=0;
   if(FLAT.test(o.k)){o.dy=hi>.3?Math.min(hi*.62,2.6):0;if(lo+o.dy>.3)o.fd=Math.min(lo+o.dy+.4,8);}
-  else o.dy=-Math.min(lo*.92,o.h*.45);}
+  else o.dy=-Math.min(lo*.92,o.h*.45);
+  o.dy+=GV(o.s,o.u)-G(o.s,o.u);}
 function footing(a){   /* 집 밑 축대: 돌을 두세 단 쌓고 윗면에 눈 */
   a=a.filter(function(o){return o.fd;});if(!a.length)return null;var b=new PR.B(),O=P(a[0].s,0),town=M.th==="town",C0=town?["#8f8a86","#a09a94","#7f7b7a"]:M.th==="glacier"?["#8fc9e6","#a9d9ef","#7ab9dc"]:M.th==="onsen"?["#6f5a56","#7f6862","#5f4c4a"]:["#7a8494","#8a94a3","#6b7586"];
   a.forEach(function(o){var bx=foot(o.k),w=(bx[1]-bx[0])*o.sc,l=(bx[3]-bx[2])*o.sc,cx=(bx[0]+bx[1])/2*o.sc,cz=(bx[2]+bx[3])/2*o.sc,n=Math.max(1,Math.ceil(o.fd/.75)),h=o.fd/n,i,j,e,p=P(o.s,o.u,o.y+o.dy-.1),R=MP.rng(Math.round(o.s*13+o.u*7));
@@ -103,7 +107,7 @@ var FOOT={};
 function foot(k){if(FOOT[k])return FOOT[k];var q=[1e9,-1e9,1e9,-1e9];PR.part(k).parts.forEach(function(p){var a=p.ge.attributes.position;for(var i=0;i<a.count;i++)if(a.getY(i)<.7){var x=a.getX(i),z=a.getZ(i);q[0]=Math.min(q[0],x);q[1]=Math.max(q[1],x);q[2]=Math.min(q[2],z);q[3]=Math.max(q[3],z);}});return FOOT[k]=q;}
 function chunk(i){   /* 땅 한 조각 + 그 위의 물건 */
   var s0=i*STEP-STEP,s1=s0+STEP,g=new T.Group(),k={g:g,s0:s0,s1:s1,near:[],far:[],on:null};root.add(g);CH[i]=k;if(s0>=M.L-1)return k;s1=Math.min(s1,M.L);
-  g.add(grid(rows(s0,s1),cols(),G,mask));
+  g.add(grid(rows(s0,s1),cols(),GV,mask));
   /* 물건: 종류별로 묶음 */
   var by={};M.ob.forEach(function(o){if(o.s>=s0&&o.s<s1){seat(o);(by[o.k]=by[o.k]||[]).push(o);}});
   Object.keys(by).forEach(function(n){var a=by[n],r=PR.part(n);if(!r)return;var ms=a.map(function(o){var m=new M4(),q=new T.Quaternion().setFromEuler(new T.Euler(0,-th(o.s)+o.ry,0));return m.compose(P(o.s,o.u,o.y+o.dy-.12),q,new V3(o.sc,o.sc,o.sc));});
