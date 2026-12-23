@@ -1,6 +1,7 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
 "카드 놀이(스파이더·프리셀·지뢰찾기·퀴즈쇼)에서는 하늘 장식을 띄우지 않아요.":"Card and board games (Spider, FreeCell, Minesweeper, Quiz Show) no longer show sky decorations.",
+"십자말풀이·스파이더·프리셀·클론다이크·지뢰찾기·퀴즈쇼 첫 화면에서 상점 테마의 배경 소품(화산 등)이 생겼다 사라졌다 하던 것을 고쳤어요. 소품이 글자 블록이나 연필 속에 파묻히던 것도 고쳤어요.":"Fixed theme decorations (like the volcano) popping in and out on the title screens of Crossword, Spider, FreeCell, Klondike, Minesweeper and Quiz Show. They also no longer get buried inside letter blocks or pencils.",
 "언어를 한국어와 영어 중에 고를 수 있어요. 첫 화면 맨 위 오른쪽의 'English' 단추를 누르면 게임 화면·상점·게임 방법까지 영어로 바뀌고, 다시 누르면 한국어로 돌아와요. 고른 언어는 이 기기에 저장돼요.":"You can now choose Korean or English. Tap the 'English' button at the top right of the home screen to switch game screens, shops and guides to English, and tap again to go back to Korean. Your choice is saved on this device.",
 "퀴즈쇼와 십자말풀이의 문제, 지난 업데이트 내역 일부, 게임 방법의 사진 속 글자는 아직 한국어예요.":"Quiz Show and Crossword questions, some older update notes and the text inside guide pictures are still in Korean.",
 "연말 결산에 '올해의 인기 게임' 순위가 생겼어요. 혼자, 봇과, 사람끼리 끝까지 한 판을 모두 세서 1위부터 10위까지 보여 줘요.":"The year-end recap has a 'Most popular games of the year' ranking. It counts every finished game (solo, with bots, with people) and shows the top 10.",
