@@ -27,7 +27,7 @@ function fmt(n){return Math.round(n).toLocaleString();}
 function tfmt(t){if(!t)return "-";var m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(2);}
 /* 내 보더(이 기기에 저장). 의상·모자·보드는 겉모습만 */
 var LOOK0={ch:"fox",suit:"classic",hat:"goggle",deck:"classic"},mine=Object.assign({},LOOK0,jget("bd-look",{}));
-function okLook(o){o=o||{};return {ch:BDR.CH[o.ch]?o.ch:"fox",suit:BDR.SUIT[o.suit]?o.suit:"classic",hat:BDR.HAT[o.hat]?o.hat:"goggle",deck:BDR.DECK[o.deck]?o.deck:"classic"};}
+function okLook(o){o=o||{};return {ch:BDR.CH[o.ch]?o.ch:"fox",suit:BDR.SUIT[o.suit]?o.suit:"classic",hat:BDR.HAT[o.hat]?o.hat:"goggle",deck:BDR.DECK[o.deck]?o.deck:"classic",win:BDR.WIN[o.win]?o.win:"cheer"};}
 mine=okLook(mine);
 /* 코스 = 산 다섯 × 난이도 셋. 혼자 하기에서는 앞 코스를 1등으로 완주해야 다음이 열림(쉬움 1등 → 그 산 보통 + 다음 산 쉬움, 보통 1등 → 어려움). 같이 하기는 모두 열림. 이 기기에 저장 */
 function cnm(id){var d=MP.D[id];return d?d.n+" · "+MP.LVN[d.lv]:"";}
@@ -41,7 +41,7 @@ var solo=Object.assign({n:3,lv:2,md:0,map:"pine"},jget("bd-solo",{}));if(!MP.D[s
 var absent={},botR={},dirty=false,hitAt={};
 function seatOf(G,id){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===id)return i;return -1;}
 function newP(p,i){var l=okLook(p.lk);return {id:p.id,name:p.name,bot:p.bot||0,lk:l,s:-4,u:0,y:0,vs:0,vu:0,vy:0,h:0,sp:0,fl:0,sw:0,m:"gnd",gr:0,sg:0,sc:0,pd:0,fin:0,at:0};}
-function botLook(i){var s=Object.keys(BDR.SUIT),h=Object.keys(BDR.HAT),d=Object.keys(BDR.DECK);return {ch:CHK[(i*5+2)%6],suit:s[(i*3+1)%s.length],hat:h[1+(i*2)%(h.length-3)],deck:d[(i*3+2)%d.length]};}
+function botLook(i){var s=Object.keys(BDR.SUIT),h=Object.keys(BDR.HAT),d=Object.keys(BDR.DECK);return {ch:CHK[(i*5+2)%6],suit:s[(i*3+1)%s.length],hat:h[1+(i*2)%(h.length-3)],deck:d[(i*3+2)%d.length],win:Object.keys(BDR.WIN)[(i*5+1)%6]};}
 function reduce(G,from,a){var r=reduce0(G,from,a);if(r!==false)G.hn=Date.now();return r;}
 function reduce0(G,from,a){
   var host=from===G.host,i,g=G.g,now=Date.now(),p;
@@ -377,10 +377,10 @@ function paint(){
   if(holdMsg&&(myPi()>=0||G.phase==="lobby"||G.phase))unhold();
   if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,st:G.phase==="lobby"?0:1,mp:G.phase==="lobby"?tally(G).lead:G.opts.map}:null);}
   if(G.phase==="lobby"){wantMap(myVote()||tally(G).lead);if($("pickS").hidden){show("room");}paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;if($("pickS").hidden)BDV.demo();return;}
-  closePick(1);wantMap(G.g.map);show("play");ensureMine();BDV.play(frame);
+  closePick(1);wantMap(G.g.map);show("play");ensureMine();if(!(G.phase==="over"&&BDV.podOn()))BDV.play(frame);$("play").classList.toggle("pod",G.phase==="over"&&BDV.podOn());
   $("hMode").textContent=cnm(G.g.map)+" · "+MDN[G.g.md];
   if(G.voted&&votedFor!==G.gid&&G.phase==="play"){votedFor=G.gid;toast((G.voted.none?"무작위로 고른 산: ":G.voted.tie?"동률! 무작위로 고른 산: ":"투표 결과: ")+cnm(G.g.map),"good");}
-  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;winCheck();setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1500);SND.sfx("over");}
+  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;winCheck();setTimeout(function(){if(G&&G.phase==="over"&&BDV.ready(G.g.map))podShow();},1300);setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},6200);SND.sfx("over");}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
 function face(l,c){var a=BDR.CH[l.ch];return '<span class="fc" style="background:'+a.c+';border-color:'+(c||"#fff")+'">'+a.k.slice(-2,-1)+a.k.slice(-1)+'</span>';}
@@ -521,11 +521,16 @@ function mapCard(th){var sel=MP.D[PK.sel],on=sel.th===th,id=on?PK.sel:th,d=MP.D[
     '<span class="lvR">'+[1,2,3].map(function(l){var c=cid(th,l),op=fr||isOpen(c);return '<button class="lvB'+(c===PK.sel?" on":"")+(op?"":" lock")+'" data-map="'+c+'">'+(op?"":"🔒 ")+MP.LVN[l]+'</button>';}).join("")+'</span>'+
     '<span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(5-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+(d.ft||FEAT[th]).join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</div>';}
 function pickLock(){return PK&&PK.kind==="map"&&PK.from!=="room"&&!isOpen(PK.sel);}
+function podShow(){   /* 시상식: 순위대로 단상에. 같은 등수가 둘이면 옆으로 살짝 비켜 세움 */
+  var g=G.g,rk=g.rk,mi=myPi(),seen={};if(!rk)return;$("modal").hidden=true;
+  BDV.podium(g.P.map(function(p,i){var r=p.fin?rk.rk[i]:Math.max(4,rk.rk[i]),d=seen[r]||0;seen[r]=d+1;return {ch:p.lk.ch,o:p.lk,vm:p.lk.win||"cheer",rk:r,dup:d,fin:!!p.fin,name:p.name,me:i===mi};}));
+  SND.sfx("bdgoal");$("play").classList.add("pod");
+}
 function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 다음 코스가 열림 */
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd17-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd18-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -596,20 +601,21 @@ function recOpen(){
   },fail);
 }
 /* ───── 상점(의상 bdsuit · 모자 bdhat · 보드 bddeck, 겉모습만). 품목은 서버 items, 포인트로 사고 g3_equip 에 장착. 기본 묶음은 누구나 ───── */
-var CAT={suit:{kind:"bdsuit",list:Object.keys(BDR.SUIT).map(function(k){return [k,BDR.SUIT[k][0]];})},hat:{kind:"bdhat",list:Object.keys(BDR.HAT).map(function(k){return [k,BDR.HAT[k][0]];})},deck:{kind:"bddeck",list:Object.keys(BDR.DECK).map(function(k){return [k,BDR.DECK[k][0]];})}};
-var FREE={suit:{classic:1,mint:1},hat:{none:1,goggle:1,beanie:1},deck:{classic:1,wave:1}},SLOTT={bdsuit:"suit",bdhat:"hat",bddeck:"deck"},ACHN={bd_maps:"업적 ‘다섯 산 정복’",bd_win10:"업적 ‘결승선 단골’",bd_pf100:"업적 ‘착지의 달인’"};
+var TBL={suit:BDR.SUIT,hat:BDR.HAT,deck:BDR.DECK,win:BDR.WIN};
+var CAT={win:{kind:"bdwin",list:Object.keys(BDR.WIN).map(function(k){return [k,BDR.WIN[k][0]];})},suit:{kind:"bdsuit",list:Object.keys(BDR.SUIT).map(function(k){return [k,BDR.SUIT[k][0]];})},hat:{kind:"bdhat",list:Object.keys(BDR.HAT).map(function(k){return [k,BDR.HAT[k][0]];})},deck:{kind:"bddeck",list:Object.keys(BDR.DECK).map(function(k){return [k,BDR.DECK[k][0]];})}};
+var FREE={suit:{classic:1,mint:1},hat:{none:1,goggle:1,beanie:1},deck:{classic:1,wave:1},win:{cheer:1,pump:1}},SLOTT={bdsuit:"suit",bdhat:"hat",bddeck:"deck",bdwin:"win"},ACHN={bd_maps:"업적 ‘다섯 산 정복’",bd_win10:"업적 ‘결승선 단골’",bd_pf100:"업적 ‘착지의 달인’"};
 var SHOP={tab:"suit",sel:{},by:{},owned:{},bal:null,busy:false,arm:null,got:0};
-function swatch(t,k){if(t==="suit"){var s=BDR.SUIT[k];return "linear-gradient(180deg,"+s[1]+" 0 55%,"+s[4]+" 55%)";}if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":BDR.HAT[k][1];var d=BDR.DECK[k];return "linear-gradient(90deg,"+d[1]+" 0 50%,"+d[2]+" 50% 75%,"+d[3]+" 75%)";}
+function swatch(t,k){if(t==="suit"){var s=BDR.SUIT[k];return "linear-gradient(180deg,"+s[1]+" 0 55%,"+s[4]+" 55%)";}if(t==="win")return "radial-gradient(circle at 50% 35%,#fff 0 18%,"+BDR.WIN[k][1]+" 19%)";if(t==="hat")return k==="none"?"repeating-linear-gradient(45deg,#334 0 4px,#445 4px 8px)":BDR.HAT[k][1];var d=BDR.DECK[k];return "linear-gradient(90deg,"+d[1]+" 0 50%,"+d[2]+" 50% 75%,"+d[3]+" 75%)";}
 /* 계정에 장착해 둔 것을 내 모습에 맞춤(다른 기기에서 산 것도 보이게). 사지 않은 것이 이 기기에 남아 있으면 기본으로 */
 function lookSync(){if(SRVOFF||!acct)return Promise.resolve();
-  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){var got={},t;(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&BDR[t.toUpperCase()][k])got[t]=k;});
-    for(t in CAT){if(got[t])mine[t]=got[t];else if(!FREE[t][mine[t]])mine[t]=t==="hat"?"goggle":"classic";}
+  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){var got={},t;(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&TBL[t][k])got[t]=k;});
+    for(t in CAT){if(got[t])mine[t]=got[t];else if(!FREE[t][mine[t]])mine[t]=t==="hat"?"goggle":t==="win"?"cheer":"classic";}
     mine=okLook(mine);store("bd-look",JSON.stringify(mine));sendMe();},function(){});}
 function shopLoad(){
   if(SRVOFF)return Promise.resolve();
-  return N.sb().then(function(c){return Promise.all([c.from("items").select("id,kind,name,price,data").in("kind",["bdsuit","bdhat","bddeck"]),
+  return N.sb().then(function(c){return Promise.all([c.from("items").select("id,kind,name,price,data").in("kind",["bdsuit","bdhat","bddeck","bdwin"]),
       acct?rpc("g3_claim_items",{}).then(null,function(){}).then(function(){return rpc("claim_level_rewards",{}).then(null,function(){});}).then(function(){return Promise.all([c.from("owned").select("item_id").eq("user_id",acct.uid),rpc("my_points",{}).then(null,function(){return null;})]);}):null]);})
-  .then(function(r){SHOP.got=1;SHOP.by={};((r[0]&&r[0].data)||[]).forEach(function(it){var t=SLOTT[it.kind],k=it.data&&it.data.k;if(t&&BDR[t.toUpperCase()][k])SHOP.by[t+":"+k]=it;});
+  .then(function(r){SHOP.got=1;SHOP.by={};((r[0]&&r[0].data)||[]).forEach(function(it){var t=SLOTT[it.kind],k=it.data&&it.data.k;if(t&&TBL[t][k])SHOP.by[t+":"+k]=it;});
     if(r[1]){SHOP.owned={};((r[1][0]&&r[1][0].data)||[]).forEach(function(o){SHOP.owned[o.item_id]=true;});var pt=r[1][1];SHOP.bal=pt&&typeof pt.balance==="number"?pt.balance:null;}},function(){SHOP.got=1;});
 }
 function shopState(t,k){
@@ -630,7 +636,7 @@ function lookPaint(){
   var short=s.st==="buy"&&SHOP.bal!=null&&SHOP.bal<s.it.price,can=!SHOP.busy&&(s.free||acct&&!SRVOFF);b.hidden=false;
   b.textContent=s.st==="eq"?"장착 중":s.st==="own"?"장착":s.st!=="buy"?s.txt:!acct?"로그인하면 살 수 있어요":short?"포인트 부족 ("+s.it.price+"P)":SHOP.arm===s.it.id?"한 번 더 누르면 삽니다":"사기 "+s.it.price+"P";
   b.disabled=!can||short||(s.st!=="own"&&s.st!=="buy");
-  BDV.look({ch:mine.ch,o:okLook(Object.assign({},mine,SHOP.sel)),gr:0});
+  BDV.look({ch:mine.ch,o:okLook(Object.assign({},mine,SHOP.sel)),gr:0,win:t==="win"?sel:""});
 }
 function lookAct(){
   var t=SHOP.tab,k=SHOP.sel[t],s=shopState(t,k),p;if(SHOP.busy)return;
@@ -644,7 +650,7 @@ function lookAct(){
   else return;
   SHOP.busy=true;SHOP.arm=null;lookPaint();p.then(function(){SHOP.busy=false;if(!$("look").hidden)lookPaint();});
 }
-function lookOpen(){if(locked())return;SHOP.sel={suit:mine.suit,hat:mine.hat,deck:mine.deck};SHOP.arm=null;show("look");lookPaint();shopLoad().then(function(){if(!$("look").hidden)lookPaint();});}
+function lookOpen(){if(locked())return;SHOP.sel={suit:mine.suit,hat:mine.hat,deck:mine.deck,win:mine.win};SHOP.arm=null;show("look");lookPaint();shopLoad().then(function(){if(!$("look").hidden)lookPaint();});}
 function lookClose(){BDV.demo();show("home");}
 
 /* ───── 버튼·입력 ───── */
@@ -750,7 +756,7 @@ sndLabel();
 BDV.opt.v=AV;
 ldSet(.06);var ldI=setInterval(function(){if(LD.boot||!LD.on){clearInterval(ldI);return;}ldSet(Math.min(.28,LD.p+.02));},400);
 BDV.init().then(function(){ldSet(.3);sndFiles();paint();bgmFor();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(e){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");if(DBG)console.error(e);});
-if(DBG) window.__g3={winSave:winSave,winCheck:winCheck,isOpen:isOpen,state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,key:KEY,tch:TCH,solo:function(n,lv,md,map,ch){solo.n=n|0;solo.lv=lv||2;solo.md=md|0;if(map)solo.map=map;if(ch)mine.ch=ch;startSolo();},leave:function(){leave();},pick:openPick,tricks:trickSheet,look:lookOpen,sb:sb,sbThrow:sbThrow,sbMake:sbMake,sbAsk:sbAsk};
+if(DBG) window.__g3={paint:paint,winSave:winSave,winCheck:winCheck,isOpen:isOpen,state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,key:KEY,tch:TCH,solo:function(n,lv,md,map,ch){solo.n=n|0;solo.lv=lv||2;solo.md=md|0;if(map)solo.map=map;if(ch)mine.ch=ch;startSolo();},leave:function(){leave();},pick:openPick,tricks:trickSheet,look:lookOpen,sb:sb,sbThrow:sbThrow,sbMake:sbMake,sbAsk:sbAsk};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&(!NODB||N.MODE==="bc")) joinRoom(h0); else startWatch();
