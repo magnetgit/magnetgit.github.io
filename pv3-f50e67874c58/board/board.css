@@ -142,4 +142,4 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 /* 시상식 동안 달리기용 표시는 숨김 */
 #play.pod #tags,#play.pod #hud2,#play.pod #pad,#play.pod #cd,#play.pod #bSnow{display:none!important}
   /* 조합 기술 단추: 공중에서만 */
-@media (pointer:coarse){#tCm{display:none;right:calc(190px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:56px;height:56px}#pad.air #tCm{display:block}}
+@media (pointer:coarse){#tCm{display:none;right:calc(190px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:56px;height:56px}#pad.air #tCm{display:block}#tCm2{display:none;right:calc(252px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:56px;height:56px}#pad.air #tCm2{display:block}#tCm,#tCm2{font-size:11px!important}}

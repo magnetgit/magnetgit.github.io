@@ -221,7 +221,7 @@ function startWatch(){
 }
 
 /* ───── 내 활강(내 기기에서 바로) ───── */
-var my=null,acc=0,lastPos=0,ghosts={},KEY={},TCH={st:0,up:0,jmp:0,bst:0,gr:0,sp:0,cm:0,rst:0};
+var my=null,acc=0,lastPos=0,ghosts={},KEY={},TCH={st:0,up:0,jmp:0,bst:0,gr:0,sp:0,cm:0,cm2:0,rst:0};
 function myPi(){return seatOf(G,me);}
 function ensureMine(){
   var mi=myPi();if(!G.g){my=null;return;}
@@ -233,7 +233,7 @@ function ensureMine(){
 }
 function input(){
   var k=KEY,st=(k.ArrowRight||0)-(k.ArrowLeft||0)+TCH.st,up=(k.ArrowUp||0)-(k.ArrowDown||0)+TCH.up,gr=k.KeyQ?1:k.KeyW?2:k.KeyE?3:k.KeyA?4:k.KeyS?5:k.KeyD?6:TCH.gr;
-  return {st:Math.max(-1,Math.min(1,st)),up:Math.max(-1,Math.min(1,up)),jmp:!!(k.Space||TCH.jmp),bst:!!(k.ShiftLeft||k.ShiftRight||TCH.bst),gr:gr,sp:!!(k.KeyF||TCH.sp),cm:!!(k.KeyC||TCH.cm),rst:!!(k.KeyR||TCH.rst)};
+  return {st:Math.max(-1,Math.min(1,st)),up:Math.max(-1,Math.min(1,up)),jmp:!!(k.Space||TCH.jmp),bst:!!(k.ShiftLeft||k.ShiftRight||TCH.bst),gr:gr,sp:!!(k.KeyF||TCH.sp),cm:((k.KeyC||TCH.cm)?1:0)|((k.KeyV||TCH.cm2)?2:0),rst:!!(k.KeyR||TCH.rst)};
 }
 /* 3D 가 매 장마다 부름: 고정 걸음으로 진행하고 그릴 것을 돌려줌 */
 var cdN=-1,lastI={};
@@ -509,7 +509,7 @@ function trickSheet(){
     '<tr><td><kbd>'+(COARSE?"막대 ← →":"← →")+'</kbd></td><td class="nm">회전 180° · 360° · 540° …<br><small class="dim">공중에서 누르는 동안 돌아요. 떼면 가까운 착지 방향으로 맞춰져요</small></td><td class="num">95 · 260 · 495 · 800</td></tr>'+
     '<tr><td><kbd>'+(COARSE?"막대 ↑ ↓":"↑ ↓")+'</kbd></td><td class="nm">프런트플립 · 백플립<br><small class="dim">한 바퀴를 다 돌아야 해요. 덜 돌고 착지하면 넘어져요</small></td><td class="num">350 · 두 바퀴 900 · 세 바퀴 1,800</td></tr>'+
     '<tr><td><kbd>'+(COARSE?"특기":"F")+'</kbd></td><td class="nm">특기: '+a.sp+' <small class="dim">('+a.k+' '+a.n+')</small><br><small class="dim">부스터 60을 써요. 1.15초 동안 끝내야 하니 높이 떴을 때만</small></td><td class="num">1,200</td></tr>'+
-    BD.COMBO.slice(1).map(function(c){return '<tr><td><kbd>'+(COARSE?"조합":"C")+'</kbd> + <kbd>'+c.a+'</kbd></td><td class="nm">'+c.n+' <small class="dim">('+c.t+'초)</small><br><small class="dim">'+c.d+'</small></td><td class="num">'+c.p.toLocaleString()+'</td></tr>';}).join("")+
+    BD.COMBO.slice(1).map(function(c){return '<tr><td>'+(c.s===3?'<kbd>'+(COARSE?"조합A":"C")+'</kbd> + <kbd>'+(COARSE?"조합B":"V")+'</kbd>':'<kbd>'+(COARSE?(c.s===1?"조합A":"조합B"):(c.s===1?"C":"V"))+'</kbd>')+' + <kbd>'+c.a+'</kbd></td><td class="nm">'+c.n+' <small class="dim">('+c.t+'초)</small><br><small class="dim">'+c.d+'</small></td><td class="num">'+c.p.toLocaleString()+'</td></tr>';}).join("")+
     '<tr><td>타기</td><td class="nm">레일 · 난간 · 통나무 · 줄<br><small class="dim">위로 뛰어올라 닿으면 타요. 타는 동안 ← → 로 돌 수 있어요</small></td><td class="num">60 + 초당 100~170</td></tr>'+
     '</tbody></table></div><p class="dim" style="margin-top:6px">기술은 모아 두었다가 착지 뒤 1.5초를 버티면 확정돼요. 서로 다른 기술을 이으면 종류마다 ×0.25씩 곱(최대 ×5). 같은 기술을 되풀이하면 점수가 줄어요. 완벽한 착지 +20%, 흔들린 착지 절반. 조합 기술은 한 번의 점프에 종류마다 한 번씩 쓸 수 있고, 끝나기 전에 착지하면 넘어져요. 그랩을 잡은 채 착지하거나 덜 돌고 착지하면 넘어지고 250점 감점. 기술을 쓸 때마다 부스터가 차요.</p>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
@@ -532,7 +532,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd21-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd22-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -713,7 +713,7 @@ function sndNext(){SND.setMode(SND.mode()+1);sndLabel();SND.sfx("click");}
 on("bSnd","click",sndNext);on("bSnd0","click",sndNext);
 on("nick","change",function(){store("g3-name",myName());});
 /* 키보드 */
-var USE={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,Space:1,ShiftLeft:1,ShiftRight:1,KeyQ:1,KeyW:1,KeyE:1,KeyA:1,KeyS:1,KeyD:1,KeyF:1,KeyR:1,KeyC:1};
+var USE={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,Space:1,ShiftLeft:1,ShiftRight:1,KeyQ:1,KeyW:1,KeyE:1,KeyA:1,KeyS:1,KeyD:1,KeyF:1,KeyR:1,KeyC:1,KeyV:1};
 window.addEventListener("keydown",function(e){
   if($("play").hidden||!$("modal").hidden||e.target.closest&&e.target.closest("input,textarea"))return;
   if(e.code==="Tab"){e.preventDefault();trickSheet();return;}
@@ -745,7 +745,7 @@ window.addEventListener("blur",drop);document.addEventListener("visibilitychange
   function up(e){if(e.pointerId!==id)return;id=null;TCH.st=TCH.up=0;$("stkK").style.transform="";}
   st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
   function hold(el,k,v){el.addEventListener("pointerdown",function(e){TCH[k]=v||1;el.classList.add("dn");try{el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});function u(){if(TCH[k]===(v||1))TCH[k]=0;el.classList.remove("dn");}el.addEventListener("pointerup",u);el.addEventListener("pointercancel",u);}
-  hold($("tJmp"),"jmp");hold($("tBst"),"bst");hold($("tSp"),"sp");hold($("tCm"),"cm");hold($("tRst"),"rst");
+  hold($("tJmp"),"jmp");hold($("tBst"),"bst");hold($("tSp"),"sp");hold($("tCm"),"cm");hold($("tCm2"),"cm2");hold($("tRst"),"rst");
   Array.prototype.forEach.call($("tGr").children,function(b){hold(b,"gr",+b.dataset.g);});
   $("play").addEventListener("contextmenu",function(e){e.preventDefault();});
 })();

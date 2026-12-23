@@ -14,10 +14,18 @@ var GRAB=[null,
   {n:"테일 그랩",d:"뒷손으로 보드 꼬리를 잡아요",p:160,v:180}];
 /* 조합 기술(12-23): 공중에서 조합 키 + 방향. 길수록 점수가 크고, 끝내기 전에 착지하면 넘어짐 */
 var COMBO=[null,
-  {n:"로켓 에어",a:"↑",t:.6,p:320,d:"보드 앞코를 하늘로 세우고 두 손으로 잡아요"},
-  {n:"프로펠러",a:"←",t:.95,p:650,d:"두 팔을 펴고 팽이처럼 두 바퀴 돌아요"},
-  {n:"별똥별",a:"→",t:1.25,p:1000,d:"몸을 쭉 펴고 누워서 한 바퀴 굴러요"},
-  {n:"눈덩이 구르기",a:"↓",t:1.6,p:1500,d:"몸을 동그랗게 말고 앞으로 세 바퀴 굴러요"}];
+  {n:"로켓 에어",a:"↑",s:1,t:.6,p:320,d:"보드 앞코를 하늘로 세우고 두 손으로 잡아요"},
+  {n:"프로펠러",a:"←",s:1,t:.95,p:650,d:"두 팔을 펴고 팽이처럼 두 바퀴 돌아요"},
+  {n:"별똥별",a:"→",s:1,t:1.25,p:1000,d:"몸을 쭉 펴고 누워서 한 바퀴 굴러요"},
+  {n:"눈덩이 구르기",a:"↓",s:1,t:1.6,p:1500,d:"몸을 동그랗게 말고 앞으로 세 바퀴 굴러요"},
+  {n:"만세 점프",a:"↑",s:2,t:.55,p:300,d:"무릎을 당기고 두 팔을 번쩍 들어요"},
+  {n:"회오리",a:"←",s:2,t:1.0,p:700,d:"몸을 비스듬히 눕혀 꽈배기처럼 한 바퀴 돌아요"},
+  {n:"구름 침대",a:"→",s:2,t:1.2,p:950,d:"뒤로 벌렁 누워 머리 뒤에 손을 받쳐요"},
+  {n:"물구나무",a:"↓",s:2,t:1.45,p:1300,d:"거꾸로 서서 잠깐 버틴 뒤 돌아와요"},
+  {n:"독수리 날개",a:"↑",s:3,t:1.3,p:1150,d:"두 팔을 활짝 펴고 몸을 젖혀 크게 한 바퀴 넘어요"},
+  {n:"팽이 폭풍",a:"←",s:3,t:1.7,p:1700,d:"웅크렸다 펴며 제자리에서 네 바퀴 돌아요"},
+  {n:"꽈배기 넘기",a:"→",s:3,t:1.9,p:2100,d:"옆으로 두 바퀴 구르면서 앞으로 한 바퀴 넘어요"},
+  {n:"눈사태",a:"↓",s:3,t:2.2,p:2600,d:"동그랗게 말고 다섯 바퀴 구른 뒤 활짝 펴요"}];
 var RAILN={fence:"나무 난간",rainbow:"무지개 레일",wire:"와이어",ridge:"얼음 능선",bone:"고래 등뼈",hand:"돌계단 난간",wallt:"돌담",rope:"등불 줄",brope:"다리 밧줄",log:"통나무",bamboo:"대나무 물길"};
 var RAILV={fence:110,rainbow:120,wire:140,ridge:120,bone:170,hand:110,wallt:100,rope:170,brope:160,log:110,bamboo:120};
 var PLACE=[3000,2200,1600,1200,900,600,300,0];   /* 종합 대결의 도착 순위 점수 */
@@ -181,7 +189,7 @@ function airStep(R,I,st,up,h){
   var dir=Math.hypot(R.vs,R.vu)>1?Math.atan2(R.vu,R.vs):0,sp=5.6;
   if(R.sg>0&&R.sg<1){R.sg+=DT/1.15;if(R.sg>=1){R.sg=2;R.rel=.12;add(R,"sp","특기",1200);say(R,"spdone");R.st.sp=(R.st.sp||0)+1;}return;}
   if(R.cm){var cq=COMBO[R.cm];R.ct+=DT/cq.t;R.sv*=.9;R.fv*=.9;if(R.ct>=1){add(R,"c"+R.cm,cq.n,cq.p);say(R,"cmdone",R.cm);R.st.cm=(R.st.cm||0)+1;R.cu|=1<<R.cm;R.cm=0;R.ct=0;R.rel=.12;}return;}
-  if(I.cm&&R.air>.1&&!R.gr){var cd=up>.5?1:st<-.5?2:st>.5?3:up<-.5?4:0;if(cd&&!(R.cu&(1<<cd))){R.cm=cd;R.ct=0;say(R,"combo",cd);return;}st=0;up=0;}   /* 조합 키를 누른 동안에는 돌지 않음 */
+  if(I.cm&&R.air>.1&&!R.gr){var cd=up>.5?1:st<-.5?2:st>.5?3:up<-.5?4:0;if(cd)cd+=((I.cm|0)-1)*4;if(cd&&COMBO[cd]&&!(R.cu&(1<<cd))){R.cm=cd;R.ct=0;say(R,"combo",cd);return;}st=0;up=0;}   /* 조합 키를 누른 동안에는 돌지 않음 */
   if(I.sp&&R.bo>=60&&R.air>.12&&!R.gr&&R.sg===0){R.sg=.001;R.bo-=60;say(R,"special");R.fv=0;R.sv=0;return;}
   if(Math.abs(st)>.3&&R.air>.05)R.sv+=(st*sp-R.sv)*.16;
   else{var off=wrap(R.h-dir),t=Math.round((R.sp+off+R.sv*.2)/PI)*PI-off;R.sv+=(clamp((t-R.sp)*7,-6.5,6.5)-R.sv)*.25;}
