@@ -132,3 +132,5 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (prefers-reduced-motion:reduce){#bank.on{animation-duration:.01s;opacity:1}}
 #hud .bar .btn{width:auto;white-space:nowrap;flex:none}
 @media (max-width:520px){#hud .bar .btn{padding:5px 8px;font-size:12px;min-height:32px}#hud>.bar{gap:4px}#hL,#hR{top:calc(48px + env(safe-area-inset-top))}}
+#oMapR{flex-wrap:wrap;gap:6px}#oMapN{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.vt{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}.vt b{margin-left:2px}.vt.top{background:rgba(92,200,245,.3)}.vt.my{box-shadow:0 0 0 1.5px var(--acc) inset}
