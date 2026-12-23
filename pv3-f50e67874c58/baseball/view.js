@@ -198,10 +198,11 @@ function dress(){
   bat.team(ou,TNAME[info.off],[3,17,52,9,28,31,5,19,44][(info.bn||0)%9],(info.bn||0)+3);bat.wear({helmet:1});setBat(o.b);
   run.forEach(function(p,i){p.team(ou,TNAME[info.off],[14,23,36][i],i+1);p.wear({helmet:1});});
 }
-function stand0(){          /* 던지기 전 자리 */
-  fl.forEach(function(p,i){var f=K.FLD[i],x=f[1],z=-f[2];if(i===0){p.at(0,-K.MOUND+.05,0,.25);p.play("pitch",{re:1,fade:.25});p.act.pitch.paused=true;p.act.pitch.time=0;}
-    else if(i===1){p.at(0,1.62,Math.PI);p.play("crouch");}else{p.at(x,z,yaw(-x,-z));p.play("ready");}});
-  bat.o.visible=true;bat.at(-1.19,.17,Math.PI/2);bat.play("bidle",{fade:.25});PROP.shown=true;
+function stand0(){          /* 던지기 전 자리. 앞 공이 맞은 공이었으면 화면이 바뀌므로 자세도 바로 바꿈 */
+  var fd=live&&!live.hit?.25:0;
+  fl.forEach(function(p,i){var f=K.FLD[i],x=f[1],z=-f[2];if(i===0){p.at(0,-K.MOUND+.05,0,.25);p.play("pitch",{re:1,fade:fd});p.act.pitch.paused=true;p.act.pitch.time=0;}
+    else if(i===1){p.at(0,1.62,Math.PI);p.play("crouch",{fade:fd});}else{p.at(x,z,yaw(-x,-z));p.play("ready",{fade:fd});}});
+  bat.o.visible=true;bat.at(-1.19,.17,Math.PI/2);bat.play("bidle",{fade:fd});PROP.shown=true;
   run.forEach(function(p,i){p.o.visible=!!info.on[i];var b=K.BS[i],n=K.BS[(i+1)%4];if(!info.on[i])return;var dx=n[0]-b[0],dz=-(n[1]-b[1]),L=Math.hypot(dx,dz);p.at(b[0]+dx/L*2.2,-b[1]+dz/L*2.2,yaw(-b[0],b[1]-12));p.play("ready");});
   batShow(true);live=null;trail.h.length=0;dirty=true;
 }
@@ -218,6 +219,7 @@ function startPitch(p,delay){
 function swingAnim(at){if(!live||live.sw!=null)return;live.sw=at;}
 function result(pl){
   if(!live)return;live.res=pl;if(pl.sw)swingAnim(live.arr+pl.sw.dt-SWD);
+  if(pl.h){if(pl.sw.dt>0)live.arr+=pl.sw.dt;var t=now();if(t>live.arr)live.arr=t;}      /* 늦게 맞았거나 소식이 늦게 온 만큼 뒤에서 이어 감 */
   if(pl.h){live.F=K.flight(pl.h,9.5);plan(pl);}
 }
 /* 야수·주자 움직임 미리 짜기 */
@@ -333,8 +335,8 @@ function goal(){
   if(mode==="home"){var a=t*.05;o={p:[Math.sin(a)*20,9+Math.sin(t*.07)*2,8+Math.cos(a)*6],l:[0,3.2,-34],f:por?62:44,k:2};}
   else if(mode==="look"){o={p:[0,1.35,por?-.6:-1.3],l:[0,por?.62:.92,-6],f:por?40:30,k:9};}
   else{
-    if(mode==="pit")o={p:[1.15,2.95,-23.4],l:[-.02,por?.55:.78,0],f:por?17:12.5,k:6};
-    else o={p:[por?.12:.25,1.62,por?4.0:3.5],l:[por?-.05:-.12,por?.98:1.06,-6],f:por?47:34,k:6};
+    if(mode==="pit")o={p:[1.15,2.95,-23.4],l:[-.02,por?.55:.78,0],f:por?15:H<520?9:12.5,k:6};
+    else o={p:[por?-.30:.25,1.62,por?4.8:3.5],l:[por?-.34:-.12,por?.98:1.06,-6],f:por?52:H<520?31:34,k:6};
     if(L&&L.hit&&L.res){
       var b=ballM.position,s=t-L.arr,D=Math.hypot(b.x,b.z);
       if(L.res.r==="HR"&&s>L.F.over*K.DT+1.9){var q=bat.o.position,hx=q.x,hz=q.z;o={p:[hx*.55-4.5,2.6,hz*.55+3.5+(-hz)*.02],l:[hx,1.25,hz],f:por?50:36,k:3};}
