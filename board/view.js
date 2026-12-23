@@ -344,7 +344,7 @@ function place(r,e,dt){
   else{v.turn.quaternion.copy(lean).multiply(sp);v.turn.position.set(0,0,0);}
   /* 착지 눌림 */
   if(r.md==="air"&&R.md==="gnd"){r.ld=1;}r.ld=Math.max(0,r.ld-dt*2.6);
-  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.win=!!R.fin&&spd<4?1:0;
+  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.pod=e.pod||0;st.vm=e.vm||"";st.win=!!R.fin&&spd<4?1:0;
   /* 반응(표정·몸짓): 넘어짐 → 어질어질, 부딪힘, 거친 착지, 물에 빠짐, 큰 점수 */
   var re=st.re;if(re)re.t+=dt;if(R.rx&&R.rx[2]!==r.rxn){if(r.rxn!=null){var rk=R.rx[0],ra=R.rx[1];if(rk==="bump"&&ra>2.5)st.re={k:"bump",t:0};else if(rk==="land"&&ra===0)st.re={k:"wob",t:0};else if(rk==="land"&&ra===3||rk==="bank"&&ra>=600||rk==="special")st.re={k:"yay",t:0};}r.rxn=R.rx[2];}
   if(r.md==="crash"&&R.md!=="crash"&&R.md!=="sink")st.re={k:"dizzy",t:0};
@@ -357,7 +357,7 @@ function place(r,e,dt){
 function marks(r,e,o,dt){
   var R=e.R,gd=(R.md==="gnd"||R.md==="crash")&&(Math.abs(R.y-EN.surf(M,R.s,R.u,R.y+.3))<.1),H=R.h+R.sp,ang=o.t+H,bx=new V3(Math.sin(ang),0,-Math.cos(ang)),mv=new V3().copy(o.fw).multiplyScalar(R.vs).addScaledVector(o.rt,R.vu);
   var ice=false,wet=false,i,z;for(i=0;i<M.zone.length;i++){z=M.zone[i];if((z.t==="ice"||z.t==="tube")&&R.s>z.s&&R.s<z.e)ice=true;if(z.t==="pool"&&R.s>z.s&&R.s<z.e&&R.u>z.u0&&R.u<z.u1)wet=true;}
-  var onP=R.y-G(R.s,R.u)>.9||M.id==="storm"&&R.s>1330&&R.s<1378,far=e.d>150;
+  var onP=R.y-G(R.s,R.u)>.9||M.gap.some(function(q){return q.br&&R.s>q.s&&R.s<q.e;}),far=e.d>150;
   if(o.spd>.3){var dr=mv.clone().normalize(),rs=new V3().crossVectors(dr,o.N).normalize(),sk=Math.abs(dr.x*bx.z-dr.z*bx.x),w=R.md==="crash"?.42:.135+.62*sk*.75,d=R.md==="crash"?.9:Math.min(1,.35+Math.abs(R.edge||0)*.5+sk*.5);
     r.tr.step(o.p,rs,o.N,w,d,ice?.45:1,gd&&!wet&&!onP,e.me?.32:.6);}
   if(far)return;
@@ -441,7 +441,8 @@ function draw(dt){
     if(!main)return;var c=chase(main[0],main[1],dt);s=c.s;p=c.p;
     V.rs.forEach(function(e){if(e===main[0])return;var r=RD[e.k],d=r.v.root.position.distanceTo(cam.position),near=r.v.root.position.distanceTo(p);r.v.U.ghost.value=d<4.2||near<1.1?.6:0;r.v.root.visible=r.v.root.visible&&e.d<(FX.q>1?260:140);});
     VS=s;dynStep(main[0],dt,V.t||0,s);tagStep(V,main[0]);ballStep(V);FX.sp=opt.rm?0:Math.max(0,(main[1].spd-20)/22)+(main[0].R.bon?.6:0);
-  }else if(mode==="look"&&lookR){lookStep(dt);return;}
+  }else if(mode==="podium"&&pod){podStep(dt);return;}
+  else if(mode==="look"&&lookR){lookStep(dt);return;}
   else{if(!M||!ready)return;clearRiders();demoS+=dt*11;if(demoS>M.len-160)demoS=30;s=demoS;var dy=G(s,0);p=P(s,0,dy);var u=Math.sin(tm*.13)*5,cp=P(s,u,Math.max(G(s,u)+4.6,at0(s)+4.6)),lk=P(s+26,u*.4,at0(s+26)+1.5);cam.position.copy(cp);if(cam.fov!==58){cam.fov=58;cam.updateProjectionMatrix();}cam.lookAt(lk);VS=s;dynStep(null,dt,tm,s);FX.sp=0;}
   cull(s,p);sunAt(p);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);
   FX.stepParts(dt,L.w.v[0]*.6,L.w.v[2]*.6);FX.stepSnow(dt,tm);if(dyn.gm)dyn.gm.uniforms.H.value=H*ren.getPixelRatio()*.5/Math.tan(cam.fov*Math.PI/360);FX.render(FX.sp);
@@ -472,10 +473,30 @@ var LKS=70,LKM=null;
 function lookSpot(){if(LKM===M.id)return;LKM=M.id;var pts=[],s,i;M.gate.forEach(function(g){pts.push([g.s,g.u-g.w],[g.s,g.u+g.w]);});M.ob.concat(M.deco,M.sign,M.dyn,M.hoop,M.flake,M.smash).forEach(function(o){pts.push([o.s,o.u||0]);});M.rail.forEach(function(r){for(i=0;i<r.S.length;i+=2)pts.push([r.S[i],r.U[i]]);});M.kick.forEach(function(k){for(s=k.s-2;s<=k.e+2;s+=3)pts.push([s,k.u]);});
   var best=70,bd=-1;for(s=26;s<=200;s+=2){if(MP.at(M,M.W,s)<10)continue;var d=1e9;for(i=0;i<pts.length;i++)d=Math.min(d,Math.hypot(pts[i][0]-s,pts[i][1]));d=Math.min(d,s-12);if(d>=9){best=s;bd=d;break;}if(d>bd){bd=d;best=s;}}LKS=best;}
 function lookStep(dt){
-  if(!M||!ready)return;lookSpot();var k="look",e={k:k,ch:lookR.ch,o:lookR.o,me:1,idle:2,R:{s:LKS,u:0,y:G(LKS,0),vs:0,vu:0,vy:0,h:Math.PI*.5,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:lookR.gr||0}},r;
+  if(!M||!ready)return;lookSpot();var k="look",e={k:k,ch:lookR.ch,o:lookR.o,me:1,idle:lookR.win?1:2,pod:lookR.win?1:0,vm:lookR.win||"",R:{s:LKS,u:0,y:G(LKS,0),vs:0,vu:0,vy:0,h:Math.PI*.5,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:lookR.gr||0}},r;
   Object.keys(RD).forEach(function(q){if(q!==k)drop(q);});if(lookR.gr){e.R.md="air";e.R.y+=.45+.12*Math.sin(tm*2);}r=rider(k,e);var o=place(r,e,dt);r.md=e.R.md;
   var w=(lookR.t=(lookR.t||0)+dt)*.45+lookY,q=o.p.clone(),D=H>W?4.6:4.3;cam.position.set(q.x+Math.sin(w)*D,q.y+1.35,q.z+Math.cos(w)*D);var sh=H>W?.35:.3;cam.position.y=Math.max(cam.position.y,q.y+1);cam.lookAt(q.x,q.y+.62-sh*.35,q.z);if(cam.fov!==40){cam.fov=40;cam.updateProjectionMatrix();}
   VS=LKS;dynStep(null,dt,tm,LKS);cull(LKS,q);sunAt(q);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);FX.stepParts(dt,0,0);FX.stepSnow(dt,tm);FX.render(0);
+}
+/* 시상식: 도착선 아래 단상. 1·2·3등은 단상 위에서 승리 모션, 나머지는 앞줄에서 슬퍼하거나 분해함 */
+var pod=null,podO=null;
+function podEnd(){if(podO){scene.remove(podO.g);podO.g.traverse(function(o){if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(function(m){if(m.map)m.map.dispose();m.dispose();});});podO=null;}pod=null;}
+function podTex(txt,w,h,font,fill,bg){var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");if(bg){x.fillStyle=bg;x.fillRect(0,0,w,h);}x.font=font;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";if(!bg){x.lineWidth=7;x.strokeStyle="rgba(10,20,40,.85)";x.strokeText(txt,w/2,h/2,w-12);}x.fillStyle=fill;x.fillText(txt,w/2,h/2,w-12);var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
+var PODH=[1,.68,.44],PODU=[0,1.75,-1.75],PODC=["#f2c230","#c9d3df","#d58a4e"];
+function podMake(){var s0=Math.min(M.L-24,M.len+44),t=th(s0),g=new T.Group(),i;scene.add(g);podO={g:g,s:s0,lab:{}};
+  for(i=0;i<3;i++){var h=PODH[i],y=G(s0,PODU[i]),b=new T.Mesh(new T.BoxGeometry(1.7,h+.5,1.5),[0,1,2,3,4,5].map(function(f){return new T.MeshStandardMaterial(f===4||f===5?{map:podTex(String(i+1),128,128,"900 92px system-ui,sans-serif","#fff",PODC[i]),roughness:.7}:{color:f===2?"#ffffff":PODC[i],roughness:.75});}));
+    b.position.copy(P(s0,PODU[i],y+h/2-.25));b.rotation.y=-t;b.castShadow=b.receiveShadow=true;g.add(b);}
+}
+function podStep(dt){
+  if(!M||!ready)return;if(!podO)podMake();var s0=podO.s,keep={},L3=pod.list,n4=L3.filter(function(a){return a.rk>3;}).length,k4=0;
+  L3.forEach(function(a,i){var top=a.rk<=3,j4=top?0:k4++,wd=W>H*1.15,u=top?PODU[a.rk-1]+(a.dup||0)*.5:wd?(j4%2?-1:1)*(3.5+1.5*(j4>>1)):(j4-(n4-1)/2)*1.45,s=top?s0:wd?s0+1+.5*(j4>>1):s0+3.4+(j4%2)*.5,y=G(s,u)+(top?PODH[a.rk-1]:0),k="pod"+i;keep[k]=1;
+    var e={k:k,ch:a.ch,o:a.o,me:0,idle:1,pod:top?1:a.fin&&i%2?3:2,vm:a.vm,R:{s:s,u:u,y:y,vs:0,vu:0,vy:0,h:-Math.PI/2,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:0}},r=rider(k,e),o=place(r,e,dt);r.md="gnd";
+    var lb=podO.lab[k];if(!lb){lb=podO.lab[k]=new T.Sprite(new T.SpriteMaterial({map:podTex(a.name||"",320,64,"800 34px system-ui,sans-serif",a.me?"#ffe27a":"#ffffff"),depthTest:false,transparent:true,fog:false,toneMapped:false}));lb.scale.set(1.5,.3,1);lb.renderOrder=9;podO.g.add(lb);}
+    lb.position.copy(o.p);lb.position.y+=1.72;});
+  Object.keys(RD).forEach(function(q){if(!keep[q])drop(q);});
+  pod.t+=dt;var wide=Math.max(3,n4,3)*1.1,wd2=W>H*1.15,D=wd2?7.2+(n4?1.8:0)+Math.max(0,n4-2)*1.05:15+Math.max(0,n4-3)*1.2,sw=Math.sin(pod.t*.35)*1.6,e0=Math.min(1,pod.t/1.6),ez=1-Math.pow(1-e0,3),yb=G(s0,0);
+  var cp=P(s0+D+4*(1-ez),sw,yb+(wd2?1.7:4.6)+1.6*(1-ez)),lk=P(s0+(wd2?.4:1.6),0,yb+(wd2?1.25:1.1));cam.position.copy(cp);if(cam.fov!==42){cam.fov=42;cam.updateProjectionMatrix();}cam.lookAt(lk);
+  VS=s0;dynStep(null,dt,tm,s0);cull(s0,lk);sunAt(lk);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);FX.sp=0;FX.stepParts(dt,0,0);FX.stepSnow(dt,tm);FX.render(0);
 }
 function loop(now){
   requestAnimationFrame(loop);if(document.hidden||opt.stop)return;if(!GP.go(now))return;if(mode==="demo"&&GP.soft&&now-last<90)return;
@@ -498,7 +519,7 @@ function init(){
   }).then(function(a){LSTN=a[1];window.BDLIST=LSTN;gl=new a[0].GLTFLoader();BDR.init(T,gl);return BDR.load(AS,AV);}).then(function(){bootOk();requestAnimationFrame(loop);});
 }
 window.BDV={tags:TAGS,sb:SBL,splat:splat,init:init,boot:boot,open:open,ready:function(id){return ready&&M&&M.id===id;},
-  play:function(f){mode="play";cb=f;},demo:function(){mode="demo";cb=null;lookR=null;cs=null;},look:function(o){mode="look";lookR=Object.assign(lookR||{t:0},o);},turn:function(d){lookY+=d;},
+  play:function(f){podEnd();mode="play";cb=f;},demo:function(){podEnd();mode="demo";cb=null;lookR=null;cs=null;},look:function(o){podEnd();mode="look";lookR=Object.assign(lookR||{t:0},o);},podium:function(list){podEnd();clearRiders();FX.reset();TAGS.length=0;mode="podium";pod={list:list,t:0};},podOn:function(){return mode==="podium"&&!!pod;},turn:function(d){lookY+=d;},
   clear:function(){clearRiders();bordReset();FX.reset();cs=null;SBL.balls=[];SBL.arc=null;if(SB)SB.count=0;TAGS.length=0;if(dyn)dyn.it.forEach(function(o){o.b=0;if(o.t==="smash")o.o.visible=true;});if(M)M.flake.forEach(function(f){f._on=0;});},
   opt:opt,draw:function(dt){tm+=dt;draw(dt);},cam:function(){return cam;},info:function(){return ren.info;},shot:function(){return cv.toDataURL("image/jpeg",.9);},demoAt:function(s){demoS=s;},scene:function(){return scene;},ren:function(){return ren;}};
 })();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1223-bd17"></script>
+<script src="../g3kit/i18n.js?v=1223-bd18"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>털뭉치 보더즈 · 게임 라운지</title>
 <link rel="icon" href="data:,">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="board.css?v=1223-bd17">
+<link rel="stylesheet" href="board.css?v=1223-bd18">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -102,9 +102,9 @@
 <section id="look" hidden>
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="suit">의상</button><button data-t="hat">모자</button><button data-t="deck">보드</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="suit">의상</button><button data-t="hat">모자</button><button data-t="deck">보드</button><button data-t="win">승리 모션</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">의상·모자·보드는 같은 방의 모두에게 보여요. 속도와 점수는 달라지지 않아요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">의상·모자·보드·승리 모션은 같은 방의 모두에게 보여요. 속도와 점수는 달라지지 않아요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
 </section>
 <div id="load"><div><svg id="ldM" viewBox="0 0 120 120" aria-hidden="true"><g class="bob"><path d="M22 50 30 12 54 36Z" fill="#f4f8ff" stroke="#b9c8de" stroke-width="2"/><path d="M98 50 90 12 66 36Z" fill="#f4f8ff" stroke="#b9c8de" stroke-width="2"/><path d="M30 40 33 22 44 36Z" fill="#f6b7b0"/><path d="M90 40 87 22 76 36Z" fill="#f6b7b0"/><ellipse cx="60" cy="62" rx="40" ry="34" fill="#f8fbff" stroke="#b9c8de" stroke-width="2"/><path d="M24 44Q60 22 96 44L94 54Q60 36 26 54Z" fill="#2c3e5c"/><rect x="36" y="34" width="48" height="16" rx="8" fill="#ff9d3b" stroke="#2c3e5c" stroke-width="3"/><rect x="42" y="38" width="16" height="5" rx="2.5" fill="#ffe1b8"/><ellipse cx="45" cy="64" rx="5" ry="6.5" fill="#22283a"/><ellipse cx="75" cy="64" rx="5" ry="6.5" fill="#22283a"/><circle cx="46.5" cy="61.500" r="1.8" fill="#fff"/><circle cx="76.500" cy="61.500" r="1.8" fill="#fff"/><ellipse cx="60" cy="76" rx="5" ry="3.6" fill="#22283a"/><path d="M52 82Q60 90 68 82" fill="none" stroke="#22283a" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="34" cy="76" rx="6" ry="3.5" fill="#ffc9c2"/><ellipse cx="86" cy="76" rx="6" ry="3.5" fill="#ffc9c2"/><path d="M30 92Q60 108 90 92L92 104Q60 118 28 104Z" fill="#e2483d"/></g></svg><p><b id="ldN">털뭉치 보더즈</b><span id="ldT">포포가 눈길을 고르는 중…</span><i><u id="ldB"></u></i></p></div></div>
@@ -113,28 +113,28 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1223-bd";</script>
-<script src="maps.js?v=1223-bd17"></script>
-<script src="engine.js?v=1223-bd17"></script>
+<script src="maps.js?v=1223-bd18"></script>
+<script src="engine.js?v=1223-bd18"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1222-noshare"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
 <script src="../g3kit/snd.js?v=1208-0217"></script>
-<script src="bgm.js?v=1223-bd17"></script>
+<script src="bgm.js?v=1223-bd18"></script>
 <script src="../g3kit/stickers.js?v=1208-0217"></script>
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1223-bd"></script>
-<script src="rider.js?v=1223-bd17"></script>
-<script src="props.js?v=1223-bd17"></script>
-<script src="fx.js?v=1223-bd17"></script>
-<script src="view.js?v=1223-bd17"></script>
-<script src="game.js?v=1223-bd17"></script>
+<script src="rider.js?v=1223-bd18"></script>
+<script src="props.js?v=1223-bd18"></script>
+<script src="fx.js?v=1223-bd18"></script>
+<script src="view.js?v=1223-bd18"></script>
+<script src="game.js?v=1223-bd18"></script>
 <script src="../g3kit/acct.js?v=1223-bdn2"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"board",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1223-bd"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"board"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1223-bd17"></script>
+<script src="../g3kit/news.js?v=1223-bd18"></script>
 </body>
 </html>

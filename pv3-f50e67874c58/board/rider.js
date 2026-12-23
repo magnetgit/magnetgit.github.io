@@ -182,9 +182,10 @@ Rider.prototype.pose=function(st,dt){
   var lean=be*.34;   /* 도는 쪽으로 기울임: 가슴 쪽(+Z)이 오른쪽 돌기 */
   H.position.set(-.02*spd+bal*.0,hy,-.10*c-.035+lean*.22+(tr>0?-.03:0));var yw=mix(s,"yw",st.idle||cr?.55:st.sw?-1:1,q)*(1-gh);   /* 내려가는 쪽으로 윗몸을 엶(뒤로 탈 때는 반대로) */
   H.rotation.set(bf*.42-lean*.25,.22+.14*(yw-.4),bs*.3+bal*.22+w*.12);
-  B.spine.rotation.set(bf*.36-lean*.35,.3*yw,bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.4*yw+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
+  if(st.pod){H.rotation.y=0;if(st.pod===1&&st.vm==="dance"){var dj=Math.sin(t*6);H.rotation.y=.35*dj;H.position.x+=.05*dj;}if(st.pod===2)H.position.y-=.015+.012*Math.sin(t*1.2);}
+  B.spine.rotation.set(bf*.36-lean*.35,.42*yw,bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.52*yw+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
   /* 머리: 나아가는 쪽을 봄 */
-  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.35:st.sw?-.9:.72,q);B.head.rotation.set(-bf*.62+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
+  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.3:st.sw?-.6:.46,q);B.head.rotation.set(-bf*.48+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
   var g=new V3(),p=new V3(),arm=[new V3(),new V3()],i;
   if(sg)this.special(sg,st);
   D.updateMatrix();
@@ -200,6 +201,19 @@ Rider.prototype.pose=function(st,dt){
   if(st.idle){arm[0].set(.3,.60+.012*Math.sin(t*2),.12);arm[1].set(-.3,.60+.012*Math.sin(t*2),.1);if(st.idle>1){arm[1].set(-.38,1.28+.02*Math.sin(t*3),.18+.09*Math.sin(t*9));}}
   if(st.win){arm[0].set(.33,1.36+.05*Math.sin(t*8),.08);arm[1].set(-.33,1.36+.05*Math.sin(t*8+1),.08);}
   if(cr){var z=t*9;arm[0].set(.42,.9+.2*Math.sin(z),.12*Math.cos(z));arm[1].set(-.42,.9+.2*Math.cos(z*1.1),.12*Math.sin(z));}
+  /* 시상식: 1 기뻐함(승리 모션 vm) · 2 슬퍼함 · 3 분해함 */
+  var pd=st.pod||0,hop=0,trn=0,flp=0,u=t,ph,j;
+  if(pd){B.head.rotation.y=0;B.spine.rotation.y=0;B.chest.rotation.y=0;}
+  if(pd===1){var vm=st.vm||"cheer";
+    if(vm==="pump"){j=Math.abs(Math.sin(u*5));arm[1].set(-.36,1.05+.32*j,.16);arm[0].set(.3,.62,.14);hop=.06*j;B.chest.rotation.z-=.08;}
+    else if(vm==="dance"){j=Math.sin(u*6);arm[0].set(.44,.95+.24*j,.16);arm[1].set(-.44,.95-.24*j,.16);B.chest.rotation.z+=.18*j;B.head.rotation.z-=.14*j;hop=.04*Math.abs(Math.cos(u*6));}
+    else if(vm==="spin"){ph=(u%2.4)/2.4;j=ph<.5?Math.sin(ph*2*Math.PI):0;hop=.42*Math.max(0,j);trn=ph<.5?ph*4*Math.PI:0;arm[0].set(.36,1.2+.12*j,.06);arm[1].set(-.36,1.2+.12*j,.06);}
+    else if(vm==="bow"){ph=(u%3.2)/3.2;j=ph<.5?Math.max(0,Math.sin(ph*2*Math.PI)):0;B.spine.rotation.x+=.6*j;B.chest.rotation.x+=.35*j;B.head.rotation.x+=.2*j;arm[0].set(.5-.22*j,.8-.25*j,.14+.22*j);arm[1].set(-.24,.66,.1+.24*j);if(ph>=.5)arm[1].set(-.4,1.3,.14+.1*Math.sin(u*9));}
+    else if(vm==="flip"){ph=(u%2.6)/2.6;j=ph<.45?Math.sin(ph/.45*Math.PI):0;hop=.7*j;flp=ph<.45?-(ph/.45)*2*Math.PI:0;arm[0].set(.34,1+.3*j,.1);arm[1].set(-.34,1+.3*j,.1);}
+    else{arm[0].set(.33,1.36+.05*Math.sin(u*8),.08);arm[1].set(-.33,1.36+.05*Math.sin(u*8+1),.08);hop=.05*Math.abs(Math.sin(u*6));}
+  }else if(pd===2){j=(u%4.6)<1.3?Math.sin((u%4.6)/1.3*Math.PI):0;B.spine.rotation.x+=.22;B.chest.rotation.x+=.2;B.head.rotation.x+=.5+.04*Math.sin(u*1.5);B.head.rotation.z+=.05*Math.sin(u*.9);arm[0].set(.2,.5,.1);arm[1].set(-.2,.5,.1);g.set(-.1,hy+.62,.22);arm[1].lerp(g,j);}
+  else if(pd===3){j=Math.sin(u*14);arm[0].set(.3,.56+.05*j,.2);arm[1].set(-.3,.56-.05*j,.2);B.head.rotation.z+=.12*Math.sin(u*9);B.head.rotation.x+=.18;B.chest.rotation.y+=.1*Math.sin(u*9);hop=.035*Math.abs(Math.sin(u*7));}
+  if(pd){_q.setFromEuler(new T.Euler(flp,trn,0));this.turn.quaternion.copy(_q);this.turn.position.set(0,.72,0).sub(new V3(0,.72,0).applyQuaternion(_q));this.turn.position.y+=hop;}
   /* 반응 몸짓 */
   var re=st.re,rk=re?re.k:"",rt=re?re.t:9,k2=0,hurt=0,fk="",hh=hy+.7;
   if(cr){hurt=1;fk=st.cp<.3?"shock":"hurt";}
@@ -208,6 +222,7 @@ Rider.prototype.pose=function(st,dt){
   else if(rk==="bump"&&rt<.5){k2=Math.sin(Math.PI*rt/.5);hurt=k2;fk="hurt";B.chest.rotation.x-=.3*k2;B.head.rotation.x+=.3*k2;g.set(.24,hh-.08,.3);arm[0].lerp(g,k2);g.set(-.24,hh-.08,.3);arm[1].lerp(g,k2);}
   else if(rk==="wob"&&rt<.7&&!air){k2=1-rt/.7;fk="effort";arm[0].y+=.28*k2*Math.sin(t*19);arm[1].y-=.28*k2*Math.sin(t*19);arm[0].x+=.08*k2;arm[1].x-=.08*k2;B.chest.rotation.z+=.16*k2*Math.sin(t*19);}
   else if(rk==="yay"&&rt<.9&&!air&&!rail&&!G){k2=Math.sin(Math.PI*Math.min(1,rt/.9));fk="happy";g.set(-.36,hh+.3+.04*Math.sin(t*16),.1);arm[1].lerp(g,k2);B.head.rotation.x-=.15*k2;}
+  if(pd){fk=pd===1?"happy":pd===2?"hurt":"effort";hurt=pd===2?.8:0;}
   if(!fk)fk=st.win||sg||rk==="yay"&&rt<1.4?"happy":G||st.boost||rail?"effort":air&&(st.vy||0)<-10?"mouthOpen":"";
   this.face(fk,dt);this.hurt=mix(s,"hu",hurt,q);
   if(this.sa){arm[0].copy(this.sa[0]);arm[1].copy(this.sa[1]);}
@@ -240,5 +255,7 @@ Rider.prototype.special=function(p,st){
 };
 var SPIN={fox:function(e){return [0,0,-e*4*Math.PI];},bear:function(e){return [e*2*Math.PI,0,0];},rabbit:function(e){return [0,e*6*Math.PI,0];},panda:function(e){return [e*4*Math.PI,0,0];},leopard:function(e){return [-Math.sin(e*Math.PI)*1.25,0,e*2*Math.PI];},husky:function(e){return [0,e*4*Math.PI,Math.sin(e*Math.PI)*.7];}};
 Rider.prototype.spin=function(p){var e=p*p*(3-2*p);return SPIN[this.ch](e);};
-window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,HAT:HAT,DECK:DECK,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};
+/* 승리 모션(시상식 단상에서): [이름, 견본 색] */
+var WIN={cheer:["만세","#ffd866"],pump:["주먹 불끈","#ff9d5c"],bow:["멋진 인사","#9ad0ff"],dance:["어깨춤","#ff8fc7"],spin:["빙글 점프","#9be29b"],flip:["뒤로 공중제비","#c9a0ff"]};
+window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,HAT:HAT,DECK:DECK,WIN:WIN,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};
 })();

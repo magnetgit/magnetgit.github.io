@@ -1,5 +1,7 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"털뭉치 보더즈: 경기가 끝나면 시상식이 열려요. 1·2·3등은 단상에 올라 승리 몸짓을 하고, 나머지는 옆에서 아쉬워하거나 분해해요.":"Fluffball Boarders: a podium ceremony now plays after each race. The top three step up and show a victory move, while the others sulk or fume beside it.",
+"상점에 ‘승리 모션’ 칸이 생겼어요. 만세·주먹 불끈은 누구나 쓰고, 더 화려한 몸짓은 곧 포인트로 살 수 있어요(겉모습만 달라져요).":"The shop has a new ‘Victory moves’ tab. Cheer and Fist pump are free for everyone; fancier moves will be buyable with points soon (looks only).",
 "털뭉치 보더즈: 산마다 쉬움·보통·어려움 코스가 생겼어요(모두 15코스). 어려울수록 가파르고 좁고, 강·크레바스·벼랑이 늘어나요. 대신 기술을 걸 곳도 많아요.":"Fluffball Boarders: every mountain now has Easy, Normal and Hard courses (15 in all). Harder courses are steeper and narrower with more rivers, crevasses and cliffs, and more places to land tricks.",
 "혼자 하기에서는 앞 코스를 1등으로 완주하면 다음 코스가 열려요(봇이 한 명 이상 있는 판). 같이 하기 방에서는 모든 코스가 열려 있고, 투표로 난이도까지 골라요.":"In solo play, finish a course in 1st place to unlock the next one (in a run with at least one bot). In multiplayer rooms every course is open and the vote picks the difficulty too.",
 "새 캐릭터 여섯 마리와 머리에 꼭 맞는 모자·고글, 넘어질 때 표정과 목소리가 들어갔어요. 순위·업적·상점도 열렸어요.":"Six new riders, hats and goggles fitted to each head, plus faces and voices when you fall. Rankings, achievements and the shop are open too.",
