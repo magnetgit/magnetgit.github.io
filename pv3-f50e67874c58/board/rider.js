@@ -238,7 +238,7 @@ Rider.prototype.pose=function(st,dt){
   var re=st.re,rk=re?re.k:"",rt=re?re.t:9,k2=0,hurt=0,fk="",hh=hy+.7;
   if(cr){hurt=1;fk=st.cp<.3?"shock":"hurt";}
   else if(st.sink){fk="shock";hurt=1;arm[0].set(.12,hh-.22,.2+.02*Math.sin(t*38));arm[1].set(-.12,hh-.22,.2-.02*Math.sin(t*38));H.position.x+=.012*Math.sin(t*40);}
-  else if(rk==="dizzy"&&rt<.55){k2=1-rt/.55;hurt=k2;fk="dizzy";B.head.rotation.z+=.28*k2*Math.sin(t*7);B.head.rotation.x+=.12*k2*Math.cos(t*7);H.rotation.z+=.1*k2*Math.sin(t*5);g.set(-.15,hh+.08+.03*Math.sin(t*15),.1);arm[1].lerp(g,Math.min(1,k2*2));}
+  else if(rk==="dizzy"&&rt<.3){k2=1-rt/.3;hurt=k2;fk="dizzy";B.head.rotation.z+=.28*k2*Math.sin(t*7);B.head.rotation.x+=.12*k2*Math.cos(t*7);H.rotation.z+=.1*k2*Math.sin(t*5);g.set(-.15,hh+.08+.03*Math.sin(t*15),.1);arm[1].lerp(g,Math.min(1,k2*2));}
   else if(rk==="bump"&&rt<.5){k2=Math.sin(Math.PI*rt/.5);hurt=k2;fk="hurt";B.chest.rotation.x-=.3*k2;B.head.rotation.x+=.3*k2;g.set(.24,hh-.08,.3);arm[0].lerp(g,k2);g.set(-.24,hh-.08,.3);arm[1].lerp(g,k2);}
   else if(rk==="wob"&&rt<.7&&!air){k2=1-rt/.7;fk="effort";arm[0].y+=.28*k2*Math.sin(t*19);arm[1].y-=.28*k2*Math.sin(t*19);arm[0].x+=.08*k2;arm[1].x-=.08*k2;B.chest.rotation.z+=.16*k2*Math.sin(t*19);}
   else if(rk==="yay"&&rt<.9&&!air&&!rail&&!G){k2=Math.sin(Math.PI*Math.min(1,rt/.9));fk="happy";g.set(-.36,hh+.3+.04*Math.sin(t*16),.1);arm[1].lerp(g,k2);B.head.rotation.x-=.15*k2;}
