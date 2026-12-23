@@ -108,7 +108,7 @@ function chunk(i){   /* 땅 한 조각 + 그 위의 물건 */
   var by={};M.ob.forEach(function(o){if(o.s>=s0&&o.s<s1){seat(o);(by[o.k]=by[o.k]||[]).push(o);}});
   Object.keys(by).forEach(function(n){var a=by[n],r=PR.part(n);if(!r)return;var ms=a.map(function(o){var m=new M4(),q=new T.Quaternion().setFromEuler(new T.Euler(0,-th(o.s)+o.ry,0));return m.compose(P(o.s,o.u,o.y+o.dy-.12),q,new V3(o.sc,o.sc,o.sc));});
     r.parts.forEach(function(p){var im=new T.InstancedMesh(p.ge,p.mt,a.length);ms.forEach(function(m,i){im.setMatrixAt(i,m);});im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();g.add(im);k.near.push(im);});
-    var ip=PR.impostor(n,ren,LIT),im=new T.InstancedMesh(ip.ge,ip.mt,a.length);ms.forEach(function(m,i){im.setMatrixAt(i,m);});im.computeBoundingSphere();im.visible=false;g.add(im);k.far.push(im);});
+    var ip=PR.impostor(n,ren,LIT),im=new T.InstancedMesh(ip.ge,ip.mt,a.length);ms.forEach(function(m,i){im.setMatrixAt(i,m);});im.computeBoundingSphere();im.visible=false;im.layers.set(1);g.add(im);k.far.push(im);});
   var fm=[];Object.keys(by).forEach(function(n){if(FLAT.test(n)&&PR.part(n))fm=fm.concat(by[n]);});fm=footing(fm);if(fm)g.add(fm);
   return k;
 }
