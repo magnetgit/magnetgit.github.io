@@ -13,8 +13,10 @@ var CH={
   leopard:{n:"설기",k:"눈표범",d:"소리 없이 미끄러지는 벼랑의 주인",sp:"표범 활공",c:"#cfcdca"},
   husky:{n:"보리",k:"허스키",d:"신나면 하늘에 대고 노래해요",sp:"달빛 하울링",c:"#6d7788"}};
 /* 의상: [이름, 윗옷 색, 무늬 색, 무늬, 바지 색, 바지 무늬색, 장갑·부츠, 털깃]  무늬 0 어깨 덧댐 1 가로줄 2 체크 3 눈송이 점 4 물듦 5 얼룩 6 사선 띠 7 별밤 */
+/* 동물별 기본 옷 색: 재킷, 바지, 장비, 포인트 */
+var CHC={fox:["#22958b","#50545f","#474b57","#ff7d2e"],bear:["#3f8fd0","#4a4d57","#3f434e","#ffb52e"],rabbit:["#ec7f86","#6a6470","#4c4753","#ffe08a"],panda:["#5d7a35","#5a534e","#443d3a","#ffc53d"],leopard:["#6b4fa0","#3d3f4a","#34363f","#7fe0d0"],husky:["#d8432f","#5b6270","#3c424e","#f5f0e6"]};
 var SUIT={
-  classic:["빨강 파카","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
+  classic:["기본 옷","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
   mint:["박하 파카","#3fb8a0","#f5f0df",6,"#3a3f58","#4c5272","#e8a33d","#fbf7ec"],
   plaid:["나무꾼 체크","#b8432f","#2a2328",2,"#6b5237","#7a6044","#3b2c22","#efe3cc"],
   berry:["산딸기 줄무늬","#d94a7b","#ffe3ec",1,"#5b3560","#6d4373","#fff0f4","#fff7f9"],
@@ -148,6 +150,7 @@ Rider.prototype.set=function(ch,o){
     this.len={th:this.r.shiL.length(),sh:this.r.fooL.length(),ua:this.r.farL.length(),fa:this.r.hanL.length()};
   }
   var s=SUIT[o.suit]||SUIT.classic,U=this.U;U.cA.value.set(s[1]);U.cB.value.set(s[2]);U.pat.value=s[3];U.pA.value.set(s[4]);U.pB.value.set(s[5]);U.gA.value.set(s[6]);U.tA.value.set(s[7]);
+  var hc=s===SUIT.classic&&this.chr&&CHC[ch];if(hc){U.cA.value.set(hc[0]);U.pA.value.set(hc[1]);U.gA.value.set(hc[2]);U.tA.value.set(hc[3]);}   /* 기본 옷은 동물마다 제 색 */
   (this.tint||[]).forEach(function(a){var n=a[1];if(n==="coat")a[0].color.copy(U.cA.value);else if(n==="pants")a[0].color.copy(U.pA.value);else if(n==="gear")a[0].color.copy(U.gA.value);else if(n==="trim")a[0].color.copy(U.tA.value);});
   this.dk.material.map=deckTex(o.deck||"classic");this.dk.material.needsUpdate=true;
   var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
@@ -238,7 +241,7 @@ Rider.prototype.pose=function(st,dt){
   else if(rk==="bump"&&rt<.5){k2=Math.sin(Math.PI*rt/.5);hurt=k2;fk="hurt";B.chest.rotation.x-=.3*k2;B.head.rotation.x+=.3*k2;g.set(.24,hh-.08,.3);arm[0].lerp(g,k2);g.set(-.24,hh-.08,.3);arm[1].lerp(g,k2);}
   else if(rk==="wob"&&rt<.7&&!air){k2=1-rt/.7;fk="effort";arm[0].y+=.28*k2*Math.sin(t*19);arm[1].y-=.28*k2*Math.sin(t*19);arm[0].x+=.08*k2;arm[1].x-=.08*k2;B.chest.rotation.z+=.16*k2*Math.sin(t*19);}
   else if(rk==="yay"&&rt<.9&&!air&&!rail&&!G){k2=Math.sin(Math.PI*Math.min(1,rt/.9));fk="happy";g.set(-.36,hh+.3+.04*Math.sin(t*16),.1);arm[1].lerp(g,k2);B.head.rotation.x-=.15*k2;}
-  if(pd){fk=pd===1?"happy":pd===2?"hurt":"effort";hurt=pd===2?.8:0;}
+  if(pd){fk=pd===1?"happy":pd===2?"sad":"angry";hurt=pd===2?.8:0;}
   if(!fk)fk=st.win||sg||rk==="yay"&&rt<1.4?"happy":G||st.boost||rail?"effort":air&&(st.vy||0)<-10?"mouthOpen":"";
   this.face(fk,dt);this.hurt=mix(s,"hu",hurt,q);
   if(this.sa){arm[0].copy(this.sa[0]);arm[1].copy(this.sa[1]);}
@@ -252,7 +255,7 @@ Rider.prototype.pose=function(st,dt){
   var et=(air?-Math.max(-.6,Math.min(.6,(st.vy||0)*.045)):-spd*.4)+(st.win?.12*Math.sin(t*12):0)-.7*(this.hurt||0);this.ev+=((et-this.ear)*120-this.ev*11)*dt;this.ear+=this.ev*dt;var ef=this.ch==="rabbit"?1.5:.7;B.earL.rotation.set(this.ear*ef,0,-.04-.05*Math.sin(t*2.3));B.earR.rotation.set(this.ear*ef,0,.04+.05*Math.sin(t*2.3+1));
 };
 /* 표정: 모델에 같은 이름의 모프가 있으면 움직임(blink happy hurt shock effort mouthOpen dizzy). 없으면 몸짓만 */
-var FN=["blink","happy","hurt","shock","effort","mouthOpen","dizzy"];
+var FN=["blink","happy","hurt","shock","effort","mouthOpen","dizzy","sad","angry"];
 Rider.prototype.face=function(k,dt){
   var mm=this.mm;if(!mm||!mm.length)return;var f=this.fc,q=1-Math.exp(-dt*14),i,j;this.bl=(this.bl==null?2:this.bl)-dt;if(this.bl<0)this.bl=2+Math.random()*3.5;var bl=this.bl<.13&&k!=="hurt"&&k!=="happy"&&k!=="dizzy"?1:0;
   for(i=0;i<FN.length;i++){var n=FN[i],w=n==="blink"?bl:n===k?1:0;f[n]=(f[n]||0)+(w-(f[n]||0))*(n==="blink"?Math.min(1,q*2):q);}
