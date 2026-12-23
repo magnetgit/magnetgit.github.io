@@ -417,6 +417,22 @@ var hk={},mmT=0,MM=null;
 function setT(id,v){if(hk[id]!==v){hk[id]=v;$(id).textContent=v;}}
 function setH(id,v){if(hk[id]!==v){hk[id]=v;$(id).innerHTML=v;}}
 function liveRank(){var g=G.g;return BD.rank(g.P.map(function(p,i){var m=i===myPi()&&my&&my.R;return {sc:m?my.R.sc:p.sc,fin:m?my.R.fin:p.fin,x:m?my.R.s:p.s};}),g.md);}
+/* 속도감: 빠를수록·부스터·웅크려 가속할 때 화면 가장자리에 부드러운 바람 줄이 흘러감(번쩍임 없음, 움직임 줄이기 설정이면 끔) */
+var SF={c:null,x:null,k:0,to:0,L:null,on:0,t:0,off:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches};
+function spdFx(v,bst,tuck){
+  if(SF.off)return;var k=Math.max(0,Math.min(1,(v-19)/15))*.75+(bst?.45:0)+(tuck&&v>13?.18:0);SF.to=Math.min(1,k);
+  if(!SF.on&&SF.to>.03){SF.on=1;SF.t=performance.now();requestAnimationFrame(spdDraw);}}
+function spdDraw(now){
+  var c=SF.c,i,p;if(!c){c=SF.c=document.createElement("canvas");c.id="sfx";c.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";var h=$("hud2");h.parentNode.insertBefore(c,h);SF.x=c.getContext("2d");
+    SF.L=[];for(i=0;i<54;i++)SF.L.push({a:Math.random()*6.283,r:Math.random(),s:.5+Math.random()*.8,w:.6+Math.random()*1.6,l:.05+Math.random()*.1});}
+  var dt=Math.min(.05,(now-SF.t)/1000);SF.t=now;SF.k+=(SF.to-SF.k)*Math.min(1,dt*(SF.to>SF.k?5:2.2));if($("play").hidden)SF.to=0;
+  var W=c.clientWidth,H=c.clientHeight,x=SF.x;if(c.width!==W||c.height!==H){c.width=W;c.height=H;}x.clearRect(0,0,W,H);
+  if(SF.k<.02&&SF.to<.03){SF.on=0;SF.k=0;return;}
+  var cx=W/2,cy=H*.46,D=Math.hypot(W,H)/2,k=SF.k;x.lineCap="round";var vg=x.createRadialGradient(cx,cy,D*.55,cx,cy,D*1.05);vg.addColorStop(0,"rgba(120,160,215,0)");vg.addColorStop(1,"rgba(120,160,215,"+(k*.3).toFixed(3)+")");x.fillStyle=vg;x.fillRect(0,0,W,H);
+  for(i=0;i<SF.L.length;i++){p=SF.L[i];p.r+=dt*p.s*(.7+1.6*k);if(p.r>1){p.r-=1;p.a=Math.random()*6.283;}
+    var r0=D*(.44+.58*p.r),r1=r0+D*p.l*(.7+2*k),ca=Math.cos(p.a),sa=Math.sin(p.a),al=k*.6*Math.sin(Math.PI*p.r);if(al<.01)continue;
+    x.strokeStyle=(i%3?"rgba(255,255,255,":"rgba(140,180,230,")+al.toFixed(3)+")";x.lineWidth=p.w*(1.2+1.3*k);x.beginPath();x.moveTo(cx+ca*r0,cy+sa*r0*.8);x.lineTo(cx+ca*r1,cy+sa*r1*.8);x.stroke();}
+  requestAnimationFrame(spdDraw);}
 function paintHud(rem){
   if(!G||!G.g) return;
   var g=G.g,mi=myPi(),R=my&&my.R,now=Date.now(),rk=g.rk||liveRank(),n=g.P.length,vi=mi>=0?mi:watchI>=0&&watchI<n?watchI:0,P=g.P[vi];
@@ -424,7 +440,7 @@ function paintHud(rem){
   setH("hRank",'<b>'+rk.rk[vi]+'</b><small>/'+n+'등</small>');
   var el=R?R.t:P.fin||Math.max(0,(hnow()-g.t0)/1000);setT("hTime",tfmt(R&&R.fin?R.fin:el));
   var sc=R?R.sc:P.sc;setT("hScore",fmt(sc));setT("hScoreL",g.md===1?"기술 점수(참고)":"기술 점수");
-  var v=R?Math.hypot(R.vs,R.vu):Math.hypot(P.vs,P.vu);setT("hSpd",String(Math.round(v*3.6)));
+  var v=R?Math.hypot(R.vs,R.vu):Math.hypot(P.vs,P.vu);setT("hSpd",String(Math.round(v*3.6)));spdFx(R&&G.phase==="play"&&!R.fin&&R.md!=="crash"&&R.md!=="back"&&R.md!=="sink"?v:0,R&&R.bon,R&&R.md==="gnd"&&lastI&&lastI.up>.3);
   var bo=R?R.bo:0;if(hk.bo!==Math.round(bo)){hk.bo=Math.round(bo);$("bstF").style.transform="scaleX("+(bo/100).toFixed(3)+")";$("bst").classList.toggle("sp",bo>=60);$("bst").classList.toggle("on",!!(R&&R.bon));}
   $("hud2").classList.toggle("watch",!R);
   /* 와이어 균형 */
@@ -534,7 +550,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd39";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd40";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
