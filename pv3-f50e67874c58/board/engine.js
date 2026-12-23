@@ -36,7 +36,7 @@ function grad(M,s,u,y,k){   /* 점프대 끝처럼 뚝 끊긴 곳에서는 끊�
   return [(Math.abs(f-b)>1?(Math.abs(f)<Math.abs(b)?f:b):(f+b)/2)/(1-k*u),Math.abs(r-l)>1?(Math.abs(r)<Math.abs(l)?r:l):(r+l)/2];
 }
 function zone(R,t){var a=R.M.zone,i;for(i=0;i<a.length;i++)if(a[i].t===t&&R.s>=a[i].s&&R.s<=a[i].e)return a[i];return null;}
-function say(R){R.ev.push(Array.prototype.slice.call(arguments,1));}
+function say(R){var a=Array.prototype.slice.call(arguments,1),k=a[0];R.ev.push(a);if(k==="bump"||k==="bank"||k==="land"||k==="special")R.rx=[k,a[1],(R.rx?R.rx[2]:0)+1];}   /* rx: 몸짓·표정용 알림(그림만 씀) */
 
 /* ── 점수: 공중·타기에서 얻은 기술은 모아 두었다가(pend) 깨끗하게 이어지면 종류 수만큼 곱해 확정. 넘어지면 모은 것이 사라지고 감점 ── */
 function add(R,k,n,p){

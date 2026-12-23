@@ -333,7 +333,11 @@ function place(r,e,dt){
   else{v.turn.quaternion.copy(lean).multiply(sp);v.turn.position.set(0,0,0);}
   /* 착지 눌림 */
   if(r.md==="air"&&R.md==="gnd"){r.ld=1;}r.ld=Math.max(0,r.ld-dt*2.6);
-  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.win=!!R.fin&&spd<4?1:0;v.pose(st,dt);
+  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.win=!!R.fin&&spd<4?1:0;
+  /* 반응(표정·몸짓): 넘어짐 → 어질어질, 부딪힘, 거친 착지, 물에 빠짐, 큰 점수 */
+  var re=st.re;if(re)re.t+=dt;if(R.rx&&R.rx[2]!==r.rxn){if(r.rxn!=null){var rk=R.rx[0],ra=R.rx[1];if(rk==="bump"&&ra>2.5)st.re={k:"bump",t:0};else if(rk==="land"&&ra===0)st.re={k:"wob",t:0};else if(rk==="land"&&ra===3||rk==="bank"&&ra>=600||rk==="special")st.re={k:"yay",t:0};}r.rxn=R.rx[2];}
+  if(r.md==="crash"&&R.md!=="crash"&&R.md!=="sink")st.re={k:"dizzy",t:0};
+  st.cp=R.md==="crash"?Math.min(1,R.cr/Math.max(.6,(R.crT||1.6)-.45)):0;st.sink=R.md==="sink"?1:0;st.boost=R.bu>0?1:0;v.pose(st,dt);
   v.U.ghost.value=0;v.root.visible=!(R.md==="back"&&R.cr>.3&&R.cr<.6)&&!(R.md==="sink"&&R.cr>.9);
   return {p:p,N:N,fw:fw,rt:rt,spd:spd,t:t,h:h};
 }

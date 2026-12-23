@@ -125,8 +125,8 @@ Rider.prototype.set=function(ch,o){
     if(this.sk){this.body.remove(this.sk);this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});}(this.tint||[]).forEach(function(a){a[0].dispose();});this.tint=[];this.chr=!!GC[ch];
     var src=GL[ch].scene,map=new Map(),cl=src.clone(true);   /* 뼈대까지 복사 */
     (function par(a,b){map.set(a,b);for(var i=0;i<a.children.length;i++)par(a.children[i],b.children[i]);})(src,cl);
-    this.b={};this.r={};cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();}});
-    src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;}});
+    this.b={};this.r={};this.mm=[];this.fc={};cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();}});
+    src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;if(c.morphTargetDictionary)me.mm.push(c);}});
     this.sk=cl;this.body.add(cl);this.ch=ch;this.hk=null;
     this.len={th:this.r.shiL.length(),sh:this.r.fooL.length(),ua:this.r.farL.length(),fa:this.r.hanL.length()};
   }
@@ -191,6 +191,16 @@ Rider.prototype.pose=function(st,dt){
   if(st.idle){arm[0].set(.3,.60+.012*Math.sin(t*2),.12);arm[1].set(-.3,.60+.012*Math.sin(t*2),.1);if(st.idle>1){arm[1].set(-.38,1.28+.02*Math.sin(t*3),.18+.09*Math.sin(t*9));}}
   if(st.win){arm[0].set(.33,1.36+.05*Math.sin(t*8),.08);arm[1].set(-.33,1.36+.05*Math.sin(t*8+1),.08);}
   if(cr){var z=t*9;arm[0].set(.42,.9+.2*Math.sin(z),.12*Math.cos(z));arm[1].set(-.42,.9+.2*Math.cos(z*1.1),.12*Math.sin(z));}
+  /* 반응 몸짓 */
+  var re=st.re,rk=re?re.k:"",rt=re?re.t:9,k2=0,hurt=0,fk="",hh=hy+.7;
+  if(cr){hurt=1;fk=st.cp<.3?"shock":"hurt";if(st.cp>=1){arm[0].set(.17,hh+.06,.12);arm[1].set(-.17,hh+.06,.12);B.head.rotation.x+=.35;B.head.rotation.z+=.1*Math.sin(t*13);}}
+  else if(st.sink){fk="shock";hurt=1;arm[0].set(.12,hh-.22,.2+.02*Math.sin(t*38));arm[1].set(-.12,hh-.22,.2-.02*Math.sin(t*38));H.position.x+=.012*Math.sin(t*40);}
+  else if(rk==="dizzy"&&rt<1.4){k2=1-rt/1.4;hurt=k2;fk="dizzy";B.head.rotation.z+=.28*k2*Math.sin(t*7);B.head.rotation.x+=.12*k2*Math.cos(t*7);H.rotation.z+=.1*k2*Math.sin(t*5);g.set(-.15,hh+.08+.03*Math.sin(t*15),.1);arm[1].lerp(g,Math.min(1,k2*2));}
+  else if(rk==="bump"&&rt<.5){k2=Math.sin(Math.PI*rt/.5);hurt=k2;fk="hurt";B.chest.rotation.x-=.3*k2;B.head.rotation.x+=.3*k2;g.set(.24,hh-.08,.3);arm[0].lerp(g,k2);g.set(-.24,hh-.08,.3);arm[1].lerp(g,k2);}
+  else if(rk==="wob"&&rt<.7&&!air){k2=1-rt/.7;fk="effort";arm[0].y+=.28*k2*Math.sin(t*19);arm[1].y-=.28*k2*Math.sin(t*19);arm[0].x+=.08*k2;arm[1].x-=.08*k2;B.chest.rotation.z+=.16*k2*Math.sin(t*19);}
+  else if(rk==="yay"&&rt<.9&&!air&&!rail&&!G){k2=Math.sin(Math.PI*Math.min(1,rt/.9));fk="happy";g.set(-.36,hh+.3+.04*Math.sin(t*16),.1);arm[1].lerp(g,k2);B.head.rotation.x-=.15*k2;}
+  if(!fk)fk=st.win||sg||rk==="yay"&&rt<1.4?"happy":G||st.boost||rail?"effort":air&&(st.vy||0)<-10?"mouthOpen":"";
+  this.face(fk,dt);this.hurt=mix(s,"hu",hurt,q);
   if(this.sa){arm[0].copy(this.sa[0]);arm[1].copy(this.sa[1]);}
   if(gh>.02&&!sg){var hi=P.h;g.fromArray(P.p).applyMatrix4(D.matrix);arm[hi].lerp(g,gh);p.fromArray(P.o).add(H.position).add(new V3(0,.22,0));arm[1-hi].lerp(p,gh*.9);}
   for(i=0;i<2;i++){var A=i?"R":"L",k="a"+i;s[k]=s[k]||arm[i].clone();s[k].lerp(arm[i],qf);p.set(i?-.5:.5,-.7,-.55);limb(this,"uar"+A,"far"+A,"han"+A,s[k],p,1.0+.75*gh);}
@@ -199,7 +209,14 @@ Rider.prototype.pose=function(st,dt){
   var turn=st.sv||0,wag=(st.win||st.idle?Math.sin(t*(st.win?11:3))*.35:Math.sin(t*4)*.08*(1-spd))-(air?turn*.09:be*.5),lif=air?.35:-.05+.3*spd-c*.1,ta=this.tail,tv=this.tv;
   tv[0]+=((wag-ta[0])*70-tv[0]*9)*dt;ta[0]+=tv[0]*dt;tv[1]+=((lif-ta[1])*70-tv[1]*9)*dt;ta[1]+=tv[1]*dt;
   B.tai1.rotation.set(ta[1]*.5+bf*.35,ta[0]*.6,0);B.tai2.rotation.set(ta[1]*.5,ta[0]*.6+Math.sin(t*3)*.05,0);B.tai3.rotation.set(ta[1]*.4,ta[0]*.7+Math.sin(t*3-1)*.07,0);
-  var et=(air?-Math.max(-.6,Math.min(.6,(st.vy||0)*.045)):-spd*.4)+(st.win?.12*Math.sin(t*12):0);this.ev+=((et-this.ear)*120-this.ev*11)*dt;this.ear+=this.ev*dt;var ef=this.ch==="rabbit"?1.5:.7;B.earL.rotation.set(this.ear*ef,0,-.04-.05*Math.sin(t*2.3));B.earR.rotation.set(this.ear*ef,0,.04+.05*Math.sin(t*2.3+1));
+  var et=(air?-Math.max(-.6,Math.min(.6,(st.vy||0)*.045)):-spd*.4)+(st.win?.12*Math.sin(t*12):0)-.7*(this.hurt||0);this.ev+=((et-this.ear)*120-this.ev*11)*dt;this.ear+=this.ev*dt;var ef=this.ch==="rabbit"?1.5:.7;B.earL.rotation.set(this.ear*ef,0,-.04-.05*Math.sin(t*2.3));B.earR.rotation.set(this.ear*ef,0,.04+.05*Math.sin(t*2.3+1));
+};
+/* 표정: 모델에 같은 이름의 모프가 있으면 움직임(blink happy hurt shock effort mouthOpen dizzy). 없으면 몸짓만 */
+var FN=["blink","happy","hurt","shock","effort","mouthOpen","dizzy"];
+Rider.prototype.face=function(k,dt){
+  var mm=this.mm;if(!mm||!mm.length)return;var f=this.fc,q=1-Math.exp(-dt*14),i,j;this.bl=(this.bl==null?2:this.bl)-dt;if(this.bl<0)this.bl=2+Math.random()*3.5;var bl=this.bl<.13&&k!=="hurt"&&k!=="happy"&&k!=="dizzy"?1:0;
+  for(i=0;i<FN.length;i++){var n=FN[i],w=n==="blink"?bl:n===k?1:0;f[n]=(f[n]||0)+(w-(f[n]||0))*(n==="blink"?Math.min(1,q*2):q);}
+  for(j=0;j<mm.length;j++){var d=mm[j].morphTargetDictionary,inf=mm[j].morphTargetInfluences;for(i=0;i<FN.length;i++)if(d[FN[i]]!=null)inf[d[FN[i]]]=f[FN[i]];}
 };
 /* 동물마다 다른 특기 몸짓. 몸 전체 돌리기는 spin() 이 돌려줌 */
 Rider.prototype.special=function(p,st){
