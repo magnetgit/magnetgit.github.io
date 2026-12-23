@@ -28,7 +28,14 @@ var DECK={classic:["붉은 산봉우리","#d8433a","#fff4de","#2c3e5c","peak"],w
 var EM="float h_(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1,0)),f.x),mix(h_(i+vec2(0,1)),h_(i+vec2(1,1)),f.x),f.y);}";
 
 function init(t,gl){T=t;loader=gl;V3=T.Vector3;Qn=T.Quaternion;Z=new V3(0,0,1);X_=new V3(1,0,0);Y_=new V3(0,1,0);}
-function load(base,v){return Promise.all(Object.keys(CH).map(function(k){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});}));}
+/* 블렌더 캐릭터(assets/board/chr, list.json 의 chr 칸)가 있으면 그것을 쓰고, 없는 동물은 임시 모델(3d/) */
+var GC={};
+function load(base,v){var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
+  return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
+    return L.indexOf(k)<0?old():loader.loadAsync(base+"chr/"+k+".glb"+v).then(function(g){GL[k]=g;GC[k]=1;},old);}));}
+/* 블렌더 모델 재질: 이름으로 옷 색을 곱하고(coat pants gear trim), 가까이 온 남은 반투명 무늬로 */
+function chrMat(m,U,R){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
+  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");};return c;}
 /* 옷·털 재질: 부위 번호(색의 네 번째 칸)로 색과 무늬를 고름 */
 function mat(U){
   var m=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
@@ -108,19 +115,20 @@ function Rider(ch,o){
 Rider.prototype.set=function(ch,o){
   o=o||{};ch=CH[ch]?ch:"fox";var me=this;
   if(this.ch!==ch){
-    if(this.sk){this.body.remove(this.sk);this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});}
+    if(this.sk){this.body.remove(this.sk);this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});}(this.tint||[]).forEach(function(a){a[0].dispose();});this.tint=[];this.chr=!!GC[ch];
     var src=GL[ch].scene,map=new Map(),cl=src.clone(true);   /* 뼈대까지 복사 */
     (function par(a,b){map.set(a,b);for(var i=0;i<a.children.length;i++)par(a.children[i],b.children[i]);})(src,cl);
     this.b={};this.r={};cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();}});
-    src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;}});
+    src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;}});
     this.sk=cl;this.body.add(cl);this.ch=ch;this.hk=null;
     this.len={th:this.r.shiL.length(),sh:this.r.fooL.length(),ua:this.r.farL.length(),fa:this.r.hanL.length()};
   }
   var s=SUIT[o.suit]||SUIT.classic,U=this.U;U.cA.value.set(s[1]);U.cB.value.set(s[2]);U.pat.value=s[3];U.pA.value.set(s[4]);U.pB.value.set(s[5]);U.gA.value.set(s[6]);U.tA.value.set(s[7]);
+  (this.tint||[]).forEach(function(a){var n=a[1];if(n==="coat")a[0].color.copy(U.cA.value);else if(n==="pants")a[0].color.copy(U.pA.value);else if(n==="gear")a[0].color.copy(U.gA.value);else if(n==="trim")a[0].color.copy(U.tA.value);});
   this.dk.material.map=deckTex(o.deck||"classic");this.dk.material.needsUpdate=true;
   var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=h==="none"?null:hat(h,HD[ch]);if(this.hm)this.b.head.add(this.hm);this.hk=h;}
 };
-Rider.prototype.dispose=function(){if(this.root.parent)this.root.parent.remove(this.root);this.mt.dispose();if(this.sk)this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});};
+Rider.prototype.dispose=function(){if(this.root.parent)this.root.parent.remove(this.root);this.mt.dispose();(this.tint||[]).forEach(function(a){a[0].dispose();});if(this.sk)this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});};
 
 /* ── 두 마디 관절 ── a 시작점(부모 좌표), 목표 g, 굽는 쪽 p, 길이 l1 l2, 쉬는 방향 d1 d2(뼈 자리 벡터) */
 var _a,_b,_c,_d,_q,_q2,_iv,_m;
