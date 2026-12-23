@@ -270,6 +270,13 @@ def chk_new_game(pre, key):
             say("notice", f"새 게임 {key}: 업데이트 내역 단추(news.js)가 페이지에 없어요", page)
         if "snd.js" not in pt:
             say("notice", f"새 게임 {key}: 음량 조절바(snd.js)가 페이지에 없어요", page)
+        if "i18n.js" not in pt:
+            say("warning", f"새 게임 {key}: 영어 설정(g3kit/i18n.js)을 <head> 에서 안 불러요(사용자 규칙 12-23, _handoff/i18n.md)", page)
+    i18 = txt(read(kit + "i18n.js"))
+    if i18 and not re.search(rf"GAMES\s*=\s*/\^\([^)]*\b{key}\b", i18):
+        say("warning", f"새 게임 {key}({sidename}): i18n.js 의 GAMES 에 게임 키가 없어 영어 사전을 안 받아요", kit + "i18n.js")
+    if read(kit + f"i18n/en-{key}.js") is None:
+        say("warning", f"새 게임 {key}({sidename}): 영어 사전 g3kit/i18n/en-{key}.js 가 없어요", page)
     homes = [PV3 + "/home/index.html", PV3 + "/lounge/index.html"] if pre else ["index.html"]
     for h in homes:
         if f'data-live="{key}"' not in txt(read(h)):

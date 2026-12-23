@@ -16,7 +16,7 @@
 | ?v | 바뀐 js·css·json 을 부르는 페이지의 `?v=` 가 그대로(news.json 은 news.js 의 ?v, gpu.js 끝 로더 포함) | 경고 |
 | 두 판 | 원래 루트·pv3 가 같던 `g3kit` 파일이 한쪽만 바뀜 | 알림(미리보기 먼저는 정상) |
 | 업데이트 내역 | news.json 문법, d·g·items, 게임 키가 GAMES 에 있는지, 위가 최신인지, 두 판 중 한쪽만 바뀜 | 경고/알림 |
-| 새 게임 | acct·how·wrap·news 등록, advertise 의 `phase!=="over"`, gpu.js(테마 층)·news.js·snd.js, 첫 화면 카드, 출처.md | 경고/알림 |
+| 새 게임 | acct·how·wrap·news 등록, advertise 의 `phase!=="over"`, gpu.js(테마 층)·news.js·snd.js, 영어 설정(i18n.js·GAMES·en-<게임>.js), 첫 화면 카드, 출처.md | 경고/알림 |
 | 공유 문구 | 바뀐 루트 페이지의 og:description 이 첫 화면과 다름 | 알림 |
 | SQL | 맨 위 한국어 설명, 기존 함수 고칠 때 md5 안전장치, security definer 의 search_path, anon 권한, drop·delete | 경고/알림 |
 | 원정대 | `raid/version.txt` 와 번들 버전 | 경고 |
