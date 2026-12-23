@@ -52,10 +52,10 @@ function lose(R,why,min){
 }
 function crash(R,why,hard){
   if(R.md==="crash"||R.inv>0&&why==="hit")return false;
-  R.md="crash";R.cr=0;R.crT=.75+Math.min(.3,Math.hypot(R.vs,R.vu)/90)+(hard?.15:0);R.rail=null;R.st.cr++;lose(R,why,250);R.bo=Math.max(0,R.bo-12);say(R,"crash",why);return true;
+  R.md="crash";R.cr=0;R.crT=1.0+Math.min(.45,Math.hypot(R.vs,R.vu)/60)+(hard?.2:0);R.rail=null;R.st.cr++;lose(R,why,250);R.bo=Math.max(0,R.bo-12);say(R,"crash",why);return true;
 }
 /* 다른 보더가 던진 눈덩이에 맞음: 넘어지고 모으던 기술만 사라짐(점수는 그대로) */
-function knock(R){if(R.md==="crash"||R.md==="back"||R.md==="sink"||R.fin||!R.go)return false;R.md="crash";R.cr=0;R.crT=1.0;R.rail=null;R.st.cr++;say(R,"lose","snow",0,R.pend);R.pend=0;R.list=[];R.mult=0;R.cb=0;R.gr=0;R.rel=0;R.sg=0;say(R,"crash","snow");return true;}
+function knock(R){if(R.md==="crash"||R.md==="back"||R.md==="sink"||R.fin||!R.go)return false;R.md="crash";R.cr=0;R.crT=1.15;R.rail=null;R.st.cr++;say(R,"lose","snow",0,R.pend);R.pend=0;R.list=[];R.mult=0;R.cb=0;R.gr=0;R.rel=0;R.sg=0;say(R,"crash","snow");return true;}
 function toAir(R){R.md="air";R.air=0;R.sp=0;R.sv=0;R.fl=0;R.fv=0;R.gr=0;R.rel=0;R.sg=0;R.ah=R.y;R.pop=0;R.sn=0;R.fn=0;R.atk=0;}
 function reset(R,why,pen){   /* 정상 길로 돌아가기 */
   if(R.md==="back"||R.fin)return;if(pen||R.pend)lose(R,why,pen||0);R.md="back";R.cr=0;R.rail=null;var s=R.safe,i,g;
@@ -231,7 +231,7 @@ function hits(R){
   var A=null;for(i=0;i<M.zone.length;i++)if(M.zone[i].t==="aval")A=M.zone[i];
   if(A){if(R.av==null&&!R.avd&&R.s>A.s&&R.s<A.s+60){R.av=A.s-A.gap;say(R,"aval",1);}
     if(R.av!=null){R.av+=A.v*DT*(R.av<A.s-20?1.35:1);if(R.av<R.s-85)R.av=R.s-85;if(R.s>A.e){R.av=null;R.avd=1;R.sc+=600;say(R,"aval",2);say(R,"pt","눈사태 따돌림",600);}
-      else if(R.av>R.s-1&&R.md!=="back"){R.av=null;R.avd=1;say(R,"aval",3);if(R.md!=="crash")crash(R,"aval",1);else lose(R,"aval",250);R.crT=1.6;R.cr=0;R.vs=15;}}}
+      else if(R.av>R.s-1&&R.md!=="back"){R.av=null;R.avd=1;say(R,"aval",3);if(R.md!=="crash")crash(R,"aval",1);else lose(R,"aval",250);R.crT=2.0;R.cr=0;R.vs=15;}}}
 }
 /* 앞이 막힌 것(지붕 집, 바위)의 가까운 옆 방향: 부딪힌 뒤 끼지 않고 옆으로 비켜나게 */
 function sideOf(M,s,u){var i,k;for(i=0;i<M.plat.length;i++){k=M.plat[i];if(s>k.s0-3&&s<k.s1&&Math.abs(u-k.u)<k.w/2+.5)return u>=k.u?1:-1;}return 0;}
