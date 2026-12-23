@@ -259,6 +259,7 @@ function events(R){
     else if(k==="lose"){comboPaint(R);if(e[2]||e[3])losePop(LOSE[e[1]]||"",e[2],e[3]);}
     else if(k==="crash"){SND.sfx("bdcrash");buzz(40);if(e[1]==="land"||e[1]==="grab")vox("fall");else vox("hurt",3);}
     else if(k==="bump"){if(e[1]>4)vox("hurt",3);}
+    else if(k==="fence"){SND.sfx("bdland");buzz(25);if(e[1]>9)vox("hurt",3);}
     else if(k==="land"){SND.sfx(e[1]===0?"bdlandhard":"bdland");if(e[3]>.45&&R.list.length&&LANDN[e[1]])note(LANDN[e[1]],e[1]===3?"good":e[1]===0?"bad":"");if(e[1]===3){SND.sfx("bdperfect");if(R.list.length)vox("yay",2);}}
     else if(k==="air"){note("체공 "+e[1].toFixed(1)+"초 +"+e[2],"");}
     else if(k==="jump")SND.sfx("bdjump");
@@ -292,7 +293,7 @@ function finish(){
 /* ── 숨은 요소: 넘어져 멈췄을 때 눈덩이를 뭉쳐 들고 다니다 던지기. 맞은 보더는 넘어짐(점수는 깎이지 않음). 설명서에는 적지 않음 ── */
 var sb={have:0,mk:0,aim:0,yaw:0,pit:.32,fly:[],seen:0,btnT:0},lastRs=[],SBV=24,SBG=14;
 function sbReset(){sb.have=0;sb.mk=0;sb.aim=0;sb.fly=[];sb.btnT=0;sb.seen=0;if(G&&G.g){(G.g.T||[]).concat(G.g.H||[]).forEach(function(x){if(x.n>sb.seen)sb.seen=x.n;});}$("bSnow").hidden=true;$("tSnow").hidden=true;BDV.sb.balls=sb.fly;BDV.sb.arc=null;}
-function sbStopped(R){return R&&R.go&&(R.md==="crash"&&R.cr>.3||R.md==="gnd"&&Math.hypot(R.vs,R.vu)<3);}
+function sbStopped(R){return R&&R.go&&(R.md==="crash"&&R.cr>.3||R.md==="gnd"&&R.inv>.7||R.md==="gnd"&&Math.hypot(R.vs,R.vu)<3);}
 function sbStart(R){var c=Math.cos(sb.pit);return {s:R.s+.5,u:R.u,y:R.y+1.15,vs:c*Math.cos(sb.yaw)*SBV+Math.max(0,R.vs)*.8,vu:c*Math.sin(sb.yaw)*SBV+R.vu*.8,vy:Math.sin(sb.pit)*SBV};}
 function sbAsk(){var R=my&&my.R;if(!R||sb.have||sb.mk>0||!sbStopped(R)||G.phase!=="play")return;sb.btnT=Date.now()+4000;$("bSnow").hidden=false;}
 function sbMake(){var R=my&&my.R;$("bSnow").hidden=true;sb.btnT=0;if(!R||sb.have||sb.mk>0)return;sb.mk=.7;SND.sfx("bdland");}
@@ -509,7 +510,7 @@ function trickSheet(){
 var PK=null;
 var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
 function mapCard(id,on){var d=MP.D[id],b=jget("bd-best",{})[id];return '<button class="mpC'+(on?" on":"")+'" data-map="'+id+'"><i class="mpI" style="background-image:url(../assets/board/map/'+id+'.webp'+AV+'),linear-gradient(160deg,'+MPG[id]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span><span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(4-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+FEAT[id].join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</button>';}
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd12";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd13";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();

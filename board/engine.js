@@ -52,10 +52,10 @@ function lose(R,why,min){
 }
 function crash(R,why,hard){
   if(R.md==="crash"||R.inv>0&&why==="hit")return false;
-  R.md="crash";R.cr=0;R.crT=1.25+Math.min(.6,Math.hypot(R.vs,R.vu)/50)+(hard?.3:0);R.rail=null;R.st.cr++;lose(R,why,250);R.bo=Math.max(0,R.bo-12);say(R,"crash",why);return true;
+  R.md="crash";R.cr=0;R.crT=.75+Math.min(.3,Math.hypot(R.vs,R.vu)/90)+(hard?.15:0);R.rail=null;R.st.cr++;lose(R,why,250);R.bo=Math.max(0,R.bo-12);say(R,"crash",why);return true;
 }
 /* 다른 보더가 던진 눈덩이에 맞음: 넘어지고 모으던 기술만 사라짐(점수는 그대로) */
-function knock(R){if(R.md==="crash"||R.md==="back"||R.md==="sink"||R.fin||!R.go)return false;R.md="crash";R.cr=0;R.crT=1.3;R.rail=null;R.st.cr++;say(R,"lose","snow",0,R.pend);R.pend=0;R.list=[];R.mult=0;R.cb=0;R.gr=0;R.rel=0;R.sg=0;say(R,"crash","snow");return true;}
+function knock(R){if(R.md==="crash"||R.md==="back"||R.md==="sink"||R.fin||!R.go)return false;R.md="crash";R.cr=0;R.crT=1.0;R.rail=null;R.st.cr++;say(R,"lose","snow",0,R.pend);R.pend=0;R.list=[];R.mult=0;R.cb=0;R.gr=0;R.rel=0;R.sg=0;say(R,"crash","snow");return true;}
 function toAir(R){R.md="air";R.air=0;R.sp=0;R.sv=0;R.fl=0;R.fv=0;R.gr=0;R.rel=0;R.sg=0;R.ah=R.y;R.pop=0;R.sn=0;R.fn=0;R.atk=0;}
 function reset(R,why,pen){   /* 정상 길로 돌아가기 */
   if(R.md==="back"||R.fin)return;if(pen||R.pend)lose(R,why,pen||0);R.md="back";R.cr=0;R.rail=null;var s=R.safe,i,g;
@@ -138,6 +138,7 @@ function step(R,I){
   }else if(R.md==="crash"){
     R.cr+=DT;var gd=R.y<=h+.05;g=grad(M,R.s,R.u,h,k);if(!gd){R.vy-=G*DT;R.y=Math.max(h,y0+R.vy*DT);}else{R.y=h;R.vy=R.vs*g[0]+R.vu*g[1];}
     if(gd){var fr=Math.exp(-1.15*DT);R.vs=R.vs*fr-G*g[0]*.35*DT;R.vu=R.vu*fr-G*g[1]*.35*DT;}
+    railBlock(R,h);
     if(R.cr>R.crT&&gd){R.md="gnd";R.inv=1.6;R.h=0;R.sp=0;R.fl=0;R.vs=Math.max(R.vs,6);R.vu*=.3;R.sw=0;var sd=sideOf(M,R.s,R.u);if(sd){R.vs=2;R.vu=sd*7;R.h=sd*1.3;R.inv=2.6;}say(R,"up");}
   }
   hits(R);moveEnd(R);
@@ -199,6 +200,14 @@ function railStep(R,I,st){
   if(!I.jmp&&R.jp){R.jp=0;var c=R.ch,w=r.k==="wire";R.ch=0;railEnd(R,0);R.vy+=4+3*c;R.pop=c;if(!w)R.vu+=st*3.5;say(R,"jump",c);R.noR=.45;return;}
   if(R.q>=r.len)railEnd(R,1);
 }
+/* 넘어져 미끄러지는 동안 낮은 레일·난간은 막힌 물건: 옆으로 밀려나고 느려짐(뚫고 지나가지 않게) */
+function railBlock(R,h){
+  var M=R.M,i,j,r,S,n;
+  for(i=0;i<M.rail.length;i++){r=M.rail[i];S=r.S;n=S.length;if(R.s<S[0]-.3||R.s>S[n-1]+.3)continue;
+    j=Math.min(n-2,Math.max(0,Math.floor((R.s-S[0])/((S[n-1]-S[0])/(n-1)))));var t=Math.max(0,Math.min(1,(R.s-S[j])/(S[j+1]-S[j]||1))),u=r.U[j]+(r.U[j+1]-r.U[j])*t,y=r.Y[j]+(r.Y[j+1]-r.Y[j])*t,du=R.u-u;
+    if(y-h>2.4||R.y>y+.25||Math.abs(du)>.65)continue;
+    var sd=du>0?1:du<0?-1:(R.vu<=0?1:-1);R.u=u+sd*.65;if(R.vu*sd<0){R.vu=-R.vu*.3;R.vs*=.8;say(R,"bump",2,"rail");}}
+}
 /* 부딪힘과 맵 장치 */
 function near(R,ds,du){return Math.abs(R.s-ds)<4&&Math.abs(R.u-du)<4;}
 function hits(R){
@@ -222,7 +231,7 @@ function hits(R){
   var A=null;for(i=0;i<M.zone.length;i++)if(M.zone[i].t==="aval")A=M.zone[i];
   if(A){if(R.av==null&&!R.avd&&R.s>A.s&&R.s<A.s+60){R.av=A.s-A.gap;say(R,"aval",1);}
     if(R.av!=null){R.av+=A.v*DT*(R.av<A.s-20?1.35:1);if(R.av<R.s-85)R.av=R.s-85;if(R.s>A.e){R.av=null;R.avd=1;R.sc+=600;say(R,"aval",2);say(R,"pt","눈사태 따돌림",600);}
-      else if(R.av>R.s-1&&R.md!=="back"){R.av=null;R.avd=1;say(R,"aval",3);if(R.md!=="crash")crash(R,"aval",1);else lose(R,"aval",250);R.crT=2.3;R.cr=0;R.vs=15;}}}
+      else if(R.av>R.s-1&&R.md!=="back"){R.av=null;R.avd=1;say(R,"aval",3);if(R.md!=="crash")crash(R,"aval",1);else lose(R,"aval",250);R.crT=1.6;R.cr=0;R.vs=15;}}}
 }
 /* 앞이 막힌 것(지붕 집, 바위)의 가까운 옆 방향: 부딪힌 뒤 끼지 않고 옆으로 비켜나게 */
 function sideOf(M,s,u){var i,k;for(i=0;i<M.plat.length;i++){k=M.plat[i];if(s>k.s0-3&&s<k.s1&&Math.abs(u-k.u)<k.w/2+.5)return u>=k.u?1:-1;}return 0;}
@@ -236,6 +245,10 @@ function chanU(M,s,u){for(var i=0;i<M.chan.length;i++){var c=M.chan[i];if(s>c.s&
 function moveEnd(R){
   var M=R.M,w=M_.at(M,M.W,R.s),v=Math.hypot(R.vs,R.vu),i,g,cu=chanU(M,R.s,R.u),d=Math.abs(R.u-cu)-(cu?9:w+3);
   R.max=Math.max(R.max,Math.min(R.s,M.len));
+  var fl=w+1.6,au=Math.abs(R.u),pu=R.pu==null?au:R.pu;R.pu=au;
+  if(!cu&&pu<fl&&au>=fl&&!R.fin&&R.md!=="back"&&R.md!=="sink"&&R.md!=="rail"&&R.y<M_.terr(M,R.s,R.u)+1.3&&!zone(R,"tube")&&!zone(R,"pipe")&&!zone(R,"pool")){
+    var gp=false;for(i=0;i<M.gap.length;i++){g=M.gap[i];if(R.s>g.s-4&&R.s<g.e+4&&g.u0==null)gp=true;}
+    if(!gp){R.vs*=.55;R.vu*=.35;R.fx=[R.u>0?1:-1,R.s,(R.fx?R.fx[2]:0)+1];say(R,"fence",v);}}
   for(i=0;i<M.gap.length;i++){g=M.gap[i];if(R.s<g.s||R.s>g.e||g.u0!=null&&(R.u<g.u0||R.u>g.u1))continue;
     if(g.k==="river"){if(R.y<g.wy+.1&&R.md!=="sink"){R.md="sink";R.cr=0;R.wy=g.wy;R.rail=null;lose(R,"river",300);say(R,"splash");R.bu=0;return;}}
     else if(R.md!=="rail"&&R.y<Math.min(g.y0,g.y1)-7){say(R,"fall");R.bu=0;reset(R,"fall",300);if(g.k==="ravine"||g.k==="cliff"){R.bu=0;R.bs=Math.min(R.s,g.e);}return;}}
