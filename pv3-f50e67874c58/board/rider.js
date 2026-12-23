@@ -107,8 +107,8 @@ function hat(k,hd){
   else if(k==="crown"){m=std(c,.12,{metalness:.15,transparent:true,opacity:.9,emissive:"#3a8fb8",emissiveIntensity:.25});for(i=0;i<9;i++){var u=i/9*6.283;add(new T.ConeGeometry(.034,i%2?.12:.2,6),m,Math.sin(u)*.185,.235,Math.cos(u)*.185-.02,Math.cos(u)*.16,-Math.sin(u)*.16);}add(new T.TorusGeometry(.188,.02,8,32),m,0,.165,-.02,Math.PI/2);}
   return g;
 }
-/* 블렌더 모델의 머리에 모자를 맞춤: [배율, 높이, 앞뒤] (머리 뼈 기준) */
-var HC={fox:[1.36,0.175,-0.015],bear:[1.3,0.185,-0.015],rabbit:[1.2,0.17,-0.015],panda:[1.51,0.234,-0.015],leopard:[1.38,0.169,-0.015],husky:[1.42,0.165,-0.015]};
+/* 블렌더 모델의 머리에 모자를 맞춤: [옆 배율, 높이 배율, 앞뒤 배율, 높이, 앞뒤] (머리 뼈 기준). 모델에서 머리 둘레를 재서 정함 */
+var HC={fox:[1.36,1.15,1.12,.19,.125],bear:[1.17,1.1,1.17,.185,.055],rabbit:[1,.95,1,.195,.072],panda:[1.5,1.27,1.32,.215,.012],leopard:[1.35,1.15,1.09,.19,.07],husky:[1.24,1.13,1.19,.2,.052]};
 var HD={fox:1,bear:1.06,rabbit:.98,panda:1.05,leopard:1,husky:1};
 var FX=[.245,-.245];   /* 발 자리(앞, 뒤) */
 
@@ -133,7 +133,7 @@ Rider.prototype.set=function(ch,o){
   var s=SUIT[o.suit]||SUIT.classic,U=this.U;U.cA.value.set(s[1]);U.cB.value.set(s[2]);U.pat.value=s[3];U.pA.value.set(s[4]);U.pB.value.set(s[5]);U.gA.value.set(s[6]);U.tA.value.set(s[7]);
   (this.tint||[]).forEach(function(a){var n=a[1];if(n==="coat")a[0].color.copy(U.cA.value);else if(n==="pants")a[0].color.copy(U.pA.value);else if(n==="gear")a[0].color.copy(U.gA.value);else if(n==="trim")a[0].color.copy(U.tA.value);});
   this.dk.material.map=deckTex(o.deck||"classic");this.dk.material.needsUpdate=true;
-  var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=h==="none"?null:hat(h,HD[ch]);if(this.hm&&this.chr&&HC[ch]){this.hm.scale.setScalar(HC[ch][0]);this.hm.position.set(0,HC[ch][1],HC[ch][2]);}if(this.hm)this.b.head.add(this.hm);this.hk=h;}
+  var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=h==="none"?null:hat(h,HD[ch]);if(this.hm&&this.chr&&HC[ch]){var hc=HC[ch];this.hm.scale.set(hc[0],hc[1],hc[2]);this.hm.position.set(0,hc[3],hc[4]);}if(this.hm)this.b.head.add(this.hm);this.hk=h;}
 };
 Rider.prototype.dispose=function(){if(this.root.parent)this.root.parent.remove(this.root);this.mt.dispose();(this.tint||[]).forEach(function(a){a[0].dispose();});if(this.sk)this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});};
 
