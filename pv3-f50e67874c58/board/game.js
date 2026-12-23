@@ -352,7 +352,15 @@ function ldHide(){LD.on=0;$("load").hidden=true;$("load").classList.remove("full
 function ldFull(){$("load").classList.toggle("full",!!(LD.on&&G&&G.phase&&G.phase!=="lobby"));}
 function wantMap(id){if(lastMap===id){ldFull();return;}lastMap=id;if(LD.boot)ldShow(MP.D[id].n);else $("ldN").textContent=MP.D[id].n;LD.boot=1;ldFull();var b0=LD.p;
   BDV.open(id,function(p){if(lastMap===id)ldSet(b0+(1-b0)*p*.98);}).then(function(){if(lastMap===id)ldHide();},function(){ldHide();say("맵을 불러오지 못했습니다. 새로고침해 주세요.");});}
+/* 소리 파일(assets/board/bgm·sfx): 있으면 파일, 없으면 bgm.js 의 합성음. 곡은 첫 화면 menu, 달릴 때는 산마다 한 곡 */
+var SFM={bdcount:"count",bdgo:"go",bdland:"land",bdlandhard:"landhard",bdperfect:"perfect",bdtrick:"trick",bdbank:"bank",bdspecial:"special",bdboost:"boost",bdsmash:"smash",bdgeyser:"geyser",bdsplash:"splash",bdgoal:"goal"},bgmNow="";
+function sndFiles(){var A=window.BDLIST||{},base="../assets/board/",b0=SND.tracks.board;if(Q.has("nosnd"))return;
+  (A.bgm||[]).forEach(function(n){var tr=Object.assign({},b0,{file:base+"bgm/"+n+".mp3"+AV});SND.tracks[n==="menu"?"board":"board-"+n]=tr;});
+  var have=(A.sfx||[]).filter(function(n){for(var k in SFM)if(SFM[k]===n)return true;return false;});if(!have.length)return;SND.loadSfx(base+"sfx/",have);
+  var f0=SND.sfx;SND.sfx=function(k){var f=SFM[k];if(f&&SND.files()["sfx:"+f]==="ok")return f0.call(SND,f);return f0.apply(SND,arguments);};}
+function bgmFor(){var k=G&&G.g&&G.phase!=="lobby"&&G.phase!=="over"&&SND.tracks["board-"+G.g.map]?"board-"+G.g.map:"board";if(k!==bgmNow){bgmNow=k;SND.play(k);}}
 function paint(){
+  bgmFor();
   if(!G){if($("look").hidden&&$("pickS").hidden)show("home");wantMap(solo.map);return;}
   if(holdMsg&&(myPi()>=0||G.phase==="lobby"||G.phase))unhold();
   if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,st:G.phase==="lobby"?0:1,mp:G.phase==="lobby"?tally(G).lead:G.opts.map}:null);}
@@ -497,7 +505,7 @@ function trickSheet(){
 var PK=null;
 var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
 function mapCard(id,on){var d=MP.D[id],b=jget("bd-best",{})[id];return '<button class="mpC'+(on?" on":"")+'" data-map="'+id+'"><i class="mpI" style="background-image:url(../assets/board/map/'+id+'.webp'+AV+'),linear-gradient(160deg,'+MPG[id]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span><span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(4-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+FEAT[id].join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</button>';}
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd9";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd10";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -639,7 +647,7 @@ N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")r
 sndLabel();
 BDV.opt.v=AV;
 ldSet(.06);var ldI=setInterval(function(){if(LD.boot||!LD.on){clearInterval(ldI);return;}ldSet(Math.min(.28,LD.p+.02));},400);
-BDV.init().then(function(){ldSet(.3);paint();SND.play("board");if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(e){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");if(DBG)console.error(e);});
+BDV.init().then(function(){ldSet(.3);sndFiles();paint();bgmFor();if(Q.has("look")&&!location.hash&&!G)setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);},function(e){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");if(DBG)console.error(e);});
 if(DBG) window.__g3={state:function(){return G;},room:function(){return room;},my:function(){return my;},me:me,key:KEY,tch:TCH,solo:function(n,lv,md,map,ch){solo.n=n|0;solo.lv=lv||2;solo.md=md|0;if(map)solo.map=map;if(ch)mine.ch=ch;startSolo();},leave:function(){leave();},pick:openPick,tricks:trickSheet,look:lookOpen,sb:sb,sbThrow:sbThrow,sbMake:sbMake,sbAsk:sbAsk};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
