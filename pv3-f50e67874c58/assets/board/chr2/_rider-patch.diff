@@ -1,15 +1,14 @@
 diff --git a/pv3-f50e67874c58/board/rider.js b/pv3-f50e67874c58/board/rider.js
-index ca280fa..712fe5e 100644
+index 712fe5e..76b4dc7 100644
 --- a/pv3-f50e67874c58/board/rider.js
 +++ b/pv3-f50e67874c58/board/rider.js
-@@ -92,7 +92,9 @@ var SUIT3={
-   knit:["니트와 롱 머플러", "#ded6c6", "#2f3034", "#26272b", "#c43a63"],
-   parka:["롱 파카", "#3b3e44", "#33353a", "#232428", "#3f9a55"],
+@@ -94,7 +94,8 @@ var SUIT3={
    jump:["점프슈트", "#2e3036", "#cbb998", "#232428", "#2f66dc"],
--  poncho:["비대칭 판초", "#5b6046", "#3b3537", "#2a2526", "#d9a02e"]};
-+  poncho:["비대칭 판초", "#5b6046", "#3b3537", "#2a2526", "#d9a02e"],
-+  bib:["멜빵 빕", "#e0a63a", "#5c5c48", "#2b2826", "#5c5c48"],
-+  bomber:["크롭 봄버", "#2b2c31", "#a9abb0", "#232326", "#e8702a"]};
+   poncho:["비대칭 판초", "#5b6046", "#3b3537", "#2a2526", "#d9a02e"],
+   bib:["멜빵 빕", "#e0a63a", "#5c5c48", "#2b2826", "#5c5c48"],
+-  bomber:["크롭 봄버", "#2b2c31", "#a9abb0", "#232326", "#e8702a"]};
++  bomber:["크롭 봄버", "#2b2c31", "#a9abb0", "#232326", "#e8702a"],
++  shearling:["무스탕", "#653a2a", "#3a3634", "#262322", "#2f66dc"]};
  var WG={},WH={};
  function wearGLB(ch,k){var n=ch+"-"+k,L=(window.BDLIST&&window.BDLIST.suit)||[];if(!SUIT3[k]||!GC[ch]||!C2[ch]||L.indexOf(n)<0)return null;
    if(!WG[n])WG[n]={p:loader.loadAsync(HB+"suit2/"+n+".glb"+HV).then(function(g){g.scene.traverse(function(q){if(q.isMesh)WG[n].m=q;});return WG[n].g=g;},function(){WG[n].bad=1;return null;})};return WG[n];}
