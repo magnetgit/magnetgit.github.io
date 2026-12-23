@@ -48,13 +48,16 @@ function reduce0(G,from,a){
       if(G.phase!=="lobby") return false;
       for(i=0;i<G.players.length;i++) if(G.players[i].id===from){G.players[i].lk=okLook(a.lk);return true;}
       return false;
+    case "vote":                                   /* 산 투표: 대기실의 누구나 한 표(다시 누르면 바뀜) */
+      if(G.phase!=="lobby"||!MP.D[a.map]) return false;
+      for(i=0;i<G.players.length;i++) if(G.players[i].id===from){G.players[i].vote=a.map;return true;}
+      return false;
     case "leave":
       if(G.phase!=="lobby") return false;
       G.players=G.players.filter(function(p){return p.id!==from;}); return true;
     case "opts":
       if(!host||G.phase!=="lobby") return false;
       if(typeof a.pub==="boolean") G.pub=a.pub;
-      if(MP.D[a.map]) G.opts.map=a.map;
       if(a.md===0||a.md===1||a.md===2) G.opts.md=a.md;
       return true;
     case "bot+":
@@ -70,6 +73,7 @@ function reduce0(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||G.players.length<1) return false;
       if(acct)G.players.forEach(function(p){if(p.id===me&&!p.u)p.u=acct.uid;});
+      if(!G.solo){var tl=tally(G),top=MP.LIST.filter(function(m){return tl.n[m]===tl.max;}),rb=new Uint32Array(1);crypto.getRandomValues(rb);G.opts.map=top[rb[0]%top.length];G.voted={n:tl.n,tie:top.length>1&&tl.max>0,none:!tl.max};}   /* 가장 많이 받은 산, 같으면 그중 무작위(아무도 안 찍었으면 다섯 곳 중 무작위) */
       G.gid=String(Math.floor(now/100));
       G.g={map:G.opts.map,md:G.opts.md|0,t0:now+COUNT,P:G.players.map(newP),over:0,rk:null,end:0,T:[],H:[],tn:0};hitAt={};
       G.g.P.forEach(function(p,i){var R=BD.newRun(G.g.map,i);p.s=R.s;p.u=R.u;p.y=R.y;});
@@ -97,10 +101,11 @@ function reduce0(G,from,a){
       return true;
     case "again":
       if(!host||G.phase!=="over") return false;
-      G.phase="lobby"; G.g=null; return true;
+      G.phase="lobby"; G.g=null; G.voted=null; G.players.forEach(function(p){p.vote=null;}); return true;
   }
   return false;
 }
+function tally(G){var n={},max=0;MP.LIST.forEach(function(m){n[m]=0;});G.players.forEach(function(p){if(!p.bot&&MP.D[p.vote]){n[p.vote]++;if(n[p.vote]>max)max=n[p.vote];}});var lead=MP.LIST.filter(function(m){return n[m]===max;});return {n:n,max:max,lead:max?lead[0]:G.opts.map};}
 function statOk(s){s=s||{};return {tr:s.tr|0,cr:s.cr|0,cb:Math.max(0,s.cb|0),wire:s.wire?1:0,pf:s.pf|0};}
 function setPos(p,a,now){p.s=+a.s||0;p.u=+a.u||0;p.y=+a.y||0;p.vs=+a.vs||0;p.vu=+a.vu||0;p.vy=+a.vy||0;p.h=+a.h||0;p.sp=+a.sp||0;p.fl=+a.fl||0;p.sw=a.sw?1:0;p.m=String(a.m||"gnd").slice(0,5);p.gr=a.gr|0;p.sg=+a.sg||0;p.sc=Math.max(0,Math.min(99990,a.sc|0));p.pd=Math.max(0,a.pd|0);p.hb=a.hb?1:0;p.at=now;}
 function posOf(R){return {s:+R.s.toFixed(2),u:+R.u.toFixed(2),y:+R.y.toFixed(2),vs:+R.vs.toFixed(1),vu:+R.vu.toFixed(1),vy:+R.vy.toFixed(1),h:+R.h.toFixed(2),sp:+R.sp.toFixed(2),fl:+R.fl.toFixed(2),sw:R.sw?1:0,m:R.md,gr:R.gr,sg:R.sg>0&&R.sg<1?+R.sg.toFixed(2):0,sc:R.sc,pd:Math.round(R.pend*Math.max(1,R.mult))};}
@@ -155,6 +160,7 @@ function makeRoom(){
     onError:function(m){say(m);leave();}});
 }
 function myIn(){return !!(G&&G.players&&G.players.some(function(p){return p.id===me;}));}
+function myVote(){var v=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===me)v=p.vote||null;});return MP.D[v]?v:null;}
 function sendMe(){if(room&&G&&G.phase==="lobby")room.act({t:"me",lk:okLook(mine)});}
 function stopWatch(){if(watch){watch.close();watch=null;}}
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
@@ -338,7 +344,7 @@ function viewState(rem){
 /* ───── 그리기 ───── */
 function show(id){["home","room","play","look","pickS"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look"||id==="pickS");}
 /* 로딩 표시: 3D 도구(0~30%) + 산 만들기(30~100%). 남은 시간은 지금까지 걸린 속도로 어림 */
-var lastMap="",LD={t0:Date.now(),p:.04,on:1,boot:0};
+var votedFor=null,lastMap="",LD={t0:Date.now(),p:.04,on:1,boot:0};
 function ldSet(p,name){LD.p=Math.max(LD.p,Math.min(1,p));if(name)$("ldN").textContent=name;var el=(Date.now()-LD.t0)/1000,left=LD.p>.08&&el>.6?Math.ceil(el/LD.p*(1-LD.p)):0;
   $("ldB").style.width=Math.round(LD.p*100)+"%";$("ldT").textContent="포포가 눈길을 고르는 중… "+Math.round(LD.p*100)+"%"+(left?" · 약 "+left+"초 남음":"");}
 function ldShow(name){LD.t0=Date.now();LD.p=.04;LD.on=1;$("load").hidden=false;ldSet(.04,name);}
@@ -349,10 +355,11 @@ function wantMap(id){if(lastMap===id){ldFull();return;}lastMap=id;if(LD.boot)ldS
 function paint(){
   if(!G){if($("look").hidden&&$("pickS").hidden)show("home");wantMap(solo.map);return;}
   if(holdMsg&&(myPi()>=0||G.phase==="lobby"||G.phase))unhold();
-  if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,st:G.phase==="lobby"?0:1,mp:G.opts.map}:null);}
-  if(G.phase==="lobby"){wantMap(G.opts.map);if($("pickS").hidden){show("room");}paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;if($("pickS").hidden)BDV.demo();return;}
+  if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,st:G.phase==="lobby"?0:1,mp:G.phase==="lobby"?tally(G).lead:G.opts.map}:null);}
+  if(G.phase==="lobby"){wantMap(myVote()||tally(G).lead);if($("pickS").hidden){show("room");}paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;my=null;if($("pickS").hidden)BDV.demo();return;}
   closePick(1);wantMap(G.g.map);show("play");ensureMine();BDV.play(frame);
   $("hMode").textContent=MP.D[G.g.map].n+" · "+MDN[G.g.md];
+  if(G.voted&&votedFor!==G.gid&&G.phase==="play"){votedFor=G.gid;toast((G.voted.none?"무작위로 고른 산: ":G.voted.tie?"동률! 무작위로 고른 산: ":"투표 결과: ")+MP.D[G.g.map].n,"good");}
   if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1500);SND.sfx("over");}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
@@ -371,10 +378,12 @@ function paintRoom(){
   }).join("");
   $("rHost").hidden=!host;$("bBot").disabled=n>=MAXP;
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  var d=MP.D[G.opts.map];$("oMapN").innerHTML='<b>'+d.n+'</b> <span class="dim">'+d.sub+' · 난이도 '+"★".repeat(d.d)+'</span>';$("bMap").hidden=!host;
+  var tl=tally(G),mv=myVote(),vs=MP.LIST.filter(function(m){return tl.n[m]>0;}).sort(function(a,b){return tl.n[b]-tl.n[a];});
+  $("oMapN").innerHTML=vs.length?vs.map(function(m){return '<span class="vt'+(tl.n[m]===tl.max?" top":"")+(m===mv?" my":"")+'">'+MP.D[m].n+' <b>'+tl.n[m]+'표</b></span>';}).join(""):'<span class="dim">아직 아무도 투표하지 않았어요</span>';
+  $("bMap").hidden=!myIn();$("bMap").textContent=mv?"내 표: "+MP.D[mv].n+" · 바꾸기":"산 투표하기";
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",+b.dataset.v===(G.opts.md|0));b.disabled=!host;});
   var ml=okLook((G.players.filter(function(p){return p.id===me;})[0]||{}).lk||mine);$("bChar").textContent="내 보더: "+BDR.CH[ml.ch].k+" "+BDR.CH[ml.ch].n+" · 바꾸기";$("bChar").hidden=!myIn();
-  $("oDesc").textContent=MDD[G.opts.md|0]+" 모두 출발선에서 함께 출발해요. 서로 부딪히지 않고, 달리는 중에는 새로 들어올 수 없어요(관전은 돼요). 첫 도착 뒤 45초가 지나면 끝나요. 최대 8명.";
+  $("oDesc").textContent=MDD[G.opts.md|0]+" 산은 투표로 정해요. 가장 많이 받은 산으로 가고, 같으면 그중에서 무작위예요. 모두 출발선에서 함께 출발해요. 서로 부딪히지 않고, 달리는 중에는 새로 들어올 수 없어요(관전은 돼요). 첫 도착 뒤 45초가 지나면 끝나요. 최대 8명.";
   $("rInfo").textContent=host?(n<2?"혼자서도 시작할 수 있어요. 봇을 넣거나 친구를 불러 보세요.":""):"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
@@ -488,7 +497,7 @@ function trickSheet(){
 var PK=null;
 var FEAT={pine:["깃발 슬라롬","무지개 레일","리프트 와이어 지름길","반원통","강 건너뛰기"],glacier:["미끄러운 얼음길","크레바스","고래 등뼈 타기","얼음 동굴과 고드름","얼음벽 깨기 지름길"],town:["기와 지붕 타기","큰 북 점프","구르는 눈덩이","등 고리 통과","지붕 샛길"],storm:["눈사태 탈출","옆바람","출렁다리","눈처마 낙하","벼랑 샛길"],onsen:["간헐천 솟구침","온천 물수제비","육각 기둥 바위","대나무 물길","간헐천 지름길"]};
 function mapCard(id,on){var d=MP.D[id],b=jget("bd-best",{})[id];return '<button class="mpC'+(on?" on":"")+'" data-map="'+id+'"><i class="mpI" style="background-image:url(../assets/board/map/'+id+'.webp'+AV+'),linear-gradient(160deg,'+MPG[id]+')"></i><b>'+d.n+'</b><span class="dim">'+d.sub+'</span><span class="st">난이도 '+"★".repeat(d.d)+"☆".repeat(4-d.d)+' · '+(d.len/1000).toFixed(1)+'km</span><span class="ft">'+FEAT[id].join(" · ")+'</span>'+(b?'<small>내 최고 '+fmt(b.sc)+'점 · '+tfmt(b.t)+'</small>':'<small>아직 기록 없음</small>')+'</button>';}
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd3";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1223-bd4";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -553,7 +562,7 @@ on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
 on("oMode","click",function(e){var b=e.target.closest("[data-v]");if(b&&room&&G&&G.host===me)room.act({t:"opts",md:+b.dataset.v});});
-on("bMap","click",function(){if(!G||G.host!==me)return;openPick("map",{label:"이 산으로",f:function(id){room.act({t:"opts",map:id});closePick();}},G.opts.map);});
+on("bMap","click",function(){if(!G||!myIn())return;openPick("map",{label:"이 산에 투표",f:function(id){room.act({t:"vote",map:id});closePick();}},myVote()||tally(G).lead);});
 on("bChar","click",function(){openPick("ch",{label:"이 보더로",f:function(ch){setChar(ch);closePick();}},mine.ch);});
 on("bChar0","click",function(){openPick("ch",{label:"이 보더로",f:function(ch){setChar(ch);closePick();}},mine.ch);});
 on("pkList","click",function(e){var b=e.target.closest("[data-map],[data-ch]");if(!b||!PK)return;PK.sel=b.dataset.map||b.dataset.ch;SND.sfx("click");paintPick();if(PK.kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});});
