@@ -29,6 +29,7 @@ var PROF={
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   plane:{ground:false,props:false,sky:false,fly:false,fx:.5},   /* 집 안을 날아가는 게임: 집과 하늘은 맵 그대로, 효과만 */
+  board:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 산을 내려가는 게임: 산과 하늘은 맵 그대로, 효과만 옅게 */
   hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
   mage:{ground:false,props:false,fly:false},   /* 넓은 맵을 걸어 다니는 게임: 테마 바닥이 캐릭터를 잘 안 따라와 보여 맵 고유 바닥을 쓰고, 소품도 두지 않음(효과만). 위에서 내려다봐 하늘이 없으니 하늘을 나는 것(용·마녀…)도 띄우지 않음: 땅 위를 나는 것처럼 보여 몹·마법과 헷갈림 */
