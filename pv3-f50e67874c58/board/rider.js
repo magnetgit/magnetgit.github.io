@@ -84,6 +84,19 @@ function deck2(x,k,W,H,R){var i,j,F=function(c,p){x.fillStyle=c;x.beginPath();p.
   else if(k==="fire"){B("#222125");[["#8a3f2a",0,1],["#cf7436",26,.72]].forEach(function(l){x.fillStyle=l[0];x.beginPath();x.moveTo(0,l[1]);for(i=0;i<4;i++){var y=l[1]+i*(192-2*l[1])/4,h=(192-2*l[1])/4,e=[860,560,980,640][i]*l[2];x.bezierCurveTo(e*.45,y+h*.1,e*.6,y+h*.9,e,y+h*.35);x.bezierCurveTo(e*.7,y+h*1.1,e*.4,y+h*.7,e*.34,y+h);}x.lineTo(0,192-l[1]);x.fill();});}
   else{B("#cfd8de");for(i=0;i<15;i++){var a0=i*74-30;F(["#8fa9b8","#e8eef1","#5f7d90","#b3c5cf"][i%4],i%2?[[a0,0],[a0+130,0],[a0+50,150]]:[[a0,192],[a0+140,192],[a0+84,30]]);}F("#2f3a44",[[0,150],[1024,40],[1024,48],[0,160]]);}
 }
+/* 새 겉옷(assets/board/suit2/<동물>-<옷>.glb, 12-24): 몸통을 감싸는 옷 모형을 같은 뼈대에 입히고, 그 안에 가려지는 원래 옷 면은 숨김.
+   [이름, 윗옷(소매), 바지, 장갑·부츠, 포인트]. 아직 상점 품목이 아니라 SUIT 와 따로 둠: 미리보기에서는 Object.assign(BDR.SUIT,BDR.SUIT3) */
+var SUIT3={
+  vest:["숏 패딩 조끼", "#e6e1d6", "#6f727a", "#25262b", "#e08a3a"]};
+var WG={},WH={};
+function wearGLB(ch,k){var n=ch+"-"+k,L=(window.BDLIST&&window.BDLIST.suit)||[];if(!SUIT3[k]||!GC[ch]||!C2[ch]||L.indexOf(n)<0)return null;
+  if(!WG[n])WG[n]={p:loader.loadAsync(HB+"suit2/"+n+".glb"+HV).then(function(g){g.scene.traverse(function(q){if(q.isMesh)WG[n].m=q;});return WG[n].g=g;},function(){WG[n].bad=1;return null;})};return WG[n];}
+function wearCut(g,h,id){if(WH[id])return WH[id];var ix=g.index,n=ix.count/3,b=atob(h[1]),o=[],i;if(n!==h[0])return g;for(i=0;i<n;i++)if(!(b.charCodeAt(i>>3)>>(i&7)&1))o.push(ix.getX(i*3),ix.getX(i*3+1),ix.getX(i*3+2));var c=new T.BufferGeometry();for(var k in g.attributes)c.setAttribute(k,g.attributes[k]);c.setIndex(o);return WH[id]=c;}
+function wearOff(me){(me.wp||[]).forEach(function(a){if(a[0].parent)a[0].geometry=a[1];});(me.wm||[]).forEach(function(q){if(q.parent)q.parent.remove(q);me.tint=me.tint.filter(function(t){return t[0]!==q.material;});q.material.dispose();});me.wp=[];me.wm=null;}
+function wearOn(me,k){var id=me.ch+"-"+k,src=WG[id].m,x=src.userData,b=null;me.sk.traverse(function(q){if(q.isSkinnedMesh&&q.name!=="outline"&&!b&&!q.morphTargetInfluences)b=q;});
+  if(!b||!x.bones||x.bones.some(function(n,i){return !b.skeleton.bones[i]||b.skeleton.bones[i].name!==n;}))return;
+  var m=new T.SkinnedMesh(src.geometry,chrMat(src.material,me.U,me));m.skeleton=b.skeleton;m.bindMatrix.copy(b.bindMatrix);m.bindMatrixInverse.copy(b.bindMatrixInverse);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;b.parent.add(m);me.wm=[m];var ol=outline(m,me.U,me);if(ol){b.parent.add(ol);me.wm.push(ol);}
+  me.wp=[];b.parent.children.forEach(function(q){if(!q.isSkinnedMesh||me.wm.indexOf(q)>=0||q.morphTargetInfluences||q.name==="outline")return;var h=x.hide[q.material.name],g=q.geometry;if(!h)return;var c=wearCut(g,h,id+q.material.name);b.parent.children.forEach(function(w){if(w.isSkinnedMesh&&w.geometry===g){me.wp.push([w,g]);w.geometry=c;}});});}
 function chrMat(m,U,R,Q){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
   c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s,n);if(Q)s2mat(s,n,Q,R);};if(Q){var bk=Q.skeleton.bones.map(function(b){return b.name;}).join();c.customProgramCacheKey=function(){return 's2'+n+bk;};}return c;}
 /* 캐릭터만 카툰(12-23): 해 빛을 밝은 면/그늘 면 두 단계로 나누고 반짝임을 줄임. 배경 재질은 그대로 */
@@ -193,7 +206,9 @@ Rider.prototype.set=function(ch,o){
   var s=SUIT[o.suit]||SUIT.classic,U=this.U;U.cA.value.set(s[1]);U.cB.value.set(s[2]);U.pat.value=s[3];U.pA.value.set(s[4]);U.pB.value.set(s[5]);U.gA.value.set(s[6]);U.tA.value.set(s[7]);
   var hc=s===SUIT.classic&&this.chr&&CHC[ch];if(hc){U.cA.value.set(hc[0]);U.pA.value.set(hc[1]);U.gA.value.set(hc[2]);U.tA.value.set(hc[3]);}   /* 기본 옷은 동물마다 제 색 */
   var z=this.chr&&C2[ch]&&S2[o.suit],w=this.s2;w.P.value=z?z[3]:0;if(z){U.cA.value.set(z[0]);w.B.value.set(z[1]);w.C.value.set(z[2]);w.T.value=z[5]?1:0;U.pA.value.set(z[4]);U.gA.value.set(z[6]);U.tA.value.set(z[7]);if(ch==='bear'||ch==='panda')U.tA.value.lerp(new T.Color('#6e6a68'),.6);}   /* 뭉치·단풍은 포인트 색 자리가 넓어 차분하게 */
+  var y=this.chr&&C2[ch]&&SUIT3[o.suit];if(y){U.cA.value.set(y[1]);U.pA.value.set(y[2]);U.gA.value.set(y[3]);U.tA.value.set(ch==='bear'||ch==='panda'?y[1]:ch==='rabbit'||ch==='leopard'?'#6b6a6c':y[4]);}
   (this.tint||[]).forEach(function(a){var n=a[1];if(n==="coat")a[0].color.copy(U.cA.value);else if(n==="pants")a[0].color.copy(U.pA.value);else if(n==="gear")a[0].color.copy(U.gA.value);else if(n==="trim")a[0].color.copy(U.tA.value);});
+  if(me.wk!==ch+"-"+o.suit||me.ws!==this.sk){wearOff(this);this.wk=ch+"-"+o.suit;this.ws=this.sk;var wg=wearGLB(ch,o.suit),wn=this.wk,wb=this.sk;if(wg){if(wg.g)wearOn(this,o.suit);else wg.p.then(function(g){if(g&&me.wk===wn&&me.sk===wb&&!me.wm)wearOn(me,o.suit);});}}
   this.dk.material.map=deckTex(o.deck||"classic",this.chr&&C2[ch]);this.dk.material.needsUpdate=true;
   var h=o.hat||"goggle";if(C2[ch]&&!H2)h="none";   /* 새 머리에 맞춘 모자(hat2)가 올 때까지 새 모습은 맨머리 */
   if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
@@ -893,5 +908,5 @@ Rider.prototype.combo_=function(id,p){var e=p*p*(3-2*p),b=Math.sin(p*Math.PI),PI
     case 9:return [e*2*PI,0,0];case 10:return [0,e*8*PI,.2*b];case 11:return [e*2*PI,0,e*4*PI];default:return [Math.min(1,p/.8)*10*PI,0,0];}};
 /* 승리 모션(시상식 단상에서): [이름, 견본 색] */
 var WIN={cheer:["만세","#ffd866"],pump:["주먹 불끈","#ff9d5c"],bow:["멋진 인사","#9ad0ff"],dance:["어깨춤","#ff8fc7"],spin:["빙글 점프","#9be29b"],flip:["뒤로 공중제비","#c9a0ff"]};
-window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,SUIT2:S2,HAT:HAT,DECK:DECK,WIN:WIN,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};
+window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,SUIT3:SUIT3,SUIT2:S2,HAT:HAT,DECK:DECK,WIN:WIN,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};
 })();
