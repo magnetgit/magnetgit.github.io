@@ -143,3 +143,5 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #play.pod #tags,#play.pod #hud2,#play.pod #pad,#play.pod #cd,#play.pod #bSnow{display:none!important}
   /* 조합 기술 단추: 공중에서만 */
 @media (pointer:coarse){#tCm{display:none;right:calc(190px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:56px;height:56px}#pad.air #tCm{display:block}#tCm2{display:none;right:calc(252px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:56px;height:56px}#pad.air #tCm2{display:block}#tCm,#tCm2{font-size:11px!important}}
+/* 좁은 세로 화면(12-24): 조합 단추가 방향 막대와 겹치지 않게 오른쪽으로 모으고 조합B는 위로 */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:480px){#tBst{right:calc(112px + env(safe-area-inset-right));width:58px;height:58px}#tCm{right:calc(174px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:50px;height:50px}#tCm2{right:calc(174px + env(safe-area-inset-right));bottom:calc(160px + env(safe-area-inset-bottom));width:50px;height:50px}#pad.air #tSp{right:calc(174px + env(safe-area-inset-right));bottom:calc(102px + env(safe-area-inset-bottom));width:50px;height:50px}}
