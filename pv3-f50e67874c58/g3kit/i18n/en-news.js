@@ -124,5 +124,6 @@ G3I18N.add({
 "털뭉치 보더즈: 빠른 내리막에서 넘어지면 한참 못 일어나던 문제를 고쳤어요. 이제 넘어진 뒤 정해진 시간에 바로 일어나요.":"Fluffball Boarders: fixed riders staying down far too long after falling on fast downhills. You now get back up after the set time.",
 "털뭉치 보더즈: 화질이 가장 높을 때 먼 나무 둘레 하늘에 흐린 네모가 보이던 것을 고쳤어요.":"Fluffball Boarders: fixed blurry squares showing in the sky around distant trees at the highest graphics quality.",
 "털뭉치 보더즈: 좁은 휴대폰 세로 화면에서 조합 단추가 방향 막대와 겹치던 것을 고쳤어요":"Fluffball Boarders: fixed the combo buttons overlapping the steering stick on narrow phones in portrait",
-"털뭉치 보더즈: 달밤 산골 마을에서 등불 아래 빛이 네모나게 잘려 보이던 것을 고쳤어요":"Fluffball Boarders: fixed lantern glow being cut into a square on slopes in Moonlit Mountain Village"
+"털뭉치 보더즈: 달밤 산골 마을에서 등불 아래 빛이 네모나게 잘려 보이던 것을 고쳤어요":"Fluffball Boarders: fixed lantern glow being cut into a square on slopes in Moonlit Mountain Village",
+"털뭉치 보더즈: 눈보라 능선에서 코스 밖 산이 칼로 자른 듯 뾰족하게 보이던 것을 울퉁불퉁한 능선으로 다듬었어요":"Fluffball Boarders: smoothed the knife-cut mountains outside the course on Blizzard Ridge into rugged ridgelines"
 });

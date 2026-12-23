@@ -457,6 +457,7 @@ function paintHud(rem){
   else if(g.end&&!G.solo) ft="첫 도착! "+Math.max(0,Math.ceil((g.end-hnow())/1000))+"초 안에 들어와야 해요";
   else if(R&&R.t<9&&R.go) ft=COARSE?"왼쪽 막대로 방향 · 점프를 꾹 눌렀다 떼면 높이 뛰어요 · 공중에서 막대와 그랩으로 기술":"← → 방향 · 스페이스 꾹 눌렀다 떼면 점프 · 공중에서 ← → 회전, ↑ ↓ 공중제비, Q W E A S D 그랩 · Shift 부스터";
   setT("fTurn",ft);
+  var el=G.phase!=="over"&&mi>=0&&R&&!R.fin&&g.end&&!G.solo?Math.max(0,Math.ceil((g.end-hnow())/1000)):-1;if(hk.el!==el){hk.el=el;var eE=$("endT");eE.hidden=el<0;if(el>=0){eE.textContent="1등 도착! "+el+"초 안에 들어오세요";eE.classList.toggle("last",el<=10);}}
   var ar=R&&R.md==="air"&&!R.fin;if(hk.ar!==ar){hk.ar=ar;$("pad").classList.toggle("air",!!ar);}
   var st=R&&(R.off>1.5||R.slow>1.6);if(hk.st!==st){hk.st=st;$("tRst").classList.toggle("hot",!!st);}
 }
@@ -552,7 +553,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd63";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd64";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
