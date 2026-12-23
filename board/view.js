@@ -473,10 +473,12 @@ var LKS=70,LKM=null;
 /* 고르기 화면 자리: 둘레 9m 안에 깃발·기둥·소품이 없는 곳(카메라가 돌다가 가려지지 않게) */
 function lookSpot(){if(LKM===M.id)return;LKM=M.id;var pts=[],s,i;M.gate.forEach(function(g){pts.push([g.s,g.u-g.w],[g.s,g.u+g.w]);});M.ob.concat(M.deco,M.sign,M.dyn,M.hoop,M.flake,M.smash).forEach(function(o){pts.push([o.s,o.u||0]);});M.rail.forEach(function(r){for(i=0;i<r.S.length;i+=2)pts.push([r.S[i],r.U[i]]);});M.kick.forEach(function(k){for(s=k.s-2;s<=k.e+2;s+=3)pts.push([s,k.u]);});
   var best=70,bd=-1;for(s=26;s<=200;s+=2){if(MP.at(M,M.W,s)<10)continue;var d=1e9;for(i=0;i<pts.length;i++)d=Math.min(d,Math.hypot(pts[i][0]-s,pts[i][1]));d=Math.min(d,s-12);if(d>=9){best=s;bd=d;break;}if(d>bd){bd=d;best=s;}}LKS=best;}
+var LKV=null;
 function lookStep(dt){
-  if(!M||!ready)return;lookSpot();var k="look",e={k:k,ch:lookR.ch,o:lookR.o,me:1,idle:lookR.win?1:2,pod:lookR.win?1:0,vm:lookR.win||"",R:{s:LKS,u:0,y:G(LKS,0),vs:0,vu:0,vy:0,h:Math.PI*.5,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:lookR.gr||0}},r;
+  if(!M||!ready)return;lookSpot();var k="look",e={k:k,ch:lookR.ch,o:lookR.o,me:1,idle:lookR.win?1:lookR.fr?2:1,pod:lookR.win?1:0,vm:lookR.win||"",R:{s:LKS,u:0,y:G(LKS,0),vs:0,vu:0,vy:0,h:Math.PI*.5,sp:0,fl:0,md:"gnd",sw:0,edge:0,ch:0,sg:0,sv:0,gr:lookR.gr||0}},r;
   Object.keys(RD).forEach(function(q){if(q!==k)drop(q);});if(lookR.gr){e.R.md="air";e.R.y+=.45+.12*Math.sin(tm*2);}r=rider(k,e);var o=place(r,e,dt);r.md=e.R.md;
   var w=(lookR.t=(lookR.t||0)+dt)*.45+lookY,q=o.p.clone(),D=H>W?4.6:4.3;cam.position.set(q.x+Math.sin(w)*D,q.y+1.35,q.z+Math.cos(w)*D);var sh=H>W?.35:.3;cam.position.y=Math.max(cam.position.y,q.y+1);cam.lookAt(q.x,q.y+.62-sh*.35,q.z);if(cam.fov!==40){cam.fov=40;cam.updateProjectionMatrix();}
+  if(r.v.b&&r.v.b.head){LKV=LKV||new T.Vector3();r.v.b.head.getWorldDirection(LKV);var fd=LKV.x*Math.sin(w)+LKV.z*Math.cos(w);lookR.fr=fd>(lookR.fr?.2:.45)?1:0;}   /* 얼굴이 카메라 쪽일 때만 손을 흔듦 */
   VS=LKS;dynStep(null,dt,tm,LKS);cull(LKS,q);sunAt(q);skyO.dome.position.copy(cam.position);mtn.position.set(cam.position.x,cam.position.y-20,cam.position.z);FX.stepParts(dt,0,0);FX.stepSnow(dt,tm);FX.render(0);
 }
 /* 시상식: 도착선 아래 단상. 1·2·3등은 단상 위에서 승리 모션, 나머지는 앞줄에서 슬퍼하거나 분해함 */
