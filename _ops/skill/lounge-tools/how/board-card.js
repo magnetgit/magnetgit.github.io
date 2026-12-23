@@ -1,7 +1,7 @@
 // 털뭉치 보더즈 첫 화면 카드 그림(900x480). 게임 화면(?nodb&debug)의 솔숲에 보더 셋을 세워 찍음. 모델이 바뀌면 그대로 다시 실행
 //   PORT=8765 node board-card.js out.png     BASE 로 주소를, CARD 로 값(JSON)을 바꿀 수 있음
 let pw;try{pw=require('playwright');}catch(e){pw=require(process.env.PLAYWRIGHT);}
-const out=process.argv[2]||'card.png',V=Object.assign({S:772,cam:[776.6,1.5,5.0],look:[768,2.55,4.9],fov:41,mt:-210,mr:-1.35,sun:[-46,60]},JSON.parse(process.env.CARD||'{}'));
+const out=process.argv[2]||'card.png',V=Object.assign({S:772,cam:[776.6,1.5,5.0],look:[768,2.25,4.9],fov:41,mt:-210,mr:-1.35,sun:[-46,60]},JSON.parse(process.env.CARD||'{}'));
 (async()=>{const b=await pw.chromium.launch({...(process.env.CHANNEL?{channel:process.env.CHANNEL}:{}),args:['--mute-audio','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-angle=d3d11']:[])]});
 const p=await b.newPage({viewport:{width:900,height:480},deviceScaleFactor:2});p.on('pageerror',e=>console.log('PAGE',e.message.slice(0,300)));
 await p.route(/supabase\.co/,r=>r.abort());await p.route(/pvgate\.js/,r=>r.fulfill({contentType:'text/javascript',body:'window.G3PVLOCK=false;'}));
@@ -29,7 +29,7 @@ const u=await p.evaluate(async V=>{const T=await import('three'),sc=BDV.scene(),
  const sa=fw.clone().multiplyScalar(V.sun[0]).addScaledVector(rt,V.sun[1]);sc.traverse(o=>{if(o.isDirectionalLight&&o.castShadow){o.target.position.copy(P(S-3,2));o.target.updateMatrixWorld();o.position.copy(o.target.position).add(sa).add(new T.Vector3(0,V.sunY||62,0));}});
  sc.updateMatrixWorld(true);BDX.render(0);BDX.render(0);return BDV.ren().domElement.toDataURL('image/png');},Object.assign({riders:[
   /* at: [앞으로 간 거리, 옆, 눈에서 뜬 높이] */
-  {ch:'fox',hat:'goggle',at:[772.9,3.45,1.55],st:{md:'air',gr:5,v:24},rot:[.15,.35,.35],face:.25,turn:.85,ex:'mouthOpen',exk:.8},
-  {ch:'bear',hat:'beanie',at:[767.4,8.0,.02],st:{md:'gnd',v:24,edge:-.8,ch:.7},rot:[0,.35,-.25],face:.1,turn:.75,snow:500,sz:1.1,side:-.8},
-  {ch:'rabbit',at:[764,11.3,.02],st:{md:'gnd',v:24,edge:.8,ch:.6},rot:[0,.3,.25],face:0,turn:.75,snow:500,sz:1.1,side:.8}]},V));
+  {ch:'fox',hat:'goggle',at:[772.9,3.45,1.55],st:{md:'air',gr:5,v:24},rot:[.15,.35,.35],face:.2,turn:.8,nod:.08,ex:'happy'},
+  {ch:'bear',hat:'beanie',at:[769.8,7.9,.02],st:{md:'gnd',v:24,edge:-.7,ch:.25},rot:[0,.35,-.22],face:.1,turn:.75,ex:'happy',snow:380,sz:1,side:.8},
+  {ch:'rabbit',at:[767.6,6.35,.02],st:{md:'gnd',v:24,edge:.7,ch:.2},rot:[0,.25,.2],face:0,turn:.75,ex:'happy',exk:.9,snow:260,sz:1,side:-.7}]},V));
 require('fs').writeFileSync(out,Buffer.from(u.split(',')[1],'base64'));await b.close();console.log('찍음',out);})().catch(e=>{console.log('ERR',e.message.slice(0,900));process.exit(1);});
