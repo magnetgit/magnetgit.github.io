@@ -15,7 +15,7 @@
 #toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;font-size:26px;font-weight:800;padding:8px 20px;border-radius:14px;background:rgba(10,18,34,.88);color:#eaf6ff;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}#toast.on.good{color:#7fe0ff}#toast.on.bad{color:#ffb0a6}
 #toast b{display:block}#toast small{display:block;font-size:14px;font-weight:600;color:#dfe8e2;margin-top:2px}#toast small:empty{display:none}
-#hCnt{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;height:28px;font-size:13px}
+#hCnt{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;height:28px;font-size:13px;width:max-content;margin-left:auto;margin-right:auto;padding:0 14px;border-radius:14px;background:rgba(7,20,15,.86)}
 #hCnt .in{font-size:15px;font-weight:800;color:var(--acc)}
 #hCnt rect{fill:#24382f;stroke:#7f978a;stroke-width:1.4}#hCnt rect.on{fill:#ffcf4d;stroke:#fff1c2}
 #hCnt .ct{display:flex;align-items:center;gap:4px}#hCnt em{font-style:normal;font-weight:800;margin-right:1px}
@@ -74,3 +74,4 @@ body.playing #g3cBtn{right:auto;left:10px;bottom:calc(14px + env(safe-area-inset
 .lkFoot{display:flex;align-items:center;justify-content:flex-end;gap:6px}.lkFoot .btn{width:auto;white-space:nowrap}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .lkTop{padding-top:calc(24px + env(safe-area-inset-top))}.lkTop .dim{font-size:11px;line-height:1.3}
+@media (max-width:480px){.lkTop{flex-wrap:wrap}.lkTop #lkBal{order:9;flex:1 0 100%;text-shadow:0 1px 3px #000}.lkTop #lkBack{margin-left:auto}}

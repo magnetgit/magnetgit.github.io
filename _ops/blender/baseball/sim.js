@@ -1,0 +1,6 @@
+require('../../../pv3-f50e67874c58/baseball/engine.js');const K=globalThis.BB;
+function game(a,b,inn){let g=K.newGame([{id:'a',name:'a',bot:a},{id:'b',name:'b',bot:b}],{inn});let n=0;while(!g.over){if(++n>9000)throw Error('loop');if(g.ph=='pitch')K.throwIt(g,K.botPitch(g,g.P[K.pitSeat(g)].bot),Math.random()*2**32>>>0);else if(g.ph=='fly')K.swingIt(g,K.botSwing(g,g.P[K.batSeat(g)].bot),Math.random()*2**32>>>0);else{R[g.play.r]=(R[g.play.r]||0)+1;if(g.play.k)R.K=(R.K||0)+1;D+=g.play.dur;if(!(g.play.dur>0&&g.play.dur<16))throw Error('dur '+JSON.stringify(g.play));if(g.on.some(x=>x!==0&&x!==1)||g.outs>4)throw Error('st');K.next(g);}}
+ if(g.ln[1].reduce((x,y)=>x+y,0)!==g.sc[1]||g.ln[0].reduce((x,y)=>x+y,0)!==g.sc[0])throw Error('line '+JSON.stringify(g));return [g,n];}
+let R={},D=0;
+for(const [a,b] of [[1,1],[2,2],[3,3],[1,2],[1,3],[2,3]]){R={};D=0;let N=350,s=[0,0],w=[0,0,0],pc=0;for(let i=0;i<N;i++){const [g]=game(a,b,3);s[0]+=g.sc[0];s[1]+=g.sc[1];w[g.win<0?2:g.win]++;pc+=g.st[0].pc+g.st[1].pc;}
+ const pct={};let t=0;for(const k in R)if(k!='K')t+=R[k];for(const k in R)pct[k]=+(R[k]/t*100).toFixed(1);console.log(a,b,'점수',s.map(x=>(x/N).toFixed(2)),'승',w,'투구',(pc/N).toFixed(0),'연출초',(D/N).toFixed(0),JSON.stringify(pct));}

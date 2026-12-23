@@ -332,11 +332,11 @@ var KN=function(k){return K.PT[k].n;};
 function hname(g){return g.i+"회"+(g.half?"말":"초");}
 function halfToast(g,mine){var bs=K.batSeat(g);toast(hname(g),"",1500,mine<0?nm(bs)+"의 공격":mine===bs?"내 공격 · 쳐요":"내 수비 · 던져요");}
 function halfCard(g){var n=g.half?(g.i+1)+"회초":g.i+"회말",v=g.sc;half.innerHTML='<b>공수 교대</b><span></span><small></small>';half.children[1].textContent=v[1]+" : "+v[0];half.children[2].textContent=n+(g.i+(g.half?1:0)>g.inn?" · 연장, 주자 2루에서 시작":"");half.className="on";}
-function timing(p){var d=p.sw.dt,a=Math.abs(d);return a<.022?"타이밍 딱!":(a>.055?"많이 ":"조금 ")+(d<0?"빨랐어요":"늦었어요");}
+function timing(p){var d=p.sw.dt,a=Math.abs(d);return a<.022?"타이밍 딱!":a>.055?(d<0?"많이 빨랐어요":"많이 늦었어요"):d<0?"조금 빨랐어요":"조금 늦었어요";}
 function announce(p,mine){
   var g=G.g,bat=mine===p.bs,pit=mine>=0&&!bat,T="",sub=KN(g.pit.k)+" "+g.pit.v+"km/h",good=0,ms=1300,s="";
   if(p.r==="S"){T=p.k?"삼진!":"스트라이크";good=-1;s=p.k?"bbout":"bbstrike";}
-  else if(p.r==="W"){T=p.k?"헛스윙 삼진!":"헛스윙";good=-1;s=p.k?"bbout":"bbstrike";if(bat)sub=timing(p)+(p.off?" · 배트가 공과 멀었어요":"");}
+  else if(p.r==="W"){T=p.k?"헛스윙 삼진!":"헛스윙";good=-1;s=p.k?"bbout":"bbstrike";if(bat)sub=p.off&&Math.abs(p.sw.dt)<.06?"배트가 공과 멀었어요":timing(p);}
   else if(p.r==="B"){T="볼";good=0;s="bbball";}
   else if(p.r==="BB"){T="볼넷";good=1;s="bbball";}
   else if(p.r==="F"){T="파울";s="";if(bat)sub=timing(p);}
