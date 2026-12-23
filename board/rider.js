@@ -200,7 +200,7 @@ Rider.prototype.pose=function(st,dt){
   if(st.pod){H.rotation.y=0;if(st.pod===1&&st.vm==="dance"){var dj=Math.sin(t*6);H.rotation.y=.35*dj;H.position.x+=.05*dj;}if(st.pod===2)H.position.y-=.015+.012*Math.sin(t*1.2);}
   B.spine.rotation.set(bf*.36-lean*.35,.42*yw,bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.52*yw+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
   /* 머리: 나아가는 쪽을 봄 */
-  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.3:(st.sw?-.6:.46)*(1-wa_),q);B.head.rotation.set(-bf*.48+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
+  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.3:(st.sw?-.6:.46)*(1-wa_)+(rail?.55*(st.wb||0):0),q);B.head.rotation.set(-bf*.48+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
   /* 고개 바로 세우기(12-23): 윗몸이 숙고 기운 만큼을 몸 기준으로 되돌려, 고개가 옆으로 눕지 않고 내려가는 쪽을 똑바로 봄 */
   if(!G&&!cr&&!st.pod&&B.head.parent===B.chest){tmp();H.updateMatrix();_q.copy(H.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion).invert();
     _q2.setFromEuler(new T.Euler(.1+(air?.1:0)+.04*Math.sin(t*1.7),H.rotation.y+B.spine.rotation.y+B.chest.rotation.y+hy_,.03*Math.sin(t*1.3),"YXZ"));B.head.quaternion.slerp(_q.multiply(_q2),.85);}

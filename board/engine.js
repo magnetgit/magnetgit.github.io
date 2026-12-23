@@ -214,7 +214,13 @@ function railStep(R,I,st){
     if(R.wf){R.bv+=(R.bal*2.1+st*4.4+(Math.sin(R.f*.043)*.75+Math.sin(R.f*.019+1)*.6)*wk)*DT;R.bv*=.985;R.bal+=R.bv*DT;R.wft+=DT;R.bo=Math.min(100,R.bo+5*DT);}
     else{R.bv+=(R.bal*.9+st*3.6+(Math.sin(R.f*.031)*.42+Math.sin(R.f*.013+2)*.34)*wk)*DT;R.bv*=.975;R.bal+=R.bv*DT;}   /* 넓게 탈 때도 보드가 좌우로 미끄러져 균형을 맞춰야 함(정면 타기보다 순함) */
     if(Math.abs(R.bal)>1){R.vs=R.rv*.7;R.vu=Math.sign(R.bal)*3;R.vy=0;R.rail=null;toAir(R);R.noR=2;R.wfl=1;say(R,"wfall");return;}   /* 떨어지면 아래 골짜기 깊은 눈에 처박힘(land 에서 넘어짐). 본길에 닿을 때까지 느림 */
-  }else if(Math.abs(st)>.3){R.sv+=(st*5-R.sv)*.15;}
+  }else{   /* 레일·난간도 넓게(가로로) 타면 보드가 좌우로 미끄러져 균형을 잡아야 함. 짧게 누르면 균형, 길게 누르면 돌기 */
+    var wd=Math.abs(Math.sin(R.sp))>.7,wk2=[.8,1,1.2][(R.M.lv||1)-1]||1;R.sth=Math.abs(st)>.3?(R.sth||0)+DT:0;
+    if(wd){R.bv+=(R.bal*2.6+st*5.2+(Math.sin(R.f*.047)*1.05+Math.sin(R.f*.021+1)*.85)*wk2)*DT;R.bv*=.975;R.bal+=R.bv*DT;
+      if(Math.abs(R.bal)>1){var sb=R.bal>0?1:-1;railEnd(R,0);R.vu+=sb*3;R.vy+=1.5;R.noR=1;R.wob=.6;say(R,"rslip");return;}}
+    else{R.bal+=(0-R.bal)*.1;R.bv*=.8;}
+    if(wd&&R.sth<.3)st=0;}
+  if(r.k==="wire"){}else if(Math.abs(st)>.3){R.sv+=(st*5-R.sv)*.15;}
   else{var t=Math.round((R.sp+R.sv*.15)/(PI/2))*(PI/2);R.sv+=((t-R.sp)*6-R.sv)*.2;}
   if(r.k!=="wire"){R.sp+=R.sv*DT;R.rp+=R.sv*DT;}
   var a=Math.floor(R.rt*5);if(a!==R.ra){R.ra=a;say(R,"grind",r.k,Math.round((60+RAILV[r.k]*R.rt)/10)*10);}
@@ -327,6 +333,7 @@ function bot(R,lv,rnd){
   }else if(R.md==="rail"){
     if(R.rail.k==="wire"){I.st=clamp(-(R.bal*2.6+R.bv*1.7)+(rnd()-.5)*.3,-1,1);I.up=lv>2?1:-1;}
     else if(lv>1&&R.rt>.5&&R.rt<1.05)I.st=B.e>3?1:-1;
+    else if(Math.abs(Math.sin(R.sp))>.7){var bc=-(R.bal*2.6+R.bv*1.7);I.st=Math.abs(bc)>.25&&(R.f%12)<4?(bc>0?1:-1):0;}
   }
   return I;
 }

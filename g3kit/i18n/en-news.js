@@ -115,5 +115,6 @@ G3I18N.add({
 "차례 모드 점수가 등수 점수에 내가 연 안전한 칸 수×10점을 더하는 방식으로 바뀌었어요.":"Turns mode scoring now adds 10 points for each safe square you opened to your rank points.",
 "차례 모드 결과 표에 내가 연 칸 수가 나와요.":"Turns mode results now show how many squares you opened.",
 "음원을 못 받으면 예전 가락이 대신 나와요.":"If the music can't load, the old tune plays instead.",
-"털뭉치 보더즈: 와이어를 넓게 탈 때 몸과 시선이 나아가는 쪽을 보고, 보드가 좌우로 미끄러져 균형을 잡아야 해요. 낮은 난간을 그냥 통과하던 것을 고쳤고, 고르는 화면의 인사는 바라보는 쪽으로 손을 흔들어요.":"Fluffball Boarders: riding a wire in the wide stance now faces forward, and the board slides side to side so you have to keep your balance. Low fences no longer let you pass through, and the greeting on the select screen waves toward where the rider looks."
+"털뭉치 보더즈: 와이어를 넓게 탈 때 몸과 시선이 나아가는 쪽을 보고, 보드가 좌우로 미끄러져 균형을 잡아야 해요. 낮은 난간을 그냥 통과하던 것을 고쳤고, 고르는 화면의 인사는 바라보는 쪽으로 손을 흔들어요.":"Fluffball Boarders: riding a wire in the wide stance now faces forward, and the board slides side to side so you have to keep your balance. Low fences no longer let you pass through, and the greeting on the select screen waves toward where the rider looks.",
+"털뭉치 보더즈: 레일과 난간도 보드를 가로로 놓고 넓게 타면 좌우로 미끄러져요. 방향 키를 짧게 눌러 균형을 잡고, 길게 누르면 보드를 돌려요. 균형을 놓치면 옆으로 미끄러져 내려와요.":"Fluffball Boarders: on rails and fences too, riding with the board across now slides side to side. Tap the direction keys to balance, hold to spin the board. Lose your balance and you slip off to the side."
 });

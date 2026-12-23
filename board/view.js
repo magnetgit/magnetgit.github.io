@@ -331,7 +331,7 @@ function place(r,e,dt){
   else{var g=EN.grad(M,R.s,R.u,R.y,MP.at(M,M.K,R.s));n=new V3(0,1,0).addScaledVector(fw,-g[0]).addScaledVector(rt,-g[1]).normalize();}
   N.lerp(n,Q).normalize();
   if(R.md==="back"&&R.cr>.5&&!r.bk){r.bk=1;N.copy(n);}if(R.md!=="back")r.bk=0;
-  if(R.md==="rail"&&R.rail&&R.rail.k==="wire")p.addScaledVector(rt,(R.bal||0)*.55*(R.wa||0));   /* 넓게 탈 때 보드가 와이어 위에서 좌우로 미끄러짐 */
+  if(R.md==="rail"&&R.rail)p.addScaledVector(rt,(R.bal||0)*.55*(R.rail.k==="wire"?(R.wa||0):Math.abs(Math.sin(R.sp||0))));   /* 넓게 탈 때 보드가 와이어 위에서 좌우로 미끄러짐 */
   v.root.position.copy(p);
   var yaw=-(t+h),up=new T.Quaternion().setFromUnitVectors(new V3(0,1,0),N);
   /* 진행 방향 기준 축에서 공중제비 → 회전 순서 */
@@ -345,7 +345,7 @@ function place(r,e,dt){
   else{v.turn.quaternion.copy(lean).multiply(sp);v.turn.position.set(0,0,0);}
   /* 착지 눌림 */
   if(r.md==="air"&&R.md==="gnd"){r.ld=1;}r.ld=Math.max(0,r.ld-dt*2.6);
-  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.cm=R.md==="air"?R.cm||0:0;st.ct=R.ct||0;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wa=R.md==="rail"?(R.wa||0)*(1-Math.min(1,Math.abs(R.sp||0))):0;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.pod=e.pod||0;st.vm=e.vm||"";st.win=!!R.fin&&spd<4?1:0;
+  var st=r.st||(r.st={});st.md=R.md==="back"||R.md==="sink"?"gnd":R.md;st.v=spd;st.edge=ed;st.ch=R.ch;st.up=e.up||0;st.gr=R.gr;st.sg=R.sg;st.cm=R.md==="air"?R.cm||0:0;st.ct=R.ct||0;st.sv=R.sv;st.vy=R.vy;st.bal=R.bal;st.wa=R.md!=="rail"?0:R.rail&&R.rail.k==="wire"?(R.wa||0)*(1-Math.min(1,Math.abs(R.sp||0))):Math.max(0,-Math.sin(R.sp||0));st.wb=R.md==="rail"&&!(R.rail&&R.rail.k==="wire")?Math.max(0,Math.sin(R.sp||0)):0;st.wob=R.wob;st.brake=(e.up||0)<-.3;st.land=r.ld;st.sw=R.sw;st.idle=e.idle||0;st.pod=e.pod||0;st.vm=e.vm||"";st.win=!!R.fin&&spd<4?1:0;
   /* 반응(표정·몸짓): 넘어짐 → 어질어질, 부딪힘, 거친 착지, 물에 빠짐, 큰 점수 */
   var re=st.re;if(re)re.t+=dt;if(R.rx&&R.rx[2]!==r.rxn){if(r.rxn!=null){var rk=R.rx[0],ra=R.rx[1];if(rk==="bump"&&ra>2.5)st.re={k:"bump",t:0};else if(rk==="land"&&ra===0)st.re={k:"wob",t:0};else if(rk==="land"&&ra===3||rk==="bank"&&ra>=600||rk==="special")st.re={k:"yay",t:0};}r.rxn=R.rx[2];}
   if(r.md==="crash"&&R.md!=="crash"&&R.md!=="sink")st.re={k:"dizzy",t:0};

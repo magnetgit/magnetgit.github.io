@@ -271,6 +271,7 @@ function events(R){
     else if(k==="jump")SND.sfx("bdjump");
     else if(k==="rail"){SND.sfx("bdrail");if(e[1]==="wire")note(COARSE?"스틱 위로: 정면 타기 (균형 잡으면 점수 더)":"↑ 정면 타기 (균형 잡으면 점수 더)","");}
     else if(k==="wfwd")note("정면 타기! 좌우로 균형","good");
+    else if(k==="rslip")note("미끄러졌어요! 넓게 탈 땐 좌우로 균형","");
     else if(k==="grind"){grindPaint(R,e[2]);}
     else if(k==="grab")SND.sfx("bdgrab");
     else if(k==="combo"){SND.sfx("bdspecial");vox("effort");note("조합 기술! "+BD.COMBO[e[1]].n,"good");}
@@ -427,7 +428,7 @@ function paintHud(rem){
   var bo=R?R.bo:0;if(hk.bo!==Math.round(bo)){hk.bo=Math.round(bo);$("bstF").style.transform="scaleX("+(bo/100).toFixed(3)+")";$("bst").classList.toggle("sp",bo>=60);$("bst").classList.toggle("on",!!(R&&R.bon));}
   $("hud2").classList.toggle("watch",!R);
   /* 와이어 균형 */
-  var w=R&&R.md==="rail"&&R.rail&&R.rail.k==="wire";if(hk.w!==w){hk.w=w;$("bal").hidden=!w;}if(w)$("balD").style.left=(50+R.bal*46)+"%";
+  var w=R&&R.md==="rail"&&R.rail&&(R.rail.k==="wire"||Math.abs(Math.sin(R.sp))>.7);if(hk.w!==w){hk.w=w;$("bal").hidden=!w;}if(w)$("balD").style.left=(50+R.bal*46)+"%";
   /* 진행 중 기술(공중·타기) */
   var live="";if(R&&R.md==="air"){var s=Math.round(Math.abs(R.sp)/Math.PI)*180,f=Math.round(Math.abs(R.fl)/(2*Math.PI));var TL=window.G3I18N&&G3I18N.t?G3I18N.t:function(x){return x;};live=(R.gr?TL(BD.GRAB[R.gr].n)+" ":"")+(f?TL(R.fl>0?"백플립":"프런트플립")+" "+(f>1?"×"+f+" ":""):"")+(s?s+"°":"");if(R.sg>0&&R.sg<1)live="특기!";}setT("cbLive",live);
   if(now-mmT>90){mmT=now;miniMap(g,mi,vi);chips(g,rk,mi);tags();}
@@ -533,7 +534,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd38";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd39";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
