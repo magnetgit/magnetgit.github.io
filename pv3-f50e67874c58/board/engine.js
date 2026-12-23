@@ -12,6 +12,12 @@ var GRAB=[null,
   {n:"멜론 그랩",d:"앞손으로 뒤꿈치 쪽 날을 잡아요",p:140,v:160},
   {n:"인디 그랩",d:"뒷손으로 발가락 쪽 날을 잡아요",p:130,v:150},
   {n:"테일 그랩",d:"뒷손으로 보드 꼬리를 잡아요",p:160,v:180}];
+/* 조합 기술(12-23): 공중에서 조합 키 + 방향. 길수록 점수가 크고, 끝내기 전에 착지하면 넘어짐 */
+var COMBO=[null,
+  {n:"로켓 에어",a:"↑",t:.6,p:320,d:"보드 앞코를 하늘로 세우고 두 손으로 잡아요"},
+  {n:"프로펠러",a:"←",t:.95,p:650,d:"두 팔을 펴고 팽이처럼 두 바퀴 돌아요"},
+  {n:"별똥별",a:"→",t:1.25,p:1000,d:"몸을 쭉 펴고 누워서 한 바퀴 굴러요"},
+  {n:"눈덩이 구르기",a:"↓",t:1.6,p:1500,d:"몸을 동그랗게 말고 앞으로 세 바퀴 굴러요"}];
 var RAILN={fence:"나무 난간",rainbow:"무지개 레일",wire:"와이어",ridge:"얼음 능선",bone:"고래 등뼈",hand:"돌계단 난간",wallt:"돌담",rope:"등불 줄",brope:"다리 밧줄",log:"통나무",bamboo:"대나무 물길"};
 var RAILV={fence:110,rainbow:120,wire:140,ridge:120,bone:170,hand:110,wallt:100,rope:170,brope:160,log:110,bamboo:120};
 var PLACE=[3000,2200,1600,1200,900,600,300,0];   /* 종합 대결의 도착 순위 점수 */
@@ -56,7 +62,7 @@ function crash(R,why,hard){
 }
 /* 다른 보더가 던진 눈덩이에 맞음: 넘어지고 모으던 기술만 사라짐(점수는 그대로) */
 function knock(R){if(R.md==="crash"||R.md==="back"||R.md==="sink"||R.fin||!R.go)return false;R.md="crash";R.cr=0;R.crT=1.15;R.rail=null;R.st.cr++;say(R,"lose","snow",0,R.pend);R.pend=0;R.list=[];R.mult=0;R.cb=0;R.gr=0;R.rel=0;R.sg=0;say(R,"crash","snow");return true;}
-function toAir(R){R.md="air";R.air=0;R.sp=0;R.sv=0;R.fl=0;R.fv=0;R.gr=0;R.rel=0;R.sg=0;R.ah=R.y;R.pop=0;R.sn=0;R.fn=0;R.atk=0;}
+function toAir(R){R.md="air";R.air=0;R.sp=0;R.sv=0;R.fl=0;R.fv=0;R.gr=0;R.rel=0;R.sg=0;R.ah=R.y;R.pop=0;R.sn=0;R.fn=0;R.atk=0;R.cm=0;R.ct=0;R.cu=0;}
 function reset(R,why,pen){   /* 정상 길로 돌아가기 */
   if(R.md==="back"||R.fin)return;if(pen||R.pend)lose(R,why,pen||0);R.md="back";R.cr=0;R.rail=null;var s=R.safe,i,g;
   for(i=0;i<R.M.gap.length;i++){g=R.M.gap[i];if(R.s>=g.s-2&&R.s<=g.e+2)s=g.u0==null?g.e+3:R.s;}
@@ -74,7 +80,7 @@ function grabEnd(R){
 }
 function land(R,g){
   var sv=Math.hypot(R.vs,R.vu),dir=sv>1?Math.atan2(R.vu,R.vs):0,d=wrap(R.h+R.sp-dir),r=wrap(R.fl),half=Math.abs(d)>PI/2,dd=half?PI-Math.abs(d):Math.abs(d),vn=Math.max(0,-(R.vy-R.vs*g[0]-R.vu*g[1]))/Math.sqrt(1+g[0]*g[0]+g[1]*g[1]),q=2,long=R.air>.45;
-  if(R.gr||R.sg>0&&R.sg<1){lose0(R);return crash(R,"grab");}
+  if(R.gr||R.sg>0&&R.sg<1||R.cm){lose0(R);return crash(R,"grab");}
   if(Math.abs(r)>.95&&long||dd>1&&long)return crash(R,"land");
   settle(R);
   if(R.rel>0||Math.abs(r)>.5||dd>.5||vn>21)q=0;else if(dd<.16&&Math.abs(r)<.16&&vn<14)q=3;
@@ -92,7 +98,7 @@ function tryRail(R){
   for(i=0;i<a.length;i++){r=a[i];if(s<r.s0-.8||s>r.s1-1.2)continue;j=clamp(Math.floor((s-r.s0)/(r.s1-r.s0)*(r.S.length-1)),0,r.S.length-2);var t=clamp((s-r.S[j])/(r.S[j+1]-r.S[j]),0,1),u=r.U[j]+(r.U[j+1]-r.U[j])*t,y=r.Y[j]+(r.Y[j+1]-r.Y[j])*t,wr=r.k==="wire",wide=wr?2.3:r.k==="brope"?1.7:1.35;if(!wr&&R.vy>4.5)continue;
     var gnd=R.md==="gnd"&&r.lead&&s<r.s0+5;
     if(Math.abs(R.u-u)>wide||!gnd&&(R.y<y-(wr?1.3:.55)||R.y>y+(wr?1:.55)-Math.min(0,R.vy)*.03)||gnd&&y-R.y>1.6)continue;
-    if(R.sg>0&&R.sg<1||R.gr&&!wr)continue;if(R.gr)grabEnd(R);
+    if(R.sg>0&&R.sg<1||R.cm||R.gr&&!wr)continue;if(R.gr)grabEnd(R);
     var dd=Math.abs(wrap(R.fl));if(R.md==="air"&&dd>1.1)continue;
     if(R.md==="air"){settle(R);var n=Math.round(R.sp/PI);R.sw=(n%2)?R.sw^1:R.sw;R.fl=0;R.fv=0;R.sp=R.sp-n*PI;}else{R.sp=0;}
     R.md="rail";R.rail=r;R.q=r.Q[j]+(r.Q[j+1]-r.Q[j])*t;R.rv=Math.max(11,Math.hypot(R.vs,R.vu)*.99);R.rt=0;R.rp=0;R.sv=0;R.bal=(R.u-u)*.2;R.bv=0;R.sn=0;R.rs0=R.sp;R.cb=0;say(R,"rail",r.k);return;}
@@ -174,6 +180,8 @@ function airStep(R,I,st,up,h){
   /* 돌기: 누르는 동안 돌고, 떼면 가까운 착지 방향으로 풀림 */
   var dir=Math.hypot(R.vs,R.vu)>1?Math.atan2(R.vu,R.vs):0,sp=5.6;
   if(R.sg>0&&R.sg<1){R.sg+=DT/1.15;if(R.sg>=1){R.sg=2;R.rel=.12;add(R,"sp","특기",1200);say(R,"spdone");R.st.sp=(R.st.sp||0)+1;}return;}
+  if(R.cm){var cq=COMBO[R.cm];R.ct+=DT/cq.t;R.sv*=.9;R.fv*=.9;if(R.ct>=1){add(R,"c"+R.cm,cq.n,cq.p);say(R,"cmdone",R.cm);R.st.cm=(R.st.cm||0)+1;R.cu|=1<<R.cm;R.cm=0;R.ct=0;R.rel=.12;}return;}
+  if(I.cm&&R.air>.1&&!R.gr){var cd=up>.5?1:st<-.5?2:st>.5?3:up<-.5?4:0;if(cd&&!(R.cu&(1<<cd))){R.cm=cd;R.ct=0;say(R,"combo",cd);return;}st=0;up=0;}   /* 조합 키를 누른 동안에는 돌지 않음 */
   if(I.sp&&R.bo>=60&&R.air>.12&&!R.gr&&R.sg===0){R.sg=.001;R.bo-=60;say(R,"special");R.fv=0;R.sv=0;return;}
   if(Math.abs(st)>.3&&R.air>.05)R.sv+=(st*sp-R.sv)*.16;
   else{var off=wrap(R.h-dir),t=Math.round((R.sp+off+R.sv*.2)/PI)*PI-off;R.sv+=(clamp((t-R.sp)*7,-6.5,6.5)-R.sv)*.25;}
@@ -314,6 +322,6 @@ function rank(P,md){
   var tot=P.map(function(p,i){return md===2?p.sc:md===1?0:p.sc+(p.fin?PLACE[by[i]]||0:0);}),o=arr.slice().sort(function(a,b){return md===1?by[a]-by[b]:tot[b]-tot[a]||by[a]-by[b];}),rk=[];
   o.forEach(function(i,k){rk[i]=k+1;});return {rk:rk,by:by.map(function(x){return x+1;}),tot:tot,ord:o};
 }
-window.BD={knock:knock,DT:DT,G:G,GRAB:GRAB,RAILN:RAILN,PLACE:PLACE,newRun:newRun,step:step,surf:surf,grad:grad,bot:bot,rank:rank,railPos:railPos,gey:gey,gsoon:gsoon,ballS:ballS,ballU:ballU,ici:ici,wrap:wrap,score:finalScore,chanU:chanU};
+window.BD={COMBO:COMBO,knock:knock,DT:DT,G:G,GRAB:GRAB,RAILN:RAILN,PLACE:PLACE,newRun:newRun,step:step,surf:surf,grad:grad,bot:bot,rank:rank,railPos:railPos,gey:gey,gsoon:gsoon,ballS:ballS,ballU:ballU,ici:ici,wrap:wrap,score:finalScore,chanU:chanU};
 if(typeof module!=="undefined")module.exports=window.BD;
 })();
