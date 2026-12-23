@@ -635,7 +635,10 @@ setInterval(function(){
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
-function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,wide=innerHeight<=520,h=pl?$("hud").getBoundingClientRect().height:20,f=pl&&!wide?$("foot").getBoundingClientRect().height:8;YV.setPad(Math.round(h),Math.round(f));
+function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,wide=innerHeight<=520,h=pl?$("hud").getBoundingClientRect().height:20,f=pl&&!wide?$("foot").getBoundingClientRect().height:8;
+  /* 단추·글줄이 생겼다 없어질 때마다 판이 가까워졌다 멀어졌다 하지 않게: 같은 화면 크기에서는 가장 컸던 높이를 유지(요트와 같은 방식) */
+  var key=innerWidth+"x"+innerHeight+(pl?"p":"");if(fitPad.k!==key){fitPad.k=key;fitPad.h=0;fitPad.f=pl&&!wide?152:0;}   /* 152 = 윷 결과 줄과 단추 줄이 함께 나왔을 때의 높이: 첫 던지기 때도 안 움직이게 미리 비워 둠 */
+  h=fitPad.h=Math.max(fitPad.h,h);f=fitPad.f=Math.max(fitPad.f,f);YV.setPad(Math.round(h),Math.round(f));
   /* 채팅 버튼이 아래쪽 칸(카드·결과·버튼)을 가리지 않게 그 위로 */
   document.body.style.setProperty("--footH",Math.round(pl&&!wide?$("foot").getBoundingClientRect().height:76)+"px");}
 window.G3CHAT.init({cid:me,name:myName,say:say});
