@@ -218,7 +218,7 @@ Rider.prototype.pose=function(st,dt){
   arm[0].set(.40+sp,.80-.2*c+sw+sp*.8+be*.06,.12+.05*c-be*.12);arm[1].set(-.40-sp,.84-.2*c-sw+sp-be*.02,.05-be*.16);
   if(st.up>.3&&!air&&!rail){arm[0].set(.22,.60-.1*c,.25);arm[1].set(-.3,.62-.1*c,-.12);}
   if(rail){arm[0].set(.42,.86+bal*.25+.03*Math.sin(t*5),.1);arm[1].set(-.44,.92-bal*.25,-.02);}
-  if(st.idle){arm[0].set(.3,.60+.012*Math.sin(t*2),.12);arm[1].set(-.3,.60+.012*Math.sin(t*2),.1);if(st.idle>1){arm[1].set(-.38,1.28+.02*Math.sin(t*3),.18+.09*Math.sin(t*9));}}
+  if(st.idle){arm[0].set(.3,.60+.012*Math.sin(t*2),.12);arm[1].set(-.3,.60+.012*Math.sin(t*2),.1);if(st.idle>1){var wv=Math.sin(t*6.5);arm[0].set(.42-.07*wv,1.20+.015*Math.sin(t*3),.38+.11*wv);}   /* 바라보는 쪽(앞손)으로 뻗어 좌우로 흔듦 */}
   if(st.win){arm[0].set(.33,1.36+.05*Math.sin(t*8),.08);arm[1].set(-.33,1.36+.05*Math.sin(t*8+1),.08);}
   if(cr){var z=t*9;arm[0].set(.42,.9+.2*Math.sin(z),.12*Math.cos(z));arm[1].set(-.42,.9+.2*Math.cos(z*1.1),.12*Math.sin(z));}
   /* 시상식: 1 기뻐함(승리 모션 vm) · 2 슬퍼함 · 3 분해함 */
