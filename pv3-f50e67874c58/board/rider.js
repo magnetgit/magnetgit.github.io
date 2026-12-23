@@ -345,13 +345,13 @@ Rider.prototype.pose=function(st,dt){
   /* 엉덩이·등 */
   var bf=mix(s,"bf",G?P.b[0]:.18+.62*c+(st.up>.3&&!air?.3:0)-be*.0,q),bs=mix(s,"bs",G?P.b[1]:0,q),PZ=this.p2,hy=.60-(PZ?PZ[0]+(.27-PZ[0])*gh:.27)*c-.05*gh+(air?.04:0),H=B.hips;
   var lean=be*.34;   /* 도는 쪽으로 기울임: 가슴 쪽(+Z)이 오른쪽 돌기 */
-  H.position.set(-.02*spd+bal*.0,hy,-.10*c-.035+lean*.22+(tr>0?-.03:0));var yw=mix(s,"yw",st.idle||cr?.55:st.sw?-1:1,q)*(1-gh);   /* 내려가는 쪽으로 윗몸을 엶(뒤로 탈 때는 반대로) */
+  H.position.set(-.02*spd+bal*.0,hy,-.10*c-.035+lean*.22+(tr>0?-.03:0));var wa_=rail?st.wa||0:0,yw=mix(s,"yw",st.idle||cr?.55:(st.sw?-1:1)*(1-wa_),q)*(1-gh);   /* 내려가는 쪽으로 윗몸을 엶(뒤로 탈 때는 반대로) */
   if(PZ)bf*=PZ[1]+(1-PZ[1])*gh;
   H.rotation.set(bf*.42-lean*.25,.22+.14*(yw-.4),bs*.3+bal*.22+w*.12);
   if(st.pod){H.rotation.y=0;if(st.pod===1&&st.vm==="dance"){var dj=Math.sin(t*6);H.rotation.y=.35*dj;H.position.x+=.05*dj;}if(st.pod===2)H.position.y-=.015+.012*Math.sin(t*1.2);}
   B.spine.rotation.set(bf*.36-lean*.35,.42*yw,bs*.42-bal*.35);B.chest.rotation.set(bf*.3-lean*.25,.52*yw+(air?Math.max(-.4,Math.min(.4,(st.sv||0)*.07)):be*.22),bs*.4-bal*.35-w*.1);
   /* 머리: 나아가는 쪽을 봄 */
-  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.3:st.sw?-.6:.46,q);B.head.rotation.set(-bf*.48+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
+  var hy_=mix(s,"hy",G?.55:cr?0:st.idle?.3:(st.sw?-.6:.46)*(1-wa_),q);B.head.rotation.set(-bf*.48+(air&&!G?.12:0)+.05*Math.sin(t*1.7),hy_,-bs*.5+.04*Math.sin(t*1.3),"YXZ");
   /* 고개 바로 세우기(12-23): 윗몸이 숙고 기운 만큼을 몸 기준으로 되돌려, 고개가 옆으로 눕지 않고 내려가는 쪽을 똑바로 봄 */
   if(!G&&!cr&&!st.pod&&B.head.parent===B.chest){tmp();H.updateMatrix();_q.copy(H.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion).invert();
     _q2.setFromEuler(new T.Euler(.1+(air?.1:0)+.04*Math.sin(t*1.7),H.rotation.y+B.spine.rotation.y+B.chest.rotation.y+hy_,.03*Math.sin(t*1.3),"YXZ"));B.head.quaternion.slerp(_q.multiply(_q2),.85);}

@@ -114,7 +114,7 @@ function reduce0(G,from,a){
 function tally(G){var n={},max=0;MP.ALL.forEach(function(m){n[m]=0;});G.players.forEach(function(p){if(!p.bot&&MP.D[p.vote]){n[p.vote]++;if(n[p.vote]>max)max=n[p.vote];}});var lead=MP.ALL.filter(function(m){return n[m]===max;});return {n:n,max:max,lead:max?lead[0]:G.opts.map};}
 function statOk(s){s=s||{};return {tr:s.tr|0,cr:s.cr|0,cb:Math.max(0,s.cb|0),wire:s.wire?1:0,pf:s.pf|0};}
 function setPos(p,a,now){p.s=+a.s||0;p.u=+a.u||0;p.y=+a.y||0;p.vs=+a.vs||0;p.vu=+a.vu||0;p.vy=+a.vy||0;p.h=+a.h||0;p.sp=+a.sp||0;p.fl=+a.fl||0;p.sw=a.sw?1:0;p.m=String(a.m||"gnd").slice(0,5);p.gr=a.gr|0;p.sg=+a.sg||0;p.sc=Math.max(0,Math.min(99990,a.sc|0));p.pd=Math.max(0,a.pd|0);p.hb=a.hb?1:0;p.at=now;}
-function posOf(R){return {s:+R.s.toFixed(2),u:+R.u.toFixed(2),y:+R.y.toFixed(2),vs:+R.vs.toFixed(1),vu:+R.vu.toFixed(1),vy:+R.vy.toFixed(1),h:+R.h.toFixed(2),sp:+(R.sp+(R.wa||0)*1.5708).toFixed(2),fl:+R.fl.toFixed(2),sw:R.sw?1:0,m:R.md,gr:R.gr,sg:R.sg>0&&R.sg<1?+R.sg.toFixed(2):0,cm:R.cm?+(R.cm+Math.min(.99,R.ct)).toFixed(2):0,sc:R.sc,pd:Math.round(R.pend*Math.max(1,R.mult))};}
+function posOf(R){return {s:+R.s.toFixed(2),u:+R.u.toFixed(2),y:+R.y.toFixed(2),vs:+R.vs.toFixed(1),vu:+R.vu.toFixed(1),vy:+R.vy.toFixed(1),h:+R.h.toFixed(2),sp:+(R.sp-(R.wa||0)*1.5708).toFixed(2),fl:+R.fl.toFixed(2),sw:R.sw?1:0,m:R.md,gr:R.gr,sg:R.sg>0&&R.sg<1?+R.sg.toFixed(2):0,cm:R.cm?+(R.cm+Math.min(.99,R.ct)).toFixed(2):0,sc:R.sc,pd:Math.round(R.pend*Math.max(1,R.mult))};}
 /* 봇: 방장 기기에서 실제로 달림. 화면이 그려질 때마다(frame) 그리고 방 시계(tick)마다 시간만큼 진행 */
 function botsTo(G,now){
   var g=G.g,i,p,ch=false;if(!g)return false;
@@ -427,7 +427,7 @@ function paintHud(rem){
   var bo=R?R.bo:0;if(hk.bo!==Math.round(bo)){hk.bo=Math.round(bo);$("bstF").style.transform="scaleX("+(bo/100).toFixed(3)+")";$("bst").classList.toggle("sp",bo>=60);$("bst").classList.toggle("on",!!(R&&R.bon));}
   $("hud2").classList.toggle("watch",!R);
   /* 와이어 균형 */
-  var w=R&&R.md==="rail"&&R.rail&&R.rail.k==="wire";w=w&&!!R.wf;if(hk.w!==w){hk.w=w;$("bal").hidden=!w;}if(w)$("balD").style.left=(50+R.bal*46)+"%";
+  var w=R&&R.md==="rail"&&R.rail&&R.rail.k==="wire";if(hk.w!==w){hk.w=w;$("bal").hidden=!w;}if(w)$("balD").style.left=(50+R.bal*46)+"%";
   /* 진행 중 기술(공중·타기) */
   var live="";if(R&&R.md==="air"){var s=Math.round(Math.abs(R.sp)/Math.PI)*180,f=Math.round(Math.abs(R.fl)/(2*Math.PI));var TL=window.G3I18N&&G3I18N.t?G3I18N.t:function(x){return x;};live=(R.gr?TL(BD.GRAB[R.gr].n)+" ":"")+(f?TL(R.fl>0?"백플립":"프런트플립")+" "+(f>1?"×"+f+" ":""):"")+(s?s+"°":"");if(R.sg>0&&R.sg<1)live="특기!";}setT("cbLive",live);
   if(now-mmT>90){mmT=now;miniMap(g,mi,vi);chips(g,rk,mi);tags();}
@@ -533,7 +533,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd35-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd38-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();

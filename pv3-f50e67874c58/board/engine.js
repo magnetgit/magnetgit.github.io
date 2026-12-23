@@ -147,7 +147,7 @@ function step(R,I){
   if(R.md==="gnd"){
     g=grad(M,R.s,R.u,h,k);var vg=R.vs*g[0]+R.vu*g[1],drop=R.y+R.vy*DT-h;
     if(drop>.02&&(R.vy-vg>G*2.1*DT+.25||drop>.14)){R.vy-=G*DT;R.y+=R.vy*DT;toAir(R);R.y=Math.max(R.y,h);}
-    else{R.y=h;ground(R,I,st,up,g,k);}
+    else{R.y=h;ground(R,I,st,up,g,k);if(R.md==="gnd")railBlock(R,h,1);}
   }else if(R.md==="air"){
     R.vy-=G*DT;R.y=y0+R.vy*DT;R.air+=DT;airStep(R,I,st,up,h);
     if(R.y<=h){g=grad(M,R.s,R.u,h,k);var vn=R.vs*g[0]+R.vu*g[1];R.y=h;if(R.vy<=vn+.5){land(R,g);if(R.md==="gnd"){var im=R.vy-vn,n2=1+g[0]*g[0]+g[1]*g[1];if(im<0){R.vs+=im*g[0]/n2*.8;R.vu+=im*g[1]/n2*.8;}R.vy=R.vs*g[0]+R.vu*g[1];}}else R.vy=Math.max(R.vy,vn);}
@@ -212,7 +212,7 @@ function railStep(R,I,st){
     var wu=+I.up||0,wk=[.7,1,1.3][(R.M.lv||1)-1]||1;if(wu>.3&&!R.wf){R.wf=1;say(R,"wfwd");}else if(wu<-.3&&R.wf){R.wf=0;say(R,"wside");}
     R.wa+=((R.wf?0:1)-R.wa)*.14;R.sp+=(0-R.sp)*.08;
     if(R.wf){R.bv+=(R.bal*2.1+st*4.4+(Math.sin(R.f*.043)*.75+Math.sin(R.f*.019+1)*.6)*wk)*DT;R.bv*=.985;R.bal+=R.bv*DT;R.wft+=DT;R.bo=Math.min(100,R.bo+5*DT);}
-    else{R.bal+=(0-R.bal)*.12;R.bv*=.8;}
+    else{R.bv+=(R.bal*.9+st*3.6+(Math.sin(R.f*.031)*.42+Math.sin(R.f*.013+2)*.34)*wk)*DT;R.bv*=.975;R.bal+=R.bv*DT;}   /* 넓게 탈 때도 보드가 좌우로 미끄러져 균형을 맞춰야 함(정면 타기보다 순함) */
     if(Math.abs(R.bal)>1){R.vs=R.rv*.7;R.vu=Math.sign(R.bal)*3;R.vy=0;R.rail=null;toAir(R);R.noR=2;R.wfl=1;say(R,"wfall");return;}   /* 떨어지면 아래 골짜기 깊은 눈에 처박힘(land 에서 넘어짐). 본길에 닿을 때까지 느림 */
   }else if(Math.abs(st)>.3){R.sv+=(st*5-R.sv)*.15;}
   else{var t=Math.round((R.sp+R.sv*.15)/(PI/2))*(PI/2);R.sv+=((t-R.sp)*6-R.sv)*.2;}
@@ -224,11 +224,12 @@ function railStep(R,I,st){
   if(R.q>=r.len)railEnd(R,1);
 }
 /* 넘어져 미끄러지는 동안 낮은 레일·난간은 막힌 물건: 옆으로 밀려나고 느려짐(뚫고 지나가지 않게) */
-function railBlock(R,h){
+function railBlock(R,h,gn){
   var M=R.M,i,j,r,S,n;
   for(i=0;i<M.rail.length;i++){r=M.rail[i];S=r.S;n=S.length;if(R.s<S[0]-.3||R.s>S[n-1]+.3)continue;
     j=Math.min(n-2,Math.max(0,Math.floor((R.s-S[0])/((S[n-1]-S[0])/(n-1)))));var t=Math.max(0,Math.min(1,(R.s-S[j])/(S[j+1]-S[j]||1))),u=r.U[j]+(r.U[j+1]-r.U[j])*t,y=r.Y[j]+(r.Y[j+1]-r.Y[j])*t,du=R.u-u;
     if(y-h>2.4||R.y>y+.25||Math.abs(du)>.65)continue;
+    if(gn){if(r.k==="wire"||y-h<.45||r.lead&&R.s<r.s0+6)continue;var sg=du>0?1:du<0?-1:(R.vu<=0?1:-1);R.u=u+sg*.65;if(R.vu*sg<0){var hit=Math.abs(R.vu);R.vu=-R.vu*.25;if(hit>1.5&&!(R.rbk>R.t)){R.rbk=R.t+.6;R.vs*=.88;say(R,"bump",2,"rail");}}continue;}
     var sd=du>0?1:du<0?-1:(R.vu<=0?1:-1);R.u=u+sd*.65;if(R.vu*sd<0){R.vu=-R.vu*.3;R.vs*=.8;say(R,"bump",2,"rail");}}
 }
 /* 부딪힘과 맵 장치 */
@@ -324,7 +325,7 @@ function bot(R,lv,rnd){
       else if(P.a<.82){if(z<P.T-.35)I.st=P.d;if(z>.15&&z<P.T-.1)I.gr=P.g;}
       if(P.a>=.62&&z>.12&&z<P.T-.05)I.gr=P.g;}
   }else if(R.md==="rail"){
-    if(R.rail.k==="wire"){if(lv>2){I.up=1;I.st=clamp(-(R.bal*2.6+R.bv*1.7)+(rnd()-.5)*.3,-1,1);}else{I.up=-1;I.st=0;}}
+    if(R.rail.k==="wire"){I.st=clamp(-(R.bal*2.6+R.bv*1.7)+(rnd()-.5)*.3,-1,1);I.up=lv>2?1:-1;}
     else if(lv>1&&R.rt>.5&&R.rt<1.05)I.st=B.e>3?1:-1;
   }
   return I;
