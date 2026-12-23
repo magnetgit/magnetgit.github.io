@@ -40,7 +40,7 @@ B.prototype.sweep=function(pts,prof,cols,close){
 };
 B.prototype.tube=function(pts,r,col,seg){   /* 둥근 관: 매끈한 법선 */
   seg=seg||8;var up=new V3(0,1,0),me=this,rows=pts.map(function(p,i){var t=new V3().subVectors(pts[Math.min(pts.length-1,i+1)],pts[Math.max(0,i-1)]).normalize(),a=new V3().crossVectors(t,Math.abs(t.y)>.95?new V3(1,0,0):up).normalize(),b=new V3().crossVectors(a,t),o=[],R=typeof r==="function"?r(i/(pts.length-1)):r;for(var j=0;j<seg;j++){var w=j/seg*6.2832,d=new V3().addScaledVector(a,Math.cos(w)).addScaledVector(b,Math.sin(w));o.push([new V3().copy(p).addScaledVector(d,R),d]);}return o;});
-  for(var i=0;i<rows.length-1;i++)for(var j=0;j<seg;j++){var k=(j+1)%seg,q=[rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],C=new T.Color(typeof col==="function"?col(i,j):col);[[0,1,2],[0,2,3]].forEach(function(t){t.forEach(function(h){var v=q[h];me.p.push(v[0].x,v[0].y,v[0].z);me.n.push(v[1].x,v[1].y,v[1].z);me.c.push(C.r,C.g,C.b);me.a.push(me.cap,me.em,me.rg);});});}
+  for(var i=0;i<rows.length-1;i++)for(var j=0;j<seg;j++){var k=(j+1)%seg,q=[rows[i][j],rows[i][k],rows[i+1][k],rows[i+1][j]],C=new T.Color(typeof col==="function"?col(i,j):col);[[0,2,1],[0,3,2]].forEach(function(t){t.forEach(function(h){var v=q[h];me.p.push(v[0].x,v[0].y,v[0].z);me.n.push(v[1].x,v[1].y,v[1].z);me.c.push(C.r,C.g,C.b);me.a.push(me.cap,me.em,me.rg);});});}
   return this;
 };
 B.prototype.done=function(){var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(this.p,3));g.setAttribute("normal",new T.Float32BufferAttribute(this.n,3));g.setAttribute("color",new T.Float32BufferAttribute(this.c,3));g.setAttribute("ax",new T.Float32BufferAttribute(this.a,3));g.computeBoundingSphere();return g;};
