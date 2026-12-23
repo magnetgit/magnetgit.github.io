@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"털뭉치 보더즈: 공중 조합 기술이 12가지로 늘었어요. C + 방향, V + 방향, C와 V를 함께 누르고 방향(휴대폰은 조합A·조합B 단추). 두 키를 함께 쓰는 기술은 길고 점수가 커서 큰 점프대에서 노려요. 기술표에서 모두 볼 수 있어요.":"Fluffball Boarders: air combo tricks grew to twelve. C + direction, V + direction, or C and V together + direction (Combo A / Combo B buttons on phones). The two-key tricks are long and score big, so save them for large jumps. See them all in the trick list.",
 "털뭉치 보더즈: 공중 조합 기술 4가지가 생겼어요. 공중에서 C 키(휴대폰은 ‘조합’ 단추)를 누른 채 방향을 넣으면 로켓 에어·프로펠러·별똥별·눈덩이 구르기가 나가요. 동작이 길수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요.":"Fluffball Boarders: four air combo tricks. Hold C (the ‘Combo’ button on phones) in the air and push a direction for Rocket air, Propeller, Shooting star or Snowball roll. Longer moves score more, but landing before they end makes you fall.",
 "캐릭터가 만화처럼 또렷한 그늘과 외곽선으로 보여요. 달릴 때 고개가 옆으로 눕던 것도 바로잡았어요.":"Riders now have crisp cartoon shading and outlines. The head no longer tilts sideways while riding.",
 "털뭉치 보더즈: 경기가 끝나면 시상식이 열려요. 1·2·3등은 단상에 올라 승리 몸짓을 하고, 나머지는 옆에서 아쉬워하거나 분해해요.":"Fluffball Boarders: a podium ceremony now plays after each race. The top three step up and show a victory move, while the others sulk or fume beside it.",
