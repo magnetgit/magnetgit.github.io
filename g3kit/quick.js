@@ -19,8 +19,8 @@ var IT={};
 document.querySelectorAll(".games [data-live]").forEach(function(el){
   var k=el.getAttribute("data-live"),card=el.closest(".game");if(!k||IT[k]||!card||card.style.display==="none"||card.classList.contains("soon"))return;
   var nm=el.classList.contains("mode")?(el.querySelector("b")||el).firstChild.textContent:(el.querySelector("h2")||{}).textContent;
-  var sv=card.querySelector(".art svg");
-  IT[k]={k:k,el:el,name:String(nm||k).trim(),art:sv?sv.outerHTML:""};
+  var sv=card.querySelector('.art img[data-k="'+k+'"]')||card.querySelector(".art img,.art svg");
+  IT[k]={k:k,el:el,name:String(nm||k).trim(),art:sv?sv.outerHTML.replace(' loading="lazy"',""):""};
 });
 var fav=rd("g3-fav").filter(function(k){return IT[k];}),rec=rd("g3-recent").filter(function(k){return IT[k];});
 var live={},rooms=[];
@@ -35,7 +35,7 @@ css.textContent=
 ".g3qC{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:4px 12px 4px 4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(50,36,10,.06);color:inherit;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;transition:transform .15s,box-shadow .15s}"+
 ".g3qC:hover,.g3qC:focus-visible{outline:none;transform:translateY(-2px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}"+
 ".g3qA{flex:none;display:grid;place-items:center;width:46px;height:34px;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,var(--felt),var(--felt2))}"+
-".g3qA svg{width:92%;height:auto}"+
+".g3qA svg{width:92%;height:auto}.g3qA img{display:block;width:100%;height:100%;object-fit:cover}"+
 ".g3qC .g3qStar{width:13px;height:13px;margin-left:-3px;fill:var(--brass)}"+
 ".g3qN{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}"+
 ".g3qN::before{content:'';width:7px;height:7px;border-radius:50%;background:#4cc38a}"+
