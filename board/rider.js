@@ -13,8 +13,10 @@ var CH={
   leopard:{n:"설기",k:"눈표범",d:"소리 없이 미끄러지는 벼랑의 주인",sp:"표범 활공",c:"#cfcdca"},
   husky:{n:"보리",k:"허스키",d:"신나면 하늘에 대고 노래해요",sp:"달빛 하울링",c:"#6d7788"}};
 /* 의상: [이름, 윗옷 색, 무늬 색, 무늬, 바지 색, 바지 무늬색, 장갑·부츠, 털깃]  무늬 0 어깨 덧댐 1 가로줄 2 체크 3 눈송이 점 4 물듦 5 얼룩 6 사선 띠 7 별밤 */
+/* 동물별 기본 옷 색: 재킷, 바지, 장비, 포인트 */
+var CHC={fox:["#22958b","#50545f","#474b57","#ff7d2e"],bear:["#3f8fd0","#4a4d57","#3f434e","#ffb52e"],rabbit:["#ec7f86","#6a6470","#4c4753","#ffe08a"],panda:["#5d7a35","#5a534e","#443d3a","#ffc53d"],leopard:["#6b4fa0","#3d3f4a","#34363f","#7fe0d0"],husky:["#d8432f","#5b6270","#3c424e","#f5f0e6"]};
 var SUIT={
-  classic:["빨강 파카","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
+  classic:["기본 옷","#e2483d","#f7e3c0",0,"#27405f","#38557a","#2b3040","#f6efe2"],
   mint:["박하 파카","#3fb8a0","#f5f0df",6,"#3a3f58","#4c5272","#e8a33d","#fbf7ec"],
   plaid:["나무꾼 체크","#b8432f","#2a2328",2,"#6b5237","#7a6044","#3b2c22","#efe3cc"],
   berry:["산딸기 줄무늬","#d94a7b","#ffe3ec",1,"#5b3560","#6d4373","#fff0f4","#fff7f9"],
@@ -45,12 +47,12 @@ function fixN(root){var done=new Set();root.traverse(function(q){var g=q.geometr
   for(i=0;i<m;i+=3){var a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;A.fromBufferAttribute(p,a);B.fromBufferAttribute(p,b);C.fromBufferAttribute(p,c);B.sub(A);C.sub(A);B.cross(C);[a,b,c].forEach(function(v){var o=acc[key(v)];if(o)o.add(B);});}
   bad.forEach(function(i){var o=acc[key(i)];if(o.lengthSq()>1e-16)o.normalize();else o.set(0,1,0);n.setXYZ(i,o.x,o.y,o.z);});n.needsUpdate=true;});}
 function chrMat(m,U,R){var c=m.clone(),n=m.name;c.name=n;c.envMapIntensity=.7;R.tint.push([c,n]);
-  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s);};return c;}
+  c.onBeforeCompile=function(s){s.uniforms.ghost=U.ghost;s.fragmentShader="uniform float ghost;\n"+s.fragmentShader.replace("#include <dithering_fragment>","#include <dithering_fragment>\nif(ghost>0.){vec2 g=mod(floor(gl_FragCoord.xy),2.);if(g.x==g.y&&ghost>.4)discard;}");toon(s,n);};return c;}
 /* 캐릭터만 카툰(12-23): 해 빛을 밝은 면/그늘 면 두 단계로 나누고 반짝임을 줄임. 배경 재질은 그대로 */
 var TOON={on:!/[?&]notoon/.test(location.search),th:.3,sm:.035,lit:.92,sh:.1,spec:.25,ow:.011,oc:"#2a2f45"};
-function toon(s){if(!TOON.on)return;
+function toon(s,n){if(!TOON.on)return;var th=n==='fur'?.261:n==='eye'||n==='nose'?.13:.241,sm=n==='eye'||n==='nose'?.03:.012,sh=n==='eye'||n==='nose'?.55:TOON.sh;   /* 재질마다 그늘 경계: 털·옷은 또렷하게, 눈·코는 그늘을 옅게 */
   s.fragmentShader=s.fragmentShader.replace("vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;",
-    "vec3 tnD=reflectedLight.directDiffuse;\n#if NUM_DIR_LIGHTS > 0\n{vec3 tnL=directionalLights[0].color*diffuseColor.rgb*RECIPROCAL_PI;float tnK=dot(tnD,vec3(.3,.59,.11))/max(dot(tnL,vec3(.3,.59,.11)),1e-4);tnD=tnL*mix("+TOON.sh.toFixed(3)+","+TOON.lit.toFixed(3)+",smoothstep("+(TOON.th-TOON.sm).toFixed(3)+","+(TOON.th+TOON.sm).toFixed(3)+",tnK));}\n#endif\nvec3 totalDiffuse = tnD + reflectedLight.indirectDiffuse;")
+    "vec3 tnD=reflectedLight.directDiffuse;\n#if NUM_DIR_LIGHTS > 0\n{vec3 tnL=directionalLights[0].color*diffuseColor.rgb*RECIPROCAL_PI;float tnK=dot(tnD,vec3(.3,.59,.11))/max(dot(tnL,vec3(.3,.59,.11)),1e-4);tnD=tnL*mix("+sh.toFixed(3)+","+TOON.lit.toFixed(3)+",smoothstep("+(th-sm).toFixed(3)+","+(th+sm).toFixed(3)+",tnK));}\n#endif\nvec3 totalDiffuse = tnD + reflectedLight.indirectDiffuse;")
    .replace("vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;","vec3 totalSpecular = (reflectedLight.directSpecular + reflectedLight.indirectSpecular)*"+TOON.spec.toFixed(3)+";");}
 /* 외곽선: 같은 뼈대·같은 모양을 뒤집어 살짝 부풀려 한 번 더 그림(저사양에서는 생략) */
 function outline(c,U,R){if(!TOON.on||(window.G3GPU&&G3GPU.soft))return null;var mn=c.material&&c.material.name;if(mn==="eye"||mn==="nose"||c.material.transparent||c.material.alphaTest>0)return null;   /* 눈·코·눈썹 판에는 외곽선을 두르지 않음(어두운 네모로 보임) */
@@ -142,12 +144,13 @@ Rider.prototype.set=function(ch,o){
     if(this.sk){this.body.remove(this.sk);this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});}(this.tint||[]).forEach(function(a){a[0].dispose();});this.tint=[];this.chr=!!GC[ch];
     var src=GL[ch].scene,map=new Map(),cl=src.clone(true);   /* 뼈대까지 복사 */
     (function par(a,b){map.set(a,b);for(var i=0;i<a.children.length;i++)par(a.children[i],b.children[i]);})(src,cl);
-    this.b={};this.r={};this.mm=[];this.fc={};cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();}});
+    this.b={};this.r={};this.mm=[];this.fc={};this.wb=[];cl.traverse(function(q){if(q.isBone){me.b[q.name]=q;me.r[q.name]=q.position.clone();if(q.name.indexOf("w_")===0){var m=/^w_([a-z]+?)([LR]?)(\d*)$/.exec(q.name)||[0,"x","",""];me.wb.push({b:q,q:q.quaternion.clone(),k:m[1],d:+(m[3]||1),ph:me.wb.length*1.7+(m[2]==="R"?.9:0)});}}});
     src.traverse(function(q){if(q.isSkinnedMesh){var c=map.get(q);c.skeleton=new T.Skeleton(q.skeleton.bones.map(function(b){return map.get(b);}),q.skeleton.boneInverses);c.bindMatrix.copy(q.bindMatrix);c.bindMatrixInverse.copy(q.bindMatrixInverse);c.material=me.chr?chrMat(q.material,me.U,me):me.mt;c.castShadow=true;c.receiveShadow=true;c.frustumCulled=false;me.mesh=c;if(c.morphTargetDictionary)me.mm.push(c);if(me.chr){var ol=outline(c,me.U,me);if(ol)c.parent.add(ol);}}});
     this.sk=cl;this.body.add(cl);this.ch=ch;this.hk=null;
     this.len={th:this.r.shiL.length(),sh:this.r.fooL.length(),ua:this.r.farL.length(),fa:this.r.hanL.length()};
   }
   var s=SUIT[o.suit]||SUIT.classic,U=this.U;U.cA.value.set(s[1]);U.cB.value.set(s[2]);U.pat.value=s[3];U.pA.value.set(s[4]);U.pB.value.set(s[5]);U.gA.value.set(s[6]);U.tA.value.set(s[7]);
+  var hc=s===SUIT.classic&&this.chr&&CHC[ch];if(hc){U.cA.value.set(hc[0]);U.pA.value.set(hc[1]);U.gA.value.set(hc[2]);U.tA.value.set(hc[3]);}   /* 기본 옷은 동물마다 제 색 */
   (this.tint||[]).forEach(function(a){var n=a[1];if(n==="coat")a[0].color.copy(U.cA.value);else if(n==="pants")a[0].color.copy(U.pA.value);else if(n==="gear")a[0].color.copy(U.gA.value);else if(n==="trim")a[0].color.copy(U.tA.value);});
   this.dk.material.map=deckTex(o.deck||"classic");this.dk.material.needsUpdate=true;
   var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
@@ -203,6 +206,7 @@ Rider.prototype.pose=function(st,dt){
     _q2.setFromEuler(new T.Euler(.1+(air?.1:0)+.04*Math.sin(t*1.7),H.rotation.y+B.spine.rotation.y+B.chest.rotation.y+hy_,.03*Math.sin(t*1.3),"YXZ"));B.head.quaternion.slerp(_q.multiply(_q2),.85);}
   var g=new V3(),p=new V3(),arm=[new V3(),new V3()],i;
   if(sg)this.special(sg,st);else if(st.cm)this.comboPose(st.cm,st.ct||0);
+  this.wind(st);
   D.visible=!st.pod;   /* 시상식에서는 보드를 벗고 섬 */
   D.updateMatrix();
   /* 다리: 발목이 보드에 붙어 있음 */
@@ -238,7 +242,7 @@ Rider.prototype.pose=function(st,dt){
   else if(rk==="bump"&&rt<.5){k2=Math.sin(Math.PI*rt/.5);hurt=k2;fk="hurt";B.chest.rotation.x-=.3*k2;B.head.rotation.x+=.3*k2;g.set(.24,hh-.08,.3);arm[0].lerp(g,k2);g.set(-.24,hh-.08,.3);arm[1].lerp(g,k2);}
   else if(rk==="wob"&&rt<.7&&!air){k2=1-rt/.7;fk="effort";arm[0].y+=.28*k2*Math.sin(t*19);arm[1].y-=.28*k2*Math.sin(t*19);arm[0].x+=.08*k2;arm[1].x-=.08*k2;B.chest.rotation.z+=.16*k2*Math.sin(t*19);}
   else if(rk==="yay"&&rt<.9&&!air&&!rail&&!G){k2=Math.sin(Math.PI*Math.min(1,rt/.9));fk="happy";g.set(-.36,hh+.3+.04*Math.sin(t*16),.1);arm[1].lerp(g,k2);B.head.rotation.x-=.15*k2;}
-  if(pd){fk=pd===1?"happy":pd===2?"hurt":"effort";hurt=pd===2?.8:0;}
+  if(pd){fk=pd===1?"happy":pd===2?"sad":"angry";hurt=pd===2?.8:0;}
   if(!fk)fk=st.win||sg||rk==="yay"&&rt<1.4?"happy":G||st.boost||rail?"effort":air&&(st.vy||0)<-10?"mouthOpen":"";
   this.face(fk,dt);this.hurt=mix(s,"hu",hurt,q);
   if(this.sa){arm[0].copy(this.sa[0]);arm[1].copy(this.sa[1]);}
@@ -252,7 +256,7 @@ Rider.prototype.pose=function(st,dt){
   var et=(air?-Math.max(-.6,Math.min(.6,(st.vy||0)*.045)):-spd*.4)+(st.win?.12*Math.sin(t*12):0)-.7*(this.hurt||0);this.ev+=((et-this.ear)*120-this.ev*11)*dt;this.ear+=this.ev*dt;var ef=this.ch==="rabbit"?1.5:.7;B.earL.rotation.set(this.ear*ef,0,-.04-.05*Math.sin(t*2.3));B.earR.rotation.set(this.ear*ef,0,.04+.05*Math.sin(t*2.3+1));
 };
 /* 표정: 모델에 같은 이름의 모프가 있으면 움직임(blink happy hurt shock effort mouthOpen dizzy). 없으면 몸짓만 */
-var FN=["blink","happy","hurt","shock","effort","mouthOpen","dizzy"];
+var FN=["blink","happy","hurt","shock","effort","mouthOpen","dizzy","sad","angry"];
 Rider.prototype.face=function(k,dt){
   var mm=this.mm;if(!mm||!mm.length)return;var f=this.fc,q=1-Math.exp(-dt*14),i,j;this.bl=(this.bl==null?2:this.bl)-dt;if(this.bl<0)this.bl=2+Math.random()*3.5;var bl=this.bl<.13&&k!=="hurt"&&k!=="happy"&&k!=="dizzy"?1:0;
   for(i=0;i<FN.length;i++){var n=FN[i],w=n==="blink"?bl:n===k?1:0;f[n]=(f[n]||0)+(w-(f[n]||0))*(n==="blink"?Math.min(1,q*2):q);}
@@ -271,6 +275,14 @@ Rider.prototype.special=function(p,st){
 };
 var SPIN={fox:function(e){return [0,0,-e*4*Math.PI];},bear:function(e){return [e*2*Math.PI,0,0];},rabbit:function(e){return [0,e*6*Math.PI,0];},panda:function(e){return [e*4*Math.PI,0,0];},leopard:function(e){return [-Math.sin(e*Math.PI)*1.25,0,e*2*Math.PI];},husky:function(e){return [0,e*4*Math.PI,Math.sin(e*Math.PI)*.7];}};
 Rider.prototype.spin=function(p){var e=p*p*(3-2*p);return SPIN[this.ch](e);};
+/* 바람에 흔들림(12-23): 이름이 w_ 로 시작하는 뼈(귀·꼬리·앞머리·볼 털·옷자락)를 쉬는 자세에서 속도만큼 뒤로 눕히고 살랑거림 */
+var WAMP={ear:.13,tail:.2,tuft:.2,cheek:.1,cloth:.26,x:.12},_we,_wq;
+Rider.prototype.wind=function(st){
+  var w=this.wb;if(!w||!w.length)return;if(!_we){_we=new T.Euler();_wq=new Qn();}
+  var v=Math.min(1,(st.v||0)/24),air=st.md==="air"?1.25:1,t=this.t,i,k=.18+.82*v;if(st.pod||st.idle)k=.16;
+  for(i=0;i<w.length;i++){var o=w[i],a=(WAMP[o.k]||WAMP.x)*k*air*(1+.25*(o.d-1)),f=o.k==="tail"?7:o.k==="cloth"?9:12,p=t*f+o.ph-o.d*.8;
+    _we.set(a*(.55*v+.6*Math.sin(p)+.25*Math.sin(p*2.3+1)),0,a*.6*Math.sin(p*.77+2));o.b.quaternion.copy(o.q).multiply(_wq.setFromEuler(_we));}
+};
 /* 조합 기술 몸짓(engine COMBO 1~12). 표: [앞팔 xyz, 뒷팔 xyz, 엉덩이·등·가슴·고개 숙임(+앞), 몸 낮춤]. 몸 전체 돌리기는 combo() */
 var CMP=[null,
   [[.34,.74,.16],[.12,.7,.2],-.25,.3,.25,-.3,0],
