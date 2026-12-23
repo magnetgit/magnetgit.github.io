@@ -1,0 +1,9 @@
+# 첫 화면 카드 그림 만들기
+
+- `kit.py` 공용 도구(재질·모양·카드·주사위·조명·카메라), `scenes.py` 게임별 3D 장면 21개. Blender 를 파이썬 모듈로 쓰며 그래픽 카드 없이도 한 장에 30초쯤 걸린다.
+  - 준비: `pip install bpy pillow`, 글꼴은 `npm pack pretendard@1.3.9` 를 풀어 `CARD_FONT=<…/Pretendard-ExtraBold.otf>`
+  - 빠른 초안: `python3 _ops/cards/scenes.py yacht pool --draft` · 완성: `--draft` 없이 · 전부: `all` (결과는 `CARD_OUT`, 기본 `/tmp/cards`)
+- `pixel.py` 요트 로그라이크·주사위 원정대 카드(도트). 두 게임 묶음에서 꺼낸 게임 속 그림을 225×120 으로 합쳐 4배로 키운다.
+- 규격: 900×480 webp, `assets/<게임>/home-card.webp`(로그라이크는 `assets/raid/home-card-rogue.webp`). 카드 칸 비율이 화면마다 달라 가장자리 10%는 잘릴 수 있으니 중요한 것은 가운데에 둔다.
+- 끼우기: `python3 _ops/cards/apply.py <index.html> <assets 앞 경로> <?v 태그>`. 카드 안 태그는 `<div class="art"><img class="pic" src="assets/<게임>/home-card.webp?v=…" …></div>`.
+- 새 게임은 `scenes.py` 에 장면을 하나 더하거나, 실제 게임 화면을 900×480 으로 찍어 같은 이름으로 넣는다.
