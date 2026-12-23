@@ -37,4 +37,11 @@ module.exports=async(p,K,shot,raw)=>{
   HW.set({s:B[1],u:B[2],vs:7});await HW.run(24,{});await HW.wait(30);});console.log('빈 자리',JSON.stringify(await ev(()=>HW.B)));
  const t=await box('#tRst'),c=mid(t);
  await shot(6,Object.assign({holes:[{el:'#tRst',pad:8},{r:[m?.2:.34,m?.38:.32,m?.6:.32,m?.32:.46]}],keys:m?[]:[[c[0]+t[2]/2+60,c[1],'R']],labels:[[c[0],t[1]-22,'누르면 바른 길로 돌아가요','b']]},m?{touch:[[c[0]+20,c[1]+8]]}:{cursor:[[c[0]+14,c[1],'클릭']]}));
+ // ⑦ 조합 기술: 높이 뜬 채 C(조합A) + 방향으로 시작한 기술의 한가운데 (CM: 1~4 = C+↑←→↓, 5~8 = V+↑←→↓)
+ await ev(()=>HW.go('pine','fox',3));
+ await ev(async([cm,ct])=>{document.querySelector('#cb').style.visibility='';__bdPause=1;HW.set({s:668,u:0,vs:20,md:'air',up:6,vy:7,air:.5,ah:5});await HW.run(12,{});
+  const n=(cm-1)%4,I={cm:cm>4?2:1,st:n===1?-1:n===2?1:0,up:n===0?1:n===3?-1:0};let k=0;while(!HW.R().cm&&k++<30)await HW.run(1,I);while(HW.R().cm&&HW.R().ct<ct)await HW.run(1,I);await HW.wait(3);},[+(process.env.CM||7),+(process.env.CT||.45)]);
+ console.log('조합',JSON.stringify(await ev(()=>{const R=HW.R();return [R.cm,+R.ct.toFixed(2),R.md];})));
+ if(m){const a=mid(await box('#stk')).map(v=>v-14),c1=await box('#tCm'),c2=await box('#tCm2'),y=Math.min(c1[1],c2[1]);await shot(7,{holes:[{el:'#stk',circle:true,pad:4},{el:'#tCm',circle:true,pad:4},{el:'#tCm2',circle:true,pad:4},{r:[.18,.32,.64,.32]}],arrows:[{pts:[[a[0]-26,a[1]],[a[0]+30,a[1]]],both:true,w:5},{pts:[[a[0],a[1]-26],[a[0],a[1]+30]],both:true,w:5}],labels:[[W/2,H*.29,'공중에서 조합A·B + 막대 방향','b'],[W/2,H*.735,'긴 기술일수록 점수가 커요\n끝나기 전에 착지하면 넘어져요','c']]});}
+ else await shot(7,{holes:[{r:[.32,.22,.36,.56]}],keys:[[W*.17,H*.46,'C V'],[W*.83,H*.44,'↑'],[W*.83,H*.52,'← ↓ →']],labels:[[W*.17,H*.40,'누른 채','b'],[W*.83,H*.38,'방향키','b'],[W/2,H*.17,'공중에서 C·V + 방향키로 조합 기술','c'],[W/2,H*.87,'긴 기술일수록 점수가 커요. 끝나기 전에 착지하면 넘어져요','c']]});
 };

@@ -477,4 +477,8 @@ G3I18N.add({
 "미끄러졌어요! 넓게 탈 땐 좌우로 균형":"Slipped off! Balance left and right in the wide stance",
 "새들만 아는 길":"A path only birds know",
 "더 멀리 이어진 새들의 길":"The birds' path, stretching farther",
+"레일·난간·통나무 위로 뛰어올라 닿으면 타요. 타는 동안 몸이 기울면 <b>반대쪽</b>으로 방향을 눌러 균형을 잡아요. 하늘에 걸린 <b>줄</b>은 끝까지 타는 보더에게만 길을 내줘요. 떨어지면 깊은 눈밭을 헤치고 돌아가야 해요. 강 앞 점프대는 느리면 물에 빠져요.":"Jump onto rails, fences and logs to ride them. While riding, if you lean, press the <b>opposite</b> direction to keep your balance. The <b>line</b> hung in the sky only opens the way to riders who stay on to the end. Fall, and you wade back through deep snow. The ramp before the river drops you in the water if you are slow.",
+"⑦ 조합 기술":"⑦ Combo tricks",
+"공중에서 <b>조합A</b>·<b>조합B</b> 단추를 누른 채 막대를 한쪽으로 밀면 조합 기술이 나와요. 긴 기술일수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요.":"In the air, hold <b>Combo A</b> or <b>Combo B</b> and push the stick one way for a combo trick. Longer tricks score more, but landing before one ends makes you fall.",
+"공중에서 <b>C</b>·<b>V</b>(또는 둘 다)를 누른 채 <b>방향키</b>를 누르면 조합 기술이 나와요. 긴 기술일수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요.":"In the air, hold <b>C</b>, <b>V</b> (or both) and press an <b>arrow key</b> for a combo trick. Longer tricks score more, but landing before one ends makes you fall.",
 });
