@@ -30,7 +30,12 @@ var EM="float h_(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return
 function init(t,gl){T=t;loader=gl;V3=T.Vector3;Qn=T.Quaternion;Z=new V3(0,0,1);X_=new V3(1,0,0);Y_=new V3(0,1,0);}
 /* 블렌더 캐릭터(assets/board/chr, list.json 의 chr 칸)가 있으면 그것을 쓰고, 없는 동물은 임시 모델(3d/) */
 var GC={};
-function load(base,v){var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
+/* 동물마다 머리 곡면에 맞춰 만든 머리 아이템(assets/board/hat/<동물>-<이름>.glb): 쓸 때 한 번 받아 둠. 원점이 머리 뼈라 그대로 붙임 */
+var HG={},HB="",HV="",HMAT={};
+function hatGLB(ch,h){var k=ch+"-"+h,L=(window.BDLIST&&window.BDLIST.hat)||[];if(!GC[ch]||L.indexOf(k)<0)return null;
+  if(!HG[k])HG[k]={p:loader.loadAsync(HB+"hat/"+k+".glb"+HV).then(function(g){fixN(g.scene);HG[k].g=g;return g;},function(){HG[k].bad=1;return null;})};return HG[k];}
+function hatMake(k,h){var o=HG[k].g.scene.clone(true),c=new T.Color(HAT[h][1]);o.traverse(function(q){if(!q.isMesh)return;q.castShadow=true;q.frustumCulled=false;if(q.material&&q.material.name==="main"){var id=h;if(!HMAT[id]){HMAT[id]=q.material.clone();HMAT[id].name="main";HMAT[id].color.copy(c);}q.material=HMAT[id];}});return o;}
+function load(base,v){HB=base;HV=v;var L=(window.BDLIST&&window.BDLIST.chr)||[];if(/[?&]nochr/.test(location.search))L=[];
   return Promise.all(Object.keys(CH).map(function(k){var old=function(){return loader.loadAsync(base+"3d/"+k+".glb"+v).then(function(g){GL[k]=g;});};
     return L.indexOf(k)<0?old():loader.loadAsync(base+"chr/"+k+".glb"+v).then(function(g){fixN(g.scene);GL[k]=g;GC[k]=1;},old);}));}
 /* 블렌더 모델 재질: 이름으로 옷 색을 곱하고(coat pants gear trim), 가까이 온 남은 반투명 무늬로 */
@@ -133,7 +138,10 @@ Rider.prototype.set=function(ch,o){
   var s=SUIT[o.suit]||SUIT.classic,U=this.U;U.cA.value.set(s[1]);U.cB.value.set(s[2]);U.pat.value=s[3];U.pA.value.set(s[4]);U.pB.value.set(s[5]);U.gA.value.set(s[6]);U.tA.value.set(s[7]);
   (this.tint||[]).forEach(function(a){var n=a[1];if(n==="coat")a[0].color.copy(U.cA.value);else if(n==="pants")a[0].color.copy(U.pA.value);else if(n==="gear")a[0].color.copy(U.gA.value);else if(n==="trim")a[0].color.copy(U.tA.value);});
   this.dk.material.map=deckTex(o.deck||"classic");this.dk.material.needsUpdate=true;
-  var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=h==="none"?null:hat(h,HD[ch]);if(this.hm&&this.chr&&HC[ch]){var hc=HC[ch];this.hm.scale.set(hc[0],hc[1],hc[2]);this.hm.position.set(0,hc[3],hc[4]);}if(this.hm)this.b.head.add(this.hm);this.hk=h;}
+  var h=o.hat||"goggle";if(this.hk!==h){if(this.hm)this.hm.parent&&this.hm.parent.remove(this.hm);this.hm=null;this.hk=h;
+    var hg=h==="none"?null:hatGLB(ch,h),put=function(){if(me.hk!==h||me.ch!==ch)return;if(me.hm&&me.hm.parent)me.hm.parent.remove(me.hm);me.hm=hatMake(ch+"-"+h,h);me.b.head.add(me.hm);};
+    if(hg&&hg.g)put();else{if(h!=="none"&&!(hg&&!hg.bad&&this.mm&&this.mm.length)){this.hm=hat(h,HD[ch]);if(this.chr&&HC[ch]){var hc=HC[ch];this.hm.scale.set(hc[0],hc[1],hc[2]);this.hm.position.set(0,hc[3],hc[4]);}this.b.head.add(this.hm);}if(hg&&!hg.bad)hg.p.then(function(g){if(g)put();});}
+    var hv=h==="beanie"||h==="cap"||h==="helmet"?1:0;(this.mm||[]).forEach(function(m){var d=m.morphTargetDictionary;if(d.hat!=null)m.morphTargetInfluences[d.hat]=hv;});}
 };
 Rider.prototype.dispose=function(){if(this.root.parent)this.root.parent.remove(this.root);this.mt.dispose();(this.tint||[]).forEach(function(a){a[0].dispose();});if(this.sk)this.sk.traverse(function(q){if(q.skeleton)q.skeleton.dispose();});};
 
