@@ -18,6 +18,11 @@ var KEYS=["fast","slider","curve","change","fork"];
 var SPD={1:1.22,2:1,3:.86};
 /* 야수 자리 [x, 앞쪽 거리], 뛰는 속도 */
 var FLD=[["투수",0,16.9,5.2],["포수",0,-1.35,4.6],["1루수",17.5,26,5.0],["2루수",10.5,39,5.3],["3루수",-17.5,26,5.0],["유격수",-10.5,39,5.4],["좌익수",-34,82,6.0],["중견수",0,95,6.2],["우익수",34,82,6.0]];
+/* 수비 위치(던지는 쪽이 고름): 0 보통, 1 전진(번트·홈 승부), 2 병살, 3 깊게(장타) */
+var DEFN=["보통","전진","병살","깊게"];
+var FLDS=[FLD,shift({2:[13.5,19],3:[9.5,32],4:[-13.5,19],5:[-9.5,32]}),shift({2:[17,23.5],3:[6.5,35.5],4:[-17,24],5:[-6.5,35.5]}),shift({2:[18.5,29],3:[11.5,42.5],4:[-18.5,29],5:[-11.5,42.5],6:[-36,89],7:[0,104],8:[36,89]})];
+function shift(m){return FLD.map(function(f,i){return m[i]?[f[0],m[i][0],m[i][1],f[3]]:f;});}
+function fld(d){return FLDS[d]||FLD;}
 var BS=[[BASE*C45,BASE*C45],[0,BASE*2*C45],[-BASE*C45,BASE*C45],[0,0]];   /* 1·2·3루, 홈 [x, 앞쪽] */
 var RUN1=4.25,RUNB=3.55;                                              /* 1루까지, 그 뒤 한 루마다 */
 function rnd(seed){var s=(seed>>>0)||1;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
@@ -47,11 +52,19 @@ function pitchPos(p,t,o){
 }
 function isStrike(p){return Math.abs(p.x)<=ZONE.hw+BR&&p.y>=ZONE.lo-BR&&p.y<=ZONE.hi+BR;}
 
+/* ── 볼 배합 ── 한 타석에서 같은 공이 이어지면 눈에 익고(+), 앞 공과 빠르기가 크게 다르면 타이밍을 뺏김(-).
+   seq: 이 타석에 지금까지 던진 구종들. 돌려주는 값은 맞히기 쉬운 정도의 더하기·빼기 */
+function mixOf(seq,k){
+  var n=0,i=seq.length-1;if(i<0)return 0;
+  while(i>=0&&seq[i]===k){n++;i--;}
+  if(n)return n===1?.05:n===2?.11:.16;
+  var d=PT[seq[seq.length-1]].v-PT[k].v;return d>=18?-.13:d>=12?-.08:d<=-18?-.08:0;
+}
 /* ── 스윙 ── dt: 배트가 지나간 때 - 공이 온 때(초, 음수면 빠름), (x,y) 배트 자리, pw 1 강한 스윙, 2 번트. ba: 타자 {c 맞히기, p 힘, l 왼손} */
 function contact(p,sw,seed,ba){
-  ba=ba||{c:1,p:0,l:0};
+  ba=ba||{c:1,p:0,l:0};if(p.mx)ba={c:ba.c*(1+p.mx*.5),p:ba.p+(p.mx>0?p.mx*8:0),l:ba.l};
   if(sw.pw===2)return bunt(p,sw,seed,ba);
-  var r=rnd(seed^0x5bd1e995),tol=sw.pw?.072:.092,ex=(p.x-sw.x)/((sw.pw?.27:.32)*ba.c),ey=(p.y-sw.y)/((sw.pw?.112:.142)*ba.c),e=ex*ex+ey*ey,td=sw.dt/tol;
+  var r=rnd(seed^0x5bd1e995),tol=(sw.pw?.072:.092)*(1+(p.mx||0)),ex=(p.x-sw.x)/((sw.pw?.27:.32)*ba.c),ey=(p.y-sw.y)/((sw.pw?.112:.142)*ba.c),e=ex*ex+ey*ey,td=sw.dt/tol;
   if(e>1||Math.abs(td)>1) return {hit:false,late:sw.dt>0?1:sw.dt<0?-1:0,off:e>1?1:0};
   var Q=(1-.62*e)*(1-.55*td*td),spray=(td*64)*(ba.l?-1:1)+(p.x-sw.x)*22+gauss(r)*7,la=12+ey*38+gauss(r)*4.5+(sw.pw?3:0);
   var ev=19+28*Math.pow(Q,.75)+(sw.pw?3.2:0)+ba.p+gauss(r)*1.1;
@@ -92,13 +105,13 @@ function flight(h,maxT){
   return {P:P,land:land,over:over,wall:wall};
 }
 /* 수비: 누가 언제 어디서 잡나 */
-function field(F,bt){
-  var best=null,i,t,p;
+function field(F,bt,df){
+  var best=null,i,t,p,Q=fld(df);
   for(t=8;t<F.P.length;t++){
     if(F.over>=0&&t>=F.over) break;
     p=F.P[t];if(p[1]>2.75) continue;
     for(i=0;i<9;i++){
-      var f=FLD[i],d=Math.hypot(p[0]-f[1],-p[2]-f[2]),tm=t*DT,rc=i===0?.62:i===1?.75:i<6?.42:.62;if(bt&&(i<3||i===4))rc-=.12;
+      var f=Q[i],d=Math.hypot(p[0]-f[1],-p[2]-f[2]),tm=t*DT,rc=i===0?.62:i===1?.75:i<6?.42:.62;if(bt&&(i<3||i===4))rc-=.12;
       if(d-1.05<=f[3]*Math.max(0,tm-rc)){
         if(i===0&&tm<.75&&p[1]>1.2) continue;                         /* 투수 머리 위로 빠른 공은 못 잡음 */
         best={f:i,t:tm,i:t,x:p[0],z:p[2],y:p[1],fly:F.land<0||t<=F.land};break;
@@ -118,8 +131,9 @@ function simPlay(pl){
   var F=pl._F||flight(pl.h,9.5),fl=pl.fl,N=Math.round(SMAX/DT),au=pl.au,o0=pl.o0,t,k,i,r,S={F:F,rn:[],th:[],ev:[],outs:[],runs:0};
   var caught=fl.fly,tf=fl.t,land=F.land>0?F.land*DT:99,cmds=(pl.cmds||[]).slice(),ci=0,used={},cov={},tc={},b,q;
   used[fl.f]=1;
+  var slow=!caught&&pl.df!==1&&(fl.f===3||fl.f===5)&&o0<2;                       /* 전진 수비가 아니면 2루수·유격수 땅볼에 3루 주자가 홈으로 뛰고, 수비는 1루를 잡음 */
   for(b=1;b<=4;b++){for(k=0;k<COV[b].length;k++){q=COV[b][k];if(!used[q]){used[q]=1;cov[b]=q;break;}}
-    if(cov[b]==null)cov[b]=b===2?3:b===1?0:b===3?5:0;var f=FLD[cov[b]],bp=bpos(b);tc[b]=.35+Math.hypot(f[1]-bp[0],-f[2]-bp[1])/5.6;}
+    if(cov[b]==null)cov[b]=b===2?3:b===1?0:b===3?5:0;var f=fld(pl.df)[cov[b]],bp=bpos(b);tc[b]=.35+Math.hypot(f[1]-bp[0],-f[2]-bp[1])/5.6;}
   S.cov=cov;S.tc=tc;
   function mk(w,p){var v=pl.sv[w]/BASE;return {w:w,fb:w,p:p,v:v,tgt:w?p:1,wait:w?(pl.jg&&pl.jg[w-1]?0:.18):(pl.bt?.22:.34),dir:w&&pl.jg&&pl.jg[w-1]?1:0,mx:w,alive:true,x:[],idle:!!w,force:false,rt:0};}
   S.rn.push(mk(0,0));for(i=0;i<3;i++)if(pl.on0[i])S.rn.push(mk(i+1,i+1+(pl.jp?pl.jp[i]:.08)));
@@ -160,7 +174,7 @@ function simPlay(pl){
     R.forEach(function(z){if(!z.alive)return;[z.tgt>z.p?Math.floor(z.p+1e-6)+1:Math.floor(z.p-1e-6),z.fb].forEach(function(b,k){
       if(b<1||b>4||k&&!z.rt)return;var fo=forcedTo(z,b)||z.rt&&b===z.fb,m=eta(z,b,t)-ballAt(b,t)-(fo?0:.12);if(eta(z,b,t)>90)return;
       if(H.b===b&&!fo)return;                                                  /* 이미 그 루에서 기다리는 중 */
-      if(m<(b===1||fo?0:.06))return;var v=need===1?m+10:b*1+(fo?.2:0);if(!best||v>best.v)best={v:v,b:b,z:z};});});
+      if(m<(b===1||fo?0:b===4&&slow&&need>1?.35:.06))return;var v=need===1?m+10:b*1+(fo?.2:0);if(!best||v>best.v)best={v:v,b:b,z:z};});});
     if(best){if(best.z.w>=0&&best.z.dir<0){best.z.rd=(best.z.rd||0)+1;}throwTo(best.b,t,Math.max(t,H.at+H.rc));return;}
     /* 잡을 사람이 없으면: 외야수는 앞선 주자의 다음 루로 되던져 묶어 둠 */
     if(H.f>=6&&H.b==null&&t>=H.at+H.rc*.6){
@@ -176,7 +190,7 @@ function simPlay(pl){
       if(caught&&t<tf)continue;
       var A=ahead(z),nb=tg+1;if(A&&nb<4&&A.tgt<=nb&&!(A.idle&&A.tgt<=nb&&0))continue;if(A&&nb===4&&A.p<3.6)continue;
       var e=t+(nb-z.p)/z.v+(z.idle||z.p===tg?.2:0),m=ballAt(nb,t)-e,o=o0+S.outs.length;
-      if(m>(o===2?.12:nb===4?.22:.38)){z.idle=false;z.tgt=nb;}
+      if(m>(o===2?.12:nb===4?(slow&&z.w===3?-.5:.22):.38)){z.idle=false;z.tgt=nb;}
     }
   }
   for(k=0;k<=N;k++){
@@ -187,14 +201,14 @@ function simPlay(pl){
     if(caught&&!S.got&&t>=tf){S.got=1;out(B,t,0,"fly");R.forEach(function(z){if(!z.alive)return;if(z.p>z.fb+1e-3){z.rt=1;z.q=0;z.wait=Math.max(z.wait,t+(z.p>z.fb+.22?.25:0));z.tgt=z.fb;}else z.tgt=z.p=z.fb;z.idle=false;});}
     if(!H&&!thr&&t>=tf)H={f:fl.f,x:fl.x,z:fl.z,b:null,at:t,rc:fl.f<6?.50:.60};
     if(H&&!caught&&!S.hold){S.hold=1;R.forEach(function(z){if(z.idle){z.idle=false;z.tgt=z.fb;}});}
-    if(thr&&t>=thr.e){var p0=bpos(thr.base),bb=thr.base;H={f:thr.c,x:p0[0],z:p0[1],b:bb,at:t,rc:.40};thr=null;S.ev.push({t:t,k:"in",b:bb});
+    if(thr&&t>=thr.e){var p0=bpos(thr.base),bb=thr.base;H={f:thr.c,x:p0[0],z:p0[1],b:bb,at:t,rc:bb===2?(pl.df===2?.44:.66):.40};thr=null;S.ev.push({t:t,k:"in",b:bb});
       R.forEach(function(z){if(z.alive&&(forcedTo(z,bb)&&z.p<bb||z.rt&&z.fb===bb))out(z,t,bb,z.rt?"touch":"force");else if(z.alive&&z.rd>=3&&Math.abs(z.p-bb)<1&&z.p!==Math.round(z.p))out(z,t,bb,"tag");});}
     if(done&&t>=done)break;
     if(au&&k%3===0)think(t);
     /* 주자 움직임 */
     for(i=R.length-1;i>=0;i--){r=R[i];if(!r.alive){r.x.push(r.p);continue;}
       var A2=ahead(r);
-      if(A2&&!r.rt&&r.tgt>r.p&&r.tgt<4&&Math.abs(A2.tgt-r.tgt)<.5&&A2.tgt<=r.tgt+.3){if(forcedTo(r,r.tgt)){if(A2.tgt<r.tgt+1&&!A2.rt){A2.idle=false;A2.tgt=r.tgt+1;}}else if(A2.p<=r.tgt+.02||A2.tgt<=r.tgt)r.tgt=Math.max(r.fb,r.tgt-1);}
+      if(A2&&!r.rt&&r.tgt>r.p&&r.tgt<4&&Math.abs(A2.tgt-r.tgt)<.5&&A2.tgt<=r.tgt+.3){if(forcedTo(r,r.tgt)){if((!caught||o0===2)&&A2.tgt<r.tgt+1&&!A2.rt){A2.idle=false;A2.tgt=r.tgt+1;}}else if(A2.p<=r.tgt+.02||A2.tgt<=r.tgt)r.tgt=Math.max(r.fb,r.tgt-1);}
       if(!r.idle&&r.tgt!==r.p&&t>=r.wait){
         var dn=r.tgt>r.p?1:-1;if(r.dir&&r.dir!==dn&&r.p!==Math.round(r.p)){r.wait=t+.28;r.dir=dn;}
         else{r.dir=dn;var np=r.p+dn*r.v*DT;if(A2&&dn>0&&np>A2.p-.05&&A2.p<4)np=Math.max(r.p,Math.min(np,A2.p-.05));if(dn>0?np>=r.tgt:np<=r.tgt){np=r.tgt;r.dir=0;last=Math.max(last,t);}
@@ -240,7 +254,7 @@ function resolve(g,pit,sw,seed){
   if(!c.hit){pl.r="W";pl.late=c.late;pl.off=c.off;pl.dur=1.35;return pl;}
   if(sw.pw===2){pl.bt=1;pl.sw.dt=0;}
   pl.h={ev:c.ev,la:c.la,sp:c.sp,bx:c.bx,by:c.by};pl.q=c.q;pl.pf=c.pf;
-  var F=flight(pl.h,9.5),fl=field(F,pl.bt),L=F.land>0?F.P[F.land]:F.P[F.P.length-1],ld=Math.atan2(L[0],-L[2])*180/Math.PI,foul,i;
+  var F=flight(pl.h,9.5),fl=field(F,pl.bt,g.df),L=F.land>0?F.P[F.land]:F.P[F.P.length-1],ld=Math.atan2(L[0],-L[2])*180/Math.PI,foul,i;
   if(F.over>=0&&(F.land<0||F.over<=F.land)){var o=F.P[F.over];foul=Math.abs(Math.atan2(o[0],-o[2])*180/Math.PI)>45;}
   else foul=Math.abs(ld)>45.2||(F.land>0&&Math.hypot(L[0],L[2])<20&&Math.abs(c.sp)>45);
   pl.dist=Math.round(Math.hypot(L[0],L[2]));
@@ -253,8 +267,9 @@ function resolve(g,pit,sw,seed){
   }
   if(!fl){fl={f:c.sp<-15?6:c.sp>15?8:7,t:F.P.length*DT-.2,i:F.P.length-12,x:F.P[F.P.length-12][0],z:F.P[F.P.length-12][2],y:.05,fly:false};}
   pl.fl=pack(fl);pl.o0=g.outs;pl.on0=g.on.slice();pl.au=sw.m?0:1;pl.cmds=[];
-  pl.sv=[runV(g,g.lu[batSeat(g)][g.up[batSeat(g)]%9])];pl.jp=[];pl.jg=[];
+  pl.df=g.df||0;pl.sv=[runV(g,g.lu[batSeat(g)][g.up[batSeat(g)]%9])];pl.jp=[];pl.jg=[];
   for(i=0;i<3;i++){pl.sv.push(g.on[i]?runV(g,g.on[i]-1):7.6);pl.jg.push(g.stl[i]&&g.on[i]?1:0);pl.jp.push(+Math.min(.62,(leadM(g,i)+(pl.jg[i]?pl.sv[i+1]*Math.max(0,pit.T+jump(g,i)-.25):0))/BASE).toFixed(3));}
+  if(fl.fly&&fl.f<6&&!pl.bt&&g.outs<2&&g.on[0]&&g.on[1]&&c.la>=32&&fl.t>2.2)pl.iff=1;
   if(pl.au)judge(pl,simPlay(pl));else{pl.live=1;pl.r="IP";pl.dur=1;}
   return pl;
 }
@@ -281,13 +296,13 @@ var TEAM=[
 var KEYCOST={fast:1,slider:1.1,curve:1.05,change:.9,fork:1.3};
 /* ── 경기 ── 자리 0 = 홈팀(나중 공격), 1 = 원정팀(먼저 공격). on[i] 는 0 또는 (선수 번호 + 1) */
 var CAP=8;   /* 한 이닝에 8점이면 공격이 바뀜(일방적인 이닝이 끝없이 이어지지 않게) */
-function st0(){return {h:0,hr:0,k:0,bb:0,ab:0,ev:0,ds:0,tb:0,pc:0,dp:0,rbi:0,sb:0,cs:0};}
+function st0(){return {h:0,hr:0,k:0,bb:0,ab:0,ev:0,ds:0,tb:0,pc:0,dp:0,rbi:0,sb:0,cs:0,hb:0};}
 function newGame(players,o){
   var inn=o.inn||3,m=inn===1?.5:inn===5?1.6:1;
   function sta(s){return TEAM[s].pit.map(function(p){return Math.round(p.st*m);});}
   return {P:players.map(function(p){return {id:p.id,name:p.name,bot:p.bot||0};}),inn:inn,spd:o.spd||2,i:1,half:0,sc:[0,0],ln:[[],[0]],outs:0,b:0,s:0,on:[0,0,0],n:1,ph:"pitch",pit:null,play:null,hr:0,st:[st0(),st0()],over:false,win:-1,ch:0,wk:0,mode:"i"+inn,
     lu:[[0,1,2,3,4,5,6,7,8],[0,1,2,3,4,5,6,7,8]],up:[0,0],bu:[[0,0,0,0],[0,0,0,0]],pi:[0,0],pu:[[1,0,0,0,0],[1,0,0,0,0]],sta:[sta(0),sta(1)],sm:[sta(0),sta(1)],
-    stl:[0,0,0],lead:1,pk:0,tm:-1};
+    stl:[0,0,0],lead:1,pk:0,tm:-1,seq:[],df:0};
 }
 function batSeat(g){return g.half===0?1:0;}
 function pitSeat(g){return g.half===0?0:1;}
@@ -307,6 +322,7 @@ function throwIt(g,a,seed){
   if(g.over||g.ph!=="pitch"||g.tm===batSeat(g)) return false;
   var s=pitSeat(g),P=pitcherOf(g),k=P.k.indexOf(a.k)<0?"fast":a.k;
   g.pit=makePitch(k,+a.x||0,+a.y||.8,clamp(+a.q||0,-1,1),seed,g.spd,{l:P.h==="L"?1:0,v:P.v,c:P.c,tr:tired(g,s)});
+  if(!g.seq)g.seq=[];var mx=mixOf(g.seq,k);if(mx)g.pit.mx=mx;g.seq.push(k);if(g.seq.length>6)g.seq.shift();
   if(a.lv)g.pit.T=+(g.pit.T*(a.lv===1?1.14:a.lv===3?.95:1)).toFixed(3);
   g.sta[s][g.pi[s]]=+(g.sta[s][g.pi[s]]-KEYCOST[k]).toFixed(1);
   for(var i=2;i>=0;i--)if(g.stl[i]&&!canSteal(g,i))g.stl[i]=0;
@@ -316,14 +332,30 @@ function swingIt(g,sw,seed){
   if(g.over||g.ph!=="fly") return false;
   if(sw){var pw=sw.pw===2?2:sw.pw?1:0;sw={dt:clamp(+sw.dt||0,-3,3),x:clamp(+sw.x||0,-1.2,1.2),y:clamp(+sw.y||0,-.2,2),pw:pw,m:sw.m?1:0};}
   var p=resolve(g,g.pit,sw,seed),st=g.stl[0]||g.stl[1];
+  if(/^[SWB]$/.test(p.r))loose(g,p,seed);
   g.play=p;
   if(p.live){g.ph="run";return true;}
   /* 공이 포수에게 갔고 주자가 뛰었으면 도루 승부 */
-  if(st&&/^[SWB]$/.test(p.r)&&!(p.r!=="B"&&g.s===2&&g.outs===2)){
+  if(st&&/^[SWB]$/.test(p.r)&&!p.wp&&!p.nk&&!(p.r!=="B"&&g.s===2&&g.outs===2)){
     if(p.r==="B"&&g.b===3){var ok=g.stl[0]?(g.stl[1]?0:1):0;if(ok)st=0;else if(!g.on[0]&&g.stl[1]){}else st=0;}
     if(st){p.stl=[g.stl[0]&&g.on[0]?1:0,g.stl[1]&&g.on[1]?1:0];p.ld=[leadM(g,0),leadM(g,1)];p.jm=[+jump(g,0).toFixed(3),+jump(g,1).toFixed(3)];p.sv=[0,g.on[0]?runV(g,g.on[0]-1):0,g.on[1]?runV(g,g.on[1]-1):0];p.live=2;g.ph="steal";return true;}
   }
   finish(g,p);return true;
+}
+/* 치지 않은 공이 빗나갔을 때: 몸에 맞는 공(hb), 낫아웃(nk), 폭투(wp).
+   낫아웃은 셋째 스트라이크를 포수가 못 잡고 1루가 비었거나 2아웃일 때. 가까이 떨어지면(near) 1루 송구로 잡고, 멀리 빠지면 발 승부 */
+function loose(g,p,seed){
+  var r=rnd(seed^0x3c6ef372),q=g.pit,L=batter(g).h==="L",ix=q.x*(L?1:-1),u=r(),far=r()<.55,w=r(),i;
+  if(p.r==="B"&&ix>.46&&q.y>.15&&q.y<1.6&&u<clamp((ix-.44)/.14,0,.9)){p.r="HB";p.dur=2.9;return;}
+  var bad=Math.max(0,.36-q.y)*.75+Math.max(0,Math.abs(q.x)-.42)*.5;
+  var third=p.r!=="B"&&g.s===2,can=third&&(!g.on[0]||g.outs===2),any=g.on[0]||g.on[1]||g.on[2],drop=bad*2.4+Math.max(0,.46-q.y)*.9;
+  if(can&&u<drop){
+    var tg=far?1.7+w*1.5:.9+w*.5,tb=tg+(far?.55:.45)+(BASE+(far?9:2))/33,run=.55+BASE/runV(g,g.lu[batSeat(g)][g.up[batSeat(g)]%9]);
+    p.nk={far:far?1:0,tg:+tg.toFixed(2),tb:+tb.toFixed(2),run:+run.toFixed(2),out:tb<run?1:0};
+    p.dur=+(Math.max(tb,run)+1.3).toFixed(2);
+    if(p.nk.out&&g.outs===2)return;
+    if(far)adv(g,p);if(!p.nk.out)p.mv.push([-1,0]);
+  }else if(any&&u<bad&&!(p.r==="B"&&g.b===3)){p.wp=1;adv(g,p);p.dur=3.9;}
 }
 /* 포수가 공을 잡은 뒤 rt 초 만에 던짐. 앞선 주자를 노림 */
 var CATCH=.12,THR=30;
@@ -357,9 +389,11 @@ function pickIt(g,b,seed){
   g.gs=seed%1000003;g.play=p;finish(g,p);return true;
 }
 function adv(g,p){for(var i=2;i>=0;i--)if(g.on[i]){p.mv.push([i,i+1]);if(i===2)p.runs=1;}}
-/* ── 작전 ── 수비: 투수 교체. 공격: 도루 지시, 리드, 대타. 잠깐 타임(tm): 고르는 동안 투수가 못 던짐 */
-function subP(g,k){var s=pitSeat(g);if(g.over||g.ph!=="pitch"||!(k>=0&&k<5)||g.pu[s][k]||k===g.pi[s])return false;g.pi[s]=k;g.pu[s][k]=1;g.nw=1;return true;}
-function subB(g,k){var s=batSeat(g);if(g.over||g.ph!=="pitch"||!(k>=0&&k<4)||g.bu[s][k])return false;g.bu[s][k]=1;g.lu[s][g.up[s]%9]=9+k;g.tm=-1;g.nw=2;return true;}
+/* ── 작전 ── 수비: 투수 교체, 수비 위치, 고의4구. 공격: 도루 지시, 리드, 대타. 잠깐 타임(tm): 고르는 동안 투수가 못 던짐 */
+function subP(g,k){var s=pitSeat(g);if(g.over||g.ph!=="pitch"||!(k>=0&&k<5)||g.pu[s][k]||k===g.pi[s])return false;g.pi[s]=k;g.pu[s][k]=1;g.seq=[];g.nw=1;return true;}
+function subB(g,k){var s=batSeat(g);if(g.over||g.ph!=="pitch"||!(k>=0&&k<4)||g.bu[s][k])return false;g.bu[s][k]=1;g.lu[s][g.up[s]%9]=9+k;g.seq=[];g.tm=-1;g.nw=2;return true;}
+function setDef(g,k){if(g.over||g.ph!=="pitch"||!(k>=0&&k<4)||(g.df||0)===k)return false;g.df=k|0;return true;}
+function walkIt(g){if(g.over||g.ph!=="pitch"||g.tm===batSeat(g))return false;finish(g,{n:g.n,r:"BB",ib:1,mv:[],outs:0,runs:0,seed:0,dur:2.9});return true;}
 function orders(g,a){
   if(g.over||g.ph!=="pitch")return false;var ch=false,i;
   if(Array.isArray(a.stl)){var o=g.stl.slice();g.stl=[a.stl[0]?1:0,a.stl[1]?1:0,0];for(i=1;i>=0;i--)if(g.stl[i]&&!canSteal(g,i))g.stl[i]=0;ch=o.join()!==g.stl.join();}
@@ -374,9 +408,11 @@ function apply(g,p){
   if(p.h){B.ev=Math.max(B.ev,Math.round(p.h.ev*3.6*1.02));}
   function moves(){on=g.on.slice();p.mv.forEach(function(m){if(m[0]>=0)on[m[0]]=0;});if(p.x0)on[p.x0-1]=0;p.mv.forEach(function(m){if(m[1]<3)on[m[1]]=m[0]<0?id:o0[m[0]];});g.on=on;}
   if(p.r==="PK"){moves();}
+  else if(p.r==="HB"||p.ib){end=true;if(p.ib)B.bb++;else B.hb++;walk(g,p,id);}
   else if(/^[BSW]$/.test(p.r)){
     if(p.r==="B"){g.b++;if(g.b>=4){p.r="BB";B.bb++;}}
-    else{g.s++;if(g.s>=3){p.k=1;p.outs=1;A.k++;B.ab++;end=true;}}
+    else{g.s++;if(g.s>=3){p.k=1;p.outs=p.nk&&!p.nk.out?0:1;A.k++;B.ab++;end=true;}}
+    if(p.wp||p.nk)moves();
     if(p.cs){if(p.cs.out){p.x0=p.cs.i+1;p.outs++;A.cs++;}p.mv.forEach(function(){B.sb++;});moves();}
     if(p.r==="BB"){end=true;walk(g,p,id);}
   }
@@ -390,7 +426,7 @@ function apply(g,p){
     else if(p.r==="HR")g.on=[0,0,0];
   }
   if(p.runs){g.sc[bs]+=p.runs;B.rbi+=p.runs;var L=g.ln[bs];L[L.length-1]+=p.runs;}
-  g.outs+=p.outs;if(end){g.b=0;g.s=0;g.pk=0;g.up[bs]++;}
+  g.outs+=p.outs;if(end){g.b=0;g.s=0;g.pk=0;g.seq=[];g.up[bs]++;}
   g.stl=[0,0,0];p.end=end?1:0;
   /* 끝내기 / 이닝 바뀜 / 끝 */
   var last=g.i>=g.inn,lead0=g.sc[0]-g.sc[1];
@@ -416,7 +452,7 @@ function next(g){
   if(g.ph!=="show"||g.over) return false;
   var p=g.play;
   if(p.fin){g.over=true;g.ph="over";g.win=g.sc[0]>g.sc[1]?0:g.sc[1]>g.sc[0]?1:-1;return true;}
-  if(p.chg){g.outs=0;g.b=0;g.s=0;g.on=[0,0,0];g.pk=0;g.lead=1;if(g.half===0){g.half=1;if(g.ln[0].length<g.i)g.ln[0].push(0);}else{g.half=0;g.i++;g.ln[1].push(0);}
+  if(p.chg){g.outs=0;g.b=0;g.s=0;g.on=[0,0,0];g.pk=0;g.lead=1;g.df=0;g.seq=[];if(g.half===0){g.half=1;if(g.ln[0].length<g.i)g.ln[0].push(0);}else{g.half=0;g.i++;g.ln[1].push(0);}
     if(g.i>g.inn){var s=batSeat(g);g.on=[0,g.lu[s][(g.up[s]+8)%9]+1,0];}       /* 연장은 앞 타자가 2루에서 시작 */
   }
   g.stl=[0,0,0];g.tm=-1;g.n++;g.ph="pitch";g.pit=null;return true;
@@ -429,6 +465,7 @@ function preview(g,sw,seed){var c=JSON.parse(JSON.stringify(g));return swingIt(c
 /* 맞은 뒤 몇 초에 결과를 알려 줄지(점수판·글자) */
 function reveal(p){
   if(p.r==="PK") return p.er||p.bk?1.1:.95;
+  if(p.nk) return +(Math.min(p.nk.tb,p.nk.run)+.15).toFixed(2);if(p.wp) return .8;
   if(p.cs) return +(Math.max(p.cs.ball,p.cs.run)+.12-p.cs.t0).toFixed(2);
   if(!p.h) return .16;if(p.r==="HR"){var F=flight(p.h,9);return +(F.over*DT+.1).toFixed(2);}
   if(p.r==="F") return .7;if(p.foul) return p.fl.t+.1;
@@ -439,6 +476,7 @@ function reveal(p){
 function botPitch(g,lv,r){
   r=r||Math.random;var K=pitcherOf(g).k,u=r(),k=u<.40?"fast":u<.58?"slider":u<.72?"change":u<.87?"curve":"fork",w=lv===1?.26:lv===2?.36:.42,x,y,l=pitcherOf(g).h==="L"?-1:1;
   if(K.indexOf(k)<0)k=K[Math.floor(r()*K.length)];
+  if(lv>1&&g.seq&&mixOf(g.seq,k)>0&&r()<(lv===2?.55:.85)){var o=K.filter(function(x){return x!==k;});k=o[Math.floor(r()*o.length)];}   /* 같은 공을 잇따라 던지지 않으려 함 */
   if(g.b>=3)w*=.45;if(g.s===2&&g.b<3)w+=.16;
   if(r()<w){                                                          /* 유인구: 존 살짝 밖 */
     if(r()<.55){x=(r()<.5?-1:1)*(.29+r()*.13);y=.55+r()*.5;}else{x=(r()-.5)*.4;y=r()<.72?.40-r()*.14:1.17+r()*.12;}
@@ -465,6 +503,7 @@ function botOrder(g,lv,side,r){
       var L=batter(g).h,best=-1,bv=-9;for(i=0;i<5;i++)if(!g.pu[s][i]){var v=(TEAM[s].pit[i].h===L?1:0)+r()*1.2+(i===2&&g.i>=g.inn?1.2:0);if(v>bv){bv=v;best=i;}}
       if(best>=0)return {t:"subp",k:best};
     }
+    if(lv>1&&!g.on[0]&&(g.on[1]||g.on[2])&&g.i>=g.inn&&g.b+g.s===0&&g.outs>0&&Math.abs(g.sc[s]-g.sc[1-s])<=1&&strong(batter(g))&&r()<.6)return {t:"ibb"};
     if(g.on[0]&&!g.on[1]&&g.pk<2&&r()<[0,.03,.07,.10][lv]*(runner(g,0).s>=4?2:1)*(g.lead===2?1.8:1))return {t:"pick",b:0};
     return null;
   }
@@ -479,8 +518,46 @@ function botOrder(g,lv,side,r){
   else if(g.on[1]&&!g.on[2]&&runner(g,1).s>=5&&r()<.02*lv)a.stl[1]=1;
   return a.lead!==g.lead||a.stl[0]||a.stl[1]?a:null;
 }
+/* 봇 감독의 수비 위치 */
+function botDef(g,lv){
+  if(lv<2)return 0;var s=pitSeat(g),late=g.i>=g.inn,df=g.sc[s]-g.sc[1-s],B=batter(g);
+  if(g.on[2]&&g.outs<2&&late&&df<=1&&df>=-1)return 1;
+  if(g.on[0]&&g.outs===0&&!g.on[2]&&B.p<=2&&lv>2)return 1;
+  if(g.on[0]&&g.outs<2)return 2;
+  return B.p>=4?3:0;
+}
+function strong(b){return b.c+b.p>=8;}
+/* ── 상황 도움말 ── 지금 가장 도움이 될 야구 상식 한 줄. side "pit" 던지는 쪽, "bat" 치는 쪽 */
+function tip(g,side){
+  var B=batter(g),P=pitcherOf(g),o=g.on,q=g.seq||[],l=q[q.length-1],two=q.length>1&&q[q.length-2]===l,same=B.h===P.h,tr=tired(g,pitSeat(g))>.3;
+  if(side==="pit"){
+    if(two)return "같은 공이 이어지면 눈에 익어요. 다른 공을 섞어 보세요";
+    if(g.b===3)return "3볼이에요. 하나만 더 빠지면 타자가 걸어 나가요";
+    if(o[2]&&g.outs<2)return "3루 주자가 있어요. 전진 수비를 하면 땅볼 때 홈에서 잡기 쉬워요";
+    if(tr)return "투수가 지쳤어요. 바꿔 줄 때예요";
+    if(g.s===2)return "2스트라이크예요. 낮게 떨어지는 공으로 헛스윙을 노려 보세요";
+    if(!o[0]&&(o[1]||o[2])&&strong(B))return "1루가 비었어요. 강한 타자는 고의4구로 거르는 방법도 있어요";
+    if(o[0]&&g.outs<2)return "땅볼이면 한 번에 둘을 잡을 수 있어요. 병살 수비가 어울려요";
+    if(l==="fast")return "빠른 공 다음의 느린 공은 타이밍을 뺏어요";
+    if(B.p>=4)return "힘이 센 타자예요. 깊은 수비가 장타를 줄여 줘요";
+    if(g.outs===2)return "2아웃이에요. 타자만 잡으면 이닝이 끝나요";
+    return "빠르기가 다른 공을 섞으면 타자가 헷갈려요";
+  }
+  if(g.b===3&&g.s<2)return "3볼이에요. 하나만 더 빠지면 걸어 나가니 좋은 공만 치세요";
+  if(g.s===2)return "2스트라이크예요. 비슷한 공은 휘둘러서 삼진을 피하세요";
+  if(two)return "투수가 같은 공을 던지고 있어요. 다음도 같은 공이면 맞히기 쉬워요";
+  if(o[2]&&g.outs<2)return "외야로 뜬공만 보내도 3루 주자가 들어올 수 있어요(희생플라이)";
+  if(o[0]&&!o[1]&&!o[2]&&g.outs===0&&B.p<=2)return "번트로 주자를 2루에 보내기 좋은 때예요";
+  if(o[0]&&!o[1]&&g.outs<3&&runner(g,0).s>=4)return "1루 주자가 발이 빨라요. 도루를 노려 볼 만해요";
+  if(o[0]&&g.outs<2)return "땅볼이면 둘 다 잡힐 수 있어요. 공을 띄워 보세요";
+  if(g.outs===2&&(o[0]||o[1]||o[2]))return "2아웃이라 주자는 치는 순간 바로 뛰어요";
+  if(o[1])return "2루 주자는 안타 하나로 홈까지 올 수 있어요";
+  if(tr)return "투수가 지쳤어요. 가운데로 몰리는 공을 노리세요";
+  if(l==="fast")return "빠른 공 다음에는 느린 공이 자주 와요. 서두르지 마세요";
+  return same?"투수와 같은 손이라 조금 불리해요. 대타도 방법이에요":"투수와 다른 손이라 조금 유리해요";
+}
 function botCatch(lv,r){r=r||Math.random;return clamp((lv===1?.52:lv===2?.40:.31)+gauss(r)*.09,.12,1.2);}
 root.BB={PT:PT,KEYS:KEYS,ZONE:ZONE,MOUND:MOUND,REL:REL,BR:BR,FLD:FLD,BS:BS,BASE:BASE,RUN1:RUN1,RUNB:RUNB,DT:DT,CAP:CAP,TEAM:TEAM,CATCH:CATCH,fence:fence,rnd:rnd,makePitch:makePitch,pitchPos:pitchPos,isStrike:isStrike,contact:contact,flight:flight,field:field,bpos:bpos,
   newGame:newGame,batSeat:batSeat,pitSeat:pitSeat,batter:batter,pitcherOf:pitcherOf,runner:runner,staLeft:staLeft,tired:tired,canSteal:canSteal,leadM:leadM,jump:jump,runV:runV,throwIt:throwIt,swingIt:swingIt,csIt:csIt,runCmd:runCmd,runDone:runDone,pickIt:pickIt,subP:subP,subB:subB,orders:orders,timeOut:timeOut,simPlay:simPlay,
-  next:next,ranking:ranking,seedOf:seedOf,preview:preview,reveal:reveal,botPitch:botPitch,botSwing:botSwing,botOrder:botOrder,botCatch:botCatch};
+  next:next,ranking:ranking,seedOf:seedOf,preview:preview,reveal:reveal,botPitch:botPitch,botSwing:botSwing,botOrder:botOrder,botCatch:botCatch,botDef:botDef,setDef:setDef,walkIt:walkIt,mixOf:mixOf,tip:tip,fld:fld,DEFN:DEFN};
 })(typeof window!=="undefined"?window:globalThis);
