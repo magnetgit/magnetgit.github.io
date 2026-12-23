@@ -14,7 +14,7 @@
 - 등록 줄: pv3 `g3kit/acct.js`(GN·URL_·GN2·G3G·MAXG·UGN·OGN·USEG, LATE 없음) `how.js` `wrap.js` `news.js` `theme3d.js`(PROF) `i18n.js`(GAMES), 첫 화면 카드(home·lounge).
 
 ## 남은 일
-- 블렌더 캐릭터(`assets/board/chr/<동물>.glb`)와 맵 모델(레일·점프대·장치·먼 배경·남은 소품)이 학원 PC에서 오면 끼우기. 지금 동물 몸과 소품 일부는 코드로 만든 임시 모양.
+- 블렌더 캐릭터는 북극여우만 끼움(`rider.js` 가 list.json 의 chr 칸을 보고 `chr/<동물>.glb` 를 씀, 없으면 임시 모델. `?nochr` 로 끔). 나머지 5종과 맵 모델(레일·점프대·장치·먼 배경·남은 소품)이 학원 PC에서 오면 끼우기. 지금 동물 몸과 소품 일부는 코드로 만든 임시 모양.
 - 효과음·배경음 파일(지금은 합성음), HOW TO PLAY 그림(지금은 글만), 영어 사전 `g3kit/i18n/en-board.js`.
 - `sw.js` 의 DIRS 에 `board` 추가는 정식 공개 때 루트와 함께(SWV 를 같이 올려야 함).
 - 서버 기록·순위·업적·상점 구매 SQL(사용자 승인 필요). 지금은 이 기기에 내 최고 기록만 남고 상점은 입혀 보기와 기본 묶음만.
