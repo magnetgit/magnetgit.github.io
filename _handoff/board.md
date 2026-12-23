@@ -98,3 +98,4 @@
 - 12-24 07:20 bd58: (미리보기, ?suit3) 새 옷 7번 멜빵 빕, 8번 크롭 봄버 각 6개. 남은 흠: 빕 늘어진 끈이 뭉치에서 약 2cm 튐, 빕 입은 보리 보드 잡을 때 꼬리 밑동 틈.
 - 12-24 07:45 bd59: (미리보기, ?suit3) 새 옷 9번 무스탕 재킷, 10번 누빔 두루마기 각 6개. 열 벌 모형 완료(suit2 60개, 약 56MB, 입은 옷만 내려받음). 품목 키 후보 bds_vest·anorak·knit·parka·jump·poncho·bib·bomber·shearling·durumagi. 남은 흠: 두루마기 시상대 2·3위에서 포포·보리 무릎 비침, 단풍 고름 한 가닥 묻힘.
 - 12-24 08:10 bd60: (미리보기, ?suit3) 새 머리·목 아이템 볼캡·버킷햇·넥워머 18개(hat2, rider.js HAT3, list.json hat). ?suit3 에서 모자 고르기에도 나옴(game.js). 품목 키 후보 bdh_ballcap·bdh_bucket·bdh_neck. 두루마기 무릎 비침 고침(glb 6개). 남은 흠: 단풍 볼캡 귀 옆 흰 조각, 설기 기본 옷에서 넥워머가 거의 안 보임, 단풍 2위 자세에서 고름 가려짐.
+- 12-24 08:35 (미리보기만) 소개 카드(home-card.webp ?v=1224)와 HOW TO PLAY 그림 12장을 새 캐릭터로 다시 찍음, pv3 how.js 보더즈 v 1224, pv3 모든 페이지 how.js?v=1224-bd61. 찍는 스크립트 _ops/skill/lounge-tools/how/board.js. 정식은 새 캐릭터 공개 때 같은 그림(가지 board-how-2 의 루트 파일)과 how.js 를 맞춤. 설명 글에 없는 것: 조합 기술 단추(C·V), 레일 균형, 와이어 정면 타기, 난이도, 시상식.
