@@ -39,3 +39,9 @@ body.playing #g3cBtn{bottom:calc(64px + env(safe-area-inset-bottom))}
 @media (max-height:520px){.chip{height:34px}.chip .sc{font-size:20px}#hud .bar{min-height:30px}#toast{font-size:20px}body.playing #g3cBtn{right:auto;left:10px;bottom:30px}}
 #hMode{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lkTop{padding-top:calc(24px + env(safe-area-inset-top))}.lkTop .dim{font-size:11px;line-height:1.3}
+
+/* 연습·도전 */
+.prac .row{margin-top:6px}.prac .btn{flex:1 1 30%}.prac p{margin:6px 0 0;font-size:12px}
+.prBig{font-size:20px;font-weight:800;margin:6px 0}
+.prDots{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.prDots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}.prDots i.ok{background:var(--acc);border-color:var(--acc)}.prDots i.no{background:none;opacity:.6}
