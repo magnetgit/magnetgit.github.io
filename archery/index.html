@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script src="../g3kit/i18n.js?v=1225-ar3-live"></script>
+<meta name="robots" content="noindex,noai,noimageai">
+<title>바람 양궁 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob-live">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
+<link rel="stylesheet" href="archery.css?v=1225-ar2-live">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="vig"></div>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>바람 양궁</h1>
+    <p class="sub">노을 지는 숲속 양궁장에서 50m 과녁을 쏴요. 화면을 누른 채 끌어 조준하고, 떼면 화살이 날아가요. 화살은 바람에 밀리니까 깃발과 바람 화살표를 보고 반대쪽으로 겨눠요. 모두 같은 바람을 자기 사로에서 동시에 쏘고, 쏘는 중인 방에도 끼어들 수 있어요. 혼자 또는 1~8명.</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기</button>
+    <button id="bMake" class="btn">방 만들기 (1~8명 · 중간 참가 가능)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <div class="seg" id="oTot" style="margin-top:8px;flex:none"><button data-v="6">6발</button><button data-v="12">12발</button><button data-v="18">18발</button></div>
+    <div class="seg" id="oWind" style="margin-top:6px;flex:none"><button data-v="1">산들바람</button><button data-v="2">보통 바람</button><button data-v="3">돌풍</button></div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div id="tap"></div>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode">바람 양궁</span>
+      <span class="grow"></span>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">순위</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hRow">
+      <div id="wind" aria-label="바람"><div id="wDial"><i id="wArrow"></i><b>과녁</b></div><div id="wTxt"><span><b id="wSp">0.0</b> m/s</span><small id="wLv">약함</small></div></div>
+      <div id="hMe"></div>
+    </div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="pop"></div>
+  <div id="toast"></div>
+  <footer id="foot"><div id="fTimer"><i></i></div><div id="fTurn"></div></footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="bow">활</button><button data-t="arrow">화살</button><button data-t="face">과녁</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">화살은 모두에게 보이고, 활과 과녁은 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="engine.js?v=1225-ar2-live"></script>
+<script src="../g3kit/net.js?v=1218-nofind-live"></script>
+<script src="../g3kit/pvgate.js?v=1222-noshare-live"></script>
+<script src="../g3kit/nick.js?v=1218-qm-live"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
+<script src="bgm.js?v=1225-ar2-live"></script>
+<script src="../g3kit/stickers.js?v=1208-0252"></script>
+<script src="../g3kit/deco.js?v=1221-mg-live"></script>
+<script src="../g3kit/chat.js?v=1218-inv-live"></script>
+<script src="../g3kit/gpu.js?v=1225-ar3-live"></script>
+<script src="view.js?v=1225-ar2-live"></script>
+<script src="game.js?v=1225-ar2-live"></script>
+<script src="../g3kit/acct.js?v=1225-ar3-live"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"archery",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1225-ar3-live"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"archery"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1225-ar3-live"></script>
+</body>
+</html>
