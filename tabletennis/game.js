@@ -189,6 +189,7 @@ function paintPlay(){
   rtStart();
   $("hMode").textContent=(g.to+"점")+(g.bo===3?" · "+g.gn+"게임":"");
   var key=g.sc.join(":")+"|"+g.gs.join(":")+"|"+g.srv+"|"+g.P.map(function(p){return p.name;}).join(",")+"|"+mine+"|"+(window.G3DECO?1:0);
+  if(V.score)V.score(g.sc[0],g.sc[1],g.gs[0],g.gs[1]);
   if(chipKey!==key){chipKey=key;
     var view=mine===1?[1,0]:[0,1];
     $("hChips").innerHTML=view.map(function(i){var p=g.P[i];return '<div class="chip'+(i===mine?" me":"")+'" style="--c:'+V.COL[i]+'"><span class="n">'+dnm(p.name,p.id)+(i===mine?" (나)":"")+'</span>'+(g.bo===3?'<small class="gs">'+g.gs[i]+'게임</small>':"")+(g.srv===i&&!g.over?'<i class="sv" title="서브"></i>':"")+'<b class="sc">'+g.sc[i]+'</b></div>';}).join('<span class="vs">:</span>');
