@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script src="../g3kit/i18n.js?v=1225-pb3-live"></script>
+<meta name="robots" content="noindex,noai,noimageai">
+<title>도깨비 야시장 핀볼 · 게임 라운지</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../g3kit/kit.css?v=1218-mob-live">
+<link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
+<link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
+<link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
+<link rel="stylesheet" href="pinball.css?v=1225-pb1-live">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="home" class="scr">
+  <div class="panel">
+    <a class="back" href="../">← 게임 라운지</a>
+    <div id="acctBar"></div>
+    <h1>도깨비 야시장 핀볼</h1>
+    <p class="sub">달밤 야시장 골목의 도깨비 핀볼 기계! 플리퍼로 쇠구슬을 쳐 올려 초롱과 간판을 맞히고, 구름다리를 타고, 항아리에 넣어 도깨비불 멀티볼을 열어요. 혼자 또는 여럿이(1~8명), 친구가 치는 중에도 언제든 난입해 같이 칠 수 있어요. 모두의 솜씨가 모이면 잔치가 열려 점수가 2배!</p>
+    <div class="row wrap">
+      <button id="bSnd0" class="btn sm ghost"></button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
+      <button id="bLook" class="btn sm ghost">상점</button>
+    </div>
+    <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
+    <button id="bSolo" class="btn pri">혼자 하기</button>
+    <button id="bMake" class="btn">방 만들기 (같이 치기 · 난입 가능)</button>
+    <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
+    <h2>열려 있는 방</h2>
+    <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
+  </div>
+</section>
+
+<section id="room" class="scr" hidden>
+  <div class="panel">
+    <h1>대기실 <span id="rCode" class="code"></span></h1>
+    <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="rPlayers" class="plist"></div>
+    <div id="rHost">
+      <button id="bBot" class="btn sm">+ 봇 넣기</button>
+      <label class="chk" id="oPubL"><input type="checkbox" id="oPub"> 방 목록에 보이기</label>
+    </div>
+    <div class="seg" id="oBalls" style="margin-top:8px;flex:none"><button data-v="0">공 3개</button><button data-v="1">공 5개 (연습)</button></div>
+    <p id="oDesc" class="dim"></p>
+    <p id="rInfo" class="dim"></p>
+    <button id="bStart" class="btn pri">시작</button>
+    <button id="bLeave" class="btn ghost">나가기</button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div id="tap"></div>
+  <header id="hud">
+    <div class="bar">
+      <span id="hMode">도깨비 야시장 핀볼</span>
+      <span class="grow"></span>
+      <button id="bGh" class="btn sm ghost"></button>
+      <button id="bSnd" class="btn sm ghost"></button>
+      <button id="bSheet" class="btn sm ghost">순위</button>
+      <button id="bQuit" class="btn sm ghost">나가기</button>
+    </div>
+    <div id="hMax"></div>
+    <div id="hMe"></div>
+    <div id="hPty"></div>
+    <div id="hChips" class="chips"></div>
+  </header>
+  <div id="pop"></div>
+  <div id="toast"></div>
+  <div id="pops"></div>
+  <footer id="foot"><div id="fTurn"></div></footer>
+</section>
+
+<section id="look" hidden>
+  <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
+  <div class="lkSheet">
+    <div id="lkTabs" class="lkTabs"><button data-t="ball">구슬</button><button data-t="flip">플리퍼 고무</button><button data-t="lant">초롱 빛깔</button></div>
+    <div id="lkList" class="lkList"></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">구슬·플리퍼·초롱 꾸미기는 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+  </div>
+</section>
+<div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="msg" hidden></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>window.G3PREVIEW="";</script>
+<script src="engine.js?v=1225-pb1-live"></script>
+<script src="../g3kit/net.js?v=1218-nofind-live"></script>
+<script src="../g3kit/pvgate.js?v=1222-noshare-live"></script>
+<script src="../g3kit/nick.js?v=1218-qm-live"></script>
+<script src="../g3kit/snd.js?v=1216-vol"></script>
+<script src="bgm.js?v=1225-pb1-live"></script>
+<script src="../g3kit/stickers.js?v=1208-0252"></script>
+<script src="../g3kit/deco.js?v=1221-mg-live"></script>
+<script src="../g3kit/chat.js?v=1218-inv-live"></script>
+<script src="../g3kit/gpu.js?v=1225-pb1-live"></script>
+<script src="view.js?v=1225-pb1-live"></script>
+<script src="game.js?v=1225-pb1-live"></script>
+<script src="../g3kit/acct.js?v=1225-pb1-live"></script>
+<script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"pinball",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
+<script src="../g3kit/how.js?v=1225-pb1-live"></script>
+<script src="../g3kit/perf.js?v=1209-perf"></script>
+<script>if(window.G3HOW)G3HOW.init({game:"pinball"});</script>
+<script src="../g3kit/upd.js?v=1208-upd"></script>
+<script src="../g3kit/news.js?v=1225-pb3-live"></script>
+</body>
+</html>
