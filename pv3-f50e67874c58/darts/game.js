@@ -4,7 +4,7 @@
 var D=window.DARTS,N=window.G3NET,Q=N.Q,me=N.cid();
 var COLORS=["#ff5d5d","#4da3ff","#ffd24d","#5fd38a","#c58bff","#ff9b4d","#4fd6d6","#ff7fc0"];
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울","봇 바람","봇 솔","봇 누리","봇 가람"];
-var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={cu:"카운트업","301":"301","501":"501"};
+var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={cu:"카운트업","301":"301","501":"501",cr:"크리켓",pz:"도전"};
 var TURN_MS=30000, NODB=Q.has("nodb");
 var acct=null,room=null,G=null,padFor=null,viewPi=-1,watch=null,ack=null,lastN=0,overFor=null,sheetOpen=false,msgT=0,toastT=0;
 var $=function(id){return document.getElementById(id);};
@@ -55,7 +55,9 @@ function reduce(G,from,a){
       return true;
     case "start":
       if(!host||G.phase!=="lobby"||!G.players.length) return false;
-      G.g=D.newGame(G.players,G.opts); G.gid=String(Math.floor(Date.now()/100));   /* 숫자만: 서버 판 이름(방 코드:판 번호)에 씁니다 */
+      var pz=a.pz&&G.solo?pzOf(a.pz.k,a.pz.i):null;
+      G.pz=pz?{k:a.pz.k,i:a.pz.i,l:pz.l,d:pz.d}:null;
+      G.g=pz?D.newGame([G.players[0]],{pz:pz}):D.newGame(G.players,G.opts); G.gid=String(Math.floor(Date.now()/100));   /* 숫자만: 서버 판 이름(방 코드:판 번호)에 씁니다 */
       G.phase="play"; G.dl={}; G.tk={}; botAt={}; stamp(G,Date.now()); return true;
     case "throw":
       if(G.phase!=="play") return false;
@@ -65,7 +67,7 @@ function reduce(G,from,a){
       stamp(G,Date.now()); return true;
     case "again":
       if(!host||G.phase!=="over") return false;
-      G.phase="lobby"; G.g=null; return true;
+      G.phase="lobby"; G.g=null; G.pz=null; return true;
   }
   return false;
 }
@@ -91,7 +93,7 @@ function tick(G,ctx){
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
       if(!here&&now-absent[p.id]>6000&&now-(lastSkip[pi]||0)>3000){lastSkip[pi]=now;D.skipTurn(g,pi);ch=true;}
-      else if(now>G.dl[pi]){D.skipTurn(g,pi);ch=true;}
+      else if(!G.pz&&now>G.dl[pi]){D.skipTurn(g,pi);ch=true;}
     }
   }
   if(ch) stamp(G,now);
@@ -183,10 +185,11 @@ function paintRoom(){
   $("rHost").hidden=!host;
   $("bBot").disabled=G.players.length>=8;
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
-  $("oDoutL").hidden=G.opts.mode==="cu";$("oDout").checked=!!G.opts.dout;
+  $("oDoutL").hidden=G.opts.mode==="cu"||G.opts.mode==="cr";
+  $("rPz").hidden=!(G.solo&&host);if(G.solo){var ps=pzLoad();$("pzDaily").textContent="오늘의 문제"+(ps.d===pzDay()?" ✓":"");$("pzList").textContent="도전 문제 "+ps.c.length+"/"+PZC.length;}$("oDout").checked=!!G.opts.dout;
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
   var md=D.MODES[G.opts.mode];
-  $("oDesc").textContent=G.opts.mode==="cu"?"카운트업: 8번의 차례(다트 24발) 동안 점수를 더해 가장 높은 사람이 이깁니다.":
+  $("oDesc").textContent=G.opts.mode==="cr"?"크리켓: 20·19·18·17·16·15와 불을 세 번씩 채웁니다. 3배 칸은 세 번, 2배 칸과 불 50은 두 번으로 칩니다. 다트를 적게 쓰고 먼저 다 채운 사람이 이깁니다. 최대 15번의 차례.":G.opts.mode==="cu"?"카운트업: 8번의 차례(다트 24발) 동안 점수를 더해 가장 높은 사람이 이깁니다.":
     G.opts.mode+": "+md.start+"점에서 맞힌 만큼 빼서 정확히 0을 만듭니다. 다트를 적게 쓴 사람이 이깁니다. 남은 점수보다 많이 맞히면 그 차례는 무효. 최대 "+md.cap+"번의 차례."+(G.opts.dout?" 마지막 한 발은 2배 칸(또는 한가운데)이어야 합니다.":"");
   $("rInfo").textContent=host?"":"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
@@ -201,10 +204,10 @@ function paintPlay(){
   if(viewPi<0||viewPi>=g.P.length) viewPi=mine>=0?mine:0;
   if(padFor!==G.gid){padFor=G.gid;if(window.DV&&DV.fresh)DV.fresh();setTimeout(fitPad,0);fetchLooks();}
   applyLook(lookOf(viewPi));
-  $("hMode").textContent=MODEN[g.mode]+(g.dout?" · 2배 마무리":"");
+  $("hMode").textContent=(G.pz?pzName(G.pz)+" · "+G.pz.l+"점 끝내기":MODEN[g.mode])+(g.dout?" · 2배 마무리":"");
   /* 점수 칸 */
   $("hChips").innerHTML=g.P.map(function(p,pi){
-    var s=g.sc[pi],t=D.turnOf(g,pi),val=g.start?D.left(g,pi):D.total(g,pi);
+    var s=g.sc[pi],t=D.turnOf(g,pi),val=g.cr?D.crSum(g,pi)+"/21":g.start?D.left(g,pi):D.total(g,pi);
     var sub=s.fin?"끝냄":s.done?"끝":(Math.min(t+1,g.cap)+"/"+g.cap);
     return '<button class="chip'+(pi===mine?" me":"")+(pi===viewPi?" view":"")+(s.done?" done":"")+'" data-pi="'+pi+'" style="--c:'+COLORS[pi%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+val+'<small>'+sub+'</small></span></button>';
   }).join("");
@@ -215,7 +218,7 @@ function paintPlay(){
   if(window.DV) DV.sync(owner,list);
   /* 내 다트가 방장 판에 들어갔는지 */
   if(ack){var m=turnDartsAt(mine,ack.t);if(m>ack.i||G.gid!==ack.gid)ack=null;}
-  var can=G.phase==="play"&&mine>=0&&viewPi===mine&&D.turnOf(g,mine)>=0&&!ack;
+  var can=G.phase==="play"&&mine>=0&&viewPi===mine&&D.turnOf(g,mine)>=0&&!ack&&!DV.replaying();
   /* 차례가 넘어가면(시간 초과 포함) 겨누던 것을 버립니다 */
   var tk=G.gid+":"+(mine>=0?D.turnOf(g,mine):-1);
   if(window.DV){if(tk!==aimTk){aimTk=tk;DV.cancelAim();}DV.setAim(can,COLORS[mine%8],onThrow);}
@@ -227,6 +230,14 @@ function paintPlay(){
   var sl=$("fDarts").children,sum=0;
   for(var i=0;i<3;i++){var d=td.d[i];sl[i].textContent=d?d.l:"·";sl[i].className=d?"":"e";if(d)sum+=d.p;}
   $("fSum").textContent=td.rd&&td.rd.bust?"무효":(td.d.length?sum:"");
+  /* 크리켓: 보고 있는 사람이 채운 칸 */
+  var fc=$("fCr"),crS="";
+  if(g.cr){var cm=D.crMarks(g,viewPi);crS=D.CRN.map(function(n){var k=cm[n];return '<i class="k'+k+'"><b>'+(n===25?"불":n)+'</b><u>'+["","／","✕","●"][k]+'</u></i>';}).join("");}
+  if(crS!==crLast){crLast=crS;fc.innerHTML=crS;fc.hidden=!crS;}
+  /* 301·501: 이번 차례 남은 다트로 0을 만들 수 있으면 길을 작게 알려 줍니다 */
+  var hS="";
+  if((g.mode==="301"||g.mode==="501")&&mine>=0&&viewPi===mine&&me_t>=0){var co=D.checkout(D.left(g,mine),3-td.d.length,g.dout);if(co)hS='<span>끝내는 길</span>'+co.map(function(t){return '<b>'+D.tLabel(t)+'</b>';}).join('<em>→</em>');}
+  if(hS!==hintLast){hintLast=hS;$("fHint").innerHTML=hS;$("fHint").hidden=!hS;setTimeout(fitPad,0);}
   /* 방금 맞힌 것 알림 */
   if(g.last.n!==lastN){
     var L=g.last;lastN=L.n;
@@ -234,13 +245,14 @@ function paintPlay(){
       if(L.pi!==mine&&!L.skip) SND.sfx("throw");
       if(L.skip){toast("시간 초과","bad");SND.sfx("bust");}
       else if(L.bust){toast("넘쳤습니다 · 이번 차례 무효","bad");SND.sfx("bust");}
-      else if(L.fin){toast("0점! 끝냈습니다","good");SND.sfx("fin");}
-      else if(L.pi!==mine) toast(L.p?L.l+" · "+L.p+"점":L.l,L.p>=50?"good":"");
+      else if(L.fin){toast(g.cr?"다 채웠습니다!":"0점! 끝냈습니다","good");SND.sfx("fin");}
+      else if(L.pi!==mine) toast(g.cr?L.l:L.p?L.l+" · "+L.p+"점":L.l,L.p>=50?"good":"");
+      if(L.i===2&&!L.skip&&!L.bust&&!g.over) rpCheck(L.pi,L.r);
     }
   }
   /* 끝 화면 */
   srvSync();
-  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;openSheet(true);SND.sfx("over");srvPractice();}
+  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;if(G.pz)pzResult();else openSheet(true);SND.sfx("over");srvPractice();}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
 function turnDartsAt(pi,t){var rd=G.g.sc[pi].rounds[t];return rd?rd.d.length:0;}
@@ -253,11 +265,65 @@ function onThrow(x,y){
   DV.setAim(false);
   DV.addOwn(mine+":"+t+":"+G.gid,{key:mine+":"+t+":"+i+":"+G.gid,x:x,y:y,color:COLORS[mine%8]});
   var L=DV.last,pwt="";if(L&&DV.mode()!=="hold"){DV.last=null;pwt=L.k===0?" · 정확!":L.k>0?" · 조금 셌어요":" · 조금 약했어요";if(Math.abs(L.k)>0.4)pwt=pwt.replace("조금","많이");}
-  toast((h.p?h.l+" · "+h.p+"점":h.l)+pwt,h.p>=50?"good":"");SND.sfx("throw");
+  var cg=0;if(g.cr){var cm=D.crMarks(g,mine);cg=cm[h.n]!=null?Math.min(h.m,3-cm[h.n]):0;}
+  toast((g.cr?h.l+(cg?" · +"+cg:""):h.p?h.l+" · "+h.p+"점":h.l)+pwt,g.cr?(cg?"good":""):h.p>=50?"good":"");SND.sfx("throw");
   room.act({t:"throw",x:x,y:y});
+}
+/* ── 느린 다시 보기: 한 차례에 3배 칸 세 번, 또는 불 세 번 ── */
+var crLast="",hintLast="",rpT=0;
+function rpCheck(pi,r){
+  var rd=G.g.sc[pi].rounds[r],tr=0,bu=0;if(!rd||rd.d.length<3)return;
+  rd.d.forEach(function(d){var h=D.score(d.x,d.y);if(h.m===3)tr++;if(h.n===25)bu++;});
+  if(tr<3&&bu<3) return;
+  var gid=G.gid,list=rd.d.map(function(d,i){return {key:pi+":"+r+":"+i+":"+gid,x:d.x,y:d.y,color:COLORS[pi%8]};});
+  clearTimeout(rpT);rpT=setTimeout(function(){
+    if(!G||G.gid!==gid||G.phase!=="play"||viewPi!==pi||!$("modal").hidden) return;
+    if(DV.replay(list,function(){$("rp").hidden=true;paint();})){$("rp").hidden=false;paint();}
+  },750);
+}
+/* ── 연습·도전: 남은 점수를 한 차례(다트 3발) 안에 0으로. 기록은 이 기기에만 남습니다 ── */
+var PZC=[[20,0],[36,0],[50,0],[57,0],[81,0],[100,0],[32,1],[40,1],[56,1],[80,1],[101,1],[121,1]];
+function pzOf(k,i){
+  i=Math.floor(+i)||0;
+  if(k==="c") return PZC[i]?{l:PZC[i][0],d:PZC[i][1]}:null;
+  if(k==="d"){i=((i%60)+60)%60;return {l:41+(i*37)%90,d:i%2};}
+  return null;
+}
+function pzDay(){return Math.floor((Date.now()+9*3600000)/86400000);}
+function pzLoad(){var o=null;try{o=JSON.parse(store("g3d-pz")||"null");}catch(e){}if(!o||!Array.isArray(o.c))o={c:[],d:0};return o;}
+function pzName(p){return p.k==="d"?"오늘의 문제":"도전 "+(p.i+1);}
+function pzGoal(p){return p.l+"점 끝내기"+(p.d?" · 2배 마무리":"");}
+function startPuzzle(k,i){
+  if(!room||!G||!G.solo) return;
+  $("modal").hidden=true;sheetOpen=false;
+  if(G.phase!=="lobby") room.act({t:"again"});
+  room.act({t:"start",pz:{k:k,i:i}});
+}
+function pzListOpen(){
+  var ps=pzLoad();
+  $("mTitle").textContent="도전 문제";
+  $("mBody").innerHTML='<div class="pzgrid">'+PZC.map(function(c,i){return '<button class="btn'+(ps.c.indexOf(i)>=0?" ok":"")+'" data-pz="'+i+'"><span>'+(i+1)+(ps.c.indexOf(i)>=0?" ✓":"")+'</span><small>'+c[0]+(c[1]?" · 2배":"")+'</small></button>';}).join("")+'</div><p class="dim" style="margin-top:8px">뒤로 갈수록 어려워요. 7번부터는 마지막 한 발이 2배 칸(또는 한가운데)이어야 해요.</p>';
+  $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
+}
+function pzResult(){
+  var p=G.pz,ok=!!G.g.sc[0].fin,ps=pzLoad();
+  if(ok){if(p.k==="d")ps.d=pzDay();else if(ps.c.indexOf(p.i)<0)ps.c.push(p.i);store("g3d-pz",JSON.stringify(ps));}
+  sheetOpen=false;
+  $("mTitle").textContent=pzName(p)+(ok?" · 성공!":" · 아쉬워요");
+  $("mBody").innerHTML='<p>'+(ok?"다트 "+G.g.sc[0].fin.darts+"발로 0을 만들었어요. 잘했어요!":"남은 점수 "+D.left(G.g,0)+". "+pzGoal(p)+"를 다시 해 보세요.")+'</p>';
+  $("mBtns").innerHTML=(ok&&p.k==="c"&&p.i<PZC.length-1?'<button class="btn pri" id="pzNext">다음 문제</button>':'')+'<button class="btn'+(ok?"":" pri")+'" id="pzRetry">다시 하기</button><button class="btn ghost" id="mAgain">돌아가기</button>';
+  $("modal").hidden=false;
 }
 function sheetHTML(){
   var g=G.g,mine=myPi(),rk=D.ranking(g),n=0,i;
+  if(g.cr){
+    var hc='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>채운 칸</th>'+D.CRN.map(function(n){return '<th>'+(n===25?"불":n)+'</th>';}).join("")+'<th>다트</th></tr></thead><tbody>';
+    rk.forEach(function(r){
+      var cm=D.crMarks(g,r.pi);
+      hc+='<tr'+(r.pi===mine?' class="me"':'')+'><td class="num">'+r.rank+'</td><td class="nm"><span style="color:'+COLORS[r.pi%8]+'">●</span> '+dnm(g.P[r.pi].name,g.P[r.pi].id,1)+'</td><td class="big">'+r.marks+'/21</td>'+D.CRN.map(function(n){return '<td class="num">'+["","／","✕","●"][cm[n]]+'</td>';}).join("")+'<td class="num">'+D.dartsUsed(g,r.pi)+'</td></tr>';
+    });
+    return hc+'</tbody></table></div>';
+  }
   for(i=0;i<g.P.length;i++) n=Math.max(n,g.sc[i].rounds.length);
   n=Math.max(n,1);
   var h='<div class="sheetwrap"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>'+(g.start?"남은 점수":"합계")+'</th>';
@@ -275,7 +341,7 @@ function openSheet(final){
   sheetOpen=true;
   var rk=D.ranking(G.g),w=rk.filter(function(r){return r.rank===1;}).map(function(r){return G.g.P[r.pi].name;});
   $("mTitle").textContent=final?"결과 · 1등 "+w.join(", "):"점수표";
-  $("mBody").innerHTML=sheetHTML()+(final&&G.g.start?'<p class="dim" style="margin-top:8px">0을 만든 사람끼리는 다트를 적게 쓴 순서, 못 만든 사람은 남은 점수가 적은 순서입니다.</p>':'');
+  $("mBody").innerHTML=sheetHTML()+(final&&G.g.cr?'<p class="dim" style="margin-top:8px">다 채운 사람끼리는 다트를 적게 쓴 순서, 못 채운 사람은 채운 칸이 많은 순서입니다.</p>':final&&G.g.start?'<p class="dim" style="margin-top:8px">0을 만든 사람끼리는 다트를 적게 쓴 순서, 못 만든 사람은 남은 점수가 적은 순서입니다.</p>':'');
   var b="";
   if(final){
     b+=G.host===me?'<button class="btn pri" id="mAgain">한 판 더</button>':'<p class="dim" style="flex:1 1 100%">방장이 다시 시작하기를 기다리는 중입니다.</p>';
@@ -293,7 +359,7 @@ function scid(){return String(me).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0
 function humans(g){var n=0;for(var i=0;i<g.P.length;i++)if(!g.P[i].bot)n++;return n;}
 function flatDarts(g,pi){var o=[],r=g.sc[pi].rounds;for(var i=0;i<r.length;i++)for(var j=0;j<r[i].d.length;j++)o.push(r[i].d[j]);return o;}
 function srvSync(){
-  if(!SRV||!G||!G.g||G.solo) return;
+  if(!SRV||!G||!G.g||G.solo||G.g.cr) return;   /* 크리켓은 아직 서버 기록이 없습니다 */
   var g=G.g,mine=myPi(); if(mine<0||humans(g)<2||scid().length<8) return;
   var key=G.code+":"+G.gid,s=sv;
   if(!s||s.key!==key){
@@ -326,7 +392,7 @@ function srvClose(s,n){
 /* 봇하고만 한 판: 로그인한 사람은 결과를 올립니다(적은 포인트, 하루 상한) */
 function srvPractice(){
   if(!SRV||!acct||!G||!G.g||pracFor===G.gid) return;
-  var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length<2) return;
+  var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length<2||g.cr||G.pz) return;
   pracFor=G.gid;
   var lv=3,i,rk=D.ranking(g),r=null;
   for(i=0;i<g.P.length;i++) if(g.P[i].bot) lv=Math.min(lv,g.P[i].bot);
@@ -417,6 +483,7 @@ on("bCopy","click",function(){
 on("hChips","click",function(e){var b=e.target.closest("[data-pi]");if(b){viewPi=+b.dataset.pi;paint();}});
 on("fTurn","click",function(e){if(e.target.id==="bMine"){viewPi=myPi();paint();}});
 on("bRec","click",recOpen);
+on("pzDaily","click",function(){startPuzzle("d",pzDay());});on("pzList","click",pzListOpen);on("rpSkip","click",function(){DV.skipReplay();});
 /* ── 꾸미기: 장착 화면 + 사람마다 자기 꾸미기 보이기 ──
    판에서는 서버에 "장착"으로 저장된 것(가진 것만 저장됨)만 씁니다. 장착 화면 안에서는 사기 전에 입혀 볼 수 있습니다.
    목록의 순서·이름·모양은 아래 CAT, 값·얻는 방법·가졌는지는 서버(items, owned)에서 읽습니다. */
@@ -543,6 +610,7 @@ on("lkAct","click",lookAct);
 $("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();}});
 $("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b)lookPick(b.dataset.k);});
 on("mBody","click",function(e){
+  var z=e.target.closest("[data-pz]");if(z){startPuzzle("c",+z.dataset.pz);return;}
   var b=e.target.closest("[data-tab],[data-per]");if(!b)return;
   if(b.dataset.tab)recTab=b.dataset.tab;else recPer=b.dataset.per;recOpen();
 });
@@ -552,6 +620,8 @@ on("mBtns","click",function(e){
   if(id==="mClose"){sheetOpen=false;$("modal").hidden=true;}
   else if(id==="mAgain"){room.act({t:"again"});}
   else if(id==="mLeave"){leave();}
+  else if(id==="pzNext"){startPuzzle("c",G.pz.i+1);}
+  else if(id==="pzRetry"){startPuzzle(G.pz.k,G.pz.i);}
 });
 function sndNext(){SND.setMode(SND.mode()+1);sndLabel();SND.sfx("click");}
 on("bSnd","click",sndNext);on("bSnd0","click",sndNext);
@@ -560,7 +630,7 @@ setInterval(function(){
   if(!G||G.phase!=="play"||!G.g) return;
   if(ack&&Date.now()-ack.at>3500){ack=null;DV.reset();paint();}
   var t=D.turnOf(G.g,viewPi),el=$("fTimer");
-  if(t<0||!G.dl){el.style.visibility="hidden";return;}
+  if(t<0||!G.dl||G.pz){el.style.visibility="hidden";return;}
   var left=Math.max(0,Math.min(1,(G.dl[viewPi]-Date.now())/TURN_MS));
   el.style.visibility="visible";el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<0.25);
 },200);
