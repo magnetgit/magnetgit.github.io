@@ -309,7 +309,7 @@ function roomReady(g,LM){
     else{tray.material.visible=false;tray.add(grp);}
   });
   room=g.scene;scene.add(room);envOld.forEach(function(q){q.visible=false;});
-  laneMat.lightMap=LM.lane;laneMat.lightMapIntensity=K;laneMat.color.set("#ffffff");laneMat.needsUpdate=true;
+  laneMat.lightMap=LM.lane;laneMat.lightMapIntensity=K*1.3;laneMat.color.set("#ffffff");laneMat.needsUpdate=true;
   scene.fog=null;scene.background.set("#05040b");amb.intensity=.62;
   if(!soft()){
     /* 레인에 비친 모습: 볼링장·핀·공·간판을 위아래로 뒤집어 레인 밑에 둠. 레인을 살짝 비치게 해서 보임 */
@@ -321,13 +321,13 @@ function roomReady(g,LM){
     for(var i=0;i<10;i++){var q=new T.Mesh(pins[i].geometry,pinMatM);mir.add(q);mirPins.push(q);}
     var im=new T.InstancedMesh(NBim.geometry,pinMatM,60);im.instanceMatrix=NBim.instanceMatrix;im.frustumCulled=false;mir.add(im);
     mirBall=new T.Mesh(ball.geometry,ballMatM);mir.add(mirBall);
-    var sg2=new T.Mesh(signMesh.geometry,mm(signMat));sg2.position.copy(signMesh.position);mir.add(sg2);mir.userData.sign=sg2.material;sg2.material.color.set("#6a6a6a");
+    var sg2=new T.Mesh(signMesh.geometry,mm(signMat));sg2.position.copy(signMesh.position);mir.add(sg2);mir.userData.sign=sg2.material;sg2.material.color.set("#242424");   /* 간판이 레인에 또렷이 비치면 화살표·점이 가려져서 흐리게만 */
     scene.add(mir);
-    laneMat.transparent=true;laneMat.opacity=.9;
+    laneMat.transparent=true;laneMat.opacity=.93;
     /* 비스듬히 볼수록(멀리 있는 레인일수록) 더 많이 비침 */
     laneMat.onBeforeCompile=function(sh){
       sh.vertexShader="varying vec3 vWp;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;");
-      sh.fragmentShader="varying vec3 vWp;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nvec3 vd=normalize(cameraPosition-vWp);diffuseColor.a*=mix(1.06,.66,pow(1.-abs(vd.y),3.));");
+      sh.fragmentShader="varying vec3 vWp;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nvec3 vd=normalize(cameraPosition-vWp);diffuseColor.a*=mix(1.06,.74,pow(1.-abs(vd.y),3.));");
     };laneMat.needsUpdate=true;lanes.forEach(function(q){q.renderOrder=-1;});
     /* 공과 핀에 볼링장이 비치게 */
     try{var pm=new T.PMREMGenerator(ren);mir.visible=false;var env=pm.fromScene(scene,0,.1,40).texture;mir.visible=true;pm.dispose();
@@ -472,6 +472,7 @@ var quality=1,tq=null,lobK=0,lobT=0;
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function mPerPx(){return 2*Math.hypot(BASE.z,BASE.y)*Math.tan(FOV*Math.PI/360)/H;}
 function down(e){
+  if(sim&&sim.rp){sim.rp.skip=true;return;}
   if(gear){if(gear.next==null)return;gearEnd();}      /* 덮개가 움직이는 동안 누르면 건너뛰고 바로 던질 수 있음 */
   if(!aim.on||aim.active) return;
   aim.active=true;aim.pid=e.pointerId;aim.x0=e.clientX;aim.b0=aim.x;aim.y0=e.clientY;aim.sm=[{t:performance.now(),x:e.clientX,y:e.clientY,b:aim.x}];aim.lock=null;
@@ -518,12 +519,29 @@ function stroke(sm,now,y){
 function cancel(e){if(aim.active&&e.pointerId===aim.pid)aim.active=false;}
 /* ── 공 굴리기 ── */
 function ev(n,d){if(BV.onEvent)BV.onEvent(n,d);}
+/* 느린 다시 보기: 내가 친 스트라이크를 핀 옆 가까이에서 한 번 천천히. 화면을 누르면 건너뜀. 번쩍임 없음 */
+function rpShow(on){var el=document.getElementById("replay");if(el)el.hidden=!on;}
+function rpPose(t){
+  var R=sim.rec,d=R.data,f0=Math.max(0,Math.min(R.n-1,Math.floor(t*60))),f1=Math.min(R.n-1,f0+1),u=f0===f1?0:clamp(t*60-f0,0,1),o0=f0*P.ST,o1=f1*P.ST,i;
+  ball.position.set(d[o0]+(d[o1]-d[o0])*u,d[o0+1]+(d[o1+1]-d[o0+1])*u,d[o0+2]+(d[o1+2]-d[o0+2])*u);ball.visible=ball.position.z>P.L.back;blob.visible=false;
+  for(i=0;i<10;i++){var a0=o0+3+i*7,a1=o1+3+i*7,q=pins[i];q.position.set(d[a0]+(d[a1]-d[a0])*u,d[a0+1]+(d[a1+1]-d[a0+1])*u,d[a0+2]+(d[a1+2]-d[a0+2])*u);
+    q.quaternion.set(d[a0+3],d[a0+4],d[a0+5],d[a0+6]).slerp(tq.set(d[a1+3],d[a1+4],d[a1+5],d[a1+6]),u);}
+}
 function stepSim(now){
   var dt=Math.max(0,Math.min(.05,(now-lastT)/1000)),s=sim.s,L=P.L,i;
+  if(sim.rp){
+    var rp=sim.rp,k;rp.t+=dt*.38;k=clamp((rp.t-rp.t0)/(rp.t1-rp.t0),0,1);
+    if(rp.skip||k>=1){rpPose(sim.rec.n/60);sim.rp=null;sim.end=now-9000;rpShow(false);setCam();return;}
+    rpPose(rp.t);var e=k*k*(3-2*k),sd=rp.side;
+    cam.position.set(sd*(.46-.16*e),.42+.1*e,-L.len+2.0-.55*e);cam.lookAt(-sd*.04,.2,-L.len-.5);
+    return;
+  }
   if(sim.end){
     var g=(now-sim.end)/1000;
     if(!sim.tidy){sim.tidy=true;ev("done");
       if(sim.after===0){var sk=sim.before===1023;if(look.fx!=="classic"){strikeFx(look.fx,sk);sim.wait=sk?1.8:1.5;}else fx(sk?"strike":"spare",0,.42,-L.len-.1,sk?1.15:.95,.8,1050);if(sk&&look.fx==="classic")fx("confetti",0,.55,-L.len,1.5,.75,1050);}}
+    if(g>(sim.wait||(sim.after===0?1.05:.5))&&!sim.rpDone&&BV.slowmo&&sim.mine&&sim.before===1023&&sim.after===0&&sim.hitT!=null&&sim.rec&&sim.rec.data){
+      sim.rpDone=true;sim.rp={t:sim.hitT-.22,t0:sim.hitT-.22,t1:Math.min(sim.rec.n/60,sim.hitT+1.15),side:ball.position.x>0?-1:1,skip:false};clearFx();rpShow(true);return;}
     if(g>(sim.wait||(sim.after===0?1.05:.5))){var cb=sim.cb,res=sim.after,same=res===sim.before;sim=null;
       for(i=0;i<10;i++) pins[i].visible=pins[i].visible&&pins[i].position.y>L.pitY-.1;
       mask=res;gearStart(res,same);if(cb)cb(res);}
@@ -555,7 +573,7 @@ function stepSim(now){
       q.quaternion.set(d[a0+3],d[a0+4],d[a0+5],d[a0+6]).slerp(tq.set(d[a1+3],d[a1+4],d[a1+5],d[a1+6]),u);
       mv=Math.abs(q.position.x-P.SPOT[i].x)+Math.abs(q.position.z-P.SPOT[i].z)>.012;}
     else{P.pose(b,pins[i].position);pins[i].quaternion.copy(b.quaternion);mv=b.velocity.lengthSquared()>.4;}
-    if(!sim.hit&&mv){sim.hit=true;fx("dust-4",bx,.16,bz+.1,.55,.5,600,4);ev("hit",pl);}}
+    if(!sim.hit&&mv){sim.hit=true;if(pl)sim.hitT=sim.pt;fx("dust-4",bx,.16,bz+.1,.55,.5,600,4);ev("hit",pl);}}
   camK=clamp(-bz/(BASE.z-END.z+.2),camK,1);setCam();
   if(s.phase==="done"){sim.end=now;if(sim.after==null)sim.after=pl?R.up:P.standing(s)&sim.before;
     if(sim.n>40&&sim.slow/sim.n>.15&&quality>.55){quality-=.2;layout();}}   /* 느린 기기: 그림 선명도를 조금 낮춰 부드럽게 */
@@ -577,7 +595,7 @@ function frame(now){
   if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);render();BV.frames++;}
 }
 var BV={
-  frames:0,inset:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
+  frames:0,inset:false,slowmo:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
@@ -600,14 +618,14 @@ var BV={
     if(!ren){if(cb)cb();return;}
     if(gear){gear=null;bar.visible=tray.visible=false;}
     drop=0;aim.active=false;place(before);aim.x=in_.x;restBall();
-    var s=P.make(before);P.throwBall(s,in_);sim={s:s,acc:0,before:before,after:after,cb:cb,pz:0,rec:null,pt:null,own:false,n:0,slow:0};lastT=performance.now();ev("throw");
+    var s=P.make(before);P.throwBall(s,in_);sim={mine:after==null,s:s,acc:0,before:before,after:after,cb:cb,pz:0,rec:null,pt:null,own:false,n:0,slow:0};lastT=performance.now();ev("throw");
     var me=sim;P.ask(in_,before,true).then(function(r){if(sim===me)me.rec=r;},function(){});
   },
   files:function(){var o={};for(var k in FT)o[k]=!!FT[k].tex;return o;},
   /* 옆 레인 보여 주기. list[칸] = {key, up 지금 서 있는 핀, before, inp, fresh(방금 친 공이면 굴려 보여 줌), color} 칸은 1,-1,2,-2,3,-3 */
   lanes:function(list){if(!ren)return;[1,-1,2,-2,3,-3].forEach(function(off){nbSet(off,list&&list[off]);});for(var k in NB)if(NB[k].a)nbAny=true;},
-  stop:function(){sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
-  reset:function(){if(!ren)return;sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
+  stop:function(){rpShow(false);sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
+  reset:function(){if(!ren)return;rpShow(false);sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
   setLook:function(l,col){
     var n={ball:BALLS[l&&l.ball]?l.ball:"classic",lane:LANES[l&&l.lane]?l.lane:"classic",pin:PINS[l&&l.pin]?l.pin:"classic",fx:l&&l.fx in FXS?l.fx:"classic",sign:l&&window.BSIGN&&BSIGN.has(l.sign)?l.sign:"classic"};
     if(ren)setSign(n.sign);
