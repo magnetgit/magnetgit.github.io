@@ -169,7 +169,7 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");if(id!=="play")document.body.classList.remove("replay");}
 function myPi(){return G&&G.g?pIndex(G.g,me):-1;}
 function resetView(){vg=null;ack=null;aimKey=ballKey="";hudG=null;spinOff();PV.stop();PV.aimOff();PV.setPower(0);}
 function idleTable(){if(PV.ready()){PV.setTable("pool");PV.setBalls(PH.rack("8",function(){return .5;}));}}
