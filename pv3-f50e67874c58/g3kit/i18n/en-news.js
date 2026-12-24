@@ -1,5 +1,7 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"요트 다이스·원카드: 기록과 순위를 더 공정하게 남겨요. 요트는 서버가 주사위를 굴리고, 원카드 대전은 함께한 사람들의 결과가 맞아야 기록돼요.":"Yacht Dice · One Card: records and rankings are now fairer. In Yacht the server rolls the dice, and One Card matches are saved only when the players' results agree.",
+"로그인 아이디가 다른 사람에게 보이지 않아요. 별명은 아이디와 다르게 정해 주세요.":"Your login ID is no longer visible to others. Please choose a nickname different from your ID.",
 "다트: 크리켓 판도 순위와 전적에 남아요. 사람끼리 한 판은 순위에, 봇전은 내 전적에 들어가요.":"Darts: Cricket games now count. Games between people go to the rankings, and bot games to your history.",
 "에어하키: 연습 · 도전이 생겼어요. 모두에게 같은 배치가 나오는 오늘의 문제, 1분 골 넣기, 막기 연습을 혼자 할 수 있어요.":"Air Hockey: Practice · Challenge is here. Play the daily puzzle (same layout for everyone), 1-minute scoring and save practice on your own.",
 "에어하키: 오락실을 새로 지었어요. 오락기와 뽑기 기계가 늘어선 방에 새 탁자, 말렛, 퍽이 놓였고, 빠른 퍽 뒤에는 옅은 꼬리가 남아요.":"Air Hockey: a brand-new arcade room lined with game cabinets and claw machines, plus a new table, mallets and puck. Fast pucks leave a faint trail.",
@@ -142,7 +144,8 @@ G3I18N.add({
 "털뭉치 보더즈: 조합 기술이 커맨드 입력으로 바뀌었어요. PC는 C를 누른 채 방향키를 순서대로, 휴대폰은 조합 단추를 누른 채 순서대로 긋고 떼면 나와요. 순서는 기술표에 있어요. 휴대폰 그랩 단추는 하나로 합쳐져서, 누른 채 밀어 고릅니다.":"Fluffball Boarders: combo tricks now use command inputs. On PC hold C and press the arrow keys in order; on phones hold the Combo button, swipe in order and let go. The orders are in the trick table. The phone grab buttons are now one button: hold it and slide to pick.",
 "털뭉치 보더즈: 도착 소리가 시상식에서 한 번 더 나오던 것을 고치고, 시상식에는 새 팡파르를 넣었어요.":"Fluffball Boarders: the finish jingle no longer plays a second time at the podium, which now has its own new fanfare.",
 "털뭉치 보더즈: 경기가 끝나면 끝 음악이 한 곡만 나와요. 1등이면 신나는 시상 음악, 그 밖에는 편안한 음악이 새로 들어갔어요.":"Fluffball Boarders: only one piece of music plays after a race now. First place gets a lively podium tune, and everyone else a relaxed one.",
-"볼링(시험판): 볼링장을 새로 지었어요. 레인에 핀과 공이 비치고 쉬는 자리도 생겼어요. 레인 기름 고르기, 스트라이크 느린 다시 보기, 남은 핀 연습과 오늘의 문제가 들어갔어요.":"Bowling (preview): the alley was rebuilt. Pins and the ball reflect on the lane and there is a lounge area. Added lane oil choice, slow-motion strike replay, spare practice and a daily challenge.",
+"볼링(시험판): 볼링장을 새로 지었어요. 레인에 핀과 공이 비치고 쉬는 자리도 생겼어요. 레인 기름 고르기, 스트라이크 느린 다시 보기, 남은 핀 연습과 오늘의 문제가 들어갔어요.":"Bowling (preview): the alley was rebuilt. Pins and the ball reflect on the lane and there is a lounge area. Added lane oil choice, slow-motion strike replay, spare practice and a daily challenge."
+,
 "볼링: 볼링장을 새로 지었어요. 레인에 핀과 공이 비치고 쉬는 자리도 생겼어요. 레인 기름 고르기, 스트라이크 느린 다시 보기, 남은 핀 연습과 오늘의 문제가 들어갔어요.":"Bowling: the alley was rebuilt. Pins and the ball reflect on the lane and there is a lounge area. Added lane oil choice, slow-motion strike replay, spare practice and a daily challenge.",
 "탁구(시험판): 체육관을 새로 지었어요. 마루와 매트에 탁구대가 비치고, 바퀴 달린 탁구대와 그물 네트, 고무와 나무가 겹친 라켓이 생겼어요. 심판석 점수판에도 점수가 나와요.":"Table Tennis (preview): the gym was rebuilt. The table reflects on the wood floor and mat, and there is a wheeled table, a mesh net and paddles with layered rubber and wood. The umpire's scoreboard shows the score too.",
 "탁구: 체육관을 새로 지었어요. 마루와 매트에 탁구대가 비치고, 바퀴 달린 탁구대와 그물 네트, 고무와 나무가 겹친 라켓이 생겼어요. 심판석 점수판에도 점수가 나와요.":"Table Tennis: the gym was rebuilt. The table reflects on the wood floor and mat, and there is a wheeled table, a mesh net and paddles with layered rubber and wood. The umpire's scoreboard shows the score too.",

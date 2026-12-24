@@ -1,5 +1,7 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"요트 다이스·원카드: 기록과 순위를 더 공정하게 남겨요. 요트는 서버가 주사위를 굴리고, 원카드 대전은 함께한 사람들의 결과가 맞아야 기록돼요.":"Yacht Dice · One Card: records and rankings are now fairer. In Yacht the server rolls the dice, and One Card matches are saved only when the players' results agree.",
+"로그인 아이디가 다른 사람에게 보이지 않아요. 별명은 아이디와 다르게 정해 주세요.":"Your login ID is no longer visible to others. Please choose a nickname different from your ID.",
 "다트: 크리켓 판도 순위와 전적에 남아요. 사람끼리 한 판은 순위에, 봇전은 내 전적에 들어가요.":"Darts: Cricket games now count. Games between people go to the rankings, and bot games to your history.",
 "에어하키: 연습 · 도전이 생겼어요. 모두에게 같은 배치가 나오는 오늘의 문제, 1분 골 넣기, 막기 연습을 혼자 할 수 있어요.":"Air Hockey: Practice · Challenge is here. Play the daily puzzle (same layout for everyone), 1-minute scoring and save practice on your own.",
 "골프: 퍼터를 잡으면 그린 기울기가 흐르는 화살표로 보여요. 봇 없이 혼자 치는 연습과, 날마다 모두에게 같은 홀이 나오는 오늘의 문제가 생겼어요.":"Golf: with a putter, flowing arrows now show the slope of the green. Added solo practice with no bots, and a daily challenge with the same hole for everyone each day.",

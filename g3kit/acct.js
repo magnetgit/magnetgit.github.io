@@ -115,6 +115,7 @@ function go(sign){
   busy=true;msg.textContent=sign?"가입하는 중…":"로그인하는 중…";
   var nkI=document.getElementById("g3aNk"),nick=nkI?nkI.value.replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,12):(o.nick?String(o.nick()||"").slice(0,12):"");
   if(sign&&!nick){busy=false;msg.textContent="별명을 적어 주세요. 가입하면 이 별명으로 보여요.";if(nkI)nkI.focus();return;}
+  if(sign&&nick.toLowerCase()===id){busy=false;msg.textContent="별명은 아이디와 다르게 정해 주세요. 별명은 모두에게 보여요.";if(nkI)nkI.focus();return;}
   N.sb().then(function(c){
     if(!sign) return c.auth.signInWithPassword({email:id+MAIL,password:pw});
     return Promise.all([rpc("nick_taken",{n:id}).then(null,function(){return false;}),nick?rpc("nick_taken",{n:nick}).then(null,function(){return false;}):false]).then(function(t){
@@ -403,9 +404,15 @@ function load(){
       rpc("is_admin").then(function(d){me.admin=d===true;if(me.admin)return admCount();},function(){}),
       N.sb().then(function(c){return c.from("profiles").select("tts_voice").eq("id",a.uid).single();}).then(function(r){var v=r&&r.data&&r.data.tts_voice;if(v&&TTSV[v])lsSet("yd-ttsv",v);},function(){}),
       rpc("quests").then(function(d){me.qleft=d&&Array.isArray(d.list)?d.list.filter(function(q){return !q.claimed&&(+q.cur||0)>=q.goal;}).length:0;},function(){})
-    ]).then(paint);
+    ]).then(paint).then(nickWarn);
     attend();
   });
+}
+/* 별명이 로그인 아이디와 같은 사람에게 한 번만 알림(별명은 모두에게 보이므로) */
+function nickWarn(){
+  if(!acc||!me.username||String(acc.name||"").toLowerCase()!==String(me.username).toLowerCase()) return;
+  var k="g3a-nkid-"+acc.uid;try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){return;}
+  setTimeout(function(){say("별명이 로그인 아이디와 같아요. 마이페이지에서 별명을 바꾸는 것을 추천해요.");},2500);
 }
 var attKey=null;
 function attend(){
@@ -809,6 +816,7 @@ function nickEdit(b){
     var v=inp.value.replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,10);
     if(!v){m.textContent="별명을 적어 주세요.";return;}
     if(v===acc.name){m.textContent="지금 별명과 같아요.";return;}
+    if(me.username&&v.toLowerCase()===String(me.username).toLowerCase()){m.textContent="별명은 아이디와 다르게 정해 주세요. 별명은 모두에게 보여요.";return;}
     var r=N.cur;if(r&&!r.closed&&r.G){m.textContent="방에서 나간 뒤에 바꿀 수 있어요.";return;}
     btn.disabled=true;m.textContent="확인하는 중…";
     rpc("nick_taken",{n:v}).then(function(t){
