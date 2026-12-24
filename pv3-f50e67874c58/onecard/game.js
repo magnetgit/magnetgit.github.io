@@ -296,7 +296,7 @@ function onState(){
     if(G.host===me&&E&&E.gid===G.gid){myHand=(E.hands[me]||[]).slice();myGid=G.gid;}
     else if(!needMe&&G.hx&&G.hx[me]&&G.hk&&SEAL.has(G.hk)){var t=SEAL.open(G.hk,G.gid+":"+G.s.seq,G.hx[me]);if(t!==null){myHand=t?t.split(","):[];myGid=G.gid;}}
     else if(G.s.out&&G.s.out[me]&&myGid===G.gid) myHand=[];
-    saveHand();
+    saveHand();takeSeat();
   }
   paint();
 }
@@ -479,35 +479,45 @@ function recNote(){
   if(!SRV) return N.NS==="share"?"친구용 시험판이라 기록이 남지 않아요.":"";
   if(!acct) return "로그인하면 기록이 남아요.";
   var s=recSt[G.gid];
-  return s==="ok"?(humansIn()===1?"봇전 기록을 남겼어요. 나만 볼 수 있고 순위에는 들어가지 않아요.":"대전 기록을 보냈어요. 다른 사람도 같은 결과를 보내면 순위에 들어가요."):s==="saving"?"기록하는 중…":s==="fast"?"너무 빨리 끝난 판이라 기록하지 않았어요.":s==="solo"?"로그인한 사람이 둘 이상인 판만 대전 기록에 들어가요.":s==="fail"?"기록하지 못했어요. 인터넷을 확인해 주세요.":"";
+  return s==="ok"?(humansIn()===1?"봇전 기록을 남겼어요. 나만 볼 수 있고 순위에는 들어가지 않아요.":"대전 기록을 남겼어요."):s==="saving"?"기록하는 중…":s==="fast"?"너무 빨리 끝난 판이라 기록하지 않았어요.":s==="diff"?"다른 사람이 보낸 결과와 달라 기록하지 않았어요.":s==="solo"?"로그인한 사람이 둘 이상인 판만 대전 기록에 들어가요.":s==="fail"?"기록하지 못했어요. 인터넷을 확인해 주세요.":"";
 }
 function humansIn(){return (G.fin||[]).filter(function(f){return !f.bot;}).length;}
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
 function setRec(k,v){recSt[k]=v;var el=$("recNote");if(el)el.textContent=recNote();}
+/* 내 자리 잡기: 판이 시작되면 내 계정으로 서버에 알림. 자리를 잡은 사람만 기록이 남음(_sql/security/g3-38…) */
+var seatAt={};
+function seatKey(){return "g3-"+(G.solo?"x":G.code||"x")+"-"+G.gid;}
+function takeSeat(){
+  if(!SRV||!acct||tut||!G||G.phase!=="play"||!pl(me)) return;
+  var k=seatKey();if(seatAt[k]&&(seatAt[k]===true||Date.now()-seatAt[k]<5000)) return;
+  seatAt[k]=Date.now();rpc("oc_open",{p_key:k}).then(function(){seatAt[k]=true;},function(){});
+}
 function record(){
   var gid=G.gid,f=G.fin;if(!f||tut||!SRV||!acct||recSt[gid]) return;
   var mine=f.filter(function(x){return x.id===me;})[0];if(!mine) return;
   var key="oc3-rep-"+gid;if(store(key)){recSt[gid]="ok";return;}
   setRec(gid,"saving");
-  var ppl=f.filter(function(x){return !x.bot;}),job;
+  var ppl=f.filter(function(x){return !x.bot;}),res={n:ppl.length,p:{}},sk=seatKey(),waits=[5,10,15,20],n=0;
+  function row(x,r){return {r:r,c:Math.min(60,x.cards),b:x.bust?1:0,f:(x.feats||[]).filter(function(q){return /^oc_[a-z0-9_]{2,20}$/.test(q);})};}
   if(ppl.length===1){
-    var lvs=f.filter(function(x){return x.bot;}).map(function(x){return x.bot;}),lv=Math.max.apply(null,lvs.concat([1]));
-    job=N.sb().then(function(c){return c.from("oc_practice").insert({game_key:"g3:"+gid,level:LVK[lv],bots:Math.max(1,Math.min(3,f.length-1)),rank:mine.rank,cards:Math.min(60,mine.cards)});})
-      .then(function(r){if(r.error&&r.error.code!=="23505")throw r.error;});
-  }else{
-    var rows=[];ppl.forEach(function(x,i){if(uidOk(x.u)&&!rows.some(function(r){return r.subject===x.u;}))rows.push({game_id:"g3-"+(G.code||"x")+"-"+gid,subject:x.u,rank:i+1,players:ppl.length,cards:Math.min(60,x.cards),bankrupt:!!x.bust});});
-    if(rows.length<2){setRec(gid,"solo");claim(mine.feats,false);return;}
-    job=N.sb().then(function(c){return c.from("oc_reports").insert(rows);}).then(function(r){if(r.error&&r.error.code!=="23505")throw r.error;});
+    var lvs=f.filter(function(x){return x.bot;}).map(function(x){return x.bot;});
+    res.lv=LVK[Math.max.apply(null,lvs.concat([1]))];res.bots=Math.max(1,Math.min(3,f.length-1));res.p[acct.uid]=row(mine,mine.rank);
+  }else ppl.forEach(function(x,i){if(uidOk(x.u)&&!res.p[x.u])res.p[x.u]=row(x,i+1);});
+  function go(){
+    return rpc("oc_end",{p_key:sk,p_res:res}).then(function(x){
+      if(x&&x.wait&&n<waits.length) return new Promise(function(r){setTimeout(r,waits[n++]*1000);}).then(go);
+      return x||{};
+    });
   }
-  job.then(function(){store(key,"1");setRec(gid,"ok");claim(mine.feats,ppl.length>1);},
-    function(e){setRec(gid,/too fast/.test(e&&e.message||"")?"fast":"fail");});
+  go().then(function(x){
+    if(x.ok) store(key,"1");
+    setRec(gid,x.ok?"ok":x.why==="few"?"solo":x.why==="mismatch"?"diff":x.err==="fast"?"fast":"fail");
+    if(x.ok||x.why) claim();
+  },function(){setRec(gid,"fail");});
 }
-function claim(feats,again){
-  feats=(feats||[]).filter(function(x){return /^oc_[a-z0-9_]{2,20}$/.test(x);});
-  function go(fs){rpc("claim_achievements",{feats:fs}).then(function(a){if(a&&a.length)say("업적 달성: "+a.map(function(x){return x.name+" (+"+x.points+"P)";}).join(", "),4200);return rpc("claim_level_rewards",{});})
-    .then(function(l){if(l&&l.length)setTimeout(function(){say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},4400);},function(){});}
-  setTimeout(function(){go(feats);},3500);
-  if(again) setTimeout(function(){go([]);},16000);
+function claim(){
+  setTimeout(function(){rpc("claim_achievements",{feats:[]}).then(function(a){if(a&&a.length)say("업적 달성: "+a.map(function(x){return x.name+" (+"+x.points+"P)";}).join(", "),4200);return rpc("claim_level_rewards",{});})
+    .then(function(l){if(l&&l.length)setTimeout(function(){say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},4400);},function(){});},1500);
 }
 
 /* ───── 순위 · 전적 · 업적 ───── */

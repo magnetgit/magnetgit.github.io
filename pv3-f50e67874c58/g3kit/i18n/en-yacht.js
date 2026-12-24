@@ -63,6 +63,8 @@ G3I18N.add({
 "로그인하면 기록과 포인트, 업적이 남아요. 로그인은 라운지 요트 다이스 화면에서 할 수 있어요.":"Log in to keep records, points and achievements. You can log in on the lounge's Yacht Dice screen.",
 "기록했어요.":"Saved.",
 "자리를 비운 사이 자동으로 둔 판이라 기록하지 않았어요.":"This game was played automatically while you were away, so it wasn't saved.",
+"서버와 연결이 끊기거나 자동으로 둔 칸이 있어 기록하지 않았어요.":"Not saved: the server connection dropped or some turns were played automatically.",
+"서버가 답하지 않아 이 판은 기록되지 않아요. 판은 그대로 이어집니다.":"The server isn't responding, so this game won't be saved. You can keep playing.",
 "기록하지 못했어요. (인터넷 문제)":"Couldn't save. (Connection problem)",
 "로그인한 사람이 2명 이상이어야 대전 기록이 남아요.":"Match records need 2 or more logged-in players.",
 "요트 다이스 기록":"Yacht Dice records",
