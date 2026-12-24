@@ -4,6 +4,8 @@
 var D=window.BOWL,PH=window.BPHYS,N=window.G3NET,Q=N.Q,me=N.cid();
 var COLORS=["#ff5d5d","#4da3ff","#ffd24d","#5fd38a","#c58bff","#ff9b4d","#4fd6d6","#ff7fc0"];
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울","봇 바람","봇 솔","봇 누리","봇 가람"];
+var OILN={short:"짧은 기름",mid:"보통 기름",long:"긴 기름"},OILV={short:1,mid:2,long:3},OILD={short:"짧은 기름: 공이 일찍 바닥을 물어 많이 휩니다.",mid:"보통 기름: 지금까지의 레인입니다.",long:"긴 기름: 공이 오래 미끄러져 늦게, 조금만 휩니다."};
+function oilOf(G){return OILV[G&&G.opts&&G.opts.oil]||2;}
 var LVN={1:"쉬움",2:"보통",3:"어려움"}, MODEN={solo:"개인전",team:"팀전"}, TEAMN="ABCD";
 var TURN_MS=+Q.get("turn")||40000, BOT_MS=+Q.get("bot")||6500, NODB=Q.has("nodb");
 var acct=null,room=null,G=null,padFor=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0,SND=window.G3SND;
@@ -48,6 +50,7 @@ function reduce(G,from,a){
     case "opts":
       if(!host||G.phase!=="lobby") return false;
       if(MODEN[a.mode]) G.opts.mode=a.mode;
+      if(OILN[a.oil]) G.opts.oil=a.oil;
       if(typeof a.pub==="boolean") G.pub=a.pub;
       return true;
     case "team":
@@ -74,7 +77,8 @@ function reduce(G,from,a){
       for(i=0;i<G.g.P.length;i++) if(G.g.P[i].id===from) break;
       var ci=D.cardOf(G.g,i); if(ci<0) return false;
       var c=G.g.cards[ci]; if(D.who(c)!==i||a.i!==c.rolls.length) return false;   /* 같은 공이 두 번 오면 무시 */
-      if(!doRoll(G,ci,PH.clampIn(a.in),a.up)) return false;
+      var ain=PH.clampIn(a.in);ain.oil=oilOf(G);
+      if(!doRoll(G,ci,ain,a.up)) return false;
       stamp(G,Date.now()); return true;
     case "again":
       if(!host||G.phase!=="over") return false;
@@ -98,7 +102,7 @@ function tick(G,ctx){
     if(p.bot){
       if(!BV.ready()) continue;
       var b=botAt[ci],key=G.gid+":"+c.rolls.length;
-      if(!b||b.key!==key){var up=D.state(c).up,in_=PH.botInput(up,p.bot,Math.random);
+      if(!b||b.key!==key){var up=D.state(c).up,in_=PH.botInput(up,p.bot,Math.random);in_.oil=oilOf(G);
         var nb=botAt[ci]={key:key,up:up,in:in_,res:null,at:now+(c.rolls.length?BOT_MS:BOT_MS*.4)+Math.random()*BOT_MS*.3};
         /* 봇의 공은 화면과 따로(워커에서) 계산합니다 */
         (function(nb){PH.ask(nb.in,nb.up,false).then(function(r){nb.res=r.up;});})(nb);continue;}
@@ -129,7 +133,7 @@ function paintW(){
   $("rW").innerHTML=[1,2,3,4,5].map(function(w){var on=MYW.indexOf(w)>=0;return '<button data-w="'+w+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><b>'+WT[w].lb+'</b><small>'+WNOTE[w]+'</small></button>';}).join("");
   $("pW").innerHTML=MYW.map(function(w){return '<button data-w="'+w+'" aria-pressed="'+(w===curW)+'"'+(w===curW?' class="on"':'')+'><b>'+WT[w].lb+'</b><small>'+(w===MYW[0]?"센 공":"휘는 공")+'</small></button>';}).join("");
 }
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"solo"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{mode:"solo",oil:"mid"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,team:0}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
@@ -191,9 +195,10 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");BV.inset=id==="play"||id==="look";BV.lobby=id==="home"||id==="room";}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");BV.inset=id==="play"||id==="look";BV.slowmo=id==="play";BV.lobby=id==="home"||id==="room";}
 function myPi(){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===me)return i;return -1;}
 function paint(){
+  if(DR){drillPaint();return;}
   if(!G){if($("look").hidden)show("home");BV.setAim(false);return;}
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.mode,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg){vg=null;BV.reset();}BV.setAim(false);vc=-1;ack=null;return;}
@@ -215,6 +220,10 @@ function paintRoom(){
   $("rHost").hidden=!host;
   $("bBot").disabled=G.players.length>=8;
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
+  var oil=OILN[G.opts.oil]?G.opts.oil:"mid";
+  Array.prototype.forEach.call($("oOil").children,function(b){b.classList.toggle("on",b.dataset.v===oil);});
+  $("oOilD").textContent=(host?"":"레인 기름: ")+OILD[oil];
+  $("rDrill").hidden=!G.solo;if(G.solo)$("rDaily").textContent=dailyNote();
   $("oPubL").hidden=!!G.solo||!host;$("oPub").checked=!!G.pub;
   $("oDesc").textContent=team?"팀전: 팀마다 레인 하나를 씁니다. 팀원이 프레임마다 번갈아 치고 점수는 함께 쌓입니다. 팀 단추를 눌러 팀을 바꾸세요.":"개인전: 10프레임 동안 각자 자기 레인에서 칩니다. 점수가 가장 높은 사람이 이깁니다.";
   var bad=team&&!teamsOk(G);
@@ -263,7 +272,7 @@ function paintPlay(){
   if(ack&&(ack.gid!==G.gid||g.cards[ack.ci].rolls.length>ack.i)) ack=null;
   advance();
   var c=g.cards[vc],t=trunc(c,Math.min(vn,c.rolls.length)),st=D.state(t),w=D.who(c),caught=vn>=c.rolls.length&&!BV.busy();
-  $("hMode").textContent=g.team?"팀전":"개인전";
+  $("hMode").textContent=(g.team?"팀전":"개인전")+(oilOf(G)!==2?" · "+OILN[G.opts.oil]:"");$("hFrames").className="frames";
   $("hChips").innerHTML=g.cards.map(function(k,ci){
     var q=ci===vc?t:k,s=D.state(q);
     return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":(s.f+1)+"/10")+'</small></span></button>';
@@ -308,7 +317,7 @@ function onThrow(in_){
   if(!G||G.phase!=="play"||ack||BV.busy()) return;
   var g=G.g,mine=myPi(),ci=D.cardOf(g,mine),c=g.cards[ci]; if(ci!==vc||D.who(c)!==mine) return;
   if(Date.now()>G.dl[ci]+1500) return;
-  in_.w=curW;in_=PH.clampIn(in_);
+  in_.w=curW;in_.oil=oilOf(G);in_=PH.clampIn(in_);
   var up=D.state(c).up,i=c.rolls.length,gid=G.gid,rm=room;
   ack={ci:ci,i:i,gid:G.gid,at:Date.now()};
   if(Math.abs(in_.spin)>.18) toast((in_.spin>0?"오른쪽":"왼쪽")+(Math.abs(in_.spin)>.6?" 큰 커브":" 커브"),"");
@@ -337,6 +346,69 @@ function openSheet(final){
     b+='<button class="btn ghost" id="mLeave">나가기</button><button class="btn ghost" id="mClose">레인 보기</button>';
   }else b='<button class="btn" id="mClose">닫기</button>';
   $("mBtns").innerHTML=b;$("modal").hidden=false;
+}
+
+/* ───── 연습 · 도전 ─────
+   남은 핀 연습: 자주 남는 핀 배치 10개를 공 하나씩으로 처리해 봅니다(배치는 매번 섞임).
+   오늘의 문제: 날짜(한국 시간)로 정해지는 배치 5개. 모두에게 같습니다. 가장 잘한 결과를 이 기기에 적어 둡니다.
+   방·서버를 쓰지 않고 이 기기에서만 돕니다. 전적·업적에는 들어가지 않습니다. */
+var DR=null;
+var LEAVES=[[6],[9],[4],[2,9],[1,6],[5,9],[3,6],[0,1,3],[2,5,9],[1,3,4],[0,2,5],[4,7],[1,7],[2,8],[3,6,7],[5,8,9],[0,4],[1,2,4]],
+    SPLITS=[[2,9],[1,6],[4,6],[4,9],[3,4],[6,8],[7,9],[3,5]];
+function lmask(a){var m=0;a.forEach(function(i){m|=1<<i;});return m;}
+function lname(m){var a=[];for(var i=0;i<10;i++)if(m>>i&1)a.push(i+1);return a.join("-")+"번 핀";}
+function seeded(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function today(){var d=new Date(Date.now()+9*3600000);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate();}
+function pickN(pool,n,r){var p=pool.slice(),o=[];while(o.length<n&&p.length)o.push(p.splice(Math.floor(r()*p.length),1)[0]);return o;}
+function dailyList(day){var r=seeded(day*7919+13);for(var i=0;i<5;i++)r();return pickN(LEAVES,4,r).concat(pickN(SPLITS,1,r)).map(lmask);}
+function dailyBest(){try{var o=JSON.parse(store("g3b-daily")||"null");return o&&o.d===today()?o:null;}catch(e){return null;}}
+function dailyNote(){var b=dailyBest();return "오늘의 문제는 날마다 바뀌고 모두에게 같습니다. "+(b?"오늘 최고 "+b.best+"/5 ("+b.n+"번 도전)":"오늘은 아직 도전하지 않았습니다.");}
+function drillStart(kind){
+  if(locked()||!BV.ready()) return;
+  if(room){room.leave();room=null;}
+  window.G3CHAT.setRoom(null);stopWatch();G=null;vc=-1;vg=null;ack=null;readyKey="";$("modal").hidden=true;
+  var day=today();
+  DR={kind:kind,day:day,list:kind==="daily"?dailyList(day):pickN(LEAVES.concat(SPLITS.slice(0,3)),10,Math.random).map(lmask),i:0,res:[],shown:-1,busy:false};
+  BV.stop();BV.reset();BV.lanes(null);BV.setLook(SHOP.eq,COLORS[0]);show("play");setTimeout(fitPad,0);paint();
+}
+function drillEnd(){DR=null;$("modal").hidden=true;$("hFrames").className="frames";BV.stop();BV.reset();BV.setAim(false);paint();startWatch();}
+function drillPaint(){
+  var d=DR,n=d.list.length,done=d.i>=n,made=d.res.filter(Boolean).length,m=done?0:d.list[d.i];
+  $("hMode").textContent=d.kind==="daily"?"도전":"연습";
+  $("hChips").innerHTML='<button class="chip me view" style="--c:'+COLORS[0]+'"><span class="n">'+(d.kind==="daily"?"오늘의 문제":"남은 핀 연습")+'</span><span class="s">'+made+'<small>'+Math.min(d.i+1,n)+"/"+n+'</small></span></button>';
+  $("hFrames").className="frames drill";
+  $("hFrames").innerHTML=d.list.map(function(_,i){var r=d.res[i];return '<div class="'+(i===d.i?"now":r===true?"ok":r===false?"no":"")+'"><u>'+(r===true?"○":r===false?"✕":"&nbsp;")+'</u><b>'+(i+1)+'</b></div>';}).join("");
+  pinMon(m);$("pW").hidden=done;$("pW").classList.toggle("off",d.busy);
+  var ft=$("fTurn"),h=done?"끝났습니다":d.busy?"&nbsp;":lname(m)+"을 공 하나로 처리하세요";
+  if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
+  $("fTimer").style.visibility="hidden";
+  if(done) return;
+  if(d.shown!==d.i&&!BV.busy()){d.shown=d.i;BV.ready2(m,(d.kind==="daily"?"오늘의 문제 ":"연습 ")+(d.i+1)+"/"+n);}
+  BV.setAim(!d.busy,drillThrow);
+}
+function drillThrow(in_){
+  var d=DR;if(!d||d.busy||BV.busy()||d.i>=d.list.length) return;
+  in_.w=curW;in_.oil=2;in_=PH.clampIn(in_);
+  var m=d.list[d.i];d.busy=true;BV.setAim(false);
+  BV.play(in_,m,null,function(res){
+    if(DR!==d) return;
+    var ok=res===0;d.res[d.i]=ok;d.i++;d.busy=false;
+    if(ok){toast("처리 성공!","good");SND.sfx("spare");BV.mood("yay");}else toast(D.bits(res)+"핀 남음","bad");
+    if(d.i>=d.list.length) setTimeout(function(){if(DR===d)drillOver();},1100);
+    paint();
+  });
+  paint();
+}
+function drillOver(){
+  var d=DR,n=d.list.length,made=d.res.filter(Boolean).length,note="";
+  if(d.kind==="daily"){
+    var b=dailyBest()||{d:d.day,best:0,n:0};b.n++;var up=made>b.best;b.best=Math.max(b.best,made);store("g3b-daily",JSON.stringify(b));
+    note='<p class="dim">오늘 최고 '+b.best+'/'+n+(up&&b.n>1?" · 기록 갱신":"")+' · '+b.n+'번 도전. 내일 새 문제가 나옵니다.</p>';
+  }
+  $("mTitle").textContent=(d.kind==="daily"?"오늘의 문제 · ":"남은 핀 연습 · ")+made+"/"+n+" 성공";
+  $("mBody").innerHTML='<p>'+d.list.map(function(m,i){return (d.res[i]?"○ ":"✕ ")+lname(m);}).join("<br>")+'</p>'+note;
+  $("mBtns").innerHTML='<button class="btn pri" id="mDrAgain">다시 하기</button><button class="btn ghost" id="mDrEnd">나가기</button>';
+  $("modal").hidden=false;SND.sfx("over");
 }
 
 /* ───── 서버 심판·전적 ─────
@@ -461,12 +533,14 @@ on("bLeave","click",leave);
 on("rW","click",function(e){var b=e.target.closest("[data-w]");if(b)pickW(+b.dataset.w);});
 on("pW","click",function(e){var b=e.target.closest("[data-w]");if(b&&!$("pW").classList.contains("off")&&MYW.indexOf(+b.dataset.w)>=0){curW=+b.dataset.w;SND.sfx("click");paintW();}});
 paintW();
-on("bQuit","click",function(){if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
+on("bQuit","click",function(){if(DR){drillEnd();return;}if(G&&G.phase==="play"&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){room.act({t:"start"});});
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var t=e.target.closest("[data-team]");if(t){room.act({t:"team",id:t.dataset.team});return;}var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
 on("oMode","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",mode:b.dataset.v});});
+on("oOil","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",oil:b.dataset.v});});
+on("bSpare","click",function(){drillStart("spare");});on("bDaily","click",function(){drillStart("daily");});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;
@@ -599,6 +673,8 @@ on("mBody","click",function(e){
 on("bSheet","click",function(){if(G&&G.g)openSheet(G.phase==="over");});
 on("mBtns","click",function(e){
   var id=e.target.id;
+  if(id==="mDrAgain"){var dk=DR?DR.kind:"spare";DR=null;drillStart(dk);return;}
+  if(id==="mDrEnd"){drillEnd();return;}
   if(id==="mClose"){sheetOpen=false;$("modal").hidden=true;}
   else if(id==="mAgain"){room.act({t:"again"});}
   else if(id==="mLeave"){leave();}
@@ -625,7 +701,7 @@ SND.play("bowling");sndLabel();
 var viewReady=BV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
-if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vc:vc,vn:vn,ack:ack,local:local};},srv:function(){return sv;},me:me,stats:stats};
+if(Q.has("debug")) window.__g3={drill:function(){return DR;},state:function(){return G;},room:function(){return room;},view:function(){return {vc:vc,vn:vn,ack:ack,local:local};},srv:function(){return sv;},me:me,stats:stats};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
 else if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
