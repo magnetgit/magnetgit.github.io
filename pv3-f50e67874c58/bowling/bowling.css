@@ -60,3 +60,8 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #pinMon i{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);transition:background .3s}
 #pinMon i.on{background:#f2b63c;border-color:#f2b63c}
 @media (max-height:520px){#pinMon{padding:4px 7px}#pinMon i{width:8px;height:8px}#pinMon div{gap:4px}}
+
+/* 다시 보기 표시, 연습 결과 칸 */
+#replay{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--foot,70px) + 26px);padding:6px 14px;border-radius:999px;background:rgba(10,8,24,.78);border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
+#replay small{font-weight:500;color:var(--dim);margin-left:6px}
+#hFrames.drill div u{font-size:15px}#hFrames.drill .ok u{color:var(--acc)}#hFrames.drill .no u{color:#ff8a80}
