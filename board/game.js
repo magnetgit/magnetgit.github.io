@@ -304,7 +304,7 @@ function events(R){
     else if(k==="skim")note("물수제비!","good");
     else if(k==="wade")note("느려서 물에 빠졌어요","bad");
     else if(k==="back"){if(e[1]==="off")note("길로 돌아가요","");}
-    else if(k==="goal"){SND.sfx("bdgoal");vox("yay",2);}
+    else if(k==="goal"){goalT=Date.now();SND.sfx("bdgoal");vox("yay",2);}
   });
 }
 function buzz(n){if(navigator.vibrate)try{navigator.vibrate(n);}catch(_){}}
@@ -390,7 +390,12 @@ function sndFiles(){var A=window.BDLIST||{},base="../assets/board/",b0=SND.track
 /* 내 동물 목소리: 파일(v-<동물>-<종류>[번호])이 있으면 파일, 없으면 합성 소리. 너무 잦지 않게 */
 var voxT=0;
 function vox(kind,n){var now=Date.now();if(now-voxT<500)return;voxT=now;var ch=myLook().ch,f="v-"+ch+"-"+kind+(n?1+Math.floor(Math.random()*n):"");if(SND.files&&SND.files()["sfx:"+f]==="ok")SND.sfx(f);else SND.sfx("bdv-"+ch+"-"+kind);}
-function bgmFor(){var k=G&&G.g&&G.phase!=="lobby"&&G.phase!=="over"&&SND.tracks["board-"+MP.D[G.g.map].th]?"board-"+MP.D[G.g.map].th:"board";if(k!==bgmNow){bgmNow=k;SND.play(k);}}
+/* 경기가 끝나면 달리던 곡을 이어 두었다가 시상대와 함께 끝 음악 한 곡만 틂(1등 win, 그 밖 result). 골인 소리가 다 난 뒤에 시작 */
+var endM="",goalT=0;
+function endMusic(){var g=G&&G.g,id=G&&G.gid;if(!g)return;setTimeout(function(){if(G&&G.phase==="over"&&G.gid===id){endM=id;bgmFor();}},Math.max(0,goalT+2050-Date.now()));}
+function endPre(){var t=SND.tracks[endKey()];if(t&&t.file&&SND.mode()<1)fetch(t.file).catch(function(){});}   /* 결과가 나온 순간 미리 받아 둠 */
+function endKey(){var mi=myPi(),g=G.g,w=mi>=0&&g.rk&&g.P[mi].fin&&g.rk.rk[mi]===1,k=w?"board-win":"board-result";return SND.tracks[k]?k:"board";}
+function bgmFor(){if(G&&G.g&&G.phase==="over"){if(endM!==G.gid)return;var e=endKey();if(e!==bgmNow){bgmNow=e;SND.play(e);}return;}var k=G&&G.g&&G.phase!=="lobby"&&G.phase!=="over"&&SND.tracks["board-"+MP.D[G.g.map].th]?"board-"+MP.D[G.g.map].th:"board";if(k!==bgmNow){bgmNow=k;SND.play(k);}}
 function paint(){
   bgmFor();
   if(!G){if($("look").hidden&&$("pickS").hidden)show("home");wantMap(solo.map);return;}
@@ -400,7 +405,7 @@ function paint(){
   closePick(1);wantMap(G.g.map);show("play");ensureMine();if(!(G.phase==="over"&&BDV.podOn()))BDV.play(frame);$("play").classList.toggle("pod",G.phase==="over"&&BDV.podOn());
   $("hMode").textContent=cnm(G.g.map)+" · "+MDN[G.g.md];
   if(G.voted&&votedFor!==G.gid&&G.phase==="play"){votedFor=G.gid;toast((G.voted.none?"무작위로 고른 산: ":G.voted.tie?"동률! 무작위로 고른 산: ":"투표 결과: ")+cnm(G.g.map),"good");}
-  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;winCheck();setTimeout(function(){if(G&&G.phase==="over"&&BDV.ready(G.g.map))podShow();},1300);setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},6200);SND.sfx("over");}
+  if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;winCheck();setTimeout(function(){if(!G||G.phase!=="over")return;endMusic();if(BDV.ready(G.g.map))podShow();},1300);setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},6200);endPre();}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
 function face(l,c){var a=BDR.CH[l.ch];return '<span class="fc" style="background:'+a.c+';border-color:'+(c||"#fff")+'">'+a.k.slice(-2,-1)+a.k.slice(-1)+'</span>';}
@@ -562,13 +567,13 @@ function pickLock(){return PK&&PK.kind==="map"&&PK.from!=="room"&&!isOpen(PK.sel
 function podShow(){   /* 시상식: 순위대로 단상에. 같은 등수가 둘이면 옆으로 살짝 비켜 세움 */
   var g=G.g,rk=g.rk,mi=myPi(),seen={};if(!rk)return;$("modal").hidden=true;
   BDV.podium(g.P.map(function(p,i){var r=p.fin?rk.rk[i]:Math.max(4,rk.rk[i]),d=seen[r]||0;seen[r]=d+1;return {ch:p.lk.ch,o:p.lk,vm:p.lk.win||"cheer",rk:r,dup:d,fin:!!p.fin,name:p.name,me:i===mi};}));
-  SND.sfx("bdpodium");$("play").classList.add("pod");
+  $("play").classList.add("pod");
 }
 function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 다음 코스가 열림 */
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var ul0=showUl(),nw=winSave(g.map),ul1=showUl()&~ul0;if(ul1)setTimeout(function(){toast("새 기술이 열렸어요: "+BD.COMBO.filter(function(c,i){return c&&c.need&&(ul1>>(i-13)&1);}).map(function(c){return c.n;}).join(", ")+" (기술표에서 확인)","good");},nw.length?6200:2600);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd71-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd73-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
