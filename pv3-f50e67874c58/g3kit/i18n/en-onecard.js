@@ -1,5 +1,7 @@
 /* 영어 사전: onecard. "한국어":"영어" 한 줄에 하나. 쓰는 법은 _handoff/i18n.md */
 G3I18N.add({
+"대전 기록을 남겼어요.":"Match saved.",
+"다른 사람이 보낸 결과와 달라 기록하지 않았어요.":"Not saved: other players sent a different result.",
 "스페이드":"Spades",
 "다이아":"Diamonds",
 "클로버":"Clubs",

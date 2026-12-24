@@ -1,6 +1,6 @@
 /* 요트 다이스 3D: 방 규칙(방장 쪽)과 화면 연결. 놀이 규칙은 engine.js, 3D 는 view.js.
-   기록·포인트·업적·꾸미기는 라운지 요트 다이스와 같은 서버 표와 기능을 그대로 씁니다(새 서버 기능 없음):
-   봇전·혼자 = practice, 대전 = reports(로그인한 사람 2명 이상, 모두가 같은 결과를 올려야 인정), 업적 = game_stats + claim_achievements,
+   기록이 남는 판은 서버가 내 주사위를 굴리고 점수를 계산해 직접 기록합니다(judge.js). 화면은 점수를 보내지 않습니다.
+   남는 표는 라운지 요트 다이스와 같습니다: 봇전·혼자 = practice, 대전 = reports(로그인한 사람 2명 이상), 업적 = game_stats + claim_achievements,
    꾸미기 = items(kind dice/felt) · owned · buy_item · equip_item · looks_of. 그래서 원래 요트 다이스에서 산 주사위·펠트, 포인트, 업적이 그대로 이어집니다. */
 (function(){
 "use strict";
@@ -29,7 +29,9 @@ function d6(){try{var b=new Uint32Array(1);do{crypto.getRandomValues(b);}while(b
 function seatOf(G,id){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===id)return i;return -1;}
 function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
 function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0,away:[]};}
-function doRoll(g,s,keep){var n=keep?keep.filter(function(x){return !x;}).length:5;if(g.B[s].r===0)n=5;var v=[];for(var i=0;i<n;i++)v.push(d6());return Y.roll(g,s,keep,v);}
+/* d: 서버가 굴린 눈 5개(judge.js). 없으면 여기서 굴림(봇·손님 혼자·기록하지 않는 판) */
+function dOk(d){return Array.isArray(d)&&d.length===5&&d.every(function(v){return v>=1&&v<=6&&v===Math.floor(v);});}
+function doRoll(g,s,keep,d){if(dOk(d))return Y.roll(g,s,keep,g.B[s].r===0?d:d.filter(function(v,i){return !(keep&&keep[i]);}));var n=keep?keep.filter(function(x){return !x;}).length:5;if(g.B[s].r===0)n=5;var v=[];for(var i=0;i<n;i++)v.push(d6());return Y.roll(g,s,keep,v);}
 function reduce(G,from,a){
   var host=from===G.host,i,g=G.g;
   switch(a.t){
@@ -81,7 +83,7 @@ function reduce(G,from,a){
         b.sh=1; return true;
       }
       if(a.t==="unshake"){if(!b.sh) return false; b.sh=0; return true;}
-      if(a.t==="roll"){if(!b.sh||!doRoll(g,i,a.keep)) return false; b.sh=0;}
+      if(a.t==="roll"){if(!b.sh||!doRoll(g,i,a.keep,byHost?null:a.d)) return false; b.sh=0;}
       else if(b.sh) return false;
       else if(a.t==="hold"){if(!Y.hold(g,i,a.h)) return false;}
       else if(!Y.score(g,i,a.c)) return false;
@@ -212,7 +214,7 @@ function paint(){
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;viewSeat=-1;return;}
   if($("play").hidden)show("play");
-  fetchLooks();
+  fetchLooks();judge();
   paintPlay();
 }
 function paintRoom(){
@@ -369,12 +371,31 @@ function mainBtn(){
   var vs=YV.state(),cur=vs.cur||b;
   if(cur.sh){
     if(vs.mode!=="shake")return;
-    if(YV.throwLocal()){SND.sfx("ypour");myAct({t:"roll",keep:b.r===0?[0,0,0,0,0]:cur.h.slice()});}
+    if(YV.throwLocal()){SND.sfx("ypour");rollAct(b,b.r===0?[0,0,0,0,0]:cur.h.slice());}
     return;
   }
   if(b.r>=3)return;
   if(b.r>0&&cur.h.every(Boolean)){say("모두 고정하면 굴릴 수 없어요. 칸을 골라 적으세요.");return;}
   if(YV.shakeLocal()){localAt=Date.now();myAct({t:"shake"});}
+}
+/* 서버가 굴린 내 점수판(기록이 남는 판만). 손님은 여럿이 하는 방에서만: 등수를 매길 때 함께 셈 */
+var jd=null;
+function judge(){
+  if(!REC||!G||G.tut||(G.solo&&!acct)||myPi()<0) return null;
+  if((!jd||jd.gid!==G.gid)&&G.phase==="play"){jd=YJUDGE.make({rpc:rpc,key:(G.solo?"SOLO":G.code)+":"+G.gid,cid:me});jd.gid=G.gid;}
+  return jd&&jd.gid===G.gid?jd:null;
+}
+function rollAct(b,keep){
+  var J=judge(),gid=G.gid,n=b.n,k=b.k;
+  if(!J||!J.live){myAct({t:"roll",keep:keep});return;}
+  sent={key:n+":"+k,at:Date.now()};paint();
+  J.roll(k,b.r,keep).then(function(x){
+    if(!G||G.gid!==gid||G.phase!=="play") return;
+    var s=myPi(),nb=s>=0&&G.g.B[s];sent=null;
+    if(!nb||nb.n!==n||nb.k!==k){J.live=false;paint();return;}   /* 기다리는 사이 자동으로 둔 판 */
+    if(!x) say("서버가 답하지 않아 이 판은 기록되지 않아요. 판은 그대로 이어집니다.");
+    myAct(x?{t:"roll",keep:x.h,d:x.d}:{t:"roll",keep:keep});
+  });
 }
 function cancelNow(){
   var s=myPi();if(s<0||viewSeat!==s||!G||sent)return;
@@ -394,7 +415,7 @@ function scoreNow(c){
   if(b.r<1||b.sc[c]!==null||YV.busy()||(YV.state().cur||{}).sh)return;
   var p=Y.calc((YV.state().cur||b).d,c);
   if(p===0&&armZero!==c){armZero=c;say(Y.CATS[c][0]+"에 0점을 적을까요? 한 번 더 누르면 적습니다.");return;}
-  armZero=-1;myAct({t:"score",c:c});
+  armZero=-1;var J=judge();if(J&&J.live)J.pick(b.k,c,b.d);myAct({t:"score",c:c});
 }
 var armZero=-1;
 function sheetHTML(){
@@ -428,7 +449,7 @@ function recNote(){
   var k=G.gid,st=recSt[k];
   if(!REC) return N.NS==="share"?"시험판이라 기록·포인트가 남지 않아요.":"";
   if(!acct) return "로그인하면 기록과 포인트, 업적이 남아요. 로그인은 라운지 요트 다이스 화면에서 할 수 있어요.";
-  return st==="ok"?"기록했어요.":st==="saving"?"기록하는 중…":st==="away"?"자리를 비운 사이 자동으로 둔 판이라 기록하지 않았어요.":st==="fast"?"너무 빨리 끝난 판이라 기록하지 않았어요.":st==="fail"?"기록하지 못했어요. (인터넷 문제)":st==="solo"?"로그인한 사람이 2명 이상이어야 대전 기록이 남아요.":"";
+  return st==="ok"?"기록했어요.":st==="saving"?"기록하는 중…":st==="away"?"자리를 비운 사이 자동으로 둔 판이라 기록하지 않았어요.":st==="fast"?"너무 빨리 끝난 판이라 기록하지 않았어요.":st==="off"?"서버와 연결이 끊기거나 자동으로 둔 칸이 있어 기록하지 않았어요.":st==="fail"?"기록하지 못했어요. (인터넷 문제)":st==="solo"?"로그인한 사람이 2명 이상이어야 대전 기록이 남아요.":"";
 }
 function setRec(k,v){recSt[k]=v;var el=$("recNote");if(el&&G&&G.gid===k)el.textContent=recNote();}
 function record(){
@@ -437,41 +458,19 @@ function record(){
   var f=G.final.filter(function(x){return x.s===s;})[0];if(!f) return;
   if(f.away){setRec(gid,"away");return;}
   var once="y3-rec-"+recKey()+":"+gid;if(store(once)){setRec(gid,"ok");return;}
-  var b=g.B[s],hum=g.P.map(function(p,i){return i;}).filter(function(i){return !g.P[i].bot;}),bots=g.P.map(function(p,i){return i;}).filter(function(i){return g.P[i].bot;});
-  var tt=Y.totals(b.sc).total,job=null;
+  var J=judge();if(!J||!J.live){setRec(gid,"off");return;}
+  var hum=g.P.filter(function(p){return !p.bot;}).length,bots=[];g.P.forEach(function(p,i){if(p.bot)bots.push({lv:p.bot,t:Y.totals(g.B[i].sc).total});});
+  var mx=function(k){return Math.max.apply(null,bots.map(function(x){return x[k];}));};
   setRec(gid,"saving");
-  if(hum.length===1){
-    var row;
-    if(bots.length){
-      var lv=Math.max.apply(null,bots.map(function(i){return g.P[i].bot;})),top=Math.max.apply(null,bots.map(function(i){return Y.totals(g.B[i].sc).total;}));
-      row={kind:"bot",level:LVK[lv],score:tt,bot_score:top,result:tt>top?"win":tt<top?"lose":"draw",game_key:((G.solo?"ai:":"bots:"+G.code+":")+gid).slice(0,60)};
-    }else row={kind:"solo",score:tt,game_key:("solo:"+(G.solo?"ai":G.code)+":"+gid).slice(0,60)};
-    job=sbq().then(function(c){return c.from("practice").insert(row);}).then(function(r){
-      if(r.error&&r.error.code!=="23505"){setRec(gid,/too fast/.test(r.error.message||"")?"fast":"fail");return false;}
-      store(once,"1");setRec(gid,"ok");return true;
-    },function(){setRec(gid,"fail");return false;});
-  }else{
-    /* 사람끼리: 사람 등수만으로(봇은 빼고), 로그인한 사람마다 한 줄. 같은 판을 두 사람 이상이 올려야 서버가 인정 */
-    var list=G.final.filter(function(x){return !g.P[x.s].bot;}).map(function(x){return {s:x.s,t:x.t,u:x.u};}).sort(function(a,c){return c.t-a.t;});
-    list.forEach(function(x,i){x.rank=i&&list[i-1].t===x.t?list[i-1].rank:i+1;});
-    var gkey=(G.code+":"+gid).slice(0,60),rows=[];
-    list.forEach(function(x){if(x.u&&!rows.some(function(r){return r.subject===x.u;}))rows.push({game_id:gkey,subject:x.u,rank:x.rank,score:x.t,players:list.length});});
-    if(rows.length<2||f.u!==acct.uid){setRec(gid,"solo");job=Promise.resolve(true);}
-    else job=sbq().then(function(c){return c.from("reports").insert(rows);}).then(function(r){
-      if(r.error&&r.error.code!=="23505"){setRec(gid,"fail");return false;}
-      store(once,"1");setRec(gid,"ok");return true;
-    },function(){setRec(gid,"fail");return false;});
-  }
-  /* 업적: 판 기록(game_stats) 뒤에 조건을 서버에 알림 */
-  var mode=hum.length>1?"online":bots.length?"bot":"solo",feats=Y.feats(b);
-  sbq().then(function(c){return c.from("game_stats").insert({game_key:((G.solo?"ai":G.code)+":"+gid).slice(0,60),mode:mode,score:Math.min(330,tt),yachts:Math.min(12,Y.yachts(b)),bonus:Y.totals(b.sc).bonus>0});}).then(function(){},function(){});
-  job.then(function(){
-    setTimeout(function(){claimAch(feats);},3500);
-    if(mode==="online") setTimeout(function(){claimAch([]);},16000);
+  /* 내 점수·등수·업적 조건은 서버가 가진 점수판으로 매김. 여기서는 사람 수와 봇 결과만 알림 */
+  J.end({p_hum:hum,p_bots:bots.length,p_level:bots.length?LVK[mx("lv")]:null,p_bot:bots.length?mx("t"):null}).then(function(r){
+    setRec(gid,r==="few"?"solo":r);
+    if(r==="ok") store(once,"1");
+    if(r==="ok"||r==="few") setTimeout(claimAch,1500);
   });
 }
-function claimAch(feats){
-  rpc("claim_achievements",{feats:feats}).then(function(a){
+function claimAch(){
+  rpc("claim_achievements",{feats:[]}).then(function(a){
     if(Array.isArray(a)&&a.length){say("업적 달성: "+a.map(function(x){return x.name+" (+"+x.points+"P)";}).join(", "));SND.sfx("ybonus");}
     return rpc("claim_level_rewards",{});
   }).then(function(l){if(l&&l.length) setTimeout(function(){say("레벨 보상: "+l.map(function(x){return x.name;}).join(", "));},3000);},function(){});
