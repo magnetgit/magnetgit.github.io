@@ -222,7 +222,7 @@ function paintRoom(){
   Array.prototype.forEach.call($("oMode").children,function(b){b.classList.toggle("on",b.dataset.v===G.opts.mode);});
   var oil=OILN[G.opts.oil]?G.opts.oil:"mid";
   Array.prototype.forEach.call($("oOil").children,function(b){b.classList.toggle("on",b.dataset.v===oil);});
-  $("oOilD").textContent=(host?"":"레인 기름: ")+OILD[oil];
+  $("oOilD").textContent=OILD[oil];
   $("rDrill").hidden=!G.solo;if(G.solo)$("rDaily").textContent=dailyNote();
   $("oPubL").hidden=!!G.solo||!host;$("oPub").checked=!!G.pub;
   $("oDesc").textContent=team?"팀전: 팀마다 레인 하나를 씁니다. 팀원이 프레임마다 번갈아 치고 점수는 함께 쌓입니다. 팀 단추를 눌러 팀을 바꾸세요.":"개인전: 10프레임 동안 각자 자기 레인에서 칩니다. 점수가 가장 높은 사람이 이깁니다.";
@@ -379,7 +379,7 @@ function drillPaint(){
   $("hFrames").className="frames drill";
   $("hFrames").innerHTML=d.list.map(function(_,i){var r=d.res[i];return '<div class="'+(i===d.i?"now":r===true?"ok":r===false?"no":"")+'"><u>'+(r===true?"○":r===false?"✕":"&nbsp;")+'</u><b>'+(i+1)+'</b></div>';}).join("");
   pinMon(m);$("pW").hidden=done;$("pW").classList.toggle("off",d.busy);
-  var ft=$("fTurn"),h=done?"끝났습니다":d.busy?"&nbsp;":lname(m)+"을 공 하나로 처리하세요";
+  var ft=$("fTurn"),h=done?"끝났습니다":d.busy?"&nbsp;":lname(m)+"을 공 하나로 처리하세요";ft._h=null;
   if(ft._h!==h){ft._h=h;ft.innerHTML=h;}
   $("fTimer").style.visibility="hidden";
   if(done) return;
