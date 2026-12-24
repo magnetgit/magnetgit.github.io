@@ -411,7 +411,7 @@ function toggleHold(i){
   myAct({t:"hold",h:h});
 }
 function scoreNow(c){
-  var s=myPi();if(s<0||viewSeat!==s)return;var b=G.g.B[s];
+  var s=myPi();if(s<0||viewSeat!==s||sent)return;var b=G.g.B[s];
   if(b.r<1||b.sc[c]!==null||YV.busy()||(YV.state().cur||{}).sh)return;
   var p=Y.calc((YV.state().cur||b).d,c);
   if(p===0&&armZero!==c){armZero=c;say(Y.CATS[c][0]+"에 0점을 적을까요? 한 번 더 누르면 적습니다.");return;}
