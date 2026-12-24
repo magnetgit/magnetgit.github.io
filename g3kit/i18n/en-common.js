@@ -67,6 +67,8 @@ G3I18N.add({
 "로그인하는 중…":"Logging in…",
 "별명을 적어 주세요. 가입하면 이 별명으로 보여요.":"Enter a nickname. Others will see this name after you sign up.",
 "이미 쓰이고 있는 아이디예요. 다른 아이디를 써 주세요.":"That ID is already in use. Please choose another.",
+"별명은 아이디와 다르게 정해 주세요. 별명은 모두에게 보여요.":"Choose a nickname different from your ID. Everyone can see your nickname.",
+"별명이 로그인 아이디와 같아요. 마이페이지에서 별명을 바꾸는 것을 추천해요.":"Your nickname is the same as your login ID. We recommend changing it in My page.",
 "별명이 이미 사용 중이에요. 다른 별명을 적어 주세요.":"That nickname is already in use. Please choose another.",
 "가입했어요!":"Signed up!",
 "로그인했어요.":"Logged in.",
