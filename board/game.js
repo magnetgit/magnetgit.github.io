@@ -36,6 +36,8 @@ function cnm(id){var d=MP.D[id];return d?d.n+" · "+MP.LVN[d.lv]:"";}
 function cid(th,lv){return lv>1?th+lv:th;}
 function needOf(id){var d=MP.D[id],i=MP.LIST.indexOf(d.th);return d.lv===3?d.th+"2":d.lv===2?d.th:i>0?MP.LIST[i-1]:null;}
 function isOpen(id){var n=needOf(id);return !n||!!jget("bd-win",{})[n]||!!jget("bd-best",{})[id];}
+/* 쇼 기술 해금(12-24): 1등 한 코스 수로 열림. 방에서도 내 기록으로 판단 */
+function showUl(){var n=Object.keys(jget("bd-win",{})).length,u=0;BD.COMBO.forEach(function(c,i){if(c&&c.need&&(n>=c.need||(DBG&&Q.has("show"))))u|=1<<(i-13);});return u;}
 function winSave(id){var w=jget("bd-win",{});if(w[id])return [];var was=MP.ALL.filter(isOpen);w[id]=1;store("bd-win",JSON.stringify(w));return MP.ALL.filter(function(c){return was.indexOf(c)<0&&isOpen(c);});}
 var solo=Object.assign({n:3,lv:2,md:0,map:"pine"},jget("bd-solo",{}));if(!MP.D[solo.map]||!isOpen(solo.map))solo.map="pine";if(!(solo.n>=0&&solo.n<=7))solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(!MDN[solo.md])solo.md=0;
 
@@ -230,7 +232,7 @@ function ensureMine(){
   if(my&&my.gid===G.gid) return;
   ghosts={};BDV.clear();popClear();sbReset();
   if(mi<0){my={gid:G.gid,R:null,watch:1};return;}
-  var R=BD.newRun(G.g.map,mi);my={gid:G.gid,R:R,sent:false,seat:mi,best0:jget("bd-best",{})[G.g.map]||null,newBest:0};acc=0;
+  var R=BD.newRun(G.g.map,mi);R.ul=showUl();my={gid:G.gid,R:R,sent:false,seat:mi,best0:jget("bd-best",{})[G.g.map]||null,newBest:0};acc=0;
   if(G.g.P[mi].fin){R.fin=G.g.P[mi].fin;R.sc=G.g.P[mi].sc;R.s=R.M.len;my.sent=true;}
 }
 function input(){
@@ -522,7 +524,7 @@ function openSheet(final){
   $("mBtns").innerHTML=b;$("modal").hidden=false;
 }
 /* 기술 배치표 */
-function trickSheet(){
+function trickSheet(){var UL=showUl(),WN=Object.keys(jget("bd-win",{})).length;
   sheetOpen=false;var K=COARSE?["↖","↑","↗","↙","↓","↘"]:["Q","W","E","A","S","D"],a=BDR.CH[mine.ch];
   $("mTitle").textContent="기술 배치표";
   $("mBody").innerHTML='<div class="sheetwrap"><table class="sheet tk"><thead><tr><th>단추</th><th>기술</th><th>점수</th></tr></thead><tbody>'+
@@ -530,9 +532,9 @@ function trickSheet(){
     '<tr><td><kbd>'+(COARSE?"막대 ← →":"← →")+'</kbd></td><td class="nm">회전 180° · 360° · 540° …<br><small class="dim">공중에서 누르는 동안 돌아요. 떼면 가까운 착지 방향으로 맞춰져요</small></td><td class="num">95 · 260 · 495 · 800</td></tr>'+
     '<tr><td><kbd>'+(COARSE?"막대 ↑ ↓":"↑ ↓")+'</kbd></td><td class="nm">프런트플립 · 백플립<br><small class="dim">한 바퀴를 다 돌아야 해요. 덜 돌고 착지하면 넘어져요</small></td><td class="num">350 · 두 바퀴 900 · 세 바퀴 1,800</td></tr>'+
     '<tr><td><kbd>'+(COARSE?"특기":"F")+'</kbd></td><td class="nm">특기: '+a.sp+' <small class="dim">('+a.k+' '+a.n+')</small><br><small class="dim">부스터 60을 써요. 1.15초 동안 끝내야 하니 높이 떴을 때만</small></td><td class="num">1,200</td></tr>'+
-    BD.COMBO.slice(1).map(function(c){return '<tr><td>'+(c.s===3?'<kbd>'+(COARSE?"조합A":"C")+'</kbd> + <kbd>'+(COARSE?"조합B":"V")+'</kbd>':'<kbd>'+(COARSE?(c.s===1?"조합A":"조합B"):(c.s===1?"C":"V"))+'</kbd>')+' + <kbd>'+c.a+'</kbd></td><td class="nm">'+c.n+' <small class="dim">('+c.t+'초)</small><br><small class="dim">'+c.d+'</small></td><td class="num">'+c.p.toLocaleString()+'</td></tr>';}).join("")+
+    BD.COMBO.slice(1).map(function(c){return '<tr><td>'+(c.s===3?'<kbd>'+(COARSE?"조합A":"C")+'</kbd> + <kbd>'+(COARSE?"조합B":"V")+'</kbd>':'<kbd>'+(COARSE?(c.s===1?"조합A":"조합B"):(c.s===1?"C":"V"))+'</kbd>')+(c.need?' 꾹':' + <kbd>'+c.a+'</kbd>')+'</td><td class="nm">'+c.n+' <small class="dim">('+c.t+'초)</small><br><small class="dim">'+(c.need&&!(UL>>(c.s-1)&1)?'🔒 코스 '+c.need+'곳에서 1등 하면 열려요 (지금 '+WN+'곳)':c.d)+'</small></td><td class="num">'+c.p.toLocaleString()+'</td></tr>';}).join("")+
     '<tr><td>타기</td><td class="nm">레일 · 난간 · 통나무 · 줄<br><small class="dim">위로 뛰어올라 닿으면 타요. 타는 동안 ← → 로 돌 수 있어요</small></td><td class="num">60 + 초당 100~170</td></tr>'+
-    '</tbody></table></div><p class="dim" style="margin-top:6px">기술은 모아 두었다가 착지 뒤 1.5초를 버티면 확정돼요. 서로 다른 기술을 이으면 종류마다 ×0.25씩 곱(최대 ×5). 같은 기술을 되풀이하면 점수가 줄어요. 완벽한 착지 +20%, 흔들린 착지 절반. 조합 기술은 한 번의 점프에 종류마다 한 번씩 쓸 수 있고, 끝나기 전에 착지하면 넘어져요. 그랩을 잡은 채 착지하거나 덜 돌고 착지하면 넘어지고 250점 감점. 기술을 쓸 때마다 부스터가 차요.</p>';
+    '</tbody></table></div><p class="dim" style="margin-top:6px">기술은 모아 두었다가 착지 뒤 1.5초를 버티면 확정돼요. 서로 다른 기술을 이으면 종류마다 ×0.25씩 곱(최대 ×5). 같은 기술을 되풀이하면 점수가 줄어요. 완벽한 착지 +20%, 흔들린 착지 절반. 조합 기술은 한 번의 점프에 종류마다 한 번씩 쓸 수 있고, 끝나기 전에 착지하면 넘어져요. 🔒 표시 기술은 코스에서 1등을 할수록 하나씩 열리고, 방향 없이 조합 단추만 꾹 누르면 나와요. 그랩을 잡은 채 착지하거나 덜 돌고 착지하면 넘어지고 250점 감점. 기술을 쓸 때마다 부스터가 차요.</p>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 }
 
@@ -551,9 +553,9 @@ function podShow(){   /* 시상식: 순위대로 단상에. 같은 등수가 둘
 }
 function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 다음 코스가 열림 */
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
-  var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
+  var ul0=showUl(),nw=winSave(g.map),ul1=showUl()&~ul0;if(ul1)setTimeout(function(){toast("새 기술이 열렸어요: "+BD.COMBO.filter(function(c,i){return c&&c.need&&(ul1>>(i-13)&1);}).map(function(c){return c.n;}).join(", ")+" (기술표에서 확인)","good");},nw.length?6200:2600);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd68-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd69-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();

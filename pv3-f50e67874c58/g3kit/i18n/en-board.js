@@ -506,4 +506,6 @@ G3I18N.add({
 "넥워머":"Neck Warmer",
 "볼캡":"Ball Cap",
 "버킷햇":"Bucket Hat",
+"공중에서 <b>조합A</b>·<b>조합B</b> 단추를 누른 채 막대를 한쪽으로 밀면 조합 기술이 나와요. 긴 기술일수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요. 방향 없이 조합 단추만 꾹 누르는 기술 세 가지는 코스에서 1등을 할수록 하나씩 열려요.":"In the air, hold <b>Combo A</b> or <b>Combo B</b> and push the stick one way for a combo trick. Longer tricks score more, but landing before one ends makes you fall. Three tricks that use a combo button held with no direction unlock one by one as you take 1st place on courses.",
+"공중에서 <b>C</b>·<b>V</b>(또는 둘 다)를 누른 채 <b>방향키</b>를 누르면 조합 기술이 나와요. 긴 기술일수록 점수가 크지만, 끝나기 전에 착지하면 넘어져요. 방향 없이 조합 단추만 꾹 누르는 기술 세 가지는 코스에서 1등을 할수록 하나씩 열려요.":"In the air, hold <b>C</b>, <b>V</b> (or both) and press an <b>arrow key</b> for a combo trick. Longer tricks score more, but landing before one ends makes you fall. Three tricks that use a combo button held with no direction unlock one by one as you take 1st place on courses.",
 });
