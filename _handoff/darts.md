@@ -35,3 +35,9 @@
 - 미리보기의 새 그래픽과 새 기능을 루트에 그대로 옮김(게임 js·css, 자료, index.html, how.js 의 이 게임 항목, 영어 사전, 소식 한 줄). 게임 파일 ?v 는 `1224-…2-live`.
 - 지금 루트와 미리보기의 게임 파일은 같음(index.html 의 ?v·G3PREVIEW 만 다름).
 - 다트 크리켓의 서버 기록(순위·전적·포인트)은 아직 없음. 서버 SQL 은 따로 승인받아야 함.
+
+## 크리켓 서버 기록 (2026-12-24, 사용자 "남도록 해줘")
+- SQL: `_sql/darts/g3-36-darts-cricket.sql` (실행 여부는 파일 첫 줄). g3d_open·g3d_throw·g3d_close·g3_practice_add 에 크리켓을 끼우고 _g3d_hit 를 새로 만듦. 카운트업·01 계산은 그대로.
+- 기록 모양: g3_results / g3_practice 의 mode 'cr', score = 채운 칸 수(0~21), stat.fin = 다 채운 다트 수.
+- 게임 쪽: 크리켓도 g3d_open·g3d_throw·g3_practice_add 를 부름. SQL 실행 전에는 서버가 거절해 기록만 안 남고 판은 그대로 됨.
+- 기존 다트 업적(불 횟수, 한 차례 최고점 등)은 크리켓 판에서도 쌓임. 크리켓 전용 업적·최고 기록 탭은 없음.
