@@ -26,8 +26,8 @@ function uidOk(u){return typeof u==="string"&&/^[0-9a-f-]{36}$/.test(u)?u:null;}
 function fmt(n){return Math.round(n).toLocaleString();}
 function tfmt(t){if(!t)return "-";var m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(2);}
 /* 내 보더(이 기기에 저장). 의상·모자·보드는 겉모습만 */
-/* 미리보기 시험(12-24): 주소에 ?suit3 를 붙이면 아직 상점에 없는 새 옷을 입어 볼 수 있음 */
-var S3T=/[?&]suit3/.test(location.search)&&BDR.SUIT3;if(S3T)Object.assign(BDR.SUIT,BDR.SUIT3);if(S3T&&BDR.HAT3)Object.keys(BDR.HAT3).forEach(function(k){BDR.HAT[k]=[BDR.HAT3[k],k==="bucket"?"#d8cbb2":"#34363d"];});
+/* 미리보기 시험(12-24, 미리보기에서만): 주소에 ?suit3 를 붙이면 아직 상점에 없는 새 옷을 입어 볼 수 있음 */
+var S3T=!!window.G3PREVIEW&&/[?&]suit3/.test(location.search)&&BDR.SUIT3;if(S3T)Object.assign(BDR.SUIT,BDR.SUIT3);if(S3T&&BDR.HAT3)Object.keys(BDR.HAT3).forEach(function(k){BDR.HAT[k]=[BDR.HAT3[k],k==="bucket"?"#d8cbb2":"#34363d"];});
 var LOOK0={ch:"fox",suit:"classic",hat:"goggle",deck:"classic"},mine=Object.assign({},LOOK0,jget("bd-look",{}));
 function okLook(o){o=o||{};return {ch:BDR.CH[o.ch]?o.ch:"fox",suit:BDR.SUIT[o.suit]?o.suit:"classic",hat:BDR.HAT[o.hat]?o.hat:"goggle",deck:BDR.DECK[o.deck]?o.deck:"classic",win:BDR.WIN[o.win]?o.win:"cheer"};}
 mine=okLook(mine);
@@ -553,7 +553,7 @@ function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 �
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var nw=winSave(g.map);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd64";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd65";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
