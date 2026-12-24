@@ -224,7 +224,7 @@ function drawInfo(){
   if(!o){x.fillStyle="#5fd6e6";x.font="800 118px "+f;x.fillText("CURLING",512,170);x.fillStyle="#8fa6bd";x.font="600 44px "+f;x.fillText("GAME LOUNGE",512,282);}
   else{[0,1].forEach(function(t){var L=t?530:24;x.fillStyle=TEAMC[t];x.fillRect(L,24,470,14);x.fillStyle="#101a2b";x.fillRect(L,38,470,232);x.fillStyle="#ffffff";x.font="800 210px "+f;x.fillText(o.p[t],L+235,164);
       for(var i=0;i<o.st;i++){x.beginPath();x.arc(L+235+(i-(o.st-1)/2)*46,244,13,0,7);x.fillStyle=i<o.left[t]?TEAMC[t]:"#2a3850";x.fill();}});
-    x.fillStyle="#cfe3f2";x.font="700 62px "+f;x.fillText("END "+(o.end>o.ends?"+":o.end+" / "+o.ends),512,330);}
+    x.fillStyle="#cfe3f2";x.font="700 62px "+f;x.fillText(o.pz?"CHALLENGE":"END "+(o.end>o.ends?"+":o.end+" / "+o.ends),512,330);}
   hudT.needsUpdate=true;dirty=true;
 }
 /* ── 돌 놓기 ── */
@@ -264,6 +264,7 @@ function topNear(){
 function aimCam(snap){
   var s=sim&&sim.st&&sim.st.s[sim.st.i];
   if(show){wantPos.set(.42,.34,-(show.y-.72));wantAt.set(0,.06,-show.y);if(show.top){wantPos.set(0,6.4,-(C.TEE-3.6));wantAt.set(0,0,-(C.TEE+.2));}}
+  else if(sim&&sim.rp){var rp=sim.rp;if(s&&!s.out)rp.fy=Math.max(C.HOG+1.5,Math.min(C.TEE+.6,s.y+.6));if(W/H<.8){wantPos.set(-2.2,1.9,-(rp.fy-5.6));wantAt.set(.1,.1,-(rp.fy+.3));}else{wantPos.set(-2.3,1.25,-(rp.fy-4.4));wantAt.set(.15,.1,-rp.fy);}}
   else if(sim&&s&&!s.out&&s.y<C.HOG-1.5&&!sim.top){wantPos.set(s.x*.55,1.35,-(s.y-3.3));wantAt.set(s.x*.8,.05,-(s.y+7));}
   else if(sim||mode==="top"){var th=topH(topNear());wantPos.set(0,th.h,-(th.c-th.h*.22));wantAt.set(0,0,-th.c);}
   else if(home){var hs=calm?0:Math.sin(homeT*.09);wantPos.set(-1.5+hs*.5,.62,-(C.TEE-4.6));wantAt.set(.35+hs*.2,.62,-(C.TEE+2.2));}
@@ -334,7 +335,7 @@ function frameSim(now){
   if(lk!==s.lk){var early=99999;for(i=0;i<log.length;i++){var u=s.used[i];if(!u||u[0]!==log[i][0]||u[1]!==log[i][1]){early=log[i][0];break;}}if(s.used.length>log.length)early=0;
     s.used=log.map(function(x){return x.slice();});s.lk=lk;
     if(early<st.k){var k=st.k;st=s.st=E.simStart(s.bef,s.inp,s.team,s.o);s.evn=1e9;while(!st.done&&st.k<k)E.simStep(st,E.swAt(log,st.k));s.evn=st.ev.length;}}
-  var want=Math.floor((now-s.t0)/1000*60*SPD);
+  var want=s.rp?rpStep(s.rp,now):Math.floor((now-s.t0)/1000*60*SPD);
   while(!st.done&&st.k<want) E.simStep(st,E.swAt(log,st.k));
   for(;s.evn<st.ev.length;s.evn++){var e=st.ev[s.evn];if(e[1]==="hit")ev("hit",Math.min(1,e[2]/3));else ev("out",e[2]);}
   for(i=0;i<st.s.length;i++){var a=st.s[i],m=stones[i];if(!m)continue;if(a.out){m.visible=false;continue;}paintStone(m,a.t,a.o);put(m,a.x,a.y);if(a.m)m.rotation.y+=a.c*.016*SPD*(Math.sqrt(a.vx*a.vx+a.vy*a.vy)+.4);}
@@ -343,10 +344,12 @@ function frameSim(now){
   var mine=now-rubT<220;   /* 내 손가락·마우스로 문지르는 중이면 브룸이 그 움직임을 따라감 */
   swB.forEach(function(b,j){b.visible=!!sw;if(sw){var w=mine?rubX*(j?-.16:.16):Math.sin(now/70+j*2)*.16;b.position.set(th.x+w,0,-(th.y+.55+j*.3));b.rotation.y=w*2;}});
   if(sw&&now-s.swAt>260){s.swAt=now;ev("sweep",1);}
-  if(!th.out&&th.y>C.HOG-1.5)s.top=true;
+  if(!s.rp&&!th.out&&th.y>C.HOG-1.5)s.top=true;
   if(st.done){if(!s.end)s.end=now;if(now-s.end>450){var cb=s.cb,res=E.simEnd(st);sim=null;swB.forEach(function(b){b.visible=false;});aimCam(false);if(cb)cb(res);}}
   aimCam(false);
 }
+/* 느린 다시 보기: 맞는 순간 앞뒤(안 맞으면 멈추기 전)만 느리게, 나머지는 빨리 넘김 */
+function rpStep(r,now){var dt=Math.min(.1,(now-r.t)/1000);r.t=now;r.k+=dt*60*(r.k<r.k1?.8:Math.max(SPD,(r.K-r.k1)/80));return Math.floor(r.k);}
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.1,(now-lastT)/1000)||0;lastT=now;
@@ -399,6 +402,20 @@ var PV={
     var sb=(LKS[o.o]&&LKS[o.o].broom)||"classic";swB.forEach(function(b){paintBroom(b,sb);});
     ev("throw",1);aimCam(false);
   },
+  /* 방금 던진 돌을 가까이서 느리게 한 번 더. 움직임 줄이기 설정이면 보여 주지 않음. 보여 주면 true */
+  replay:function(o){
+    if(!ren||calm||sim||show) return false;
+    var log=o.log||[],st=E.simStart(o.bef,o.in,o.team,o.o),kh=-1,i;
+    while(!st.done)E.simStep(st,E.swAt(log,st.k));
+    for(i=0;i<st.ev.length;i++)if(st.ev[i][1]==="hit"){kh=st.ev[i][0];break;}
+    var K=st.k,k0=Math.max(0,kh>=0?kh-80:K-220),k1=kh>=0?Math.min(K,kh+120):K,now=performance.now();
+    st=E.simStart(o.bef,o.in,o.team,o.o);while(st.k<k0)E.simStep(st,E.swAt(log,st.k));
+    aim.on=false;paintAim();
+    sim={bef:o.bef,inp:o.in,team:o.team,o:o.o,log:function(){return log;},cb:o.cb,t0:now,st:st,used:log.map(function(x){return x.slice();}),lk:JSON.stringify(log),evn:st.ev.length,end:0,swAt:0,top:false,rp:{k:k0,k1:k1,K:K,t:now,fy:C.TEE}};
+    var sb=(LKS[o.o]&&LKS[o.o].broom)||"classic";swB.forEach(function(b){paintBroom(b,sb);});
+    frameSim(now);aimCam(true);return true;
+  },
+  replaying:function(){return !!(sim&&sim.rp);},
   busy:function(){return !!sim;},
   topView:function(){return sim?!!sim.top:mode==="top";},
   /* 지금 보여 주는 걸음(스위핑을 누른 때를 알릴 때) */

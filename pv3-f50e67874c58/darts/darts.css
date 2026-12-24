@@ -63,3 +63,18 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .lkBtns{display:flex;gap:6px}.lkBtns .btn{width:auto;white-space:nowrap}
 .lkList button.s-buy small{color:var(--acc);opacity:1}.lkList button.s-eq small{color:#5fd38a;opacity:1}.lkList button.s-none{opacity:.55}
 #lkBal{font-size:12px}
+
+/* 크리켓 칸, 끝내는 길 안내, 다시 보기, 연습·도전 (12-24) */
+#fCr{display:flex;gap:4px;justify-content:center}
+#fCr[hidden],#fHint[hidden],#rp[hidden],#rPz[hidden]{display:none}
+#fCr i{font-style:normal;min-width:40px;padding:3px 4px;border:1px solid var(--line);border-radius:8px;background:rgba(16,22,30,.86);display:flex;flex-direction:column;align-items:center;line-height:1.15}
+#fCr i b{font-family:var(--score-font);font-size:13px}#fCr i u{text-decoration:none;font-size:12px;min-height:14px;color:var(--acc)}
+#fCr i.k3{border-color:var(--acc);background:rgba(20,52,60,.9)}#fCr i.k3 b{color:var(--acc)}
+#fHint{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px;text-shadow:0 1px 4px #000c}
+#fHint span{color:var(--dim)}#fHint b{font-family:var(--score-font);padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(16,22,30,.86)}#fHint em{font-style:normal;color:var(--dim)}
+#foot.gauge #fHint,#foot.gauge #fCr{display:none}
+#rp{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);display:flex;gap:10px;justify-content:center;align-items:center;pointer-events:auto;z-index:4}
+#rp b{padding:5px 12px;border-radius:999px;background:rgba(10,14,20,.78);font-size:13px;letter-spacing:.04em}
+.pzrow{display:flex;gap:8px;margin:6px 0}.pzrow .btn{flex:1}
+.pzgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pzgrid .btn{display:flex;flex-direction:column;gap:2px;padding:8px 4px;line-height:1.2}.pzgrid .btn small{font-size:11px;color:var(--dim);font-weight:400}.pzgrid .btn.ok{border-color:var(--acc)}
+@media (max-height:520px){#rp{top:92px}#fCr i{min-width:36px;padding:1px 4px}}

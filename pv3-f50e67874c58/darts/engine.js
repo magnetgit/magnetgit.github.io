@@ -6,7 +6,44 @@
 "use strict";
 var SEG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 var R={bull:6.35,outer:15.9,t0:99,t1:107,d0:162,d1:170};
-var MODES={cu:{start:0,cap:8},"301":{start:301,cap:10},"501":{start:501,cap:15}};
+var MODES={cu:{start:0,cap:8},"301":{start:301,cap:10},"501":{start:501,cap:15},cr:{start:0,cap:15,cr:true}};
+/* 크리켓: 20·19·18·17·16·15 와 불(25)을 세 번씩 채웁니다. 3배 = 3번, 2배 = 2번, 불 50 = 2번. 점수 없이 먼저(다트 적게) 다 채운 사람이 이깁니다 */
+var CRN=[20,19,18,17,16,15,25];
+function crMarks(g,pi){
+  var m={},i,j,r=g.sc[pi].rounds;
+  for(i=0;i<CRN.length;i++)m[CRN[i]]=0;
+  for(i=0;i<r.length;i++)for(j=0;j<r[i].d.length;j++){var h=score(r[i].d[j].x,r[i].d[j].y);if(m[h.n]!=null)m[h.n]=Math.min(3,m[h.n]+h.m);}
+  return m;
+}
+function crSum(g,pi){var m=crMarks(g,pi),s=0;for(var k in m)s+=m[k];return s;}
+/* 남은 점수를 다트 n발 안에 0으로 만드는 길. 없으면 null. [{n:칸,m:배수}] (n=25 는 가운데) */
+var CO_T=null;
+function coTargets(){
+  if(CO_T)return CO_T;var a=[],n;
+  for(n=20;n>=1;n--)a.push({n:n,m:1,p:n,c:1});
+  a.push({n:25,m:1,p:25,c:2.2});
+  for(n=20;n>=1;n--)a.push({n:n,m:2,p:n*2,c:3});
+  for(n=20;n>=1;n--)a.push({n:n,m:3,p:n*3,c:3.2});
+  a.push({n:25,m:2,p:50,c:4});
+  return CO_T=a;
+}
+var CO_PREF=[20,16,8,18,12,10,4,14,6,2,25];
+function checkout(left,darts,dout){
+  if(!(left>0)||left>180||darts<1)return null;
+  var T=coTargets(),best=null,bc=1e9;
+  function last(t){return !dout||t.m===2;}
+  function fin(t){var i=dout?CO_PREF.indexOf(t.n):-1;return dout?(i<0?.6:i*.04):0;}
+  function tryR(r,c){if(c<bc-1e-9){bc=c;best=r;}}
+  var i,j,k,a,b,c;
+  for(i=0;i<T.length;i++){a=T[i];if(a.p===left&&last(a))tryR([a],a.c+fin(a));}
+  if(!best&&darts>=2)for(i=0;i<T.length;i++){a=T[i];if(a.p>=left)continue;
+    for(j=0;j<T.length;j++){b=T[j];if(a.p+b.p===left&&last(b))tryR(!dout&&b.p>a.p?[b,a]:[a,b],a.c+b.c+fin(b));}}
+  if(!best&&darts>=3)for(i=0;i<T.length;i++){a=T[i];if(a.p>=left)continue;
+    for(j=i;j<T.length;j++){b=T[j];if(a.p+b.p>=left)continue;
+      for(k=0;k<T.length;k++){c=T[k];if(a.p+b.p+c.p===left&&last(c))tryR(a.p>=b.p?[a,b,c]:[b,a,c],a.c+b.c+c.c+fin(c));}}}
+  return best?best.map(function(t){return {n:t.n,m:t.m};}):null;
+}
+function tLabel(t){return t.n===25?(t.m===2?"불 50":"불 25"):(t.m===3?"3배 ":t.m===2?"2배 ":"")+t.n;}
 
 /* 맞은 자리 → 점수. {p:점수, n:칸 숫자, m:배수(0=빗나감), dbl:2배 칸 여부, l:표시 글자} */
 function score(x,y){
@@ -30,8 +67,9 @@ function spot(n,m){
 
 /* players: [{id,name,bot}], opts: {mode:"cu"|"301"|"501", dout:bool} */
 function newGame(players,opts){
-  var md=MODES[opts.mode]||MODES.cu;
-  return {mode:MODES[opts.mode]?opts.mode:"cu",dout:!!opts.dout&&md.start>0,start:md.start,cap:md.cap,
+  var md=MODES[opts.mode]||MODES.cu,pz=opts.pz&&opts.pz.l>0?opts.pz:null;
+  if(pz) md={start:Math.floor(pz.l),cap:1};          /* 도전 문제: 정해진 점수에서 한 차례(3발) 안에 0 만들기 */
+  return {mode:pz?"pz":MODES[opts.mode]?opts.mode:"cu",dout:pz?!!pz.d:!!opts.dout&&md.start>0,start:md.start,cap:md.cap,cr:!pz&&!!md.cr,
     P:players.map(function(p){return {id:p.id,name:p.name,bot:p.bot||0};}),
     over:false,
     sc:players.map(function(){return {rounds:[],fin:null,done:false};}),
@@ -68,7 +106,7 @@ function throwDart(g,pi,x,y){
     var nl=before-h.p;
     if(nl<0||(g.dout&&nl===1)||(nl===0&&g.dout&&!h.dbl)){bust=true;rd.bust=true;done=true;}
     else if(nl===0){fin=true;done=true;s.fin={round:t,darts:dartsUsed(g,pi)};}
-  }
+  }else if(g.cr&&crSum(g,pi)>=21){fin=true;done=true;s.fin={round:t,darts:dartsUsed(g,pi)};}
   g.last={n:g.last.n+1,pi:pi,x:x,y:y,p:h.p,l:h.l,bust:bust,fin:fin,i:rd.d.length-1,r:t};
   if(done) endTurn(g,pi);
   return true;
@@ -85,8 +123,9 @@ function skipTurn(g,pi){
 }
 /* 순위. 같은 값이면 같은 등수. 카운트업: 합계 높은 순. 01: 끝낸 사람(다트 적게 쓴 순) → 남은 점수 적은 순 */
 function ranking(g){
-  var a=g.P.map(function(_,pi){return {pi:pi,total:total(g,pi),left:left(g,pi),fin:g.sc[pi].fin,best:bestTurn(g,pi)};});
+  var a=g.P.map(function(_,pi){return {pi:pi,total:total(g,pi),left:left(g,pi),fin:g.sc[pi].fin,best:bestTurn(g,pi),marks:g.cr?crSum(g,pi):0};});
   function key(o){
+    if(g.cr) return o.fin? -100000+o.fin.darts : -o.marks;
     if(!g.start) return -o.total;
     return o.fin? -100000+o.fin.darts : o.left;
   }
@@ -100,6 +139,7 @@ function bulls(g,pi){var c=0,r=g.sc[pi].rounds;for(var i=0;i<r.length;i++)for(va
 /* 봇이 겨눌 곳 + 흩어짐. rnd: 0~1 난수 함수. lv 1 쉬움, 2 보통, 3 어려움 */
 var SIG={1:40,2:23,3:11};
 function botTarget(g,pi){
+  if(g.cr){var cm=crMarks(g,pi);for(var ci=0;ci<6;ci++)if(cm[CRN[ci]]<3)return spot(CRN[ci],3);return spot(25,1);}
   if(!g.start) return spot(20,3);
   var l=left(g,pi);
   if(g.dout){
@@ -141,6 +181,10 @@ function audit(g){
       if(!!s.fin!==(l===0)) bad.push("끝냄 표시 불일치 "+pi);
       if(s.fin&&!s.done) bad.push("끝냈는데 계속 던짐 "+pi);
     }
+    if(g.cr){
+      if(!!s.fin!==(crSum(g,pi)>=21)) bad.push("크리켓 끝냄 표시 불일치 "+pi);
+      if(s.fin&&!s.done) bad.push("끝냈는데 계속 던짐 "+pi);
+    }
     if(s.done&&!s.fin&&s.rounds.length!==g.cap) bad.push("일찍 끝남 "+pi);
   }
   if(g.over!==all) bad.push("판 끝 표시 불일치");
@@ -148,7 +192,7 @@ function audit(g){
 }
 var API={SEG:SEG,R:R,MODES:MODES,score:score,spot:spot,newGame:newGame,turnOf:turnOf,roundPts:roundPts,
   total:total,left:left,dartsUsed:dartsUsed,throwDart:throwDart,skipTurn:skipTurn,ranking:ranking,bestTurn:bestTurn,
-  bulls:bulls,botTarget:botTarget,botThrow:botThrow,audit:audit};
+  bulls:bulls,CRN:CRN,crMarks:crMarks,crSum:crSum,checkout:checkout,tLabel:tLabel,botTarget:botTarget,botThrow:botThrow,audit:audit};
 if(typeof module!=="undefined"&&module.exports) module.exports=API;
 root.DARTS=API;
 })(typeof window!=="undefined"?window:globalThis);
