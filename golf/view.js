@@ -465,6 +465,42 @@ function stepCam(dt){
   }
   cam.position.copy(camP);cam.lookAt(camL);
 }
+/* ── 그린 경사 표시: 퍼터를 잡으면 공과 깃발 둘레의 그린에 작은 화살표가 내리막 쪽으로 천천히 흐름 ──
+   흰색 = 거의 평평, 노랑 = 조금 기움, 주황 = 많이 기움. 기울수록 빨리 흐름. 움직임 줄이기면 멈춘 화살표만. 공 움직임에는 영향 없음 */
+var slope=null,slGeo=null,slMat=null,slKey="",slT=0,slO=null;
+function slopeBuild(b){
+  if(slope){scene.remove(slope);slope.dispose();slope=null;}
+  var mx=(b.x+C.pin.x)/2,mz=(b.z+C.pin.z)/2,d=Math.hypot(b.x-C.pin.x,b.z-C.pin.z),R=Math.min(15,Math.max(4.5,d*.6+3)),sp=Math.max(.75,Math.sqrt(3.14*R*R/(lite||soft3d?200:420))),L=[],x,z,g,m,r=K.rng(977+C.i);
+  for(x=mx-R;x<=mx+R;x+=sp)for(z=mz-R;z<=mz+R;z+=sp){
+    if(Math.hypot(x-mx,z-mz)>R||C.surf(x,z)!==K.GREEN||Math.hypot(x-C.pin.x,z-C.pin.z)<.35||Math.hypot(x-b.x,z-b.z)<.3)continue;
+    g=C.grad(x,z);m=Math.hypot(g[0],g[1]);L.push({x:x,z:z,dx:m>1e-5?-g[0]/m:0,dz:m>1e-5?-g[1]/m:1,m:m,ph:r()});
+  }
+  if(!L.length)return;
+  if(!slGeo){slGeo=new T.BufferGeometry();slGeo.setAttribute("position",new T.BufferAttribute(new Float32Array([0,0,.17,-.075,0,-.09,0,0,-.035,0,0,.17,0,0,-.035,.075,0,-.09]),3));slGeo.userData.keep=1;
+    slMat=bas({transparent:true,opacity:.82,side:T.DoubleSide,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});slMat.userData.keep=1;slO=new T.Object3D();}
+  slope=new T.InstancedMesh(slGeo,slMat,L.length);slope.frustumCulled=false;slope.renderOrder=2;slope.userData={L:L,sp:sp};
+  var c=new T.Color();L.forEach(function(q,i){slope.setColorAt(i,c.set(q.m<.01?"#ffffff":q.m<.025?"#ffe27a":"#ff9d5c"));});
+  scene.add(slope);slopePose(0);
+}
+function slopePose(t){
+  var L=slope.userData.L,sp=slope.userData.sp,i,q,f,off,x,z,k;
+  for(i=0;i<L.length;i++){q=L[i];
+    if(q.m<.004){off=0;k=.45;}
+    else if(calm){off=0;k=1+Math.min(1,q.m*22);}
+    else{f=(t*(.22+Math.min(.08,q.m)*7)+q.ph)%1;off=(f-.5)*sp*.85;k=(1+Math.min(1,q.m*22))*Math.sin(Math.PI*f);}
+    x=q.x+q.dx*off;z=q.z+q.dz*off;slO.position.set(x,C.h(x,z)+.035,z);slO.rotation.set(0,Math.atan2(q.dx,q.dz),0);slO.scale.setScalar(Math.max(.001,k));slO.updateMatrix();slope.setMatrixAt(i,slO.matrix);
+  }
+  slope.instanceMatrix.needsUpdate=true;
+}
+function slopeSync(now){
+  var b=balls[GV.me],on=!!(aim.on&&C&&b&&!b.sim&&!b.hide&&vp===GV.me&&aim.club>=P.PUTT&&!GV.close);
+  if(!on){if(slope&&slope.visible){slope.visible=false;dirty=true;}return;}
+  var key=C.i+":"+C.pin.x+":"+C.pin.z+":"+b.x.toFixed(1)+":"+b.z.toFixed(1);
+  if(key!==slKey){slKey=key;slopeBuild(b);dirty=true;}
+  if(!slope)return;
+  if(!slope.visible){slope.visible=true;dirty=true;}
+  if(!calm&&!document.hidden&&now-slT>40){slT=now;slopePose(now/1000);dirty=true;}
+}
 /* ── 조준 안내: 바람을 뺀 예상 길 ── */
 function guide(){
   var show=aim.on&&C&&balls[GV.me]&&!balls[GV.me].sim&&vp===GV.me;
@@ -675,6 +711,7 @@ function frame(now){
   if(swing&&club){var t=(now-swing)/260,pv=club.userData.pv,r0=pv.rotation.x,r1=GV.sw0+(1.9-GV.sw0)*Math.min(1,t);if(t<1.2&&GV.sw0<-.02)arcStep(dt,r0,r1);else arcStep(dt);pv.rotation.x=r1;if(now-swing>650){swing=0;pv.rotation.x=0;club.visible=false;guide();}dirty=true;}
   else arcStep(dt);
   stepBits(dt);animate(now);
+  try{slopeSync(now);}catch(e){}
   stepCam(dt);
   /* 고급 장면: 물결·나뭇잎·깃발이 천천히 움직임(판과 상점에서만, 초당 30장, 움직임 줄이기면 멈춤) */
   if(hole&&hole.userData.aaa){AA.tick(calm?0:now,cam,hole,wind,K.WMAX);if(!calm&&!document.hidden&&(GV.showTag||GV.close)&&now-aaT>31){aaT=now;dirty=true;}}
