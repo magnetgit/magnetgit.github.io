@@ -1,4 +1,4 @@
--- g3-41: 바람 양궁(archery) 업적·상점 품목 · 2026-12-25 (Claude) · 아직 실행 안 함(사용자 승인 필요). g3-40 다음에 실행
+-- g3-41: 바람 양궁(archery) 업적·상점 품목 · 2026-12-25 (Claude) · 실행됨 2026-12-25 02:45 KST (Claude, 사용자 승인: 이 스레드 "승인할게")
 -- ────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · g3ar_claim(): 업적 받기. archery 기록(g3_practice, g3-40 이 범위를 확인한 것)만 봄.
@@ -57,18 +57,18 @@ grant execute on function public.g3ar_claim() to authenticated;
 
 -- 업적 12개 (합계 300P) -------------------------------------------------------
 insert into public.achievements (id, game, name, descr, kind, metric, threshold, points, hidden, sort) values
-  ('ar_first',   'archery', '첫 화살',          '바람 양궁 한 판 끝까지 쏘기(봇이나 다른 사람과)',     'auto', 'g3ar_play',   1,   10, false, 2600),
-  ('ar_play30',  'archery', '단골 궁수',        '모두 합쳐 30판 쏘기',                                 'auto', 'g3ar_play',   30,  20, false, 2601),
-  ('ar_x1',      'archery', '한가운데',         'X(한가운데) 한 번 맞히기',                            'auto', 'g3ar_sumx',   1,   10, false, 2602),
-  ('ar_x10',     'archery', '한가운데 열 번',   '모두 합쳐 X 10번 맞히기',                             'auto', 'g3ar_sumx',   10,  25, false, 2603),
-  ('ar_ten100',  'archery', '10점 백 발',       '모두 합쳐 10점 100번 맞히기',                         'auto', 'g3ar_sumt',   100, 30, false, 2604),
-  ('ar_90',      'archery', '명중 90',          '12발 넘는 판에서 12발 치 90점 넘기기',                'auto', 'g3ar_best12', 90,  15, false, 2605),
-  ('ar_105',     'archery', '명중 105',         '12발 넘는 판에서 12발 치 105점 넘기기',               'auto', 'g3ar_best12', 105, 30, false, 2606),
-  ('ar_clean',   'archery', '빗나감 없이',      '12발 넘는 판에서 0점 없이 평균 8점 넘기기',           'auto', 'g3ar_clean',  1,   20, false, 2607),
-  ('ar_race1',   'archery', '함께 쏴서 1등',    '사람끼리 쏜 방에서 1등 하기',                         'auto', 'g3ar_race',   1,   25, false, 2608),
-  ('ar_hard',    'archery', '봇보다 정확하게',  '어려움 봇과 쏴서 1등 하기',                           'auto', 'g3ar_hard',   1,   25, false, 2609),
-  ('ar_wins_10', 'archery', '양궁장의 별',      '모두 합쳐 10번 1등 하기',                             'auto', 'g3ar_wins',   10,  40, false, 2610),
-  ('ar_gust',    'archery', '바람을 읽는 눈',   '돌풍 속 12발 넘는 판에서 12발 치 100점 넘기기',       'auto', 'g3ar_gust',   1,   50, true,  2620)
+  ('ar_first',   'archery', '첫 화살',          '바람 양궁 한 판 끝까지 쏘기(봇이나 다른 사람과)',     'auto', 'g3ar_play',   1,   10, false,  2700),
+  ('ar_play30',  'archery', '단골 궁수',        '모두 합쳐 30판 쏘기',                                 'auto', 'g3ar_play',   30,  20, false,  2701),
+  ('ar_x1',      'archery', '한가운데',         'X(한가운데) 한 번 맞히기',                            'auto', 'g3ar_sumx',   1,   10, false,  2702),
+  ('ar_x10',     'archery', '한가운데 열 번',   '모두 합쳐 X 10번 맞히기',                             'auto', 'g3ar_sumx',   10,  25, false,  2703),
+  ('ar_ten100',  'archery', '10점 백 발',       '모두 합쳐 10점 100번 맞히기',                         'auto', 'g3ar_sumt',   100, 30, false,  2704),
+  ('ar_90',      'archery', '명중 90',          '12발 넘는 판에서 12발 치 90점 넘기기',                'auto', 'g3ar_best12', 90,  15, false,  2705),
+  ('ar_105',     'archery', '명중 105',         '12발 넘는 판에서 12발 치 105점 넘기기',               'auto', 'g3ar_best12', 105, 30, false,  2706),
+  ('ar_clean',   'archery', '빗나감 없이',      '12발 넘는 판에서 0점 없이 평균 8점 넘기기',           'auto', 'g3ar_clean',  1,   20, false,  2707),
+  ('ar_race1',   'archery', '함께 쏴서 1등',    '사람끼리 쏜 방에서 1등 하기',                         'auto', 'g3ar_race',   1,   25, false,  2708),
+  ('ar_hard',    'archery', '봇보다 정확하게',  '어려움 봇과 쏴서 1등 하기',                           'auto', 'g3ar_hard',   1,   25, false,  2709),
+  ('ar_wins_10', 'archery', '양궁장의 별',      '모두 합쳐 10번 1등 하기',                             'auto', 'g3ar_wins',   10,  40, false,  2710),
+  ('ar_gust',    'archery', '바람을 읽는 눈',   '돌풍 속 12발 넘는 판에서 12발 치 100점 넘기기',       'auto', 'g3ar_gust',   1,   50, true,  2720)
 on conflict (id) do update set game = excluded.game, name = excluded.name, descr = excluded.descr, kind = excluded.kind, metric = excluded.metric,
   threshold = excluded.threshold, points = excluded.points, hidden = excluded.hidden, sort = excluded.sort;
 
