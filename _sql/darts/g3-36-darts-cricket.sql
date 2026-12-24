@@ -1,4 +1,4 @@
--- g3-36: 다트 크리켓 판을 순위·전적·봇전 기록에 남기기 · 2026-12-24 만듦 · 아직 실행 안 함
+-- g3-36: 다트 크리켓 판을 순위·전적·봇전 기록에 남기기 · 2026-12-24 만듦 · 실행됨 2026-12-24 20:55 KST (사용자 "응 진행". 먼저 되돌림 시험으로 계산 확인)
 -- ─────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · _g3d_hit(x, y): 맞은 칸 숫자(n, 가운데는 25)와 배수(m). 과녁 치수는 _g3d_score 와 같음.
@@ -80,6 +80,7 @@ end $do$;
 
 commit;
 
+-- 실행 뒤 md5(prosrc): g3d_open 9007b09282864f040fe24af879ccb55b · g3d_throw 7a72490e880f05523a16957c1fadc0be · g3d_close 6783b391d0426dfe3e4821f731e387c3 · g3_practice_add d94ffac2af9e392462b2fb5bfd0dc243 · _g3d_hit 5e3f1ef6ee5270651fafe3860859c677
 -- 확인(읽기만):
 --   select proname, md5(prosrc) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('g3d_open','g3d_throw','g3d_close','g3_practice_add','_g3d_hit');
 --   select * from public._g3d_hit(0, 103);   -- 20, 3
