@@ -9,13 +9,13 @@
 - 조작: 누르고 있으면 당기며 확대, 끌어서 조준, 떼면 발사. 3.5초 넘게 당기면 손떨림이 커짐. Esc·오른쪽 단추·둘째 손가락 = 취소. 스페이스 + 방향키도 됨.
 - 중간 참가: 선두가 마지막 세 발에 들어가기 전, 8명 미만일 때. 들어오면 첫 화살부터 같은 바람으로 쏨(`?fj=1`, Room `late:true`). 20초 넘게 자리를 비우면 남은 화살은 M.
 - 봇 3수준(화살 평균 약 7.0 / 8.6 / 9.6점). 사람이 모두 끝나면 봇은 바로 마저 쏨.
-- 서버 기록: 판이 끝나면 `g3_practice_add`(game `archery`, mode `<s|r><발>w<바람>`, stat `{a,w,t,x,m,n}`). **SQL 을 아직 실행하지 않아서 지금은 서버가 거절함(게임은 그대로 됨, 기록·순위·업적·상점 품목만 비어 있음).**
+- 서버 기록: 판이 끝나면 `g3_practice_add`(game `archery`, mode `<s|r><발>w<바람>`, stat `{a,w,t,x,m,n}`). SQL 두 개는 2026-12-25 02:45 KST 운영에 적용함(사용자 승인). 적용 뒤 확인: 체크 조건·함수 3개에 archery, `g3ar_best_board` 손님 실행 가능, 업적 12개 300P, 품목 5·5·5.
 - 공통 등록 줄(pv3 만): acct.js(GN·GN2·UGN·OGN·URL_·RECG·ACHG·G3G·USEG·LATE·MAXG), how.js D.archery, wrap.js(GN·GE·GBG), news.js GAMES, i18n.js GAMES, theme3d.js PROF.archery(효과만 절반), sw.js DIRS, pv3 home·lounge 카드(data-pv, NEW 2026-12-25), news.json(pv3 만, 루트는 정식 공개 때).
 
 ## 파일
 - `archery/engine.js` 규칙(AR), `view.js` 3D(AV), `game.js` 방·화면, `bgm.js` 곡·효과음, `archery.css`, `index.html`.
 - `assets/archery/range/`(장면 glb·구운 빛·하늘), `sfx/`, `bgm/`, `how/`, `home-card.webp`, `출처.md`.
-- SQL 초안(실행 안 함): `_sql/archery/g3-40-archery-records.sql`(기록·순위 `g3ar_best_board`), `g3-41-archery-ach-shop.sql`(업적 12개 300P, 품목 arbow·ararrow·arface 15개, `g3ar_claim`). 40 다음 41, 다른 새 게임 SQL 과 동시에 돌리지 않음. 번호가 겹치면 뒤 번호로 바꿈.
+- SQL(적용됨): `_sql/archery/g3-40-archery-records.sql`(기록·순위 `g3ar_best_board`), `g3-41-archery-ach-shop.sql`(업적 12개 300P, 품목 arbow·ararrow·arface 15개, `g3ar_claim`). 40 다음 41, 다른 새 게임 SQL 과 동시에 돌리지 않음. 번호가 겹치면 뒤 번호로 바꿈.
 - 영어: `g3kit/i18n/en-archery.js`, 설명서·카드 글은 `en-common.js`, 업적·품목은 `en-server.js`, 소식은 `en-news.js`.
 - 설명서 그림 스크립트: `_ops/skill/lounge-tools/how/archery.js` (`?debug` 의 `window.__arPause` 로 멈춰 찍음).
 - 장면·소리 만드는 스크립트(Blender `build_range.py`·`bake_range.py`·`retex.py`·`ai_tex.py`, ComfyUI `gen.py`·`mix.py`)는 저장소 밖 PC 작업 폴더에 있음. 장면 모양을 바꾸면 빛을 다시 구워야 하고, 질감만 바꾸면 `retex.py` 로 된다.
@@ -29,6 +29,7 @@
 
 ## 남은 일 / 확인 못 한 것
 - 실제 서버(Supabase) 방으로 두 기기 이상, 실제 휴대폰 손맛과 발열, 실제 소리 크기 — 사용자 확인 필요.
-- SQL 실행(사용자 승인 필요) 뒤: 기록 저장·순위·업적·상점 구매를 zz 시험 계정으로 확인.
+- 기록 저장·순위·업적·상점 구매를 zz 시험 계정으로 확인(가입·비밀번호 입력은 사용자가 해야 함).
+- 2026-12-25 미리보기 실주소 확인: 친구 키로 열림·키 없으면 닫힘, 실서버 방 2명 + 중간 참가 1명 끝까지, 오류 없음.
 - 정식 공개(사용자 승인 필요) 때: 루트에 폴더·assets·g3kit 같은 내용, `?v=…-live`, 루트 news.json 줄, og 목록과 종 수, 루트 첫 화면 카드.
 - 수치(바람 세기 KX·KY, 손떨림, 20초, 봇 수준)는 사용자 의견을 받아서.
