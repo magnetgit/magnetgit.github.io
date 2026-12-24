@@ -160,7 +160,7 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");if(window.DV&&DV.setView)DV.setView(id);}
 function myPi(){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===me)return i;return -1;}
 function paint(){
   if(!G){show("home");if(window.DV)DV.setAim(false);return;}
@@ -199,7 +199,7 @@ function paintPlay(){
   fetchLooks();
   var g=G.g,mine=myPi();
   if(viewPi<0||viewPi>=g.P.length) viewPi=mine>=0?mine:0;
-  if(padFor!==G.gid){padFor=G.gid;setTimeout(fitPad,0);fetchLooks();}
+  if(padFor!==G.gid){padFor=G.gid;if(window.DV&&DV.fresh)DV.fresh();setTimeout(fitPad,0);fetchLooks();}
   applyLook(lookOf(viewPi));
   $("hMode").textContent=MODEN[g.mode]+(g.dout?" · 2배 마무리":"");
   /* 점수 칸 */
