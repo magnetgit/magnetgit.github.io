@@ -1,7 +1,7 @@
 # 아이템·타워 도구·건물·상대 진영. 움직이는 부품은 뼈 이름으로 나눠 둠
 import sys;sys.path.insert(0,'.')
 from kit import *
-who=sys.argv[1]
+who=sys.argv[1] if __name__=="__main__" else ""
 WOOD=H('#a8713f');WOODD=H('#70482a');SNOW=H('#f4f8ff');ICE=H('#a8dcff');ICD=H('#4f8fd6');GOLD=H('#ffcf4a');RED=H('#d8463c');WARM=H('#ffb24a')
 def R0(extra={}): J={'root':(V(0,0,0),None)};J.update(extra);return J
 def cylz(P,c,r,h): q=P-np.array(c,float);return np.maximum(np.linalg.norm(q[...,:2],axis=-1)-r,np.abs(q[...,2])-h)
