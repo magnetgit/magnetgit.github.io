@@ -24,7 +24,9 @@ function clampIn(i){
 }
 /* 식으로 굴리는 구간의 한 걸음. st={x,z,vx,vz,gutter} */
 function roll(st,in_,dt){
-  if(!st.gutter&&st.z<L.hookFrom) st.vx+=in_.spin*WT[in_.w].hk*dt;
+  /* 레인 앞쪽은 기름이 발라져 있어 공이 미끄러지고, 기름이 옅어지는 8~13m 사이에서 차츰 바닥을 물며 휩니다(끝에서 꺾이는 훅).
+     핀 앞에 닿는 자리와 각도는 예전(10.5m 부터 한 번에 휨)과 같게 맞춘 값입니다 */
+  if(!st.gutter&&st.z<-8.2){var u=Math.min(1,(-st.z-8.2)/4.6);st.vx+=in_.spin*WT[in_.w].hk*.984*u*u*(3-2*u)*dt;}
   st.x+=st.vx*dt;st.z+=st.vz*dt;
   if(!st.gutter&&Math.abs(st.x)>L.half){st.gutter=true;st.vx=0;st.x=(st.x>0?1:-1)*(L.half+L.gut/2);}
 }
