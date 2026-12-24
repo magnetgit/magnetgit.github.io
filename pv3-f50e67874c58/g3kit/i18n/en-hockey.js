@@ -1,5 +1,6 @@
 /* 영어 사전: hockey. "한국어":"영어" 한 줄에 하나. 쓰는 법은 _handoff/i18n.md */
 G3I18N.add({
+"<b>연습 · 도전</b>: 첫 화면에서 오늘의 문제(기둥을 피해 퍽 다섯 개를 한 번씩만 쳐서 넣기), 1분 골 넣기, 막기 연습을 혼자 할 수 있어요. 기록은 이 기기에만 남아요.":"<b>Practice · Challenge</b>: from the first screen you can play the daily puzzle (get five pucks past the posts with one hit each), 1-minute scoring and save practice on your own. Records stay on this device.",
 "봇 번개":"Bot Bolt",
 "봇 퐁퐁":"Bot Pong",
 "5점 먼저":"First to 5",
