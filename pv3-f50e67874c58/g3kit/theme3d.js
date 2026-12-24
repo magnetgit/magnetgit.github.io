@@ -33,6 +33,7 @@ var PROF={
   baseball:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 야구장: 구장과 하늘은 맵 그대로, 효과만 옅게 */
   pinball:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 야시장 골목의 핀볼 기계: 골목과 밤하늘은 맵 그대로, 효과만 옅게 */
   hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
+  archery:{ground:false,props:false,sky:false,fly:false,fx:.5},   /* 바깥 양궁장: 잔디밭과 노을 하늘은 맵 그대로, 효과만 옅게 */
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
   mage:{ground:false,props:false,fly:false},   /* 넓은 맵을 걸어 다니는 게임: 테마 바닥이 캐릭터를 잘 안 따라와 보여 맵 고유 바닥을 쓰고, 소품도 두지 않음(효과만). 위에서 내려다봐 하늘이 없으니 하늘을 나는 것(용·마녀…)도 띄우지 않음: 땅 위를 나는 것처럼 보여 몹·마법과 헷갈림 */
   lounge:{no3d:true}   /* 라운지 첫 화면은 3D 대신 원래 테마 그림(yacht/theme.js 장면)을 씀: loungeth.js */
