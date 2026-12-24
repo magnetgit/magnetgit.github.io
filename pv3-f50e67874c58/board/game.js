@@ -562,13 +562,13 @@ function pickLock(){return PK&&PK.kind==="map"&&PK.from!=="room"&&!isOpen(PK.sel
 function podShow(){   /* 시상식: 순위대로 단상에. 같은 등수가 둘이면 옆으로 살짝 비켜 세움 */
   var g=G.g,rk=g.rk,mi=myPi(),seen={};if(!rk)return;$("modal").hidden=true;
   BDV.podium(g.P.map(function(p,i){var r=p.fin?rk.rk[i]:Math.max(4,rk.rk[i]),d=seen[r]||0;seen[r]=d+1;return {ch:p.lk.ch,o:p.lk,vm:p.lk.win||"cheer",rk:r,dup:d,fin:!!p.fin,name:p.name,me:i===mi};}));
-  SND.sfx("bdgoal");$("play").classList.add("pod");
+  SND.sfx("bdpodium");$("play").classList.add("pod");
 }
 function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 다음 코스가 열림 */
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var ul0=showUl(),nw=winSave(g.map),ul1=showUl()&~ul0;if(ul1)setTimeout(function(){toast("새 기술이 열렸어요: "+BD.COMBO.filter(function(c,i){return c&&c.need&&(ul1>>(i-13)&1);}).map(function(c){return c.n;}).join(", ")+" (기술표에서 확인)","good");},nw.length?6200:2600);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd70";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd71";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();

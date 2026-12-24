@@ -43,5 +43,7 @@ Object.keys(VP).forEach(function(a){var p=VP[a];
   S.def("bdv-"+a+"-effort",function(k){k.tone(k.t,"triangle",k.hz(p-3),k.hz(p+2),.12,.05);});
   S.def("bdv-"+a+"-brr",function(k){for(var i=0;i<5;i++)k.tone(k.t+i*.07,"triangle",k.hz(p+4-(i%2)*2),0,.05,.045);});
 });
+/* 시상식 팡파르(12-24): 도착 소리와 같은 소리가 두 번 나지 않게 따로. 오르는 가락 뒤에 화음을 길게, 부드럽게 */
+S.def("bdpodium",function(k){[[0,69],[.16,74],[.32,78],[.48,81],[.72,78],[.88,81]].forEach(function(n){k.tone(k.t+n[0],"triangle",k.hz(n[1]),0,.3,.07);});[74,78,81,86].forEach(function(m,i){k.tone(k.t+1.08+i*.02,"triangle",k.hz(m),0,1.5,.055);});k.tone(k.t+1.08,"sine",k.hz(62),0,1.6,.06);k.tone(k.t+1.5,"sine",k.hz(93),0,.9,.025);});
 S.def("bdgoal",function(k){[74,78,81,86,90].forEach(function(m,i){k.tone(k.t+i*.1,"triangle",k.hz(m),0,.4,.08);});});
 })();
