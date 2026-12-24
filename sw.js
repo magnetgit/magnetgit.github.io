@@ -15,7 +15,7 @@ var KEEP=[C_PAGE,C_FILE,C_CDN];
 var MAX_FILE=500;                          /* 파일 저장본이 이보다 많으면 오래된 것부터 지움 */
 /* 이 저장소의 폴더만 맡음(같은 주소를 쓰는 다른 저장소, 예: /yacht-dice/ 는 그대로 둠) */
 var DIRS=["g3kit","assets","tablekit","raid","lounge","home",
-  "alkkagi","blackjack","board","bowling","carom","crossword","curling","darts","freecell","golf","hockey","hills","holdem","klondike","ludo","mage","mines","omok","onecard","plane","pool","quiz","spider","tabletennis","yacht","yut"];
+  "alkkagi","baseball","blackjack","board","bowling","carom","crossword","curling","darts","freecell","golf","hockey","hills","holdem","klondike","ludo","mage","mines","omok","onecard","plane","pool","quiz","spider","tabletennis","yacht","yut"];
 var EXT=/\.(js|mjs|css|json|png|jpg|jpeg|webp|gif|svg|ico|glb|gltf|bin|ktx2|woff2?|mp3|ogg|m4a|wav|txt)$/i;
 var BASE=new URL(self.registration.scope).pathname;   /* "/" 또는 "/pv3-…/" */
 

@@ -1,4 +1,4 @@
--- g3-34: 한방 야구(baseball) 순위·전적·업적·상점 · 2026-12-23 (Claude) · 아직 실행 안 함(사용자 승인 뒤에만)
+-- g3-35: 한방 야구(baseball) 순위·전적·업적·상점 · 2026-12-23 만듦, 12-24 삼진 한도만 넓힘(낫아웃 때문) · 실행됨 2026-12-24 12:10 KST (사용자가 카드로 승인)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것(새로 만듦)
 --   · 사람끼리 한 판 기록: g3bb_open / g3bb_report / g3bb_close. 탁구(g3t_*)와 같은 방식: 둘이 각자 알린 결과가 같을 때만 g3_results 에 남김.
@@ -83,7 +83,7 @@ create function public.g3bb_bad(v jsonb)
 as $function$
   select case when exists (select 1 from unnest(array['p', 'o', 'h', 'w', 'k', 'd', 'e', 'b', 'c']) f where coalesce(v ->> f, '') !~ '^[0-9]{1,3}$') then true
     else (v ->> 'p')::int > 99 or (v ->> 'o')::int > 99 or (v ->> 'h')::int > 99 or (v ->> 'w')::int > least((v ->> 'h')::int, (v ->> 'p')::int)
-      or (v ->> 'k')::int > 21 or (v ->> 'd')::int > 250 or ((v ->> 'w') = '0') <> ((v ->> 'd') = '0') or (v ->> 'e')::int > 250
+      or (v ->> 'k')::int > 60 or (v ->> 'd')::int > 250 or ((v ->> 'w') = '0') <> ((v ->> 'd') = '0') or (v ->> 'e')::int > 250
       or (v ->> 'b')::int > 20 or (v ->> 'c')::int > 1 or ((v ->> 'c') = '1' and (v ->> 'p')::int <= (v ->> 'o')::int) end
 $function$;
 
