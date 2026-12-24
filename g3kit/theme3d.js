@@ -29,6 +29,7 @@ var PROF={
   mines:{back:true,avoid:"#board,#grid,.mn-grid"},
   quiz:{back:true,avoid:"#qBox,#q,.qz-card"},
   board:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 산을 내려가는 게임: 산과 하늘은 맵 그대로, 효과만 옅게 */
+  baseball:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 야구장: 구장과 하늘은 맵 그대로, 효과만 옅게 */
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
   plane:{ground:false,props:false,sky:false,fly:false,fx:.5},   /* 집 안을 날아가는 게임: 집과 하늘은 맵 그대로, 효과만 */
   hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
