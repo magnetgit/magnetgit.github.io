@@ -1,8 +1,8 @@
 # 포켓볼·3구·4구 당구장 그래픽, 다시 보기, 연습·도전 인계 (2026-12-24)
 
 ## 지금 상태
-- 미리보기판(`pv3-f50e67874c58/`)에만 들어 있음. 정식판은 옛 그림 그대로이고, 정식 공개는 사용자 승인 뒤에 함.
-- 물리·규칙·점수는 바꾸지 않음(`phys.js` 그대로). 그림은 `pool/view.js` 와 `carom/view.js`(두 파일은 똑같아야 함), `assets/pool/room/`, 하는 법 그림에 있음.
+- 2026-12-24 사용자 승인으로 정식 공개함(새 당구장, 느린 다시 보기, 연습·도전, 오늘의 문제). 정식(루트)과 미리보기(pv3)의 `pool/`·`carom/` 코드는 같고 `?v` 만 다름(`1224-pc-live` / 미리보기는 `1224-prac`).
+- 물리·규칙·점수는 바꾸지 않음(`phys.js` 그대로). 서버 변경 없음.
 
 ## 어떻게 돌아가나
 - `loadHall()` 이 당구장(`hall.glb`)과 지금 쓰는 당구대(`pool.glb` 또는 `carom.glb`)를 받아 옛 모양과 바꿈. 못 받으면 옛 당구대 그대로. `?noroom` 으로 옛 모습을 볼 수 있음.
@@ -29,11 +29,9 @@
 - 쿠션 길 안내는 `PV.setGuide()`. 배치 풀기에서만 켤 수 있고 오늘의 문제와 대전에는 없음.
 - 날짜는 한국 시각 0시에 바뀜.
 
-## 정식 공개 때 할 일
-- `pool/`·`carom/` 의 `view.js`·`game.js`·`prac.js`·`index.html`·css, `carom/shots.js`, `assets/pool/room/`, `assets/pool/how`, `assets/carom/how` 를 루트에 복사하고 바뀐 파일의 `?v=…-live` 를 올리기(영어 사전 때문에 `i18n.js?v` 도).
-- `g3kit/how.js` 의 pool·carom `v` 를 올려야 하는 법 그림이 바로 새로 받아짐(공용 파일이라 미리보기에서는 안 건드림).
-- 하는 법에 연습·도전 설명 한 줄 넣기(`g3kit/how.js` 는 정식판과 같이 쓰는 파일이라 아직 안 넣음).
-- `news.json` 두 곳에 같은 줄 넣고 `news.js?v` 올리기.
+## 다음에 고칠 때
+- 미리보기를 먼저 고치고, 정식 반영 때 `pool/`·`carom/` 의 `view.js`·`game.js`·`prac.js`·css·`shots.js` 와 `assets/pool/room/` 을 루트에 복사하고 `?v=…-live` 를 올림.
+- 하는 법은 `g3kit/how.js` 의 pool·carom(`v` 를 올려야 다시 보임), 소식은 `news.json` 두 곳.
 
 ## 확인 못 한 것
 - 실제 휴대폰에서의 속도와 발열.

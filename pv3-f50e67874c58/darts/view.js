@@ -397,11 +397,12 @@ var FOC={from:90,to:1250,d:.82};                        /* ms, 다가간 거리 
 function camApply(now,dt){
   if(!cP){cP=new T.Vector3();cA=new T.Vector3();cT=new T.Vector3();}
   var t=now-foc.t,busy=aim.active||!!aim.lock,want=!calm&&view==="play"&&!busy&&t>FOC.from&&t<FOC.to?1:0,o=foc.k,h=homeK;
+  if(rp){want=1;busy=false;foc.x=rp.cx;foc.y=rp.cy;}
   foc.k+=(want-foc.k)*(1-Math.exp(-dt*(busy?20:want?9:6.5)));if(Math.abs(want-foc.k)<.002)foc.k=want;
   var hw=view==="home"&&room?1:0;homeK+=(hw-homeK)*(1-Math.exp(-dt*3.2));if(Math.abs(hw-homeK)<.002)homeK=hw;
   var k=foc.k*foc.k*(3-2*foc.k),g=homeK*homeK*(3-2*homeK);
   cP.copy(camB.position);cA.set(0,0,0);
-  if(k>0){var sg=foc.x>0?-1:1;cT.set(foc.x*.92+sg*.30,foc.y*.92+.10,FOC.d);cP.lerp(cT,k);cT.set(foc.x*.95,foc.y*.95-.012,.05);cA.lerp(cT,k);}
+  if(k>0){var sg=foc.x>0?-1:1;cT.set(foc.x*.92+sg*(rp?.36:.30),foc.y*.92+.10,rp?.98:FOC.d);cP.lerp(cT,k);cT.set(foc.x*.95,foc.y*.95-.012,.05);cA.lerp(cT,k);}
   if(g>0){var s=calm?0:now/1000;cT.set(.30+.34*Math.sin(s*.11),-.03+.04*Math.sin(s*.083),2.40);cP.lerp(cT,g);cT.set(.04*Math.sin(s*.11),-.04,-.4);cA.lerp(cT,g);}
   cam.aspect=W/H;cam.fov=FOV+(W<H?16:8)*g;cam.position.copy(cP);cam.lookAt(cA);cam.setViewOffset(W,H,0,offY*(1-g),W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   if(foc.k!==o||homeK!==h||(homeK>0&&!calm)||k>0)dirty=true;
@@ -464,13 +465,35 @@ function onCancel(e){if(aim.active&&e.pointerId===aim.pid){aim.active=false;dirt
 
 function zOf(x,y){var r=Math.sqrt(x*x+y*y);if(room)return Math.abs(x)>365&&r>326?0.028:r>326?-0.045:r>227?0.006:FACE;return r>330?-0.05:r>226?-0.018:FACE;}
 function place(m,d){m.position.set(d.x/1000,d.y/1000,zOf(d.x,d.y));m.rotation.set(d.rx,d.ry,0);}
-function addDart(d,animate){
+/* 느린 다시 보기: 방금 꽂힌 다트들을 뽑아, 가까이서 천천히 한 발씩 다시 던집니다(판에는 영향 없음) */
+var rp=null;
+function rpStart(list,cb){
+  if(calm||!ren||rp||view!=="play") return false;
+  var i,m,sx=0,sy=0;
+  for(i=0;i<list.length;i++) if(!shown.get(list[i].key)) return false;
+  for(i=0;i<list.length;i++){m=shown.get(list[i].key);scene.remove(m);shown.delete(list[i].key);sx+=list[i].x;sy+=list[i].y;}
+  vibs.length=0;cancelAim();
+  rp={list:list,i:0,next:performance.now()+650,cb:cb,cx:sx/list.length/1000,cy:sy/list.length/1000};dirty=true;return true;
+}
+function rpStep(now){
+  if(rp.i<rp.list.length){if(now>=rp.next){addDart(rp.list[rp.i++],true,1250);rp.next=now+(rp.i<rp.list.length?1650:2300);}}
+  else if(now>=rp.next) rpEnd();
+  dirty=true;
+}
+function rpEnd(){
+  if(!rp) return;var r=rp;rp=null;
+  for(var i=0;i<anims.length;i++){place(anims[i].m,anims[i].d);}anims.length=0;
+  for(i=r.i;i<r.list.length;i++) addDart(r.list[i],false);
+  if(pendOwner!==null) clearAt=performance.now()+900;
+  dirty=true;if(r.cb) r.cb();
+}
+function addDart(d,animate,dur){
   if(d.x==null||shown.has(d.key)) return;
   var m=dartMesh(d.color),h=Math.abs(Math.round(d.x*7+d.y*13));
   d=Object.assign({rx:0.3+(h%12)/100,ry:((h%25)-12)/100},d);
   m.userData.d=d;scene.add(m);shown.set(d.key,m);
   if(animate){
-    var a={m:m,d:d,t0:performance.now(),dur:300,sx:camB.position.x*0.75+d.x/1000*0.25,sy:camB.position.y-0.08,sz:camB.position.z-0.3};
+    var a={m:m,d:d,t0:performance.now(),dur:dur||300,sx:camB.position.x*0.75+d.x/1000*0.25,sy:camB.position.y-0.08,sz:camB.position.z-0.3};
     a.ry0=Math.atan2(a.sx-d.x/1000,a.sz);anims.push(a);stepAnim(a,a.t0);
   }else{place(m,d);addAura(m);}
   dirty=true;
@@ -510,6 +533,7 @@ function frame(now){
   var dt=Math.min(.06,(now-fLast)/1000)||0;fLast=now;
   if(vibs.length||dusts.length)stepHit(now,dt);
   if(pendOwner!==null&&now>=clearAt){var o=pendOwner,d=pendDarts;pendOwner=null;pendDarts=null;applySync(o,d);}
+  if(rp)rpStep(now);
   if(anims.length){for(var i=anims.length-1;i>=0;i--)if(stepAnim(anims[i],now))anims.splice(i,1);dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
   if(bfx&&bfx.visible){bfx.material.uniforms.t.value=(now-bfx.userData.t0)/1000;dirty=true;}
@@ -548,13 +572,15 @@ var DV={
   /* 지금 보여 줄 차례(owner)와 그 차례의 다트 [{key,x,y,color}]. 새 차례가 비어 있으면 앞 차례 다트를 잠깐 더 보여 줍니다 */
   sync:function(owner,darts){
     if(!ren) return;
+    if(rp){pendOwner=owner;pendDarts=darts;clearAt=Infinity;return;}
     if(owner===shownOwner||darts.length){pendOwner=null;applySync(owner,darts);return;}
     if(pendOwner!==owner){pendOwner=owner;clearAt=performance.now()+1300;}
     pendDarts=darts;
   },
   /* 내가 던진 다트는 방장 답을 기다리지 않고 바로 날립니다 */
   addOwn:function(owner,d){if(!ren)return;pendOwner=null;if(owner!==shownOwner){clearAll();shownOwner=owner;paintMarks(owner);}addDart(d,true);foc.t=performance.now();foc.x=d.x/1000;foc.y=d.y/1000;},
-  reset:function(){if(!ren)return;pendOwner=null;shownOwner=null;clearAll();foc.t=-1e9;cancelAim();},
+  replay:function(list,cb){return rpStart(list,cb);},replaying:function(){return !!rp;},skipReplay:rpEnd,
+  reset:function(){if(!ren)return;rp=null;pendOwner=null;shownOwner=null;clearAll();foc.t=-1e9;cancelAim();},
   /* 새 판: 꽂힌 자국 지우기 */
   fresh:function(){marks={};if(markM)markM.count=0;dirty=true;},
   /* 지금 화면: home·room 은 술집 둘러보기, 나머지는 과녁 앞 */
