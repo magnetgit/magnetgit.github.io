@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"에어하키: 연습 · 도전이 생겼어요. 모두에게 같은 배치가 나오는 오늘의 문제, 1분 골 넣기, 막기 연습을 혼자 할 수 있어요.":"Air Hockey: Practice · Challenge is here. Play the daily puzzle (same layout for everyone), 1-minute scoring and save practice on your own.",
 "골프: 퍼터를 잡으면 그린 기울기가 흐르는 화살표로 보여요. 봇 없이 혼자 치는 연습과, 날마다 모두에게 같은 홀이 나오는 오늘의 문제가 생겼어요.":"Golf: with a putter, flowing arrows now show the slope of the green. Added solo practice with no bots, and a daily challenge with the same hole for everyone each day.",
 "에어하키: 오락실을 새로 지었어요. 오락기와 뽑기 기계가 늘어선 방에 새 탁자, 말렛, 퍽이 놓였고, 빠른 퍽 뒤에는 옅은 꼬리가 남아요.":"Air Hockey: a brand-new arcade room lined with game cabinets and claw machines, plus a new table, mallets and puck. Fast pucks leave a faint trail.",
 "골프: 코스를 새로 가꿨어요. 나무와 잔디, 벙커, 물, 하늘을 새로 만들었고 나무 그림자가 잔디에 드리워요. 골프채 머리와 벤치, 골프 카트, 풍차, 등대도 새 모습이에요. 규칙과 거리는 그대로예요.":"Golf: the courses have been redone. Trees, grass, bunkers, water and skies are all new, and trees now cast shadows on the grass. Club heads, the bench, a golf cart, the windmill and the lighthouse have a new look too. Rules and distances are unchanged.",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1224-gp3-live"></script>
+<script src="../g3kit/i18n.js?v=1224-hkp2-live"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>에어하키 · 게임 라운지</title>
 <meta name="description" content="친구들과 가입 없이 링크 하나로 바로 하는 웹게임 모음: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 클론다이크 · 십자말풀이 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼 · 눈썰매 배달 · 견습 냥법사의 할로윈 밤 · 다락방 비행기 · 털뭉치 보더즈 · 한방 야구"><meta property="og:type" content="website"><meta property="og:site_name" content="게임 라운지"><meta property="og:title" content="게임 라운지 · 친구랑 같이 하는 웹게임 26종"><meta property="og:description" content="가입 없이 링크 하나로 바로! 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 클론다이크 · 십자말풀이 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼 · 눈썰매 배달 · 견습 냥법사의 할로윈 밤 · 다락방 비행기 · 털뭉치 보더즈 · 한방 야구"><meta property="og:url" content="https://magnetgit.github.io/"><meta property="og:image" content="https://magnetgit.github.io/og.png?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="게임 라운지: 요트 다이스 · 요트 로그라이크 · 원카드 · 다트 · 볼링 · 포켓볼 · 3구·4구 · 골프 · 루도 · 윷놀이 · 에어하키 · 탁구 · 프리셀 · 스파이더 · 클론다이크 · 십자말풀이 · 알까기 · 오목 · 컬링 · 지뢰찾기 대전 · 퀴즈쇼 · 눈썰매 배달 · 견습 냥법사의 할로윈 밤 · 다락방 비행기 · 털뭉치 보더즈 · 한방 야구"><meta name="twitter:card" content="summary_large_image">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
-<link rel="stylesheet" href="hockey.css?v=1214-hk2-live">
+<link rel="stylesheet" href="hockey.css?v=1224-hkp2-live">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -31,6 +31,8 @@
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
+    <div class="prac"><h2>연습 · 도전</h2>
+      <div class="row wrap"><button class="btn sm" data-pr="day">오늘의 문제</button><button class="btn sm" data-pr="score">1분 골 넣기</button><button class="btn sm" data-pr="save">막기 연습</button></div>
     <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
     <h2>열려 있는 방</h2>
     <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
@@ -96,14 +98,16 @@
 <script src="../g3kit/deco.js?v=1221-mg-live"></script>
 <script src="../g3kit/chat.js?v=1218-inv-live"></script>
 <script src="../g3kit/gpu.js?v=1224-bb8-live"></script>
-<script src="view.js?v=1224-hkroom-live"></script>
-<script src="game.js?v=1217-rl-live"></script>
+<script src="view.js?v=1224-hkp2-live"></script>
+<script src="shots.js?v=1224-hkp2-live"></script>
+<script src="prac.js?v=1224-hkp2-live"></script>
+<script src="game.js?v=1224-hkp2-live"></script>
 <script src="../g3kit/acct.js?v=1224-bb8-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"hockey",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
-<script src="../g3kit/how.js?v=1224-gp3-live"></script>
+<script src="../g3kit/how.js?v=1224-hkp2-live"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"hockey"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1224-gp3-live"></script>
+<script src="../g3kit/news.js?v=1224-hkp2-live"></script>
 </body>
 </html>
