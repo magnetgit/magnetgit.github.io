@@ -130,5 +130,6 @@ G3I18N.add({
 "털뭉치 보더즈: 윤곽이 다른 새 옷 10벌과 머리 아이템 3종(넥워머·볼캡·버킷햇)이 상점에 나왔어요. 자락과 머플러가 달릴 때 날려요":"Fluffball Boarders: 10 new outfits with different silhouettes and 3 head items (neck warmer, ball cap, bucket hat) are in the shop. Hems and scarves flutter as you ride",
 "털뭉치 보더즈: 새 기술 세 가지가 생겼어요. 보드 물구나무, 보드 돌리기, 헤드스핀! 코스에서 1등을 할수록 하나씩 열리고, 공중에서 방향 없이 조합 단추만 꾹 누르면 나와요":"Fluffball Boarders: three new tricks. Board handstand, Board whirl and Headspin! They unlock one by one as you take 1st place on courses; in the air, hold a combo button with no direction",
 "털뭉치 보더즈: 조합 기술이 커맨드 입력으로 바뀌었어요. PC는 C를 누른 채 방향키를 순서대로, 휴대폰은 조합 단추를 누른 채 순서대로 긋고 떼면 나와요. 순서는 기술표에 있어요. 휴대폰 그랩 단추는 하나로 합쳐져서, 누른 채 밀어 고릅니다.":"Fluffball Boarders: combo tricks now use command inputs. On PC hold C and press the arrow keys in order; on phones hold the Combo button, swipe in order and let go. The orders are in the trick table. The phone grab buttons are now one button: hold it and slide to pick.",
-"털뭉치 보더즈: 도착 소리가 시상식에서 한 번 더 나오던 것을 고치고, 시상식에는 새 팡파르를 넣었어요.":"Fluffball Boarders: the finish jingle no longer plays a second time at the podium, which now has its own new fanfare."
+"털뭉치 보더즈: 도착 소리가 시상식에서 한 번 더 나오던 것을 고치고, 시상식에는 새 팡파르를 넣었어요.":"Fluffball Boarders: the finish jingle no longer plays a second time at the podium, which now has its own new fanfare.",
+"털뭉치 보더즈: 경기가 끝나면 끝 음악이 한 곡만 나와요. 1등이면 신나는 시상 음악, 그 밖에는 편안한 음악이 새로 들어갔어요.":"Fluffball Boarders: only one piece of music plays after a race now. First place gets a lively podium tune, and everyone else a relaxed one."
 });
