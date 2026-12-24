@@ -235,9 +235,22 @@ function ensureMine(){
   var R=BD.newRun(G.g.map,mi);R.ul=showUl();my={gid:G.gid,R:R,sent:false,seat:mi,best0:jget("bd-best",{})[G.g.map]||null,newBest:0};acc=0;
   if(G.g.P[mi].fin){R.fin=G.g.P[mi].fin;R.sc=G.g.P[mi].sc;R.s=R.M.len;my.sent=true;}
 }
+/* 커맨드 입력(12-24 시험): 조합 키(터치는 조합 단추)를 누른 동안 방향을 순서대로 넣고, 떼면 맞는 기술이 나감. 땅에서 미리 넣으면 1.5초 동안 기다렸다가 뜨는 순간 나감. 틀려도 감점 없음 */
+var CQ={on:0,kb:0,seq:"",pend:0,pt:0,msg:"",mt:0,hit:0},ARW={U:"↑",D:"↓",L:"←",R:"→"};
+function cqArrows(q){return q.split("").map(function(c){return ARW[c];}).join("");}
+function cqOpen(i){var c=BD.COMBO[i];return !c.need||!!(showUl()>>(i-13)&1);}
+function cqStart(kb){if(!my||!my.R||my.R.fin||$("play").hidden)return;CQ.on=1;CQ.kb=kb;CQ.seq="";CQ.msg="";CQ.hit=0;}
+function cqPush(d){if(!CQ.on||CQ.seq.length>=4)return;CQ.seq+=d;}
+function cqEnd(){if(!CQ.on)return;CQ.on=0;var id=0,i;for(i=1;i<BD.COMBO.length;i++)if(BD.COMBO[i].q===CQ.seq&&cqOpen(i))id=i;
+  if(id){CQ.pend=id;CQ.pt=Date.now()+1500;CQ.hit=id;CQ.msg=BD.COMBO[id].n;CQ.mt=Date.now()+900;}else if(CQ.seq){CQ.msg="x";CQ.hit=0;CQ.mt=Date.now()+700;}}
+function cqPaint(){var now=Date.now(),show=CQ.on||now<CQ.mt,key=show?(CQ.on?"1":"0")+CQ.seq+"|"+CQ.msg+"|"+CQ.hit:"",el=$("cq");if(hk.cq===key)return;hk.cq=key;el.hidden=!show;if(!show)return;
+  el.textContent="";var d=document.createElement("div");d.className="in";d.textContent=cqArrows(CQ.seq)||"…";el.appendChild(d);
+  if(!CQ.on){d=document.createElement("div");d.className=CQ.hit?"c hit":"x";d.textContent=CQ.hit?CQ.msg:"맞는 기술이 없어요";el.appendChild(d);return;}
+  var L=[],i;for(i=1;i<BD.COMBO.length;i++){var c=BD.COMBO[i];if(c.q.indexOf(CQ.seq)===0&&cqOpen(i))L.push(c);}L.sort(function(a,b){return a.q.length-b.q.length;});
+  L.slice(0,CQ.seq?5:4).forEach(function(c){var r=document.createElement("div"),b=document.createElement("b"),n=document.createElement("span");r.className="c"+(c.q===CQ.seq?" hit":"");b.textContent=cqArrows(c.q);n.textContent=c.n;r.appendChild(b);r.appendChild(n);el.appendChild(r);});}
 function input(){
-  var k=KEY,st=(k.ArrowRight||0)-(k.ArrowLeft||0)+TCH.st,up=(k.ArrowUp||0)-(k.ArrowDown||0)+TCH.up,gr=k.KeyQ?1:k.KeyW?2:k.KeyE?3:k.KeyA?4:k.KeyS?5:k.KeyD?6:TCH.gr;
-  return {st:Math.max(-1,Math.min(1,st)),up:Math.max(-1,Math.min(1,up)),jmp:!!(k.Space||TCH.jmp),bst:!!(k.ShiftLeft||k.ShiftRight||TCH.bst),gr:gr,sp:!!(k.KeyF||TCH.sp),cm:((k.KeyC||TCH.cm)?1:0)|((k.KeyV||TCH.cm2)?2:0),rst:!!(k.KeyR||TCH.rst)};
+  var k=KEY,kc=CQ.on&&CQ.kb&&my&&my.R&&my.R.air>.05,st=(kc?0:(k.ArrowRight||0)-(k.ArrowLeft||0))+TCH.st,up=(kc?0:(k.ArrowUp||0)-(k.ArrowDown||0))+TCH.up,cx=0;if(CQ.pend){if(Date.now()>CQ.pt||(my&&my.R&&(my.R.cm===CQ.pend||my.R.md==="crash")))CQ.pend=0;else cx=CQ.pend;}var gr=k.KeyQ?1:k.KeyW?2:k.KeyE?3:k.KeyA?4:k.KeyS?5:k.KeyD?6:TCH.gr;
+  return {st:Math.max(-1,Math.min(1,st)),up:Math.max(-1,Math.min(1,up)),jmp:!!(k.Space||TCH.jmp),bst:!!(k.ShiftLeft||k.ShiftRight||TCH.bst),gr:gr,sp:!!(k.KeyF||TCH.sp),cm:kc?1:0,cx:cx,rst:!!(k.KeyR||TCH.rst)};
 }
 /* 3D 가 매 장마다 부름: 고정 걸음으로 진행하고 그릴 것을 돌려줌 */
 var cdN=-1,lastI={};
@@ -458,7 +471,7 @@ function paintHud(rem){
   else if(R&&R.fin) ft="도착! 다른 보더를 기다리는 중"+(g.end?" · "+Math.max(0,Math.ceil((g.end-hnow())/1000))+"초 뒤 끝":"");
   else if(g.end&&!G.solo) ft="첫 도착! "+Math.max(0,Math.ceil((g.end-hnow())/1000))+"초 안에 들어와야 해요";
   else if(R&&R.t<9&&R.go) ft=COARSE?"왼쪽 막대로 방향 · 점프를 꾹 눌렀다 떼면 높이 뛰어요 · 공중에서 막대와 그랩으로 기술":"← → 방향 · 스페이스 꾹 눌렀다 떼면 점프 · 공중에서 ← → 회전, ↑ ↓ 공중제비, Q W E A S D 그랩 · Shift 부스터";
-  setT("fTurn",ft);
+  setT("fTurn",ft);cqPaint();
   var el=G.phase!=="over"&&mi>=0&&R&&!R.fin&&g.end&&!G.solo?Math.max(0,Math.ceil((g.end-hnow())/1000)):-1;if(hk.el!==el){hk.el=el;var eE=$("endT");eE.hidden=el<0;if(el>=0){eE.textContent="1등 도착! "+el+"초 안에 들어오세요";eE.classList.toggle("last",el<=10);}}
   var ar=R&&R.md==="air"&&!R.fin;if(hk.ar!==ar){hk.ar=ar;$("pad").classList.toggle("air",!!ar);}
   var st=R&&(R.off>1.5||R.slow>1.6);if(hk.st!==st){hk.st=st;$("tRst").classList.toggle("hot",!!st);}
@@ -525,16 +538,16 @@ function openSheet(final){
 }
 /* 기술 배치표 */
 function trickSheet(){var UL=showUl(),WN=Object.keys(jget("bd-win",{})).length;
-  sheetOpen=false;var K=COARSE?["↖","↑","↗","↙","↓","↘"]:["Q","W","E","A","S","D"],a=BDR.CH[mine.ch];
+  sheetOpen=false;var K=COARSE?["그랩 ↖","그랩 ↑","그랩 ↗","그랩 ↙","그랩 ↓","그랩 ↘"]:["Q","W","E","A","S","D"],a=BDR.CH[mine.ch];
   $("mTitle").textContent="기술 배치표";
   $("mBody").innerHTML='<div class="sheetwrap"><table class="sheet tk"><thead><tr><th>단추</th><th>기술</th><th>점수</th></tr></thead><tbody>'+
     BD.GRAB.slice(1).map(function(g,i){return '<tr><td><kbd>'+K[i]+'</kbd></td><td class="nm">'+g.n+'<br><small class="dim">'+g.d+'</small></td><td class="num">'+g.p+' + 초당 '+g.v+'</td></tr>';}).join("")+
     '<tr><td><kbd>'+(COARSE?"막대 ← →":"← →")+'</kbd></td><td class="nm">회전 180° · 360° · 540° …<br><small class="dim">공중에서 누르는 동안 돌아요. 떼면 가까운 착지 방향으로 맞춰져요</small></td><td class="num">95 · 260 · 495 · 800</td></tr>'+
     '<tr><td><kbd>'+(COARSE?"막대 ↑ ↓":"↑ ↓")+'</kbd></td><td class="nm">프런트플립 · 백플립<br><small class="dim">한 바퀴를 다 돌아야 해요. 덜 돌고 착지하면 넘어져요</small></td><td class="num">350 · 두 바퀴 900 · 세 바퀴 1,800</td></tr>'+
     '<tr><td><kbd>'+(COARSE?"특기":"F")+'</kbd></td><td class="nm">특기: '+a.sp+' <small class="dim">('+a.k+' '+a.n+')</small><br><small class="dim">부스터 60을 써요. 1.15초 동안 끝내야 하니 높이 떴을 때만</small></td><td class="num">1,200</td></tr>'+
-    BD.COMBO.slice(1).map(function(c){return '<tr><td>'+(c.s===3?'<kbd>'+(COARSE?"조합A":"C")+'</kbd> + <kbd>'+(COARSE?"조합B":"V")+'</kbd>':'<kbd>'+(COARSE?(c.s===1?"조합A":"조합B"):(c.s===1?"C":"V"))+'</kbd>')+(c.need?' 꾹':' + <kbd>'+c.a+'</kbd>')+'</td><td class="nm">'+c.n+' <small class="dim">('+c.t+'초)</small><br><small class="dim">'+(c.need&&!(UL>>(c.s-1)&1)?'🔒 코스 '+c.need+'곳에서 1등 하면 열려요 (지금 '+WN+'곳)':c.d)+'</small></td><td class="num">'+c.p.toLocaleString()+'</td></tr>';}).join("")+
+    BD.COMBO.slice(1).map(function(c,i){var op=cqOpen(i+1);return '<tr><td><kbd>'+(COARSE?"조합":"C")+'</kbd> '+cqArrows(c.q)+'</td><td class="nm">'+c.n+' <small class="dim">('+c.t+'초)</small><br><small class="dim">'+(op?c.d:'🔒 코스 '+c.need+'곳에서 1등 하면 열려요 (지금 '+WN+'곳)')+'</small></td><td class="num">'+c.p.toLocaleString()+'</td></tr>';}).join("")+
     '<tr><td>타기</td><td class="nm">레일 · 난간 · 통나무 · 줄<br><small class="dim">위로 뛰어올라 닿으면 타요. 타는 동안 ← → 로 돌 수 있어요</small></td><td class="num">60 + 초당 100~170</td></tr>'+
-    '</tbody></table></div><p class="dim" style="margin-top:6px">기술은 모아 두었다가 착지 뒤 1.5초를 버티면 확정돼요. 서로 다른 기술을 이으면 종류마다 ×0.25씩 곱(최대 ×5). 같은 기술을 되풀이하면 점수가 줄어요. 완벽한 착지 +20%, 흔들린 착지 절반. 조합 기술은 한 번의 점프에 종류마다 한 번씩 쓸 수 있고, 끝나기 전에 착지하면 넘어져요. 🔒 표시 기술은 코스에서 1등을 할수록 하나씩 열리고, 방향 없이 조합 단추만 꾹 누르면 나와요. 그랩을 잡은 채 착지하거나 덜 돌고 착지하면 넘어지고 250점 감점. 기술을 쓸 때마다 부스터가 차요.</p>';
+    '</tbody></table></div><p class="dim" style="margin-top:6px">기술은 모아 두었다가 착지 뒤 1.5초를 버티면 확정돼요. 서로 다른 기술을 이으면 종류마다 ×0.25씩 곱(최대 ×5). 같은 기술을 되풀이하면 점수가 줄어요. 완벽한 착지 +20%, 흔들린 착지 절반. 조합 기술은 한 번의 점프에 종류마다 한 번씩 쓸 수 있고, 끝나기 전에 착지하면 넘어져요.'+(COARSE?' 조합 기술은 조합 단추를 누른 채 표의 화살표 순서대로 긋고 손을 떼면 나와요. 점프를 모으는 동안 미리 그어 둘 수 있어요.':' 조합 기술은 C(또는 V)를 누른 채 표의 방향키를 순서대로 누르고 C를 떼면 나와요. 점프를 모으는 동안 미리 입력할 수 있어요.')+' 순서가 틀리면 기술만 안 나오고 감점은 없어요. 🔒 표시 기술은 코스에서 1등을 할수록 하나씩 열려요. 그랩을 잡은 채 착지하거나 덜 돌고 착지하면 넘어지고 250점 감점. 기술을 쓸 때마다 부스터가 차요.</p>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
 }
 
@@ -549,13 +562,13 @@ function pickLock(){return PK&&PK.kind==="map"&&PK.from!=="room"&&!isOpen(PK.sel
 function podShow(){   /* 시상식: 순위대로 단상에. 같은 등수가 둘이면 옆으로 살짝 비켜 세움 */
   var g=G.g,rk=g.rk,mi=myPi(),seen={};if(!rk)return;$("modal").hidden=true;
   BDV.podium(g.P.map(function(p,i){var r=p.fin?rk.rk[i]:Math.max(4,rk.rk[i]),d=seen[r]||0;seen[r]=d+1;return {ch:p.lk.ch,o:p.lk,vm:p.lk.win||"cheer",rk:r,dup:d,fin:!!p.fin,name:p.name,me:i===mi};}));
-  SND.sfx("bdgoal");$("play").classList.add("pod");
+  SND.sfx("bdpodium");$("play").classList.add("pod");
 }
 function winCheck(){   /* 둘 이상이 탄 판에서 1등으로 도착하면 다음 코스가 열림 */
   var mi=myPi(),g=G&&G.g;if(!g||mi<0||!g.rk||g.P.length<2||!g.P[mi].fin||g.rk.rk[mi]!==1)return;
   var ul0=showUl(),nw=winSave(g.map),ul1=showUl()&~ul0;if(ul1)setTimeout(function(){toast("새 기술이 열렸어요: "+BD.COMBO.filter(function(c,i){return c&&c.need&&(ul1>>(i-13)&1);}).map(function(c){return c.n;}).join(", ")+" (기술표에서 확인)","good");},nw.length?6200:2600);if(nw.length)setTimeout(function(){toast("새 코스가 열렸어요: "+nw.map(cnm).join(", "),"good");},2600);
 }
-var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd69-live";
+var MPG={pine:"#6db6ee,#f7faff 70%",glacier:"#1f7fc0,#cdeef6 70%",town:"#0a1440,#5868a6 80%",storm:"#5d6e85,#dfe5ee 70%",onsen:"#4a3a86,#ffc58a 75%"},AV="?v=1224-bd71-live";
 function openPick(kind,done,sel){
   PK={kind:kind,done:done,sel:sel,from:G?"room":"home"};show("pickS");paintPick();
   if(kind==="ch")BDV.look({ch:PK.sel,o:mine,gr:0});else BDV.demo();
@@ -741,10 +754,11 @@ var USE={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,Space:1,ShiftLeft:1,Shif
 window.addEventListener("keydown",function(e){
   if($("play").hidden||!$("modal").hidden||e.target.closest&&e.target.closest("input,textarea"))return;
   if(e.code==="Tab"){e.preventDefault();trickSheet();return;}
-  if(USE[e.code]){KEY[e.code]=1;e.preventDefault();}
+  if(USE[e.code]){if(!e.repeat){if(e.code==="KeyC"||e.code==="KeyV"){if(!CQ.on)cqStart(1);}else if(CQ.on&&CQ.kb&&ADIR[e.code])cqPush(ADIR[e.code]);}KEY[e.code]=1;e.preventDefault();}
 });
-window.addEventListener("keyup",function(e){if(USE[e.code])KEY[e.code]=0;});
-function drop(){KEY={};TCH.st=TCH.up=TCH.jmp=TCH.bst=TCH.gr=TCH.sp=TCH.rst=0;$("stkK").style.transform="";}
+var ADIR={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R"};
+window.addEventListener("keyup",function(e){if(USE[e.code])KEY[e.code]=0;if((e.code==="KeyC"||e.code==="KeyV")&&!KEY.KeyC&&!KEY.KeyV&&CQ.kb)cqEnd();});
+function drop(){CQ.on=0;KEY={};TCH.st=TCH.up=TCH.jmp=TCH.bst=TCH.gr=TCH.sp=TCH.rst=0;$("stkK").style.transform="";}
 window.addEventListener("blur",drop);document.addEventListener("visibilitychange",function(){if(document.hidden){drop();acc=0;}});
 /* 눈덩이(숨은 요소): 멈췄을 때 화면을 누르면 뭉치기 단추, 오른쪽 단추를 누르고 있으면 길이 보이고 왼쪽 단추로 던짐. 터치는 던지기 단추를 누른 채 끌어 겨누고 떼면 던짐 */
 (function(){
@@ -769,8 +783,18 @@ window.addEventListener("blur",drop);document.addEventListener("visibilitychange
   function up(e){if(e.pointerId!==id)return;id=null;TCH.st=TCH.up=0;$("stkK").style.transform="";}
   st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
   function hold(el,k,v){el.addEventListener("pointerdown",function(e){TCH[k]=v||1;el.classList.add("dn");try{el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});function u(){if(TCH[k]===(v||1))TCH[k]=0;el.classList.remove("dn");}el.addEventListener("pointerup",u);el.addEventListener("pointercancel",u);}
-  hold($("tJmp"),"jmp");hold($("tBst"),"bst");hold($("tSp"),"sp");hold($("tCm"),"cm");hold($("tCm2"),"cm2");hold($("tRst"),"rst");
-  Array.prototype.forEach.call($("tGr").children,function(b){hold(b,"gr",+b.dataset.g);});
+  hold($("tJmp"),"jmp");hold($("tBst"),"bst");hold($("tSp"),"sp");hold($("tRst"),"rst");
+  /* 조합 단추: 누른 채 긋는 방향을 순서대로 읽음(30px 마다 한 번, 같은 방향이 이어지면 한 번으로 침) */
+  (function(){var el=$("tCm"),pid=null,ax=0,ay=0,last="";
+    el.addEventListener("pointerdown",function(e){pid=e.pointerId;ax=e.clientX;ay=e.clientY;last="";cqStart(0);el.classList.add("dn");try{el.setPointerCapture(pid);}catch(_){}e.preventDefault();});
+    el.addEventListener("pointermove",function(e){if(e.pointerId!==pid)return;var dx=e.clientX-ax,dy=e.clientY-ay;if(Math.hypot(dx,dy)<30)return;var d=Math.abs(dx)>Math.abs(dy)?(dx>0?"R":"L"):(dy>0?"D":"U");ax=e.clientX;ay=e.clientY;if(d!==last){last=d;cqPush(d);}});
+    function u(e){if(e.pointerId!==pid)return;pid=null;el.classList.remove("dn");cqEnd();}el.addEventListener("pointerup",u);el.addEventListener("pointercancel",u);})();
+  /* 그랩 단추: 누르면 둘레에 여섯 가지가 펼쳐지고, 민 쪽의 그랩을 누르고 있는 동안 잡음 */
+  (function(){var el=$("tGb"),ring=$("tGr"),bs=ring.children,pid=null,cx=0,cy=0,A=[[-58,-34],[0,-66],[58,-34],[-58,34],[0,66],[58,34]];
+    function pick(e){var dx=e.clientX-cx,dy=e.clientY-cy,g=0,i,b=1e9;if(Math.hypot(dx,dy)>=22)for(i=0;i<6;i++){var d=Math.hypot(dx-A[i][0],dy-A[i][1]);if(d<b){b=d;g=i+1;}}TCH.gr=g;for(i=0;i<6;i++)bs[i].classList.toggle("dn",i+1===g);}
+    el.addEventListener("pointerdown",function(e){pid=e.pointerId;var r=el.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;ring.classList.add("open");el.classList.add("dn");try{el.setPointerCapture(pid);}catch(_){}pick(e);e.preventDefault();});
+    el.addEventListener("pointermove",function(e){if(e.pointerId===pid)pick(e);});
+    function u(e){if(e.pointerId!==pid)return;pid=null;TCH.gr=0;ring.classList.remove("open");el.classList.remove("dn");for(var i=0;i<6;i++)bs[i].classList.remove("dn");}el.addEventListener("pointerup",u);el.addEventListener("pointercancel",u);})();
   $("play").addEventListener("contextmenu",function(e){e.preventDefault();});
 })();
 
