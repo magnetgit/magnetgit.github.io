@@ -55,14 +55,16 @@ G3I18N.add({
 "다시 치기":"Try again",
 "노란 공을 맞힘":"Hit the yellow ball",
 "풀었어요!":"Solved!",
-"{0}번 만에 풀었어요.":"Solved. Shots taken: {0}.",
-"{0}번 만에 풀었어요 (쿠션 길 안내 사용).":"Solved. Shots taken: {0} (with the path guide).",
-"{0}번 만에 풀었어요 (풀이를 봄).":"Solved. Shots taken: {0} (after seeing the solution).",
+"{0}번 만에 풀었어요.":"Shots taken: {0}.",
+"{0}번 만에 풀었어요 (쿠션 길 안내 사용).":"Shots taken: {0} (with the path guide).",
+"{0}번 만에 풀었어요 (풀이를 봄).":"Shots taken: {0} (after seeing the solution).",
 "다음 배치":"Next layout",
 "이렇게 풀 수 있어요":"One way to solve it",
 "풀었음":"Solved",
 "안내로 풂":"With help",
 "뒤로 갈수록 어려워요. 쿠션 길 안내나 풀이 없이 풀면 ‘풀었음’이 돼요.":"Later layouts are harder. Solve one without the guide or the solution to mark it “Solved”.",
 "4구":"4-Ball",
-"3구":"3-Cushion"
+"3구":"3-Cushion",
+"판이 끝나면 승부를 가른 샷을 한 번 <b>천천히 다시</b> 보여 줘요. 건너뛸 수 있어요.":"When a match ends, the winning shot is shown once in <b>slow replay</b>. You can skip it.",
+"<b>혼자 하기</b> 창의 <b>연습 · 도전</b>: 가장 적게 쳐서 공을 다 넣는 <b>공 다 넣기</b>와, 날마다 모두에게 같은 <b>오늘의 문제</b>가 있어요. 기록은 이 기기에 남아요.":"<b>Practice · Challenges</b> in the <b>Play solo</b> window: <b>Clear the Table</b> in as few shots as you can, and a <b>Daily Puzzle</b> that is the same for everyone. Records stay on this device."
 });
