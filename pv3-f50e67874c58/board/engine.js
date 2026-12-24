@@ -25,7 +25,11 @@ var COMBO=[null,
   {n:"독수리 날개",a:"↑",s:3,t:1.3,p:1150,d:"두 팔을 활짝 펴고 몸을 젖혀 크게 한 바퀴 넘어요"},
   {n:"팽이 폭풍",a:"←",s:3,t:1.7,p:1700,d:"웅크렸다 펴며 제자리에서 네 바퀴 돌아요"},
   {n:"꽈배기 넘기",a:"→",s:3,t:1.9,p:2100,d:"옆으로 두 바퀴 구르면서 앞으로 한 바퀴 넘어요"},
-  {n:"눈사태",a:"↓",s:3,t:2.2,p:2600,d:"동그랗게 말고 다섯 바퀴 구른 뒤 활짝 펴요"}];
+  {n:"눈사태",a:"↓",s:3,t:2.2,p:2600,d:"동그랗게 말고 다섯 바퀴 구른 뒤 활짝 펴요"},
+  /* 쇼 기술(12-24): 방향 없이 조합 키만 꾹(.22초). 코스 1등 수(need)로 열림: R.ul 비트 0~2. 봇은 쓰지 않음 */
+  {n:"보드 물구나무",a:"꾹",s:1,t:1.5,p:1400,need:2,d:"두 손으로 보드를 짚고 거꾸로 섰다가 제자리로 돌아와요"},
+  {n:"보드 돌리기",a:"꾹",s:2,t:.9,p:600,need:5,d:"다리와 발로 보드를 휘리릭 돌리고 다시 밟아요"},
+  {n:"헤드스핀",a:"꾹",s:3,t:2.0,p:2300,need:9,d:"보드에 머리를 대고 거꾸로 서서 빙글빙글 돌아요"}];
 var RAILN={fence:"나무 난간",rainbow:"무지개 레일",wire:"와이어",ridge:"얼음 능선",bone:"고래 등뼈",hand:"돌계단 난간",wallt:"돌담",rope:"등불 줄",brope:"다리 밧줄",log:"통나무",bamboo:"대나무 물길"};
 var RAILV={fence:110,rainbow:120,wire:140,ridge:120,bone:170,hand:110,wallt:100,rope:170,brope:160,log:110,bamboo:120};
 var PLACE=[3000,2200,1600,1200,900,600,300,0];   /* 종합 대결의 도착 순위 점수 */
@@ -192,7 +196,7 @@ function airStep(R,I,st,up,h){
   var dir=Math.hypot(R.vs,R.vu)>1?Math.atan2(R.vu,R.vs):0,sp=5.6;
   if(R.sg>0&&R.sg<1){R.sg+=DT/1.15;if(R.sg>=1){R.sg=2;R.rel=.12;add(R,"sp","특기",1200);say(R,"spdone");R.st.sp=(R.st.sp||0)+1;}return;}
   if(R.cm){var cq=COMBO[R.cm];R.ct+=DT/cq.t;R.sv*=.9;R.fv*=.9;if(R.ct>=1){add(R,"c"+R.cm,cq.n,cq.p);say(R,"cmdone",R.cm);R.st.cm=(R.st.cm||0)+1;R.cu|=1<<R.cm;R.cm=0;R.ct=0;R.rel=.12;}return;}
-  if(I.cm&&R.air>.1&&!R.gr){var cd=up>.5?1:st<-.5?2:st>.5?3:up<-.5?4:0;if(cd)cd+=((I.cm|0)-1)*4;if(cd&&COMBO[cd]&&!(R.cu&(1<<cd))){R.cm=cd;R.ct=0;say(R,"combo",cd);return;}st=0;up=0;}   /* 조합 키를 누른 동안에는 돌지 않음 */
+  if(I.cm&&R.air>.1&&!R.gr){var cd=up>.5?1:st<-.5?2:st>.5?3:up<-.5?4:0;if(cd)cd+=((I.cm|0)-1)*4;if(cd)R.cn=0;else{R.cn=(R.cn||0)+DT;if(R.cn>=.22&&((R.ul|0)>>((I.cm|0)-1)&1))cd=12+(I.cm|0);}if(cd&&COMBO[cd]&&!(R.cu&(1<<cd))){R.cm=cd;R.ct=0;R.cn=0;say(R,"combo",cd);return;}st=0;up=0;}else R.cn=0;   /* 조합 키를 누른 동안에는 돌지 않음 */
   if(I.sp&&R.bo>=60&&R.air>.12&&!R.gr&&R.sg===0){R.sg=.001;R.bo-=60;say(R,"special");R.fv=0;R.sv=0;return;}
   if(Math.abs(st)>.3&&R.air>.05)R.sv+=(st*sp-R.sv)*.16;
   else{var off=wrap(R.h-dir),t=Math.round((R.sp+off+R.sv*.2)/PI)*PI-off;R.sv+=(clamp((t-R.sp)*7,-6.5,6.5)-R.sv)*.25;}
