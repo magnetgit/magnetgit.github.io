@@ -72,7 +72,27 @@ function strikeFx(k,full){
 function canvas(w,h){var c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function tex(c){var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
 function rng(s){return function(){s=(s*9301+49297)%233280;return s/233280;};}
+/* 기본 공: 고른 색 바탕에 진주 같은 결과 손가락 구멍 세 개(코드로 그림) */
+function pearlTex(col){
+  var c=canvas(1024,512),x=c.getContext("2d"),r=rng(23),i;
+  x.fillStyle=col;x.fillRect(0,0,1024,512);x.lineCap="round";
+  try{x.filter="blur(7px)";}catch(e){}
+  for(i=0;i<70;i++){
+    x.strokeStyle=i%3===0?"#000":"#fff";x.globalAlpha=i%3===0?.10+r()*.14:.06+r()*.16;x.lineWidth=5+r()*34;
+    var y=r()*512,x0=r()*1024,a=r()*120-60,b=r()*160-80;
+    [0,-1024,1024].forEach(function(o){x.beginPath();x.moveTo(x0+o,y);x.bezierCurveTo(x0+o+110,y+a,x0+o+230,y+b,x0+o+360,y+a*.4);x.stroke();});
+  }
+  try{x.filter="none";}catch(e){}
+  x.globalAlpha=1;
+  [[480,224],[540,224],[510,292]].forEach(function(p,n){
+    var R=n===2?19:16,g=x.createRadialGradient(p[0]+3,p[1]+4,1,p[0],p[1],R);g.addColorStop(0,"#000");g.addColorStop(.75,"#0a0a0e");g.addColorStop(1,"#2a2a30");
+    x.fillStyle=g;x.beginPath();x.arc(p[0],p[1],R,0,7);x.fill();
+    x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=2;x.beginPath();x.arc(p[0],p[1],R+1,.2,2.2);x.stroke();
+  });
+  return tex(c);
+}
 function ballTex(k,col){
+  if(k==="classic") return pearlTex(col);
   var d=BALLS[k]||BALLS.classic,c=canvas(512,256),x=c.getContext("2d"),r=rng(17);
   x.fillStyle=d.base||col;x.fillRect(0,0,512,256);x.lineCap="round";
   for(var i=0;i<26;i++){x.strokeStyle=d.swirl[i%d.swirl.length];x.globalAlpha=.35+r()*.4;x.lineWidth=3+r()*13;
@@ -119,6 +139,7 @@ function setSign(k){
     sg.at=0;signDraw();
   }
   signMat.map=k==="classic"?signBase:sg.tex;signMat.needsUpdate=true;dirty=true;
+  if(mir){mir.userData.sign.map=signMat.map;mir.userData.sign.needsUpdate=true;}
 }
 function signDraw(){BSIGN.paint(sg.x,sg.key,sg.t,sg.mood,sg.t-sg.m0);sg.tex.needsUpdate=true;dirty=true;}
 function signTick(now){
@@ -152,13 +173,14 @@ function build(){
   var dl=new T.DirectionalLight(0xfff2dd,1.5);dl.position.set(2,6,4);scene.add(dl);
   var deck=new T.PointLight(0xfff0d8,5,5,1.4);deck.position.set(0,1.7,-L.len+.9);scene.add(deck);
   var std=function(o){return new T.MeshStandardMaterial(o);},bas=function(o){return new T.MeshBasicMaterial(o);};
-  function plane(w,d,m,x,y,z){var q=new T.Mesh(new T.PlaneGeometry(w,d),m);q.rotation.x=-Math.PI/2;q.position.set(x,y,z);scene.add(q);return q;}
-  function box(w,h,d,m,x,y,z){var q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);scene.add(q);return q;}
-  laneMat=std({roughness:.32,metalness:.04});pinMat=std({roughness:.28});pinMat2=std({roughness:.28});
+  function plane(w,d,m,x,y,z){var q=new T.Mesh(new T.PlaneGeometry(w,d),m);q.rotation.x=-Math.PI/2;q.position.set(x,y,z);scene.add(q);envOld.push(q);return q;}
+  function box(w,h,d,m,x,y,z){var q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);scene.add(q);envOld.push(q);return q;}
+  laneMat=bas({color:"#cfcfcf"});   /* 레인은 구운 빛(lightMap)으로 밝기를 정하고, 윤기는 아래에 비친 모습으로 냄 */
+  amb=scene.children[0];pinMat=std({roughness:.28});pinMat2=std({roughness:.28});
   var gut=std({color:"#3a3f47",roughness:.6});laneMat.userData.gut=gut;
   var step=2*(L.half+L.gut)+.22,zc=-19.4/2;
   for(i=-3;i<=3;i++){
-    plane(L.half*2,19.4,laneMat,i*step,0,zc);
+    lanes.push(envOld.splice(envOld.indexOf(plane(L.half*2,19.4,laneMat,i*step,0,zc)),1)[0]);
     [-1,1].forEach(function(s){plane(L.gut,19.4,gut,i*step+s*(L.half+L.gut/2),-.07,zc);box(.22,.1,19.4,std({color:"#231d33",roughness:.8}),i*step+s*step/2,-.01,zc);});
   }
   /* 들어서는 마루 */
@@ -171,14 +193,14 @@ function build(){
   plane(16,1.2,bas({color:"#05040b",fog:false}),0,L.pitY,-19.9);
   box(16,.34,.02,bas({color:"#191428",fog:false}),0,L.pitY/2-.012,-19.412);
   gearBuild(std,bas);
-  var mw=new T.Mesh(new T.PlaneGeometry(12.3,1.5),signMat=bas({map:signBase=wallTex(),fog:false}));mw.position.set(0,1.42,-L.len+.35);scene.add(mw);
+  var mw=new T.Mesh(new T.PlaneGeometry(12.3,1.5),signMat=bas({map:signBase=wallTex(),fog:false}));mw.position.set(0,1.42,-L.len+.35);scene.add(mw);signMesh=mw;
   for(i=-3;i<=3;i++)[-1,1].forEach(function(s){box(.2,1.05,2.1,std({color:"#1a1530"}),i*step+s*step/2,.15,-L.len-.9);});
   [-1,1].forEach(function(s){
-    var w=new T.Mesh(new T.PlaneGeometry(30,4),std({color:"#241d45",roughness:1}));w.rotation.y=-s*Math.PI/2;w.position.set(s*6.3,2,-8);scene.add(w);
+    var w=new T.Mesh(new T.PlaneGeometry(30,4),std({color:"#241d45",roughness:1}));w.rotation.y=-s*Math.PI/2;w.position.set(s*6.3,2,-8);scene.add(w);envOld.push(w);
     [[.5,"#ff6f91"],[1.1,"#6fd6ff"],[1.7,"#c58bff"]].forEach(function(n){box(.03,.035,26,bas({color:n[1]}),s*6.25,n[0],-7);});
     box(.05,.04,18,bas({color:"#ffd9a0"}),s*2.9,3.05,-8);
   });
-  var ce=new T.Mesh(new T.PlaneGeometry(14,30),std({color:"#16122b",roughness:1}));ce.rotation.x=Math.PI/2;ce.position.set(0,3.2,-8);scene.add(ce);
+  var ce=new T.Mesh(new T.PlaneGeometry(14,30),std({color:"#16122b",roughness:1}));ce.rotation.x=Math.PI/2;ce.position.set(0,3.2,-8);scene.add(ce);envOld.push(ce);
   /* 핀: 내 레인 10개 + 옆 레인은 한 덩어리로 */
   var pg=pinGeo();
   for(i=0;i<10;i++){var m=new T.Mesh(pg,pinMat);scene.add(m);pins.push(m);}
@@ -196,6 +218,7 @@ function build(){
   var sh=new T.Shape();sh.moveTo(0,.16);sh.lineTo(.07,0);sh.lineTo(0,.05);sh.lineTo(-.07,0);sh.closePath();
   arrow=new T.Group();for(i=0;i<3;i++){var a=new T.Mesh(new T.ShapeGeometry(sh),bas({color:"#fff",transparent:true,opacity:.75-i*.2}));a.rotation.x=-Math.PI/2;a.position.set(0,.006,-.22-i*.22);arrow.add(a);}
   scene.add(arrow);
+  envOld=envOld.filter(function(q){return q!==bar&&q!==tray&&q.parent===scene;});
   paintLook();place(1023);restBall();
 }
 /* ── 옆 레인: 다른 사람(개인전)·다른 팀이 치는 모습. 핀이 쓰러지는 움직임은 두 번째 워커에서 미리 계산해 틀어 줍니다.
@@ -249,6 +272,74 @@ function nbStep(dt){
   return any;
 }
 var FT={},A="../assets/bowling/";
+/* ── 볼링장 모델(블렌더로 만들고 빛을 구워 넣은 것, assets/bowling/room). 못 받으면 코드로 만든 옛 볼링장 그대로.
+   가볍게: 빛 계산 없이 구운 밝기만 씀. 레인에 비치는 모습은 뒤집은 사본 한 벌(그래픽 가속이 꺼진 기기에서는 끔) ── */
+var RV="?v=3",envOld=[],lanes=[],signMesh=null,amb=null,room=null,mir=null,mirPins=[],mirBall=null,mirMats=[],pinMatM=null,ballMatM=null,clipP=null;
+var GLOW={ledv:"#8a66ff",ledp:"#ff5c96",ledb:"#58b4ff",lamp:"#fff0d2",pinlamp:"#fff8ea"};
+function loadRoom(){
+  if(/[?&]noroom/.test(location.search)) return;
+  var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
+  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+    var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
+    var tl=new T.TextureLoader(),LM={},names=["hall","pit","floor","gutter","caps","mask","returns","lounge"],left=names.length+2,gltf=null;
+    function one(){if(--left===0&&gltf)roomReady(gltf,LM);}
+    function fail(){left=-99;}
+    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;one();},undefined,fail);});
+    tl.load(A+"room/lm_lane.webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;one();},undefined,fail);
+    gl.load(A+"room/alley.glb"+RV,function(g){gltf=g;one();},undefined,fail);
+  },function(){});
+}
+function roomReady(g,LM){
+  var K=2*Math.PI*1.15,byName={},cache={};
+  function conv(m,lm){
+    var id=m.name+"|"+(lm?lm.uuid:"");if(cache[id]) return cache[id];
+    var o=m.name==="screen"?new T.MeshBasicMaterial({map:m.map,fog:false}):GLOW[m.name]?new T.MeshBasicMaterial({color:GLOW[m.name],fog:false}):new T.MeshBasicMaterial({map:m.map||null,color:m.color,lightMap:lm,lightMapIntensity:K,side:T.DoubleSide,fog:false});
+    o.name=m.name;return cache[id]=o;
+  }
+  g.scene.traverse(function(o){
+    if(!o.isMesh) return;
+    var n=o.parent&&o.parent!==g.scene?o.parent.name:o.name,root=n.replace(/_\d+$/,"");byName[root]=byName[root]||[];byName[root].push(o);
+    if(root.indexOf("m_")===0){o.material=new T.MeshStandardMaterial({map:o.material.map||null,color:o.material.color,roughness:o.material.name==="steel"?.3:.55,metalness:o.material.name==="steel"||o.material.name==="metal"?.6:.1});return;}
+    o.material=conv(o.material,LM[root]);o.matrixAutoUpdate=false;o.updateMatrix();
+  });
+  /* 움직이는 부분은 떼어서 덮개에 붙임 */
+  ["m_sweep","m_table"].forEach(function(n,i){
+    var grp=new T.Group();(byName[n]||[]).forEach(function(o){grp.add(o);});
+    if(i===0){bar.children.forEach(function(c,k){if(k===0){c.geometry.dispose();c.geometry=new T.PlaneGeometry(1.08,.19);c.material=c.material[4];c.position.z=.0315;}else c.visible=false;});bar.add(grp);}
+    else{tray.material.visible=false;tray.add(grp);}
+  });
+  room=g.scene;scene.add(room);envOld.forEach(function(q){q.visible=false;});
+  laneMat.lightMap=LM.lane;laneMat.lightMapIntensity=K*1.3;laneMat.color.set("#ffffff");laneMat.needsUpdate=true;
+  scene.fog=null;scene.background.set("#05040b");amb.intensity=.62;
+  if(!soft()){
+    /* 레인에 비친 모습: 볼링장·핀·공·간판을 위아래로 뒤집어 레인 밑에 둠. 레인을 살짝 비치게 해서 보임 */
+    ren.localClippingEnabled=true;clipP=[new T.Plane(new T.Vector3(0,-1,0),0),new T.Plane(new T.Vector3(0,0,1),-P.L.edge)];
+    function mm(m){var c=m.clone();c.clippingPlanes=clipP;mirMats.push(c);return c;}
+    mir=new T.Group();mir.scale.y=-1;var mc={};
+    ["hall","mask","pit","caps","returns"].forEach(function(n){(byName[n]||[]).forEach(function(o){var id=o.material.uuid;mir.add(new T.Mesh(o.geometry,mc[id]||(mc[id]=mm(o.material))));});});
+    pinMatM=mm(pinMat);ballMatM=mm(ballMat);ballMatM.onBeforeCompile=function(){};
+    for(var i=0;i<10;i++){var q=new T.Mesh(pins[i].geometry,pinMatM);mir.add(q);mirPins.push(q);}
+    var im=new T.InstancedMesh(NBim.geometry,pinMatM,60);im.instanceMatrix=NBim.instanceMatrix;im.frustumCulled=false;mir.add(im);
+    mirBall=new T.Mesh(ball.geometry,ballMatM);mir.add(mirBall);
+    var sg2=new T.Mesh(signMesh.geometry,mm(signMat));sg2.position.copy(signMesh.position);mir.add(sg2);mir.userData.sign=sg2.material;sg2.material.color.set("#242424");   /* 간판이 레인에 또렷이 비치면 화살표·점이 가려져서 흐리게만 */
+    scene.add(mir);
+    laneMat.transparent=true;laneMat.opacity=.93;
+    /* 비스듬히 볼수록(멀리 있는 레인일수록) 더 많이 비침 */
+    laneMat.onBeforeCompile=function(sh){
+      sh.vertexShader="varying vec3 vWp;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;");
+      sh.fragmentShader="varying vec3 vWp;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nvec3 vd=normalize(cameraPosition-vWp);diffuseColor.a*=mix(1.06,.74,pow(1.-abs(vd.y),3.));");
+    };laneMat.needsUpdate=true;lanes.forEach(function(q){q.renderOrder=-1;});
+    /* 공과 핀에 볼링장이 비치게 */
+    try{var pm=new T.PMREMGenerator(ren);mir.visible=false;var env=pm.fromScene(scene,0,.1,40).texture;mir.visible=true;pm.dispose();
+      [ballMat,pinMat,pinMat2,ballMatM,pinMatM].forEach(function(m){m.envMap=env;m.envMapIntensity=m===ballMat||m===ballMatM?1.5:.9;m.needsUpdate=true;});}catch(e){}
+  }
+  paintLook();dirty=true;BV.room=true;
+}
+function mirSync(){
+  if(!mir) return;
+  for(var i=0;i<10;i++){var a=pins[i],b=mirPins[i];b.visible=a.visible;b.position.copy(a.position);b.quaternion.copy(a.quaternion);}
+  mirBall.visible=ball.visible;mirBall.position.copy(ball.position);mirBall.quaternion.copy(ball.quaternion);
+}
 /* 그림 하나. 이미 받았으면 바로 주고, 아니면 받기 시작하고 null (다 받으면 다시 입힘) */
 function file(k){
   var f=FT[k];if(f) return f.tex;
@@ -276,7 +367,7 @@ function paintLook(){
   var b=BALLS[look.ball]||BALLS.classic,ld=LANES[look.lane]||LANES.classic;
   /* 그림 파일을 먼저 쓰고, 받는 중이거나 못 받으면 코드 무늬 */
   function sw(m,slot,k,make){
-    var f=file(slot+"/"+k),o=m.map;m.map=f||make();m.needsUpdate=true;if(o&&!o.userData.keep)o.dispose();return !!f;
+    var f=slot==="ball"&&k==="classic"?null:file(slot+"/"+k),o=m.map;m.map=f||make();m.needsUpdate=true;if(o&&!o.userData.keep)o.dispose();return !!f;
   }
   var bf=sw(ballMat,"ball",look.ball,function(){return ballTex(look.ball,color);}),eg=bf&&look.ball==="ember"?file("ball/ember-glow"):null;
   ballMat.color.set(bf&&look.ball==="classic"?color:"#ffffff");ballMat.metalness=b.metal||.1;
@@ -285,6 +376,9 @@ function paintLook(){
   sw(laneMat,"lane",look.lane,function(){return laneTex(look.lane);});laneMat.userData.gut.color.set(ld.gut);
   sw(pinMat,"pin",look.pin,function(){return pinTex(look.pin);});pinMat.metalness=look.pin==="gold"?.15:0;
   pinMat2.map=pinMat.map;pinMat2.metalness=pinMat.metalness;pinMat2.needsUpdate=true;
+  if(mir){pinMatM.map=pinMat.map;pinMatM.metalness=pinMat.metalness;pinMatM.needsUpdate=true;
+    ["map","emissiveMap"].forEach(function(k){ballMatM[k]=ballMat[k];});ballMatM.color.copy(ballMat.color);ballMatM.emissive.copy(ballMat.emissive);ballMatM.emissiveIntensity=ballMat.emissiveIntensity;ballMatM.metalness=ballMat.metalness;ballMatM.needsUpdate=true;
+    mir.userData.sign.map=signMat.map;mir.userData.sign.needsUpdate=true;}
   dirty=true;
 }
 /* ── 핀 덮개: 앞 막대(투구 번호판)와 판. 1초 남짓 내려와 남은 핀을 들어 올리고, 쓰러진 핀을 뒤로 쓸어 낸 뒤 다시 세웁니다 ── */
@@ -342,9 +436,13 @@ function place(m){
 }
 function restBall(){ball.visible=blob.visible=true;ball.position.set(aim.x,P.L.ballR,0);ball.rotation.set(-.5,0,0);blob.position.set(aim.x,.004,0);arrow.position.x=aim.x;camK=0;setCam();dirty=true;}
 function setCam(){
-  var k=camK,e=k*k*(3-2*k);
-  cam.position.set(0,BASE.y+(END.y-BASE.y)*e,BASE.z+(END.z-BASE.z)*k);
-  var p=PITCH*(1+.15*e);cam.lookAt(0,cam.position.y-Math.tan(p)*10,cam.position.z-10);
+  var k=camK,e=k*k*(3-2*k),py=BASE.y+(END.y-BASE.y)*e,pz=BASE.z+(END.z-BASE.z)*k,p=PITCH*(1+.15*e),ty=py-Math.tan(p)*10,tz=pz-10;
+  if(lobK>0&&room){
+    /* 첫 화면·대기실: 쉬는 자리 뒤에서 볼링장을 둘러보는 시점(천천히 좌우로) */
+    var u=lobK*lobK*(3-2*lobK),sx=soft()?0:Math.sin(lobT*.16)*1.5;
+    cam.position.set(sx*u,py+(1.95-py)*u,pz+(9.0-pz)*u);cam.lookAt(sx*.3*u,ty+(.35-ty)*u,tz+(-8-tz)*u);return;
+  }
+  cam.position.set(0,py,pz);cam.lookAt(0,ty,tz);
 }
 function layout(){
   var r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
@@ -357,8 +455,10 @@ function layout(){
   setCam();dirty=true;
 }
 /* 핀 확대 창: 멀리 있을 때만 */
-function insetBox(){var w=Math.min(150,W*.36),h=w/1.6;return {w:w,h:h,x:W-w-8,y:pad.top+6};}
+/* 좁은 화면에서는 간판 글씨를 가리지 않게 왼쪽(남은 핀 모니터 아래)에 작게 */
+function insetBox(){if(W<600){var n=Math.min(112,W*.29);return {w:n,h:n/1.6,x:8,y:pad.top+98};}var w=Math.min(150,W*.36),h=w/1.6;return {w:w,h:h,x:W-w-8,y:pad.top+6};}
 function render(){
+  mirSync();
   ren.setScissorTest(false);ren.setViewport(0,0,W,H);ren.render(scene,cam);
   var el=document.getElementById("inset"),show=BV.inset&&!sim&&!gear;
   if(el){el.hidden=!show;}
@@ -368,10 +468,11 @@ function render(){
   }
 }
 /* ── 조작: 옆으로 끌면 공 자리, 위로 튕기면 굴림. 세기 = 빠르기, 방향 = 각도, 휘어 튕기면 공도 휨 ── */
-var quality=1,tq=null;
+var quality=1,tq=null,lobK=0,lobT=0;
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function mPerPx(){return 2*Math.hypot(BASE.z,BASE.y)*Math.tan(FOV*Math.PI/360)/H;}
 function down(e){
+  if(sim&&sim.rp){sim.rp.skip=true;return;}
   if(gear){if(gear.next==null)return;gearEnd();}      /* 덮개가 움직이는 동안 누르면 건너뛰고 바로 던질 수 있음 */
   if(!aim.on||aim.active) return;
   aim.active=true;aim.pid=e.pointerId;aim.x0=e.clientX;aim.b0=aim.x;aim.y0=e.clientY;aim.sm=[{t:performance.now(),x:e.clientX,y:e.clientY,b:aim.x}];aim.lock=null;
@@ -418,12 +519,29 @@ function stroke(sm,now,y){
 function cancel(e){if(aim.active&&e.pointerId===aim.pid)aim.active=false;}
 /* ── 공 굴리기 ── */
 function ev(n,d){if(BV.onEvent)BV.onEvent(n,d);}
+/* 느린 다시 보기: 내가 친 스트라이크를 핀 옆 가까이에서 한 번 천천히. 화면을 누르면 건너뜀. 번쩍임 없음 */
+function rpShow(on){var el=document.getElementById("replay");if(el)el.hidden=!on;}
+function rpPose(t){
+  var R=sim.rec,d=R.data,f0=Math.max(0,Math.min(R.n-1,Math.floor(t*60))),f1=Math.min(R.n-1,f0+1),u=f0===f1?0:clamp(t*60-f0,0,1),o0=f0*P.ST,o1=f1*P.ST,i;
+  ball.position.set(d[o0]+(d[o1]-d[o0])*u,d[o0+1]+(d[o1+1]-d[o0+1])*u,d[o0+2]+(d[o1+2]-d[o0+2])*u);ball.visible=ball.position.z>P.L.back;blob.visible=false;
+  for(i=0;i<10;i++){var a0=o0+3+i*7,a1=o1+3+i*7,q=pins[i];q.position.set(d[a0]+(d[a1]-d[a0])*u,d[a0+1]+(d[a1+1]-d[a0+1])*u,d[a0+2]+(d[a1+2]-d[a0+2])*u);
+    q.quaternion.set(d[a0+3],d[a0+4],d[a0+5],d[a0+6]).slerp(tq.set(d[a1+3],d[a1+4],d[a1+5],d[a1+6]),u);}
+}
 function stepSim(now){
   var dt=Math.max(0,Math.min(.05,(now-lastT)/1000)),s=sim.s,L=P.L,i;
+  if(sim.rp){
+    var rp=sim.rp,k;rp.t+=dt*.38;k=clamp((rp.t-rp.t0)/(rp.t1-rp.t0),0,1);
+    if(rp.skip||k>=1){rpPose(sim.rec.n/60);sim.rp=null;sim.end=now-9000;rpShow(false);setCam();return;}
+    rpPose(rp.t);var e=k*k*(3-2*k),sd=rp.side;
+    cam.position.set(sd*(.46-.16*e),.42+.1*e,-L.len+2.0-.55*e);cam.lookAt(-sd*.04,.2,-L.len-.5);
+    return;
+  }
   if(sim.end){
     var g=(now-sim.end)/1000;
     if(!sim.tidy){sim.tidy=true;ev("done");
       if(sim.after===0){var sk=sim.before===1023;if(look.fx!=="classic"){strikeFx(look.fx,sk);sim.wait=sk?1.8:1.5;}else fx(sk?"strike":"spare",0,.42,-L.len-.1,sk?1.15:.95,.8,1050);if(sk&&look.fx==="classic")fx("confetti",0,.55,-L.len,1.5,.75,1050);}}
+    if(g>(sim.wait||(sim.after===0?1.05:.5))&&!sim.rpDone&&BV.slowmo&&sim.mine&&sim.before===1023&&sim.after===0&&sim.hitT!=null&&sim.rec&&sim.rec.data){
+      sim.rpDone=true;sim.rp={t:sim.hitT-.22,t0:sim.hitT-.22,t1:Math.min(sim.rec.n/60,sim.hitT+1.15),side:ball.position.x>0?-1:1,skip:false};clearFx();rpShow(true);return;}
     if(g>(sim.wait||(sim.after===0?1.05:.5))){var cb=sim.cb,res=sim.after,same=res===sim.before;sim=null;
       for(i=0;i<10;i++) pins[i].visible=pins[i].visible&&pins[i].position.y>L.pitY-.1;
       mask=res;gearStart(res,same);if(cb)cb(res);}
@@ -455,7 +573,7 @@ function stepSim(now){
       q.quaternion.set(d[a0+3],d[a0+4],d[a0+5],d[a0+6]).slerp(tq.set(d[a1+3],d[a1+4],d[a1+5],d[a1+6]),u);
       mv=Math.abs(q.position.x-P.SPOT[i].x)+Math.abs(q.position.z-P.SPOT[i].z)>.012;}
     else{P.pose(b,pins[i].position);pins[i].quaternion.copy(b.quaternion);mv=b.velocity.lengthSquared()>.4;}
-    if(!sim.hit&&mv){sim.hit=true;fx("dust-4",bx,.16,bz+.1,.55,.5,600,4);ev("hit",pl);}}
+    if(!sim.hit&&mv){sim.hit=true;if(pl)sim.hitT=sim.pt;fx("dust-4",bx,.16,bz+.1,.55,.5,600,4);ev("hit",pl);}}
   camK=clamp(-bz/(BASE.z-END.z+.2),camK,1);setCam();
   if(s.phase==="done"){sim.end=now;if(sim.after==null)sim.after=pl?R.up:P.standing(s)&sim.before;
     if(sim.n>40&&sim.slow/sim.n>.15&&quality>.55){quality-=.2;layout();}}   /* 느린 기기: 그림 선명도를 조금 낮춰 부드럽게 */
@@ -468,6 +586,8 @@ function frame(now){
   if(drop){var t=(now-drop)/420,e=t>=1?0:(1-t)*(1-t)*.5;for(var i=0;i<10;i++)if(pins[i].visible)pins[i].position.y=P.L.pinH/2+e;if(t>=1)drop=0;dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
   if(parts.length){stepParts(now,Math.min(.05,(now-lastT)/1000));dirty=true;}
+  var lt=BV.lobby&&room?1:0;
+  if(lobK!==lt||lt&&!soft()){var ld=Math.max(0,Math.min(.05,(now-lastT)/1000));lobK=lt>lobK?Math.min(1,lobK+ld*1.3):Math.max(0,lobK-ld*1.8);lobT+=ld;setCam();dirty=true;}
   signTick(now);
   lastT=now;
   var av=aim.on&&!sim&&!gear&&ball.visible;if(arrow.visible!==av){arrow.visible=av;dirty=true;}
@@ -475,12 +595,12 @@ function frame(now){
   if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);render();BV.frames++;}
 }
 var BV={
-  frames:0,inset:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
+  frames:0,inset:false,slowmo:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
       T=r[0];tq=new T.Quaternion();nbM=new T.Matrix4();nbQ=new T.Quaternion();nbV=new T.Vector3();nbS=new T.Vector3();ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
-      build();layout();["strike","spare","confetti","dust-4"].forEach(function(k){file("fx/"+k);});P.warm();
+      build();layout();loadRoom();["strike","spare","confetti","dust-4"].forEach(function(k){file("fx/"+k);});P.warm();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",cancel);
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
     });
@@ -498,14 +618,14 @@ var BV={
     if(!ren){if(cb)cb();return;}
     if(gear){gear=null;bar.visible=tray.visible=false;}
     drop=0;aim.active=false;place(before);aim.x=in_.x;restBall();
-    var s=P.make(before);P.throwBall(s,in_);sim={s:s,acc:0,before:before,after:after,cb:cb,pz:0,rec:null,pt:null,own:false,n:0,slow:0};lastT=performance.now();ev("throw");
+    var s=P.make(before);P.throwBall(s,in_);sim={mine:after==null,s:s,acc:0,before:before,after:after,cb:cb,pz:0,rec:null,pt:null,own:false,n:0,slow:0};lastT=performance.now();ev("throw");
     var me=sim;P.ask(in_,before,true).then(function(r){if(sim===me)me.rec=r;},function(){});
   },
   files:function(){var o={};for(var k in FT)o[k]=!!FT[k].tex;return o;},
   /* 옆 레인 보여 주기. list[칸] = {key, up 지금 서 있는 핀, before, inp, fresh(방금 친 공이면 굴려 보여 줌), color} 칸은 1,-1,2,-2,3,-3 */
   lanes:function(list){if(!ren)return;[1,-1,2,-2,3,-3].forEach(function(off){nbSet(off,list&&list[off]);});for(var k in NB)if(NB[k].a)nbAny=true;},
-  stop:function(){sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
-  reset:function(){if(!ren)return;sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
+  stop:function(){rpShow(false);sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}if(T)clearFx();drop=0;},
+  reset:function(){if(!ren)return;rpShow(false);sim=null;if(gear){gear=null;bar.visible=tray.visible=false;}drop=0;aim.x=0;place(1023);restBall();},
   setLook:function(l,col){
     var n={ball:BALLS[l&&l.ball]?l.ball:"classic",lane:LANES[l&&l.lane]?l.lane:"classic",pin:PINS[l&&l.pin]?l.pin:"classic",fx:l&&l.fx in FXS?l.fx:"classic",sign:l&&window.BSIGN&&BSIGN.has(l.sign)?l.sign:"classic"};
     if(ren)setSign(n.sign);
