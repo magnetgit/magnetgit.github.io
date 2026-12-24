@@ -512,7 +512,7 @@ function chase(e,o,dt){
   if(q.o>0){var w=tm*.35+1.2,oo=MP.sm(q.o),op=o.p.clone().add(new V3(Math.sin(w)*4.4,1.5,Math.cos(w)*4.4));op.y=Math.max(op.y,o.p.y+1.0);p.lerp(op,oo);l.lerp(o.p.clone().add(new V3(0,.95,0)),oo);}
   if(e.idle){var wi=(e.k0||0)+tm*.22;p=o.p.clone().addScaledVector(o.fw,Math.cos(wi)*6.4).addScaledVector(o.rt,Math.sin(wi)*5.4);p.y=Math.max(o.p.y+2.1,p.y+2.2);l=o.p.clone().add(new V3(0,1,0));if(e.idle===3){var kk=MP.sm(e.kq||0);p.lerp(P(R.s-7*pz,R.u,R.y+3.6),kk);l.lerp(P(R.s+3.5,R.u,R.y+.3),kk);}}
   /* 특기 때 살짝 다가가 자세와 표정이 보이게 함. 끝나기 전에, 그리고 땅이 가까우면 먼저 제자리로 돌아옴. 움직임 줄이기 설정이면 쓰지 않음 */
-  var sg=air&&R.sg>0&&R.sg<1&&!e.idle&&!opt.rm?R.sg:0,zt=sg?MP.sm(Math.min(1,sg/.3))*(1-MP.sm(Math.max(0,Math.min(1,(sg-.6)/.3)))):0;if(zt){var gh=R.y-G(R.s,R.u),tl=(R.vy+Math.sqrt(Math.max(0,R.vy*R.vy+2*EN.G*Math.max(0,gh))))/EN.G;zt*=Math.max(0,Math.min(1,(tl-.35)/.4));}
+  var sg0=R.sg>0&&R.sg<1?R.sg:R.cm>=13?Math.min(.999,R.ct||0):0,sg=air&&sg0>0&&!e.idle&&!opt.rm?sg0:0,zt=sg?MP.sm(Math.min(1,sg/.3))*(1-MP.sm(Math.max(0,Math.min(1,(sg-.6)/.3)))):0;if(zt){var gh=R.y-G(R.s,R.u),tl=(R.vy+Math.sqrt(Math.max(0,R.vy*R.vy+2*EN.G*Math.max(0,gh))))/EN.G;zt*=Math.max(0,Math.min(1,(tl-.35)/.4));}
   q.z=q.z||0;q.z+=(zt-q.z)*(1-Math.exp(-dt*9));if(q.z>.002){var zc=o.p.clone().add(new V3(0,.75,0)),zp=zc.clone().add(p.clone().sub(zc).multiplyScalar(.5)).addScaledVector(o.rt,.9);zp.y=Math.max(zp.y,o.p.y+.9);p.lerp(zp,q.z);l.lerp(zc.addScaledVector(o.fw,1.2),q.z*.6);}
   shake=Math.max(0,shake-dt*2.2);if(shake>0&&!opt.rm){p.x+=Math.sin(tm*47)*.09*shake;p.y+=Math.sin(tm*61)*.09*shake;}
   cam.position.copy(p);cam.lookAt(l);
