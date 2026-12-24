@@ -43,7 +43,7 @@ G3I18N.add({
 "업적 ‘홈구장의 주인’":"Achievement “Home Field Hero”","업적 ‘담장 밖 단골’":"Achievement “Over the Fence Regular”",
 "이닝":"Innings","공 빠르기":"Ball speed","먼저 할 것":"Start by","먼저 치기":"Batting first","먼저 던지기":"Pitching first",
 "야구장을 준비하는 중 {0}%":"Preparing the ballpark {0}%","한방 야구 · 게임 라운지":"One-Swing Baseball · Game Lounge",
-"번갈아 던지고 치는 야구예요. 구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 수비와 주루는 저절로 돼요. 2명(봇전 가능).":"Baseball where you take turns pitching and batting. Pick a pitch and a spot, then time your swing. Fielding and running are automatic. 2 players (bots available).",
+"번갈아 던지고 치는 야구예요. 구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 수비는 저절로 되고, 주루는 자동과 수동 중에 골라요. 2명(봇전 가능).":"Baseball where you take turns pitching and batting. Pick a pitch and a spot, then time your swing. Fielding is automatic, and running can be auto or manual. 2 players (bots available).",
 "유니폼":"Uniform","배트":"Bat","구장 하늘":"Ballpark sky","유니폼과 배트는 모두에게, 구장 하늘은 내 화면에만 보여요":"Uniform and bat are visible to everyone; the sky only to you",
 "기본":"Classic","원정":"Away","빨강":"Red","숲":"Forest","벚꽃":"Cherry Blossom","밤하늘":"Night Sky","황금":"Gold",
 "나무 배트":"Wooden bat","검정 배트":"Black bat","은빛 배트":"Silver bat","대파":"Leek","지팡이 사탕":"Candy cane","고등어":"Mackerel","황금 배트":"Golden bat",

@@ -1713,5 +1713,5 @@ G3I18N.add({
 "한 이닝에 8점을 내면 바로 공수가 바뀌어요":"Score 8 runs in an inning and the sides switch right away",
 "비기면 연장 두 이닝까지 해요. 연장은 주자 2루에서 시작하고, 그래도 같으면 무승부예요":"Ties go to up to two extra innings with a runner starting on 2nd; if still even, it's a draw",
 "투수는 22초 안에 던져야 해요. 자리를 비우면 봇이 대신해요":"The pitcher has 22 seconds to throw. If a player leaves, a bot fills in",
-"구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 수비와 주루는 저절로 되는 던지기·치기 야구예요.":"Pick a pitch and a spot, then time your swing. Pitch-and-hit baseball with automatic fielding and running."
+"구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 볼 배합, 투수 교체, 도루와 견제까지 하는 던지기·치기 야구예요.":"Pick a pitch and a spot, then time your swing. Pitch-and-hit baseball with pitch mixing, pitching changes, steals and pickoffs."
 });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../g3kit/i18n.js?v=1224-bd72"></script>
+<script src="../g3kit/i18n.js?v=1224-bd73"></script>
 <meta name="color-scheme" content="light dark">
 <title>게임 라운지</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -304,18 +304,11 @@ html.lth .game{background:color-mix(in srgb,var(--panel) 90%,transparent)}
       </div>
     </a>
     <a class="game" href="../baseball/" data-pv data-live="baseball">
-      <span class="new" data-new="2026-12-23">NEW</span>
-      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 160">
-        <defs><linearGradient id="bbsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a97dc"/><stop offset="1" stop-color="#d8edf8"/></linearGradient></defs>
-        <rect width="300" height="160" fill="url(#bbsky)"/><path d="M0 62 Q150 40 300 62 V82 H0Z" fill="#2c5fae"/><g fill="#f4efe2" opacity=".85"><circle cx="24" cy="66" r="2"/><circle cx="46" cy="62" r="2"/><circle cx="70" cy="65" r="2"/><circle cx="98" cy="58" r="2"/><circle cx="126" cy="61" r="2"/><circle cx="176" cy="57" r="2"/><circle cx="204" cy="62" r="2"/><circle cx="232" cy="60" r="2"/><circle cx="262" cy="66" r="2"/><circle cx="284" cy="64" r="2"/></g>
-        <path d="M0 76 Q150 58 300 76 V90 H0Z" fill="#1d5a3c"/><path d="M0 84 Q150 68 300 84 V160 H0Z" fill="#5fae4e"/><path d="M0 100 Q150 82 300 100 V112 Q150 94 0 112Z" fill="#6fbd5b"/>
-        <path d="M150 88 L262 160 H38Z" fill="#c98a55"/><path d="M150 102 L214 146 Q150 164 86 146Z" fill="#6fbd5b"/><path d="M150 88 L262 160 M150 88 L38 160" stroke="#fff" stroke-width="2" opacity=".9"/><ellipse cx="150" cy="112" rx="17" ry="5" fill="#d59a63"/>
-        <path d="M96 150 L190 60" stroke="#8a5a2a" stroke-width="13" stroke-linecap="round"/><path d="M140 108 L190 60" stroke="#c98c4a" stroke-width="17" stroke-linecap="round"/><path d="M96 150 L112 135" stroke="#3a2a1c" stroke-width="13" stroke-linecap="round"/>
-        <path d="M206 50 L262 24" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".35"/><g transform="translate(212 46)"><circle r="19" fill="#fdfbf4" stroke="#d9d2c0" stroke-width="1.500"/><path d="M-12 -14 Q-3 0 -12 14 M12 -14 Q3 0 12 14" stroke="#d8433a" stroke-width="2.400" fill="none" stroke-dasharray="3 2.500"/></g>
-      </svg></div>
+      <span class="new" data-new="2026-12-24">NEW</span>
+      <div class="art" aria-hidden="true"><img class="pic" src="../assets/baseball/home-card.webp?v=1224" width="900" height="480" alt="" loading="lazy" decoding="async"></div>
       <div class="body">
         <h2>한방 야구</h2>
-        <p>구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 수비와 주루는 저절로 되는 던지기·치기 야구예요.</p>
+        <p>구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 볼 배합, 투수 교체, 도루와 견제까지 하는 던지기·치기 야구예요.</p>
         <div class="tags"><span>1:1</span><span>봇전</span><span>3D</span></div>
         <span class="go">하러 가기 →</span>
       </div>
@@ -437,7 +430,7 @@ window.G3ACCT.onLive(function(r){
 <script src="../g3kit/quick.js?v=1223-card3d"></script>
 <div id="lgMsg" hidden></div>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1224-bd72"></script>
+<script src="../g3kit/news.js?v=1224-bd73"></script>
 <script src="../g3kit/pwa.js?v=1218-pwa"></script>
 <script>/* NEW 배지: 출시일(한국 시간)부터 7일이 지나면 숨김 */document.querySelectorAll(".new[data-new]").forEach(function(e){if(Date.now()>=Date.parse(e.dataset.new+"T00:00:00+09:00")+7*864e5)e.remove()});</script>
 </body></html>

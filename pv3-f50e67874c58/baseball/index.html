@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1224-bd72"></script>
+<script src="../g3kit/i18n.js?v=1224-bd73"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>한방 야구 · 게임 라운지</title>
 <link rel="icon" href="data:,">
@@ -21,7 +21,7 @@
     <a class="back" href="../">← 게임 라운지</a>
     <div id="acctBar"></div>
     <h1>한방 야구</h1>
-    <p class="sub">번갈아 던지고 치는 야구예요. 구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 수비와 주루는 저절로 돼요. 2명(봇전 가능).</p>
+    <p class="sub">번갈아 던지고 치는 야구예요. 구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 수비는 저절로 되고, 주루는 자동과 수동 중에 골라요. 2명(봇전 가능).</p>
     <p id="ldg" class="dim" hidden></p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
@@ -111,9 +111,9 @@
 <script src="../g3kit/acct.js?v=1223-bb6"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"baseball",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
-<script src="../g3kit/how.js?v=1224-bd72"></script>
+<script src="../g3kit/how.js?v=1224-bd73"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"baseball"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1224-bd72"></script>
+<script src="../g3kit/news.js?v=1224-bd73"></script>
 </body>
 </html>
