@@ -254,7 +254,7 @@ function toTable(cx,cy){
   var x=hitV.x,z=hitV.z;if(seat===1){x=-x;z=-z;}
   return {x:x,y:-z};
 }
-var ptr=null;
+var ptr=null,postM=[];
 function pdown(e){if(!HV.onPoint)return;ptr={id:e.pointerId,touch:e.pointerType!=="mouse"};try{cv.setPointerCapture(e.pointerId);}catch(_){}pmove(e);}
 function pmove(e){if(!HV.onPoint)return;if(e.pointerType==="mouse"||(ptr&&ptr.id===e.pointerId)){var p=toTable(e.clientX,e.clientY);if(p){if(e.pointerType!=="mouse")p.y+=seat===1?-.11:.11;HV.onPoint(p.x,p.y,e.pointerType);}}}
 function pup(e){if(ptr&&ptr.id===e.pointerId)ptr=null;}
@@ -308,6 +308,11 @@ var HV=window.HV={
   hit:function(x,y,c){if(!ren)return;place(ring,x,y,.004);ring.material.color.set(c||"#ffffff");ringT=1;},
   goal:function(at){if(!ren)return;goalT[at===0?1:0]=1.6;},  /* at: 골이 들어간 골대(0 = 0번 자리 골대) */
   kick:function(){dirty=true;},
+  /* 연습(오늘의 문제)의 기둥: [{x,y}] 자리에 세움. 빈 배열이면 치움 */
+  posts:function(a){if(!ren)return;var i,m;for(i=0;i<Math.max(a.length,postM.length);i++){m=postM[i];
+    if(!m&&a[i]){m=postM[i]=new T.Mesh(new T.CylinderGeometry(.045,.045,.05,28),new T.MeshStandardMaterial({color:"#ffffff",emissive:"#3a4250",roughness:.35,metalness:.1,envMap:envTex||null,envMapIntensity:1}));
+      var c=new T.Mesh(new T.CylinderGeometry(.0455,.0455,.012,28),new T.MeshBasicMaterial({color:"#ff8a3c"}));c.position.y=.012;m.add(c);m.castShadow=true;root.add(m);}
+    if(m){m.visible=!!a[i];if(a[i])place(m,a[i].x,a[i].y,.025);}}dirty=true;},
   /* 판 좌표 → 화면 위치(CSS px). 설명서 그림을 찍을 때 씀 */
   screen:function(x,y,h){if(!ren)return null;var v=new T.Vector3(x,h||0,-y);root.localToWorld(v);v.project(cam);var r=cv.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height};}
 };

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="hockey.css?v=1214-hk2">
+<link rel="stylesheet" href="hockey.css?v=1224-hkprac">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -30,6 +30,9 @@
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
     <button id="bMake" class="btn">방 만들기</button>
+    <div class="prac"><h2>연습 · 도전</h2>
+      <div class="row wrap"><button class="btn sm" data-pr="day">오늘의 문제</button><button class="btn sm" data-pr="score">1분 골 넣기</button><button class="btn sm" data-pr="save">막기 연습</button></div>
+      <p class="dim">오늘의 문제는 모두에게 같은 배치예요. 기둥을 피해 퍽 다섯 개를 한 번씩만 쳐서 넣어요. 기록은 이 기기에만 남아요.</p></div>
     <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
     <h2>열려 있는 방</h2>
     <div id="rooms" class="rooms"><p class="dim">지금 열려 있는 방이 없습니다.</p></div>
@@ -84,7 +87,7 @@
 <div id="msg" hidden></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<script>window.G3PREVIEW="1224-hkroom";</script>
+<script>window.G3PREVIEW="1224-hkprac";</script>
 <script src="engine.js?v=1214-hk2"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1222-noshare"></script>
@@ -95,8 +98,10 @@
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1223-bb6"></script>
-<script src="view.js?v=1224-hkroom"></script>
-<script src="game.js?v=1217-rl"></script>
+<script src="view.js?v=1224-hkprac"></script>
+<script src="shots.js?v=1224-hkprac"></script>
+<script src="prac.js?v=1224-hkprac"></script>
+<script src="game.js?v=1224-hkprac"></script>
 <script src="../g3kit/acct.js?v=1223-bb6"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"hockey",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
