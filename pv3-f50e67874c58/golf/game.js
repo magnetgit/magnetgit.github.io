@@ -92,7 +92,7 @@ function reduce(G,from,a){
     case "start":
       if(!host||G.phase!=="lobby"||!G.players.length) return false;
       G.cur=G.opts.course==="random"?K.RANDOM[Math.floor(Math.random()*K.RANDOM.length)]:G.opts.course;   /* 랜덤이면 여기서 코스를 고름 */
-      G.g=D.newGame(G.players,rollHoles(G.cur));G.gid=String(Math.floor(Date.now()/100));
+      G.g=D.newGame(G.players,G.opts.prac&&G.opts.prac.holes?JSON.parse(JSON.stringify(G.opts.prac.holes)):rollHoles(G.cur));G.gid=String(Math.floor(Date.now()/100));
       G.phase="play";G.dl={};G.tk={};G.bz={};G.gapAt=0;G.aim={};botAt={};stamp(G,Date.now());return true;
     case "shot":
       if(G.phase!=="play"||!a.in||!a.res) return false;
@@ -141,7 +141,7 @@ function tick(G,ctx){
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
       if(!here&&now-absent[p.id]>6000&&now-(lastSkip[i]||0)>1500){lastSkip[i]=now;D.skip(g,i);ch=true;}
-      else if(now>G.dl[i]+2500){D.skip(g,i);ch=true;}
+      else if(!G.opts.prac&&now>G.dl[i]+2500){D.skip(g,i);ch=true;}
     }
   }
   if(ch) stamp(G,now);
@@ -192,6 +192,32 @@ function startSolo(){
   if(locked()) return;
   stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;s.bn=1;
   s.players.push({id:"bot1",name:BOTN[0],bot:2});room.solo_(s);window.G3CHAT.setRoom(null);
+}
+/* ───── 연습 · 오늘의 문제 ─────
+   혼자 치는 판(봇 없음, 시간 제한 없음, 순위·전적·포인트에 남지 않음).
+   연습: 코스를 골라 3홀. 오늘의 문제: 날짜로 정한 홀 하나(홀·깃발·바람·날씨가 모두에게 같음), 가장 적게 친 기록을 이 기기에 저장 */
+function dayKey(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function dailyHole(day){
+  var n=+day.replace(/-/g,""),r=K.rng(n*7+13),i;for(i=0;i<4;i++)r();
+  var hi=Math.floor(r()*K.H.length)%K.H.length,pin=Math.floor(r()*3)%3,wx=[0,0,1,3][Math.floor(r()*4)%4],R=WXR[wx],a=r()*6.283,w=R[0]+r()*(Math.min(R[1],7)-R[0]);
+  return {i:hi,pin:pin,par:K.H[hi].par,wind:[Math.round(Math.cos(a)*w*10)/10,Math.round(Math.sin(a)*w*10)/10,wx]};
+}
+function dailyRec(){var o=null;try{o=JSON.parse(store("g3golf-daily")||"null");}catch(e){}return o&&o.d===dayKey()?o:{d:dayKey(),best:0,n:0};}
+var pracGo="",pracSaved="";
+function startPrac(kind,course){
+  if(locked()) return;
+  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;
+  if(kind==="daily"){var day=dayKey();s.opts.prac={k:"daily",day:day,holes:[dailyHole(day)]};s.opts.course=K.H[s.opts.prac.holes[0].i].th;}
+  else{s.opts.prac={k:"free"};s.opts.course=K.COURSES[course]?course:"random";}
+  $("modal").hidden=true;pracGo="";room.solo_(s);window.G3CHAT.setRoom(null);
+}
+function pracOpen(){
+  var r=dailyRec(),o=dailyHole(dayKey()),H=K.H[o.i],h='<div class="pracbox"><h2>오늘의 문제</h2><p class="pracrec">'+esc(H.n)+'</p><p class="dim">파'+H.par+' · '+CN[H.th]+' 코스</p><p class="dim">오늘은 모두가 같은 홀, 같은 깃발 자리, 같은 바람이에요. 가장 적게 쳐 보세요.</p>'
+    +'<p class="pracrec">'+(r.best?'오늘 내 최고 '+r.best+'타 · '+r.n+'번 도전':'아직 도전하지 않았어요')+'</p><button class="btn pri" id="pDaily">오늘의 문제 치기</button></div>'
+    +'<div class="pracbox"><h2>연습</h2><p class="dim">봇 없이 혼자, 시간 제한 없이 쳐요. 코스를 고르세요.</p><div class="pracgrid">';
+  K.RANDOM.forEach(function(c){h+='<button class="btn sm" data-prac="'+c+'">'+CN[c]+'</button>';});
+  h+='<button class="btn sm" data-prac="all">'+CN.all+'</button></div></div><p class="dim">연습과 오늘의 문제는 순위·전적·포인트에 남지 않아요.</p>';
+  $("mTitle").textContent="연습 · 오늘의 문제";$("mBody").innerHTML=h;$("mBtns").innerHTML='<button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
 }
 /* 손님은 계정이 쓰는 별명을 쓸 수 없습니다(라운지와 같은 규칙). 확인이 안 되면 막지 않습니다 */
 function nameOk(){
@@ -245,6 +271,8 @@ function paint(){
   if(!G){if($("look").hidden){show("home");GV.setAim(false);}return;}
   if(!GV.ready()) return;
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.course,bump:G.opts.bump?1:0,st:G.phase==="lobby"?0:1}:null);
+  if(G.phase==="lobby"&&G.opts.prac&&G.solo){$("modal").hidden=true;overFor=null;sheetOpen=false;autoSheet="";ack=null;if(room&&pracGo!=="go"){pracGo="go";room.act({t:"start"});}return;}
+  pracGo="";
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;autoSheet="";if(dg){dg=null;idle();}GV.setAim(false);ack=null;return;}
   show("play");paintPlay();
 }
@@ -326,7 +354,7 @@ function paintPlay(){
   if(ack&&(ack.gid!==G.gid||ack.h!==g.h)) ack=null;
   sync();
   var C=holeOf(g,dh),m=mine>=0?disp[mine]:null,caught=m&&m.sn===g.P[mine].sn&&!GV.flying(mine);
-  $("hMode").innerHTML='<b>'+(dh+1)+'</b>/'+g.holes.length+'홀'+(G.opts.bump?' · 공 날리기':'')+' · 파 <b>'+g.holes[dh].par+'</b> · '+esc(C.name);
+  $("hMode").innerHTML='<b>'+(dh+1)+'</b>/'+g.holes.length+'홀'+(G.opts.prac?(G.opts.prac.k==="daily"?' · 오늘의 문제':' · 연습'):'')+(G.opts.bump?' · 공 날리기':'')+' · 파 <b>'+g.holes[dh].par+'</b> · '+esc(C.name);
   var hc=g.P.map(function(p,i){
     var q=disp[i];
     return '<button class="chip'+(i===mine?" me":"")+(i===vp?" view":"")+(q.done?" done":"")+'" data-ci="'+i+'" style="--c:'+COLORS[i%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+D.relTxt(D.rel(g,q))+'<small>'+(q.done?"홀 끝":q.n+"타")+'</small></span></button>';
@@ -427,11 +455,13 @@ function sheetHTML(){
 function openSheet(final){
   sheetOpen=true;
   var rk=D.ranking(G.g),w=rk.filter(function(r){return r.rank===1;}).map(function(r){return G.g.P[r.pi].name;});
-  $("mTitle").textContent=final?"결과 · 1등 "+w.join(", "):G.g.wait?(G.g.h+1)+"번 홀 끝":"점수표";
+  var pr=G.opts.prac,mp=myPi(),pn=mp>=0?D.total(G.g.P[mp]):0,rec=null;
+  if(final&&pr&&pr.k==="daily"){rec=dailyRec();if(pracSaved!==G.gid&&pr.day===rec.d&&pn>0){pracSaved=G.gid;rec.n++;if(!rec.best||pn<rec.best)rec.best=pn;store("g3golf-daily",JSON.stringify(rec));}}
+  $("mTitle").textContent=final&&pr?(pr.k==="daily"?"오늘의 문제 · "+pn+"타"+(rec&&rec.best?" (오늘 최고 "+rec.best+"타)":""):"연습 끝 · "+pn+"타"):final?"결과 · 1등 "+w.join(", "):G.g.wait?(G.g.h+1)+"번 홀 끝":"점수표";
   $("mBody").innerHTML=sheetHTML();
   var b="";
   if(final){
-    b+=G.host===me?'<button class="btn pri" id="mAgain">한 판 더</button>':'<p class="dim" style="flex:1 1 100%">방장이 다시 시작하기를 기다리는 중입니다.</p>';
+    b+=pr?'<button class="btn pri" id="mAgain">'+(pr.k==="daily"?"다시 도전":"한 번 더")+'</button>':G.host===me?'<button class="btn pri" id="mAgain">한 판 더</button>':'<p class="dim" style="flex:1 1 100%">방장이 다시 시작하기를 기다리는 중입니다.</p>';
     b+='<button class="btn ghost" id="mLeave">나가기</button><button class="btn ghost" id="mClose">코스 보기</button>';
   }else b='<button class="btn" id="mClose">닫기</button>';
   $("mBtns").innerHTML=b;$("modal").hidden=false;
@@ -555,7 +585,8 @@ GV.onPull=function(on,p,k){
 function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textContent=t;}
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
-on("bSolo","click",startSolo);on("bMake","click",startRoom);
+on("bSolo","click",startSolo);on("bPrac","click",pracOpen);
+on("mBody","click",function(e){var b=e.target.closest("#pDaily,[data-prac]");if(!b)return;if(b.id==="pDaily")startPrac("daily");else startPrac("free",b.dataset.prac);});on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
 on("bLeave","click",leave);
@@ -718,7 +749,7 @@ setInterval(function(){
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
   var wm=wxMax(w),wk=Math.min(1,sp/wm),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s",wx=PH.wxOf(w),wl=WXL[wx.k]||"",wi=holeOf(G.g,dh).th==="winter";if(wi)wl=(wx.k==="rain"?"❄ 눈":"❄ "+wx.n)+" · 언 땅: 잘 튀고 멀리 굴러요";
   if($("wWx").textContent!==wl){$("wWx").textContent=wl;$("wWx").className=wi?"wx-ice":"wx-"+wx.k;$("wMax").textContent="최대 "+wm;}if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
-  var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
+  var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&!G.opts.prac&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
   var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}
 },200);
