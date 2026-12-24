@@ -5,6 +5,7 @@
 (function(){
 "use strict";
 var K=window.TT,T=null,ren,scene,cam,cv,W=1,H=1,pad={top:90,bot:60},dirty=true;
+var zoneG=null,machG=null;
 var root,topMat,lineMat,bodyMat,netMat,ballM,shadowM,pads=[],ring,seat=0,tableK="classic",ray,plane,lastDraw=0,wallMat,floorMat;
 var COL=["#e8484a","#2f7de1"];
 var A="../assets/tabletennis/",RV="?v=1224-aaa";
@@ -320,6 +321,33 @@ var TV=window.TV={
   demo:function(on){demo=!!on;if(on){TV.idle=true;TV.setSeat(0);demoS=null;}dirty=true;},
   show:function(st){S=st;dirty=true;},
   hit:function(x,y,z,c){if(!ren)return;place(ring,x,y,z);ring.rotation.set(0,0,0);ring.material.color.set(c||"#ffffff");ringT=1;},
+  /* 연습·도전: 상대 쪽 탁구대 위의 과녁. list = [{r:[x0,x1,z0,z1], s:0 꺼짐·1 켜짐·2 맞음}] 또는 null */
+  zones:function(list){
+    if(!ren)return;if(!zoneG){zoneG=new T.Group();root.add(zoneG);}
+    list=list||[];
+    while(zoneG.children.length<list.length){var m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-Math.PI/2;m.renderOrder=3;
+      var e=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1,1)),new T.LineBasicMaterial({transparent:true}));m.add(e);zoneG.add(m);}
+    zoneG.children.forEach(function(m,i){var z=list[i];m.visible=!!z;if(!z)return;var r=z.r,c=z.s===2?0x7dffa0:0xffd23f;
+      m.scale.set(Math.max(.01,r[1]-r[0]-.02),Math.max(.01,r[3]-r[2]-.02),1);place(m,(r[0]+r[1])/2,.004,(r[2]+r[3])/2);
+      m.material.color.set(c);m.material.opacity=z.s===2?.5:z.s===1?.34:.08;m.children[0].material.color.set(c);m.children[0].material.opacity=z.s?.95:.3;});
+    dirty=true;
+  },
+  /* 연습·도전: 상대 라켓 대신 공 기계를 세움 */
+  machine:function(on){
+    if(!ren)return;pads[1].visible=!on;
+    if(on&&!machG){
+      machG=new T.Group();var dk=new T.MeshStandardMaterial({color:0x2a3038,roughness:.55,metalness:.3}),or=new T.MeshStandardMaterial({color:0xf08a24,roughness:.5}),st=new T.MeshStandardMaterial({color:0x9aa3ad,roughness:.35,metalness:.7}),wh=new T.MeshStandardMaterial({color:0xf4f1e8,roughness:.6});
+      function add(g,m,x,y,z){var q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=true;machG.add(q);return q;}
+      add(new T.CylinderGeometry(.022,.022,.86,12),st,0,K.FLOOR+.43,0);
+      [0,1,2].forEach(function(i){var a=i*2.094,q=add(new T.CylinderGeometry(.012,.012,.42,8),st,Math.sin(a)*.17,K.FLOOR+.06,Math.cos(a)*.17);q.rotation.set(Math.cos(a)*1.25,0,-Math.sin(a)*1.25);});
+      add(new T.BoxGeometry(.3,.2,.26),dk,0,.2,0);add(new T.BoxGeometry(.31,.03,.27),or,0,.21,0);
+      var nz=add(new T.CylinderGeometry(.034,.04,.16,16),st,0,.27,.16);nz.rotation.x=Math.PI/2-.25;
+      var hp=add(new T.CylinderGeometry(.2,.09,.17,20,1,true),dk,0,.385,-.02);hp.material=dk.clone();hp.material.side=T.DoubleSide;
+      for(var i=0;i<7;i++)add(new T.SphereGeometry(.02,10,8),i%3?wh:or,Math.sin(i*2.4)*.09,.41+(i%2)*.02,-.02+Math.cos(i*2.4)*.09);
+      machG.position.set(0,0,-(K.HL+.34));root.add(machG);
+    }
+    if(machG)machG.visible=!!on;dirty=true;
+  },
   /* 판 좌표 → 화면 위치(CSS px). 설명서 그림을 찍을 때 씀 */
   screen:function(x,y,z){if(!ren)return null;var v=new T.Vector3(x,y,-z);root.localToWorld(v);v.project(cam);var r=cv.getBoundingClientRect();return {x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height};}
 };
