@@ -94,5 +94,6 @@ G3I18N.add({
 "<b>크리켓</b>: 20·19·18·17·16·15와 불을 <b>세 번씩</b> 채워요. 3배 칸은 세 번, 2배 칸과 불 50은 두 번으로 쳐요. 다트를 적게 쓰고 먼저 다 채운 사람이 이겨요(최대 15번의 차례).":"<b>Cricket</b>: hit 20, 19, 18, 17, 16, 15 and the bull <b>three times each</b>. A triple counts as three hits, a double or Bull 50 as two. The first to fill them all with the fewest darts wins (up to 15 turns).",
 "<b>301 · 501</b>에서는 이번 차례 남은 다트로 0을 만들 수 있을 때 아래에 <b>끝내는 길</b>이 작게 나와요.":"In <b>301 · 501</b>, when you can reach 0 with the darts left this turn, a small <b>way out</b> hint appears at the bottom.",
 "한 차례에 3배 칸 세 번이나 불 세 번을 맞히면 가까이서 <b>느리게 한 번 더</b> 보여 줘요. <b>건너뛰기</b>로 넘길 수 있어요.":"Three triples or three bulls in one turn are shown <b>once more in slow motion</b> from up close. Tap <b>Skip</b> to move on.",
-"<b>혼자 하기 → 연습 · 도전</b>: 남은 점수를 다트 3발 안에 0으로 만드는 도전 문제 12개와, 날마다 바뀌는 <b>오늘의 문제</b>가 있어요.":"<b>Solo → Practice · Challenge</b>: 12 challenges to reach 0 within 3 darts, and a <b>daily puzzle</b> that changes every day."
+"<b>혼자 하기 → 연습 · 도전</b>: 남은 점수를 다트 3발 안에 0으로 만드는 도전 문제 12개와, 날마다 바뀌는 <b>오늘의 문제</b>가 있어요.":"<b>Solo → Practice · Challenge</b>: 12 challenges to reach 0 within 3 darts, and a <b>daily puzzle</b> that changes every day.",
+"21/21 ({0}발)":"21/21 ({0} darts)"
 });

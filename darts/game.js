@@ -359,7 +359,7 @@ function scid(){return String(me).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0
 function humans(g){var n=0;for(var i=0;i<g.P.length;i++)if(!g.P[i].bot)n++;return n;}
 function flatDarts(g,pi){var o=[],r=g.sc[pi].rounds;for(var i=0;i<r.length;i++)for(var j=0;j<r[i].d.length;j++)o.push(r[i].d[j]);return o;}
 function srvSync(){
-  if(!SRV||!G||!G.g||G.solo||G.g.cr) return;   /* 크리켓은 아직 서버 기록이 없습니다 */
+  if(!SRV||!G||!G.g||G.solo) return;
   var g=G.g,mine=myPi(); if(mine<0||humans(g)<2||scid().length<8) return;
   var key=G.code+":"+G.gid,s=sv;
   if(!s||s.key!==key){
@@ -392,7 +392,7 @@ function srvClose(s,n){
 /* 봇하고만 한 판: 로그인한 사람은 결과를 올립니다(적은 포인트, 하루 상한) */
 function srvPractice(){
   if(!SRV||!acct||!G||!G.g||pracFor===G.gid) return;
-  var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length<2||g.cr||G.pz) return;
+  var g=G.g,mine=myPi(); if(mine<0||humans(g)!==1||g.P.length<2||G.pz) return;
   pracFor=G.gid;
   var lv=3,i,rk=D.ranking(g),r=null;
   for(i=0;i<g.P.length;i++) if(g.P[i].bot) lv=Math.min(lv,g.P[i].bot);
@@ -400,7 +400,7 @@ function srvPractice(){
   var b3=0,rs=g.sc[mine].rounds;
   for(i=0;i<rs.length;i++){var c=0;if(!rs[i].bust)for(var j=0;j<rs[i].d.length;j++)if(rs[i].d[j].l.indexOf("불")===0)c++;b3=Math.max(b3,c);}
   rpc("g3_practice_add",{p_game:"darts",p_mode:g.mode+(g.dout?"d":""),p_key:(G.code||"solo")+"-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
-    p_bots:g.P.length-1,p_rank:r.rank,p_score:g.start?r.left:r.total,
+    p_bots:g.P.length-1,p_rank:r.rank,p_score:g.cr?r.marks:g.start?r.left:r.total,
     p_stat:{best:r.best,bulls:D.bulls(g,mine),b3:b3,fin:r.fin?r.fin.darts:null,used:D.dartsUsed(g,mine)}}).then(function(){srvAfter(true);},function(){});
 }
 /* 기록이 남은 뒤: 새로 딴 업적·레벨 보상을 알립니다 */
@@ -439,7 +439,7 @@ function recOpen(){
     var BL={"bot:easy":"봇전 쉬움","bot:normal":"봇전 보통","bot:hard":"봇전 어려움",match:"대전"};
     put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>규칙</th><th>등수</th><th>점수</th><th>최고</th></tr></thead><tbody>'+a.map(function(r){
       var d=new Date(r.at),m=String(r.mode||""),st=r.stat||{},dd=/d$/.test(m);m=m.replace(/d$/,"");
-      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+(BL[r.kind]||"")+'</td><td>'+esc(MODEN[m]||m)+(dd?" 2배":"")+'</td><td class="num">'+r.rank+"/"+r.players+'</td><td class="big">'+(m==="cu"?r.score:(st.fin?"0 ("+st.fin+"발)":"남음 "+r.score))+'</td><td class="num">'+(st.best==null?"":st.best)+'</td></tr>';}).join("")+'</tbody></table>');
+      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+(BL[r.kind]||"")+'</td><td>'+esc(MODEN[m]||m)+(dd?" 2배":"")+'</td><td class="num">'+r.rank+"/"+r.players+'</td><td class="big">'+(m==="cu"?r.score:m==="cr"?(st.fin?"21/21 ("+st.fin+"발)":r.score+"/21"):(st.fin?"0 ("+st.fin+"발)":"남음 "+r.score))+'</td><td class="num">'+(st.best==null?"":st.best)+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else N.sb().then(function(c){
     return Promise.all([c.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","darts").order("sort"),
