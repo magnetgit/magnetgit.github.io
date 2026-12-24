@@ -153,7 +153,7 @@ function startWatch(){
 function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
 function myPi(){if(!G||!G.g)return -1;return seatOf(G,me);}
 function paint(){
-  if(!G){if($("look").hidden)show("home");return;}
+  if(!G){if(window.HKPRAC&&HKPRAC.on)return;if($("look").hidden)show("home");return;}
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,to:G.opts.to,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;rtStop();V.demo(true);myTable();return;}
   show("play");paintPlay();
@@ -561,7 +561,7 @@ on("bSolo","click",soloOpen);on("bMake","click",startRoom);
 on("bJoin","click",function(){joinRoom($("code").value);});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b){if(b.dataset.w==="1")N.wantWatch=1;joinRoom(b.dataset.code);}});
 on("bLeave","click",leave);
-on("bQuit","click",function(){if(G&&G.phase==="play"&&myPi()>=0&&!confirm("판에서 나갈까요?"))return;leave();});
+on("bQuit","click",function(){if(window.HKPRAC&&HKPRAC.on){HKPRAC.quit();return;}if(G&&G.phase==="play"&&myPi()>=0&&!confirm("판에서 나갈까요?"))return;leave();});
 on("bStart","click",function(){if(room)room.act({t:"start"});});
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
@@ -615,6 +615,10 @@ SND.play(GAME);sndLabel();
 V.init($("cv")).then(function(){fitPad();myTable();paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
+/* 연습·도전(prac.js): 방 없이 혼자 하는 화면. 탁자·말렛은 내가 장착한 것 */
+if(window.HKPRAC) HKPRAC.init({store:store,toast:toast,locked:locked,busy:function(){return !!G||!!room;},sfx:function(k){SND.sfx(k);},
+  start:function(){V.demo(false);V.idle=false;V.setSeat(0);myTable();V.setMallet(0,SHOP.eq.mallet||"classic");V.setMallet(1,"classic");$("bSheet").hidden=true;show("play");$("fHint").hidden=false;setTimeout(function(){$("fHint").hidden=true;},6000);},
+  end:function(){$("bSheet").hidden=false;$("fTurn").textContent="";chipKey="";V.setMallet(0,"classic");V.idle=true;V.demo(true);myTable();show("home");}});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},rt:function(){return R;},srv:function(){return sv;},me:me,point:function(x,y){V.onPoint(x,y,"mouse");}};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB&&window.G3PVLOCK){window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h0);});startWatch();}
