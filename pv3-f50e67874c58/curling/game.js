@@ -196,14 +196,14 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");if(window.PV&&PV.setHome)PV.setHome(id==="home"||id==="room");}
 function myPi(){return G&&G.g?pIndex(G.g,me):-1;}
 function myTeam(){var i=myPi();return i>=0&&!G.g.P[i].out?G.g.P[i].team:-1;}
 var DEMO=[[.25,28.1,0,-2],[-.55,28.9,1,-3],[.1,25.6,0,-2],[.9,29.6,1,-3]];
 function resetView(){vg=null;playN=-1;aimKey=ballKey="";endShow=null;sent=null;sweep(false);PV.stop();PV.aimOff();}
 function idleIce(){if(PV.ready()){PV.setStones(DEMO);}}
 function paint(){
-  if(!G){if($("look").hidden){show("home");if(vg!=="home"&&PV.ready()){resetView();vg="home";idleIce();}}return;}
+  if(!G){if($("look").hidden){show("home");PV.setInfo(null);if(vg!=="home"&&PV.ready()){resetView();vg="home";idleIce();}}return;}
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,ends:G.opts.ends,st:G.phase==="lobby"?0:1}:null);
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;if(vg!=="lobby"&&PV.ready()){resetView();vg="lobby";idleIce();}return;}
   show("play");paintPlay();
@@ -298,6 +298,7 @@ function paintPlay(){
     var left=D.left(g,t),dots="";for(var i=0;i<g.st;i++)dots+=i<left?"●":"○";
     return '<div class="chip'+(t===myTeam()?" me":"")+(!g.over&&D.teamNow(g)===t?" view":"")+'" style="--c:'+TEAMC[t]+'"><span class="n">'+g.T[t].m.map(function(k){return dnm(g.P[k].name,g.P[k].id)+(g.P[k].out?" (나감)":"");}).join(" · ")+'</span><span class="s">'+g.T[t].pts+'<small>점</small><span class="dots">'+dots+'</span>'+(g.ham===t&&!g.over?'<span class="ham">해머</span>':'')+'</span></div>';
   }).join("");
+  PV.setInfo({p:[g.T[0].pts,g.T[1].pts],left:[D.left(g,0),D.left(g,1)],st:g.st,end:g.end,ends:g.ends});
   var ft=$("fTurn"),h,sw=sweepable();
   $("bSweep").hidden=!sw;
   if(sw) h="같은 편 돌이에요 · 화면을 문질러 쓸면 더 멀리, 덜 휘어요";
@@ -395,6 +396,7 @@ window.addEventListener("blur",function(){swKey=false;rub.id=null;sweep(false);}
 var MY0=C.HOG-.5,MY1=C.BACK+1.2;
 function miniDraw(){
   var cv=$("mini");if(!cv||$("play").hidden) return;
+  var tv=PV.topView();cv.style.visibility=tv?"hidden":"";if(tv)return;   /* 위에서 보는 동안은 같은 그림이라 지도를 숨김 */
   var r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(!w||!h) return;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
@@ -663,7 +665,7 @@ on("drP","click",function(){setDir(Math.round(aim.x/aim.y*1000+2)/1000);});
 on("wtM","click",function(){aim.s=Math.max(0,aim.s-5);aimApply();});
 on("wtP","click",function(){aim.s=Math.min(1000,aim.s+5);aimApply();});
 on("oCurl","click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var c=+b.dataset.c;if(c!==aim.c){aim.c=c;if(!aim.moved)aim.x=-1.2*c;else aim.x=-aim.x;}aimApply();});
-on("bView","click",function(){var m=PV.mode()==="top"?"back":"top";PV.setMode(m);store("g3cu-view",m);viewLabel();});
+on("bView","click",function(){var m=PV.mode()==="top"?"back":"top";PV.setMode(m);store("g3cu-view",m);viewLabel();miniDraw();});
 function viewLabel(){$("bView").textContent=PV.mode()==="top"?"뒤에서":"위에서";}
 on("bRec","click",recOpen);
 on("mBody","click",function(e){
