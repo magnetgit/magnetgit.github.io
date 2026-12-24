@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="curling.css?v=1217-cu6">
+<link rel="stylesheet" href="curling.css?v=1224-cu1">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -75,6 +75,7 @@
       <div class="crow">
         <button id="bView" class="btn sm ghost">위에서</button>
         <div class="seg" id="oCurl"><button data-c="-1">↺ 왼쪽 회전</button><button data-c="1">오른쪽 회전 ↻</button></div>
+        <button id="bThrow" class="btn pri">던지기</button>
       </div>
       <div class="crow wt dr">
         <button id="drM" class="btn sm" aria-label="조금 더 왼쪽으로 겨누기">◀</button>
@@ -85,7 +86,6 @@
         <button id="wtM" class="btn sm" aria-label="힘 조금 빼기">−</button>
         <label class="wtBox"><span id="wtL">힘</span><input type="range" id="wt" min="0" max="1000" step="1" value="250" aria-label="던지는 힘"></label>
         <button id="wtP" class="btn sm" aria-label="힘 조금 더하기">+</button>
-        <button id="bThrow" class="btn pri">던지기</button>
       </div>
     </div>
     <div id="fTurn"></div>
@@ -116,11 +116,11 @@
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1223-bb6"></script>
-<script src="view.js?v=1217-cu6"></script>
-<script src="game.js?v=1223-still"></script>
+<script src="view.js?v=1224-cu1"></script>
+<script src="game.js?v=1224-cu1"></script>
 <script src="../g3kit/acct.js?v=1223-bb6"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"curling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1224-dc2"></script>
+<script src="../g3kit/how.js?v=1224-cu1"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"curling"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
