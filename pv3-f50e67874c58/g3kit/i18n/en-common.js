@@ -1719,5 +1719,26 @@ G3I18N.add({
 "④ 레인 기름 · 연습":"④ Lane oil · practice",
 "대기실에서 방장이 <b>레인 기름</b>을 골라요. 짧으면 공이 일찍 많이 휘고, 길면 늦게 조금만 휘어요. <b>혼자 하기</b> 대기실에는 남은 핀을 공 하나로 처리해 보는 <b>연습</b>과, 날마다 모두에게 같은 <b>오늘의 문제</b>가 있어요.":"In the waiting room the host picks the <b>lane oil</b>. Short oil makes the ball hook early and a lot; long oil makes it hook late and only a little. The <b>solo</b> waiting room also has <b>practice</b> (clear leftover pins with one ball) and a <b>daily challenge</b> that is the same for everyone each day.",
 "내가 <b>스트라이크</b>를 치면 핀 옆에서 천천히 한 번 다시 보여 줘요. 화면을 누르면 건너뛰어요.":"When you roll a <b>strike</b>, it is shown once more in slow motion from beside the pins. Tap the screen to skip.",
-"<b>연습</b>과 <b>오늘의 문제</b>는 전적·업적에 들어가지 않아요. 오늘의 문제 최고 기록은 이 기기에 남아요.":"<b>Practice</b> and the <b>daily challenge</b> do not count toward records or achievements. Your best daily result is kept on this device."
+"<b>연습</b>과 <b>오늘의 문제</b>는 전적·업적에 들어가지 않아요. 오늘의 문제 최고 기록은 이 기기에 남아요.":"<b>Practice</b> and the <b>daily challenge</b> do not count toward records or achievements. Your best daily result is kept on this device.",
+/* 바람 양궁 */
+"바람 양궁":"Wind Archery",
+"같은 바람으로 첫 화살부터 쏴요.":"Shoot from the first arrow in the same wind.",
+"노을 지는 숲속 양궁장에서 <b>50m 과녁</b>을 쏴요. 화살은 <b>바람에 밀리니까</b> 깃발과 바람 화살표를 보고 겨눠야 해요. 모두 <b>같은 바람</b>을 자기 사로에서 <b>동시에</b> 쏘고, 점수가 가장 높은 사람이 이겨요. 혼자 또는 1~8명.":"Shoot a <b>50 m target</b> at a forest range at sunset. <b>The wind pushes your arrow</b>, so read the flags and the wind arrow before you aim. Everyone shoots <b>at the same time</b> in their own lane in the <b>same wind</b>, and the highest score wins. Solo or 1–8 players.",
+"① 누르고 · 끌고 · 떼기":"① Hold · drag · release",
+"화면을 <b>누르고 있으면</b> 활을 당겨 과녁이 크게 보여요. 누른 채 <b>끌어서</b> 조준 고리를 옮기고, <b>손을 떼면</b> 쏴요. 다른 손가락으로 화면을 누르면 취소돼요.":"<b>Hold the screen</b> to draw the bow and zoom in on the target. Keep holding and <b>drag</b> to move the aiming ring, then <b>lift your finger</b> to shoot. Press with another finger to cancel.",
+"마우스 왼쪽을 <b>누르고 있으면</b> 활을 당겨 과녁이 크게 보여요. 누른 채 <b>끌어서</b> 조준 고리를 옮기고, <b>떼면</b> 쏴요. <b>스페이스 + 방향키</b>로도 되고, <b>Esc</b>·오른쪽 단추는 취소예요.":"<b>Hold the left mouse button</b> to draw the bow and zoom in on the target. Keep holding and <b>drag</b> to move the aiming ring, then <b>release</b> to shoot. <b>Space + arrow keys</b> also work, and <b>Esc</b> or the right button cancels.",
+"② 바람 읽기":"② Read the wind",
+"위쪽 <b>바람 화살표</b>는 바람이 부는 쪽(위가 과녁 쪽)과 세기예요. 화살은 그쪽으로 밀리니까 <b>반대쪽으로 비켜</b> 겨눠요. 맞바람이면 조금 아래에, 뒷바람이면 조금 위에 꽂혀요. 과녁 위 깃발과 바람 자루도 같은 바람을 보여 줘요.":"The <b>wind arrow</b> at the top shows where the wind blows (up is toward the target) and how strong it is. The arrow drifts that way, so <b>aim off to the opposite side</b>. A headwind lands a little low, a tailwind a little high. The flags over the targets and the windsock show the same wind.",
+"③ 손떨림과 시간":"③ Shaky hands and time",
+"오래 당기고 있으면 <b>손이 점점 떨려요</b>. 바람은 계속 조금씩 바뀌니까, 잦아든 때를 골라 <b>너무 오래 끌지 말고</b> 놓아요. 화살 하나에 <b>20초</b>, 아래 막대가 다 줄면 그 화살은 0점이에요.":"The longer you hold, <b>the more your hands shake</b>. The wind keeps shifting, so pick a lull and release <b>without holding too long</b>. You have <b>20 seconds</b> per arrow; when the bar below runs out, that arrow scores 0.",
+"④ 함께 쏘기 · 중간 참가":"④ Shooting together · joining mid-game",
+"방에서는 모두 <b>동시에</b> 쏴요. 위쪽 이름표에 서로의 점수가 보이고, 이름표를 누르면 그 사람 과녁을 구경해요. <b>쏘는 중인 방</b>에도 들어가 <b>첫 화살부터 같은 바람</b>으로 쏠 수 있어요.":"In a room everyone shoots <b>at the same time</b>. Name tags at the top show each score, and tapping a tag lets you watch that person's target. You can enter a <b>room that is already shooting</b> and shoot <b>from the first arrow in the same wind</b>.",
+"과녁 한가운데부터 <b>10점~1점</b>, 과녁 밖은 0점(M). 가장 안쪽 작은 원은 <b>X</b>(10점)예요. 화살이 선에 닿으면 높은 점수로 쳐요.":"From the centre out it's <b>10 to 1 points</b>; off the target is 0 (M). The small innermost circle is <b>X</b> (10 points). An arrow touching a line gets the higher score.",
+"화살은 <b>6·12·18발</b> 가운데 방장이 골라요. 세 발이 한 엔드이고, 과녁에는 이번 엔드 화살만 꽂혀 있어요.":"The host picks <b>6, 12 or 18</b> arrows. Three arrows make an end, and only this end's arrows stay in the target.",
+"점수가 같으면 <b>10점이 많은 사람</b>, 그다음 <b>X가 많은 사람</b>이 앞서요.":"On a tie, <b>more 10s</b> wins, then <b>more Xs</b>.",
+"바람은 <b>산들바람·보통 바람·돌풍</b> 세 가지예요. 같은 번째 화살에는 모두에게 같은 바람이 불어요. 운은 없어요. 조준한 곳과 바람만으로 꽂히는 곳이 정해져요.":"There are three winds: <b>light breeze, steady wind and gusts</b>. Everyone gets the same wind for the same arrow number. There is no luck: only where you aim and the wind decide where the arrow lands.",
+"중간 참가는 최대 8명, 선두가 <b>마지막 세 발</b>에 들어가기 전까지 할 수 있어요. 자리를 오래 비우면 남은 화살은 0점이 돼요.":"Up to 8 can join mid-game, until the leader reaches the <b>last three arrows</b>. If you stay away too long, your remaining arrows score 0.",
+"상점의 <b>활·화살·과녁</b>은 모습만 바꿔요. 화살은 다른 사람에게도 보이고, 활과 과녁은 내 화면에만 보여요.":"Shop <b>bows, arrows and target faces</b> only change looks. Arrows are visible to others; bow and target face only on your screen.",
+"노을 지는 숲속 양궁장에서 50m 과녁을 쏴요. 깃발을 보고 바람을 읽어 한가운데를 노려요. 모두 같은 바람을 동시에!":"Shoot a 50 m target at a forest range at sunset. Read the flags and the wind and go for dead centre. Everyone in the same wind, all at once!",
+"동시에 쏘기":"Shoot together"
 });
