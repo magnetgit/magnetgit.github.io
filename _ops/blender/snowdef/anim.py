@@ -41,7 +41,7 @@ class Rig:
                 a=k
                 while a and a!=h:a=s.J[a][1] if a in s.J else None
                 if a==h:s.C[k]=cf
-        s.kids={k:[c for c in s.J if s.J[c][1]==k] for k in s.J}
+        s.kids={k:[c for c in s.J if s.J[c][1]==k] for k in s.J};s.palm={};s.cols=[];s.wpts=[]
     def p0(s,n): return s.J[n][0]
     def solve(s,P):
         A=s.amap;W={};Wc={};X={};H=s.H
@@ -74,9 +74,26 @@ class Rig:
                 u,f,h=[A.get(b+sd) for b in ('uarm','farm','hand')]
                 if tg is None or not u:continue
                 # 먼저 다른 손을 풀어야 그 손 기준 자리를 알 수 있음
-                if isinstance(tg[0],str):
-                    o=A['hand'+tg[0]];s._fk_arm(P,n,tg[0],W,Wc,X);T=X[o]+Wc[o]@(np.array(tg[1],float)*H)
-                else:T=np.array(tg,float)*H if len(tg)==3 else None
+                S0=X[n]+W[n]@(s.p0(u)-s.p0(n));reach=(np.linalg.norm(s.p0(f)-s.p0(u))+np.linalg.norm(s.p0(h)-s.p0(f)))*.97
+                def world(tg):
+                    if tg[0]=='mix':return world(tg[1])*(1-tg[3])+world(tg[2])*tg[3]
+                    if tg[0] in ('shR','shL'):   # 어깨 기준, 세계 방향, 팔 길이 단위
+                        uu=A['uarm.'+tg[0][2]];return X[n]+W[n]@(s.p0(uu)-s.p0(n))+np.array(tg[1],float)*reach/.97
+                    if tg[0]=='head':   # 머리(턱) 기준: 가슴 회전을 따름
+                        hd=A['head'];return X[n]+W[n]@(s.p0(hd)-s.p0(n))+Wc[n]@(np.array(tg[1],float)*H)
+                    if isinstance(tg[0],str):
+                        o=A['hand'+tg[0]]
+                        if o not in s._fkd:s._fk_arm(P,n,tg[0],W,Wc,X);s._fkd.add(o)
+                        return X[o]+Wc[o]@(np.array(tg[1],float)*H)
+                    return np.array(tg,float)*H
+                T=world(tg)
+                if np.linalg.norm(T-S0)>reach:   # 안 닿으면 어깨 앞 안전한 자리 쪽으로 닿는 데까지만
+                    safe=S0+Wc[n]@np.array([sg*.1,-.55,-.2])*reach;lo,hi=0.,1.
+                    for _ in range(14):
+                        m=(lo+hi)/2
+                        if np.linalg.norm(safe+(T-safe)*m-S0)<=reach:lo=m
+                        else:hi=m
+                    T=safe+(T-safe)*lo
                 wt=P.get('hand'+sd+'>w',1.)
                 if wt<=1e-3:continue
                 if wt<.999:
@@ -86,24 +103,113 @@ class Rig:
                 pole=Wc[n]@np.array(P.get('elbow'+sd,(sg*.6,.5,-.7)),float);pp=nz(pole-uu*(pole@uu));K=S+uu*a+pp*hh
                 Wc[u]=frame(K-S,pp)@frame(DOWN,BACK).T;Wc[f]=frame(S+uu*L2-K,pp)@frame(DOWN,BACK).T;Wc[h]=Wc[f]@E(P.get('hand'+sd,(0,0,0)))
                 for b in (u,f,h):W[b]=Wc[b]@s.C.get(b,np.eye(3))
-                X[u]=S;X[f]=K;X[h]=S+uu*L2;s._ika=getattr(s,'_ika',set())|{u,f,h}
+                X[u]=S;X[f]=K;X[h]=S+uu*L2;s._ika=getattr(s,'_ika',set())|{u,f,h};s._fkd.add(h)
     def _fk_arm(s,P,chest,sd,W,Wc,X):
         par=chest
         for b in ('uarm','farm','hand'):
             n=s.amap[b+sd];Wc[n]=Wc[par]@E(P.get(b+sd,(0,0,0)));X[n]=X[par]+W[par]@(s.p0(n)-s.p0(par));W[n]=Wc[n]@s.C.get(n,np.eye(3));par=n
     def pose(s,P):
-        s._ikd=set();s._ika=set();W,X=s.solve(P)
+        s._ikd=set();s._ika=set();s._fkd=set();W,X=s.solve(P)
         # solve 는 부모 먼저 순서라 IK 로 푼 뼈를 다시 덮어쓰지 않게 한 번 더 정리
         return W,X
-    def bake(s,f,L,fps=30,loop=True):
-        N=max(1,round(L*fps));fr=[]
+    # ── 몸 뚫림 막기: 몸통·머리·허벅지를 볼록 껍질로 보고, 손·아래팔·무기 점이 그 안에 들어가면 손목을 밀어내고 팔꿈치를 돌림 ──
+    def _depth(s,F,p,r):
+        best=(0.,None)
+        for bn,A,b in getattr(s,'cols',()):
+            q=F['W'][bn].T@(p-F['X'][bn]);v=A@q+b;i=int(v.argmax());pen=r-v[i]
+            if pen>best[0]:best=(pen,F['W'][bn]@A[i])
+        return best
+    def _ik2(s,S,T,l1,l2,pole,phi):
+        d=T-S;L=np.linalg.norm(d);L2=min(max(L,abs(l1-l2)*1.02+1e-4),(l1+l2)*.999);uu=d/max(L,1e-9);a=(l1*l1-l2*l2+L2*L2)/(2*L2);hh=math.sqrt(max(l1*l1-a*a,0))
+        pp=pole-uu*(pole@uu)
+        if np.linalg.norm(pp)<1e-5:pp=np.cross(uu,[1,0,0])
+        pp=nz(pp)
+        if phi:pp=pp*math.cos(phi)+np.cross(uu,pp)*math.sin(phi)
+        return S+uu*a+pp*hh,S+uu*L2
+    def _pts(s,F,sd,K,T):
+        h=s.amap['hand'+sd];Wh=F['W'][h];H=s.H;rh=getattr(s,'r_hand',.045*H);rf=getattr(s,'r_farm',.04*H)
+        pts=[(T,rh,1.),(T+Wh@s.palm.get(sd,np.zeros(3)),rh,1.),(K+(T-K)*.5,rf,.6),(K+(T-K)*.78,rf,.8)]
+        if sd=='.R':
+            Wc=Wh@s.C.get(h,np.eye(3)).T;pl=T+Wh@s.palm.get(sd,np.zeros(3))
+            pts+=[(pl+Wc@o,r,1.) for o,r in getattr(s,'wpts',())]
+        return pts
+    def _pen(s,F,sd,K,T):
+        w=(0.,None,1.)
+        for p,r,lv in s._pts(F,sd,K,T):
+            pen,nr=s._depth(F,p,r)
+            if pen>w[0]:w=(pen,nr,lv)
+        return w
+    def _corr(s,F,sd,base):
+        u,f,h=[s.amap[b+sd] for b in ('uarm','farm','hand')];S=F['X'][u];K0=F['X'][f];T0=F['X'][h];l1=np.linalg.norm(K0-S);l2=np.linalg.norm(T0-K0);pole=K0-S
+        raw=s._pen(F,sd,K0,T0)[0];c=np.array(base,float);phi=0.
+        for it in range(40):
+            K,T=s._ik2(S,T0+c,l1,l2,pole,phi);pen,nr,lv=s._pen(F,sd,K,T)
+            if pen<5e-4:break
+            c=c+nr*(pen/lv+.002*s.H)
+        K,T=s._ik2(S,T0+c,l1,l2,pole,phi)
+        if s._pen(F,sd,K,T)[0]>.004*s.H:   # 밀어내기로 안 풀리면 어깨 앞 안전한 자리 쪽으로 조금씩 옮김
+            ch=s.amap['chest'];sg=1 if sd=='.L' else -1;ok=False
+            for sv in ([sg*.3,-.62,-.25],[sg*.7,-.45,-.2],[sg*.9,-.1,-.3],[sg*.8,-.3,.3]):
+                safe=S+F['W'][ch]@np.array(sv)*(l1+l2)
+                for m in np.linspace(.1,1,10):
+                    c2=c*(1-m)+(safe-T0)*m;K,T=s._ik2(S,T0+c2,l1,l2,pole,phi)
+                    for it in range(6):
+                        pen,nr,lv=s._pen(F,sd,K,T)
+                        if pen<5e-4:break
+                        c2=c2+nr*(pen/lv+.002*s.H);K,T=s._ik2(S,T0+c2,l1,l2,pole,phi)
+                    if s._pen(F,sd,K,T)[0]<.004*s.H:c=c2;ok=True;break
+                if ok:break
+        # 팔꿈치가 몸 안이면 팔꿈치를 바깥으로 돌림
+        K,T=s._ik2(S,T0+c,l1,l2,pole,0.)
+        if s._depth(F,K,-.02*s.H)[0]>0:
+            for a in (15,-15,30,-30,45,-45,60,-60,80,-80,100,-100):
+                K2,_=s._ik2(S,T0+c,l1,l2,pole,math.radians(a))
+                if s._depth(F,K2,-.02*s.H)[0]<=0:phi=math.radians(a);break
+        return c,phi,raw
+    def _apply(s,F,sd,c,phi):
+        u,f,h=[s.amap[b+sd] for b in ('uarm','farm','hand')];S=F['X'][u];K0=F['X'][f];T0=F['X'][h]
+        if np.linalg.norm(c)<1e-5 and abs(phi)<1e-4:return s._pen(F,sd,K0,T0)[0]
+        l1=np.linalg.norm(K0-S);l2=np.linalg.norm(T0-K0);K,T=s._ik2(S,T0+c,l1,l2,K0-S,phi)
+        F['W'][u]=rot_to(K0-S,K-S)@F['W'][u];F['W'][f]=rot_to(T0-K0,T-K)@F['W'][f];F['X'][f]=K;F['X'][h]=T;d=T-T0
+        st=list(s.kids.get(h,[]))
+        while st:
+            b=st.pop()
+            if b in F['X']:F['X'][b]=F['X'][b]+d
+            st+=s.kids.get(b,[])
+        return s._pen(F,sd,K,T)[0]
+    def _avoid(s,fr,rel,loop):
+        n=len(fr);ker=np.array([1,2,3,2,1.])/9;rep={}
+        def sm(a):
+            a=np.asarray(a,float);o=np.zeros_like(a)
+            for k,w in zip(range(-2,3),ker):
+                idx=[(i+k)%(n-1) if loop else min(max(i+k,0),n-1) for i in range(n)];o+=w*a[idx]
+            return o
+        base=[np.zeros(3)]*n
+        for sd in ('.R','.L'):
+            if 'hand'+sd not in s.amap:continue
+            cs=[];ps=[];raw=0.;nraw=0
+            for i,F in enumerate(fr):
+                c,p,r=s._corr(F,sd,base[i]*rel[i] if sd=='.L' else np.zeros(3));cs.append(c);ps.append(p);raw=max(raw,r);nraw+=r>.004*s.H
+            cs=sm(cs);ps=sm(ps);aft=0.;naft=0
+            for i,F in enumerate(fr):
+                r=s._apply(F,sd,cs[i],ps[i])
+                if r>.004*s.H:
+                    c2,p2,_=s._corr(F,sd,np.zeros(3));r=s._apply(F,sd,c2,p2);cs[i]=cs[i]+c2
+                aft=max(aft,r);naft+=r>.004*s.H
+            if sd=='.R':base=list(cs)
+            rep[sd]=(raw/s.H,int(nraw),aft/s.H,int(naft))
+        s.report=rep
+    def bake(s,f,L,fps=30,loop=True,avoid=True):
+        N=max(1,round(L*fps));fr=[];rel=[]
         for i in range(N+1):
-            t=(i%N)/N*L if loop else i/N*L;fr.append(s._solve_keep(f(t)))
+            t=(i%N)/N*L if loop else i/N*L;P=f(t);fr.append(s._solve_keep(P))
+            tg=P.get('hand.L>');rel.append(float(P.get('hand.L>w',1.)) if (tg is not None and isinstance(tg[0],str)) else 0.)
+        if avoid and getattr(s,'cols',None):s._avoid(fr,rel,loop)
         if s.chains:s._springs(fr,fps,loop)
         return fr
     def _solve_keep(s,P):
         # 팔다리 IK 결과를 지키는 풀이
-        A=s.amap;W={};Wc={};X={};H=s.H;done=set();s._ikd=set();s._ika=set()
+        A=s.amap;W={};Wc={};X={};H=s.H;done=set();s._ikd=set();s._ika=set();s._fkd=set()
         def can(n): return s.inv.get(n,n)
         for n in s.order:
             p,par=s.J[n];c=can(n)
