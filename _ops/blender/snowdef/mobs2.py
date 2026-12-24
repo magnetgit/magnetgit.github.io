@@ -32,7 +32,7 @@ def biped_clips2(C,L=.7,amp=1,heavy=0,arm=1,hand='R'):
         T=1.15*hv;u=t/T;k=lambda ks:kf(u,ks)
         w=k([(0,0),(.32,1),(.44,.2),(.5,0),(1,0)]);st=k([(0,0),(.34,0),(.46,1),(.6,1),(.78,.35),(1,0)]);fo=k([(0,0),(.46,0),(.62,1),(.8,.4),(1,0)]);hd=k([(0,0),(.38,0),(.52,1),(.68,1),(1,0)])
         d={'hips@':(0,.05*w-.13*st,-.035*w-.05*st),'hips':(-4*w+10*st,0,sg*(-10*w+14*st)),'spine':(-6*w+10*st,0,sg*(-10*w+12*st+4*fo)),'chest':(-10*w+16*st,0,sg*(-18*w+22*st+12*fo)),'head':(6*w-6*hd,0,sg*(12*w-14*hd)),'tail':(-20*w+30*fo,0,sg*20*fo)}
-        d['uarm.'+hand]=(-150*w-58*st+25*fo,sg*(-30*w-10*st+35*fo),0);d['farm.'+hand]=(-55*w+6*st+4*fo,0,0);d['hand.'+hand]=(-20*w+25*st,0,0)
+        d['uarm.'+hand]=(-150*w-58*st+25*fo,sg*(22*w+6*st-30*fo),0);d['farm.'+hand]=(-55*w+6*st+4*fo,0,0);d['hand.'+hand]=(-20*w+25*st,0,0)
         d['uarm.'+o]=(-45*w+30*st+10*fo,-sg*(18*w+22*st),0);d['farm.'+o]=(-25*w-20*st,0,0)
         d['thigh.'+o]=(8*w-42*st,0,0);d['shin.'+o]=(10*w+34*st,0,0);d['foot.'+o]=(-6*st,0,0)
         d['thigh.'+hand]=(-14*w+22*st,0,0);d['shin.'+hand]=(26*w+8*st,0,0);d['foot.'+hand]=(-10*w+18*st,0,0)
