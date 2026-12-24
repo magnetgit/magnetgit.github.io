@@ -204,7 +204,7 @@ function paintPlay(){
   if(viewPi<0||viewPi>=g.P.length) viewPi=mine>=0?mine:0;
   if(padFor!==G.gid){padFor=G.gid;if(window.DV&&DV.fresh)DV.fresh();setTimeout(fitPad,0);fetchLooks();}
   applyLook(lookOf(viewPi));
-  $("hMode").textContent=(G.pz?pzName(G.pz)+" · "+G.pz.l+"점 끝내기":MODEN[g.mode])+(g.dout?" · 2배 마무리":"");
+  $("hMode").textContent=G.pz?pzName(G.pz):MODEN[g.mode]+(g.dout?" · 2배 마무리":"");
   /* 점수 칸 */
   $("hChips").innerHTML=g.P.map(function(p,pi){
     var s=g.sc[pi],t=D.turnOf(g,pi),val=g.cr?D.crSum(g,pi)+"/21":g.start?D.left(g,pi):D.total(g,pi);
@@ -225,7 +225,7 @@ function paintPlay(){
   /* 아래 줄 */
   var ft=$("fTurn"),me_t=mine>=0?D.turnOf(g,mine):-1;
   if(viewPi!==mine) ft.innerHTML='<span>'+dnm(g.P[viewPi].name,g.P[viewPi].id)+'의 과녁을 구경하는 중</span>'+(mine>=0?'<button class="btn sm" id="bMine">내 과녁으로</button>':'');
-  else if(me_t>=0) ft.textContent="차례 "+(me_t+1)+"/"+g.cap+" · "+(DV.mode&&DV.mode()==="hold"?"과녁을 누른 채 겨누고, 손을 떼면 던집니다":(DV.locked()?"바늘이 가운데 올 때 화면을 누르세요":"과녁을 누른 채 겨누고, 손을 떼세요"));
+  else if(me_t>=0) ft.textContent=(G.pz?pzGoal(G.pz):"차례 "+(me_t+1)+"/"+g.cap)+" · "+(DV.mode&&DV.mode()==="hold"?"과녁을 누른 채 겨누고, 손을 떼면 던집니다":(DV.locked()?"바늘이 가운데 올 때 화면을 누르세요":"과녁을 누른 채 겨누고, 손을 떼세요"));
   else ft.textContent=G.phase==="over"?"판이 끝났습니다":"다 던졌습니다. 다른 사람을 기다리는 중 (위 칸을 누르면 구경)";
   var sl=$("fDarts").children,sum=0;
   for(var i=0;i<3;i++){var d=td.d[i];sl[i].textContent=d?d.l:"·";sl[i].className=d?"":"e";if(d)sum+=d.p;}
@@ -310,7 +310,7 @@ function pzResult(){
   if(ok){if(p.k==="d")ps.d=pzDay();else if(ps.c.indexOf(p.i)<0)ps.c.push(p.i);store("g3d-pz",JSON.stringify(ps));}
   sheetOpen=false;
   $("mTitle").textContent=pzName(p)+(ok?" · 성공!":" · 아쉬워요");
-  $("mBody").innerHTML='<p>'+(ok?"다트 "+G.g.sc[0].fin.darts+"발로 0을 만들었어요. 잘했어요!":"남은 점수 "+D.left(G.g,0)+". "+pzGoal(p)+"를 다시 해 보세요.")+'</p>';
+  $("mBody").innerHTML='<p>'+(ok?"다트 "+G.g.sc[0].fin.darts+"발로 0을 만들었어요. 잘했어요!":"남은 점수 "+D.left(G.g,0)+". 다시 해 보세요.")+'</p>';
   $("mBtns").innerHTML=(ok&&p.k==="c"&&p.i<PZC.length-1?'<button class="btn pri" id="pzNext">다음 문제</button>':'')+'<button class="btn'+(ok?"":" pri")+'" id="pzRetry">다시 하기</button><button class="btn ghost" id="mAgain">돌아가기</button>';
   $("modal").hidden=false;
 }
@@ -650,7 +650,7 @@ DV.onLand=landSound;DV.onAim=function(){SND.sfx("aim");if(G&&G.phase==="play")pa
 var viewReady=DV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
-if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return viewPi;},srv:function(){return sv;},me:me};
+if(Q.has("debug")) window.__g3={throw_:function(x,y){onThrow(x,y);},state:function(){return G;},room:function(){return room;},view:function(){return viewPi;},srv:function(){return sv;},me:me};
 var h0=location.hash.replace("#","");
 if(h0.length===5&&!NODB) joinRoom(h0); else startWatch();
 /* ?look=1: 다른 게임의 상점에서 건너온 사람에게 꾸미기를 바로 열어 줍니다 */
