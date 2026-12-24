@@ -1740,5 +1740,9 @@ G3I18N.add({
 "중간 참가는 최대 8명, 선두가 <b>마지막 세 발</b>에 들어가기 전까지 할 수 있어요. 자리를 오래 비우면 남은 화살은 0점이 돼요.":"Up to 8 can join mid-game, until the leader reaches the <b>last three arrows</b>. If you stay away too long, your remaining arrows score 0.",
 "상점의 <b>활·화살·과녁</b>은 모습만 바꿔요. 화살은 다른 사람에게도 보이고, 활과 과녁은 내 화면에만 보여요.":"Shop <b>bows, arrows and target faces</b> only change looks. Arrows are visible to others; bow and target face only on your screen.",
 "노을 지는 숲속 양궁장에서 50m 과녁을 쏴요. 깃발을 보고 바람을 읽어 한가운데를 노려요. 모두 같은 바람을 동시에!":"Shoot a 50 m target at a forest range at sunset. Read the flags and the wind and go for dead centre. Everyone in the same wind, all at once!",
-"동시에 쏘기":"Shoot together"
+"동시에 쏘기":"Shoot together",
+"도깨비 야시장 핀볼":"Goblin Night Market Pinball",
+"공 3개로 처음부터 쳐요.":"You start fresh with 3 balls.",
+"달밤 야시장 골목의 도깨비 핀볼 기계! 플리퍼로 쇠구슬을 쳐 올려 멀티볼과 대박을 노려요. 친구가 치는 중에도 난입해 같이 치고, 다 같이 잔치를 열면 점수가 2배.":"A goblin pinball machine in a moonlit night-market alley! Flip the steel ball for multiball and jackpots. Drop into a friend's game any time, and open a party together for double scores.",
+"중간 난입":"Drop in mid-game"
 });

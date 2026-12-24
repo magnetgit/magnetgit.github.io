@@ -56,5 +56,5 @@ function auto(){G.notice(document.getElementById("bSolo"));}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",auto);else auto();
 /* 산 테마를 3D 장면에 입히는 공통 층(theme3d.js)을 함께 불러옴. 테마를 안 쓰는 사람은 three.js 를 건드리지 않음 */
 (function(){var me=document.currentScript&&document.currentScript.src;if(!me||document.getElementById("g3th3dJs"))return;
-  var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/gpu\.js.*$/,"theme3d.js?v=1225-ar");document.head.appendChild(s);})();
+  var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/gpu\.js.*$/,"theme3d.js?v=1225-pb2");document.head.appendChild(s);})();
 })();

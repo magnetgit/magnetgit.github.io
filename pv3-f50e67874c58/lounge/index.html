@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../g3kit/i18n.js?v=1225-ar"></script>
+<script src="../g3kit/i18n.js?v=1225-pb2"></script>
 <meta name="color-scheme" content="light dark">
 <title>게임 라운지</title>
 <link rel="manifest" href="../manifest.webmanifest">
@@ -343,6 +343,16 @@ html.lth .game{background:color-mix(in srgb,var(--panel) 90%,transparent)}
         <span class="go">하러 가기 →</span>
       </div>
     </a>
+    <a class="game" href="../pinball/" data-pv data-live="pinball">
+      <span class="new" data-new="2026-12-25">NEW</span>
+      <div class="art" aria-hidden="true"><img class="pic" src="../assets/pinball/home-card.webp?v=1225-pb1" width="900" height="480" alt="" loading="lazy" decoding="async"></div>
+      <div class="body">
+        <h2>도깨비 야시장 핀볼</h2>
+        <p>달밤 야시장 골목의 도깨비 핀볼 기계! 플리퍼로 쇠구슬을 쳐 올려 멀티볼과 대박을 노려요. 친구가 치는 중에도 난입해 같이 치고, 다 같이 잔치를 열면 점수가 2배.</p>
+        <div class="tags"><span>혼자·1~8명</span><span>중간 난입</span><span>시험판</span><span>3D</span></div>
+        <span class="go">하러 가기 →</span>
+      </div>
+    </a>
     <a class="game" href="../hills/" data-pv data-live="hills">
       <span class="new" data-new="2026-12-20">NEW</span>
       <div class="art" aria-hidden="true"><img class="pic" src="../assets/hills/home-card.webp?v=1223-card3d" width="900" height="480" alt="" loading="lazy" decoding="async"></div>
@@ -410,9 +420,9 @@ var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.go
 <script src="../g3kit/stickers.js?v=1208-1000"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
-<script src="../g3kit/acct.js?v=1225-ar"></script>
-<script src="../g3kit/wrap.js?v=1225-ar"></script>
-<script src="../g3kit/loungeth.js?v=1223-bb6"></script>
+<script src="../g3kit/acct.js?v=1225-pb2"></script>
+<script src="../g3kit/wrap.js?v=1225-pb2"></script>
+<script src="../g3kit/loungeth.js?v=1225-pb2"></script>
 <script>/* 게임 고르는 첫 화면에도 게임 안과 같은 계정 줄과 채팅 */
 (function(){
 var N=window.G3NET,me=N.cid(),name="손님";try{name=localStorage.getItem("g3-name")||name;}catch(e){}
@@ -440,7 +450,7 @@ window.G3ACCT.onLive(function(r){
 <script src="../g3kit/quick.js?v=1223-card3d"></script>
 <div id="lgMsg" hidden></div>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1225-ar"></script>
+<script src="../g3kit/news.js?v=1225-pb2"></script>
 <script src="../g3kit/pwa.js?v=1218-pwa"></script>
 <script>/* NEW 배지: 출시일(한국 시간)부터 7일이 지나면 숨김 */document.querySelectorAll(".new[data-new]").forEach(function(e){if(Date.now()>=Date.parse(e.dataset.new+"T00:00:00+09:00")+7*864e5)e.remove()});</script>
 </body></html>

@@ -1719,5 +1719,9 @@ G3I18N.add({
 "④ 레인 기름 · 연습":"④ Lane oil · practice",
 "대기실에서 방장이 <b>레인 기름</b>을 골라요. 짧으면 공이 일찍 많이 휘고, 길면 늦게 조금만 휘어요. <b>혼자 하기</b> 대기실에는 남은 핀을 공 하나로 처리해 보는 <b>연습</b>과, 날마다 모두에게 같은 <b>오늘의 문제</b>가 있어요.":"In the waiting room the host picks the <b>lane oil</b>. Short oil makes the ball hook early and a lot; long oil makes it hook late and only a little. The <b>solo</b> waiting room also has <b>practice</b> (clear leftover pins with one ball) and a <b>daily challenge</b> that is the same for everyone each day.",
 "내가 <b>스트라이크</b>를 치면 핀 옆에서 천천히 한 번 다시 보여 줘요. 화면을 누르면 건너뛰어요.":"When you roll a <b>strike</b>, it is shown once more in slow motion from beside the pins. Tap the screen to skip.",
-"<b>연습</b>과 <b>오늘의 문제</b>는 전적·업적에 들어가지 않아요. 오늘의 문제 최고 기록은 이 기기에 남아요.":"<b>Practice</b> and the <b>daily challenge</b> do not count toward records or achievements. Your best daily result is kept on this device."
+"<b>연습</b>과 <b>오늘의 문제</b>는 전적·업적에 들어가지 않아요. 오늘의 문제 최고 기록은 이 기기에 남아요.":"<b>Practice</b> and the <b>daily challenge</b> do not count toward records or achievements. Your best daily result is kept on this device.",
+"도깨비 야시장 핀볼":"Goblin Night Market Pinball",
+"공 3개로 처음부터 쳐요.":"You start fresh with 3 balls.",
+"달밤 야시장 골목의 도깨비 핀볼 기계! 플리퍼로 쇠구슬을 쳐 올려 멀티볼과 대박을 노려요. 친구가 치는 중에도 난입해 같이 치고, 다 같이 잔치를 열면 점수가 2배.":"A goblin pinball machine in a moonlit night-market alley! Flip the steel ball for multiball and jackpots. Drop into a friend's game any time, and open a party together for double scores.",
+"중간 난입":"Drop in mid-game"
 });
