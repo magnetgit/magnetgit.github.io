@@ -143,4 +143,5 @@ G3I18N.add({
 "털뭉치 보더즈: 경기가 끝나면 끝 음악이 한 곡만 나와요. 1등이면 신나는 시상 음악, 그 밖에는 편안한 음악이 새로 들어갔어요.":"Fluffball Boarders: only one piece of music plays after a race now. First place gets a lively podium tune, and everyone else a relaxed one.",
 "볼링: 볼링장을 새로 지었어요. 레인에 핀과 공이 비치고 쉬는 자리도 생겼어요. 레인 기름 고르기, 스트라이크 느린 다시 보기, 남은 핀 연습과 오늘의 문제가 들어갔어요.":"Bowling: the alley was rebuilt. Pins and the ball reflect on the lane and there is a lounge area. Added lane oil choice, slow-motion strike replay, spare practice and a daily challenge.",
 "탁구: 체육관을 새로 지었어요. 마루와 매트에 탁구대가 비치고, 바퀴 달린 탁구대와 그물 네트, 고무와 나무가 겹친 라켓이 생겼어요. 심판석 점수판에도 점수가 나와요.":"Table Tennis: the gym was rebuilt. The table reflects on the wood floor and mat, and there is a wheeled table, a mesh net and paddles with layered rubber and wood. The umpire's scoreboard shows the score too.",
+"탁구: 혼자 하기에 연습·도전이 생겼어요. 공 기계가 던지는 공을 받아쳐 과녁을 맞히는 도전 문제 12개, 날마다 바뀌는 오늘의 문제, 끝없이 이어지는 공 기계 연습이 있어요.":"Table Tennis: Solo now has Practice · Challenge. There are 12 challenges where you return balls from a machine onto targets, a daily puzzle that changes every day, and an endless ball machine practice.",
 });
