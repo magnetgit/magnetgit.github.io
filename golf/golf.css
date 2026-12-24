@@ -80,3 +80,11 @@ table.sheet td.ud{color:#5fd38a;font-weight:700}table.sheet td.ov{color:#ff9b8a}
 #ballMarks .bm span{font-size:10px;font-weight:800;line-height:1;color:inherit;text-shadow:0 0 2px #000,0 0 2px #000;white-space:nowrap}
 #ballMarks .bm svg{width:11px;height:8px;fill:currentColor;stroke:#000;stroke-width:1.2;stroke-linejoin:round;overflow:visible}
 #wWx.wx-ice{color:#d6f0ff}
+
+/* 연습 · 오늘의 문제 창 */
+.pracbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.pracbox h2{margin:0 0 6px}
+.pracbox .btn{width:100%}
+.pracrec{margin:8px 0;font-weight:700}
+.pracgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+@media(min-width:600px){.pracgrid{grid-template-columns:repeat(4,1fr)}}

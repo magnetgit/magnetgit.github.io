@@ -36,7 +36,7 @@
 - `g3kit/how.js` 의 golf `v` 를 `1224g` 로(두 판), `news.json`·영어 사전 한 줄(두 판), 공용 `news.js`·`how.js`·`i18n.js` 의 `?v` 올림.
 - 다른 게임의 미리보기 변경은 건드리지 않음.
 
-## 연습 · 오늘의 문제, 그린 경사 표시 (2026-12-24, 브랜치 `golf-prac`, 미리보기판에만)
+## 연습 · 오늘의 문제, 그린 경사 표시 (2026-12-24, 미리보기 `golf-prac` → 정식 `golf-prac-live`)
 사용자가 고른 것: 연습·도전(오늘의 문제 포함)과 그린 경사 표시. 느린 다시 보기는 넣지 않음("골프는 느린 다시보기는 안넣어도 될거같은데").
 
 - 첫 화면 `#bPrac` "연습 · 오늘의 문제" → 창(`pracOpen`). `startPrac(kind,course)` 가 봇 없는 혼자 판을 만들고 대기실을 건너뛰어 바로 시작(`paint()` 의 prac 가지).
@@ -45,5 +45,6 @@
 - 순위·전적·포인트에 남지 않음: 혼자 판은 `srvSync` 가 건너뛰고, `srvPractice` 는 봇이 있어야 올림.
 - 그린 경사 표시: `view.js` 의 `slopeBuild/slopePose/slopeSync`. 내가 퍼터를 잡고 조준할 때만, 공과 깃발 가운데 둘레의 그린에 작은 화살표를 깔고 내리막(`-C.grad`) 쪽으로 천천히 흘림. 흰색 <1%, 노랑 <2.5%, 주황 그 이상. 움직임 줄이기면 멈춘 화살표. 옛 장면에서도 나옴.
 - `g3kit/how.js`(미리보기판만) golf 규칙에 두 줄, `v` 1224h. 영어는 `en-golf.js`.
-- 정식에 올릴 때: `golf/game.js`·`view.js`·`golf.css`·`index.html` 의 단추 한 줄을 루트에 복사, `how.js`·`en-golf.js`·`news.json`·`en-news.js` 를 루트에도, `?v=…-live`.
+- 2026-12-24 사용자 "정식으로 올리자" → 루트에도 넣음(두 판의 `golf/` 코드는 같고 `?v` 만 다름).
+- 정식에 올릴 때 한 일: `golf/game.js`·`view.js`·`golf.css`·`index.html` 의 단추 한 줄을 루트에 복사, `how.js`·`en-golf.js`·`news.json`·`en-news.js` 를 루트에도, `?v=…-live`.
 - 확인 못 한 것: 실제 휴대폰, 자정을 넘길 때의 오늘의 문제, 영어 화면의 글자 넘침.
