@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1224-bd73"></script>
+<script src="../g3kit/i18n.js?v=1224-prac"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>3구·4구 · 게임 라운지</title>
 <link rel="icon" href="data:,">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="carom.css?v=1214-spin3d">
+<link rel="stylesheet" href="carom.css?v=1224-prac">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -28,7 +28,7 @@
       <button id="bLook" class="btn sm ghost">상점</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
-    <button id="bSolo" class="btn pri">혼자 하기 (봇전)</button>
+    <button id="bSolo" class="btn pri">혼자 하기 (봇전 · 연습)</button>
     <button id="bMake" class="btn">방 만들기</button>
     <div class="row"><input id="code" maxlength="5" placeholder="방 코드" autocomplete="off"><button id="bJoin" class="btn sm">들어가기</button></div>
     <h2>열려 있는 방</h2>
@@ -40,6 +40,9 @@
   <div class="panel">
     <h1>대기실 <span id="rCode" class="code"></span></h1>
     <button id="bCopy" class="btn sm ghost">초대 링크 복사</button>
+    <div id="prBox" hidden><h2>연습 · 도전</h2>
+      <div class="row"><button class="btn sm" data-pr="day">오늘의 문제</button><button class="btn sm" data-pr="set">배치 풀기</button></div>
+      <p class="dim">오늘의 문제는 모두에게 같은 배치예요. 배치 풀기는 4구 8개와 3구 8개이고, 쿠션 길 안내를 켤 수 있어요.</p></div>
     <div id="rPlayers" class="plist"></div>
     <div id="rHost">
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
@@ -112,8 +115,10 @@
 <script src="cue.js?v=1214-carom"></script>
 <script src="../g3kit/gpu.js?v=1223-bb6"></script>
 <script src="../g3kit/ballfx.js?v=1209-bfx"></script>
-<script src="view.js?v=1224-room"></script>
-<script src="game.js?v=1223-still"></script>
+<script src="view.js?v=1224-prac"></script>
+<script src="shots.js?v=1224-prac"></script>
+<script src="prac.js?v=1224-prac"></script>
+<script src="game.js?v=1224-prac"></script>
 <script src="../g3kit/acct.js?v=1223-bb6"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"carom",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1224-dc2"></script>
