@@ -1713,5 +1713,9 @@ G3I18N.add({
 "한 이닝에 8점을 내면 바로 공수가 바뀌어요":"Score 8 runs in an inning and the sides switch right away",
 "비기면 연장 두 이닝까지 해요. 연장은 주자 2루에서 시작하고, 그래도 같으면 무승부예요":"Ties go to up to two extra innings with a runner starting on 2nd; if still even, it's a draw",
 "투수는 22초 안에 던져야 해요. 자리를 비우면 봇이 대신해요":"The pitcher has 22 seconds to throw. If a player leaves, a bot fills in",
-"구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 볼 배합, 투수 교체, 도루와 견제까지 하는 던지기·치기 야구예요.":"Pick a pitch and a spot, then time your swing. Pitch-and-hit baseball with pitch mixing, pitching changes, steals and pickoffs."
+"구종과 자리를 골라 던지고, 날아오는 공에 맞춰 휘둘러요. 볼 배합, 투수 교체, 도루와 견제까지 하는 던지기·치기 야구예요.":"Pick a pitch and a spot, then time your swing. Pitch-and-hit baseball with pitch mixing, pitching changes, steals and pickoffs.",
+"④ 레인 기름 · 연습":"④ Lane oil · practice",
+"대기실에서 방장이 <b>레인 기름</b>을 골라요. 짧으면 공이 일찍 많이 휘고, 길면 늦게 조금만 휘어요. <b>혼자 하기</b> 대기실에는 남은 핀을 공 하나로 처리해 보는 <b>연습</b>과, 날마다 모두에게 같은 <b>오늘의 문제</b>가 있어요.":"In the waiting room the host picks the <b>lane oil</b>. Short oil makes the ball hook early and a lot; long oil makes it hook late and only a little. The <b>solo</b> waiting room also has <b>practice</b> (clear leftover pins with one ball) and a <b>daily challenge</b> that is the same for everyone each day.",
+"내가 <b>스트라이크</b>를 치면 핀 옆에서 천천히 한 번 다시 보여 줘요. 화면을 누르면 건너뛰어요.":"When you roll a <b>strike</b>, it is shown once more in slow motion from beside the pins. Tap the screen to skip.",
+"<b>연습</b>과 <b>오늘의 문제</b>는 전적·업적에 들어가지 않아요. 오늘의 문제 최고 기록은 이 기기에 남아요.":"<b>Practice</b> and the <b>daily challenge</b> do not count toward records or achievements. Your best daily result is kept on this device."
 });

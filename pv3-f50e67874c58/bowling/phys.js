@@ -18,15 +18,18 @@ function load(){
   if(C) return Promise.resolve(C);
   return import("https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js").then(function(m){C=m;return m;});
 }
+/* 레인 기름 길이: 1 짧음(일찍, 많이 휨) 2 보통 3 긺(늦게, 조금 휨). [휘기 시작하는 z, 다 걸리기까지의 거리] */
+var OIL={1:[-5.8,4.6],2:[-8.2,4.6],3:[-10.4,4.2]};
 function clampIn(i){
   function c(v,a,b){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):0;}
-  return {x:c(i.x,-0.45,0.45),ang:c(i.ang,-0.12,0.12),spd:c(i.spd,4,9.5)||7,spin:c(i.spin,-1,1),w:WT[i.w]?+i.w:3};
+  return {x:c(i.x,-0.45,0.45),ang:c(i.ang,-0.12,0.12),spd:c(i.spd,4,9.5)||7,spin:c(i.spin,-1,1),w:WT[i.w]?+i.w:3,oil:OIL[i.oil]?+i.oil:2};
 }
 /* 식으로 굴리는 구간의 한 걸음. st={x,z,vx,vz,gutter} */
 function roll(st,in_,dt){
   /* 레인 앞쪽은 기름이 발라져 있어 공이 미끄러지고, 기름이 옅어지는 8~13m 사이에서 차츰 바닥을 물며 휩니다(끝에서 꺾이는 훅).
      핀 앞에 닿는 자리와 각도는 예전(10.5m 부터 한 번에 휨)과 같게 맞춘 값입니다 */
-  if(!st.gutter&&st.z<-8.2){var u=Math.min(1,(-st.z-8.2)/4.6);st.vx+=in_.spin*WT[in_.w].hk*.984*u*u*(3-2*u)*dt;}
+  var o=OIL[in_.oil]||OIL[2];
+  if(!st.gutter&&st.z<o[0]){var u=Math.min(1,(o[0]-st.z)/o[1]);st.vx+=in_.spin*WT[in_.w].hk*.984*u*u*(3-2*u)*dt;}
   st.x+=st.vx*dt;st.z+=st.vz*dt;
   if(!st.gutter&&Math.abs(st.x)>L.half){st.gutter=true;st.vx=0;st.x=(st.x>0?1:-1)*(L.half+L.gut/2);}
 }
@@ -197,5 +200,5 @@ if(typeof importScripts==="function"&&typeof document==="undefined"){
 }
 /* 굴러가는 길만(핀 앞까지): 옆 레인 구경용 */
 function path(input){var i=clampIn(input),v=i.spd*WT[i.w].sp;return {in_:i,st:{x:i.x,z:0,vx:v*Math.sin(i.ang),vz:-v*Math.cos(i.ang),gutter:false}};}
-root.BPHYS={L:L,WT:WT,roll:roll,path:path,pose:pose,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn};
+root.BPHYS={L:L,WT:WT,roll:roll,path:path,pose:pose,ask:ask,warm:worker,ST:ST,SPOT:SPOT,load:load,make:make,throwBall:throwBall,step:step,standing:standing,run:run,botInput:botInput,clampIn:clampIn,OIL:OIL};
 })(typeof window!=="undefined"?window:globalThis);

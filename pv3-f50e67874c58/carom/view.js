@@ -313,6 +313,8 @@ function build(){
   /* 조준선: 얇은 판 */
   function bar(c,o){var m=new T.Mesh(new T.PlaneGeometry(1,.0055),bas({color:c,transparent:true,opacity:o,depthTest:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.renderOrder=5;var g=new T.Group();g.add(m);scene.add(g);g.userData.m=m;return g;}
   curve=new T.Line(new T.BufferGeometry().setAttribute("position",new T.BufferAttribute(new Float32Array(3*400),3)),new T.LineBasicMaterial({color:"#ffffff",transparent:true,opacity:.9,depthTest:false}));curve.visible=false;curve.renderOrder=6;curve.frustumCulled=false;scene.add(curve);
+  path=new T.Line(new T.BufferGeometry().setAttribute("position",new T.BufferAttribute(new Float32Array(3*600),3)),new T.LineBasicMaterial({color:"#8fe6ff",transparent:true,opacity:.95,depthTest:false}));path.visible=false;path.renderOrder=6;path.frustumCulled=false;scene.add(path);
+  for(i=0;i<6;i++){var pd=new T.Mesh(new T.RingGeometry(.011,.02,20),new T.MeshBasicMaterial({color:"#8fe6ff",transparent:true,opacity:.95,depthTest:false,side:T.DoubleSide}));pd.rotation.x=-Math.PI/2;pd.visible=false;pd.renderOrder=6;scene.add(pd);dots.push(pd);}
   guide.a=bar("#fff",.85);guide.o=bar("#ffe27a",.95);guide.c=bar("#fff",.45);
   guide.g=new T.Mesh(new T.RingGeometry(R*.88,R,32),bas({color:"#fff",transparent:true,opacity:.9,depthTest:false}));guide.g.rotation.x=-Math.PI/2;guide.g.visible=false;guide.g.renderOrder=5;scene.add(guide.g);
   guide.k=new T.Mesh(new T.PlaneGeometry(P.HX/2,P.HY*2),bas({color:"#fff",transparent:true,opacity:.09,depthWrite:false}));guide.k.rotation.x=-Math.PI/2;guide.k.position.set(-P.HX*.75,.003,0);guide.k.visible=false;scene.add(guide.k);
@@ -390,10 +392,34 @@ function fitTop(){
   return {pos:dir.multiplyScalar(hi),at:new T.Vector3(),box:box||[-1,1,-1,1]};
 }
 var off={x:0,y:0},wantOff={x:0,y:0};
+/* ── 느린 다시 보기 ── 승부가 난 순간(T초) 앞뒤만 가까이서 천천히. o.pot 들어간 공 번호, o.objs 맞혀야 할 두 공(두 번째 공에 닿은 순간) */
+var rpCam=null;
+function replay(bef,q,ci,o,cb){
+  var s=P.make(bef,q,ci),seen={},n=0,i,T=-1,t0,tr=o.pot!=null?o.pot:ci,x=0,y=0,vx=0,vy=0,ex,ey;
+  while(!s.done&&T<0){
+    x=s.x[tr];y=s.y[tr];if(s.vx[tr]*s.vx[tr]+s.vy[tr]*s.vy[tr]>1e-4){vx=s.vx[tr];vy=s.vy[tr];}
+    P.step(s);
+    if(o.pot!=null){if(s.pots.indexOf(o.pot)>=0)T=s.t;}
+    else for(;n<s.seq.length;n++){var e=s.seq[n];if(e>=0&&o.objs.indexOf(e)>=0&&!seen[e]){seen[e]=1;if(Object.keys(seen).length>1)T=s.t;}}
+  }
+  if(T<0) return false;
+  ex=x;ey=y;if(o.pot!=null&&s.fell)s.fell.forEach(function(f){if(f[0]===o.pot){ex=P.POCK[f[1]][0];ey=P.POCK[f[1]][1];}});
+  /* 카메라: 가는 공의 뒤쪽 위, 조금 비켜서 */
+  var l=Math.hypot(vx,vy)||1,ux=vx/l,uy=vy/l,c=.88,k=.47,d=W<H?1.15:.85,sd=(ex*uy-ey*ux)>0?-1:1,dx=ux*c-uy*k*sd,dy=uy*c+ux*k*sd;
+  rpCam={p:new T3(ex-dx*d,W<H?.62:.44,-(ey-dy*d)),a:new T3(ex-ux*.1,.03,-(ey-uy*.1))};
+  t0=Math.max(0,T-2.2);s=P.make(bef,q,ci);while(s.t<t0&&!s.done)P.step(s);s.hits.length=0;if(s.fell)s.fell.length=0;
+  aim.on=false;pt={on:false};fall=[];window.PTRAIL.start();for(i=0;i<16;i++){if(s.on[i])put(i,s.x[i],s.y[i]);else hide(i);}
+  sim={s:s,in:q,acc:0,pre:t0?0:.6,pre0:.6,c:bef[ci].slice(),cb:cb,rp:{T:T}};if(t0)cue.visible=false;
+  paintAim();if(t0)cue.visible=false;aimCam();dirty=true;return true;
+}
+function T3(x,y,z){return new T.Vector3(x,y,z);}
+function rpRate(t){var T=sim.rp.T,a=Math.max(0,Math.min(1,(t-T+.7)/.3)),b=Math.max(0,Math.min(1,(t-T-.12)/.25));return 1-.78*a+.33*b;}
+function rpEnd(){var cb=sim&&sim.cb;sim=null;fall=[];rpCam=null;cue.visible=false;window.PTRAIL.clear();aimCam();dirty=true;if(cb)cb();}
 function aimCam(snap){
   if(!ren) return;
   var c=aim.on&&cuePos();
-  if(mode==="spin"&&c){
+  if(rpCam){wantPos.copy(rpCam.p);wantAt.copy(rpCam.a);wantOff={x:0,y:(pad.bot-pad.top)/2};}
+  else if(mode==="spin"&&c){
     /* 당점 시점: 수구 바로 뒤, 조금 왼쪽 위에서 공의 뒷면(칠 면)과 세운 큐가 함께 보이게 */
     var k=R/.028575,dd=(W<H?.46:.36)*k,sx=aim.dy,sy=-aim.dx;
     wantPos.set(c[0]-aim.dx*dd-sx*.1*k,R+.15*k,-(c[1]-aim.dy*dd-sy*.1*k));wantAt.set(c[0],R+.01*k,-c[1]);
@@ -432,7 +458,7 @@ function showBar(g,x,y,dx,dy,len){var m=g.userData.m;m.visible=len>.005;m.scale.
 function paintAim(){
   if(!ren) return;
   var on=aim.on&&!sim,c=on&&cuePos(),i;
-  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;curve.visible=false;guide.sr.visible=guide.sd.visible=guide.sx.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
+  [guide.a,guide.o,guide.c].forEach(function(g){g.userData.m.visible=false;});guide.g.visible=false;curve.visible=false;path.visible=false;dots.forEach(function(d){d.visible=false;});guide.sr.visible=guide.sd.visible=guide.sx.visible=false;guide.k.visible=on&&aim.hand===2;guide.h.visible=on&&!!aim.hand;
   for(i=0;i<16;i++)rings[i].visible=false;
   if(!sim)cue.visible=!!on;
   dirty=true;
@@ -459,6 +485,7 @@ function paintAim(){
     showBar(guide.o,o[0]+r.nx*R,o[1]+r.ny*R,r.nx,r.ny,.06+.3*cut);
     if(Math.abs(s)>.03){var k=s>0?1:-1;showBar(guide.c,r.x,r.y,-r.ny*k,r.nx*k,.05+.2*Math.abs(s));}
   }
+  showPath(c);
   putCue(c,aim.dx,aim.dy,(mode==="spin"?.05:.012)+aim.p*.24,aim.e,aim.a,aim.sb);    /* 당점 시점에서는 큐를 조금 떼어 당점 점이 보이게 */
   paintSpin(c);
 }
@@ -509,6 +536,19 @@ function putCue(c,dx,dy,back,e,a,b){
 }
 function setDir(dx,dy){var l=Math.hypot(dx,dy);if(l<1e-6)return;aim.dx=dx/l;aim.dy=dy/l;paintAim();if(mode==="cue"||mode==="spin")aimCam();}
 function turn(a){var c=Math.cos(a),s=Math.sin(a);setDir(aim.dx*c-aim.dy*s,aim.dx*s+aim.dy*c);}
+/* 쿠션 길 안내: 두 공을 다 맞히거나 쿠션 5번, 6초까지의 길 */
+var path=null,dots=[],gdOn=false;
+function showPath(c){
+  path.visible=false;dots.forEach(function(d){d.visible=false;});if(!gdOn) return;
+  var bb=aim.b.map(function(b){return b?b.slice():null;});bb[aim.ci]=c.slice();
+  var s=P.make(bb,P.clampIn({dx:aim.dx,dy:aim.dy,p:aim.p>.04?(aim.p-.04)/.96:.45,a:aim.a,b:aim.sb,e:aim.e}),aim.ci),a=path.geometry.attributes.position,n=0,k=0,j=0,cu=0,hit={},ci=aim.ci;
+  function add(){if(n<600){a.setXYZ(n++,s.x[ci],R*.4,-s.y[ci]);}}
+  add();
+  while(!s.done&&s.t<6&&cu<6&&Object.keys(hit).length<2){P.step(s);if(++k%8===0)add();
+    for(;j<s.seq.length;j++){add();if(s.seq[j]>=0)hit[s.seq[j]]=1;else if(cu<6){if(cu<5){dots[cu].visible=true;dots[cu].position.set(s.x[ci],R*.4,-s.y[ci]);}cu++;}}
+    if(s.pots.length)break;}
+  add();a.needsUpdate=true;path.geometry.setDrawRange(0,n);path.visible=true;
+}
 var ray_=null,pt={on:false};
 function world(e){
   var r=cv.getBoundingClientRect(),n=new T.Vector2((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);
@@ -571,11 +611,11 @@ function stepSim(now,dt){
   if(sim.pre>0){                                    /* 큐를 당겼다 치는 짧은 동작 */
     sim.pre-=dt;var k=Math.max(0,sim.pre/sim.pre0),back=k>.25?.02+sim.in.p*.24*Math.min(1,(1-k)/.75*1.2):(.02+sim.in.p*.24)*(k/.25);
     putCue(sim.c,sim.in.dx,sim.in.dy,back,sim.in.e,sim.in.a,sim.in.b);
-    if(sim.pre<=0){ev("cue",sim.in.p);sim.hideAt=now+260;}
+    if(sim.pre<=0){sim.pre=0;ev("cue",sim.in.p);sim.hideAt=now+260;}
     return;
   }
   if(sim.hideAt&&now>sim.hideAt){cue.visible=false;sim.hideAt=0;}
-  sim.acc+=Math.min(.05,dt);var n0=s.t;
+  sim.acc+=Math.min(.05,dt)*(sim.rp?rpRate(s.t):1);var n0=s.t;
   while(sim.acc>=P.DT&&!s.done){sim.acc-=P.DT;P.step(s);}
   for(i=0;i<16;i++){
     if(s.on[i]){spin(i,s,s.t-n0);if(balls[i].position.x!==s.x[i]||balls[i].position.z!==-s.y[i])put(i,s.x[i],s.y[i]);}
@@ -584,13 +624,14 @@ function stepSim(now,dt){
   var mx=[0,0,0];s.hits.forEach(function(h){mx[h[0]]=Math.max(mx[h[0]],h[1]);});s.hits.length=0;
   if(mx[0]>.12)ev("ball",Math.min(1,mx[0]/4));if(mx[1]>.25)ev("rail",Math.min(1,mx[1]/4));if(mx[2])ev("pot",1);
   var ci=s.ci;if(s.on[ci]){if(sim.tx!=null)window.PTRAIL.emit(kind==="carom"?"classic":shot.ball,sim.tx,sim.ty,s.x[ci],s.y[ci]);sim.tx=s.x[ci];sim.ty=s.y[ci];}
+  if(sim.rp){if(s.done||s.t>sim.rp.T+.75)rpEnd();return;}
   if(s.done&&!fall.length){if(!sim.end)sim.end=now;if(now-sim.end>250){var cb=sim.cb,res=P.result(s);sim=null;cue.visible=false;if(cb)cb(res);}}
 }
 function frame(now){
   requestAnimationFrame(frame);
   var dt=Math.min(.1,(now-lastT)/1000)||0,i;lastT=now;
   if(sim){stepSim(now,dt);dirty=true;}
-  for(i=fall.length-1;i>=0;i--){var f=fall[i],p=P.POCK[f.k];f.t+=dt;var k=Math.min(1,f.t/.16);put(f.i,f.x+(p[0]-f.x)*k,f.y+(p[1]-f.y)*k,-.0001-f.t*f.t*4);if(f.t>.28){hide(f.i);fall.splice(i,1);}}
+  for(i=fall.length-1;i>=0;i--){var f=fall[i],p=P.POCK[f.k];f.t+=sim&&sim.rp?dt*.3:dt;var k=Math.min(1,f.t/.16);put(f.i,f.x+(p[0]-f.x)*k,f.y+(p[1]-f.y)*k,-.0001-f.t*f.t*4);if(f.t>.28){hide(f.i);fall.splice(i,1);}}
   /* 효과: 공이 구를 때는 매 장면, 겨누는 동안은 1초에 30번만(휴대폰 발열) */
   fxT+=dt;
   if(sim||fxT>=(G3GPU.soft?.066:.032)){var au=window.PCUE.tick(fxT),tr=window.PTRAIL.tick(fxT,H*ren.getPixelRatio(),cam);fxT=0;if(au||tr||fxOn)dirty=true;fxOn=au||tr;}
@@ -640,7 +681,11 @@ var PV={
   },
   hall:function(){return {on:!!hall,table:Object.keys(tab3),env:!!envT,far:!!hall&&hall.userData.far,calls:ren.info.render.calls,tris:ren.info.render.triangles};},
   files:function(){return Object.keys(got).filter(has);},
-  stop:function(){window.PTRAIL.clear();sim=null;fall=[];if(ren){cue.visible=false;paintAim();}},
+  /* 느린 다시 보기. 보여 줄 순간이 없으면 false */
+  replay:function(bef,q,ci,o,cb){return !!ren&&!sim&&replay(bef,q,ci|0,o,cb);},replaying:function(){return !!(sim&&sim.rp);},skipReplay:function(){if(sim&&sim.rp)rpEnd();},
+  /* 연습에서만: 치는 공이 쿠션을 타고 가는 길 안내 */
+  setGuide:function(v){gdOn=!!v;if(ren){path.visible=false;dots.forEach(function(d){d.visible=false;});if(aim.on)paintAim();}},
+  stop:function(){window.PTRAIL.clear();sim=null;fall=[];if(rpCam){rpCam=null;aimCam();}if(ren){cue.visible=false;paintAim();}},
   /* l: 내가 보는 공·당구대 */
   setLook:function(l){
     var n={ball:BALLS[l&&l.ball]?l.ball:"classic",table:TABLES[l&&l.table]?l.table:"classic"},b=n.ball!==look.ball,t=n.table!==look.table;
