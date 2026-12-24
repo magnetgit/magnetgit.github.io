@@ -80,3 +80,7 @@
 - 시험: 규칙 단위 시험 10개, 문제 풀기·틀리기·오늘의 문제·건너뛰기(390·1280), 두 창에서 엔드 끝 다시 보기 뒤 판이 같음, 혼자 2엔드 끝까지, 영어 화면.
 - 정식 반영 때: engine.js, puzzles.js(새 파일, index.html 에 script), game.js, view.js, curling.css, index.html(oFg, oFgD, hFg, rp), how.js 컬링 규칙 3줄(v 1224b), en-curling.js.
 - 확인 못 한 것: 사람끼리 가드 보호 방에서의 체감, 실제 휴대폰.
+
+## 정식 공개 (2026-12-24, 사용자 "정식으로 올려줘")
+- 미리보기의 새 그래픽과 새 기능을 루트에 그대로 옮김(게임 js·css, 자료, index.html, how.js 의 이 게임 항목, 영어 사전, 소식 한 줄). 게임 파일 ?v 는 `1224-…2-live`.
+- 지금 루트와 미리보기의 게임 파일은 같음(index.html 의 ?v·G3PREVIEW 만 다름).
