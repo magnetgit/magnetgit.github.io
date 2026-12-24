@@ -83,3 +83,11 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .sp3A{display:flex;align-items:center;gap:6px;font-size:13px}.sp3A b{color:var(--acc);min-width:64px;text-align:right;white-space:nowrap}.sp3A input{width:120px;accent-color:var(--acc);height:28px}
 #bSpin.on{box-shadow:0 0 0 3px var(--acc)}
 @media (max-width:600px){#sp3{align-self:flex-start;max-width:calc(100vw - 96px);gap:6px;padding:7px 8px}.sp3T small{display:none}.sp3A input{width:96px}.sp3A b{min-width:56px}}
+
+/* 연습·도전 */
+#prBox{display:flex;flex-direction:column;gap:8px}#prBox[hidden]{display:none}#prBox .btn{flex:1;min-height:44px}#prBox p{margin:0;font-size:12px}
+#fTurn .prT{flex:1 1 100%;word-break:keep-all;text-wrap:balance}
+body.replay #ctl,body.replay #pw{visibility:hidden}
+.hballs.pr{flex-wrap:wrap;gap:3px}.hballs.pr .b{width:19px;height:19px;font-size:10px}
+.prGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.prGrid .btn{padding:8px 2px;min-height:52px;font-size:15px;line-height:1.2}.prGrid small{display:block;font-size:11px;font-weight:600;opacity:.75}.prGrid .ok{border-color:var(--acc);color:var(--acc)}
+#ctl .btn,#bSpin{flex:none}

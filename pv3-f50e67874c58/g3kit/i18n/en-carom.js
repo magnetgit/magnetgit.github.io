@@ -52,12 +52,14 @@ G3I18N.add({
 "다시 치기":"Try again",
 "노란 공을 맞힘":"Hit the yellow ball",
 "풀었어요!":"Solved!",
-"{0}번 만에 풀었어요.":"Solved. Shots taken: {0}.",
-"{0}번 만에 풀었어요 (쿠션 길 안내 사용).":"Solved. Shots taken: {0} (with the path guide).",
-"{0}번 만에 풀었어요 (풀이를 봄).":"Solved. Shots taken: {0} (after seeing the solution).",
+"{0}번 만에 풀었어요.":"Shots taken: {0}.",
+"{0}번 만에 풀었어요 (쿠션 길 안내 사용).":"Shots taken: {0} (with the path guide).",
+"{0}번 만에 풀었어요 (풀이를 봄).":"Shots taken: {0} (after seeing the solution).",
 "다음 배치":"Next layout",
 "이렇게 풀 수 있어요":"One way to solve it",
 "풀었음":"Solved",
 "안내로 풂":"With help",
-"뒤로 갈수록 어려워요. 쿠션 길 안내나 풀이 없이 풀면 ‘풀었음’이 돼요.":"Later layouts are harder. Solve one without the guide or the solution to mark it “Solved”."
+"뒤로 갈수록 어려워요. 쿠션 길 안내나 풀이 없이 풀면 ‘풀었음’이 돼요.":"Later layouts are harder. Solve one without the guide or the solution to mark it “Solved”.",
+"판이 끝나면 승부를 가른 샷을 한 번 <b>천천히 다시</b> 보여 줘요. 건너뛸 수 있어요.":"When a match ends, the winning shot is shown once in <b>slow replay</b>. You can skip it.",
+"<b>혼자 하기</b> 창의 <b>연습 · 도전</b>: 정해진 배치를 푸는 <b>배치 풀기</b>(4구 8개, 3구 8개)와, 날마다 모두에게 같은 <b>오늘의 문제</b>가 있어요. 배치 풀기에서는 <b>쿠션 길 안내</b>와 풀이를 볼 수 있어요.":"<b>Practice · Challenges</b> in the <b>Play solo</b> window: <b>Solve Layouts</b> (8 four-ball, 8 three-cushion) and a <b>Daily Puzzle</b> that is the same for everyone. Solve Layouts offers a <b>cushion path guide</b> and solutions."
 });
