@@ -264,16 +264,16 @@ function loadRoom(){
     var tl=new T.TextureLoader(),LM={},names=["hall","pit","floor","gutter","caps","mask","returns"],left=names.length+2,gltf=null;
     function one(){if(--left===0&&gltf)roomReady(gltf,LM);}
     function fail(){left=-99;}
-    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp",function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;one();},undefined,fail);});
-    tl.load(A+"room/lm_lane.webp",function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;one();},undefined,fail);
-    gl.load(A+"room/alley.glb",function(g){gltf=g;one();},undefined,fail);
+    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp?2",function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;one();},undefined,fail);});
+    tl.load(A+"room/lm_lane.webp?2",function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;one();},undefined,fail);
+    gl.load(A+"room/alley.glb?2",function(g){gltf=g;one();},undefined,fail);
   },function(){});
 }
 function roomReady(g,LM){
   var K=2*Math.PI*1.15,byName={},cache={};
   function conv(m,lm){
     var id=m.name+"|"+(lm?lm.uuid:"");if(cache[id]) return cache[id];
-    var o=GLOW[m.name]?new T.MeshBasicMaterial({color:GLOW[m.name],fog:false}):new T.MeshBasicMaterial({map:m.map||null,color:m.color,lightMap:lm,lightMapIntensity:K,side:T.DoubleSide,fog:false});
+    var o=m.name==="screen"?new T.MeshBasicMaterial({map:m.map,fog:false}):GLOW[m.name]?new T.MeshBasicMaterial({color:GLOW[m.name],fog:false}):new T.MeshBasicMaterial({map:m.map||null,color:m.color,lightMap:lm,lightMapIntensity:K,side:T.DoubleSide,fog:false});
     o.name=m.name;return cache[id]=o;
   }
   g.scene.traverse(function(o){
@@ -303,7 +303,12 @@ function roomReady(g,LM){
     mirBall=new T.Mesh(ball.geometry,ballMatM);mir.add(mirBall);
     var sg2=new T.Mesh(signMesh.geometry,mm(signMat));sg2.position.copy(signMesh.position);mir.add(sg2);mir.userData.sign=sg2.material;sg2.material.color.set("#6a6a6a");
     scene.add(mir);
-    laneMat.transparent=true;laneMat.opacity=.86;lanes.forEach(function(q){q.renderOrder=-1;});
+    laneMat.transparent=true;laneMat.opacity=.9;
+    /* 비스듬히 볼수록(멀리 있는 레인일수록) 더 많이 비침 */
+    laneMat.onBeforeCompile=function(sh){
+      sh.vertexShader="varying vec3 vWp;\n"+sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;");
+      sh.fragmentShader="varying vec3 vWp;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nvec3 vd=normalize(cameraPosition-vWp);diffuseColor.a*=mix(1.06,.66,pow(1.-abs(vd.y),3.));");
+    };laneMat.needsUpdate=true;lanes.forEach(function(q){q.renderOrder=-1;});
     /* 공과 핀에 볼링장이 비치게 */
     try{var pm=new T.PMREMGenerator(ren);mir.visible=false;var env=pm.fromScene(scene,0,.1,40).texture;mir.visible=true;pm.dispose();
       [ballMat,pinMat,pinMat2,ballMatM,pinMatM].forEach(function(m){m.envMap=env;m.envMapIntensity=m===ballMat||m===ballMatM?1.5:.9;m.needsUpdate=true;});}catch(e){}
