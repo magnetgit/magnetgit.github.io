@@ -125,5 +125,6 @@ G3I18N.add({
 "털뭉치 보더즈: 화질이 가장 높을 때 먼 나무 둘레 하늘에 흐린 네모가 보이던 것을 고쳤어요.":"Fluffball Boarders: fixed blurry squares showing in the sky around distant trees at the highest graphics quality.",
 "털뭉치 보더즈: 좁은 휴대폰 세로 화면에서 조합 단추가 방향 막대와 겹치던 것을 고쳤어요":"Fluffball Boarders: fixed the combo buttons overlapping the steering stick on narrow phones in portrait",
 "털뭉치 보더즈: 달밤 산골 마을에서 등불 아래 빛이 네모나게 잘려 보이던 것을 고쳤어요":"Fluffball Boarders: fixed lantern glow being cut into a square on slopes in Moonlit Mountain Village",
-"털뭉치 보더즈: 눈보라 능선에서 코스 밖 산이 칼로 자른 듯 뾰족하게 보이던 것을 울퉁불퉁한 능선으로 다듬었어요":"Fluffball Boarders: smoothed the knife-cut mountains outside the course on Blizzard Ridge into rugged ridgelines"
+"털뭉치 보더즈: 눈보라 능선에서 코스 밖 산이 칼로 자른 듯 뾰족하게 보이던 것을 울퉁불퉁한 능선으로 다듬었어요":"Fluffball Boarders: smoothed the knife-cut mountains outside the course on Blizzard Ridge into rugged ridgelines",
+"털뭉치 보더즈: 여섯 동물을 새로 만들었어요. 타기·기술·넘어짐·시상식 동작과 표정이 자연스러워지고, 귀마개가 진짜 귀를 감싸요. 눈밭과 먼 산을 다듬고, 1등이 도착하면 남은 시간을 달리는 사람에게도 보여 줘요. 하는 법에 조합 기술 장을 더했어요":"Fluffball Boarders: all six animals are remade. Riding, trick, fall and podium motions and expressions are more natural, and earmuffs now cover the real ears. Snowfields and distant mountains are refined, riders still racing see the time left after 1st place finishes, and How to Play has a new combo tricks page"
 });
