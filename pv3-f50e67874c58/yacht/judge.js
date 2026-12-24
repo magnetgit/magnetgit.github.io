@@ -33,8 +33,9 @@ function make(o){   /* o: {rpc, key, cid} */
   /* 칸 고르기: d = 화면의 눈. 서버 눈과 다르면 이 판은 기록하지 않음 */
   J.pick=function(k,c,d){
     return next(function(){
+      if(k===J.k-1&&c===J.c) return true;   /* 같은 칸을 빠르게 두 번 누른 것 */
       if(k!==J.k||!J.d||J.d.join()!==d.join()) return off();
-      return call("yd_pick",arg({p_k:k,p_cat:c}),8000).then(function(x){if(!x||x.err)return off();J.k++;J.r=0;J.d=null;return x;});
+      return call("yd_pick",arg({p_k:k,p_cat:c}),8000).then(function(x){if(!x||x.err)return off();J.k++;J.c=c;J.r=0;J.d=null;return x;});
     });
   };
   /* 끝: 다른 사람이 아직 두는 중이면(wait) 조금 뒤 다시 물음 → "ok" | "few" | "fast" | "fail" */
