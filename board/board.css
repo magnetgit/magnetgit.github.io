@@ -148,3 +148,18 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 /* 첫 도착 뒤 남은 시간(12-24): 아직 달리는 사람에게 위쪽 가운데에 보임. 번쩍이지 않고 마지막 10초만 조금 커짐 */
 #endT{position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;padding:6px 14px;border-radius:999px;background:rgba(14,26,50,.62);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:15px;font-weight:800;white-space:nowrap;pointer-events:none;transition:font-size .3s ease,background-color .3s ease}#endT.last{font-size:19px;background:rgba(120,52,20,.72)}
 @media (max-width:520px){#endT{font-size:13px;top:calc(150px + env(safe-area-inset-top))}#endT.last{font-size:16px}}
+/* 커맨드 입력 시험(12-24): 입력한 화살표와 이어질 기술 안내, 조합 단추 하나, 그랩 단추 하나(누른 채 밀어 고름) */
+#cq{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:14px;background:rgba(14,26,50,.66);border:1px solid rgba(255,255,255,.26);color:#fff;font-size:14px;font-weight:700;pointer-events:none;text-align:left;white-space:nowrap}
+#cq .in{font-size:22px;font-weight:900;letter-spacing:4px;color:#ffe08a;text-align:center;min-height:26px}#cq .c{opacity:.9;margin-top:2px}#cq .c b{display:inline-block;min-width:62px;letter-spacing:2px;color:#9fd8ff}#cq .c.hit{color:#ffe08a;opacity:1}#cq .x{color:#ffb4a8;text-align:center}
+@media (max-width:520px){#cq{top:27%;font-size:12px;padding:6px 10px}#cq .in{font-size:19px}#cq .c b{min-width:54px}}
+#tGb{display:none}
+@media (pointer:coarse){
+  #tCm{display:block!important;font-size:12px!important;touch-action:none}
+  #tGb{right:calc(61px + env(safe-area-inset-right));bottom:calc(186px + env(safe-area-inset-bottom));width:58px;height:58px;font-size:12px!important;touch-action:none}
+  #pad.air #tGb{display:block}
+  #pad.air #tGr,#tGr{display:none;position:absolute;right:calc(90px + env(safe-area-inset-right));bottom:calc(215px + env(safe-area-inset-bottom));width:0;height:0;pointer-events:none}
+  #pad.air #tGr.open{display:block}
+  #tGr button{position:absolute;left:0;top:0;width:52px;height:32px;margin:-16px 0 0 -26px;border-radius:10px;font-size:11px;background:rgba(14,26,50,.82)}
+  #tGr button:nth-child(1){transform:translate(-58px,-34px)}#tGr button:nth-child(2){transform:translate(0,-66px)}#tGr button:nth-child(3){transform:translate(58px,-34px)}
+  #tGr button:nth-child(4){transform:translate(-58px,34px)}#tGr button:nth-child(5){transform:translate(0,66px)}#tGr button:nth-child(6){transform:translate(58px,34px)}
+}

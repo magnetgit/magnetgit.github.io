@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1224-bd69-live"></script>
+<script src="../g3kit/i18n.js?v=1224-bd71-live"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>털뭉치 보더즈 · 게임 라운지</title>
 <link rel="icon" href="data:,">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv-live">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang-live">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob-live">
-<link rel="stylesheet" href="board.css?v=1224-bd69-live">
+<link rel="stylesheet" href="board.css?v=1224-bd71-live">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -82,13 +82,14 @@
   </div>
   <div id="cd" hidden></div>
   <div id="endT" hidden></div>
+  <div id="cq" hidden></div>
   <div id="pop"></div>
   <div id="toast"></div>
   <button id="bSnow" class="btn sm" hidden>눈덩이 뭉치기</button>
   <div id="pad">
     <div id="stk"><i id="stkK"></i></div>
     <div id="tGr"><button data-g="1">노즈</button><button data-g="2">뮤트</button><button data-g="3">재팬</button><button data-g="4">멜론</button><button data-g="5">인디</button><button data-g="6">테일</button></div>
-    <button id="tSp">특기</button><button id="tCm">조합A</button><button id="tCm2">조합B</button><button id="tBst">부스터</button><button id="tJmp">점프</button><button id="tSnow" hidden>던지기</button>
+    <button id="tGb">그랩</button><button id="tSp">특기</button><button id="tCm">조합</button><button id="tBst">부스터</button><button id="tJmp">점프</button><button id="tSnow" hidden>던지기</button>
   </div>
   <button id="tRst" class="btn sm ghost">길로 복귀</button>
   <footer id="foot"><div id="fTurn"></div></footer>
@@ -114,28 +115,28 @@
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="";</script>
-<script src="maps.js?v=1224-bd69-live"></script>
-<script src="engine.js?v=1224-bd69-live"></script>
+<script src="maps.js?v=1224-bd71-live"></script>
+<script src="engine.js?v=1224-bd71-live"></script>
 <script src="../g3kit/net.js?v=1218-nofind-live"></script>
 <script src="../g3kit/pvgate.js?v=1222-noshare-live"></script>
 <script src="../g3kit/nick.js?v=1218-qm-live"></script>
 <script src="../g3kit/snd.js?v=1216-vol"></script>
-<script src="bgm.js?v=1224-bd69-live"></script>
+<script src="bgm.js?v=1224-bd71-live"></script>
 <script src="../g3kit/stickers.js?v=1208-0252"></script>
 <script src="../g3kit/deco.js?v=1221-mg-live"></script>
 <script src="../g3kit/chat.js?v=1218-inv-live"></script>
 <script src="../g3kit/gpu.js?v=1223-still-live"></script>
-<script src="rider.js?v=1224-bd69-live"></script>
-<script src="props.js?v=1224-bd69-live"></script>
-<script src="fx.js?v=1224-bd69-live"></script>
-<script src="view.js?v=1224-bd69-live"></script>
-<script src="game.js?v=1224-bd69-live"></script>
+<script src="rider.js?v=1224-bd71-live"></script>
+<script src="props.js?v=1224-bd71-live"></script>
+<script src="fx.js?v=1224-bd71-live"></script>
+<script src="view.js?v=1224-bd71-live"></script>
+<script src="game.js?v=1224-bd71-live"></script>
 <script src="../g3kit/acct.js?v=1223-bd2-live"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"board",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1224-bd69-live"></script>
+<script src="../g3kit/how.js?v=1224-bd71-live"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"board"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1224-bd69-live"></script>
+<script src="../g3kit/news.js?v=1224-bd71-live"></script>
 </body>
 </html>
