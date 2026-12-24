@@ -1,0 +1,13 @@
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {L,clipsFrom,attach,face,tint} from './lib.js';
+const q=new URLSearchParams(location.search),cv=document.getElementById('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight,false);R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;
+const S=new THREE.Scene();S.background=new THREE.Color(0xa9c3ee);S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.5;
+S.add(new THREE.HemisphereLight(0xeaf1ff,0xa9b9dd,1.5));const sun=new THREE.DirectionalLight(0xfff2dd,2.6);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});S.add(sun);
+const gr=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshStandardMaterial({color:0xe9f1ff,roughness:.95}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;S.add(gr);
+const cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.05,100);const ang=+(q.get('ang')||35)*Math.PI/180,d=+(q.get('d')||5.2),ty=+(q.get('ty')||.8);cam.position.set(Math.sin(ang)*d,ty+d*.28,Math.cos(ang)*d);cam.lookAt(0,ty,0);
+(async()=>{const an=q.get('a')||'fox',w=q.get('w');const g=await L.loadAsync((q.get('dir')||'chr2/')+an+'.glb');S.add(g.scene);tint(g.scene,an);g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+let clips={},wobj=null;if(q.get('json')!=='0'){const js=await (await fetch((q.get('jd')||'hero/')+an+'.json')).json();clips=clipsFrom(js);if(w){const wg=await L.loadAsync('models/w_'+w+'.glb');wg.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});wobj=wg.scene;attach(g.scene,wg.scene,js.socket)}}
+else for(const c of g.animations)clips[c.name]=c;
+const mix=new THREE.AnimationMixer(g.scene);let act=null;window.__clips=Object.fromEntries(Object.entries(clips).map(([k,c])=>[k,c.duration]));
+window.__set=(n,t)=>{if(!act||act._n!==n){mix.stopAllAction();act=mix.clipAction(clips[n]);act._n=n;act.play();face(g.scene,clips[n].userData&&clips[n].userData.face)}mix.setTime(Math.min(t,clips[n].duration-1e-4));if(q.get('look')){g.scene.updateMatrixWorld(true);const b=g.scene.getObjectByName(q.get('look')),p=new THREE.Vector3();b.getWorldPosition(p);cam.position.set(p.x+Math.sin(ang)*d,p.y+d*.25,p.z+Math.cos(ang)*d);cam.lookAt(p)}if(wobj){const r=clips[n].userData&&clips[n].userData.rel;wobj.visible=!(w==='ball'&&r&&t>=r&&t<clips[n].duration-.12)}R.render(S,cam)};R.render(S,cam);window.__ready=1})();

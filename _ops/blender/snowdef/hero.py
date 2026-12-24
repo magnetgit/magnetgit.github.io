@@ -64,7 +64,7 @@ for an in (sys.argv[1:] or ANIM):
     R.wpts=[]
     for n,(L,f),face in (('cheer',moves.cheer(),'happy'),('sad',moves.sad(),'hurt'),('cast',moves.cast(),'effort')):put(n,L,f,False,face)
     # 무기 끼우는 자리: 손 뼈 기준(glTF 좌표). 무기 모델은 "팔을 내린 자세의 손바닥"이 원점
-    h='hanR';Cr=R.C[h]@rest[h];pl=J[h][0]+R.palm['.R'];off=Cr.T@(pl-J[h][0])
+    h='hanR';Cr=R.C[h]@rest[h];pl=J[h][0]+R.palm['.R'];off=rest[h].T@(pl-J[h][0])   # 손 뼈 기준 자리(쉬는 자세 축)
     sock=dict(bone=h,pos=q4(G@off),quat=q4(quat(G@Cr.T@G.T)),scale=WS)
     json.dump(dict(animal=an,clips=clips,socket=sock,height=round(max(p[2] for p,_ in J.values()),3)),open('out/hero/%s.json'%an,'w'),separators=(',',':'))
     print(an,os.path.getsize('out/hero/%s.json'%an)//1024,'KB','palm',np.round(pl-J[h][0],3),flush=True)

@@ -173,10 +173,10 @@ if who=='otter':     # 낚시꾼
     C.part('hatband',lambda P:np.maximum(np.abs(ell(P,HC+V(0,.01,.1),(.205,.195,.165)))-.006,np.abs(P[...,2]-1.165)-.018),(-.24,-.24,1.12),(.24,.24,1.22),.004,300,NV,'cloth',**HB)
     # 얼음낚시 낚싯대: 앞·위로 뻗은 대, 줄, 찌
     tip=V(0,.75,-.28)
-    prop(C,'rod',lambda L:cone(L,(0,-.1,.04),tip,.017,.006),E*1.1,.005,300,WD)
+    prop(C,'rod',lambda L:cone(L,(0,-.1,.04),tip,.017,.006),V(.45,.98,.55),.005,300,WD)
     prop(C,'reel',lambda L:np.maximum(np.linalg.norm((L-V(.03,.1,-.07))[...,[1,2]],axis=-1)-.04,np.abs(L[...,0]-.035)-.018),E*.4,.004,200,H('#c9d2de'),'metal')
-    prop(C,'line',lambda L:cone(L,tip,tip+V(0,.02,.3),.004),E*1.1,.003,80,W if False else H('#f7fbff'),'gloss',smooth=1)
-    prop(C,'bob',lambda L:su(ell(L,tip+V(0,.02,.33),(.035,.035,.04)),cone(L,tip+V(0,.02,.36),tip+V(-.03,.02,.42),.007),.005),E*1.1,.004,200,lambda L:np.where((L[:,2]<(tip[2]+.33))[:,None],H('#e23d3d'),H('#f7fbff')),'gloss')
+    prop(C,'line',lambda L:cone(L,tip,tip+V(0,.02,.3),.004),V(.45,.98,.55),.003,80,W if False else H('#f7fbff'),'gloss',smooth=1)
+    prop(C,'bob',lambda L:su(ell(L,tip+V(0,.02,.33),(.035,.035,.04)),cone(L,tip+V(0,.02,.36),tip+V(-.03,.02,.42),.007),.005),V(.45,.98,.55),.004,200,lambda L:np.where((L[:,2]<(tip[2]+.33))[:,None],H('#e23d3d'),H('#f7fbff')),'gloss')
     finish(C)
 if who=='alpaca':    # 응원단
     CR=H('#f6ecd8');TN=H('#d9b98c');PK=H('#ff7aa8');SK=H('#59c7e8');sn=(.075,.09,.065);sz=.96;hf=mkhead(sn,sz,'long',extra=lambda P:ell(P,HC+V(0,.0,.15),(.17,.17,.12))-.012*np.sin(P[...,0]*45)*np.sin(P[...,1]*45+1)*np.sin(P[...,2]*45))
@@ -184,8 +184,8 @@ if who=='alpaca':    # 응원단
     C=critter('t_alpaca',dict(main=SK,trim=CR,mitt=CR,pants=H('#3f4f8f'),boot=PK,cuff=CR),hf,hc,sn,sz,collar=False,tail=lambda P:ell(P,(0,.18,.54),(.07,.07,.07))-.008*np.sin(P[...,0]*60)*np.sin(P[...,2]*60),tcol=CR)
     C.part('scarf',scarf,(-.2,-.2,.5),(.22,.3,.95),.005,1100,PK,'cloth',bones=['chest'],pw=4)
     # 뜨개 깃발: 대는 앞(팔 굽히면 위)으로, 깃발은 옆으로
-    prop(C,'pole',lambda L:cone(L,(0,-.12,0),(0,.8,0),.016),E*1.1,.005,200,WD)
-    prop(C,'knob',lambda L:ell(L,(0,.82,0),(.03,.03,.03)),E*1.1,.004,100,H('#ffc531'),'metal')
+    prop(C,'pole',lambda L:cone(L,(0,-.12,0),(0,.8,0),.016),V(.45,.98,.55),.005,200,WD)
+    prop(C,'knob',lambda L:ell(L,(0,.82,0),(.03,.03,.03)),V(.45,.98,.55),.004,100,H('#ffc531'),'metal')
     def flag(L): q=L-V(-.17,.62,0);return np.maximum(np.maximum(np.abs(q[...,0])-.16,np.abs(q[...,1])-.13+.25*np.maximum(-q[...,0],0)*(np.abs(q[...,1])<.2)),np.abs(q[...,2]-.02*np.sin(q[...,0]*22))-.009)
-    prop(C,'flag',flag,E*1.1,.005,500,lambda L:np.where((np.sin(L[:,1]*60)>0)[:,None],PK,H('#fff3df')),'cloth')
+    prop(C,'flag',flag,V(.45,.98,.55),.005,500,lambda L:np.where((np.sin(L[:,1]*60)>0)[:,None],PK,H('#fff3df')),'cloth')
     finish(C)
