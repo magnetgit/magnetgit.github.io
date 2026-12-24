@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1224-bd73"></script>
+<script src="../g3kit/i18n.js?v=1224-bw4"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>볼링 · 게임 라운지</title>
 <link rel="icon" href="data:,">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="bowling.css?v=1209-curve2">
+<link rel="stylesheet" href="bowling.css?v=1224-sys">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -46,6 +46,14 @@
       <button id="bBot" class="btn sm">+ 봇 넣기</button>
       <h2>게임 종류</h2>
       <div class="seg" id="oMode"><button data-v="solo">개인전</button><button data-v="team">팀전</button></div>
+      <h2>레인 기름</h2>
+      <div class="seg" id="oOil"><button data-v="short">짧은 기름</button><button data-v="mid">보통</button><button data-v="long">긴 기름</button></div>
+    </div>
+    <p id="oOilD" class="dim"></p>
+    <div id="rDrill" hidden>
+      <h2>연습 · 도전</h2>
+      <div class="row"><button id="bSpare" class="btn sm">남은 핀 연습</button><button id="bDaily" class="btn sm">오늘의 문제</button></div>
+      <p id="rDaily" class="dim"></p>
     </div>
     <h2>내 공 2개 고르기 (파운드)</h2>
     <div id="rW" class="wts"></div>
@@ -73,6 +81,7 @@
   <div id="pinMon" aria-label="남은 핀"></div>
   <div id="pW" class="wts" aria-label="던질 공 고르기" hidden></div>
   <div id="toast"></div>
+  <div id="replay" hidden>다시 보기 <small>화면을 누르면 건너뜁니다</small></div>
   <footer id="foot">
     <div id="fTurn"></div>
     <div id="fTimer"><span></span></div>
@@ -93,7 +102,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <script>window.G3PREVIEW="1209-curve2";</script>
 <script src="engine.js?v=1209-curve2"></script>
-<script src="phys.js?v=1224-aaa"></script>
+<script src="phys.js?v=1224-sys"></script>
 <script src="../g3kit/net.js?v=1218-nofind"></script>
 <script src="../g3kit/pvgate.js?v=1222-noshare"></script>
 <script src="../g3kit/nick.js?v=1218-qm"></script>
@@ -106,14 +115,14 @@
 <script src="../g3kit/gpu.js?v=1223-bb6"></script>
 <script src="../g3kit/ballfx.js?v=1209-bfx"></script>
 <script src="sign.js?v=1209-curve2"></script>
-<script src="view.js?v=1224-aaa3"></script>
-<script src="game.js?v=1224-aaa3"></script>
+<script src="view.js?v=1224-sys"></script>
+<script src="game.js?v=1224-bw4"></script>
 <script src="../g3kit/acct.js?v=1223-bb6"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"bowling",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
-<script src="../g3kit/how.js?v=1224-cu1"></script>
+<script src="../g3kit/how.js?v=1224-cu1b"></script>
 <script src="../g3kit/perf.js?v=1209-perf"></script>
 <script>if(window.G3HOW)G3HOW.init({game:"bowling"});</script>
 <script src="../g3kit/upd.js?v=1208-upd"></script>
-<script src="../g3kit/news.js?v=1224-bd73"></script>
+<script src="../g3kit/news.js?v=1224-bw4"></script>
 </body>
 </html>
