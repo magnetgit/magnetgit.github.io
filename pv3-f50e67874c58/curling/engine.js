@@ -62,9 +62,9 @@ function swAt(log,k){var on=0;for(var i=0;i<log.length;i++){if(log[i][0]>k)break
 function simEnd(st){
   var S=st.s,t=S[st.i],short=false;
   if(!t.out&&!st.hit&&t.y-C.R<C.HOG){t.out=true;short=true;}
-  var b=[],gone=[];
-  S.forEach(function(a,i){if(a.out){if(i!==st.i)gone.push(a.t);}else b.push([r4(a.x),r4(a.y),a.t,a.o]);});
-  return {b:b,k:st.k,hit:st.hit,short:short,tout:t.out,gone:gone,ev:st.ev,sw:st.sw,rest:t.out?null:[r4(t.x),r4(t.y)]};
+  var b=[],gone=[],goneI=[];
+  S.forEach(function(a,i){if(a.out){if(i!==st.i){gone.push(a.t);goneI.push(i);}}else b.push([r4(a.x),r4(a.y),a.t,a.o]);});
+  return {b:b,k:st.k,hit:st.hit,short:short,tout:t.out,gone:gone,goneI:goneI,ev:st.ev,sw:st.sw,rest:t.out?null:[r4(t.x),r4(t.y)]};
 }
 function run(bef,inp,team,log,o){
   var st=simStart(bef,inp,team,o);log=log||[];
@@ -87,11 +87,21 @@ function endScore(b){
   var t=h[0].t,p=0;for(var i=0;i<h.length;i++){if(h[i].t!==t)break;p++;}
   return {t:t,p:p};
 }
+/* ───── 가드 보호(방 선택지) ─────
+   엔드의 처음 g.fg 개 돌을 던지는 동안에는, 하우스 앞(호그 선과 티 선 사이, 하우스 밖)에 서 있던 상대 돌을 판 밖으로 쳐 낼 수 없음.
+   쳐 내면 던진 돌만 빼고 판을 던지기 전으로 되돌림. 밀어서 자리만 옮기는 것은 괜찮음. */
+function inGuard(s){return s[1]<C.TEE&&s[1]>C.HOG&&dist(s)>C.HOUSE+C.R;}
+function fgOn(g){return !!g.fg&&g.k<g.fg;}
+function fgHit(g,bef,res,t){
+  if(!fgOn(g)||!res.goneI) return false;
+  for(var i=0;i<res.goneI.length;i++){var b=bef[res.goneI[i]];if(b&&b[2]!==t&&inGuard(b))return true;}
+  return false;
+}
 /* ───── 판 ───── */
 /* players [{id,name,bot,team}], o {ends 2|4|6, stones 4|6} */
 function newGame(players,o,rnd){
   o=o||{};
-  var g={ends:[2,4,6].indexOf(o.ends)>=0?o.ends:4,st:o.stones===6?6:4,
+  var g={ends:[2,4,6].indexOf(o.ends)>=0?o.ends:4,st:o.stones===6?6:4,fg:o.fg?(o.stones===6?4:3):0,
     P:players.map(function(p){return {id:p.id,name:p.name,bot:p.bot||0,team:p.team?1:0,out:false,thr:0,inh:0,btn:0,tko:0,dbl:0,swp:0,best:0};}),
     T:[{m:[],pts:0},{m:[],pts:0}],end:1,extra:0,k:0,b:[],hist:[],n:0,over:false,win:-1,why:"",last:null,ev:0,skip:null};
   g.P.forEach(function(p,i){g.T[p.team].m.push(i);});
@@ -110,8 +120,9 @@ function teamLeft(g,t){return g.T[t].m.some(function(i){return !g.P[i].out;});}
 function finish(g,win,why){g.over=true;g.win=win;g.why=why;}
 /* 던진 결과를 판에 넣음. res 는 run() 의 결과 */
 function apply(g,inp,log,res,pi,timeout){
-  var p=g.P[pi],t=p.team,bef=g.b;
-  g.last={n:g.n+1,pi:pi,t:t,bef:bef,in:inp,log:log,k:res.k,short:res.short,tout:res.tout,gone:res.gone,rest:res.rest,timeout:!!timeout,end:0};
+  var p=g.P[pi],t=p.team,bef=g.b,fg=fgHit(g,bef,res,t);
+  if(fg) res={b:bef.map(function(s){return s.slice();}),k:res.k,hit:res.hit,short:false,tout:true,gone:[],goneI:[],ev:res.ev,sw:res.sw,rest:null};
+  g.last={n:g.n+1,pi:pi,t:t,bef:bef,in:inp,log:log,k:res.k,short:res.short,tout:res.tout,gone:res.gone,rest:res.rest,timeout:!!timeout,end:0,fg:fg};
   g.b=res.b;g.n++;g.ev++;p.thr++;g.skip=timeout?{n:g.n,pi:pi}:null;
   var opp=res.gone.filter(function(x){return x!==t;}).length;
   if(opp>0)p.tko++;if(opp>1)p.dbl++;
@@ -193,14 +204,14 @@ function botPlan(g,lv,rnd){
   var t=teamNow(g),L=LV[lv]||LV[2],best=null,bv=-1e9;
   plans(g).forEach(function(pl){
     var sum=0,n=L.tries;
-    for(var i=0;i<n;i++){var r=run(g.b,i?noisy(pl.in,lv,rnd):pl.in,t,[]);sum+=value(r.b,t,g);}
+    for(var i=0;i<n;i++){var r=run(g.b,i?noisy(pl.in,lv,rnd):pl.in,t,[]);sum+=value(fgHit(g,g.b,r,t)?g.b:r.b,t,g);}
     var v=sum/n+(rnd()-0.5)*(lv===1?0.5:lv===2?0.15:0.03);
     if(v>bv){bv=v;best=pl;}
   });
   return noisy(best.in,lv,rnd);
 }
 var API={C:C,clampIn:clampIn,simStart:simStart,simStep:simStep,simEnd:simEnd,swAt:swAt,run:run,solo:solo,dist:dist,inHouse:inHouse,endScore:endScore,
-  newGame:newGame,teamNow:teamNow,who:who,apply:apply,drop:drop,ranking:ranking,finish:finish,teamLeft:teamLeft,botPlan:botPlan,aimDraw:aimDraw};
+  newGame:newGame,teamNow:teamNow,who:who,apply:apply,drop:drop,ranking:ranking,finish:finish,teamLeft:teamLeft,botPlan:botPlan,aimDraw:aimDraw,fgOn:fgOn,fgHit:fgHit,inGuard:inGuard};
 API.left=function(g,t){var first=1-g.ham,thrown=t===first?Math.ceil(g.k/2):Math.floor(g.k/2);return g.st-thrown;};
 root.CURL=API;
 if(typeof module!=="undefined") module.exports=API;
