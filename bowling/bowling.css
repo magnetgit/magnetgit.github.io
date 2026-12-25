@@ -65,3 +65,15 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #replay{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--foot,70px) + 26px);padding:6px 14px;border-radius:999px;background:rgba(10,8,24,.78);border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:14px;pointer-events:none;white-space:nowrap}
 #replay small{font-weight:500;color:var(--dim);margin-left:6px}
 #hFrames.drill div u{font-size:15px}#hFrames.drill .ok u{color:var(--acc)}#hFrames.drill .no u{color:#ff8a80}
+/* 로딩 표시 (골프와 같은 모양) */
+body.gwait #cv{visibility:hidden}
+#load{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(18,14,36,.92);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 16px 8px 10px;color:#fff;font-size:12px;pointer-events:none;max-width:calc(100vw - 20px)}
+#load[hidden]{display:none}#load>div{display:flex;align-items:center;gap:10px}
+#ldM{width:52px;height:52px;flex:none}#ldM .bob{animation:gfbob 1.4s ease-in-out infinite;transform-origin:60px 110px}
+@keyframes gfbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+#load p{margin:0;display:flex;flex-direction:column;gap:3px;min-width:180px}#load b{font-size:14px}#ldT{white-space:nowrap;font-variant-numeric:tabular-nums}
+#load i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}#load u{display:block;height:100%;width:0;background:#f2b63c;transition:width .25s linear}
+#load.full{inset:0;transform:none;max-width:none;border:0;border-radius:0;background:linear-gradient(#221a44,#0b0918);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#load.full[hidden]{display:none}#load.full>div{flex-direction:column;text-align:center;gap:14px}#load.full #ldM{width:132px;height:132px}#load.full p{min-width:240px;gap:8px;align-items:stretch}#load.full b{font-size:22px}#load.full #ldT{font-size:15px}#load.full i{height:12px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){#ldM .bob{animation:none}}
+@media (max-width:700px){#load:not(.full){bottom:calc(84px + env(safe-area-inset-bottom))}}

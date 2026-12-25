@@ -80,6 +80,13 @@ function reduce(G,from,a){
       var ain=PH.clampIn(a.in);ain.oil=oilOf(G);
       if(!doRoll(G,ci,ain,a.up)) return false;
       stamp(G,Date.now()); return true;
+    case "ld":                                   /* 로딩 중인 사람: 차례 시간을 로딩 뒤부터(한 판에 한 번, 최대 25초) */
+      if(G.phase!=="play") return false;
+      for(i=0;i<G.g.P.length;i++) if(G.g.P[i].id===from) break;
+      var lc=D.cardOf(G.g,i); if(lc<0||G.g.cards[lc].done||D.who(G.g.cards[lc])!==i) return false;
+      G.ld=G.ld||{};var lk=G.gid+":"+from,ln=Date.now();
+      if(a.on){if(G.ld[lk]) return false;G.ld[lk]=1;G.dl[lc]=ln+25000+TURN_MS;return true;}
+      if(G.ld[lk]!==1) return false;G.ld[lk]=2;G.dl[lc]=Math.min(G.dl[lc],ln+TURN_MS);return true;
     case "again":
       if(!host||G.phase!=="over") return false;
       G.phase="lobby"; G.g=null; return true;
@@ -195,7 +202,19 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");BV.inset=id==="play"||id==="look";BV.slowmo=id==="play";BV.lobby=id==="home"||id==="room";}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");BV.inset=id==="play"||id==="look";BV.slowmo=id==="play";BV.lobby=id==="home"||id==="room";ldFull();}
+/* 로딩 표시: 새 볼링장을 받는 동안 포포가 %와 남은 시간을 알려 줌. 그동안 3D 화면은 가려 둠(옛 볼링장이 먼저 보이지 않게).
+   3D 도구 0~15%, 볼링장 15~100%. 못 받거나 25초가 넘으면 가림을 풀고 옛 볼링장으로 계속함.
+   판 도중이면 방장에게 알려서, 내 차례 시간이 로딩이 끝난 뒤부터 흐르게 함 */
+var LD={t0:Date.now(),p:.04,on:1,tm:0,sent:"",iv:0},LOAD_MS=25000;
+function ldSet(p){if(!LD.on)return;LD.p=Math.max(LD.p,Math.min(1,p));var el=(Date.now()-LD.t0)/1000,left=LD.p>.08&&el>.6?Math.ceil(el/LD.p*(1-LD.p)):0;
+  $("ldB").style.width=Math.round(LD.p*100)+"%";$("ldT").textContent="포포가 레인을 닦는 중… "+Math.round(LD.p*100)+"%"+(left?" · 약 "+left+"초 남음":"");}
+function ldHide(){if(!LD.on)return;LD.on=0;clearTimeout(LD.tm);clearInterval(LD.iv);$("load").hidden=true;$("load").classList.remove("full");document.body.classList.remove("gwait");
+  if(LD.sent&&room&&G&&G.phase==="play"&&G.gid===LD.sent)room.act({t:"ld",on:0});}
+function ldFull(){if(LD.on)$("load").classList.toggle("full",!$("play").hidden||!$("look").hidden);}
+function ldTell(){if(!LD.on||!room||!G||G.phase!=="play"||!G.g||LD.sent===G.gid)return;var mi=myPi(),ci=mi<0?-1:D.cardOf(G.g,mi);if(ci<0||G.g.cards[ci].done||D.who(G.g.cards[ci])!==mi)return;LD.sent=G.gid;room.act({t:"ld",on:1});}
+function ldBoot(){var A=BV.load;if(!A||!A.busy){ldHide();return;}ldSet(.15+.85*A.p);A.onProg=function(p){ldSet(.15+.83*p);};A.onDone=function(ok){setTimeout(ldHide,ok?250:0);};}
+LD.tm=setTimeout(ldHide,LOAD_MS);LD.iv=setInterval(ldTell,400);
 function myPi(){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===me)return i;return -1;}
 function paint(){
   if(DR){drillPaint();return;}
@@ -275,7 +294,7 @@ function paintPlay(){
   $("hMode").textContent=(g.team?"팀전":"개인전")+(oilOf(G)!==2?" · "+OILN[G.opts.oil]:"");$("hFrames").className="frames";
   $("hChips").innerHTML=g.cards.map(function(k,ci){
     var q=ci===vc?t:k,s=D.state(q);
-    return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":(s.f+1)+"/10")+'</small></span></button>';
+    return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":G.ld&&G.dl&&G.ld[G.gid+":"+g.P[D.who(q)].id]===1&&G.dl[ci]-Date.now()>TURN_MS?"불러오는 중":(s.f+1)+"/10")+'</small></span></button>';
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
   pinMon(t.done?0:st.up);
@@ -698,7 +717,8 @@ function fitPad(){if(!$("look").hidden)return;var h=$("hud").getBoundingClientRe
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림 */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play("bowling");sndLabel();
-var viewReady=BV.init($("cv")).then(function(){fitPad();paint();},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+ldSet(.04);
+var viewReady=BV.init($("cv")).then(function(){ldBoot();fitPad();paint();},function(){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={drill:function(){return DR;},state:function(){return G;},room:function(){return room;},view:function(){return {vc:vc,vn:vn,ack:ack,local:local};},srv:function(){return sv;},me:me,stats:stats};

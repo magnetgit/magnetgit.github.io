@@ -274,20 +274,27 @@ function nbStep(dt){
 var FT={},A="../assets/bowling/";
 /* ── 볼링장 모델(블렌더로 만들고 빛을 구워 넣은 것, assets/bowling/room). 못 받으면 코드로 만든 옛 볼링장 그대로.
    가볍게: 빛 계산 없이 구운 밝기만 씀. 레인에 비치는 모습은 뒤집은 사본 한 벌(그래픽 가속이 꺼진 기기에서는 끔) ── */
-var RV="?v=3",envOld=[],lanes=[],signMesh=null,amb=null,room=null,mir=null,mirPins=[],mirBall=null,mirMats=[],pinMatM=null,ballMatM=null,clipP=null;
+var RV="?v=4",curtG=null,cA=0,cV=0,cZ=0,cP=0,envOld=[],lanes=[],signMesh=null,amb=null,room=null,mir=null,mirPins=[],mirBall=null,mirMats=[],pinMatM=null,ballMatM=null,clipP=null;
 var GLOW={ledv:"#8a66ff",ledp:"#ff5c96",ledb:"#58b4ff",lamp:"#fff0d2",pinlamp:"#fff8ea"};
+/* 새 볼링장 받기. BV.load 로 진행(0~1)과 끝남을 알림: 받는 도구 12%, 빛 그림 10장 38%, 모델 50% */
 function loadRoom(){
+  var LD=BV.load;
   if(/[?&]noroom/.test(location.search)) return;
+  LD.busy=true;LD.p=0;
+  var fin=false,tex=0,glb=0,tool=0;
+  function prog(){if(fin)return;LD.p=Math.min(.99,tool*.12+tex/10*.38+glb*.5);if(LD.onProg)try{LD.onProg(LD.p);}catch(e){}}
+  function done(ok){if(fin)return;fin=true;LD.busy=false;LD.ok=ok;LD.p=1;if(LD.onDone)try{LD.onDone(ok);}catch(e){}}
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
   Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+    tool=1;prog();
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
-    var tl=new T.TextureLoader(),LM={},names=["hall","pit","floor","gutter","caps","mask","returns","lounge"],left=names.length+2,gltf=null;
-    function one(){if(--left===0&&gltf)roomReady(gltf,LM);}
-    function fail(){left=-99;}
-    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;one();},undefined,fail);});
-    tl.load(A+"room/lm_lane.webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;one();},undefined,fail);
-    gl.load(A+"room/alley.glb"+RV,function(g){gltf=g;one();},undefined,fail);
-  },function(){});
+    var tl=new T.TextureLoader(),LM={},names=["hall","pit","floor","gutter","caps","mask","returns","lounge","curt"],left=names.length+2,gltf=null;
+    function one(){if(--left===0&&gltf){try{roomReady(gltf,LM);done(true);}catch(e){done(false);}}}
+    function fail(){left=-99;done(false);}
+    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;tex++;prog();one();},undefined,fail);});
+    tl.load(A+"room/lm_lane.webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;tex++;prog();one();},undefined,fail);
+    gl.load(A+"room/alley.glb"+RV,function(g){gltf=g;glb=1;prog();one();},function(e){if(e&&e.total>0){glb=Math.min(.95,e.loaded/e.total);prog();}},fail);
+  },function(){done(false);});
 }
 function roomReady(g,LM){
   var K=2*Math.PI*1.15,byName={},cache={};
@@ -308,6 +315,8 @@ function roomReady(g,LM){
     if(i===0){bar.children.forEach(function(c,k){if(k===0){c.geometry.dispose();c.geometry=new T.PlaneGeometry(1.08,.19);c.material=c.material[4];c.position.z=.0315;}else c.visible=false;});bar.add(grp);}
     else{tray.material.visible=false;tray.add(grp);}
   });
+  /* 내 레인의 피트 쿠션: 윗봉을 축으로 흔들리게 따로 둠 */
+  if(byName.curt){curtG=new T.Group();curtG.position.set(0,.735,P.L.back+.01);byName.curt.forEach(function(o){o.matrixAutoUpdate=true;o.position.set(0,-.735,-(P.L.back+.01));curtG.add(o);});g.scene.add(curtG);}
   room=g.scene;scene.add(room);envOld.forEach(function(q){q.visible=false;});
   laneMat.lightMap=LM.lane;laneMat.lightMapIntensity=K*1.3;laneMat.color.set("#ffffff");laneMat.needsUpdate=true;
   scene.fog=null;scene.background.set("#05040b");amb.intensity=.62;
@@ -397,6 +406,19 @@ function barText(t){
   x.fillStyle="#fff3e6";x.textAlign="center";x.textBaseline="middle";x.font="800 92px system-ui,'Malgun Gothic',sans-serif";x.fillText(t,512,102);barTex.needsUpdate=true;dirty=true;
 }
 function ease(t,a,b){t=(t-a)/(b-a);t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
+/* 피트 쿠션: 공이나 핀이 닿으면 뒤로 밀렸다가 흔들리며 돌아옴 */
+function curtStep(dt){
+  if(!curtG) return false;
+  var L=P.L,th=L.back+L.ballR+.05,z=sim?ball.position.z:0,i,q;
+  if(sim){if(z<th&&cZ>=th&&z>L.back-1.5)cV+=2.4;if(sim.rp)dt*=.38;}
+  cZ=z;
+  if(sim||gear) for(i=0;i<10;i++){q=pins[i];if(q.visible&&q.position.z<L.back+.14){if(!(cP>>i&1)){cP|=1<<i;cV+=.8;}}else cP&=~(1<<i);}
+  if(cA===0&&cV===0) return false;
+  cV+=(-38*cA-5.5*cV)*dt;cA+=cV*dt;
+  if(cA<-.04){cA=-.04;cV=Math.abs(cV)*.3;}else if(cA>.5){cA=.5;cV=0;}
+  if(Math.abs(cA)<.002&&Math.abs(cV)<.012)cA=cV=0;
+  curtG.rotation.x=cA;return true;
+}
 function gearStart(up,same){
   gear={t:0,up:up,same:same,next:null,done:false,from:pins.map(function(q){return {x:q.position.x,y:q.position.y,z:q.position.z};}),swapped:false};
 }
@@ -409,10 +431,10 @@ function gearStep(dt){
   var G=gear,L=P.L,i,q;
   if(G.next==null&&G.t>.74&&G.hold==null) G.hold=0;
   if(G.hold!=null&&G.next==null&&G.hold<2.5){G.hold+=dt;}      /* 다음에 세울 핀을 아직 모름(방장 답을 기다림) */
-  else G.t+=dt;
+  else G.t+=dt*.74;                                          /* 단계가 눈에 보이게 조금 천천히(약 1.75초) */
   var t=G.t;
   var by=1.15-.98*ease(t,0,.2)+.98*ease(t,1.04,GEAR_T),bz=-18.02-1.42*ease(t,.4,.68)+1.42*ease(t,.68,.86);
-  var ty=1.15-.72*ease(t,0,.2)+.62*ease(t,.22,.4)-.62*ease(t,.72,.94)+.72*ease(t,.98,1.2);   /* .43 = 핀 머리 높이 */
+  var ty=1.15-.72*ease(t,0,.2)+.36*ease(t,.22,.4)-.36*ease(t,.72,.94)+.72*ease(t,.98,1.2);   /* .43 = 핀 머리 높이 */
   bar.visible=tray.visible=true;bar.position.set(0,by,bz);tray.position.set(0,ty,-L.len-.4);
   if(t>.4){ball.visible=blob.visible=false;}
   if(t>=.72&&!G.swapped&&G.next!=null){G.swapped=true;place(G.next);}
@@ -424,7 +446,9 @@ function gearStep(dt){
     if(G.up>>i&1){var k=ease(t,.22,.4),f=G.from[i];q.position.set(f.x+(P.SPOT[i].x-f.x)*k,f.y+(L.pinH/2-f.y)*k+Math.max(0,lift),f.z+(P.SPOT[i].z-f.z)*k);q.quaternion.slerp(tq.set(0,0,0,1),k);}
     else{
       if(t>.2&&q.position.z>bz-.07){var mz=q.position.z-(bz-.07);q.position.z=bz-.07;q.rotateY(mz*2);}       /* 막대에 밀려감 */
-      if(q.position.z<L.edge){q.position.y-=dt*3.2;if(q.position.y<-.7)q.visible=false;}
+      if(q.position.z<L.edge){                                    /* 피트에 떨어진 핀: 바닥 벨트에 실려 쿠션 밑으로 */
+        var fy=L.pitY+.058;if(room){if(q.position.y>fy+.004){q.position.y=Math.max(fy,q.position.y-dt*3.2);q.quaternion.slerp(tq.set(-.7071,0,0,.7071),Math.min(1,dt*9));}else q.position.z-=dt*1.5;if(q.position.z<L.back-.12)q.visible=false;}
+        else{q.position.y-=dt*3.2;if(q.position.y<-.7)q.visible=false;}}
     }
   }
   if(t>=GEAR_T) gearEnd();
@@ -582,6 +606,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if(sim){stepSim(now);dirty=true;}
   else if(gear){gearStep(Math.max(0,Math.min(.05,(now-lastT)/1000)));dirty=true;}
+  if(curtStep(Math.max(0,Math.min(.05,(now-lastT)/1000))))dirty=true;
   if(nbAny&&nbStep(Math.max(0,Math.min(.05,(now-lastT)/1000))))dirty=true;else nbAny=false;
   if(drop){var t=(now-drop)/420,e=t>=1?0:(1-t)*(1-t)*.5;for(var i=0;i<10;i++)if(pins[i].visible)pins[i].position.y=P.L.pinH/2+e;if(t>=1)drop=0;dirty=true;}
   if(fxs.length){stepFx(now);dirty=true;}
@@ -595,7 +620,7 @@ function frame(now){
   if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);render();BV.frames++;}
 }
 var BV={
-  frames:0,inset:false,slowmo:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
+  frames:0,inset:false,slowmo:false,load:{busy:false,p:0,ok:false,onProg:null,onDone:null},onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
@@ -633,7 +658,7 @@ var BV={
   },
   /* 간판 캐릭터의 기분: yay 스트라이크·스페어, aww 0핀 */
   mood:function(m){sg.mood=m;sg.m0=sg.t;},
-  state:function(){return {mask:mask,x:aim.x,on:aim.on,busy:!!sim,nb:Object.keys(NB).filter(function(k){return NB[k].a;}).map(function(k){var a=NB[k].a;return k+(a.pt!=null?"핀":a.end?"끝":"굴러감");}).join(" "),gear:gear?+gear.t.toFixed(2):null,camK:camK,look:look};}
+  state:function(){return {mask:mask,x:aim.x,on:aim.on,busy:!!sim,curt:+cA.toFixed(3),nb:Object.keys(NB).filter(function(k){return NB[k].a;}).map(function(k){var a=NB[k].a;return k+(a.pt!=null?"핀":a.end?"끝":"굴러감");}).join(" "),gear:gear?+gear.t.toFixed(2):null,camK:camK,look:look};}
 };
 window.BV=BV;
 })();
