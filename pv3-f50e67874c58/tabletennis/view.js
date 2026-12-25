@@ -138,7 +138,7 @@ function setTable(k){
 function loadRoom(){
   if(/[?&]noroom/.test(location.search)) return;
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+  G3LOAD.wait(Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")])).then(function(m){
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
     var tl=new T.TextureLoader(),LM={},names=["floor","mat","walls","ceil","props"],left=names.length+1,gltf=null,bad=false;
     function one(){if(--left===0&&gltf&&!bad){try{roomReady(gltf,LM);}catch(e){if(window.console)console.warn("room",e);}}}
@@ -303,7 +303,7 @@ var TV=window.TV={
   init:function(c){
     cv=c;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.outputColorSpace=T.SRGBColorSpace;
+      T=m;G3LOAD.three(T);ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.outputColorSpace=T.SRGBColorSpace;
       ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;G3GPU.tune(ren,T);
       build();layout();loadRoom();
       cv.addEventListener("pointerdown",pdown);cv.addEventListener("pointermove",pmove);cv.addEventListener("pointerup",pup);cv.addEventListener("pointercancel",pup);

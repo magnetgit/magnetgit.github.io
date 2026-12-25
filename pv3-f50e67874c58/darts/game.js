@@ -525,7 +525,7 @@ function fetchLooks(){
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
-  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){LK[acct.uid]={};rowsToLooks(rows);var l=LK[acct.uid];
+  return G3LOAD.wait(rpc("g3_looks",{ids:[acct.uid]}),5000).then(function(rows){LK[acct.uid]={};rowsToLooks(rows);var l=LK[acct.uid];
     SHOP.eq={board:l.board||"classic",dart:l.dart||"classic",font:l.font||"classic"};setFont(SHOP.eq.font);},function(){});
 }
 function shopLoad(){

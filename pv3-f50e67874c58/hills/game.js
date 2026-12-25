@@ -502,7 +502,7 @@ var SLOTT={hlhat:"hat",hlbag:"bag",hlfield:"field"};
 /* 로그인하면 장착은 서버(g3_equip) 기준. 서버에 없는 칸은 이 기기의 무료 값(기본·모자 없음)만 남김 */
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
-  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){
+  return G3LOAD.wait(rpc("g3_looks",{ids:[acct.uid]}),5000).then(function(rows){
     var got={};(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&known(t,k))got[t]=k;});
     ["hat","bag","field"].forEach(function(t){SHOP.eq[t]=got[t]||(FREE[SHOP.eq[t]]?SHOP.eq[t]:"classic");});
     saveLook();if($("look").hidden)myLook();

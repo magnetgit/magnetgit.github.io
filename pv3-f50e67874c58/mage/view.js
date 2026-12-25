@@ -184,9 +184,9 @@ function disposeGroup(g){g.traverse(function(o){if(o.geometry&&!o.userData.share
    ?noassets 를 붙이면 파일을 받지 않습니다. ── */
 var AS="../assets/mage/",AV="?v=1221-dk",NOAS=/[?&]noassets/.test(location.search),GLB={},heroGen=0;
 /* 새 모델이 오기 전에는 옛 임시 모양을 보여 주지 않습니다(잠깐 옛 모양이 보였다 바뀌지 않게).
-   못 받았거나(FAIL) 9초가 지나도 안 오면(late) 그때 임시 모양으로 */
+   못 받았거나(FAIL) 20초 동안 아무것도 더 안 오면(late) 그때 임시 모양으로 */
 var FAIL={},T_LOAD=0,WAIT=20000;
-function late(){return NOAS||(T_LOAD>0&&performance.now()-T_LOAD>WAIT);}
+function late(){if(NOAS)return true;if(!T_LOAD)return false;var n=performance.now();if(LD.done!==LD.n0||!LD.at){LD.n0=LD.done;LD.at=n;}return n-Math.max(T_LOAD,LD.at)>WAIT||n-T_LOAD>60000;}   /* 느린 연결이라도 계속 오고 있으면 기다림(최대 60초) */
 function mayFall(f){return !!FAIL[f]||late();}
 var GLBN={lantern:"lantern",tree:"tree"};   /* 몹은 아래 FK(m_*.glb)로 따로 받음. 예전 cat·owl·fox.glb 는 받지 않음 */
 /* 받는 도구는 three 와 같이 바로 받기 시작(모델 파일은 meshopt 로 압축: 받는 크기 절반쯤) */

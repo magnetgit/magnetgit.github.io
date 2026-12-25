@@ -137,13 +137,13 @@ function loadAssets(){
     if(LK.q())im("tex",p[1]+"-n",function(t){LK.relief(p[0],t,ren.capabilities.getMaxAnisotropy());if(MT["p"+p[0]])LK.surface(p[0],MT["p"+p[0]]);});
     im("tex",p[1],function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());TX[p[0]]=t;FT[p[0]]=1;var m=MT["p"+p[0]];if(m){m.map=t;LK.fit(p[0],t,m);m.needsUpdate=true;LK.surface(p[0],m);}});});
   if(!(A.glb||[]).length)return;
-  import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
+  G3LOAD.wait(import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
     var L=new m.GLTFLoader();
     return Promise.all(A.glb.map(function(n){return new Promise(function(ok){L.load(A.base+"3d/"+n+".glb?v="+A.v,function(g){
       var a=[];g.scene.updateMatrixWorld(true);g.scene.traverse(function(o){if(!o.isMesh)return;var mt=o.material;LK.finish(n,mt);if(mt.map)mt.map.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());a.push({ge:o.geometry,mt:mt,l:o.matrixWorld.clone()});});
       if(a.length){AS[n]=a;if(g.animations.length){g.scene.traverse(function(o){if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;}});RIG[n]={sc:g.scene,cl:g.animations};}}ok();},undefined,function(){ok();});});}));
   }).then(function(){return Object.keys(RIG).length?import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js").then(function(m){SKC=m.clone;},function(){}):0;
-  }).then(function(){usePlane();var s=stage;stage=null;if(s)build(s);},function(){});
+  }).then(function(){usePlane();var s=stage;stage=null;if(s)build(s);},function(){}));
 }
 /* 비행기 부품 모델: 재질 이름 A/B/C(주색/보조색/포인트)면 칠을 바꿀 수 있음 */
 function usePlane(){
@@ -382,7 +382,7 @@ function size(){W=innerWidth;H=innerHeight;ren.setPixelRatio(GP.ratio(W,H,1.75)*
 function init(c){
   cv=c;
   return import("three").then(function(t){
-    T=t;ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=GP.soft?1.02:.86;GP.tune(ren,T);
+    T=t;G3LOAD.three(T);ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=GP.soft?1.02:.86;GP.tune(ren,T);
     scene=new T.Scene();cam=new T.PerspectiveCamera(60,1,.5,420);
     LK.init(T,ren,scene,cam);
     hemi=new T.HemisphereLight("#fff4e0","#c9a988",1.5);scene.add(hemi);sun=new T.DirectionalLight("#fff0d2",1.9);sun.castShadow=true;var n=GP.shadow(matchMedia("(pointer: coarse)").matches?1024:2048);sun.shadow.mapSize.set(n,n);var s=sun.shadow.camera;s.left=-42;s.right=42;s.top=48;s.bottom=-48;s.near=1;s.far=130;sun.shadow.bias=-.0012;sun.shadow.normalBias=.06;scene.add(sun);scene.add(sun.target);
