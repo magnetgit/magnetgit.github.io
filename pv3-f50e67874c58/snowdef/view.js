@@ -267,7 +267,7 @@ function buildDef(){
   for(r=0;r<3;r++){var p0=SD.RT[r].p[4];glow(p0[0],1,p0[1],7,"#7fb8ff",DEF,.38);}
 }
 function still(n,x,z,s,ry){var g=new T.Group(),m=MD[n];g.position.set(x,0,z);if(s)g.scale.setScalar(s);g.rotation.y=ry||0;var a={o:g,n:n};if(m&&m.g){a.b=SKU.clone(m.g);a.b.scale.multiplyScalar(m.s);g.add(a.b);a.h=m.h;
-    if(Object.keys(m.clips).length){a.mx=new T.AnimationMixer(a.b);a.m=m;}}return a;}
+    if(Object.keys(m.clips).length){a.mx=new T.AnimationMixer(a.b);a.m=m;if(m.clips.idle){a.mx.clipAction(m.clips.idle).play();a.mx.update(0);}}}return a;   /* 쉬는 자세로: 깨진 조각이 숨음 */}
 function glow(x,y,z,s,c,g,o){var m=new T.Sprite(new T.SpriteMaterial({depthTest:false,map:softTex(),color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:o||.55,fog:false}));m.position.set(x,y,z);m.scale.setScalar(s);m.renderOrder=2;g.add(m);glows.push({m:m,o:o||.55,p:Math.random()*6});return m;}
 var _soft=null;function softTex(){if(_soft)return _soft;var c=document.createElement("canvas");c.width=c.height=64;var g=c.getContext("2d"),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,"rgba(255,255,255,1)");q.addColorStop(.35,"rgba(255,255,255,.55)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(0,0,64,64);_soft=new T.CanvasTexture(c);return _soft;}
 function padMesh(){
