@@ -681,9 +681,11 @@ var HREL={ball:.44,sling:.62,glaive:.5,blaster:.43,staff:.58};
 function slash(g){var h=heroA;if(!h)return;var x=h.o.position.x,z=h.o.position.z,R=(SD.WP.glaive.r||1.6)*2,i,j;
   for(j=0;j<3;j++)for(i=0;i<12;i++){var a0=g-1.25+i*.21,a1=a0+.21,r=R*(.98-j*.12);rib(x+Math.sin(a0)*r,1,z+Math.cos(a0)*r,x+Math.sin(a1)*r,1,z+Math.cos(a1)*r,.26-j*.06,j===1?"#ffffff":"#bfe0ff",(.35+i*.05)*(1-j*.2),.2+i*.012,1);}
   crowd(function(m){var dx=m.o.position.x-x,dz=m.o.position.z-z;if(Math.hypot(dx,dz)<=R+.5&&Math.cos(Math.atan2(dx,dz)-g)>.2)m.kick(dx,dz,.5);});}
-function heroAtk(e){var h=heroA;if(S.h.wp==="glaive"){var q=who(e.to),g=q?Math.atan2(q.o.position.x-h.o.position.x,q.o.position.z-h.o.position.z):h.ry;Q.push([e.w,function(){slash(g);}]);}if(!h||!h.d)return;var n="atk_"+S.h.wp,c=h.d.cl[n];if(!c)return;var rel=(c.rel||HREL[S.h.wp]||.45),sp=clamp(rel/Math.max(.05,e.w),1,2);heroGo(n,false,sp,Math.max(0,rel-e.w*sp));h.one=(c.duration-Math.max(0,rel-e.w*sp))/sp-.1;}
+function heroAtk(e){var h=heroA;if(h){h.am=e.to;h.aT=(e.w||0)+.22;}   /* 달리면서 쏠 때도 쏘는 동안은 맞힐 몹을 봄 */
+  if(S.h.wp==="glaive"){var q=who(e.to),g=q?Math.atan2(q.o.position.x-h.o.position.x,q.o.position.z-h.o.position.z):h.ry;Q.push([e.w,function(){slash(g);}]);}if(!h||!h.d)return;var n="atk_"+S.h.wp,c=h.d.cl[n];if(!c)return;var rel=(c.rel||HREL[S.h.wp]||.45),sp=clamp(rel/Math.max(.05,e.w),1,2);heroGo(n,false,sp,Math.max(0,rel-e.w*sp));h.one=(c.duration-Math.max(0,rel-e.w*sp))/sp-.1;}
 function heroSync(dt){
   var q=S.h;heroBuild(q.an,q.wp);var h=heroA;h.o.visible=true;lerpTo(h,q.x,q.z,dt);var f=S.ph==="place"?(mode==="menu"||mode==="look"?0:Math.PI*.9):S.ph==="plan"?Math.PI*.95:q.f;
+  if(h.aT>0){h.aT-=dt;var mt=who(h.am);if(mt)h.af=Math.atan2(mt.o.position.x-h.o.position.x,mt.o.position.z-h.o.position.z);else if(h.aT>.3)h.aT=0;if(h.aT>0&&h.af!=null)f=h.af;}else h.af=null;
   if(S.ph==="plan"){h.o.position.set(-9.5,0,17.5);}
   var d=f-h.ry;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;h.ry+=d*Math.min(1,dt*11);h.o.rotation.y=h.ry;
   if(!h.d)return;heroWeapon(q.wp);if(h.one>0)h.one-=dt;
