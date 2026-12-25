@@ -294,7 +294,7 @@ function paintPlay(){
   $("hMode").textContent=(g.team?"팀전":"개인전")+(oilOf(G)!==2?" · "+OILN[G.opts.oil]:"");$("hFrames").className="frames";
   $("hChips").innerHTML=g.cards.map(function(k,ci){
     var q=ci===vc?t:k,s=D.state(q);
-    return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":(s.f+1)+"/10")+'</small></span></button>';
+    return '<button class="chip'+(ci===mc?" me":"")+(ci===vc?" view":"")+(q.done?" done":"")+'" data-ci="'+ci+'" style="--c:'+ccolor(ci)+'"><span class="n">'+(g.team?esc(k.name):dnm(k.name,g.P[k.members[0]].id))+'</span><span class="s">'+D.score(q)+'<small>'+(q.done?"끝":G.ld&&G.dl&&G.ld[G.gid+":"+g.P[D.who(q)].id]===1&&G.dl[ci]-Date.now()>TURN_MS?"불러오는 중":(s.f+1)+"/10")+'</small></span></button>';
   }).join("");
   $("hFrames").innerHTML=D.frames(t).map(function(f,i){return '<div'+(!t.done&&i===st.f?' class="now"':'')+'><u>'+(f.r.join("")||"&nbsp;")+'</u><b>'+(f.cum==null?"&nbsp;":f.cum)+'</b></div>';}).join("");
   pinMon(t.done?0:st.up);
