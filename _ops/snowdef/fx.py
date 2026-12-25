@@ -1,5 +1,5 @@
 # 눈고개 수비대: 공격 효과 그림을 코드로 그린다(밖에서 가져온 그림 없음).  쓰기: python3 _ops/snowdef/fx.py <assets/snowdef 폴더>
-#   fx/flip.webp  8장씩 넘기는 그림. 줄마다 0 눈 터짐, 1 눈가루 구름, 2 얼음 조각, 3 한쪽으로 튀는 눈, 4 고리 김, 5 벤 자국, 6 물방울 튐
+#   fx/flip.webp  8장씩 넘기는 그림. 줄마다 0 눈 터짐, 1 눈가루 구름, 2 얼음 조각, 3 한쪽으로 튀는 눈, 4 고리 김, 5 벤 자국, 6 물방울 튐, 7 불길, 8 번개 줄기(왼쪽에서 오른쪽), 9 세 줄 할퀸 자국
 #   fx/mark.webp  바닥 자국 4칸 두 줄: 눈 튄 자국, 얼음 금, 쓸린 호(앞이 위쪽), 둥근 눌림 / 룬 고리, 물결, 녹은 웅덩이, 끌린 자국(위아래로 길게)
 #   R 밝은 면(255)·그늘(0), G 조각마다 다른 값(찢어질 때 씀), A 모양
 import sys, numpy as np
@@ -73,6 +73,34 @@ def frames(row):
             for k in range(16):
                 a = .2 + R.rand() * 2.7; d = (.4 + R.rand() * .6) * ez(p * .85 + .1, 2); q.lump(np.cos(a) * d, np.sin(a) * d - .35 - p * p * .6, (.014 + R.rand() * .03) * (1 - p * .7), 0, 0, R.rand())
             for k in range(12): a = k / 12 * 6.283; d = .15 + .4 * ez(p, 2); q.lump(np.cos(a) * d, np.sin(a) * d * .3 - .38, .11 * (1 - p) * (.7 + R.rand() * .5), max(0, p * 1.3 - .2), a + 3.14, R.rand(), wob)
+        elif row == 7:                              # 불길: 붉은 겉 안에 노란 속. 위로 혀를 내밀다가 조각으로 찢어짐
+            L = [(R.rand() * 6.283, R.rand(), R.rand(), R.rand(), R.rand()) for k in range(17)]; up = p * .34 - .16; sh = 1 - max(0, p - .4) * 1.35
+            def at(t): return np.cos(t[0]) * (.08 + t[1] * .42) * (.55 + .6 * ez(p, 2)), np.sin(t[0]) * (.05 + t[1] * .3) * (.6 + .5 * p) + up * (1 + t[2] * .6)
+            for t in L[:11]: x, y = at(t); q.spike(x, y - .05, 1.571 - x * .7 + (t[3] - .5) * .5, (.38 + t[4] * .34) * sh, .15 * sh + .001, t[4], False); 
+            q.r *= 0
+            for t in L: x, y = at(t); r = (.15 + t[2] * .15) * (.6 + .6 * ez(p, 2)) * sh; q.lump(x, y, r, max(0, p * 1.3 - .5), -1.2 + t[3] * .9, t[4], wob)
+            q.r *= 0
+            for t in L[:12]:
+                x, y = at(t); r = (.12 + t[2] * .13) * (1 - p * 1.12)
+                if r > .012: q.lay(r + (wob - .5) * r * .7 - np.hypot(X - x * .8, (Y - y * .8 + .05) * (.8 if t[3] > .5 else 1)), np.ones_like(X), t[4])
+            for t in L: x, y = at(t); q.lump(x * 1.5, y * 1.2 + .25 + p * .4 * t[3], (.018 + t[4] * .026) * (1 - p * .8), 0, 0, t[4])
+        elif row == 8:                              # 번개 줄기: 두 장마다 꺾임이 바뀌고, 끝으로 갈수록 가늘게 끊김
+            V = rs(700 + i // 2); n = 9; px = np.linspace(-.97, .97, n); py = np.concatenate([[0], (V.rand(n - 2) - .5) * .5, [0]]); w = .062 * (1 - p * .72)
+            def seg(x0, y0, x1, y1, w0, lit):
+                dx, dy = x1 - x0, y1 - y0; u = np.clip(((X - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1); q.lay(w0 - np.hypot(X - x0 - u * dx, Y - y0 - u * dy), np.full_like(X, lit), .5)
+            br = [(int(V.randint(1, n - 2)), (V.rand() - .5) * 1.4, .16 + V.rand() * .2) for k in range(4)]; keep = [p < .6 or V.rand() > (p - .5) * 1.3 for k in range(n)]
+            for g, lit in ((1, 0.), (.45, 1.)):
+                for k in range(n - 1):
+                    if keep[k]: seg(px[k], py[k], px[k + 1], py[k + 1], w * g, lit)
+                for k, a, l in br:
+                    if keep[k]: seg(px[k], py[k], px[k] + l, py[k] + a * .35, w * g * .6, lit)
+        elif row == 9:                              # 세 줄 할퀸 자국: 차례로 그어지고 끝부터 찢어짐
+            for j in range(3):
+                o = (j - 1) * .36; pp = min(1, max(0, p * 1.25 - j * .1)); L_ = (.86 - abs(j - 1) * .16) * ez(min(1, pp * 2.4 + .1), 2); w = (.085 - abs(j - 1) * .015) * np.sin(np.pi * min(1, pp * .88 + .14)); cv = Y - o + .13 * X * X
+                t = np.clip(1 - np.abs(X) / L_, 0, 1); d = w * t ** .7 - np.abs(cv) - AA * (t <= .02) * 2
+                if p > .4: d = np.minimum(d, .05 - (p - .4) * 1.5 * w - np.abs(cv) * .2 + (fbm(77 + j, 7) - .5) * .1 - (p - .4) * .06)
+                q.lay(d, (cv > -.012).astype(np.float32), fbm(5 + j, 6))
+            for k in range(12): x = (R.rand() - .5) * 1.5; q.lump(x * (1 + p * .15), (R.rand() - .5) * 1.1 * (1 + p * .2), (.016 + R.rand() * .026) * (1 - p * .85), 0, 0, R.rand())
         else:                                       # 벤 자국: 가늘게 생겨 벌어졌다가 끝부터 찢어짐
             L = .95 * ez(min(1, p * 2.2 + .25), 2); w = .085 * np.sin(np.pi * min(1, p * .9 + .18)); cv = Y - .12 * (1 - X * X) + .06
             t = np.clip(1 - np.abs(X) / L, 0, 1); d = w * t ** .7 - np.abs(cv) - AA * (t <= .02) * 2; hole = (np.clip(p - .35, 0, 1) * 1.5) * w * t - np.abs(cv + .01)
@@ -87,7 +115,7 @@ def small(a, s):                                    # 번짐 없이 줄이기: �
     K = np.where(A > .004, K, [1, .5, 0]); return np.concatenate([K, A], -1)
 def save(a, n): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + '/fx/' + n, quality=88, alpha_quality=92, method=6, exact=True)
 
-save(np.concatenate([np.concatenate([small(f, S) for f in frames(r)], 1) for r in range(7)], 0), 'flip.webp')
+save(np.concatenate([np.concatenate([small(f, S) for f in frames(r)], 1) for r in range(10)], 0), 'flip.webp')
 
 def mark(k):
     q = Pic(); R = rs(300 + k); rr = np.hypot(X, Y); th = np.arctan2(Y, X)
