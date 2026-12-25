@@ -322,7 +322,7 @@ G3I18N.add({
 "길을 막아 몹을 세워요. 몹이 부수면 사라져요":"Blocks the path and stops mobs. Gone once they break it",
 "나는 몹은 넘어가고, 뿔 산양은 2.5배로 빨리 부숴요":"Flyers pass over it, and Horned Rams break it 2.5x faster",
 "화염 방사기":"Flamethrower",
-"바로 앞의 여러 몹을 계속 태워요. 벽이나 교차로 옆에서 가장 세요":"Keeps burning several mobs right in front of it. Best beside a wall or crossroads",
+"바로 앞의 여러 몹에 불을 붙여요. 붙은 불은 벗어나도 2.5초 동안 피해를 줘요. 벽이나 교차로 옆에서 가장 세요":"Sets several mobs right in front of it on fire. The fire keeps hurting them for 2.5s after they leave. Best beside a wall or crossroads",
 "아주 가까이만 닿고, 얼음 갑옷과 나는 몹에 약해요":"Very short reach, weak against ice armor and flyers",
 "고갯길에 동물 타워를 세워 산장을 지키고(<b>방어</b>), 막아 낸 타워들과 함께 상대 얼음 성채를 부숴요(<b>공격</b>). 둘 다 이겨야 다음 웨이브예요. 마지막 웨이브는 없고, 멀리 갈수록 기록이에요.":"Place animal towers on the pass to protect the lodge (<b>defense</b>), then destroy the enemy's Ice Citadel with those same towers (<b>attack</b>). Win both to reach the next wave. There is no final wave; go as far as you can.",
 "① 타워 세우기":"① Place towers",
