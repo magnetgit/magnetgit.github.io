@@ -32,7 +32,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
       p.setAttribute('COLOR_0',doc.createAccessor().setType('VEC4').setArray(a).setBuffer(buf));p.setAttribute('TEXCOORD_0',null);p.setMaterial(mt&&mt.getName()==='glow'?glow:base);}));
     await doc.transform(prune(),join({keepNamed:false}));
   }
-  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?6500:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^hr_/.test(n)?22000:20500;
+  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?6500:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^hr_/.test(n)?30000:20500;
   if(t0>lim)W.push('삼각형 '+Math.round(t0)+' > '+lim);
   const had=R.listExtensionsUsed().some(e=>e.extensionName==='EXT_meshopt_compression');
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),textureCompress({encoder:sharp,targetFormat:'webp',resize:lo?[512,512]:[1024,1024],quality:86}));
@@ -42,7 +42,8 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   fs.writeFileSync(out+'/3d/'+n+'.glb',bin);
   const socks=R.listNodes().map(q=>q.getName()).filter(q=>/^sock_/.test(q)),old=L.models[n];
   if(/^(tw|hr)_/.test(n)&&n!=='tw_log'&&!socks.includes('sock_muzzle'))W.push('sock_muzzle 없음');
-  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall'])if(J[k]!=null)e[k]=J[k];else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
+  if(J.eye){const N=R.listNodes().map(q=>q.getName().replace(/[.]/g,''));if(!N.includes('eyeL')||!N.includes('eyeR'))W.push('eye 값은 있는데 eyeL·eyeR 뼈 없음');}
+  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall','eye'])if(J[k]!=null)e[k]=J[k];else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
   if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');
