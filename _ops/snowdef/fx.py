@@ -1,0 +1,104 @@
+# 눈고개 수비대: 공격 효과 그림을 코드로 그린다(밖에서 가져온 그림 없음).  쓰기: python3 _ops/snowdef/fx.py <assets/snowdef 폴더>
+#   fx/flip.webp  8장씩 넘기는 그림. 줄마다 0 눈 터짐, 1 눈가루 구름, 2 얼음 조각, 3 한쪽으로 튀는 눈, 4 고리 김, 5 벤 자국
+#   fx/mark.webp  바닥 자국 4칸: 눈 튄 자국, 얼음 금, 쓸린 호(앞이 위쪽), 둥근 눌림
+#   R 밝은 면(255)·그늘(0), G 조각마다 다른 값(찢어질 때 씀), A 모양
+import sys, numpy as np
+from PIL import Image
+OUT = sys.argv[1]; C = 192; S = 2; N = C * S
+yy, xx = np.mgrid[0:N, 0:N].astype(np.float32); X = (xx + .5) / N * 2 - 1; Y = 1 - (yy + .5) / N * 2
+AA = 2.2 / N
+rs = np.random.RandomState
+
+def noise(seed, f):
+    g = rs(seed).rand(f + 3, f + 3).astype(np.float32); u = (X + 1) / 2 * f; v = (Y + 1) / 2 * f
+    i = np.floor(u).astype(int); j = np.floor(v).astype(int); a = u - i; b = v - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b)
+    return (g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b
+def fbm(seed, f=4): return (noise(seed, f) * .5 + noise(seed + 1, f * 2) * .3 + noise(seed + 2, f * 4) * .2)
+
+class Pic:
+    def __init__(s): s.r = np.ones((N, N), np.float32); s.g = np.zeros((N, N), np.float32); s.a = np.zeros((N, N), np.float32)
+    def lay(s, d, lit, tag):                       # d: 안쪽이 +인 거리
+        m = np.clip(d / AA + .5, 0, 1); s.r += (lit - s.r) * m; s.g += (tag - s.g) * m; s.a = np.maximum(s.a, m)
+    def lump(s, x, y, r, eat=0, ang=0, tag=.5, wob=None):
+        if r < .008: return
+        dx, dy = X - x, Y - y; q = np.hypot(dx, dy); d = r - q
+        if wob is not None: d += (wob - .5) * r * .5
+        if eat > 0:                                # 안쪽부터 비어 초승달로 남음
+            e = eat * 1.9 * r; d = np.minimum(d, np.hypot(dx - np.cos(ang) * r * (1.05 - eat * .75), dy - np.sin(ang) * r * (1.05 - eat * .75)) - e * .72)
+        lit = np.clip((.93 - np.hypot(dx + r * .16, dy - r * .34) / r) / .07, 0, 1); s.lay(d, lit, tag)   # 아래쪽에 초승달 그늘
+    def spike(s, x, y, a, l, w, tag=.5, facet=True):    # 뾰족한 조각. (x,y)에서 a 쪽으로
+        c, n = np.cos(a), np.sin(a); u = (X - x) * c + (Y - y) * n; v = -(X - x) * n + (Y - y) * c
+        ww = w * np.where(u < l * .28, np.clip(u / (l * .28), 0, 1) * .6 + .4, np.clip((l - u) / (l * .72), 0, 1)); d = np.minimum(np.minimum(ww - np.abs(v), u), l - u)
+        s.lay(d, (v * (1 if np.cos(a) > 0 else -1) > 0).astype(np.float32) if facet else np.ones_like(d), tag)
+    def out(s): return np.stack([s.r, s.g, np.zeros_like(s.r), s.a], -1)
+
+def ez(p, k=3): return 1 - (1 - p) ** k
+def frames(row):
+    F = []
+    for i in range(8):
+        p = i / 7; q = Pic(); R = rs(100 + row); wob = fbm(40 + row, 5)
+        if row == 0:                                # 눈 터짐
+            for k in range(13):
+                a = k / 13 * 6.283 + R.rand() * .4; l = (.45 + R.rand() * .5) * ez(min(1, p * 1.5 + .22), 2); w = .1 * max(0, 1 - p * 1.35)
+                if w > .004: q.spike(np.cos(a) * l * .35, np.sin(a) * l * .35, a, l * .8, w, R.rand(), False)
+                else: R.rand()
+            for k in range(26):
+                a = R.rand() * 6.283; sp = (.25 + R.rand() * .55); r = (.10 + R.rand() * .15); d = sp * ez(p * .9 + .1); gr = r * (min(1, .55 + p * 1.6)) * (1 - max(0, p - .55) * 1.5)
+                q.lump(np.cos(a) * d, np.sin(a) * d + p * .05, gr, max(0, p * 1.35 - .35), a + 3.14 + (R.rand() - .5), R.rand(), wob)
+            for k in range(16):
+                a = R.rand() * 6.283; d = (.5 + R.rand() * .45) * ez(p * .85 + .15, 2); q.lump(np.cos(a) * d, np.sin(a) * d - p * p * .12, (.018 + R.rand() * .03) * (1 - p * .8), 0, 0, R.rand())
+        elif row == 1:                              # 눈가루 구름
+            for k in range(15):
+                a = R.rand() * 6.283; d = (.1 + R.rand() * .42) * ez(p * .85 + .15, 2); r = (.17 + R.rand() * .15) * (.5 + .6 * ez(p, 2)) * (1 - max(0, p - .7) * 1.2)
+                q.lump(np.cos(a) * d * 1.15, np.sin(a) * d * .8 + p * .16 - .08, r, max(0, p * 1.25 - .3), a + 2.6 + R.rand() * .9, R.rand(), wob)
+        elif row == 2:                              # 얼음 조각
+            for k in range(17):
+                a = k / 17 * 6.283 + R.rand() * .35; d = (.12 + R.rand() * .55) * ez(p * .9 + .1, 2.4); l = (.22 + R.rand() * .26) * (1 - p * .72); q.spike(np.cos(a) * d, np.sin(a) * d - p * p * .1, a + (R.rand() - .5) * .5 + p * (R.rand() - .5) * 2, l, l * (.14 + R.rand() * .1), R.rand())
+            if p < .5:
+                for k in range(8): a = k / 8 * 6.283; q.lump(np.cos(a) * .12 * (1 + p * 3), np.sin(a) * .12 * (1 + p * 3), .13 * (1 - p * 1.4), p * 1.2, a + 3.1, R.rand(), wob)
+        elif row == 3:                              # 오른쪽으로 튀는 눈
+            for k in range(11):
+                a = (R.rand() - .5) * 1.0; d = .75 * ez(p * .8 + .1, 2) * (.4 + R.rand() * .6); l = (.35 + R.rand() * .3) * (1 - p * .75); w = .05 * (1 - p); q.spike(-.85 + np.cos(a) * d, np.sin(a) * d, a, l, w + .002, R.rand(), False)
+            for k in range(24):
+                a = (R.rand() - .5) * 1.25; d = (.15 + R.rand() * 1.45) * ez(p * .9 + .1, 2.2); r = (.05 + R.rand() * .11) * (min(1, .6 + p)) * (1 - max(0, p - .5) * 1.3)
+                q.lump(-.85 + np.cos(a) * d, np.sin(a) * d - p * p * .1, r, max(0, p * 1.3 - .4), a + 3.14 + (R.rand() - .5), R.rand(), wob)
+        elif row == 4:                              # 고리 김
+            for k in range(26):
+                a = k / 26 * 6.283 + R.rand() * .15; d = .22 + .62 * ez(p, 2.2); r = (.07 + R.rand() * .06) * (1 - p * .55); q.lump(np.cos(a) * d, np.sin(a) * d, r, max(0, p * 1.4 - .25), a + 3.14 + (R.rand() - .5) * .8, R.rand(), wob)
+        else:                                       # 벤 자국: 가늘게 생겨 벌어졌다가 끝부터 찢어짐
+            L = .95 * ez(min(1, p * 2.2 + .25), 2); w = .085 * np.sin(np.pi * min(1, p * .9 + .18)); cv = Y - .12 * (1 - X * X) + .06
+            t = np.clip(1 - np.abs(X) / L, 0, 1); d = w * t ** .7 - np.abs(cv) - AA * (t <= .02) * 2; hole = (np.clip(p - .35, 0, 1) * 1.5) * w * t - np.abs(cv + .01)
+            d = np.minimum(d, -hole + (fbm(77, 7) - .5) * .05) if p > .35 else d; q.lay(d, (cv > -.012).astype(np.float32), fbm(5, 6))
+            for k in range(14):
+                x = (R.rand() - .5) * 1.7; s_ = 1 if R.rand() > .5 else -1; d = (.08 + R.rand() * .35) * ez(p, 2); q.lump(x * (1 + p * .1), s_ * d + .1 * (1 - x * x) - .06, (.016 + R.rand() * .03) * (1 - p * .85), 0, 0, R.rand())
+        F.append(q.out())
+    return F
+
+def small(a, s):                                    # 번짐 없이 줄이기: 색은 알파를 곱해서
+    h, w = a.shape[:2]; c = a[..., :3] * a[..., 3:]; f = lambda z: z.reshape(h // s, s, w // s, s, -1).mean((1, 3)); A = f(a[..., 3:]); K = f(c) / np.maximum(A, 1e-4)
+    K = np.where(A > .004, K, [1, .5, 0]); return np.concatenate([K, A], -1)
+def save(a, n): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + '/fx/' + n, quality=88, alpha_quality=92, method=6, exact=True)
+
+save(np.concatenate([np.concatenate([small(f, S) for f in frames(r)], 1) for r in range(6)], 0), 'flip.webp')
+
+def mark(k):
+    q = Pic(); R = rs(300 + k); rr = np.hypot(X, Y); th = np.arctan2(Y, X)
+    if k == 0:
+        for i in range(22): a = R.rand() * 6.283; d = R.rand() ** .7 * .42; q.lump(np.cos(a) * d, np.sin(a) * d, .13 + R.rand() * .13, 0, 0, R.rand(), fbm(9, 5))
+        for i in range(13): a = R.rand() * 6.283; l = .35 + R.rand() * .3; q.spike(np.cos(a) * .3, np.sin(a) * .3, a, l, .05, R.rand(), False); d = .7 + R.rand() * .22; q.lump(np.cos(a) * d, np.sin(a) * d, .02 + R.rand() * .04, 0, 0, R.rand())
+    elif k == 1:
+        def crack(x, y, a, l, w, dep):
+            n = 5
+            for i in range(n):
+                b = a + (R.rand() - .5) * .9; s = l / n; q.spike(x - np.cos(b) * .02, y - np.sin(b) * .02, b, s * 1.55, w * (1 - i / n * .7), R.rand() * .4 + .6 * i / n)
+                x += np.cos(b) * s; y += np.sin(b) * s
+                if dep and R.rand() < .62: crack(x, y, b + (1 if R.rand() > .5 else -1) * (.6 + R.rand() * .5), l * .42, w * .55, dep - 1)
+        for i in range(7): crack(0, 0, i / 7 * 6.283 + R.rand() * .5, .82, .05, 2)
+    elif k == 2:                                    # 쓸린 호: 앞(+Y)으로 ±70도
+        a = np.arctan2(X, Y); f = np.clip(1 - np.abs(a) / 1.25, 0, 1); w = .12 * f ** .6; d = w + (fbm(21, 9) - .5) * .09 * f - np.abs(rr - .74) - (f <= .01) * .02; q.lay(d, (rr > .75).astype(np.float32), fbm(31, 8))
+        for i in range(34): b = (R.rand() - .5) * 2.3; e = .84 + R.rand() * .1; q.lump(np.sin(b) * e, np.cos(b) * e, (.02 + R.rand() * .045) * (1.1 - abs(b) * .5), 0, 0, R.rand(), None)
+    else:
+        q.lay(.72 + (fbm(51, 6) - .5) * .3 - rr, np.clip((rr - .5) / .12, 0, 1), fbm(61, 7))
+        for i in range(24): b = i / 24 * 6.283; e = .74 + R.rand() * .12; q.lump(np.cos(b) * e, np.sin(b) * e, .035 + R.rand() * .06, 0, 0, R.rand())
+    return small(q.out(), S)
+save(np.concatenate([mark(k) for k in range(4)], 1), 'mark.webp')
