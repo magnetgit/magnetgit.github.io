@@ -24,10 +24,10 @@ window.SDFX=function(T,o){
 
   /* 넘기는 그림(바닥 가까이에서는 깊이만 앞당겨 땅에 잘리지 않게). iD: 세계 방향(있으면 그림의 오른쪽을 그쪽으로) */
   var FL=pool(pl,LOW?48:110,[["iP",4],["iF",4],["iD",3],["iC",3],["iS",3]],sh(
-    "attribute vec4 iP,iF;attribute vec3 iD,iC,iS;varying vec2 u;varying vec3 c,s;varying float a;void main(){c=iC;s=iS;a=iF.w;u=vec2((iF.y+clamp(uv.x,.01,.99))/8.,1.-(iF.x+1.-clamp(uv.y,.01,.99))/7.);vec4 v=viewMatrix*vec4(iP.xyz,1.);float r=iF.z;if(dot(iD,iD)>.01){vec3 d=mat3(viewMatrix)*iD;r=atan(d.y,d.x);}vec2 p=position.xy*iP.w;v.xy+=vec2(p.x*cos(r)-p.y*sin(r),p.x*sin(r)+p.y*cos(r));v.z+=.25;gl_Position=projectionMatrix*v;v.z+=max(0.,iP.w*.5-iP.y)*1.3;vec4 e=projectionMatrix*v;gl_Position.z=e.z/e.w*gl_Position.w;}",
+    "attribute vec4 iP,iF;attribute vec3 iD,iC,iS;varying vec2 u;varying vec3 c,s;varying float a;void main(){c=iC;s=iS;a=iF.w;u=vec2((iF.y+clamp(uv.x,.01,.99))/8.,1.-(iF.x+1.-clamp(uv.y,.01,.99))/10.);vec4 v=viewMatrix*vec4(iP.xyz,1.);float r=iF.z;if(dot(iD,iD)>.01){vec3 d=mat3(viewMatrix)*iD;r=atan(d.y,d.x);}vec2 p=position.xy*iP.w;v.xy+=vec2(p.x*cos(r)-p.y*sin(r),p.x*sin(r)+p.y*cos(r));v.z+=.25;gl_Position=projectionMatrix*v;v.z+=max(0.,iP.w*.5-iP.y)*1.3;vec4 e=projectionMatrix*v;gl_Position.z=e.z/e.w*gl_Position.w;}",
     "uniform sampler2D m;varying vec2 u;varying vec3 c,s;varying float a;void main(){vec4 t=texture2D(m,u);float k=t.a*a;if(k<.02)discard;gl_FragColor=vec4(mix(s,c,t.r),k);}",{uniforms:{m:{value:tf}}}),7);
-  var ROW={burst:0,puff:1,ice:2,spray:3,ring:4,cut:5,drop:6};
-  function flip(k,x,y,z,s,l,q){q=q||{};return add(FL,{r:ROW[k],x:x,y:y,z:z,s:s,l:l,t:-(q.w||0),d:q.d||null,rot:q.rot==null?(k==="puff"?(Math.random()-.5)*.5:q.d?0:Math.random()*6.28):q.rot,c:col(q.c||"#ffffff"),sh:col(q.s||"#86a6ea"),a:q.a||.95,vx:q.vx||0,vy:q.vy||0,vz:q.vz||0,g:q.g||0});}
+  var ROW={burst:0,puff:1,ice:2,spray:3,ring:4,cut:5,drop:6,fire:7,bolt:8,claw:9};
+  function flip(k,x,y,z,s,l,q){q=q||{};return add(FL,{r:ROW[k],x:x,y:y,z:z,s:s,l:l,t:-(q.w||0),d:q.d||null,rot:q.rot==null?(k==="puff"?(Math.random()-.5)*.5:q.d?0:Math.random()*6.28):q.rot,c:col(q.c||"#ffffff"),sh:col(q.s||"#86a6ea"),a:q.a||.95,vx:q.vx||0,vy:q.vy||0,vz:q.vz||0,g:q.g||0,gs:q.gs||0});}
   /* 바닥 자국. 가장자리부터 찢어지듯 사라짐 */
   var MK=pool(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),LOW?20:44,[["iP",4],["iF",4],["iC",3],["iS",3]],sh(
     "attribute vec4 iP,iF;attribute vec3 iC,iS;varying vec2 u,w;varying vec3 c,s;varying float k,o;void main(){c=iC;s=iS;k=iF.z;o=iF.w;w=uv;u=vec2((mod(iF.x,4.)+clamp(uv.x,.01,.99))/4.,(clamp(uv.y,.01,.99)+1.-floor(iF.x/4.))/2.);float a=cos(iF.y),b=sin(iF.y);vec3 p=position*iP.w;gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+p.x*a+p.z*b,iP.y,iP.z-p.x*b+p.z*a,1.);}",
@@ -73,7 +73,7 @@ window.SDFX=function(T,o){
     /* 그림 */
     age(FL,dt);A=FL.a.iP.array;F=FL.a.iF.array;D=FL.a.iD.array;C=FL.a.iC.array;S=FL.a.iS.array;n=0;var e=cam.matrixWorldInverse.elements;
     FL.L.forEach(function(q){q.dp=e[2]*q.x+e[6]*q.y+e[10]*q.z;});FL.L.sort(function(a,b){return a.dp-b.dp;});
-    for(i=0;i<FL.L.length;i++){q=FL.L[i];if(q.t<0)continue;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;k=q.t/q.l;A[n*4]=q.x;A[n*4+1]=q.y;A[n*4+2]=q.z;A[n*4+3]=q.s;F[n*4]=q.r;F[n*4+1]=Math.min(7,Math.floor(k*8));F[n*4+2]=q.rot;F[n*4+3]=q.a;for(var j=0;j<3;j++){D[n*3+j]=q.d?q.d[j]:0;C[n*3+j]=q.c[j];S[n*3+j]=q.sh[j];}n++;}
+    for(i=0;i<FL.L.length;i++){q=FL.L[i];if(q.t<0)continue;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.s+=q.gs*dt;k=q.t/q.l;A[n*4]=q.x;A[n*4+1]=q.y;A[n*4+2]=q.z;A[n*4+3]=q.s;F[n*4]=q.r;F[n*4+1]=Math.min(7,Math.floor(k*8));F[n*4+2]=q.rot;F[n*4+3]=q.a;for(var j=0;j<3;j++){D[n*3+j]=q.d?q.d[j]:0;C[n*3+j]=q.c[j];S[n*3+j]=q.sh[j];}n++;}
     done(FL,n);
     age(MK,dt);A=MK.a.iP.array;F=MK.a.iF.array;C=MK.a.iC.array;S=MK.a.iS.array;n=0;
     for(i=0;i<MK.L.length;i++){q=MK.L[i];if(q.t<0)continue;k=q.t/q.l;var gr=Math.min(1,q.t/.09);A[n*4]=q.x;A[n*4+1]=q.y+i*.0004;A[n*4+2]=q.z;A[n*4+3]=q.s*(.55+.45*gr*(2-gr));F[n*4]=q.k;F[n*4+1]=q.rot;F[n*4+2]=k<.45?-.2:(k-.45)/.55*1.15;F[n*4+3]=q.a;for(j=0;j<3;j++){C[n*3+j]=q.c[j];S[n*3+j]=q.sh[j];}n++;}
