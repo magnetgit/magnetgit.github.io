@@ -29,11 +29,12 @@ function glowTex(){var c=canvas(64,64),g=c.getContext("2d"),r=g.createRadialGrad
 /* ── 모델 받기 ── */
 function loadRoom(){
   if(NOAS||/[?&]noroom/.test(location.search)){fallback();return;}
+  G3LOAD.end(function(){if(!asReady)fallback();});
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+  G3LOAD.wait(Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")])).then(function(m){
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
     var tl=new T.TextureLoader(),LM={},names=["field","tparts","cab","floor","room","cart","gob"],left=names.length+1,gltf=null,bad=false;
-    function one(){if(--left>0)return;if(gltf&&!bad){try{roomReady(gltf,LM);}catch(e){if(window.console)console.warn("pinball room",e);fallback();}}else fallback();}
+    function one(){if(--left>0||asReady)return;if(gltf&&!bad){try{roomReady(gltf,LM);}catch(e){if(window.console)console.warn("pinball room",e);fallback();}}else fallback();}
     function fail(){bad=true;one();}
     names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+AV,function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;one();},undefined,fail);});
     gl.load(A+"room/pin.glb"+AV,function(g){gltf=g;one();},undefined,fail);
@@ -271,7 +272,7 @@ var v3=null;
 window.PV={
   BALLS:BALLS,FLIPS:FLIPS,LANTS:LANTS,
   init:function(c){cv=c;return import("three").then(function(m){
-    T=m;ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true}));GP.tune(ren,T);
+    T=m;G3LOAD.three(T);ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true}));GP.tune(ren,T);
     ren.outputColorSpace=T.SRGBColorSpace;ren.setClearColor(0x0c1226,1);camP=new T.Vector3();camQ=new T.Quaternion();v3=new T.Vector3();
     build();size();addEventListener("resize",size);requestAnimationFrame(loop);loadRoom();
   });},
