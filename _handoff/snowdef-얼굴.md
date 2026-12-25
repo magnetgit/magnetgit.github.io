@@ -211,6 +211,19 @@ three.js 0.160에서: 표정 모양은 glb의 morph target으로 실리고 `mesh
 | 깨끗함 | 6 | 돌기는 줄었음. 눈가 구멍, 흰자 줄무늬, 감은 눈꺼풀의 색 경계가 남음 |
 | 초안과 닮음 | 7 | 눈 크기와 색은 가까움. 평소 눈이 초안보다 가늘고 화난 인상(초안은 둥글고 순한 눈) |
 
+### 4차: 2026-12-26 얼굴 3단계(`squirrel-face-step3.jpg`) 56/80
+
+| 항목 | 점수 | 본 것 |
+|---|---|---|
+| 눈 구조 | 8 | 눈이 구멍 안에 들어가 있고 옆에서도 눈으로 읽힘. 놀람 옆모습의 흰자 띠만 조금 남음 |
+| 눈의 윤기와 색 | 8 | 초안의 갈색, 홍채 그러데이션과 테, 반짝임 두 개 |
+| 눈꺼풀과 속눈썹 | 8 | 굵은 속눈썹 띠, 감은 선과 반달눈 선이 깨끗함 |
+| 눈썹 | 6 | 얼굴에 붙었으나 표정마다 거의 같은 자리 |
+| 입 | 7 | 실제로 열리고 입안과 혀가 있음. 윗니와 아랫니 구분이 약하고 놀람 입이 납작함 |
+| 깨끗함 | 6 | 찰흙에서 오른쪽 눈 둘레 주름과 좌우 차이, 기쁨에서 눈 아래 얼룩, 놀람 흰자의 회색 띠 |
+| 표정의 또렷함 | 5 | 머리 44픽셀로 줄이면 평소와 놀람만 구분되고 감음, 아픔, 기쁨, 쓰러짐이 같아 보임 |
+| 초안과 닮음 | 8 | 평소 얼굴이 초안과 같은 인상 |
+
 ## 출처
 
 - 얼굴 면 짜임과 점검: [Reallusion 얼굴 면 짜임 안내](https://wiki.reallusion.com/Content_Dev:CC_Face_Topology_Guide), [Blender Studio 양식화 캐릭터 제작 과정](https://studio.blender.org/training/stylized-character-workflow/5e5408388faf011a381510de), [Roblox 모델링 권장 사항](https://create.roblox.com/docs/art/characters/creating/modeling-best-practices), [위키백과 Edge loop](https://en.wikipedia.org/wiki/Edge_loop)
