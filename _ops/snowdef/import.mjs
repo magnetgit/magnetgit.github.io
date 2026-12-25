@@ -44,7 +44,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
       p.setAttribute('COLOR_0',doc.createAccessor().setType('VEC4').setArray(a).setBuffer(buf));p.setAttribute('TEXCOORD_0',null);p.setMaterial(mt&&mt.getName()==='glow'?glow:base);}));
     await doc.transform(prune(),join({keepNamed:false}));
   }
-  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?9500:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^tw_/.test(n)?35000:/^hr_/.test(n)?30000:20500;
+  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?10000:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^tw_/.test(n)?35000:/^hr_/.test(n)?30000:20500;
   if(t0>lim)W.push('삼각형 '+Math.round(t0)+' > '+lim);
   const had=R.listExtensionsUsed().some(e=>e.extensionName==='EXT_meshopt_compression');
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),textureCompress({encoder:sharp,targetFormat:'webp',resize:lo?[512,512]:[1024,1024],quality:86}));
