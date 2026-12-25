@@ -555,7 +555,7 @@ function shopLoad(){
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
-  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){
+  return G3LOAD.wait(rpc("g3_looks",{ids:[acct.uid]}),5000).then(function(rows){
     var got={};(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&known(t,k))got[t]=k;});
     ["ball","flip","lant"].forEach(function(t){SHOP.eq[t]=got[t]||"classic";});
     saveLook();if($("look").hidden)myLook();
