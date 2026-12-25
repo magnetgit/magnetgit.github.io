@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"골프: 새 코스를 불러오는 동안에는 내 차례 시간이 흐르지 않아요. 다 불러온 뒤부터 세고, 최대 25초까지만 기다려요. 그동안 다른 사람 화면에는 불러오는 중이라고 보여요.":"Golf: your shot timer no longer runs while the new course is loading. It starts once loading finishes, waiting 25 seconds at most. Other players see that you are loading.",
 "골프: 새 코스를 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 모습이 먼저 보이던 것도 고쳤어요.":"Golf: while the new course loads, Popo now shows the percentage and seconds left. The old look no longer appears first.",
 "요트 다이스·원카드: 기록과 순위를 더 공정하게 남겨요. 요트는 서버가 주사위를 굴리고, 원카드 대전은 함께한 사람들의 결과가 맞아야 기록돼요.":"Yacht Dice · One Card: records and rankings are now fairer. In Yacht the server rolls the dice, and One Card matches are saved only when the players' results agree.",
 "로그인 아이디가 다른 사람에게 보이지 않아요. 별명은 아이디와 다르게 정해 주세요.":"Your login ID is no longer visible to others. Please choose a nickname different from your ID.",
