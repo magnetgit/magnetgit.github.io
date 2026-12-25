@@ -62,10 +62,17 @@ function model(n){
     root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.receiveShadow=false;m.frustumCulled=false;fixMat(m);});
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
-    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
+    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
     return o;
   }).catch(function(e){console.warn("모델",n,e&&e.message);o.none=1;return null;});
   return o.p;
+}
+/* 한 동작에 네 발 넘게 쏘는 모델(회전포)은 첫 발~마지막 발 사이를 떼어 이어 쏘는 반복 동작으로 씀 */
+function volley(o){
+  var c=o.clips.attack,h=(o.L.hit||{}).attack;if(!c||o.clips.fire||!h||!(h.length>3))return;
+  var a=h[0],d=h[h.length-1]-a,n=Math.max(4,Math.round(d*30)),t=[],i;for(i=0;i<=n;i++)t.push(d*i/n);
+  o.clips.fire=new T.AnimationClip("fire",d,c.tracks.map(function(k){var q=k.createInterpolant(),v=[];t.forEach(function(x){var r=q.evaluate(a+x);for(var j=0;j<r.length;j++)v.push(r[j]);});return new k.constructor(k.name,t,v);}));
+  o.shot=d/(h.length-1);
 }
 var RIM={value:0};
 function fixMat(m){
@@ -431,7 +438,10 @@ function sync(dt){
   seen={};var cnt={};S.M.forEach(function(q){cnt[q.k]=(cnt[q.k]||0)+1;});
   S.M.forEach(function(q){seen[q.id]=1;a=MA[q.id];if(!a){a=MA[q.id]=mk("mb_"+q.k,q.x,q.z,cnt[q.k]>8);a.big=SD.MK[q.k].big;}
     lerpTo(a,q.x,q.z,dt);face(a,q.f||0,dt);var walk=(q.ph==="walk"&&!q.bk||q.ph==="in")&&!(q.stn>0);
-    a.loop(walk?"move":"idle",walk&&a.m?clamp((SD.MK[q.k].sp*(q.st>0?1-q.sl:1)*(q.chg?2.8:1))/(((a.m.L.speed||{}).move)||SD.MK[q.k].sp),.3,2.6):1);
+var C_=a.mx?a.m.clips:{},gd=!!(q.fly&&q.gr>0),ch=walk&&q.chg&&C_.charge;
+    if(C_.ground_in&&a.gd!==gd){if(gd||a.gd)a.once(gd?"ground_in":"ground_out",null,3);a.gd=gd;}   /* 끌려 내려온 부엉이는 바닥에서 파닥임 */
+    if(gd&&C_.grounded)a.loop("grounded",1);
+    else{var L_=a.m&&a.m.L.speed||{};a.loop(ch?"charge":walk?"move":"idle",walk&&a.m?clamp((SD.MK[q.k].sp*(q.st>0?1-q.sl:1)*(q.chg?2.8:1))/((ch?L_.charge:L_.move)||SD.MK[q.k].sp),.3,2.6):1);}
     var ly=q.fly&&q.gr>0?-1:0;a.lf=(a.lf||0)+((ly-(a.lf||0))*Math.min(1,dt*4));if(q.fly){a.b.position.y=(a.pl?1.5:(a.m?a.m.lift:0))*(1+a.lf);if(a.pl)a.o.children[0].position.y=a.b.position.y;}
     if(q.k==="gnome"&&a.ball)a.ball.scale.setScalar(q.g||1);
     if(q.st>0&&Math.random()<dt*2)puff(q.x+rnd(.6),.4,q.z+rnd(.6),0,.5,0,.16,.1,.8,"#b9a6ff",.7);
@@ -442,7 +452,7 @@ function sync(dt){
   seen={};S.T.forEach(function(q){seen[q.id]=1;a=TA[q.id];var n=tname(q.k,(S.up[q.k]||{}).v);if(!a){a=TA[q.id]=mk(n,q.x,q.z);a.ry=Math.PI;a.nn=n;a.tk=q.k;a.pop=1;}if(a.nn!==n){a.nn=n;a.set(n);}
     var y=SD.SPOT[q.sp]&&!SD.SPOT[q.sp].road?.25:0;a.o.position.set(q.x,y,q.z);if(a.pop>0){a.pop=Math.max(0,a.pop-dt*4);var e=1-a.pop*a.pop*.5;a.o.scale.setScalar(BIG*e);}
     var rf=TIME-(a.fT||-9)<.6;var gz=gaze(q,a);if(q.k==="log")a.o.rotation.y=gz;else if(a.pop>.95&&S.ph==="place"){a.ry=gz;face(a,gz,dt);}else face(a,gz,dt*(rf?1:.45));
-    a.loop(rf&&(a.rap||q.k==="flame")?"fire":a.dst&&a.m&&a.m.clips["idle_d"+a.dst]?"idle_d"+a.dst:"idle",rf&&a.rap?clamp(a.rap,1,2.5):1);
+    a.loop(rf&&(a.rap||q.k==="flame")?"fire":a.dst&&a.m&&a.m.clips["idle_d"+a.dst]?"idle_d"+a.dst:"idle",rf&&a.rap||1);
     if(q.k==="log"&&a.mx&&q.mh)worn(a,q.hp/q.mh);
     if(q.dn>0){if(!a.down)a.fell();}else if(a.down)a.rise();a.upd(dt);});
   for(k in TA)if(!seen[k]){if(DVM[TA[k].n])wreck(k);else drop(TA,k);}
@@ -536,7 +546,7 @@ function q0(a,f,k){return a.o.position[k]+(k==="x"?Math.sin(f):Math.cos(f))*1.1;
 function events(ev){
   ev.forEach(function(e){var a=e.id&&who(e.id),b;
     switch(e.e){
-      case "atk":if(!a)break;a.fT=TIME;a.wT=e.w;if(a.tk==="squ"||e.k==="squ"){var iv=TIME-(a.lT||0);a.lT=TIME;a.rap=clamp(.5/Math.max(.1,iv),1,2.5);if(a.m&&a.m.clips.fire){a.wob=1;break;}}
+      case "atk":if(!a)break;a.fT=TIME;a.wT=e.w;if(a.tk==="squ"||e.k==="squ"){var iv=TIME-(a.lT||0);a.lT=TIME;a.rap=a.m&&a.m.shot?clamp(a.m.shot/Math.max(.08,iv),.4,1.6):clamp(.5/Math.max(.1,iv),1,2.5);if(a.m&&a.m.clips.fire){a.wob=1;break;}}
         if(TIME-(a.oT||-9)>.18){a.oT=TIME;a.once(e.k==="alp"||e.k==="racc"?(a.m&&a.m.clips.cast?"cast":"attack"):"attack",e.w,2);}break;
       case "matk":if(a)a.once(Math.random()<.4?"attack2":"attack",e.w,2);break;
       case "batk":if(a){a.wob=1;if(a.mx&&a.m.clips.attack)a.once("attack",e.w,2);}break;
