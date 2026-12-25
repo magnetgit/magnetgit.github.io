@@ -39,7 +39,7 @@ var TK={
 /* ───── 장치 표(초안, 쉽게 바꾸게 숫자는 여기만). 방어 때만 씀. grow: 웨이브마다 체력이 느는 비율, edge: 길가에 섬 ───── */
 var DV={
  log:{n:"통나무 벽",cost:60,ty:"none",road:1,dev:1,r:.6,iv:0,d:0,hp:260,grow:.13,cap:99,big:1,job:"길을 막아 몹을 세워요. 몹이 부수면 사라져요",bad:"나는 몹은 넘어가고, 뿔 산양은 2.5배로 빨리 부숴요"},
- flame:{n:"화염 방사기",cost:140,ty:"cone",road:1,dev:1,edge:1,r:2.1,iv:.4,d:5.5,gnd:1,hp:100,melt:0,wide:.75,dgrow:.09,job:"바로 앞의 여러 몹을 계속 태워요. 벽이나 교차로 옆에서 가장 세요",bad:"아주 가까이만 닿고, 얼음 갑옷과 나는 몹에 약해요"}
+ flame:{n:"화염 방사기",cost:140,ty:"cone",road:1,dev:1,edge:1,r:2.1,iv:.4,d:3.6,gnd:1,hp:100,melt:0,wide:.75,dgrow:.09,burn:2.5,bp:.8,job:"바로 앞의 여러 몹에 불을 붙여요. 붙은 불은 벗어나도 2.5초 동안 피해를 줘요. 벽이나 교차로 옆에서 가장 세요",bad:"아주 가까이만 닿고, 얼음 갑옷과 나는 몹에 약해요"}
 };
 var TL=Object.keys(TK),DL=Object.keys(DV);DL.forEach(function(k){TK[k]=DV[k];});
 var UPC=[80,120,180],VARC=260;   /* 강화 세 번 값, 변종 값 */
@@ -344,7 +344,7 @@ function fire(S,t,s,L,asm,dmgm){
   if(s.ty==="melee"){later(S,wd,mk({id:m.id}));return;}
   if(s.ty==="shell"){fl=.5+dist(t,m)*.05;p=lead(m,wd+fl);later(S,wd+fl,mk({x:p.x,z:p.z,ao:s.AO,fx:s.v==="b"?"fw":"shell"}));E({e:"shot",id:t.id,k:"beav"+s.v,x:p.x,z:p.z,w:wd,fl:fl,arc:1});return;}
   if(s.ty==="pool"){p=lead(m,wd+.4);later(S,wd+.4,{ty:"z",x:p.x,z:p.z,r:s.AO,dur:s.dur,d:D,t:0});S.P[S.P.length-1].ty="z";E({e:"shot",id:t.id,k:"pool",x:p.x,z:p.z,w:wd,fl:.4,arc:1});return;}
-  if(s.ty==="cone"){var a0=t.f;if(s.dev)wd=.05;E({e:"cone",id:t.id,k:t.k,a:a0,r:s.R,w:wd});L.forEach(function(q){if(q.hp<=0||!okT(s,q)||gap(t,q)>s.R)return;var da=Math.abs(((Math.atan2(q.x-t.x,q.z-t.z)-a0+Math.PI*3)%(Math.PI*2))-Math.PI);if(da>(s.wide||.6))return;q.ar=Math.max(0,(q.ar||0)-s.melt);later(S,wd,mk({id:q.id,push:q.b||MK[q.k].big?0:s.push}));});
+  if(s.ty==="cone"){var a0=t.f;if(s.dev)wd=.05;E({e:"cone",id:t.id,k:t.k,a:a0,r:s.R,w:wd});L.forEach(function(q){if(q.hp<=0||!okT(s,q)||gap(t,q)>s.R)return;var da=Math.abs(((Math.atan2(q.x-t.x,q.z-t.z)-a0+Math.PI*3)%(Math.PI*2))-Math.PI);if(da>(s.wide||.6))return;q.ar=Math.max(0,(q.ar||0)-s.melt);if(s.burn){q.bu=s.burn;q.bd=Math.max(q.bd||0,D*s.bp);}later(S,wd,mk({id:q.id,push:q.b||MK[q.k].big?0:s.push}));});
     if(S.ph==="off")S.Z=S.Z.filter(function(z){return z.k!=="chill"||dist(z,t)>s.R;});return;}
   if(s.ty==="chain"){var hit=[m],cur=m,dd=D;while(hit.length<4){var nx=null,bd=3.2*C;L.forEach(function(q){if(q.hp<=0||hit.indexOf(q)>=0||!okT(s,q))return;var g=gap(cur,q);if(g<bd){bd=g;nx=q;}});if(!nx)break;hit.push(nx);cur=nx;}
     hit.forEach(function(q,i){later(S,wd+.1*i,mk({id:q.id,d:dd}));dd*=.75;});E({e:"chain",id:t.id,to:hit.map(function(q){return q.id;}),w:wd});return;}
@@ -377,6 +377,7 @@ function hitGate(S,p){
 function mobStep(S){
   var i,m,K,p,j;
   for(i=0;i<S.M.length;i++){m=S.M[i];if(m.hp<=0)continue;K=MK[m.k];
+    if(m.bu>0){m.bu-=DT;hurt(S,m,m.bd*DT*(m.ar>0?.5:1),{pure:1,quiet:1,src:"flame"});if(m.hp<=0)continue;}   /* 불: 꺼질 때까지 조금씩, 얼음 갑옷이 남아 있으면 절반 */
     if(m.st>0)m.st-=DT;if(m.vu>0)m.vu-=DT;if(m.gr>0&&m.gr<900)m.gr-=DT;if(m.stn>0){m.stn-=DT;continue;}
     if(m.k==="spirit"){m.hc=(m.hc==null?1.5:m.hc)-DT;if(m.hc<=0){var any=false;
       S.M.forEach(function(q){if(q===m||q.hp<=0||q.hp>=q.mh||q.ht>S.t||dist(q,m)>3*C)return;var c=1-(q.nh||0);if(c<=0)return;q.hp=Math.min(q.mh,q.hp+K.heal*S.hm*c);q.ht=S.t+2;any=true;E({e:"heal",id:q.id});});
