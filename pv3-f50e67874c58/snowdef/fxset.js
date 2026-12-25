@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 window.SDFXS=function(T,FX,h){
-  var rnd=h.rnd,puff=h.puff,who=h.who,mid=h.mid,R=Math.random,v3=new T.Vector3(),mark=FX.mark,chip=FX.chip;
+  var rnd=h.rnd,puff=h.puff,who=h.who,mid=h.mid,R=Math.random,v3=new T.Vector3(),v4=new T.Vector3(),mark=FX.mark,chip=FX.chip;
   /* 색: [밝은 쪽, 그늘] */
   var SNOW=["#ffffff","#86a6ea"],ICE=["#dff6ff","#5f9df0"],RUNE=["#c9fff4","#38b6c8"],WATER=["#e2f6ff","#3f8fdc"],COCOA=["#c98a58","#6e3f2a"],LAVA=["#ffb45a","#c2452a"],STEAM=["#fffaf2","#c9b6b8"],WARM=["#fff0cc","#eea24e"],SOUND=["#efe4ff","#8a63e6"],BASS=["#d5dbff","#5358d8"],SHELL=["#e2b074","#8a5a34"],BURR=["#d2dc88","#6f7a35"],FIRE=["#ffcf66","#ea5c24"],SMOKE=["#8d8794","#55505f"],EMBER=["#ffb04a","#d8481c"],FROST=["#dbf5ff","#4f86ee"],VIO=["#e4d8ff","#6b52d6"],COLD=["#e6f1ff","#8f9ff0"],BFIRE=["#c4f4ff","#3f7df0"],WOOD=["#d29a62","#7a4d30"],PAPER=["#ff8f8f","#ffd25e","#7fd6a0","#7fb8ff","#d79bff"];
   /* 몸에서 터지는 그림은 맞은 몹이 움찔하는 모습을 가리지 않게: 크기를 줄이고(SZ), 쏜 쪽 몸 가장자리에, 살짝 뒤로 놓고(BK), 짧게(LF) */
@@ -111,7 +111,7 @@ window.SDFXS=function(T,FX,h){
 
   /* 눈삽: 들어 올릴 때 발치의 눈이 끌려 올라옴 → 날이 지난 길 그대로의 휜 면(view.js swing) → 벤 자국 → 쓸린 호와 솟는 얼음. 얼음은 몹을 가리지 않게 닿는 끝과 양옆에 세우고 빨리 낮춤 */
   /* 눈삽 날이 닿는 순간부터 날 끝을 따라 눈이 튐 (i: 0 닿는 순간, 1·2 지나가며) */
-  function tip(g,i){var q=h.hero();if(!q||!q.wg)return;q.wg.getWorldPosition(v3);var x=v3.x,y=Math.max(.2,Math.min(1.6,v3.y)),z=v3.z,S=Math.sin(g),C=Math.cos(g),k;flip("puff",x,y,z,.95-i*.15,.34,{vx:S*2.2,vy:.5,vz:C*2.2,a:.85-i*.15});
+  function tip(g,i){var q=h.hero();if(!q||!q.wg)return;q.wg.getWorldPosition(v3);var hb=q.b&&q.b.getObjectByName("handL");if(hb){hb.getWorldPosition(v4);v3.sub(v4).multiplyScalar(1.2).add(v4);}var x=v3.x,y=Math.max(.2,Math.min(1.6,v3.y)),z=v3.z,S=Math.sin(g),C=Math.cos(g),k;flip("puff",x,y,z,.95-i*.15,.34,{vx:S*2.2,vy:.5,vz:C*2.2,a:.85-i*.15});
     for(k=0;k<6-i*2;k++)chip(x,y,z,S*3+rnd(3),1.6+R()*2.4,C*3+rnd(3),.06+R()*.07,.6,k%2?"#ffffff":"#bfe9ff");}
   function sweep(x,z,g,r){var i,a;mark("arc",x,z,r*2.1,g+Math.PI,2.6,{w:.04});
     for(i=0;i<4;i++){a=g-.9+i*.6;var S=Math.sin(a),C=Math.cos(a);flip("puff",x+S*r*.7,.3,z+C*r*.7,.75+R()*.25,.36+R()*.08,{w:.02,vx:S*3.6,vy:.2,vz:C*3.6,a:.8});}
