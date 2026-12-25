@@ -130,10 +130,10 @@ window.SDFXS=function(T,FX,h){
     var w=h.toolPath(a.m,K===2?.3:.2,K===2?.12:.04);if(w.p.length>3){var g=w.geo||(w.geo=FX.arcGeo(w.p.map(function(q){return [q[0],q[0].clone().lerp(q[2],K===2?2.4:1.7)];}))),sp=Math.max(1,Math.min(2.5,w.ht/Math.max(.05,e.w))),ts=(w.p.length-1)*w.st/sp;
       h.later(Math.max(.01,e.w-(w.ht-w.t0)/sp),function(){if(!a.dead&&!a.down)FX.arc(g,a.o,a.o.rotation.y,ts,ts+.3,K===2?{c:"#fff1cf",s:"#f3a64e"}:null);});}
     if(K===2)h.later(e.w,function(){if(a.dead||a.down)return;var p=a.o.position,n=0;if(e.v!=="a")mark("ripple",p.x,p.z,3,R()*6,1.5,{a:.6,c:"#ffe9bd",s:"#efa64f"});h.towers(function(q){var o=q.o.position,d=Math.hypot(o.x-p.x,o.z-p.z);if(q===a||q.down||d>4.6||n>=4)return;n++;flip("ring",o.x,.7,o.z,1.7,.5,c({w:d*.05,a:.6,vy:1.2},WARM));});});}
-  function pulse(e,p,y){var i,a,n=6;if(e.cheer){for(i=0;i<5;i++){a=i/5*6.28;flip("puff",e.x+Math.cos(a)*1.2,.7,e.z+Math.sin(a)*1.2,.9,.6,c({vx:Math.cos(a)*e.r*.8,vz:Math.sin(a)*e.r*.8,vy:.4,a:.7},WARM));}mark("ripple",e.x,e.z,e.r*1.2,R()*6,1.6,{a:.55,c:"#ffe9bd",s:"#efa64f"});return;}
-    var bass=e.v==="a",P=bass?BASS:SOUND;mark("ripple",e.x,e.z,e.r*(bass?1.2:.85),R()*6,bass?1.7:1.3,{w:.1,a:bass?.6:.5,c:"#eceffd",s:bass?"#6a72dd":"#9a83e6"});flip("ring",e.x,y+.1,e.z,1.5,.32,c({a:.85},P));
+  function pulse(e,p,y,q){var i,a,n=6;if(e.cheer){for(i=0;i<5;i++){a=i/5*6.28;flip("puff",e.x+Math.cos(a)*1.2,.7,e.z+Math.sin(a)*1.2,.9,.6,c({vx:Math.cos(a)*e.r*.8,vz:Math.sin(a)*e.r*.8,vy:.4,a:.7},WARM));}mark("ripple",e.x,e.z,e.r*1.2,R()*6,1.6,{a:.55,c:"#ffe9bd",s:"#efa64f"});return;}
+    var bass=e.v==="a",P=bass?BASS:SOUND;mark("ripple",e.x,e.z,e.r*(bass?1.2:.85),R()*6,bass?1.7:1.3,{w:.1,a:bass?.6:.5,c:"#eceffd",s:bass?"#6a72dd":"#9a83e6"});flip("ring",q?q.x:e.x,y+.1,q?q.z:e.z,1.5,.32,c({a:.85},P));
     if(bass)for(i=0;i<n;i++){a=i/n*6.28+R()*.4;flip("puff",e.x+Math.cos(a)*1.3,.35,e.z+Math.sin(a)*1.3,e.big?1.2:.85,.6,{w:.05,vx:Math.cos(a)*e.r*1.1,vz:Math.sin(a)*e.r*1.1,vy:.2,a:.75});}
-    for(i=0;i<5;i++)chip(e.x+rnd(.5),y,e.z+rnd(.5),rnd(2),2+R()*1.5,rnd(2),.05,.5,"#ffffff");}
+    for(i=0;i<5;i++)chip((q?q.x:e.x)+rnd(.5),y,(q?q.z:e.z)+rnd(.5),rnd(2),2+R()*1.5,rnd(2),.05,.5,"#ffffff");}
   function echo(x,y,z){flip("ring",x,y,z,1.7,.34,c({},SOUND));flip("burst",x,y,z,1,.26,c({},SOUND));}
   /* 증기: 나팔 입에서는 작고 촘촘하게, 멀어질수록 크고 넓게. 몸 쪽으로는 퍼지지 않음 */
   function cone(e,x,y,z){var i,j,D=[.2,.34,.56,.8];for(j=0;j<4;j++)for(i=0;i<[2,2,3,3][j];i++){var a=e.a+(j<2?(i-.5)*.3*j+rnd(.1):(i/2-.5)*.8+rnd(.12)),q=e.r*D[j]*(j?1:.6),S=Math.sin(a),C=Math.cos(a),v=e.r*(.62-j*.1);flip("puff",x+S*q,Math.max(.35,y*(1-D[j]*.55)),z+C*q,.7+j*.42+R()*.2,.42+j*.09,c({w:j*.045,vx:S*v,vy:.15,vz:C*v,a:.85-j*.07},STEAM));}

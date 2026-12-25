@@ -556,7 +556,8 @@ function slip(a,q,dt){var v=a.vq||(a.vq=[q.x,q.z,0,0]);if(dt>0){var k=Math.min(1
 function inStep(a){if(a.sy==null)return;var w=a.sy,h=a.m&&a.m.fh,c=a.cur;a.sy=null;if(!h||!c||a.base!=="fire"||a.one>0||a.down)return;   /* 맞는 동작이 나오는 동안은 건드리지 않음 */ var d=c.getClip().duration;a.fi=((a.fi==null?-1:a.fi)+1)%h.length;c.time=(((h[a.fi]-w*(c.timeScale||1))%d)+d)%d;}
 function mobOf(id){var f=function(m){return m.id===id;};return S&&(S.M.filter(f)[0]||S.off&&S.off.G.filter(f)[0]);}
 function crowd(f){var k;for(k in MA)f(MA[k]);for(k in GA)f(GA[k]);}
-function wave(x,z,y,r1,h,l,al,kd,wt,hit,p){if(WV.length<WN)WV.push({x:x,z:z,y:y,r0:.35,r:.35,r1:r1,h:h,l:l,a:al,kd:kd,t:-wt,hit:hit?{}:null,p:p||0});}
+/* 음파는 북 울림판(s)에서 태어나 퍼지면서 실제 범위의 가운데(x,z)로 자리를 잡음 */
+function wave(x,z,y,r1,h,l,al,kd,wt,hit,p,s){if(WV.length<WN)WV.push({x:s?s.x:x,z:s?s.z:z,xs:s?s.x:x,zs:s?s.z:z,xe:x,ze:z,y:y,r0:.35,r:.35,r1:r1,h:h,l:l,a:al,kd:kd,t:-wt,hit:hit?{}:null,p:p||0});}
 /* 화살이 박힐 때·대포가 터질 때 밀림 */
 var HEAVY=/^(shell|fw|blaster|staff)$/,HSTOP={h_ball:.055,h_sling:.045,h_blaster:.06,h_staff:.05,penga:.05,wal:.07};   /* 맞는 순간 몹이 멈칫하는 시간(초). 연사 타워는 없음 */
 function strike(s){
@@ -595,7 +596,7 @@ function touchUpd(dt){
   /* 음파 */
   var P=wavM.o.iP.array,D=wavM.o.iD.array;n=0;
   WV=WV.filter(function(w){w.t+=dt;return w.t<w.l;});
-  WV.forEach(function(w){if(w.t<0)return;var f=w.t/w.l,e=1-(1-f)*(1-f);w.r=w.r0+(w.r1-w.r0)*e;
+  WV.forEach(function(w){if(w.t<0)return;var f=w.t/w.l,e=1-(1-f)*(1-f);w.r=w.r0+(w.r1-w.r0)*e;w.x=w.xs+(w.xe-w.xs)*e;w.z=w.zs+(w.ze-w.zs)*e;
     if(w.hit)crowd(function(a){var dx=a.o.position.x-w.x,dz=a.o.position.z-w.z,d=Math.hypot(dx,dz);if(d<=w.r&&!w.hit[a.uid=a.uid||Math.random()]){w.hit[a.uid]=1;a.kick(dx,dz,w.p);if(a.mx&&!a.big&&TIME-(a.hc||-9)>1.4){a.hc=TIME;a.once("hit",null,1);}burst(a.o.position.x,mid(a),a.o.position.z,3,w.kd===1?"#8088ff":"#c8b0ff",1.3,.2,.4,-2,.8);}});
     if(w.kd===1&&Math.random()<dt*30){k=Math.random()*6.28;puff(w.x+Math.cos(k)*w.r,.15,w.z+Math.sin(k)*w.r,Math.cos(k),.7,Math.sin(k),.34,.5,.6,"#ffffff",.6);}
     if(n>=WN)return;P[n*4]=w.x;P[n*4+1]=w.y+(w.kd===1?w.h*.5:0);P[n*4+2]=w.z;P[n*4+3]=w.r;D[n*4]=w.h;D[n*4+1]=w.a*Math.min(1,f*7)*(1-f*f);D[n*4+2]=w.kd;D[n*4+3]=TIME*(w.kd===1?5:9);n++;});
@@ -619,8 +620,15 @@ function ballOf(d){if(d.bg!==undefined)return d.bg;d.bg=null;d.g.updateMatrixWor
     for(i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(q.bindMatrix).toArray(P,i*3);v.fromBufferAttribute(a.normal,i).transformDirection(q.bindMatrix).toArray(N,i*3);if(U){U[i*2]=a.uv.getX(i);U[i*2+1]=a.uv.getY(i);}}
     g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("normal",new T.BufferAttribute(N,3));if(U)g.setAttribute("uv",new T.BufferAttribute(U,2));if(q.geometry.index)g.setIndex(q.geometry.index);g.center();g.computeBoundingSphere();
     var m=q.material.clone();m.name="ball_fly";m.onBeforeCompile=q.material.onBeforeCompile;m.customProgramCacheKey=q.material.customProgramCacheKey;d.bg={g:g,m:m};});return d.bg;}
-function flyBall(s,x,y,z){var h=heroA,b=s.k==="h_ball"&&h&&h.d&&h.d.full&&h.wp==="ball"&&ballOf(h.d);if(!b||bmN>3)return false;var m=BM[bmN];if(!m){m=BM[bmN]=new T.Mesh(b.g,b.m);m.castShadow=!SOFT;DYN.add(m);}bmN++;
-  if(m.parent!==DYN)DYN.add(m);m.geometry=b.g;m.material=b.m;m.visible=true;m.position.set(x,y,z);m.scale.setScalar(h.o.scale.x*h.b.scale.x);m.rotation.set(s.t*11,Math.atan2(s.x-s.x0,s.z-s.z0),0,"YXZ");return true;}
+/* 지팡이 조각: 뼈 w_shard 에 붙은 면만 떼어 냄. 가장 긴 쪽을 z 로 세워 날아가는 쪽을 보게 */
+function shardOf(d){if(d.sg!==undefined)return d.sg;d.sg=null;d.g.traverse(function(q){if(d.sg||!q.isSkinnedMesh)return;var bi=-1,a=q.geometry.attributes,ix=q.geometry.index,i,j,k,P=[],N=[],U=[],v=new T.Vector3(),m4,nm;q.skeleton.bones.forEach(function(b,n){if(b.name==="w_shard")bi=n;});if(bi<0||!ix)return;
+    function on(t){for(k=0;k<4;k++)if(a.skinIndex.getComponent(t,k)===bi&&a.skinWeight.getComponent(t,k)>.5)return true;return false;}
+    m4=q.skeleton.boneInverses[bi].clone().multiply(q.bindMatrix);
+    for(i=0;i<ix.count;i+=3){if(!on(ix.getX(i)))continue;for(j=0;j<3;j++){nm=ix.getX(i+j);v.fromBufferAttribute(a.position,nm).applyMatrix4(m4);P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,nm).transformDirection(m4);N.push(v.x,v.y,v.z);if(a.uv)U.push(a.uv.getX(nm),a.uv.getY(nm));}}
+    if(!P.length)return;var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("normal",new T.Float32BufferAttribute(N,3));if(U.length)g.setAttribute("uv",new T.Float32BufferAttribute(U,2));g.computeBoundingBox();var c=g.boundingBox.getSize(v);
+    if(c.y>=c.x&&c.y>=c.z)g.rotateX(Math.PI/2);else if(c.x>=c.z)g.rotateY(-Math.PI/2);g.center();g.computeBoundingSphere();var m=q.material.clone();m.name="shard_fly";m.onBeforeCompile=q.material.onBeforeCompile;m.customProgramCacheKey=q.material.customProgramCacheKey;d.sg={g:g,m:m,z:1};});return d.sg;}
+function flyBall(s,x,y,z){var h=heroA,b=h&&h.d&&h.d.full&&(s.k==="h_ball"&&h.wp==="ball"?ballOf(h.d):s.k==="h_staff"&&h.wp==="staff"?shardOf(h.d):null);if(!b||bmN>3)return false;var m=BM[bmN];if(!m){m=BM[bmN]=new T.Mesh(b.g,b.m);m.castShadow=!SOFT;DYN.add(m);}bmN++;
+  if(m.parent!==DYN)DYN.add(m);m.geometry=b.g;m.material=b.m;m.visible=true;m.position.set(x,y,z);m.scale.setScalar(h.o.scale.x*h.b.scale.x);if(b.z)m.quaternion.copy(Qv);else m.rotation.set(s.t*11,Math.atan2(s.x-s.x0,s.z-s.z0),0,"YXZ");return true;}
 /* 국물: 국자 입에서 길게 이어져 나가는 방울 줄기(앞이 크고 뒤로 갈수록 작음) */
 function soup(s){var i,f,f2,X=s.x-s.x0,Z=s.z-s.z0,Y=.15-s.y0,H=.55+Math.hypot(X,Z)*.12;function yy(f){return s.y0+Y*f+Math.sin(f*Math.PI)*H;}
   for(i=0;i<11;i++){f=(s.t-i*.0115)/s.fl;if(f<0||f>1)continue;f2=f+.02;tmp2.set(X*.02,yy(f2)-yy(f),Z*.02).normalize();Eq.setFromUnitVectors(Zv,tmp2);var k=SZ.cocoa*(1-.075*i)*(.93+.07*Math.sin(i*2.1+s.t*20))*Math.min(1,.6+f*1.6),h=SH.cocoa;if(!h||h.n>=h.m.instanceMatrix.count)return;Mx.compose(Pv.set(s.x0+X*f,yy(f),s.z0+Z*f),Eq,Sv.set(k*.72,k*.72,k*1.5));h.m.setMatrixAt(h.n++,Mx);}}
@@ -678,7 +686,9 @@ function watch(q){
   return wM[u]=v;
 }
 /* 싸우는 중: 때린 지 얼마 안 됐으면 그 몹 쪽(엔진 값), 아니면 다가오는 가장 가까운 몹 쪽 */
-function gaze(q,a){
+/* 큰북 너구리: 큰북이 받침대 밖 땅에 서 있어, 길 쪽을 보고 서서 좌우 조금만 돌아봄(북이 땅 위를 크게 미끄러지지 않게) */
+function gaze(q,a){var g=gaze_(q,a);if(a.n!=="tw_racc_a"||S.ph!=="def")return g;var w=watch(q);return w+clamp(wrapA(g-w),-.55,.55);}
+function gaze_(q,a){
   if(S.ph!=="def")return watch(q);if(TIME-(a.fT||-9)<1.1)return q.f||0;
   var s=q._s||SD.stat(S,q.k),b=null,bd=s.R*1.5;S.M.forEach(function(m){var d=Math.hypot(m.x-q.x,m.z-q.z);if(m.hp>0&&d<bd&&(m.fly?s.air:s.gnd!==0)){bd=d;b=m;}});
   return b?Math.atan2(b.x-q.x,b.z-q.z):watch(q);
@@ -911,10 +921,10 @@ function events(ev){
       case "hatk":heroAtk(e);break;
       case "shot":if(shots.length<90)shots.push({id:e.id,to:e.to,k:e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w),fl:Math.max(.05,e.fl),arc:e.arc,hi:e.hi,h2:e.h2,foe:/^e_/.test(e.k)});if(e.k==="pengb")twin(e);if(e.k==="beavb")salvo(a);if(e.k==="penga"&&a){var ps=shots[shots.length-1],pd=Math.hypot(e.x-a.o.position.x,e.z-a.o.position.z)||1,pr=Math.max(pd,SD.stat(S,"peng").R);b=who(e.to);if(ps&&b&&!b.b0){ps.y=mid(b);ps.x=a.o.position.x+(e.x-a.o.position.x)/pd*pr;ps.z=a.o.position.z+(e.z-a.o.position.z)/pd*pr;ps.to=null;ps.tg=e.to;ps.fh=pd/pr;ps.fl*=pr/pd;}}break;   /* 저격은 몹을 꿰뚫고 사거리 끝까지 */
       case "beam":beams[e.id]={to:e.to,t:.45};if(a){a.fT=TIME;if(a.m&&a.m.clips.fire)a.rap=1;}break;   /* 붓는 동안은 fire 동작을 되풀이 */
-      case "pulse":Q.push([e.w,function(){var y=1.1,p=e.id&&who(e.id);if(p){p.sock("sock_muzzle",tmp,.55,.3);y=clamp(tmp.y,.7,2.4);}if(fxOn())FS.pulse(e,p,y);
+      case "pulse":var hh=a&&a.m&&a.m.L.hit&&a.m.L.hit.attack,h2=hh&&hh.length>1&&!e.cheer?(hh[1]-hh[0])/clamp(hh[0]/Math.max(.05,e.w),1,2.5):0;Q.push([e.w,function(){var y=1.1,sx,p=e.id&&who(e.id);sx=null;if(p){p.sock("sock_muzzle",tmp,.55,.3);y=clamp(tmp.y,.5,2.4);if(!e.cheer)sx={x:tmp.x,z:tmp.z};}if(fxOn())FS.pulse(e,p,y,sx);
         if(e.cheer){for(var i=0;i<3;i++)wave(e.x,e.z,1.2+i*.5,e.r,.5,.95,.85,2,i*.14);ring(e.x,e.z,.6,e.r,1,"#ffc531",.8,.1);return;}
-        if(e.v==="a"){for(i=0;i<(e.big?3:2);i++)wave(e.x,e.z,0,e.r,e.big?1.5:.95,e.big?1.1:.9,.8,1,i*.24,!i,e.big?.6:.42);ring(e.x,e.z,.6,e.r,1,"#5a5ce0",.8,.1);}
-        else{for(i=0;i<4;i++)wave(e.x,e.z,y,e.r,.6,.85,.95,0,i*.13,!i,.34);ring(e.x,e.z,.6,e.r,.9,"#b48cff",.6,.1);}}]);break;
+        if(e.v==="a"){for(i=0;i<(e.big?3:2);i++)wave(e.x,e.z,0,e.r,e.big?1.5:.95,e.big?1.1:.9,.8,1,h2?(i<2?i*h2:h2+.2):i*.24,!i,e.big?.6:.42,sx);ring(e.x,e.z,.6,e.r,1,"#5a5ce0",.8,.1);}
+        else{for(i=0;i<4;i++)wave(e.x,e.z,y,e.r,.6,.85,.95,0,h2?(i>>1)*h2+(i&1)*.1:i*.13,!i,.34,sx);ring(e.x,e.z,.6,e.r,.9,"#b48cff",.6,.1);}}]);break;
       case "chain":if(!e.foe){(e.to||[]).forEach(function(id,i){ECH.push({a:i?e.to[i-1]:e.id,b:id,i:i,t:-(e.w-.1+.1*i),l:.2});});break;}if(fxOn()){Q.push([e.w,function(){FS.bolt(e);}]);break;}Q.push([e.w,function(){var p=who(e.id);if(!p)return;p.sock("sock_muzzle",tmp,e.foe?.85:.65,.4);var x=tmp.x,y=tmp.y,z=tmp.z;(e.to||[]).forEach(function(id){var q=who(id);if(!q)return;var x1=q.o.position.x,y1=q.o.position.y+q.h*.55,z1=q.o.position.z,n=5,px=x,py=y,pz=z;for(var i=1;i<=n;i++){var f=i/n,j=i<n?.45:0,nx=x+(x1-x)*f+rnd(j),ny=y+(y1-y)*f+rnd(j),nz=z+(z1-z)*f+rnd(j);rib(px,py,pz,nx,ny,nz,.16,e.foe?"#7fdcff":"#c8a0ff",.4,.38);rib(px,py,pz,nx,ny,nz,.05,"#ffffff",.85,.38);px=nx;py=ny;pz=nz;}x=x1;y=y1;z=z1;});}]);break;
       case "cone":if(e.k==="flame"){var fa=who(e.id);if(fa){fa.fT=TIME;scorch({a:e.a,r:e.r,x:fa.o.position.x,z:fa.o.position.z});if(fxOn()){FS.flame(e,e.id);break;}fa.sock("sock_muzzle",tmp,.5,1.1);var fx=tmp.x,fy=tmp.y,fz=tmp.z;for(var fi=0;fi<(SOFT?4:7);fi++){var fn=e.a+rnd(1),fv=e.r*(1.5+Math.random()*.8);puff(fx+rnd(.2),fy+rnd(.2),fz+rnd(.2),Math.sin(fn)*fv,rnd(.5),Math.cos(fn)*fv,.28,1.5,.55+Math.random()*.2,fi%3?"#ff8a30":"#ffc25a",.5);}}break;}Q.push([e.w,function(){var p=who(e.id);if(!p)return;p.sock("sock_muzzle",tmp,.6,.5);var x=tmp.x,z=tmp.z,i;if(fxOn())FS.cone(e,x,tmp.y,z);else for(i=0;i<(SOFT?12:24);i++){var an=e.a+rnd(1.1),v=e.r*(.7+Math.random()*1.1);puff(x,tmp.y,z,Math.sin(an)*v,-.3+rnd(.5),Math.cos(an)*v,.42,1.7,.8,i%3?"#ffffff":"#ffd2a8",.62);}
         if(!fxOn())for(i=0;i<3;i++)(function(i){var g=.5+i*.55;for(var k=0;k<6;k++){var a0=e.a-.55+k*.183,a1=a0+.183,R=e.r*(.35+i*.27);rib(x+Math.sin(a0)*R,.9,z+Math.cos(a0)*R,x+Math.sin(a1)*R,.9,z+Math.cos(a1)*R,.12,"#ffffff",.75,.3+g*.12,1);}})(i);
