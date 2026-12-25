@@ -1,6 +1,6 @@
 # 눈고개 수비대: 공격 효과 그림을 코드로 그린다(밖에서 가져온 그림 없음).  쓰기: python3 _ops/snowdef/fx.py <assets/snowdef 폴더>
-#   fx/flip.webp  8장씩 넘기는 그림. 줄마다 0 눈 터짐, 1 눈가루 구름, 2 얼음 조각, 3 한쪽으로 튀는 눈, 4 고리 김, 5 벤 자국
-#   fx/mark.webp  바닥 자국 4칸: 눈 튄 자국, 얼음 금, 쓸린 호(앞이 위쪽), 둥근 눌림
+#   fx/flip.webp  8장씩 넘기는 그림. 줄마다 0 눈 터짐, 1 눈가루 구름, 2 얼음 조각, 3 한쪽으로 튀는 눈, 4 고리 김, 5 벤 자국, 6 물방울 튐
+#   fx/mark.webp  바닥 자국 4칸 두 줄: 눈 튄 자국, 얼음 금, 쓸린 호(앞이 위쪽), 둥근 눌림 / 룬 고리, 물결, 녹은 웅덩이, 끌린 자국(위아래로 길게)
 #   R 밝은 면(255)·그늘(0), G 조각마다 다른 값(찢어질 때 씀), A 모양
 import sys, numpy as np
 from PIL import Image
@@ -65,6 +65,14 @@ def frames(row):
         elif row == 4:                              # 고리 김
             for k in range(26):
                 a = k / 26 * 6.283 + R.rand() * .15; d = .22 + .62 * ez(p, 2.2); r = (.07 + R.rand() * .06) * (1 - p * .55); q.lump(np.cos(a) * d, np.sin(a) * d, r, max(0, p * 1.4 - .25), a + 3.14 + (R.rand() - .5) * .8, R.rand(), wob)
+        elif row == 6:                              # 물방울 튐: 왕관처럼 솟았다가 방울로 떨어짐
+            for k in range(13):
+                a = .35 + k / 12 * 2.44 + (R.rand() - .5) * .2; d = (.35 + R.rand() * .5) * ez(p * .9 + .12, 2); x = np.cos(a) * d; y = np.sin(a) * d - .35 - p * p * .55; l = (.3 + R.rand() * .2) * max(0, 1 - p * 1.25)
+                if l > .02: q.spike(x - np.cos(a) * l * .9, y - np.sin(a) * l * .9, a, l, .055 * (1 - p), R.rand(), False)
+                q.lump(x, y, (.05 + R.rand() * .06) * (1 - p * .7), 0, 0, R.rand())
+            for k in range(16):
+                a = .2 + R.rand() * 2.7; d = (.4 + R.rand() * .6) * ez(p * .85 + .1, 2); q.lump(np.cos(a) * d, np.sin(a) * d - .35 - p * p * .6, (.014 + R.rand() * .03) * (1 - p * .7), 0, 0, R.rand())
+            for k in range(12): a = k / 12 * 6.283; d = .15 + .4 * ez(p, 2); q.lump(np.cos(a) * d, np.sin(a) * d * .3 - .38, .11 * (1 - p) * (.7 + R.rand() * .5), max(0, p * 1.3 - .2), a + 3.14, R.rand(), wob)
         else:                                       # 벤 자국: 가늘게 생겨 벌어졌다가 끝부터 찢어짐
             L = .95 * ez(min(1, p * 2.2 + .25), 2); w = .085 * np.sin(np.pi * min(1, p * .9 + .18)); cv = Y - .12 * (1 - X * X) + .06
             t = np.clip(1 - np.abs(X) / L, 0, 1); d = w * t ** .7 - np.abs(cv) - AA * (t <= .02) * 2; hole = (np.clip(p - .35, 0, 1) * 1.5) * w * t - np.abs(cv + .01)
@@ -79,7 +87,7 @@ def small(a, s):                                    # 번짐 없이 줄이기: �
     K = np.where(A > .004, K, [1, .5, 0]); return np.concatenate([K, A], -1)
 def save(a, n): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(OUT + '/fx/' + n, quality=88, alpha_quality=92, method=6, exact=True)
 
-save(np.concatenate([np.concatenate([small(f, S) for f in frames(r)], 1) for r in range(6)], 0), 'flip.webp')
+save(np.concatenate([np.concatenate([small(f, S) for f in frames(r)], 1) for r in range(7)], 0), 'flip.webp')
 
 def mark(k):
     q = Pic(); R = rs(300 + k); rr = np.hypot(X, Y); th = np.arctan2(Y, X)
@@ -97,8 +105,28 @@ def mark(k):
     elif k == 2:                                    # 쓸린 호: 앞(+Y)으로 ±70도
         a = np.arctan2(X, Y); f = np.clip(1 - np.abs(a) / 1.25, 0, 1); w = .12 * f ** .6; d = w + (fbm(21, 9) - .5) * .09 * f - np.abs(rr - .74) - (f <= .01) * .02; q.lay(d, (rr > .75).astype(np.float32), fbm(31, 8))
         for i in range(34): b = (R.rand() - .5) * 2.3; e = .84 + R.rand() * .1; q.lump(np.sin(b) * e, np.cos(b) * e, (.02 + R.rand() * .045) * (1.1 - abs(b) * .5), 0, 0, R.rand(), None)
+    elif k == 4:                                    # 룬 고리: 두 겹 고리 사이에 눈 결정 여섯, 가운데 눈꽃(실제 문자는 쓰지 않음)
+        for e, w in ((.86, .022), (.56, .016)): q.lay(w - np.abs(rr - e), np.ones_like(rr), fbm(71, 6))
+        for i in range(6):
+            b = i / 6 * 6.283
+            for z in (0, 1.5708, 3.1416, 4.7124): q.spike(np.cos(b) * .71, np.sin(b) * .71, b + z, .1 if z % 3 < .2 else .06, .035, i / 6)
+            for z in (-1, 1): q.lump(np.cos(b + z * .26) * .71, np.sin(b + z * .26) * .71, .02, 0, 0, i / 6)
+        for i in range(6):
+            b = i / 6 * 6.283; q.spike(np.cos(b) * .06, np.sin(b) * .06, b, .4, .045, i / 6)
+            for z in (-1, 1): q.spike(np.cos(b) * .26, np.sin(b) * .26, b + z * .9, .14, .025, i / 6, False)
+    elif k == 5:                                    # 물결 자국: 밀린 눈이 고리로 남음
+        for j, e in enumerate((.32, .58, .84)):
+            w = .05 + .035 * np.sin(th * (7 + j * 4) + j) * .5 + (fbm(81 + j, 9) - .5) * .06; q.lay(w - np.abs(rr - e - .02 * np.sin(th * (9 + j * 5))), (rr > e - .005).astype(np.float32), fbm(85, 8))
+    elif k == 6:                                    # 녹은 웅덩이: 가운데가 젖고 가장자리에 김이 서린 눈
+        e = .62 + (fbm(91, 4) - .5) * .5; q.lay(e + .1 - rr, np.ones_like(rr), fbm(95, 7)); q.lay(e - rr, np.zeros_like(rr), fbm(95, 7))
+        for i in range(5): q.lay(.05 + R.rand() * .04 - np.hypot((X - (R.rand() - .5) * .7) * .5, (Y - (R.rand() - .5) * .7) * 1.6), np.full_like(rr, .45), .9)
+        for i in range(9): a = R.rand() * 6.283; d = .78 + R.rand() * .14; q.lump(np.cos(a) * d, np.sin(a) * d, .025 + R.rand() * .04, 0, 0, R.rand())
+    elif k == 7:                                    # 끌린 자국
+        for i in range(5):
+            x = (i - 2) * .13 + (R.rand() - .5) * .04; w = .05 + (fbm(101 + i, 8) - .5) * .06; q.lay(np.minimum(w * np.clip((.92 - np.abs(Y)) * 3, 0, 1), .9 - np.abs(Y)) - np.abs(X - x - .03 * np.sin(Y * 5 + i)), (X > x).astype(np.float32), fbm(111, 9))
+        for i in range(26): z = 1 if R.rand() > .5 else -1; q.lump(z * (.4 + R.rand() * .12), (R.rand() - .5) * 1.7, .03 + R.rand() * .05, 0, 0, R.rand())
     else:
         q.lay(.72 + (fbm(51, 6) - .5) * .3 - rr, np.clip((rr - .5) / .12, 0, 1), fbm(61, 7))
         for i in range(24): b = i / 24 * 6.283; e = .74 + R.rand() * .12; q.lump(np.cos(b) * e, np.sin(b) * e, .035 + R.rand() * .06, 0, 0, R.rand())
     return small(q.out(), S)
-save(np.concatenate([mark(k) for k in range(4)], 1), 'mark.webp')
+save(np.concatenate([np.concatenate([mark(k) for k in range(j, j + 4)], 1) for j in (0, 4)], 0), 'mark.webp')

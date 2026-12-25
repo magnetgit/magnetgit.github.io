@@ -245,6 +245,8 @@ G3I18N.add({
 "성문":"Gate",
 "산장":"Lodge",
 "아무 곳이나 누르면 이어서 해요":"Tap anywhere to continue",
+"화면 흔들림 켬":"Screen shake on",
+"화면 흔들림 끔":"Screen shake off",
 "주인공":"Hero",
 "겉모습만 바뀌고 능력은 모두 같아요":"Looks only. All abilities are the same",
 "적이 오는 길을 살피는 중…":"Scouting the enemy's path…",

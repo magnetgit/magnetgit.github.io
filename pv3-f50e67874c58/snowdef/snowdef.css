@@ -149,7 +149,7 @@
 #ask,#stopv{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:#070b1f99;pointer-events:auto;padding:16px}
 .aB{width:min(430px,100%);padding:24px 26px 20px;--c:18px}.aB h3{font:400 24px/1.25 var(--t);margin:0 0 9px;color:#fff}.aD{font-size:14.5px;line-height:1.6;color:#d5dcf6}.aD b{color:var(--am2)}.aA{display:flex;gap:9px;margin-top:19px}.aA button{flex:1}.wn .aD{color:#ffd0b8}
 .aD .ar2{height:150px;display:grid;place-items:center;margin-bottom:9px}.aD .ar2 img{height:150px}
-#stopv>div{padding:22px 44px;text-align:center}#stopv b{font:400 29px var(--t)}#stopv p{margin:5px 0 0;color:var(--dm);font-size:14px}
+#stopv>div{padding:22px 44px;text-align:center}#stopv b{font:400 29px var(--t)}#stopv .btn{margin-top:14px;border:1px solid #ffffff55;padding:7px 16px;background:#ffffff14}#stopv p{margin:5px 0 0;color:var(--dm);font-size:14px}
 /* 불러오는 중 */
 /* 판 안에서 다음 장면의 모델을 받는 동안 가리는 막(처음 받는 화면은 공용 load.js) */
 #wait{position:fixed;inset:0;z-index:13;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 100%,#6b4a78,#1b2550 55%,#0d1430);color:#fff;text-align:center}#wait[hidden]{display:none}#wait u{display:block;height:6px;background:#0a1030;margin:16px auto;width:220px;transform:skewX(-24deg)}#wait s{display:block;height:100%;width:8%;background:#ffb24a;transition:width .4s}#wait p{font-size:16px;color:#dfe6ff;margin:0}

@@ -22,18 +22,18 @@ window.SDFX=function(T,o){
   var pl=new T.PlaneGeometry(1,1),SH={transparent:true,depthWrite:false};
   function sh(v,f,x){return new T.ShaderMaterial(Object.assign({vertexShader:v,fragmentShader:f},SH,x||{}));}
 
-  /* 넘기는 그림. iD: 세계 방향(있으면 그림의 오른쪽을 그쪽으로) */
+  /* 넘기는 그림(바닥 가까이에서는 깊이만 앞당겨 땅에 잘리지 않게). iD: 세계 방향(있으면 그림의 오른쪽을 그쪽으로) */
   var FL=pool(pl,LOW?48:110,[["iP",4],["iF",4],["iD",3],["iC",3],["iS",3]],sh(
-    "attribute vec4 iP,iF;attribute vec3 iD,iC,iS;varying vec2 u;varying vec3 c,s;varying float a;void main(){c=iC;s=iS;a=iF.w;u=vec2((iF.y+clamp(uv.x,.01,.99))/8.,1.-(iF.x+1.-clamp(uv.y,.01,.99))/6.);vec4 v=viewMatrix*vec4(iP.xyz,1.);float r=iF.z;if(dot(iD,iD)>.01){vec3 d=mat3(viewMatrix)*iD;r=atan(d.y,d.x);}vec2 p=position.xy*iP.w;v.xy+=vec2(p.x*cos(r)-p.y*sin(r),p.x*sin(r)+p.y*cos(r));v.z+=.25;gl_Position=projectionMatrix*v;}",
+    "attribute vec4 iP,iF;attribute vec3 iD,iC,iS;varying vec2 u;varying vec3 c,s;varying float a;void main(){c=iC;s=iS;a=iF.w;u=vec2((iF.y+clamp(uv.x,.01,.99))/8.,1.-(iF.x+1.-clamp(uv.y,.01,.99))/7.);vec4 v=viewMatrix*vec4(iP.xyz,1.);float r=iF.z;if(dot(iD,iD)>.01){vec3 d=mat3(viewMatrix)*iD;r=atan(d.y,d.x);}vec2 p=position.xy*iP.w;v.xy+=vec2(p.x*cos(r)-p.y*sin(r),p.x*sin(r)+p.y*cos(r));v.z+=.25;gl_Position=projectionMatrix*v;v.z+=max(0.,iP.w*.5-iP.y)*1.3;vec4 e=projectionMatrix*v;gl_Position.z=e.z/e.w*gl_Position.w;}",
     "uniform sampler2D m;varying vec2 u;varying vec3 c,s;varying float a;void main(){vec4 t=texture2D(m,u);float k=t.a*a;if(k<.02)discard;gl_FragColor=vec4(mix(s,c,t.r),k);}",{uniforms:{m:{value:tf}}}),7);
-  var ROW={burst:0,puff:1,ice:2,spray:3,ring:4,cut:5};
+  var ROW={burst:0,puff:1,ice:2,spray:3,ring:4,cut:5,drop:6};
   function flip(k,x,y,z,s,l,q){q=q||{};return add(FL,{r:ROW[k],x:x,y:y,z:z,s:s,l:l,t:-(q.w||0),d:q.d||null,rot:q.rot==null?(k==="puff"?(Math.random()-.5)*.5:q.d?0:Math.random()*6.28):q.rot,c:col(q.c||"#ffffff"),sh:col(q.s||"#86a6ea"),a:q.a||.95,vx:q.vx||0,vy:q.vy||0,vz:q.vz||0,g:q.g||0});}
   /* 바닥 자국. 가장자리부터 찢어지듯 사라짐 */
   var MK=pool(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),LOW?20:44,[["iP",4],["iF",4],["iC",3],["iS",3]],sh(
-    "attribute vec4 iP,iF;attribute vec3 iC,iS;varying vec2 u,w;varying vec3 c,s;varying float k;void main(){c=iC;s=iS;k=iF.z;w=uv;u=vec2((iF.x+clamp(uv.x,.01,.99))/4.,uv.y);float a=cos(iF.y),b=sin(iF.y);vec3 p=position*iP.w;gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+p.x*a+p.z*b,iP.y,iP.z-p.x*b+p.z*a,1.);}",
-    NZ+"uniform sampler2D m;varying vec2 u,w;varying vec3 c,s;varying float k;void main(){vec4 t=texture2D(m,u);float n=vn(w*9.)*.7+t.g*.3,a=t.a*smoothstep(k-.12,k+.02,n+.02);if(a<.02)discard;gl_FragColor=vec4(mix(s,c,t.r),a*.92);}",{uniforms:{m:{value:tm}},polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),2);
-  var MR={splat:0,crack:1,arc:2,dent:3};
-  function mark(k,x,z,s,rot,l,q){q=q||{};add(MK,{k:MR[k],x:x,y:q.y||.045,z:z,s:s,rot:rot||0,l:l,t:-(q.w||0),c:col(q.c||"#f4f8ff"),sh:col(q.s||"#7d95d6")});}
+    "attribute vec4 iP,iF;attribute vec3 iC,iS;varying vec2 u,w;varying vec3 c,s;varying float k,o;void main(){c=iC;s=iS;k=iF.z;o=iF.w;w=uv;u=vec2((mod(iF.x,4.)+clamp(uv.x,.01,.99))/4.,(clamp(uv.y,.01,.99)+1.-floor(iF.x/4.))/2.);float a=cos(iF.y),b=sin(iF.y);vec3 p=position*iP.w;gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+p.x*a+p.z*b,iP.y,iP.z-p.x*b+p.z*a,1.);}",
+    NZ+"uniform sampler2D m;varying vec2 u,w;varying vec3 c,s;varying float k,o;void main(){vec4 t=texture2D(m,u);float n=vn(w*9.)*.7+t.g*.3,a=t.a*smoothstep(k-.12,k+.02,n+.02);if(a<.02)discard;gl_FragColor=vec4(mix(s,c,t.r),a*o);}",{uniforms:{m:{value:tm}},polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),2);
+  var MR={splat:0,crack:1,arc:2,dent:3,rune:4,ripple:5,melt:6,drag:7};
+  function mark(k,x,z,s,rot,l,q){q=q||{};add(MK,{k:MR[k],x:x,y:q.y||.045,z:z,s:s,rot:rot||0,l:l,t:-(q.w||0),a:q.a||.92,c:col(q.c||"#f4f8ff"),sh:col(q.s||"#7d95d6")});}
   /* 탄 꼬리: 뒤로 갈수록 가늘고, 무늬가 뒤로 흐르다 찢어짐 */
   var CM=pool(new T.PlaneGeometry(1,1,8,1),LOW?16:40,[["iA",4],["iB",4],["iC",3],["iS",3]],sh(
     "attribute vec4 iA,iB;attribute vec3 iC,iS;varying vec2 u;varying vec3 c,s;varying float e,a;void main(){u=uv;c=iC;s=iS;e=iB.w;a=1.;vec3 p=mix(iB.xyz,iA.xyz,uv.x),d=iA.xyz-iB.xyz,q=normalize(cross(d,cameraPosition-p)+1e-5);float w=iA.w*pow(uv.x,.55)*(1.-.5*smoothstep(.86,1.,uv.x));gl_Position=projectionMatrix*viewMatrix*vec4(p+q*position.y*w,1.);}",
@@ -53,7 +53,7 @@ window.SDFX=function(T,o){
   function spire(x,z,s,h,yaw,tilt,w,l,c,sd){add(SP,{x:x,z:z,s:s,h:h,yaw:yaw,tl:tilt,t:-(w||0),l:l,c:col(c||"#bfe4ff"),sh:col(sd||"#5f8fe6")});}
 
   /* 휘두른 자국: 미리 잰 날의 길(바깥 줄, 안쪽 줄)을 부드럽게 이은 면. 머리가 지나간 만큼 보이고 꼬리부터 찢어짐 */
-  var AN=LOW?1:3,arcs=[],am=null;
+  var AN=LOW?2:5,arcs=[],am=null;
   function arcGeo(P){                               /* P: [[바깥, 안], …] (몸 기준) */
     var n=P.length,K=3,N=(n-1)*K+1,R=5,p=new Float32Array(N*R*3),u=new Float32Array(N*R*2),ix=[],i,j,a=new T.Vector3(),b=new T.Vector3();
     var C0=new T.CatmullRomCurve3(P.map(function(q){return q[0];}),false,"centripetal"),C1=new T.CatmullRomCurve3(P.map(function(q){return q[1];}),false,"centripetal");
@@ -76,7 +76,7 @@ window.SDFX=function(T,o){
     for(i=0;i<FL.L.length;i++){q=FL.L[i];if(q.t<0)continue;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;k=q.t/q.l;A[n*4]=q.x;A[n*4+1]=q.y;A[n*4+2]=q.z;A[n*4+3]=q.s;F[n*4]=q.r;F[n*4+1]=Math.min(7,Math.floor(k*8));F[n*4+2]=q.rot;F[n*4+3]=q.a;for(var j=0;j<3;j++){D[n*3+j]=q.d?q.d[j]:0;C[n*3+j]=q.c[j];S[n*3+j]=q.sh[j];}n++;}
     done(FL,n);
     age(MK,dt);A=MK.a.iP.array;F=MK.a.iF.array;C=MK.a.iC.array;S=MK.a.iS.array;n=0;
-    for(i=0;i<MK.L.length;i++){q=MK.L[i];if(q.t<0)continue;k=q.t/q.l;var gr=Math.min(1,q.t/.09);A[n*4]=q.x;A[n*4+1]=q.y+i*.0004;A[n*4+2]=q.z;A[n*4+3]=q.s*(.55+.45*gr*(2-gr));F[n*4]=q.k;F[n*4+1]=q.rot;F[n*4+2]=k<.45?-.2:(k-.45)/.55*1.15;for(j=0;j<3;j++){C[n*3+j]=q.c[j];S[n*3+j]=q.sh[j];}n++;}
+    for(i=0;i<MK.L.length;i++){q=MK.L[i];if(q.t<0)continue;k=q.t/q.l;var gr=Math.min(1,q.t/.09);A[n*4]=q.x;A[n*4+1]=q.y+i*.0004;A[n*4+2]=q.z;A[n*4+3]=q.s*(.55+.45*gr*(2-gr));F[n*4]=q.k;F[n*4+1]=q.rot;F[n*4+2]=k<.45?-.2:(k-.45)/.55*1.15;F[n*4+3]=q.a;for(j=0;j<3;j++){C[n*3+j]=q.c[j];S[n*3+j]=q.sh[j];}n++;}
     done(MK,n);
     A=CM.a.iA.array;F=CM.a.iB.array;C=CM.a.iC.array;S=CM.a.iS.array;n=0;for(i=0;i<CM.L.length;i++){q=CM.L[i];A[n*4]=q.x;A[n*4+1]=q.y;A[n*4+2]=q.z;A[n*4+3]=q.w;F[n*4]=q.x1;F[n*4+1]=q.y1;F[n*4+2]=q.z1;F[n*4+3]=q.sd;for(j=0;j<3;j++){C[n*3+j]=q.c[j];S[n*3+j]=q.s[j];}n++;}
     CM.m.material.uniforms.t.value=time;done(CM,n);CM.L.length=0;                        /* 꼬리는 날아가는 동안 장마다 새로 놓음 */
@@ -89,6 +89,6 @@ window.SDFX=function(T,o){
     for(i=0;i<arcs.length;i++){var a=arcs[i];if(!a.on)continue;a.t+=dt;if(a.t>=a.l){a.on=0;a.m.visible=false;continue;}a.m.visible=true;var U=a.m.material.uniforms;U.h.value=Math.min(1,a.t/a.sw);U.k.value=Math.max(0,(a.t-a.sw)/(a.l-a.sw));U.t.value=a.t*3;}
   }
   function clear(){[FL,MK,CM,CH,SP].forEach(function(P){P.L.length=0;done(P,0);});arcs.forEach(function(a){a.on=0;a.m.visible=false;});}
-  return {flip:flip,mark:mark,comet:comet,chip:chip,spire:spire,arc:arc,arcGeo:arcGeo,step:step,clear:clear,count:function(){return [FL,MK,CM,CH,SP].map(function(P){return P.L.length;});}};
+  return {flip:flip,mark:mark,comet:comet,chip:chip,spire:spire,arc:arc,arcGeo:arcGeo,step:step,clear:clear,load:function(){return FL.L.length/FL.N;},count:function(){return [FL,MK,CM,CH,SP].map(function(P){return P.L.length;});}};
 };
 })();

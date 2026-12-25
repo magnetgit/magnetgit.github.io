@@ -354,6 +354,10 @@ on("fight","click",function(e){var w=e.target.closest("[data-w]"),s=e.target.clo
 on("bSpd","click",function(){speed=speed===1?2:1;SND.sfx("click");hudT=0;});
 on("bPause","click",function(){setPause(!paused);SND.sfx("click");});
 on("stopv","click",function(){setPause(false);});
+/* 화면 흔들림: 큰 폭발에만 약하게. 이 기기에 기억하고, 움직임 줄이기를 켠 기기는 처음부터 끔 */
+function shk(v){if(v!=null)try{localStorage.setItem("sdShake",v?"1":"0");}catch(e){}var q=null;try{q=localStorage.getItem("sdShake");}catch(e){}
+  var on_=q!=null?q==="1":!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);if(window.SV&&SV.nat)SV.nat.shake=on_?1:0;$("bShk").textContent=on_?"화면 흔들림 켬":"화면 흔들림 끔";$("bShk").setAttribute("aria-pressed",on_);return on_;}
+on("bShk","click",function(e){e.stopPropagation();shk(!shk());SND.sfx("click");});shk();
 on("end","click",function(e){var b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="leave"){leave();return;}
   if(room)room.leave();room=null;G=null;S=null;closeAll();begin(null);});
 
