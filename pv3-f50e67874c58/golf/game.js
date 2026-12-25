@@ -264,7 +264,16 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");GV.showTag=id==="play";$("pinTag").hidden=id!=="play";}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");GV.showTag=id==="play";$("pinTag").hidden=id!=="play";ldFull();}
+/* 로딩 표시: 새 코스 모델을 받는 동안 포포가 %와 남은 시간을 알려 줌. 그동안 3D 화면은 가려 둠(옛 모델이 먼저 보이지 않게).
+   3D 도구 0~15%, 코스 모델 15~100%. 못 받거나 25초가 넘으면 가림을 풀고 옛 장면으로 계속함 */
+var LD={t0:Date.now(),p:.04,on:1,tm:0};
+function ldSet(p){if(!LD.on)return;LD.p=Math.max(LD.p,Math.min(1,p));var el=(Date.now()-LD.t0)/1000,left=LD.p>.08&&el>.6?Math.ceil(el/LD.p*(1-LD.p)):0;
+  $("ldB").style.width=Math.round(LD.p*100)+"%";$("ldT").textContent="포포가 잔디를 고르는 중… "+Math.round(LD.p*100)+"%"+(left?" · 약 "+left+"초 남음":"");}
+function ldHide(){if(!LD.on)return;LD.on=0;clearTimeout(LD.tm);$("load").hidden=true;$("load").classList.remove("full");document.body.classList.remove("gwait");try{GV.poke&&GV.poke();}catch(e){}}
+function ldFull(){if(LD.on)$("load").classList.toggle("full",!$("play").hidden||!$("look").hidden);}
+function ldBoot(){var A=window.GAAA;if(!A||!A.busy){ldHide();return;}ldSet(.15+.85*A.p);A.onProg=function(p){ldSet(.15+.83*p);};A.onDone=function(){setTimeout(ldHide,A.ok?250:0);};LD.tm=setTimeout(ldHide,25000);}
+ldSet(.04);
 function myPi(){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===me)return i;return -1;}
 function idle(){GV.setAim(false);GV.stop();GV.setHole(K.make(0,0),[2,0]);GV.setBalls([{x:0,z:0,color:COLORS[1],look:SHOP.eq}],-1);GV.view(0);}
 function paint(){
@@ -764,7 +773,7 @@ window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
-GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();setTimeout(GV.warm,400);if(GV.noaccel){var gl=document.createElement("p");gl.className="dim";gl.style.color="#f2b63c";gl.textContent="이 브라우저는 그래픽 가속이 꺼져 있어 버벅일 수 있어요. 브라우저 설정의 '시스템'에서 '그래픽 가속 사용'을 켜고 다시 시작해 주세요.";$("bSolo").parentNode.insertBefore(gl,$("bSolo"));}},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+GV.init($("cv"),$("map"),$("pinTag")).then(function(){ldBoot();if(!G)idle();paint();setTimeout(GV.warm,400);if(GV.noaccel){var gl=document.createElement("p");gl.className="dim";gl.style.color="#f2b63c";gl.textContent="이 브라우저는 그래픽 가속이 꺼져 있어 버벅일 수 있어요. 브라우저 설정의 '시스템'에서 '그래픽 가속 사용'을 켜고 다시 시작해 주세요.";$("bSolo").parentNode.insertBefore(gl,$("bSolo"));}},function(){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitHud,50);});
 new MutationObserver(fitHud).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vp:vp,dh:dh,ack:ack,disp:disp};},srv:function(){return sv;},me:me,swing:onSwing};
