@@ -225,7 +225,7 @@ var CAT={paint:{kind:"pnpaint",m:V.PAINT,put:V.paint},trail:{kind:"pntrail",m:V.
 var SHOP={tab:"paint",sel:{},by:{},owned:{},bal:null,busy:false,arm:null,eq:{paint:"classic",trail:"classic"}};
 function wear(o){for(var t in CAT)CAT[t].put(o[t]);}
 function myLook(){if(NODB||!acct)return Promise.resolve();
-  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){var got={};(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&CAT[t].m[k])got[t]=k;});
+  return G3LOAD.wait(rpc("g3_looks",{ids:[acct.uid]}),5000).then(function(rows){var got={};(rows||[]).forEach(function(r){var t=SLOTT[r.slot],k=r.data&&r.data.k;if(t&&CAT[t].m[k])got[t]=k;});
     for(var t in CAT)SHOP.eq[t]=got[t]||"classic";if($("look").hidden)wear(SHOP.eq);},function(){});}
 function shopLoad(){
   if(NODB)return Promise.resolve();

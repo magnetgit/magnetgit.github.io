@@ -527,7 +527,7 @@ var BV=window.BV={
   UNI:UNI,BATS:BATS,SKY:SKY,WIND:WIND,SWD:SWD,cur:null,aim:null,frames:0,tick:null,onEvent:null,onLoad:null,clock:null,
   init:function(c){
     cv=c;
-    return import("three").then(function(m){T=m;return Promise.all([import(J3+"loaders/GLTFLoader.js"),import(J3+"utils/SkeletonUtils.js")]);}).then(function(a){
+    return import("three").then(function(m){T=m;G3LOAD.three(T);return Promise.all([import(J3+"loaders/GLTFLoader.js"),import(J3+"utils/SkeletonUtils.js")]);}).then(function(a){
       SK=a[1].clone;tmp=new T.Vector3();tmp2=new T.Vector3();cp=new T.Vector3(0,9,14);cl=new T.Vector3(0,3,-30);
       ren=null;var r=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=!SOFT;r.shadowMap.type=T.PCFSoftShadowMap;G3GPU.tune(r,T);
       scene=new T.Scene();scene.fog=new T.Fog(0xcfe2ec,150,620);cam=new T.PerspectiveCamera(40,1,.1,1200);

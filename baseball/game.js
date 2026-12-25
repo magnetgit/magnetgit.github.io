@@ -689,7 +689,7 @@ function fetchLooks(){
 }
 function myLookLoad(){
   if(NODB||!acct) return Promise.resolve();
-  return rpc("g3_looks",{ids:[acct.uid]}).then(function(rows){LK[acct.uid]={};rowsToLooks(rows);SHOP.eq=Object.assign({},BASEL,LK[acct.uid]);},function(){});
+  return G3LOAD.wait(rpc("g3_looks",{ids:[acct.uid]}),5000).then(function(rows){LK[acct.uid]={};rowsToLooks(rows);SHOP.eq=Object.assign({},BASEL,LK[acct.uid]);},function(){});
 }
 function shopLoad(){
   if(NODB) return Promise.resolve();
@@ -856,8 +856,7 @@ function fitPad(){if(!$("look").hidden)return;var pl=!$("play").hidden,low=inner
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});myLookLoad().then(function(){if($("look").hidden)myField();});$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 SND.play(GAME);sndLabel();
-V.onLoad=function(p){var e=$("ldg");if(e){e.hidden=p>=1;e.textContent="야구장을 준비하는 중 "+Math.round(p*100)+"%";}};
-V.init($("cv")).then(function(){fitPad();myField();$("ldg").hidden=true;paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+G3LOAD.wait(V.init($("cv"))).then(function(){fitPad();myField();paint();if(Q.has("look")&&!location.hash&&!G)N.account().then(function(){setTimeout(function(){if(!G&&$("look").hidden)lookOpen();},50);});},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitPad,50);});
 new MutationObserver(function(){fitPad();}).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},rt:function(){return R;},srv:function(){return sv;},me:me,aim:aim,cur:cur,main:mainBtn,swing:swing,runner:runner,ops:ops,act:act,reduce:reduce};
