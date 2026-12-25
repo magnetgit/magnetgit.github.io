@@ -529,7 +529,7 @@ var Mx,Pv,Qv,Sv,Up;
 /* 몸 가운데 높이(크게 그린 배율과 떠 있는 높이까지) */
 function mid(a){var l=a.m?a.m.lift:0;return a.o.position.y+((a.mx?a.b.position.y:0)+(a.h-l)*.5)*(a.sc||1);}
 /* 멀리서도 보이게 키운 배율, 꼬리 색, 맞은 자리 색 */
-var SZ={arrow:1.7,acorn:1.8,burr:1.5,shell:1.45,fw:1.6,puck:1.7,hook:1.7,cocoa:2.4,ball:1.7,ice:1.7,rock:1.25},
+var SZ={arrow:1.7,acorn:1.8,burr:1.5,shell:1.45,fw:1.6,puck:1.7,hook:1.7,cocoa:1.7,ball:1.7,ice:1.7,rock:1.25},
   TRL={arrow:"#ffd9a0",ball:"#bff4ff",ice:"#8ff6ff",acorn:"#e0a860",burr:"#b9c96a",puck:"#ffffff"},
   IMP={arrow:"#ffe2b0",acorn:"#d9a05c",burr:"#b9c96a",ball:"#dff6ff",ice:"#a8f0ff",puck:"#ffffff",hook:"#d8c68e"};
 /* ───── 무기와 몹이 닿는 모습 ─────
