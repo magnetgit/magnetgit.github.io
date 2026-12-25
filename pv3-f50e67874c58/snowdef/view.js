@@ -79,6 +79,7 @@ function fixMat(m){
   var a=Array.isArray(m.material)?m.material:[m.material];
   a.forEach(function(t){if(t.userData.sd)return;t.userData.sd=1;
     if(t.map)t.map.anisotropy=SOFT?1:4;
+    if(t.name==="pal"&&t.map){t.map.wrapS=t.map.wrapT=T.ClampToEdgeWrapping;t.map.minFilter=t.map.magFilter=T.NearestFilter;t.map.generateMipmaps=false;t.map.needsUpdate=true;}   /* 작은 색판: 가장자리 칸이 반대쪽 색과 섞여 얼룩지지 않게 */
     if(t.name==="eye_glow"&&t.emissive&&t.emissive.b>t.emissive.r){t.color.setRGB(0,0,0);t.emissive.setRGB(0,.62,1);t.emissiveIntensity=1;t.toneMapped=false;t.envMapIntensity=0;return;}   /* 눈빛은 하얗게 날아가지 않게 색 그대로 */
     if(t.emissiveMap)t.emissiveIntensity=Math.min(t.emissiveIntensity,.9);
     if(SOFT){t.metalness=0;}
