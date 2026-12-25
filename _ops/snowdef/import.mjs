@@ -15,13 +15,14 @@ const NAME=/^(mb|tw|eb|ob|pr|hr)_[a-z0-9_]+$/;
 /* 색판(pal) 재질이 둘째 좌표를 쓰는데 무기 점에는 둘째 좌표가 비어(0,1) 한 색이나 얼룩으로 보이는 파일(비버 기본): 그 점만 첫째 좌표의 색칸을 씀 */
 function palUV(doc){let c=0;for(const m of doc.getRoot().listMeshes())for(const p of m.listPrimitives()){const M=p.getMaterial(),t=M&&M.getName()==='pal'&&M.getBaseColorTextureInfo(),a=p.getAttribute('TEXCOORD_0'),b=p.getAttribute('TEXCOORD_1');if(!t||t.getTexCoord()!==1||!a||!b)continue;
   for(let i=0;i<b.getCount();i++){const v=b.getElement(i,[]);if(v[0]<.001&&v[1]>.999){b.setElement(i,a.getElement(i,[]));c++;}}}return c;}
-let warn=0;
+const AMMO=/^w_(ammo|ball|bolt|shard|round|harpoon|hook)/;let warn=0;
 for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   const n=f.slice(0,-4);if(!NAME.test(n)){console.log('이름이 규격과 달라 건너뜀:',f);warn++;continue;}
   if(TMP&&L.models[n]&&!L.models[n].tmp)continue;
   const doc=await io.read(path.join(src,f)),R=doc.getRoot(),W=[];
   if(palUV(doc))console.log(n,'무기 색 좌표를 되돌림');
   const jf=path.join(src,n+'.json'),J=fs.existsSync(jf)?JSON.parse(fs.readFileSync(jf)):{};
+  const MT=d=>d.getRoot().listMeshes().map(m=>[(m.getExtras().targetNames||[]).join(),Math.max(0,...m.listPrimitives().map(p=>p.listTargets().length))]).filter(x=>x[1]).map(x=>x.join(':')).sort().join('|'),MT0=MT(doc);
   const tri=()=>R.listMeshes().reduce((a,m)=>a+m.listPrimitives().reduce((b,p)=>b+(p.getIndices()?p.getIndices().getCount():p.getAttribute('POSITION').getCount())/3,0),0);
   const clips={};R.listAnimations().forEach(a=>{let d=0;a.listSamplers().forEach(s=>{d=Math.max(d,s.getInput().getMax([])[0]);});clips[a.getName()]=+d.toFixed(2);});
   need(n).forEach(c=>{if(!clips[c])W.push('동작 '+c+' 없음');});
@@ -41,8 +42,16 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   if(kb>(lo?600:/^(eb|ob|pr)_/.test(n)?900:2100))W.push('크기 '+kb+'KB');
   fs.writeFileSync(out+'/3d/'+n+'.glb',bin);
   const socks=R.listNodes().map(q=>q.getName()).filter(q=>/^sock_/.test(q)),old=L.models[n];
-  if(/^(tw|hr)_/.test(n)&&n!=='tw_log'&&!socks.includes('sock_muzzle'))W.push('sock_muzzle 없음');
-  if(J.eye){const N=R.listNodes().map(q=>q.getName().replace(/[.]/g,''));if(!N.includes('eyeL')||!N.includes('eyeR'))W.push('eye 값은 있는데 eyeL·eyeR 뼈 없음');}
+  if(/^(tw|hr)_/.test(n)&&n!=='tw_log'&&!socks.includes('sock_muzzle')&&!R.listNodes().some(q=>q.getName()==='w_muzzle'))W.push('sock_muzzle 없음');
+  if(MT(await io.readBinary(bin))!==MT0)W.push('표정 모양이 빠졌거나 이름이 바뀜');
+  if(J.eye){const N=R.listNodes().map(q=>q.getName()),b=J.eye.bones||['eye.L','eye.R'],z=x=>x.replace(/[.\s]/g,'');b.forEach(x=>{if(!N.some(y=>z(y)===z(x)))W.push('안구 뼈 '+x+' 없음');});
+    const T_=R.listMeshes().flatMap(m=>m.getExtras().targetNames||[]);if(!T_.some(x=>/^blink(_?[LR])?$/.test(x)))W.push('blink 표정 없음');}
+  /* 무기 안의 탄(w_ammo·w_ball·w_bolt …)이 사라지는 순간(크기가 0 에 가까워짐)과 게임 탄이 나가는 순간(json 의 hit)이 같아야 함. hit 가 없으면 사라지는 순간을 씀 */
+  for(const a of R.listAnimations())if(/^(attack2?|cast|fire)$/.test(a.getName()))for(const c of a.listChannels()){const q=c.getTargetNode().getName();if(!AMMO.test(q)||c.getTargetPath()!=='scale')continue;
+    const I=c.getSampler().getInput(),O=c.getSampler().getOutput(),t=[];for(let i=1;i<I.getCount();i++){const p=Math.max(...O.getElement(i-1,[])),s=Math.max(...O.getElement(i,[]));if(p>.3&&s<=.3)t.push(+I.getElement(i,[])[0].toFixed(3));}
+    const k=a.getName(),h=[].concat((J.hit||{})[k]??[]);if(!t.length){W.push(k+' 에서 '+q+' 이 사라지지 않음');continue;}
+    if(!h.length){J.hit={...J.hit,[k]:t.length>1?t:t[0]};console.log(n,k,'hit 를',q,'이 사라지는 순간으로:',t.join(' '));}
+    else if(h.length===1&&!t.some(x=>Math.abs(x-h[0])<=.05))W.push(k+' hit '+h[0]+' ≠ '+q+' 사라짐 '+t.join(' '));}
   const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall','eye'])if(J[k]!=null)e[k]=J[k];else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
   if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
