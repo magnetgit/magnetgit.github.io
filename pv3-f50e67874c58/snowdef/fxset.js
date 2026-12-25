@@ -48,13 +48,15 @@ window.SDFXS=function(T,FX,h){
     hit:function(s,x,y,z,dx,dz){flip("ice",x-dx*.7,y+.1,z-dz*.7,1.9,.36,c({},ICE));flip("spray",x+dx*.9,y+.1,z+dz*.9,1.8,.34,c({d:[dx,.12,dz],w:.02},ICE));chips(7,x,y,z,dx,dz,5,2.4,.09,.7,ICE);mark("crack",x+dx*.8,z+dz*.8,2,R()*6.28,2.8,{w:.08,c:"#eafaff",s:"#5f9df0"});}};
   /* 다람쥐: 1초에 네 발이 넘으므로 조각 위주. 세 발에 한 번만 작은 터짐 */
   var nq=0;
+  /* 총구 연기: 앞으로 짧게 뿜고 위로 풀리는 또렷한 뭉치. 밝게 번쩍이지 않음 */
+  function smoke(x,y,z,d,k){flip("spray",x+d[0]*.2*k,y+d[1]*.2*k,z+d[2]*.2*k,.85*k,.18,{d:d,a:.9});flip("puff",x+d[0]*.12,y+.08,z+d[2]*.12,.62*k,.36,{vx:d[0]*.7,vy:.7,vz:d[2]*.7,gs:.9,a:.9});}
   A.squ={
-    shot:function(s,d,x,y,z){puff(x+d[0]*.2,y,z+d[2]*.2,d[0]*1.2,.3,d[2]*1.2,.2,.35,.22,"#fff0d8",.6);var a=who(s.id),q=a&&a.sk&&a.sk.w_drum;if(q)q.getWorldPosition(v3);else v3.set(x-d[0]*.3,y,z-d[2]*.3);chip(v3.x-d[2]*.12,v3.y+.1,v3.z+d[0]*.12,-d[2]*2+rnd(.8),2+R(),d[0]*2+rnd(.8),.06,.55,SHELL[0],SHELL[1]);},
+    shot:function(s,d,x,y,z){smoke(x,y,z,d,.95);var a=who(s.id),q=a&&a.sk&&a.sk.w_drum;if(q)q.getWorldPosition(v3);else v3.set(x-d[0]*.3,y,z-d[2]*.3);chip(v3.x-d[2]*.12,v3.y+.1,v3.z+d[0]*.12,-d[2]*2+rnd(.8),2+R(),d[0]*2+rnd(.8),.06,.55,SHELL[0],SHELL[1]);},
     w:.13,L:1.1,p:["#f0c890","#a86a38"],dust:0,
     hit:function(s,x,y,z,dx,dz){chips(2,x,y,z,-dx,-dz,2,2.2,.05,.45,SHELL);if(++nq%3===0&&!busy())flip("burst",x,y,z,.7,.24,c({},["#fff3de","#c79a62"]));}};
   A.squa=A.squ;
   A.squb={
-    shot:function(s,d,x,y,z){puff(x,y,z,d[0],.4,d[2],.26,.5,.3,"#eef0c8",.6);},w:.24,L:1.6,p:["#e2e8a6","#77833c"],dust:0,hit:function(){}};
+    shot:function(s,d,x,y,z){smoke(x,y,z,d,1.35);},w:.24,L:1.6,p:["#e2e8a6","#77833c"],dust:0,hit:function(){}};
   A.beav={
     shot:function(s,d,x,y,z){flip("ring",x+d[0]*.3,y+d[1]*.3,z+d[2]*.3,1.4,.3);flip("spray",x+d[0]*.9,y+d[1]*.9,z+d[2]*.9,1.9,.34,{d:d});flip("puff",x,y+.2,z,1.3,.6,{vx:d[0]*1.4,vy:1,vz:d[2]*1.4,a:.8,w:.05});},
     w:.75,L:2.6,p:["#ffffff","#8fb4ff"],dust:24};
