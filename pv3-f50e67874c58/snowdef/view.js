@@ -109,7 +109,7 @@ Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)thi
 Actor.prototype.stand=function(n){this.clear();this.b=standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
-  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;});
+  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;});
   var w=this.base||"idle";this.base="";this.loop(w);
 };
 Actor.prototype.act=function(c){var a=this.ac[c];if(!a){var k=this.m.clips[c];if(!k)return null;a=this.ac[c]=this.mx.clipAction(k);}return a;};

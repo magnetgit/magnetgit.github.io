@@ -352,10 +352,10 @@ function fire(S,t,s,L,asm,dmgm){
     if(s.ao)later(S,wd+fl,mk({x:m.x,z:m.z,ao:s.AO,gt:s.gt,fx:"net",gnd:0,air:1,stn:0}));else later(S,wd+fl,mk({id:m.id,gt:m.fly?s.gt:0,reel:s.reel,d:m.fly?D:D*.4}));
     if(s.ao&&S.ph==="off"){var tb=L.filter(function(q){return q.b&&q.hp>0&&BK[q.k].iv&&gap(t,q)<s.R;})[0];if(tb)tb.stn=Math.max(tb.stn||0,2);}
     E({e:"shot",id:t.id,k:"hook"+s.v,to:m.id,x:m.x,z:m.z,w:wd,fl:fl});return;}
-  T.forEach(function(q,i){fl=Math.min(.4,dist(t,q)*.03);E({e:"shot",id:t.id,k:t.k+s.v,to:q.id,x:q.x,z:q.z,w:wd+i*.08,fl:fl,h2:i});
+  T.forEach(function(q,i){fl=Math.min(.4,dist(t,q)*.03);E({e:"shot",id:t.id,k:t.k+s.v,to:q.id,x:q.x,z:q.z,w:wd+i*.17,fl:fl,h2:i});
     if(s.pierce)later(S,wd+fl,mk({id:q.id,pierce:1,x0:t.x,z0:t.z,x:q.x,z:q.z,R:s.R}));
     else if(s.ao)later(S,wd+fl,mk({x:q.x,z:q.z,ao:s.AO,fx:"burr"}));
-    else later(S,wd+fl+i*.08,mk({id:q.id}));});
+    else later(S,wd+fl+i*.17,mk({id:q.id}));});
 }
 function aura(S,t,s){
   if(s.shout){t.sh-=DT;if(t.sh<=0){t.sh=s.shout;t.on=3;E({e:"atk",id:t.id,k:"alp",v:"a",w:.2});E({e:"pulse",x:t.x,z:t.z,r:s.R,cheer:1,w:.2});}if(t.on>0)t.on-=DT;}
