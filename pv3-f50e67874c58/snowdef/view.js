@@ -17,7 +17,7 @@ function mulb(s){return function(){s=(s*16807)%2147483647;return (s-1)/214748364
 function load(prog){
   if(ready)return ready;
   prog=prog||function(){};
-  ready=Promise.all([import("three"),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js"),import("three/addons/libs/meshopt_decoder.module.js"),
+  ready=Promise.all([import("three").then(function(m){if(window.G3LOAD)G3LOAD.three(m);return m;}),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js"),import("three/addons/libs/meshopt_decoder.module.js"),
     fetch(B+"3d/list.json"+AV).then(function(r){return r.json();}).catch(function(){return LIST;})]).then(function(a){
     T=a[0];GLTF=new a[1].GLTFLoader();SKU=a[2];GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
     tmp=new T.Vector3();tmp2=new T.Vector3();tmpQ=new T.Quaternion();
@@ -103,6 +103,8 @@ function baked(b){b.updateMatrixWorld(true);var inv=b.matrixWorld.clone().invert
 var CT={},TL_=null;
 function cutTex(n){if(CT[n])return CT[n];TL_=TL_||new T.TextureLoader();var t=CT[n]=TL_.load(B+"cut/"+n+".webp"+AV,function(){t.userData.a=t.image.width/t.image.height;(t.userData.cb||[]).forEach(function(f){f();});t.userData.cb=null;});t.colorSpace=T.SRGBColorSpace;t.userData={a:0,cb:[]};return t;}
 var TILT=-36*D2R;
+function blank(){var g=new T.Group(),m=new T.Mesh(BG_||(BG_=new T.BufferGeometry()),new T.MeshBasicMaterial());m.visible=false;g.add(m);g.userData.pl=m;return g;}
+var BG_=null;
 function standee(n,h){
   var g=new T.Group(),t=cutTex(n),m=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.5,0),new T.MeshBasicMaterial({map:t,alphaTest:.4,transparent:false,toneMapped:false,side:T.DoubleSide}));
   function sz(){m.scale.set(h*t.userData.a,h,1);}if(t.userData.a)sz();else t.userData.cb.push(sz);
@@ -121,11 +123,12 @@ Actor.prototype.set=function(n){
   var s=this,lo=n+"_lo",use=SOFT&&has(n+"_xs")?n:has(lo)&&(SOFT||MOB||s.many)?lo:n;s.want=use;
   if(has(use)&&!(MD[use]&&MD[use].none)){
     var m=MD[use];if(m&&m.g){s.build(m);return;}
-    s.stand(n);model(use).then(function(m){if(m&&s.want===use&&!s.dead)s.build(m);else if(!m)s.stand(n);});
+    s.stand(n,true);model(use).then(function(m){if(m&&s.want===use&&!s.dead)s.build(m);else if(!m)s.stand(n);});
   }else s.stand(n);
 };
 Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)this.mx.stopAllAction();this.b=null;this.mx=null;}};
-Actor.prototype.stand=function(n){this.clear();this.b=standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
+/* 모델이 오기 전에는 비워 둠(옛 그림이 먼저 보이지 않게). 모델이 없거나 못 받았을 때만 오린 그림 */
+Actor.prototype.stand=function(n,wait){this.clear();this.b=wait?blank():standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
   this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;});
@@ -700,8 +703,8 @@ function heroLoad(an,wp){
 var PAL={fox:{coat:0xf4efe6,pants:0x2f3a55,gear:0xffb24a,trim:0xffffff},bear:{coat:0x2f7f6f,pants:0x4a3a33,gear:0xff8a3c,trim:0xfff3df},rabbit:{coat:0xe88fa5,pants:0x46558c,gear:0xffffff,trim:0xffe27a},panda:{coat:0xf0b429,pants:0x30343f,gear:0xd9483b,trim:0xffffff},leopard:{coat:0x7a5cc4,pants:0x2b2f45,gear:0x8ff6ff,trim:0xffe27a},husky:{coat:0x2e6fd0,pants:0x39414f,gear:0xff8a3c,trim:0xffffff}};
 function heroBuild(an,wp){
   var h=heroA=heroA||{o:new T.Group(),h:1.6,ry:Math.PI,id:"hero"};if(!h.o.parent){sc.add(h.o);h.bl=blob(1.3);h.o.add(h.bl);h.o.scale.setScalar(1.5);}
-  var key=an+(wp&&has("hr_"+an+"_"+wp)?"_"+wp:"");if(h.an===key)return;h.an=key;heroLoad(an,wp).then(function(d){if(h.an!==key)return;if(h.b)h.o.remove(h.b);h.b=SKU.clone(d.g);if(d.s)h.b.scale.multiplyScalar(d.s);h.wg=null;h.o.add(h.b);h.d=d;h.h=d.h;h.mx=new T.AnimationMixer(h.b);h.ac={};h.cur=null;h.sp=null;h.base="";h.wp="";h.one=0;
-    h.mo=[];h.b.traverse(function(m){if(m.morphTargetDictionary)h.mo.push(m);});}).catch(function(e){console.warn("주인공",e&&e.message);});
+  var key=an+(wp&&has("hr_"+an+"_"+wp)?"_"+wp:"");if(h.an===key)return;h.an=key;heroLoad(an,wp).then(function(d){if(h.an!==key)return;h.dk=key;if(h.b)h.o.remove(h.b);h.b=SKU.clone(d.g);if(d.s)h.b.scale.multiplyScalar(d.s);h.wg=null;h.o.add(h.b);h.d=d;h.h=d.h;h.mx=new T.AnimationMixer(h.b);h.ac={};h.cur=null;h.sp=null;h.base="";h.wp="";h.one=0;
+    h.mo=[];h.b.traverse(function(m){if(m.morphTargetDictionary)h.mo.push(m);});}).catch(function(e){h.dk=h.an;console.warn("주인공",e&&e.message);});
 }
 function heroWeapon(w){var h=heroA;if(!h.d||h.wp===w)return;h.wp=w;h.base="";if(h.d.full){h.wg=h.b.getObjectByName("sock_muzzle")||null;return;}h.b.traverse(function(o){if(o.name==="__w")h._r=o;});if(h._r&&h._r.parent)h._r.parent.remove(h._r);h._r=null;
   var m=MD["pr_w_"+w],b=h.b.getObjectByName(h.d.so.bone);if(!m||!m.g||!b)return;var g=new T.Group();g.name="__w";g.position.fromArray(h.d.so.pos);g.quaternion.fromArray(h.d.so.quat);g.scale.setScalar(h.d.so.scale||1);g.add(SKU.clone(m.g));b.add(g);h.wg=g;}
@@ -861,6 +864,10 @@ function proj(x,y,z){tmp.set(x,y,z).project(cam);return {x:(tmp.x+1)*W/2,y:(1-tm
 
 /* ───────── 매 장 ───────── */
 var last=0,frameCb=null,snow=[];
+/* 이 이름을 그릴 때 실제로 쓰는 파일들(Actor.set 과 같은 규칙. 몹은 많이 나오면 _lo 도 씀) */
+function real(n){var lo=n+"_lo";if(SOFT&&has(n+"_xs")||!has(lo))return [n];return SOFT||MOB?[lo]:/^mb_/.test(n)?[n,lo]:[n];}
+/* 목록의 모델과 주인공이 모두 왔나: {n:온 것, all:모두}. 안 온 것은 받기 시작함 */
+function need(L){var n=0,all=1;L.forEach(function(k){if(has(k))real(k).forEach(function(u){all++;model(u);if(MD[u].g||MD[u].none)n++;});});if(heroA&&heroA.d&&heroA.dk===heroA.an)n++;return {n:n,all:all};}
 function loop(now){
   requestAnimationFrame(loop);if(document.hidden||V.pauseDraw)return;if(!GPU.go(now))return;
   if(SOFT)ease(now-last);
@@ -883,7 +890,7 @@ function draw(dt){
 function reset(){clearAll();LASTPH="";gateReset();offKey="";}
 
 window.SV=Object.assign(V,{load:load,dbg:function(){return {ren:ren,sc:sc,cam:cam};},set:function(m){mode=m;view(m);},frame:function(f){frameCb=f;},mark:mark,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
-  hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},preload:function(L){L.forEach(function(n){if(has(n)){var u=has(n+"_lo")&&(SOFT||MOB)?n+"_lo":n;model(u);if(has(n+"_break"))model(n+"_break");}});},
+  hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an){["ball","sling","glaive","blaster","staff"].forEach(function(w){if(has("hr_"+an+"_"+w))model("hr_"+an+"_"+w);});},preload:function(L){L.forEach(function(n){if(has(n)){real(n).forEach(model);if(has(n+"_break"))model(n+"_break");}});},
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */
 Object.defineProperty(V,"heroA",{get:function(){return heroA;}});

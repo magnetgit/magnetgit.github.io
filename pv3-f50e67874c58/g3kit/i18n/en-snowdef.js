@@ -247,6 +247,8 @@ G3I18N.add({
 "아무 곳이나 누르면 이어서 해요":"Tap anywhere to continue",
 "주인공":"Hero",
 "겉모습만 바뀌고 능력은 모두 같아요":"Looks only. All abilities are the same",
+"적이 오는 길을 살피는 중…":"Scouting the enemy's path…",
+"얼음 성채로 가는 중…":"Marching to the ice citadel…",
 "눈길을 다지는 중…":"Packing down the snow…",
 "단일 저격":"Single target",
 "빠른 연사":"Rapid fire",

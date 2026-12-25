@@ -97,13 +97,19 @@ var dirty=true;
 function frame(dt){
   if(!S)return null;
   var d=0;
-  if(!paused&&!stopHidden){d=dt*(S.ph==="def"||S.ph==="off"?speed:1);
+  gateUp();
+  if(!paused&&!stopHidden&&!gt){d=dt*(S.ph==="def"||S.ph==="off"?speed:1);
     if(S.ph==="def"||S.ph==="off"){acc=Math.min(.5,acc+d);var p=S.ph;while(acc>=SD.DT){acc-=SD.DT;SD.step(S);if(S.ph!==p)break;}}}
   var ev=SD.take();if(ev.length)heard(ev);
   if(room)hud(dt);
   return {S:S,dt:d,ev:ev};
 }
 var stopHidden=false;
+/* 이번 장면에 나올 모델이 다 올 때까지 시간을 멈추고 가림(오린 그림이나 빈자리가 먼저 보이지 않게). 20초가 지나면 그냥 시작 */
+var gt=null;
+function gate(L,t){L=L.filter(function(x,i){return L.indexOf(x)===i;});var q=SV.need(L);gt=q.n<q.all?{L:L,t0:Date.now()}:null;if(gt)$("wait").querySelector("p").textContent=t;gateUp();}
+function gateUp(){var w=$("wait");if(gt&&room){var q=SV.need(gt.L);if(q.n>=q.all||Date.now()-gt.t0>20000)gt=null;else w.querySelector("s").style.width=Math.round(8+92*q.n/q.all)+"%";}else gt=null;if(w.hidden!==!gt)w.hidden=!gt;}
+function twN(k){var v=(S.up[k]||{}).v;return "tw_"+k+(v?"_"+v:"");}
 /* 소리: 파일이 온 캐릭터는 그 소리, 없으면 만든 소리 */
 var SHK={peng:"sdarrow",squ:"sdshot",beav:"sdboom",racc:"sddrum",ott:"sdhook",alp:"sddrum",wal:"sdhit",deer:"sdsteam"};
 function heard(ev){
@@ -146,12 +152,13 @@ function phase(){
   ui.card=ui.tw=ui.bld=null;ui.iopen=false;document.body.classList.remove("sdintel","sdinfo");ui.sk=-1;acc=0;$("info").hidden=true;clearMarks();spawnLabels();
   var B=document.body.classList;B.toggle("sdplace",ph==="place");B.toggle("sdplan",ph==="plan");B.toggle("sdoff",ph==="off");
   $("hC").classList.toggle("atk",ph==="plan"||ph==="off");
-  if(ph==="place"){SV.set("place");preload();
+  var mobs=SD.waveOf(S.seed,S.w).sum.map(function(x){return "mb_"+x.k;}),tws=S.T.map(function(t){return twN(t.k);}),ebs=function(){return S.off?S.off.B.map(function(b){return "eb_"+b.k;}).concat(S.off.B.some(function(b){return b.k==="nest";})?["mb_imp","mb_owl"]:[]):[];};
+  if(ph==="place"){SV.set("place");gate(SD.TL.map(twN).concat(tws),"눈길을 다지는 중…");preload();SV.heroPre(S.h.an);
     if(from==="off")ban((S.w-1)+"웨이브 돌파!","번 돈 "+SU.n(S.last&&S.last.earn||0),"산장이 조금 고쳐졌어요. 타워는 다시 세우고, 강화는 그대로예요.",0,3600);
     else if(from==="")ban(S.w+"웨이브","고갯길을 지킬 타워를 세워요","",0,2000);SND.play("sdcalm");}
-  else if(ph==="def"){SV.set("def");SV.mark.dest=1;ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");SND.play("sdwar");}
-  else if(ph==="plan"){SV.set("plan");preload();ui.g=0;ban("방어 성공!","번 돈 "+SU.n(S.last&&S.last.earn||0),"이제 얼음 성채를 칠 차례예요",0,3000);SND.play("sdcalm");}
-  else if(ph==="off"){SV.set("off");ban("공격 시작!","건물을 모두 부숴요","",1,1700);SS.play("sdhorn");SND.play("sdoff");}
+  else if(ph==="def"){SV.set("def");gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");SND.play("sdwar");}
+  else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),"얼음 성채로 가는 중…");preload();ui.g=0;ban("방어 성공!","번 돈 "+SU.n(S.last&&S.last.earn||0),"이제 얼음 성채를 칠 차례예요",0,3000);SND.play("sdcalm");}
+  else if(ph==="off"){SV.set("off");gate(ebs().concat(tws),"얼음 성채로 가는 중…");ban("공격 시작!","건물을 모두 부숴요","",1,1700);SS.play("sdhorn");SND.play("sdoff");}
   else if(ph==="over"){finish();}
   if(host){save();push();}
   if(ph==="plan"||ph==="place")SV.cam.d=SV.cam.td;
@@ -526,11 +533,10 @@ $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+
 window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";syncBest();if(ready)myLookLoad();});
 sndLabel();show("home");paintHome();
-SV.load(function(f){$("load").querySelector("s").style.width=Math.round(8+f*92)+"%";}).then(function(){
+(window.G3LOAD?G3LOAD.wait(SV.load()):SV.load()).then(function(){
   ready=true;SV.setLook(SHOP.eq);myLookLoad();SV.frame(frame);menuScene();var L=SV.list();SS.files(L&&L.sfx||{});SND.play("sdcalm");
-  $("load").classList.add("off");setTimeout(function(){$("load").hidden=true;},700);
   var h=location.hash.replace("#","");
   if(h.length===5&&(!NODB||N.MODE==="bc")){if(window.G3PVLOCK)window.addEventListener("g3pvopen",function(){if(!room)joinRoom(h);});else joinRoom(h);}else startWatch();
-},function(e){console.error(e);$("load").classList.add("off");say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+},function(e){console.error(e);if(window.G3LOAD)G3LOAD.stop();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 if(DBG)window.__sd={S:function(){return S;},G:function(){return G;},room:function(){return room;},act:A,ui:ui,begin:begin,run:function(s){S=s;resetUI();SV.reset();},leave:leave,paint:function(){dirty=true;hudT=0;},forge:forgeOpen};
 })();
