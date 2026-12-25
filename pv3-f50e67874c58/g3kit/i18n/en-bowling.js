@@ -93,5 +93,8 @@ G3I18N.add({
 "오늘 최고 {0}/{1} · 기록 갱신 · {2}번 도전. 내일 새 문제가 나옵니다.":"Today's best {0}/{1} · new best · {2} tries. A new challenge comes tomorrow.",
 "다시 하기":"Try again",
 "오늘의 문제는 날마다 바뀌고 모두에게 같습니다. 오늘 최고 {0}/5 ({1}번 도전)":"The daily challenge changes every day and is the same for everyone. Today's best {0}/5 ({1} tries)",
-"오늘의 문제는 날마다 바뀌고 모두에게 같습니다. 오늘은 아직 도전하지 않았습니다.":"The daily challenge changes every day and is the same for everyone. You have not tried it yet today."
+"오늘의 문제는 날마다 바뀌고 모두에게 같습니다. 오늘은 아직 도전하지 않았습니다.":"The daily challenge changes every day and is the same for everyone. You have not tried it yet today.",
+"포포가 레인을 닦는 중… {0}%{1}":"Popo is polishing the lane… {0}%{1}",
+"포포가 레인을 닦는 중…":"Popo is polishing the lane…",
+"· 약 {0}초 남음":"· about {0}s left"
 });

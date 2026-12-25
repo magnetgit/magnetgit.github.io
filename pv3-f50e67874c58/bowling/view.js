@@ -276,18 +276,25 @@ var FT={},A="../assets/bowling/";
    가볍게: 빛 계산 없이 구운 밝기만 씀. 레인에 비치는 모습은 뒤집은 사본 한 벌(그래픽 가속이 꺼진 기기에서는 끔) ── */
 var RV="?v=4",curtG=null,cA=0,cV=0,cZ=0,cP=0,envOld=[],lanes=[],signMesh=null,amb=null,room=null,mir=null,mirPins=[],mirBall=null,mirMats=[],pinMatM=null,ballMatM=null,clipP=null;
 var GLOW={ledv:"#8a66ff",ledp:"#ff5c96",ledb:"#58b4ff",lamp:"#fff0d2",pinlamp:"#fff8ea"};
+/* 새 볼링장 받기. BV.load 로 진행(0~1)과 끝남을 알림: 받는 도구 12%, 빛 그림 10장 38%, 모델 50% */
 function loadRoom(){
+  var LD=BV.load;
   if(/[?&]noroom/.test(location.search)) return;
+  LD.busy=true;LD.p=0;
+  var fin=false,tex=0,glb=0,tool=0;
+  function prog(){if(fin)return;LD.p=Math.min(.99,tool*.12+tex/10*.38+glb*.5);if(LD.onProg)try{LD.onProg(LD.p);}catch(e){}}
+  function done(ok){if(fin)return;fin=true;LD.busy=false;LD.ok=ok;LD.p=1;if(LD.onDone)try{LD.onDone(ok);}catch(e){}}
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
   Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+    tool=1;prog();
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
     var tl=new T.TextureLoader(),LM={},names=["hall","pit","floor","gutter","caps","mask","returns","lounge","curt"],left=names.length+2,gltf=null;
-    function one(){if(--left===0&&gltf)roomReady(gltf,LM);}
-    function fail(){left=-99;}
-    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;one();},undefined,fail);});
-    tl.load(A+"room/lm_lane.webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;one();},undefined,fail);
-    gl.load(A+"room/alley.glb"+RV,function(g){gltf=g;one();},undefined,fail);
-  },function(){});
+    function one(){if(--left===0&&gltf){try{roomReady(gltf,LM);done(true);}catch(e){done(false);}}}
+    function fail(){left=-99;done(false);}
+    names.forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.channel=1;LM[n]=t;tex++;prog();one();},undefined,fail);});
+    tl.load(A+"room/lm_lane.webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;LM.lane=t;tex++;prog();one();},undefined,fail);
+    gl.load(A+"room/alley.glb"+RV,function(g){gltf=g;glb=1;prog();one();},function(e){if(e&&e.total>0){glb=Math.min(.95,e.loaded/e.total);prog();}},fail);
+  },function(){done(false);});
 }
 function roomReady(g,LM){
   var K=2*Math.PI*1.15,byName={},cache={};
@@ -613,7 +620,7 @@ function frame(now){
   if(dirty&&G3GPU.go(now)){dirty=false;if(window.G3BALLFX)G3BALLFX.time(now);render();BV.frames++;}
 }
 var BV={
-  frames:0,inset:false,slowmo:false,onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
+  frames:0,inset:false,slowmo:false,load:{busy:false,p:0,ok:false,onProg:null,onDone:null},onEvent:null,BALLS:BALLS,LANES:LANES,PINS:PINS,FXS:FXS,
   init:function(el){
     cv=el;P=window.BPHYS;
     return Promise.all([import("three"),P.load()]).then(function(r){
