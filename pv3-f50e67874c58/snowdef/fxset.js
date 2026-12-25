@@ -28,11 +28,11 @@ window.SDFXS=function(T,FX,h){
     for(i=-1;i<2;i+=2)flip("puff",x-d[2]*.3*i+d[0]*.5,y+.05,z+d[0]*.3*i+d[2]*.5,.78*m,.46*l,{vx:-d[2]*1.3*i+d[0]*1.9,vz:d[0]*1.3*i+d[2]*1.9,vy:.5*(1-f),a:.8});}
   var A={}; /* 무기별 */
   A.h_sling={
-    shot:function(s,d,x,y,z){flip("ring",x+d[0]*.35,y+d[1]*.35,z+d[2]*.35,.85,.24,{a:.9});flip("spray",x+d[0]*.65,y+d[1]*.65,z+d[2]*.65,1.05,.28,{d:d});chips(4,x,y,z,d[0],d[2],3,1.6,.06,.5,SNOW);},
+    shot:function(s,d,x,y,z){flip("ring",x+d[0]*1,y+d[1]*1,z+d[2]*1,.5,.2,{a:.75});flip("spray",x+d[0]*1.15,y+d[1]*1.15,z+d[2]*1.15,.75,.24,{d:d});chips(4,x+d[0]*.9,y+d[1]*.9,z+d[2]*.9,d[0],d[2],3.6,1.2,.04,.4,SNOW);},
     w:.42,L:2.6,p:["#ffffff","#8fb4ff"],dust:15,
     hit:function(s,x,y,z,dx,dz){flip("burst",x,y,z,1.75,.38);flip("spray",x+dx*.8,y+.25,z+dz*.8,1.6,.36,{d:[dx*.92,.38,dz*.92],w:.03});if(!busy())flip("puff",x+dx*.4,y-.1,z+dz*.4,1.15,.5,{w:.14,vy:.5,vx:dx*.9,vz:dz*.9,a:.75});chips(10,x,y,z,dx,dz,4,3,.09,.75,SNOW,ICE);mark("splat",x+dx*.6,z+dz*.6,1.7+R()*.5,R()*6.28,3.2,{w:.12});}};
   A.h_ball={
-    shot:function(s,d,x,y,z){flip("spray",x+d[0]*.5,y+d[1]*.5,z+d[2]*.5,1.1,.28,{d:d});chips(4,x,y,z,d[0],d[2],3,1.4,.05,.45,RUNE);},
+    shot:function(s,d,x,y,z){flip("spray",x+d[0]*.5,y+d[1]*.5,z+d[2]*.5,.85,.26,{d:d});chips(4,x,y,z,d[0],d[2],3,1.4,.05,.45,RUNE);},
     w:.5,L:2,p:["#ffffff","#5cc6d4"],dust:22,dc:RUNE,
     hit:function(s,x,y,z,dx,dz){flip("burst",x,y,z,2,.42);flip("ring",x,y,z,2.1,.42,c({w:.06,a:.85},RUNE));flip("spray",x+dx*.7,y+.2,z+dz*.7,1.5,.36,{d:[dx*.92,.38,dz*.92],w:.03});chips(10,x,y,z,dx,dz,4,3.2,.09,.8,SNOW,RUNE);mark("rune",x+dx*.3,z+dz*.3,3,R()*6.28,2.6,{w:.1,c:"#e6fffb",s:"#4cc3d0"});}};
   A.h_blaster={
