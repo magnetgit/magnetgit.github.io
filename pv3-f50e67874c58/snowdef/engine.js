@@ -67,10 +67,10 @@ var MK={
 var ORDER=["imp","hare","owl","golem","ram","spirit","gnome","yeti"];
 /* ───── 상대 건물 표. r 칸 ───── */
 var BK={
- spire:{n:"고드름 첨탑",hp:260,r:6,iv:2.4,d:34,ht:.3,h:4.2,rad:1,job:"멀리서 하나를 세게 저격해요",ans:"얼음 방패를 앞세우거나 저격수·박격포로"},
- cata:{n:"눈사태 투석대",hp:320,r:6,min:2,iv:3.6,d:24,ao:1.6,ht:.4,h:3,rad:1.3,job:"느린 광역 포격. 가까운 곳은 못 쏴요",ans:"바짝 붙어서 부숴요"},
+ spire:{n:"고드름 첨탑",hp:260,r:6,iv:2.4,d:34,ht:.5,h:4.2,rad:1,job:"멀리서 하나를 세게 저격해요",ans:"얼음 방패를 앞세우거나 저격수·박격포로"},
+ cata:{n:"눈사태 투석대",hp:320,r:6,min:2,iv:3.6,d:24,ao:1.6,ht:.58,h:3,rad:1.3,job:"느린 광역 포격. 가까운 곳은 못 쏴요",ans:"바짝 붙어서 부숴요"},
  beacon:{n:"한기 등대",hp:260,r:3,iv:1,d:0,h:3.8,rad:1.2,sl:.4,rep:.018,job:"둘레를 느리게 하고 가까운 탑을 천천히 고쳐요",ans:"먼저 부숴야 해요"},
- bolt:{n:"서리 번개탑",hp:240,r:4,iv:1.7,d:15,chain:4,ht:.25,h:4,rad:1,job:"여럿에게 튀는 번개",ans:"뭉치지 않게 조를 나눠요"},
+ bolt:{n:"서리 번개탑",hp:240,r:4,iv:1.7,d:15,chain:4,ht:.6,h:4,rad:1,job:"여럿에게 튀는 번개",ans:"뭉치지 않게 조를 나눠요"},
  nest:{n:"수정 둥지",hp:300,r:0,iv:7,d:0,h:2.8,rad:1.4,job:"지상 수비병과 나는 수비병을 계속 내보내요",ans:"먼저 부숴야 해요"},
  wall:{n:"빙벽 관문",hp:420,r:0,iv:0,d:0,h:3,rad:1.2,ar:4,job:"길을 막는 단단한 벽",ans:"순록이 녹이고 슬랩샷이 부숴요"},
  citadel:{n:"얼음 성채",hp:900,r:0,iv:0,d:0,h:9,rad:3.4,ar:2,job:"마지막 목표",ans:"비버가 건물에 강해요"}
@@ -352,10 +352,10 @@ function fire(S,t,s,L,asm,dmgm){
     if(s.ao)later(S,wd+fl,mk({x:m.x,z:m.z,ao:s.AO,gt:s.gt,fx:"net",gnd:0,air:1,stn:0}));else later(S,wd+fl,mk({id:m.id,gt:m.fly?s.gt:0,reel:s.reel,d:m.fly?D:D*.4}));
     if(s.ao&&S.ph==="off"){var tb=L.filter(function(q){return q.b&&q.hp>0&&BK[q.k].iv&&gap(t,q)<s.R;})[0];if(tb)tb.stn=Math.max(tb.stn||0,2);}
     E({e:"shot",id:t.id,k:"hook"+s.v,to:m.id,x:m.x,z:m.z,w:wd,fl:fl});return;}
-  T.forEach(function(q,i){fl=Math.min(.4,dist(t,q)*.03);E({e:"shot",id:t.id,k:t.k+s.v,to:q.id,x:q.x,z:q.z,w:wd+i*.08,fl:fl,h2:i});
+  T.forEach(function(q,i){fl=Math.min(.4,dist(t,q)*.03);E({e:"shot",id:t.id,k:t.k+s.v,to:q.id,x:q.x,z:q.z,w:wd+i*.17,fl:fl,h2:i});
     if(s.pierce)later(S,wd+fl,mk({id:q.id,pierce:1,x0:t.x,z0:t.z,x:q.x,z:q.z,R:s.R}));
     else if(s.ao)later(S,wd+fl,mk({x:q.x,z:q.z,ao:s.AO,fx:"burr"}));
-    else later(S,wd+fl+i*.08,mk({id:q.id}));});
+    else later(S,wd+fl+i*.17,mk({id:q.id}));});
 }
 function aura(S,t,s){
   if(s.shout){t.sh-=DT;if(t.sh<=0){t.sh=s.shout;t.on=3;E({e:"atk",id:t.id,k:"alp",v:"a",w:.2});E({e:"pulse",x:t.x,z:t.z,r:s.R,cheer:1,w:.2});}if(t.on>0)t.on-=DT;}
