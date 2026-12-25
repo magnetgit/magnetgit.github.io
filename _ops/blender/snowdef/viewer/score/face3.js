@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const fs=require('fs'),http=require('http'),path=require('path');
+http.createServer((q,s)=>{fs.readFile(path.join('/tmp/sc',q.url),(e,d)=>{s.writeHead(e?404:200,{'Content-Type':q.url.endsWith('.html')?'text/html':q.url.endsWith('.js')?'text/javascript':'application/octet-stream'});s.end(d)})}).listen(8772);
+(async()=>{const b=await chromium.launch({args:['--mute-audio','--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log(e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text()));await p.goto('http://127.0.0.1:8772/face.html');await p.waitForFunction('window.ready');console.log(JSON.stringify(await p.evaluate(()=>info())));
+const E={calm:{},blink:{blink:1},wide:{wide:1},down0:{wide:1,browUp:1,mouthOpen:1},hurt:{hurt:1,browDown:.5},happy:{happy:1},dizzy:{dizzy:1}};
+for(const k in E){if(k=='down0')continue;await p.evaluate(m=>pose('idle',0,m),E[k]);for(const[v,az,el]of[['f',0,.05],['q',.78,.08],['s',1.57,0]]){const u=await p.evaluate(a=>shot(...a),[az,el,840,.5,.02]);fs.writeFileSync(`fo/u_${k}_${v}.png`,Buffer.from(u.split(',')[1],'base64'))}}
+await b.close();process.exit()})()
