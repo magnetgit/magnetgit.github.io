@@ -67,7 +67,7 @@ window.SDFXS=function(T,FX,h){
   A.beava=Object.assign({},A.beav,{w:1.05,L:3.4,pre:1});
   A.beavb=Object.assign({},A.beav,{shot:function(s,d,x,y,z){if(s.cz)flip("puff",x+d[0]*1.1,y+d[1]*.6,z+d[2]*1.1,.42,.26,{vx:d[0]*3,vy:.3,vz:d[2]*3,a:.5});else blast(x+d[0]*.35,y,z+d[2]*.35,d,s.cap?.62:1);},hit:function(s,x,y,z){if(s.cz){flip("burst",x,y,z,1.1,.3,c({},["#fff0c0","#ff9a4a"]));chips(3,x,y,z,0,0,2.4,2,.06,.5,WARM);}},w:.4,L:2.4,p:["#fff0c0","#ff9a4a"],dust:26,dc:WARM});
   A.pool={
-    shot:function(s,d,x,y,z){flip("drop",x,y+.25,z,1.5,.34,c({rot:0},LAVA));},w:.5,L:1.7,p:LAVA,dust:26,dc:LAVA,
+    shot:function(s,d,x,y,z){flip("drop",x+d[0]*.15,y+.05,z+d[2]*.15,.8,.26,c({rot:0},LAVA));},w:.3,L:1.7,p:LAVA,dust:26,dc:LAVA,
     hit:function(s,x,y,z){flip("drop",x,.75,z,3.4,.44,c({rot:0},LAVA));flip("puff",x,.7,z,1.8,.8,c({vy:1.1,w:.1,a:.75},STEAM));around(8,x,.3,z,2.6,3.6,.09,.7,LAVA,COCOA);}};
   A.walb={
     shot:function(s,d,x,y,z){var g=.35;flip("spray",x+d[0]*.7,g+.2,z+d[2]*.7,1.8,.34,{d:[d[0],.2,d[2]]});flip("ring",x+d[0]*.3,y,z+d[2]*.3,1,.26);},w:.5,L:2.4,p:["#ffffff","#8fb4ff"],dust:44,low:1,
@@ -135,8 +135,9 @@ window.SDFXS=function(T,FX,h){
     if(bass)for(i=0;i<n;i++){a=i/n*6.28+R()*.4;flip("puff",e.x+Math.cos(a)*1.3,.35,e.z+Math.sin(a)*1.3,e.big?1.2:.85,.6,{w:.05,vx:Math.cos(a)*e.r*1.1,vz:Math.sin(a)*e.r*1.1,vy:.2,a:.75});}
     for(i=0;i<5;i++)chip(e.x+rnd(.5),y,e.z+rnd(.5),rnd(2),2+R()*1.5,rnd(2),.05,.5,"#ffffff");}
   function echo(x,y,z){flip("ring",x,y,z,1.7,.34,c({},SOUND));flip("burst",x,y,z,1,.26,c({},SOUND));}
-  function cone(e,x,y,z){for(var i=0;i<7;i++){var a=e.a+(i/6-.5)*1.1,v=e.r*(1.1+R()*.5),S=Math.sin(a),C=Math.cos(a);flip("puff",x+S*.4,y,z+C*.4,1.1+R()*.5,.55+R()*.2,c({w:i%3*.04,vx:S*v,vy:-.4+R()*.5,vz:C*v,a:.8},STEAM));}
-    flip("spray",x+Math.sin(e.a)*.9,y,z+Math.cos(e.a)*.9,2,.36,c({d:[Math.sin(e.a),-.05,Math.cos(e.a)]},STEAM));mark("melt",x+Math.sin(e.a)*e.r*.62,z+Math.cos(e.a)*e.r*.62,2.2,R()*6.28,2.2,{w:.25,c:"#eef4ff",s:"#8298cf"});}
+  /* 증기: 나팔 입에서는 작고 촘촘하게, 멀어질수록 크고 넓게. 몸 쪽으로는 퍼지지 않음 */
+  function cone(e,x,y,z){var i,j,D=[.2,.34,.56,.8];for(j=0;j<4;j++)for(i=0;i<[2,2,3,3][j];i++){var a=e.a+(j<2?(i-.5)*.3*j+rnd(.1):(i/2-.5)*.8+rnd(.12)),q=e.r*D[j]*(j?1:.6),S=Math.sin(a),C=Math.cos(a),v=e.r*(.62-j*.1);flip("puff",x+S*q,Math.max(.35,y*(1-D[j]*.55)),z+C*q,.7+j*.42+R()*.2,.42+j*.09,c({w:j*.045,vx:S*v,vy:.15,vz:C*v,a:.85-j*.07},STEAM));}
+    flip("spray",x+Math.sin(e.a)*.75,y,z+Math.cos(e.a)*.75,1.3,.3,c({d:[Math.sin(e.a),-.05,Math.cos(e.a)]},STEAM));mark("melt",x+Math.sin(e.a)*e.r*.62,z+Math.cos(e.a)*e.r*.62,2.2,R()*6.28,2.2,{w:.25,c:"#eef4ff",s:"#8298cf"});}
   function pour(b,x,y,z,dt){b.a=(b.a||0)-dt;b.g=(b.g||.3)-dt;if(b.a<=0){b.a=.2+R()*.08;flip("drop",x,y+.35,z+.2,2,.32,c({rot:0},COCOA));if(!busy())flip("puff",x+rnd(.6),y+.6,z,1.05,.7,c({vy:1.4,a:.65},STEAM));}if(b.g<=0){b.g=1.3;mark("melt",x,z,1.7,R()*6.28,2.4,{c:"#f0e2d6",s:"#a9745a"});}
     if(R()<dt*9)chip(x,y,z,rnd(3),1.5+R()*2,rnd(3),.06,.5,COCOA[0],COCOA[1]);}
   function wet(a){var p=a.o.position;flip("drop",p.x,1.3,p.z,2,.4,c({rot:0},WATER));mark("splat",p.x,p.z,1.9,R()*6.28,2.8,{w:.3,c:"#e9f5ff",s:"#5f9fe0"});around(6,p.x,1.2,p.z,2,2.4,.06,.6,WATER);return true;}
