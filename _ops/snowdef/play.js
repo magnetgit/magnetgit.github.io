@@ -2,7 +2,7 @@
 const H=require(process.env.H||'/tmp/w/h.js');const dv=process.argv[2]||'pc',touch=dv==='m';let bad=0;
 const ok=(n,v)=>{console.log((v?'  좋음 ':'** 문제 ')+n);if(!v)bad++;};
 (async()=>{const {s,port}=await H.serve();const {b,c}=await H.open({vp:touch?{width:390,height:844}:{width:1280,height:720},touch});
-const U=`http://localhost:${port}/${H.PV}/snowdef/?net=bc&nodb&debug&soft3d&t=61d58755bacb3758&cid=`;
+const U=`http://localhost:${port}/${H.PV}/snowdef/?net=bc&nodb&debug&soft3d&nohow&t=61d58755bacb3758&cid=`;
 const err=[];const p=await H.page(c,U+'aa',m=>{err.push(m);console.log(m);});
 const ready=async q=>q.waitForFunction(()=>document.getElementById('load').classList.contains('off'),null,{timeout:40000});await ready(p);
 await p.evaluate(()=>{SV.pauseDraw=true;setInterval(()=>SV.draw(.05),50);const m=document.querySelector('#g3how');if(m)m.hidden=true;});
@@ -29,7 +29,7 @@ const c0=await p.evaluate(()=>SV.cam.tx);await drag({x:touch?200:560,y:touch?300
 S=await st();ok('시점 이동이 타워를 건드리지 않음',S.T.length===1);
 // 적 정보·강화
 if(touch){await p.click('#iBtn');await p.waitForTimeout(250);}
-await p.click('#intel .mb');await p.waitForTimeout(250);ok('적 정보 펼침',await p.locator('.mbd').isVisible());await p.click('#intel [data-t=camp]');await p.waitForTimeout(250);ok('공격할 요새 보기',await p.locator('#intel .mb').count()>=1);if(touch)await p.click('#iBtn');
+await p.click('#intel .mb');await p.waitForTimeout(250);ok('적 정보 펼침',await p.locator('.mbd').isVisible());await p.click('#intel [data-t=camp]');await p.waitForTimeout(250);ok('공격할 성채 보기',await p.locator('#intel .mb').count()>=1);if(touch)await p.click('#iBtn');
 await p.click('#tray [data-a=forge]');await p.click('.fl[data-k=peng]');await p.click('#forge [data-a=up]');S=await st();ok('강화',S.up.peng.l===1&&S.money===280);
 await p.evaluate(()=>{__sd.S().money=2000;__sd.forge('peng');});for(let i=0;i<2;i++)await p.click('#forge [data-a=up]');await p.click('#forge [data-v=b]');await p.click('#ask [data-y="0"]');S=await st();ok('갈래 확인에서 그만두면 안 바뀜',!S.up.peng.v);
 await p.click('#forge [data-v=b]');await p.click('#ask [data-y="1"]');S=await st();ok('갈래 고르기',S.up.peng.v==='b');ok('고른 뒤 다시 고르는 단추 없음',await p.locator('#forge [data-v]').count()===0);await p.click('#forge [data-a=close]');

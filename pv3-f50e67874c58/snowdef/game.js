@@ -196,10 +196,11 @@ function paintPlace(){
     var T=$("tray");if(!T.firstChild)T.innerHTML='<div class="tL"></div><div class="tR"><button class="gb" id="iBtn" data-a="intel"></button><button class="gb" data-a="forge">'+SU.ic("up")+'강화</button><button class="go" data-a="go"></button></div>';
     html(T.querySelector(".tL"),SU.tray(S,ui.card));
     html($("iBtn"),SU.ic("eye")+(ui.iopen?"닫기":"적 정보"));
-    var g=T.querySelector(".go");html(g,'<span>배치 완료</span><small>타워 '+S.T.length+'개</small>');g.disabled=!S.T.length;
+    var g=T.querySelector(".go");html(g,'<span>배치 완료</span><small>타워 '+beasts()+'개</small>');g.disabled=!beasts();
   }
   placeMarks();
 }
+function beasts(){return S.T.filter(function(t){return !SD.TK[t.k].dev;}).length;}
 function twOf(id){for(var i=0;i<S.T.length;i++)if(S.T[i].id===id)return S.T[i];return null;}
 function freeSpots(k,not){var rd=!!SD.TK[k].road;return SD.SPOT.filter(function(s){return !!s.road===rd&&!S.T.some(function(t){return t.sp===s.i&&t.id!==not;});}).map(function(s){return s.i;});}
 function placeMarks(){                             /* 자리·사거리·길 표시 */
@@ -207,7 +208,7 @@ function placeMarks(){                             /* 자리·사거리·길 표
   M.lanes=W.sum.reduce(function(a,x){var r=x.r+(SD.MK[x.k].fly?3:0);if(a.indexOf(r)<0)a.push(r);return a;},[]);
   M.spots=k&&host?freeSpots(k,t&&t.id):null;M.sel=null;M.range=null;
   if(ui.ghost)sp=ui.ghost.sp;else if(ui.hov!=null&&k)sp=ui.hov;else if(t)sp=t.sp;
-  if(sp!=null&&k){var s=SD.SPOT[sp],q=SD.stat(S,k);M.sel=sp;M.range={x:s.x,z:s.z,R:q.R,MIN:q.MIN,cover:SD.cover(s.x,s.z,q.R,q.MIN,W.rn)};}
+  if(sp!=null&&k){var s=SD.seat(k,SD.SPOT[sp]),q=SD.stat(S,k);M.sel=sp;M.range={x:s.x,z:s.z,R:q.R,MIN:q.MIN,cover:SD.cover(s.x,s.z,q.R,q.MIN,W.rn)};}
   var inf=$("info"),show=k&&host&&!(ui.ghost&&mob());inf.hidden=!show;document.body.classList.toggle("sdinfo",!!show);if(show)html(inf,SU.info(S,k,t&&!ui.card?t:null));
 }
 /* 길 어귀의 "누가 몇 마리" 표 */
@@ -255,7 +256,7 @@ function aim(cx,cy){if(ui.sk<0)return;var p=SV.pick(cx,cy);if(p)SV.mark.aim={x:p
 function pickSk(i){if(S.off.sk[i]>0){SS.play("sdno");return false;}ui.sk=ui.sk===i?-1:i;SV.mark.aim=null;SND.sfx("click");hudT=0;return ui.sk>=0;}
 
 /* ───── 대장간·확인 ───── */
-function forgeOpen(k){ui.forge=k||ui.forge||ui.card||(ui.tw&&(twOf(ui.tw)||{}).k)||S.off&&S.off.U[0]&&S.off.U[0].k||(S.T[0]||{}).k||"peng";ui.arm=null;$("forge").innerHTML=SU.forge(S,ui.forge,null);$("forge").hidden=false;document.body.classList.add("sdforge");}
+function forgeOpen(k){ui.forge=k||ui.forge||ui.card||(ui.tw&&(twOf(ui.tw)||{}).k)||S.off&&S.off.U[0]&&S.off.U[0].k||(S.T[0]||{}).k||"peng";if(SD.TK[ui.forge].dev)ui.forge="peng";ui.arm=null;$("forge").innerHTML=SU.forge(S,ui.forge,null);$("forge").hidden=false;document.body.classList.add("sdforge");}
 function forgeClose(){$("forge").hidden=true;ui.forge=null;document.body.classList.remove("sdforge");dirty=true;}
 on("forge","click",function(e){
   var b=e.target.closest("[data-a],[data-k],[data-v]");if(!b||!S||!host)return;
@@ -270,12 +271,12 @@ var askF=null;
 function ask(t,d,y,f,no,warn){askF=f;$("ask").innerHTML=SU.ask(t,d,y,no,warn);$("ask").hidden=false;var b=$("ask").querySelector('[data-y="1"]');if(b)b.focus({preventScroll:true});}
 on("ask","click",function(e){var b=e.target.closest("[data-y]");if(!b&&e.target!==$("ask"))return;$("ask").hidden=true;SND.sfx("click");var f=askF;askF=null;if(b&&b.dataset.y==="1"&&f)f();});
 function goAsk(){
-  if(!S.T.length)return;
+  if(!beasts())return;
   var W=SD.waveOf(S.seed,S.w),fly=W.sum.some(function(x){return SD.MK[x.k].fly;}),air=S.T.some(function(t){return SD.stat(S,t.k).air;}),ln=[];W.sum.forEach(function(x){if(ln.indexOf(x.r)<0&&!SD.MK[x.k].fly)ln.push(x.r);});
-  var bare=ln.filter(function(r){return !S.T.some(function(t){var q=SD.stat(S,t.k);return SD.cover(t.x,t.z,q.R,q.MIN,3).some(function(c){return c.r===r;});});}),w="";
+  var bare=ln.filter(function(r){return !S.T.some(function(t){var q=SD.stat(S,t.k);return q.ty!=="none"&&SD.cover(t.x,t.z,q.R,q.MIN,3).some(function(c){return c.r===r;});});}),w="";
   if(fly&&!air)w+="<br><b>나는 몹이 오는데 막을 수 있는 타워가 없어요.</b>";
   if(bare.length)w+="<br><b>"+bare.map(function(r){return SD.RN[r];}).join(", ")+"에 닿는 타워가 없어요.</b>";
-  ask("배치를 마칠까요?","타워 "+S.T.length+"개, 남은 돈 "+SU.n(S.money)+". 시작하면 이번 웨이브에서는 옮기거나 돌려놓을 수 없어요."+w,"방어 시작",function(){
+  ask("배치를 마칠까요?","타워 "+beasts()+"개, 남은 돈 "+SU.n(S.money)+". 시작하면 이번 웨이브에서는 옮기거나 돌려놓을 수 없어요."+w,"방어 시작",function(){
     W.sum.forEach(function(x){seen[x.k]=1;});store("sd-seen",JSON.stringify(seen));A({t:"go"});});
 }
 
@@ -375,7 +376,7 @@ window.addEventListener("keydown",function(e){
   var k=e.key,ph=S.ph;
   if(k==="Escape"){if(!$("ask").hidden){$("ask").hidden=true;askF=null;}else if(!$("forge").hidden)forgeClose();else if(ui.card||ui.tw||ui.bld||ui.sk>=0){ui.card=ui.tw=ui.bld=null;ui.sk=-1;SV.mark.aim=null;dirty=true;}else if(ph==="def"||ph==="off")setPause(!paused);return;}
   if(!$("ask").hidden||!$("forge").hidden||!$("modal").hidden)return;
-  if(ph==="place"){if(/^[1-8]$/.test(k))chooseCard(SD.TL[+k-1]);else if(k==="Enter"&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();goAsk();}}
+  if(ph==="place"){if(/^[0-9]$/.test(k))chooseCard(SD.TL.concat(SD.DL)[(+k+9)%10]);else if(k==="Enter"&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();goAsk();}}
   else if(ph==="def"&&/^[1-5]$/.test(k)){A({t:"wp",k:WPK[+k-1]});hudT=0;}
   else if(ph==="off"){var i=["KeyQ","KeyW","KeyE","KeyR"].indexOf(e.code);if(i>=0)pickSk(i);}
   if((ph==="def"||ph==="off")&&e.code==="Space"){e.preventDefault();setPause(!paused);}
@@ -386,7 +387,7 @@ window.addEventListener("pagehide",save);
 /* ───── 첫 화면 ───── */
 function show(id){["home","play","look"].forEach(function(k){$(k).hidden=k!==id;});var B=document.body.classList;B.toggle("playing",id==="play");B.toggle("looking",id==="look");if(id!=="play")B.remove("sdplace","sdplan","sdoff","sdforge","sdinfo");}
 var demo=null;
-function menuScene(){demo=demo||(function(){var d=SD.newRun(7,{an:myHero()});d.money=9999;[["peng",5],["squ",8],["beav",10],["deer",11],["racc",9],["wal",23],["ott",7],["alp",15]].forEach(function(a){SD.act(d,{t:"place",k:a[0],sp:a[1]});});return d;})();demo.h.an=myHero();demo.h.z=demo.h.tz=0;SV.reset();clearMarks();S=demo;SV.set("menu");}
+function menuScene(){demo=demo||(function(){var d=SD.newRun(7,{an:myHero()});d.money=9999;[["peng",17],["squ",14],["beav",5],["deer",16],["racc",7],["wal",29],["ott",15],["alp",3],["log",25],["flame",28]].forEach(function(a){SD.act(d,{t:"place",k:a[0],sp:a[1]});});return d;})();demo.h.an=myHero();demo.h.z=demo.h.tz=0;SV.reset();clearMarks();S=demo;SV.set("menu");}
 function paintHome(){var s=saved();$("bSolo").textContent=s?"이어서 하기 ("+s.w+"웨이브)":"혼자 하기";}
 function soloOpen(){
   if(locked()||!ready)return;var s=saved();$("mTitle").textContent="혼자 하기";

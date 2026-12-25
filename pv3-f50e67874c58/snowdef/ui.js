@@ -16,10 +16,10 @@ function art(k,v){return cut("tw_"+k+(v?"_"+v:""));}
 function nameOf(S,k){var u=S.up[k];return u&&u.v?SD.TK[k][u.v].n:SD.TK[k].n;}
 function pips(l,v){var s='<span class="pips">';for(var i=0;i<3;i++)s+='<i'+(i<l?' class="on"':'')+'></i>';return s+(v?'<em></em>':'')+'</span>';}
 /* 아래 타워 카드 줄 */
-var SHORT={peng:"단일 저격",squ:"빠른 연사",beav:"광역 포격",deer:"갑옷 녹임",racc:"느리게",wal:"길 막기",ott:"비행 격추",alp:"아군 응원"};
+var SHORT={peng:"단일 저격",squ:"빠른 연사",beav:"광역 포격",deer:"갑옷 녹임",racc:"느리게",wal:"길 막기",ott:"비행 격추",alp:"아군 응원",log:"몹 세우기",flame:"가까이 태우기"};
 function tray(S,sel){
-  return SD.TL.map(function(k,i){var u=S.up[k]||{l:0},c=SD.TK[k].cost,no=S.money<c;
-    return '<button class="tc'+(sel===k?" on":"")+(no?" no":"")+'" data-k="'+k+'"><span class="ar">'+art(k,u.v)+'</span><b>'+nameOf(S,k)+'</b><small>'+SHORT[k]+'</small>'+pips(u.l,u.v)+'<span class="ct">'+ic("coin")+c+'</span><kbd>'+(i+1)+'</kbd></button>';}).join("");
+  return SD.TL.concat(SD.DL).map(function(k,i){var dv=SD.TK[k].dev;var u=S.up[k]||{l:0},c=SD.TK[k].cost,no=S.money<c;
+    return (i===SD.TL.length?'<span class="dvT">장치</span>':"")+'<button class="tc'+(dv?" dv":"")+(sel===k?" on":"")+(no?" no":"")+'" data-k="'+k+'"><span class="ar">'+art(k,u.v)+'</span><b>'+nameOf(S,k)+'</b><small>'+SHORT[k]+'</small>'+(dv?"":pips(u.l,u.v))+'<span class="ct">'+ic("coin")+c+'</span><kbd>'+(i+1)%10+'</kbd></button>';}).join("");
 }
 /* 설명 속 숫자는 지금 강화가 더해진 값 */
 function say(t,s){return t.replace(/\{(r|sl|as)\}/g,function(z,k){return k==="r"?String(+s.r.toFixed(1)):String(Math.round((s[k]||0)*100));});}
@@ -27,16 +27,16 @@ function say(t,s){return t.replace(/\{(r|sl|as)\}/g,function(z,k){return k==="r"
 function bars(s){
   function b(t,v,m,tx){return '<div class="st"><span>'+t+'</span><u><s style="width:'+Math.max(4,Math.min(100,v/m*100))+'%"></s></u><b>'+tx+'</b></div>';}
   var dps=s.ty==="beam"?s.d2:s.ty==="pool"?s.d:s.iv?s.d/s.iv*(s.two?2:1):0,h="";
-  if(dps>0)h+=b("1초 피해",dps,60,dps.toFixed(0));h+=b("사거리",s.r,9,+s.r.toFixed(1)+"칸");
-  if(s.ty!=="aura"&&s.ty!=="beam")h+=b("공격 간격",1.2/Math.max(.2,s.iv),4,s.iv.toFixed(2).replace(/0$/,"")+"초");
+  if(dps>0)h+=b("1초 피해",dps,60,dps.toFixed(0));if(s.ty!=="none")h+=b("사거리",s.r,9,+s.r.toFixed(1)+"칸");
+  if(s.ty!=="aura"&&s.ty!=="beam"&&s.iv)h+=b("공격 간격",1.2/Math.max(.2,s.iv),4,s.iv.toFixed(2).replace(/0$/,"")+"초");
   if(s.ao)h+=b("폭발 범위",s.ao,3,s.ao.toFixed(1)+"칸");
-  if(s.k==="wal")h+=b("체력",s.hp,1100,n(s.hp));
-  h+='<div class="tg"><em class="'+(s.gnd||s.ty==="pulse"&&s.gnd?"y":"n")+'">지상</em><em class="'+(s.air?"y":"n")+'">비행</em>'+(s.min?'<em class="m">바로 앞 '+s.min+'칸은 못 쏨</em>':"")+'</div>';
+  if(s.k==="wal"||s.k==="log")h+=b("체력",s.hp,1100,n(s.hp));
+  if(s.ty!=="none")h+='<div class="tg"><em class="'+(s.gnd||s.ty==="pulse"&&s.gnd?"y":"n")+'">지상</em><em class="'+(s.air?"y":"n")+'">비행</em>'+(s.min?'<em class="m">바로 앞 '+s.min+'칸은 못 쏨</em>':"")+'</div>';
   return h;
 }
 function info(S,k,t){
   var s=SD.stat(S,k),v=s.v,b=SD.TK[k];
-  return '<div class="iT"><span class="ar">'+art(k,v)+'</span><div><b>'+nameOf(S,k)+'</b>'+pips(s.l,v)+'</div></div><p>'+say(v?b[v].job:b.job,s)+'</p><p class="bad">'+say(v?b[v].lose:b.bad,s)+'</p>'+bars(s)+
+  return '<div class="iT"><span class="ar">'+art(k,v)+'</span><div><b>'+nameOf(S,k)+'</b>'+(b.dev?'<small class="dvN">장치 · 방어 때만 써요</small>':pips(s.l,v))+'</div></div><p>'+say(v?b[v].job:b.job,s)+'</p><p class="bad">'+say(v?b[v].lose:b.bad,s)+'</p>'+bars(s)+
     (t?'<div class="iB"><button class="gb" data-a="sell">'+ic("back")+'돌려놓기 <i>+'+t.paid+'</i></button></div><p class="nt">옮기려면 끌거나 다른 빈자리를 누르세요</p>':'');
 }
 /* 적 정보 */
