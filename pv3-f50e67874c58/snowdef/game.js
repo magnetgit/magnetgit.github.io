@@ -19,7 +19,7 @@ function say(t){var m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(msgT)
 function html(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;return true;}return false;}
 function on(id,ev,f){$(id).addEventListener(ev,f);}
 function mob(){return innerWidth<800;}
-var HERO={fox:"여우",bear:"곰",rabbit:"토끼",panda:"판다",leopard:"표범",husky:"허스키"};
+var HERO={fox:"여우",bear:"곰",rabbit:"토끼",panda:"레서판다",leopard:"표범",husky:"허스키"};
 function myHero(){var a=store("sd-an");return HERO[a]?a:"fox";}
 
 /* ───── 들어가기·나가기 ───── */
