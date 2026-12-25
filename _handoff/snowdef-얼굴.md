@@ -224,6 +224,12 @@ three.js 0.160에서: 표정 모양은 glb의 morph target으로 실리고 `mesh
 | 표정의 또렷함 | 5 | 머리 44픽셀로 줄이면 평소와 놀람만 구분되고 감음, 아픔, 기쁨, 쓰러짐이 같아 보임 |
 | 초안과 닮음 | 8 | 평소 얼굴이 초안과 같은 인상 |
 
+### 5차: 2026-12-26 얼굴 4단계(`squirrel-face-step4.jpg`) 59/80
+
+눈 구조 8, 윤기와 색 7, 눈꺼풀과 속눈썹 8, 눈썹 7, 입 7, 깨끗함 6, 표정의 또렷함 8, 초안과 닮음 8.
+- 좋아진 것: 44픽셀에서 여섯 표정이 모두 구분됨. 아픔이 꺾인 화살 모양, 기쁨이 반달눈, 쓰러짐이 짝짝이 눈.
+- 남은 것: 감음, 아픔, 기쁨에서 눈 둘레에 어두운 주름 얼룩. 평소 가까이에서 오른쪽 눈의 흰자와 홍채가 왼쪽보다 회색(흰자가 그늘을 받음). 눈썹이 45도에서 떠 있는 덩어리로 보임. 놀람의 입꼬리에 가시 같은 조각, 옆에서 다문 입 선이 끊김. 귀가 모든 표정에서 같은 자세.
+
 ## 출처
 
 - 얼굴 면 짜임과 점검: [Reallusion 얼굴 면 짜임 안내](https://wiki.reallusion.com/Content_Dev:CC_Face_Topology_Guide), [Blender Studio 양식화 캐릭터 제작 과정](https://studio.blender.org/training/stylized-character-workflow/5e5408388faf011a381510de), [Roblox 모델링 권장 사항](https://create.roblox.com/docs/art/characters/creating/modeling-best-practices), [위키백과 Edge loop](https://en.wikipedia.org/wiki/Edge_loop)
