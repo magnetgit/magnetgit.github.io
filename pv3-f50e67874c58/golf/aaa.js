@@ -20,18 +20,22 @@ function texLoad(k,file,o,fin){
 function load(three,renderer,cb){
   T=three;ren=renderer;onReady=cb;UW.value=new T.Vector3(1,0,.2);UC.value=new T.Vector3();
   if(/[?&]noaaa/.test(location.search)||!ren.capabilities.isWebGL2) return;
-  var left=1,bad=false;
-  function fin(ok){if(!ok)bad=true;if(--left===0&&!bad){A.ok=API.ok=true;if(onReady)onReady();}}
+  /* 받는 동안 busy=true, 진행은 p(0~1). 무게: 그림 10장 30, 불러오는 도구 10, 나무·풀 45, 소품 15 */
+  var left=1,bad=false,done=0,part={n:0,p:0};API.busy=true;API.p=0;
+  function prog(){API.p=Math.min(1,(done+45*part.n+15*part.p)/100);if(API.onProg)try{API.onProg(API.p);}catch(e){}}
+  function frac(k){return function(e){if(e&&e.lengthComputable&&e.total>0){part[k]=Math.max(part[k],Math.min(1,e.loaded/e.total));prog();}};}
+  function fin(ok,w){if(!ok)bad=true;done+=w||0;prog();if(--left===0){API.busy=false;if(!bad){A.ok=API.ok=true;API.p=1;if(onReady)onReady();}if(API.onDone)try{API.onDone(!bad);}catch(e){}}}
   [["leaf","leaf.webp",{noflip:1,clamp:1,an:4}],["bark","bark.webp",{noflip:1}],["stone","stone.webp",{noflip:1}],["gd","grass_d.webp",{lin:1,an:8}],["gn","grass_n.webp",{lin:1,an:4}],["fd","fine_d.webp",{lin:1,an:8}],
-   ["sd","sand_d.webp",{lin:1,an:8}],["sn","sand_n.webp",{lin:1,an:4}],["wn","water_n.webp",{lin:1,an:4}],["ball","ball_n.webp",{lin:1,an:8}]].forEach(function(q){left++;texLoad(q[0],q[1],q[2],fin);});
+   ["sd","sand_d.webp",{lin:1,an:8}],["sn","sand_n.webp",{lin:1,an:4}],["wn","water_n.webp",{lin:1,an:4}],["ball","ball_n.webp",{lin:1,an:8}]].forEach(function(q){left++;texLoad(q[0],q[1],q[2],function(ok){fin(ok,3);});});
   left++;
   Promise.all([import(CDN+"loaders/GLTFLoader.js"),import(CDN+"loaders/DRACOLoader.js")]).then(function(m){
-    var dr=new m[1].DRACOLoader();dr.setDecoderPath(CDN+"libs/draco/gltf/");var gl=new m[0].GLTFLoader();gl.setDRACOLoader(dr);
+    done+=10;prog();var dr=new m[1].DRACOLoader();dr.setDecoderPath(CDN+"libs/draco/gltf/");var gl=new m[0].GLTFLoader();gl.setDRACOLoader(dr);
     gl.load(AS+"nature.glb",function(g){
       g.scene.traverse(function(x){if(!x.isMesh)return;var nm=x.parent&&x.parent!==g.scene?x.parent.name:x.name,mn=x.material&&x.material.name||"m";(A.geo[nm]=A.geo[nm]||{})[mn]=keep(x.geometry);});
       /* 소품·골프채 머리(없어도 장면은 뜸: 그때는 코드로 만든 옛 모양) */
-      gl.load(AS+"props.glb",function(p){p.scene.traverse(function(x){if(x.isMesh)A.prop[x.parent&&x.parent!==p.scene?x.parent.name:x.name]=keep(x.geometry);});dr.dispose();fin(true);},undefined,function(){dr.dispose();fin(true);});
-    },undefined,function(){fin(false);});
+      gl.load(AS+"props.glb",function(p){p.scene.traverse(function(x){if(x.isMesh)A.prop[x.parent&&x.parent!==p.scene?x.parent.name:x.name]=keep(x.geometry);});dr.dispose();part.p=1;fin(true);},frac("p"),function(){dr.dispose();part.p=1;fin(true);});
+      part.n=1;prog();
+    },frac("n"),function(){fin(false);});
   }).catch(function(){fin(false);});
   fin(true);
 }
@@ -282,6 +286,6 @@ function tick(now,cam,hole,wind,wmax){
   var sp=hole&&hole.userData.spin;if(sp){sp.rotation.z=UT.value*(.12+.5*UW.value.z);sp.updateMatrix();sp.updateMatrixWorld(true);}
   var d=hole&&hole.userData.dome;if(d){d.position.set(cam.position.x,Math.min(cam.position.y-1.5,30),cam.position.z);d.updateMatrix();d.updateMatrixWorld(true);}
 }
-var API={ok:false,load:load,build:build,apply:apply,tick:tick,flag:flagMesh,cards:cards,scatter:scatter,plain:plainMat,prop:prop,A:A,SKY:SKY};
+var API={ok:false,busy:false,p:0,onProg:null,onDone:null,load:load,build:build,apply:apply,tick:tick,flag:flagMesh,cards:cards,scatter:scatter,plain:plainMat,prop:prop,A:A,SKY:SKY};
 window.GAAA=API;
 })();
