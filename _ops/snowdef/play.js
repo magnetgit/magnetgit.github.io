@@ -16,14 +16,14 @@ const st=()=>p.evaluate(()=>JSON.parse(SD.pack(__sd.S())));
 await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(2600);
 let S=await st();ok('새 판 시작, 배치 단계',S.ph==='place'&&S.w===1);
 // 카드 끌어 놓기 (휴대폰은 손가락 위로 58px)
-let to=await spot(8);await drag(await mid('.tc[data-k=peng]'),{x:to.x,y:to.y+(touch?58:6)});S=await st();ok('끌어서 사고 세우기',S.T.length===1&&S.T[0].sp===8&&S.money===360);
+let to=await spot(3);await drag(await mid('.tc[data-k=peng]'),{x:to.x,y:to.y+(touch?58:6)});S=await st();ok('끌어서 사고 세우기',S.T.length===1&&S.T[0].sp===3&&S.money===360);
 // 카드 누르고 자리 누르기
-await p.click('.tc[data-k=squ]');await p.waitForTimeout(200);to=await spot(11);await tap(to.x,to.y);await p.waitForTimeout(300);S=await st();ok('눌러서 사고 세우기',S.T.length===2&&S.T[1].sp===11);
+await p.click('.tc[data-k=squ]');await p.waitForTimeout(200);to=await spot(5);await tap(to.x,to.y);await p.waitForTimeout(300);S=await st();ok('눌러서 사고 세우기',S.T.length===2&&S.T[1].sp===5);
 await p.keyboard.press('Escape');await p.waitForTimeout(200);
 // 타워 끌어 옮기기
-let a=await spot(8);to=await spot(10);await drag({x:a.x,y:a.y-14},{x:to.x,y:to.y+(touch?58:6)});S=await st();ok('세운 타워 끌어 옮기기',S.T[0].sp===10&&S.money===260);
+let a=await spot(3);to=await spot(7);await drag({x:a.x,y:a.y-14},{x:to.x,y:to.y+(touch?58:6)});S=await st();ok('세운 타워 끌어 옮기기',S.T[0].sp===7&&S.money===260);
 // 눌러서 고르고 돌려놓기
-a=await spot(11);await tap(a.x,a.y-14);await p.waitForTimeout(300);ok('타워 정보 열림',await p.locator('#info').isVisible());await p.click('#info [data-a=sell]');S=await st();ok('돌려놓으면 돈이 그대로 돌아옴',S.T.length===1&&S.money===360);
+a=await spot(5);await tap(a.x,a.y-14);await p.waitForTimeout(300);ok('타워 정보 열림',await p.locator('#info').isVisible());await p.click('#info [data-a=sell]');S=await st();ok('돌려놓으면 돈이 그대로 돌아옴',S.T.length===1&&S.money===360);
 // 빈 곳 끌면 시점 이동
 const c0=await p.evaluate(()=>SV.cam.tx);await drag({x:touch?200:560,y:touch?300:260},{x:touch?300:660,y:touch?300:260});ok('바탕을 끌면 시점 이동',Math.abs(await p.evaluate(()=>SV.cam.tx)-c0)>1);
 S=await st();ok('시점 이동이 타워를 건드리지 않음',S.T.length===1);

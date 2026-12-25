@@ -149,7 +149,8 @@ Actor.prototype.upd=function(dt){
 };
 Actor.prototype.tip=function(dt){this.fall=Math.min(1,this.fall+dt*1.6);var e=this.fall*this.fall*(3-2*this.fall),x=this.pl||this.b;if(this.pl){x.rotation.z=e*1.35;x.position.y=e*.15;}else x.rotation.x=-e*1.35;};
 Actor.prototype.sock=function(n,out,def,fwd){
-  var q=this.sk&&this.sk[n];if(q&&this.mx){q.getWorldPosition(out);if(isFinite(out.x))return out;}
+  var q=this.sk&&this.sk[n];if(n==="sock_muzzle"&&/^tw_deer/.test(this.n))q=null;   /* 순록 발사 자리가 허리 뒤로 잡혀 있음: 고친 모델이 오면 지움 */
+  if(q&&this.mx){q.getWorldPosition(out);if(isFinite(out.x))return out;}
   var a=this.o.rotation.y;return out.set(this.o.position.x+Math.sin(a)*(fwd||0),this.o.position.y+this.h*def*(this.sc||1),this.o.position.z+Math.cos(a)*(fwd||0));
 };
 /* 오린 그림은 늘 카메라 쪽을 봄: 회전은 3D 만 */
@@ -251,7 +252,7 @@ function buildDef(){
   var sidec=still("ob_base",-6.4,16.6,.75,.5),sided=still("ob_base",6.6,16.8,.7,-.45);DEF.add(sidec.o,sided.o);
   [[-2.8,10.4],[2.8,10.4],[-4,14.2],[4,14.2],[-8.2,8],[8.2,8]].forEach(function(p){var a=still("pr_lantern",p[0],p[1]);DEF.add(a.o);glow(p[0],1.45,p[1],2.2,"#ffb24a",DEF);});
   glow(0,1.3,14,5,"#ffb24a",DEF,.5);glow(-6.4,1.1,15.4,3.4,"#ffa040",DEF,.45);glow(6.6,1.1,15.6,3.4,"#ffa040",DEF,.45);
-  devModels();shutMesh(1,-16.4,-18,1);shutMesh(2,16,-26,1);
+  devModels();shutMesh(1,-18.6,-18,1);shutMesh(2,20,-30.5,0);
   /* 몹이 나오는 곳: 푸른 안개 */
   for(r=0;r<3;r++){var p0=SD.RT[r].p[4];glow(p0[0],1,p0[1],7,"#7fb8ff",DEF,.38);}
 }
@@ -384,6 +385,8 @@ function lerpTo(a,x,z,dt){var k=Math.min(1,dt*14);a.o.position.x+=(x-a.o.positio
 var LASTPH="",TIME=0;
 /* 쉬는 타워가 볼 쪽: 이번 웨이브에 몹이 오는 길 가운데 제 사거리에 가장 먼저 들어오는 곳 */
 var wK="",wL=[],wM={};
+/* 무기를 비스듬히 겨누는 모델은 쏠 때 몸을 그만큼 더 틀어 무기 끝이 몹을 향하게(라디안) */
+var AIM={peng:.8,beav:.8,ott:.72};
 function watch(q){
   var k=S.seed+":"+S.w;if(wK!==k){wK=k;wL=[];wM={};SD.waveOf(S.seed,S.w).sum.forEach(function(x){var r=x.r+(SD.MK[x.k].fly?3:0);if(wL.indexOf(r)<0)wL.push(r);});}
   var u=q.id+":"+q.sp+":"+((S.up[q.k]||{}).l||0),v=wM[u];if(v!=null)return v;
@@ -395,7 +398,7 @@ function watch(q){
 }
 /* 싸우는 중: 때린 지 얼마 안 됐으면 그 몹 쪽(엔진 값), 아니면 다가오는 가장 가까운 몹 쪽 */
 function gaze(q,a){
-  if(S.ph!=="def")return watch(q);if(TIME-(a.fT||-9)<1.1)return q.f||0;
+  if(S.ph!=="def")return watch(q);if(TIME-(a.fT||-9)<1.1)return (q.f||0)+(a.m&&AIM[q.k]||0);
   var s=q._s||SD.stat(S,q.k),b=null,bd=s.R*1.5;S.M.forEach(function(m){var d=Math.hypot(m.x-q.x,m.z-q.z);if(m.hp>0&&d<bd&&(m.fly?s.air:s.gnd!==0)){bd=d;b=m;}});
   return b?Math.atan2(b.x-q.x,b.z-q.z):watch(q);
 }
@@ -426,7 +429,7 @@ function sync(dt){
   /* 오펜스 */
   seen={};if(off&&S.off){S.off.U.forEach(function(q,j){var x=q.x,z=q.z;if(S.ph==="plan"){var c=S.off.U.length,cl=Math.min(8,c);x=(j%cl-(cl-1)/2)*1.7+(q.g?.5:0);z=19+Math.floor(j/cl)*1.7;}
       seen[q.id]=1;a=UA[q.id];var n=tname(q.k,(S.up[q.k]||{}).v);if(!a){a=UA[q.id]=mk(n,x,z);a.ry=Math.PI;a.nn=n;if(q.hp<=0){a.fell();a.fall=1;}}if(a.nn!==n){a.nn=n;a.set(n);}
-      if(q.hp>0){lerpTo(a,x,z,dt);var rf=TIME-(a.fT||-9)<.6;face(a,S.ph==="plan"?Math.PI*.9:q.f||0,dt);a.loop(q.mv&&S.ph==="off"?"move":rf&&a.rap?"fire":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp(2/a.m.L.speed.move,.6,2.4):1);}
+      if(q.hp>0){lerpTo(a,x,z,dt);var rf=TIME-(a.fT||-9)<.6;face(a,S.ph==="plan"?Math.PI*.9:(q.f||0)+(rf&&!q.mv&&a.m&&AIM[q.k]||0),dt);a.loop(q.mv&&S.ph==="off"?"move":rf&&a.rap?"fire":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp(2/a.m.L.speed.move,.6,2.4):1);}
       else if(!a.down)a.fell();a.upd(dt);});
     S.off.G.forEach(function(q){seen[q.id]=1;a=GA[q.id];if(!a)a=GA[q.id]=mk("mb_"+q.k,q.x,q.z);lerpTo(a,q.x,q.z,dt);face(a,q.f||0,dt);a.loop(q.mv?"move":"idle");if(q.fly)a.b.position.y=(a.pl?1.5:(a.m?a.m.lift:0))*(q.gr>0?.1:1);a.upd(dt);});
     S.off.B.forEach(function(b){a=bld[b.id];if(!a)return;if(b.hp<=0){rubble(a);rubUpd(a,dt);if(Math.random()<dt*2.2)fireAt(b.x,.4,b.z,SD.BK[b.k].rad*.7,1);return;}
@@ -570,7 +573,7 @@ function view(k){                                  /* 정해 둔 보기 */
   var a=W/H,p=a<.7;
   if(k==="menu"){C.tx=p?0:-7;C.tz=2;C.td=p?66:46;}
   else if(k==="def"){C.tx=0;C.tz=p?-9:-9.5;C.td=p?100:66;}
-  else if(k==="place"){C.tx=0;C.tz=p?-7:-6.5;C.td=p?110:66;}
+  else if(k==="place"){C.tx=0;C.tz=p?-6.5:-4.6;C.td=p?110:70;}
   else if(k==="plan"){C.tx=0;C.tz=p?0:1.5;C.td=p?108:74;}
   else if(k==="off"){C.tx=0;C.tz=p?2:2;C.td=p?92:58;}
   else if(k==="gate"){C.tx=0;C.tz=2;C.td=p?70:46;}
