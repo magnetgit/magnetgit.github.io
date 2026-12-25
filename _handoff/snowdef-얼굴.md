@@ -230,6 +230,44 @@ three.js 0.160에서: 표정 모양은 glb의 morph target으로 실리고 `mesh
 - 좋아진 것: 44픽셀에서 여섯 표정이 모두 구분됨. 아픔이 꺾인 화살 모양, 기쁨이 반달눈, 쓰러짐이 짝짝이 눈.
 - 남은 것: 감음, 아픔, 기쁨에서 눈 둘레에 어두운 주름 얼룩. 평소 가까이에서 오른쪽 눈의 흰자와 홍채가 왼쪽보다 회색(흰자가 그늘을 받음). 눈썹이 45도에서 떠 있는 덩어리로 보임. 놀람의 입꼬리에 가시 같은 조각, 옆에서 다문 입 선이 끊김. 귀가 모든 표정에서 같은 자세.
 
+---
+
+## 참고 모델 조사 (2026-12-26, 짜임만 배우고 면과 그림은 가져다 쓰지 않는다. 파일과 비교 그림은 프로젝트 폴더에만 둔다)
+
+사용자가 말한 것: 무료 3D 사이트에 개인이 만들어 올린 리깅 모델, 특히 게임용을 참고. 하나만 말고 인기 많은 모델을 몇 가지 더.
+
+| 모델 | 만든 곳 | 받은 곳과 인기 | 얼굴 면 수 | 표정 | 이용 조건 | 확인 방법 |
+|---|---|---|---|---|---|---|
+| VRoid 견본 AvatarSample_D | VRoid 프로젝트(pixiv) | [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models), 내려받기 613회 | 3,150 | 모양 41개 | CC0 | 학원 PC가 열어 봄 |
+| VRM1 견본(Constraint Twist Sample) | pixiv | [three-vrm 저장소](https://github.com/pixiv/three-vrm), 별 2,200개 | 7,056 | 모양 57개(전체 표정 6, 눈썹 5, 눈 14, 입 17 등) | VRM 공개 라이선스 1.0, 다시 나눠 주기와 고치기 허용, 표시 필요 없음 | 직접 받아 열어 봄 |
+| Seed-san | VirtualCast | [VRM 규격 저장소](https://github.com/vrm-c/vrm-specification), 별 345개 | 10,550(머리 전체) | 모양 43개(`eye_close`, `blink_L/R`, `eye_smile`, `eye_small`, `eye_V`, `eye_zitome`, `eye_angry`, `cheek`, `mouth_wide`, `lip_a~o`, `face_happy` 등) | VRM 공개 라이선스 1.0, 표시 필요 | 직접 받아 열어 봄 |
+| Face Cap 견본 머리 | three.js 예제에 실린 파일 | [three.js 저장소](https://github.com/mrdoob/three.js) r160 `examples/models/gltf/facecap.glb` | 5,032 | 표준 52개 이름 그대로(`eyeBlink_L`, `jawOpen`, `mouthSmile_L` 등), 눈마다 뼈 하나 | 저장소의 예제 파일(개별 조건은 확인 못 함) | 이름과 면 수만 읽음(압축 형식이라 그림은 못 찍음) |
+| RobotExpressive | Tomás Laulhé(three.js 예제) | 같은 저장소 `examples/models/gltf/RobotExpressive` | 810 | 모양 3개(`Angry`, `Surprised`, `Sad`) | 예제 설명에 CC0로 알려짐(이번에 원문은 확인 못 함) | 직접 받아 열어 봄 |
+| Blender Studio Snow | Blender Studio | studio.blender.org | 7,264 | 모양 49개 + 얼굴 뼈 153개 | CC-BY | 학원 PC가 열어 봄(영화용) |
+| 100Avatars(Rabbit, Wolfman, Froggy, Teddy 등 동물 포함) | Polygonal Mind | [open-source-avatars 등록부](https://github.com/toxsam/open-source-avatars), 별 121개 | 못 봄 | 못 봄 | CC0 | 파일이 이 환경에서 닿지 않는 곳에 있어 **받지 못함** |
+| Sketchfab의 동물 얼굴 캐릭터(예: [Stylized Anthropomorphic Feline Scout](https://sketchfab.com/3d-models/stylized-anthropomorphic-feline-scout-0839e0b87435435ab74861126842cd6f)) | 개인 | Sketchfab | 못 봄 | 못 봄 | 못 봄 | 로그인이 필요하고 이 환경에서 미리보기도 열리지 않아 **보지 못함** |
+
+찰흙 비교 그림: `/mnt/project-files/snow-defense/ref/ref-faces-clay-front.jpg`(위에서부터 VRM1 견본, Seed-san, 로봇, 다람쥐 3단계. 칸은 평소, 감음, 기쁨, 놀람), `ref-faces-clay-45.jpg`(45도).
+
+### 여러 모델에서 공통으로 보인 것
+1. **얼굴 살갗이 아주 매끈하다.** 눈과 입 둘레에 주름이나 돌기가 없고, 감은 눈은 매끈한 살갗 위에 접힌 선 하나만 남는다. 다람쥐 찰흙은 눈 둘레가 울퉁불퉁하고 겹친 면이 비친다. 깨끗함 점수가 여기서 갈린다.
+2. 눈구멍은 얼굴 면에 실제로 뚫려 있고, 가장자리가 안으로 접혀 들어가며, 눈알은 그 뒤에 따로 있다(세 모델 모두).
+3. 놀람은 눈이 커지는 것보다 **눈동자가 작아지는 것**으로 만든다(`eye_small`, `Fcl_EYE_Surprised`).
+4. 기쁨은 **감은 반달눈과 크게 벌린 입**을 함께 쓴다. 입은 입 너비만큼 높게 열리고 안쪽 주머니가 보인다.
+5. 표정 모양은 세 묶음이다: 눈, 눈썹, 입을 각각 따로 둔 것 + 전체 표정을 한 번에 켜는 것 + 좌우를 나눈 깜빡임. 개수는 게임용이 41~57개, 최소한으로는 3개(로봇)까지 있다.
+6. 턱뼈 없이 모양만으로 입을 여는 모델이 많다. 눈은 눈마다 뼈 하나다.
+7. 눈썹과 속눈썹은 살갗 위의 얇은 띠다(사람 얼굴 기준). 띠가 얼굴 굴곡에 붙어 있어 떠 보이지 않는다.
+8. 특수 눈(별, 소용돌이, 꺾인 눈)을 숨겨 둔 판으로 켜는 모델이 있다. 우리는 판을 덧대지 않기로 했으므로 쓰지 않는다.
+
+### 다람쥐에서 바꿀 것
+1. 눈 둘레와 눈꺼풀 면을 매끈하게 다시 편다. 닫힌 모양에서 구겨진 면이 없어야 하고, 겹쳐 비치는 면(이전 단계의 흔적)을 지운다.
+2. 닫힌 눈꺼풀은 주변 털색 한 가지로, 접힌 선은 속눈썹 띠 하나로만.
+3. 기쁨은 반달눈에 입을 더 크게(입 너비의 0.8 이상), 놀람은 눈동자를 더 작게.
+4. 눈썹은 얼굴 굴곡에 붙인 띠로(45도에서 그림자가 지지 않게).
+5. 표정 이름을 눈, 눈썹, 입, 전체 표정 네 묶음으로 정리한다(지금 약속한 옛 이름 일곱 개는 전체 표정 묶음에 해당).
+
+한계: 동물 얼굴의 게임용 무료 모델은 이번에 직접 열어 보지 못했다. 받은 것은 모두 사람 얼굴이다. 동물 주둥이의 입 짜임은 여전히 1단계의 일반 원리에 기대고 있다. PC에서 로그인해 받을 수 있으면 100Avatars의 Rabbit, Wolfman과 Sketchfab의 동물 캐릭터를 같은 방법으로 열어 보면 좋다.
+
 ## 출처
 
 - 얼굴 면 짜임과 점검: [Reallusion 얼굴 면 짜임 안내](https://wiki.reallusion.com/Content_Dev:CC_Face_Topology_Guide), [Blender Studio 양식화 캐릭터 제작 과정](https://studio.blender.org/training/stylized-character-workflow/5e5408388faf011a381510de), [Roblox 모델링 권장 사항](https://create.roblox.com/docs/art/characters/creating/modeling-best-practices), [위키백과 Edge loop](https://en.wikipedia.org/wiki/Edge_loop)
