@@ -1,11 +1,11 @@
 /* 눈고개 수비대: 판 진행·입력·화면 연결. 규칙은 engine.js(SD), 3D 는 view.js(SV), 게임 안 화면 조각은 ui.js(SU).
    - 혼자 하는 게임. "관전 허용"이면 공개 방으로 열고 판 상태를 1초마다 보냄. 보는 사람은 받은 상태를 제 기기에서 이어 돌림.
    - 저장: 이 기기(localStorage sd-run)에 저절로. 전투 중에도 저장되고, 지면 지움.
-   - 서버 기록(순위·업적·포인트)은 아직 붙이지 않음(_sql/snowdef 초안). 상점은 무료 주인공 고르기만. */
+   - 서버 기록(순위·업적·포인트·상점)은 _sql/snowdef/g3-45. 친구 링크와 ?nodb 는 남기지 않음. */
 (function(){
 "use strict";
 var SD=window.SD,SV=window.SV,SU=window.SU,N=window.G3NET,Q=N.Q,me=N.cid(),SND=window.G3SND,SS=window.SDSND;
-var DBG=Q.has("debug"),NODB=Q.has("nodb");
+var DBG=Q.has("debug"),NODB=Q.has("nodb"),SRV=!NODB&&(N.NS==="live"||N.NS==="pv"||Q.has("srv"));   /* 친구 링크(share)로 한 판은 서버 기록을 남기지 않음 */
 var acct=null,room=null,G=null,S=null,host=false,watch=null,msgT=0,ready=false;
 var speed=1,paused=false,acc=0,lastPh="",lastW=0,lastSave=0,lastPub=0,lastRun="";
 var ui={card:null,tw:null,tab:"mob",open:null,g:0,bld:null,sk:-1,forge:null,arm:null,ghost:null,hov:null,iopen:false};
@@ -414,7 +414,7 @@ function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?win
 function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function syncBest(){if(NODB||!acct)return;rpc("g3sd_my_best",{}).then(function(a){var r=a&&a[0];if(r&&+r.best>(+store("sd-best")||0))store("sd-best",String(+r.best));},function(){});}
 function srvSave(w){
-  if(NODB||!acct||!S||w<1)return;var t=S.st,v=0;Object.keys(S.up).forEach(function(k){if(S.up[k].v)v++;});
+  if(!SRV||!acct||!S||w<1)return;var t=S.st,v=0;Object.keys(S.up).forEach(function(k){if(S.up[k].v)v++;});
   var a={p_game:"snowdef",p_mode:"a1",p_key:("sd-"+S.seed+"-"+w+"-"+t.kill+"-"+Math.round(S.play)).replace(/[^A-Za-z0-9:-]/g,"").slice(0,60),p_level:"normal",p_bots:1,p_rank:2,p_score:w,
     p_stat:{k:t.kill,b:t.built,bo:t.boss||0,bl:t.bld||0,cl:t.cl||0,t:Math.min(999999,Math.round(S.play)),v:v}};
   function go(k){rpc("g3_practice_add",a).then(function(){syncBest();
