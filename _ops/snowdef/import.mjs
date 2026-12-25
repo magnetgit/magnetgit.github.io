@@ -24,6 +24,16 @@ function fuse(doc){let a=0,b=0;for(const m of doc.getRoot().listMeshes()){const 
     L[0].listTargets().forEach((t,i)=>{const T=doc.createPrimitiveTarget(t.getName());for(const k of t.listSemantics())T.setAttribute(k,cat(L.map(p=>p.listTargets()[i].getAttribute(k))));q.addTarget(T);});
     L.forEach(p=>{m.removePrimitive(p);p.dispose();});m.addPrimitive(q);}
   b+=m.listPrimitives().length;}return [a,b];}
+/* 얼굴(face)과 머리(head2)가 다른 메시라 맞닿은 가장자리가 벌어지면(점 자리 반올림, 가벼운 판에서 따로 줄인 면) 입 둘레에 검은 점선이 보임.
+   얼굴 가까이에 있는 머리의 열린 모서리마다 같은 색의 좁은 띠를 얼굴 밑으로 밀어 넣어 틈을 가림. 나간 거리 7mm, 깊이 1.5mm */
+function skirt(doc){const N=doc.getRoot().listNodes().filter(q=>q.getMesh()&&q.getSkin()),own=q=>q.getMesh().listPrimitives().find(p=>p.getMaterial()&&p.getMaterial().getName()==='head2'&&p.getIndices()),hn=N.find(q=>/^head2/.test(q.getName())&&own(q)),fn=N.find(q=>/^face/.test(q.getName())&&own(q));if(!hn||!fn||hn===fn)return 0;
+  const open=p=>{const A=p.getAttribute('POSITION'),I=p.getIndices().getArray(),id=i=>A.getElement(i,[]).map(x=>x.toFixed(5)).join(),E=new Map();for(let i=0;i<I.length;i+=3)for(let e=0;e<3;e++){const a=I[i+e],b=I[i+(e+1)%3],x=id(a),y=id(b);if(x===y)continue;const k=x<y?x+'|'+y:y+'|'+x,q=E.get(k);if(q)q.n++;else E.set(k,{n:1,a,b,c:I[i+(e+2)%3]});}return [...E.values()].filter(q=>q.n===1);};
+  const H=own(hn),F=own(fn),P=H.getAttribute('POSITION'),V=i=>P.getElement(i,[]),FA=F.getAttribute('POSITION'),fp=[...new Set(open(F).flatMap(q=>[q.a,q.b]))].map(i=>FA.getElement(i,[]));if(H.listTargets().length)return 0;
+  const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a)||1,near=v=>fp.some(q=>len(sub(q,v))<.012),O=open(H).filter(q=>near(V(q.a))&&near(V(q.b)));if(!O.length)return 0;
+  const id=i=>V(i).map(x=>x.toFixed(5)).join(),D=new Map();for(const q of O){const a=V(q.a),b=V(q.b),e=sub(b,a),l=len(e),c=sub(V(q.c),a),t=dot(c,e)/l/l,o=e.map((x,i)=>x*t-c[i]),m=len(o);for(const i of [q.a,q.b]){const k=id(i),d=D.get(k)||[0,0,0];D.set(k,d.map((x,j)=>x+o[j]/m));}}
+  const src=[],mk=new Map(),n0=P.getCount(),NR=H.getAttribute('NORMAL'),dup=i=>{if(!mk.has(i)){mk.set(i,n0+src.length);src.push(i);}return mk.get(i);},ix=[...H.getIndices().getArray()];for(const q of O){const a=dup(q.a),b=dup(q.b);ix.push(q.b,q.a,a,q.b,a,b);}
+  const buf=doc.getRoot().listBuffers()[0];for(const k of H.listSemantics()){const A=H.getAttribute(k),s=A.getElementSize(),R=A.getArray(),o=new (R.constructor)(R.length+src.length*s);o.set(R);src.forEach((i,j)=>{for(let c=0;c<s;c++)o[(n0+j)*s+c]=R[i*s+c];if(k==='POSITION'){const d=D.get(id(i)),l=len(d),n=NR.getElement(i,[]);for(let c=0;c<3;c++)o[(n0+j)*3+c]+=d[c]/l*.007-n[c]*.0015;}});H.setAttribute(k,doc.createAccessor().setType(A.getType()).setNormalized(A.getNormalized()).setArray(o).setBuffer(buf));}
+  H.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(ix)).setBuffer(buf));return O.length;}
 const AMMO=/^w_(ammo|ball|bolt|shard|round|harpoon|hook)/;let warn=0;
 for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   const n=f.slice(0,-4);if(!NAME.test(n)){console.log('이름이 규격과 달라 건너뜀:',f);warn++;continue;}
@@ -31,6 +41,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   const doc=await io.read(path.join(src,f)),R=doc.getRoot(),W=[];
   if(palUV(doc))console.log(n,'무기 색 좌표를 되돌림');
   {const [a,b]=fuse(doc);if(b<a){await doc.transform(prune({keepAttributes:true,keepLeaves:true,keepSolidTextures:true}));console.log(n,'재질이 같은 조각을 합침',a+' → '+b);}}
+  {const k=skirt(doc);if(k)console.log(n,'얼굴 둘레 틈을 가림: 모서리',k);}
   const jf=path.join(src,n+'.json'),J=fs.existsSync(jf)?JSON.parse(fs.readFileSync(jf)):{};
   if(/_lo$/.test(n)&&!fs.existsSync(jf)&&L.models[n.slice(0,-3)]){const b=L.models[n.slice(0,-3)];for(const k of ['hit','speed','scale','h'])if(b[k]!=null)J[k]=b[k];}   /* 따로 온 가벼운 판은 본 모델의 값을 씀 */
   const MT=d=>d.getRoot().listMeshes().map(m=>[(m.getExtras().targetNames||[]).join(),Math.max(0,...m.listPrimitives().map(p=>p.listTargets().length))]).filter(x=>x[1]).map(x=>x.join(':')).sort().join('|'),MT0=MT(doc);
@@ -48,7 +59,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   if(t0>lim)W.push('삼각형 '+Math.round(t0)+' > '+lim);
   const had=R.listExtensionsUsed().some(e=>e.extensionName==='EXT_meshopt_compression');
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),textureCompress({encoder:sharp,targetFormat:'webp',resize:lo?[512,512]:[1024,1024],quality:86}));
-  if(!had)await doc.transform(resample(),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
+  if(!had)await doc.transform(resample(),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizationVolume:'scene',quantizeNormal:10}));
   const bin=await io.writeBinary(doc),kb=Math.round(bin.length/1024);
   if(kb>(lo?600:/^(eb|ob|pr)_/.test(n)?900:2100))W.push('크기 '+kb+'KB');
   fs.writeFileSync(out+'/3d/'+n+'.glb',bin);
@@ -81,7 +92,7 @@ const LO=5200;
 for(const f of TMP?[]:fs.readdirSync(src).filter(f=>/^(tw|mb)_[a-z0-9_]+\.glb$/.test(f)&&!/_(lo|break)\.glb$/.test(f)&&!fs.existsSync(path.join(src,f.slice(0,-4)+'_lo.glb')))){
   const n=f.slice(0,-4),b=L.models[n];if(!b||b.tri<8000)continue;
   const doc=await io.read(path.join(src,f)),R=doc.getRoot();foldFingers(doc);palUV(doc);
-  await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),weld(),simplify({simplifier:MeshoptSimplifier,ratio:LO/b.tri,error:.02,lockBorder:false}),textureCompress({encoder:sharp,targetFormat:'webp',resize:[512,512],quality:84}),resample(),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
+  await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),weld(),simplify({simplifier:MeshoptSimplifier,ratio:LO/b.tri,error:.02,lockBorder:false}),textureCompress({encoder:sharp,targetFormat:'webp',resize:[512,512],quality:84}),resample(),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizationVolume:'scene',quantizeNormal:10}));
   const t=Math.round(R.listMeshes().reduce((a,m)=>a+m.listPrimitives().reduce((q,p)=>q+p.getIndices().getCount()/3,0),0)),bin=await io.writeBinary(doc),old=L.models[n+'_lo'];
   if(t>b.tri*.7){console.log('줄지 않아 가벼운 판을 만들지 않음',n,t);continue;}   /* 면이 각진 모델은 점이 갈라져 있어 안 줄어듦: PC 에서 _lo 를 만들어 보냄 */
   fs.writeFileSync(out+'/3d/'+n+'_lo.glb',bin);L.models[n+'_lo']={...b,tri:t,kb:Math.round(bin.length/1024),r:(old&&old.r||0)+1};
