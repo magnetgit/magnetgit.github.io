@@ -267,9 +267,9 @@ function hurt(S,m,d,o){
 }
 function die(S,m){
   m.hp=0;
-  if(m.b){S.money+=bb(S,m);S.earn=(S.earn||0)+bb(S,m);E({e:"bdie",id:m.id,k:m.k,x:m.x,z:m.z});return;}
+  if(m.b){S.st.bld=(S.st.bld||0)+1;S.money+=bb(S,m);S.earn=(S.earn||0)+bb(S,m);E({e:"bdie",id:m.id,k:m.k,x:m.x,z:m.z});return;}
   if(m.guard){E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z});return;}
-  var b=MK[m.k].b;S.money+=b;S.earn=(S.earn||0)+b;S.st.kill++;
+  var b=MK[m.k].b;S.money+=b;S.earn=(S.earn||0)+b;S.st.kill++;if(m.k==="yeti")S.st.boss=(S.st.boss||0)+1;
   E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:b});
 }
 function bb(S,m){return m.k==="citadel"?60:14+S.w;}
@@ -443,7 +443,7 @@ function defStep(S){
   if(!S.Q.length&&!S.M.length)defWin(S);
 }
 function defWin(S){
-  var bonus=190+38*S.w;S.money+=bonus;S.earn+=bonus;E({e:"defwin",earn:S.earn,bonus:bonus});
+  var bonus=190+38*S.w;S.money+=bonus;S.earn+=bonus;if(S.gate>=GATEHP)S.st.cl=(S.st.cl||0)+1;E({e:"defwin",earn:S.earn,bonus:bonus});
   S.last={earn:S.earn,bonus:bonus,gate:S.gate,base:S.base};
   var c=campOf(S.seed,S.w);S.off={N:c.N,E:c.E,B:c.B,dm:c.dm,U:S.T.filter(function(t){return !TK[t.k].dev;}).map(function(t){return {id:"u"+t.id.slice(1),k:t.k,g:0,x:0,z:0,hp:1,mh:1};}),G:[],path:[autoPath(c),autoPath(c)],sk:[0,0,0,0],left:OFFT};
   S.P=[];S.Z=[];S.T=[];S.M=[];S.ph="plan";S.t=0;

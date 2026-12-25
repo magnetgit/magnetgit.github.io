@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../g3kit/i18n.js?v=1225-sd7"></script>
+<script src="../g3kit/i18n.js?v=1225-sd11"></script>
 <meta name="robots" content="noindex,noai,noimageai">
 <title>눈고개 수비대 · 게임 라운지</title>
 <link rel="icon" href="data:,">
@@ -24,7 +24,7 @@
     <p class="sub">설산 고갯길의 산장을 지키는 동물 수비대예요. 길가에 타워를 세워 서리 몹을 막고, 막아 낸 타워들을 이끌고 상대 얼음 성채를 부숴요. 방어와 공격을 모두 이겨야 다음 웨이브로 가요. 혼자 하는 게임이에요.</p>
     <div class="row wrap">
       <button id="bSnd0" class="btn sm ghost"></button>
-      <button id="bRec" class="btn sm ghost">기록</button>
+      <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
       <button id="bLook" class="btn sm ghost">상점</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
@@ -67,9 +67,9 @@
 <section id="look" hidden>
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="an" class="on">주인공</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="an" class="on">주인공</button><button data-t="lamp">등불</button><button data-t="pad">타워 받침</button><button data-t="trail">발자취</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">겉모습만 바뀌고 능력은 모두 같아요</span><button id="lkAct" class="btn sm pri"></button></div>
+    <div class="lkFoot"><span class="dim" style="flex:1">겉모습만 바뀌고, 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri"></button></div>
   </div>
 </section>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
