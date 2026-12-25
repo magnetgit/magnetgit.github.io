@@ -1744,5 +1744,7 @@ G3I18N.add({
 "도깨비 야시장 핀볼":"Goblin Night Market Pinball",
 "공 3개로 처음부터 쳐요.":"You start fresh with 3 balls.",
 "달밤 야시장 골목의 도깨비 핀볼 기계! 플리퍼로 쇠구슬을 쳐 올려 멀티볼과 대박을 노려요. 친구가 치는 중에도 난입해 같이 치고, 다 같이 잔치를 열면 점수가 2배.":"A goblin pinball machine in a moonlit night-market alley! Flip the steel ball for multiball and jackpots. Drop into a friend's game any time, and open a party together for double scores.",
-"중간 난입":"Drop in mid-game"
+"중간 난입":"Drop in mid-game",
+"눈고개 수비대":"Snowpass Guard",
+"산장 마을 동물 용사가 되어 눈고개를 지켜요! 겨울 동물 수비대를 자리에 세워 몰려오는 눈보라 몹을 막고, 바로 이어 적의 얼음 성채로 쳐들어가요. 막기와 쳐들어가기를 모두 이겨야 다음 웨이브.":"Hold the snowy pass as an animal hero! Post your winter animal guard to stop the blizzard mobs, then strike straight at the enemy's Ice Citadel. Win both the defense and the attack to reach the next wave."
 });

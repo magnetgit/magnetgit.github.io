@@ -32,6 +32,7 @@ var PROF={
   board:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 산을 내려가는 게임: 산과 하늘은 맵 그대로, 효과만 옅게 */
   baseball:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 야구장: 구장과 하늘은 맵 그대로, 효과만 옅게 */
   pinball:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 야시장 골목의 핀볼 기계: 골목과 밤하늘은 맵 그대로, 효과만 옅게 */
+  snowdef:{ground:false,props:false,sky:false,fly:false,fx:.4},   /* 설산 고개 전장: 땅·하늘은 맵 그대로(길과 자리가 보여야 함), 효과만 옅게 */
   hills:{ground:false,props:false,sky:false,fx:.6},   /* 옆으로 달리는 게임: 카메라가 계속 움직여 바닥·소품·하늘은 두지 않고 효과만 */
   archery:{ground:false,props:false,sky:false,fly:false,fx:.5},   /* 바깥 양궁장: 잔디밭과 노을 하늘은 맵 그대로, 효과만 옅게 */
   bowling:{fx:.7},curling:{fx:.7},darts:{ground:false},
