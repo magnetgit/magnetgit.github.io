@@ -769,6 +769,7 @@ function layout(){
   var pr=Math.min(window.devicePixelRatio||1,2)*quality;if(soft3d)pr=Math.min(pr,Math.sqrt(360000/(W*H))*quality);ren.setPixelRatio(Math.max(.3,pr));ren.setSize(W,H,false);cam.aspect=W/H;cam.fov=W>H?46:58;cam.clearViewOffset();var o=Math.max(padB,W>H?Math.round(H*.09):0);if(o)cam.setViewOffset(W,H,0,o,W,H);cam.updateProjectionMatrix();dirty=true;
 }
 var GV={
+  poke:function(){dirty=true;},
   frames:0,onEvent:null,onPull:null,me:-1,showTag:false,mapDirty:false,BALLS:BALLS,TRAILS:TRAILS,CLUBS:CLUBS,
   init:function(el,map,tg){
     cv=el;mapEl=map;tagEl=tg;
