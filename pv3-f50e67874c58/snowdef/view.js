@@ -613,7 +613,7 @@ function aim(s,a){var p=a.o.position,c=a.kick&&!a.b0&&a.b&&(a.cb&&a.cbo===a.b?a.
   if(!c||a.down){s.x=p.x;s.z=p.z;s.y=mid(a);return;}
   c.getWorldPosition(tmp2);var dx=s.x0-tmp2.x,dz=s.z0-tmp2.z,l=Math.hypot(dx,dz)||1,k=Math.min(.55,a.h*a.sc*.16,l*.5);s.x=tmp2.x+dx/l*k;s.z=tmp2.z+dz/l*k;s.y=Math.max(tmp2.y,mid(a));}
 /* 손에 든 눈구슬과 똑같은 공이 날아가게: 주인공 모델에서 무기 재질(Material_0)의 면만 떼어 냄. 없으면 예전 흰 덩어리 */
-var BM=[],bmN=0;
+var BM=[],bmN=0,Eq=null,Zv=null;
 function ballOf(d){if(d.bg!==undefined)return d.bg;d.bg=null;d.g.updateMatrixWorld(true);d.g.traverse(function(q){if(d.bg||!q.isSkinnedMesh||q.material.name!=="Material_0")return;
     var a=q.geometry.attributes,n=a.position.count,P=new Float32Array(n*3),N=new Float32Array(n*3),U=a.uv&&new Float32Array(n*2),v=new T.Vector3(),g=new T.BufferGeometry(),i;
     for(i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(q.bindMatrix).toArray(P,i*3);v.fromBufferAttribute(a.normal,i).transformDirection(q.bindMatrix).toArray(N,i*3);if(U){U[i*2]=a.uv.getX(i);U[i*2+1]=a.uv.getY(i);}}
@@ -621,13 +621,16 @@ function ballOf(d){if(d.bg!==undefined)return d.bg;d.bg=null;d.g.updateMatrixWor
     var m=q.material.clone();m.name="ball_fly";m.onBeforeCompile=q.material.onBeforeCompile;m.customProgramCacheKey=q.material.customProgramCacheKey;d.bg={g:g,m:m};});return d.bg;}
 function flyBall(s,x,y,z){var h=heroA,b=s.k==="h_ball"&&h&&h.d&&h.d.full&&h.wp==="ball"&&ballOf(h.d);if(!b||bmN>3)return false;var m=BM[bmN];if(!m){m=BM[bmN]=new T.Mesh(b.g,b.m);m.castShadow=!SOFT;DYN.add(m);}bmN++;
   if(m.parent!==DYN)DYN.add(m);m.geometry=b.g;m.material=b.m;m.visible=true;m.position.set(x,y,z);m.scale.setScalar(h.o.scale.x*h.b.scale.x);m.rotation.set(s.t*11,Math.atan2(s.x-s.x0,s.z-s.z0),0,"YXZ");return true;}
-function shotUpd(dt){bmN=0;
+/* 국물: 국자 입에서 길게 이어져 나가는 방울 줄기(앞이 크고 뒤로 갈수록 작음) */
+function soup(s){var i,f,f2,X=s.x-s.x0,Z=s.z-s.z0,Y=.15-s.y0,H=.55+Math.hypot(X,Z)*.12;function yy(f){return s.y0+Y*f+Math.sin(f*Math.PI)*H;}
+  for(i=0;i<11;i++){f=(s.t-i*.0115)/s.fl;if(f<0||f>1)continue;f2=f+.02;tmp2.set(X*.02,yy(f2)-yy(f),Z*.02).normalize();Eq.setFromUnitVectors(Zv,tmp2);var k=SZ.cocoa*(1-.075*i)*(.93+.07*Math.sin(i*2.1+s.t*20))*Math.min(1,.6+f*1.6),h=SH.cocoa;if(!h||h.n>=h.m.instanceMatrix.count)return;Mx.compose(Pv.set(s.x0+X*f,yy(f),s.z0+Z*f),Eq,Sv.set(k*.72,k*.72,k*1.5));h.m.setMatrixAt(h.n++,Mx);}}
+function shotUpd(dt){bmN=0;Eq=Eq||new T.Quaternion();Zv=Zv||new T.Vector3(0,0,1);
   if(!Mx){Mx=new T.Matrix4();Pv=new T.Vector3();Qv=new T.Quaternion();Sv=new T.Vector3(1,1,1);Up=new T.Vector3(0,0,1);}
   var k;for(k in SH)SH[k].n=0;
   for(var i=shots.length-1;i>=0;i--){var s=shots[i];
     if(s.w>0){s.w-=dt;if(s.w>0){if(fxOn())FS.pre(s,dt);continue;}var a=who(s.id);if(a){a.sock(s.h2?"sock_muzzle2":s.cap&&a.sk&&a.sk["w_cap"+s.cap]?"w_cap"+s.cap:"sock_muzzle",tmp,.62,.55);s.x0=tmp.x;s.y0=tmp.y;s.z0=tmp.z;}else{s.x0=s.x;s.y0=3;s.z0=s.z;}s.t=0;muzzle(s);if(s.snd)V.onsfx&&V.onsfx(s.snd);}
-    s.t+=dt;var to=s.to&&who(s.to);if(to)aim(s,to);
-    var f=Math.min(1,s.t/s.fl),hb=s.hi&&who(s.hi),y1=hb?(s.y=mid(hb)):s.arc?s.hi&&s.y||(s.kd==="fw"?1.6:.15):s.y||.8,x=s.x0+(s.x-s.x0)*f,z=s.z0+(s.z-s.z0)*f,up=s.arc?Math.sin(f*Math.PI)*(2+Math.hypot(s.x-s.x0,s.z-s.z0)*.16)*(s.k==="beava"?1.9:1):0,y=s.tg?Math.max(.45,s.y0+(y1-s.y0)*f/(s.fh||1)):s.y0+(y1-s.y0)*f+up;
+    if(s.kd==="cocoa"&&s.px==null)s.t=.001;else s.t+=dt;var to=s.to&&who(s.to);if(to)aim(s,to);
+    var f=Math.min(1,s.t/s.fl),hb=s.hi&&who(s.hi),y1=hb?(s.y=mid(hb)):s.arc?s.hi&&s.y||(s.kd==="fw"?1.6:.15):s.y||.8,x=s.x0+(s.x-s.x0)*f,z=s.z0+(s.z-s.z0)*f,up=s.kd==="cocoa"?Math.sin(f*Math.PI)*(.55+Math.hypot(s.x-s.x0,s.z-s.z0)*.12):s.arc?Math.sin(f*Math.PI)*(2+Math.hypot(s.x-s.x0,s.z-s.z0)*.16)*(s.k==="beava"?1.9:1):0,y=s.tg?Math.max(.45,s.y0+(y1-s.y0)*f/(s.fh||1)):s.y0+(y1-s.y0)*f+up;
     if(s.px==null){Up.set(s.x-s.x0,(s.arc?(s.k==="beava"?2:1.4)*Math.hypot(s.x-s.x0,s.z-s.z0):y1-s.y0),s.z-s.z0).normalize();Qv.setFromUnitVectors(tmp2.set(0,0,1),Up);}   /* 첫 장면부터 날아갈 쪽을 봄 */
     if(s.px!=null){Up.set(x-s.px,y-s.py,z-s.pz);if(Up.lengthSq()>1e-6)Qv.setFromUnitVectors(tmp2.set(0,0,1),Up.normalize());
       if(fxOn()&&FS.fly(s,x,y,z,dt));
@@ -637,7 +640,7 @@ function shotUpd(dt){bmN=0;
       else if(s.kd==="cocoa")puff(x,y,z,0,.1,0,.26,.2,.4,"#ff8a3c",.7);
       if(s.kd==="hook"||s.kd==="net")s.rope=1;}
     if(s.rope){var o=who(s.id);if(o){o.sock("line",tmp,.62,.55);rope(tmp.x,tmp.y,tmp.z,x,y,z,.12,1);}}
-    s.px=x;s.py=y;s.pz=z;if(s.kd!=="net"&&!flyBall(s,x,y,z))put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap?.5:s.k==="h_sling"?.45*Math.min(1,.5+s.t*5):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
+    s.px=x;s.py=y;s.pz=z;if(s.kd==="cocoa")soup(s);else if(s.kd!=="net"&&!flyBall(s,x,y,z))put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap?.5:s.k==="h_sling"?.45*Math.min(1,.5+s.t*5):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
     if(f>=(s.fh||1)&&!s.st){s.st=1;strike(s);}
     if(f>=1)shots.splice(i,1);}
   for(k=bmN;k<BM.length;k++)BM[k].visible=false;touchUpd(dt);lineUpd();
