@@ -3,10 +3,10 @@
 // 쓰기: node import.mjs <받은 폴더> <저장소 assets/snowdef 폴더> [--tmp]     --tmp: 임시 모델(이미 완성 모델이 있으면 건너뜀)
 import fs from 'fs';import path from 'path';
 import {NodeIO,PropertyType} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-import {dedup,prune,join,meshopt,textureCompress,resample,weld} from '@gltf-transform/functions';
-import {MeshoptDecoder,MeshoptEncoder} from 'meshoptimizer';import sharp from 'sharp';
+import {dedup,prune,join,meshopt,textureCompress,resample,weld,simplify} from '@gltf-transform/functions';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';
 const [src,out]=process.argv.slice(2),TMP=process.argv.includes('--tmp');
-await MeshoptDecoder.ready;await MeshoptEncoder.ready;
+await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
 fs.mkdirSync(out+'/3d',{recursive:true});fs.mkdirSync(out+'/sfx',{recursive:true});
 const LF=out+'/3d/list.json',L=fs.existsSync(LF)?JSON.parse(fs.readFileSync(LF)):{models:{},sfx:{}};
@@ -41,6 +41,17 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h'])if(J[k]!=null)e[k]=J[k];if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');
+}
+/* 휴대폰·그래픽 가속 꺼짐용 가벼운 판(_lo)이 따로 오지 않은 동물·몹은 원본을 줄여 만든다 */
+const LO=5200;
+for(const f of TMP?[]:fs.readdirSync(src).filter(f=>/^(tw|mb)_[a-z0-9_]+\.glb$/.test(f)&&!/_(lo|break)\.glb$/.test(f)&&!fs.existsSync(path.join(src,f.slice(0,-4)+'_lo.glb')))){
+  const n=f.slice(0,-4),b=L.models[n];if(!b||b.tri<8000)continue;
+  const doc=await io.read(path.join(src,f)),R=doc.getRoot();
+  await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),weld(),simplify({simplifier:MeshoptSimplifier,ratio:LO/b.tri,error:.02,lockBorder:false}),textureCompress({encoder:sharp,targetFormat:'webp',resize:[512,512],quality:84}),resample(),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
+  const t=Math.round(R.listMeshes().reduce((a,m)=>a+m.listPrimitives().reduce((q,p)=>q+p.getIndices().getCount()/3,0),0)),bin=await io.writeBinary(doc),old=L.models[n+'_lo'];
+  if(t>b.tri*.7){console.log('줄지 않아 가벼운 판을 만들지 않음',n,t);continue;}   /* 면이 각진 모델은 점이 갈라져 있어 안 줄어듦: PC 에서 _lo 를 만들어 보냄 */
+  fs.writeFileSync(out+'/3d/'+n+'_lo.glb',bin);L.models[n+'_lo']={...b,tri:t,kb:Math.round(bin.length/1024),r:(old&&old.r||0)+1};
+  console.log('가벼운 판 '+n+'_lo',t+'면',L.models[n+'_lo'].kb+'KB');
 }
 const S=path.join(src,'sfx');
 if(fs.existsSync(S))for(const f of fs.readdirSync(S)){const m=/^((?:mb|tw|eb|ob|hr)_[a-z0-9_]+?)_(\d+)\.mp3$/.exec(f);if(!m){if(/\.mp3$/.test(f)){console.log('소리 이름 확인:',f);warn++;}continue;}

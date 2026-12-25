@@ -77,7 +77,7 @@ setInterval(function(){
   }else if(room.present&&!room.present[G.host]){if(!goneAt)goneAt=now;else if(now-goneAt>9000){goneAt=0;say("하던 사람이 나가서 관전을 마쳤어요.");leave();}}
   else goneAt=0;
 },500);
-function push(){if(room&&host&&S&&!G.solo)room.act({t:"run",run:SD.pack(S),sp:speed,ps:paused?1:0,over:S.ph==="over"});}
+function push(){if(room&&host&&S&&!G.solo){room.act({t:"run",run:SD.pack(S),sp:speed,ps:paused?1:0,over:S.ph==="over"});if(G)room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:myName(),n:1,st:1}:null);}}
 function startWatch(){
   if(NODB&&N.MODE!=="bc"||watch) return;
   watch=N.watchRooms("snowdef",me,function(list){
