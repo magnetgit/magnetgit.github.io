@@ -110,7 +110,9 @@ window.SDFXS=function(T,FX,h){
   function boom(e,y){var f=B[e.k];if(!f)return false;if(e.k==="ecata"||e.k==="net")f(e,y,e.r);else onBody(function(){f(e,y,e.r);});return true;}
 
   /* 눈삽: 들어 올릴 때 발치의 눈이 끌려 올라옴 → 날이 지난 길 그대로의 휜 면(view.js swing) → 벤 자국 → 쓸린 호와 솟는 얼음. 얼음은 몹을 가리지 않게 닿는 끝과 양옆에 세우고 빨리 낮춤 */
-  function lift(){var q=h.hero();if(!q||!q.wg)return;q.wg.getWorldPosition(v3);for(var i=0;i<2;i++)flip("puff",v3.x+rnd(.6),.3+i*.2,v3.z+rnd(.6),.75+R()*.25,.42,{w:i*.05,vy:.9,a:.75});}
+  /* 눈삽 날이 닿는 순간부터 날 끝을 따라 눈이 튐 (i: 0 닿는 순간, 1·2 지나가며) */
+  function tip(g,i){var q=h.hero();if(!q||!q.wg)return;q.wg.getWorldPosition(v3);var x=v3.x,y=Math.max(.2,Math.min(1.6,v3.y)),z=v3.z,S=Math.sin(g),C=Math.cos(g),k;flip("puff",x,y,z,.95-i*.15,.34,{vx:S*2.2,vy:.5,vz:C*2.2,a:.85-i*.15});
+    for(k=0;k<6-i*2;k++)chip(x,y,z,S*3+rnd(3),1.6+R()*2.4,C*3+rnd(3),.06+R()*.07,.6,k%2?"#ffffff":"#bfe9ff");}
   function sweep(x,z,g,r){var i,a;mark("arc",x,z,r*2.1,g+Math.PI,2.6,{w:.04});
     for(i=0;i<4;i++){a=g-.9+i*.6;var S=Math.sin(a),C=Math.cos(a);flip("puff",x+S*r*.7,.3,z+C*r*.7,.75+R()*.25,.36+R()*.08,{w:.02,vx:S*3.6,vy:.2,vz:C*3.6,a:.8});}
     [-1.15,-.8,-.42,0,.42,.8,1.15].forEach(function(o,i){a=g+o+rnd(.1);var e=Math.abs(o),q=r*(1.16-e*.16+R()*.06);FX.spire(x+Math.sin(a)*q,z+Math.cos(a)*q,.5+R()*.15,.75+e*.6+R()*.3,Math.atan2(-Math.cos(a),Math.sin(a)),-.3-R()*.2,.03+(1.15-e)*.05,.5+R()*.12);});
@@ -181,6 +183,6 @@ window.SDFXS=function(T,FX,h){
     around(big?12:7,x,1.4,z,r*1.4,5,big?.2:.14,1,FROST,VIO);P(x,z,.5,0);h.later(land,function(){P(X,Z,1,0);around(big?24:12,X,.8,Z,r*2,6,big?.26:.17,1.2,FROST,VIO);mark("dent",X,Z,r*3.2,R()*6.28,4,{a:.55,s:"#7476d8"});});}
   /* 우리 문·벽·기지가 맞을 때: 나뭇조각 */
   function wood(x,y,z,n){around(n,x,y,z,2.2,3,.08,.75,WOOD,SNOW);}
-  return {pre:pre,shot:shot,fly:fly,hit:hit,boom:boom,lift:lift,sweep:sweep,cut:cut,maul:maul,atk:atk,pulse:pulse,echo:echo,cone:cone,pour:pour,wet:wet,drag:drag,flame:flame,blaze:blaze,matk:matk,rush:rush,heal:heal,cast:cast,charge:charge,bolt:bolt,nest:nest,chill:chill,mend:mend,fall:fall,wood:wood};
+  return {pre:pre,shot:shot,fly:fly,hit:hit,boom:boom,tip:tip,sweep:sweep,cut:cut,maul:maul,atk:atk,pulse:pulse,echo:echo,cone:cone,pour:pour,wet:wet,drag:drag,flame:flame,blaze:blaze,matk:matk,rush:rush,heal:heal,cast:cast,charge:charge,bolt:bolt,nest:nest,chill:chill,mend:mend,fall:fall,wood:wood};
 };
 })();

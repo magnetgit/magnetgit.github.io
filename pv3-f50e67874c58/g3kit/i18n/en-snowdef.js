@@ -145,7 +145,7 @@ G3I18N.add({
 "여우":"Fox",
 "곰":"Bear",
 "토끼":"Rabbit",
-"판다":"Panda",
+"레서판다":"Red Panda",
 "표범":"Leopard",
 "허스키":"Husky",
 "관전하러 들어가는 중…":"Joining to watch…",
