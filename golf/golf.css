@@ -88,3 +88,16 @@ table.sheet td.ud{color:#5fd38a;font-weight:700}table.sheet td.ov{color:#ff9b8a}
 .pracrec{margin:8px 0;font-weight:700}
 .pracgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 @media(min-width:600px){.pracgrid{grid-template-columns:repeat(4,1fr)}}
+
+/* 로딩: 마스코트 포포가 %와 남은 시간을 알려 줌. 첫 화면에서는 아래 작은 카드, 판에 들어가면 화면 가운데. 그동안 3D 화면은 가림 */
+body.gwait #cv{visibility:hidden}
+#load{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(14,30,24,.92);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 16px 8px 10px;color:#fff;font-size:12px;pointer-events:none;max-width:calc(100vw - 20px)}
+#load[hidden]{display:none}#load>div{display:flex;align-items:center;gap:10px}
+#ldM{width:52px;height:52px;flex:none}#ldM .bob{animation:gfbob 1.4s ease-in-out infinite;transform-origin:60px 110px}
+@keyframes gfbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+#load p{margin:0;display:flex;flex-direction:column;gap:3px;min-width:180px}#load b{font-size:14px}#ldT{white-space:nowrap;font-variant-numeric:tabular-nums}
+#load i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}#load u{display:block;height:100%;width:0;background:#f2b63c;transition:width .25s linear}
+#load.full{inset:0;transform:none;max-width:none;border:0;border-radius:0;background:linear-gradient(#173a2c,#0c2018);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#load.full[hidden]{display:none}#load.full>div{flex-direction:column;text-align:center;gap:14px}#load.full #ldM{width:132px;height:132px}#load.full p{min-width:240px;gap:8px;align-items:stretch}#load.full b{font-size:22px}#load.full #ldT{font-size:15px}#load.full i{height:12px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){#ldM .bob{animation:none}}
+@media (max-width:700px){#load:not(.full){bottom:calc(84px + env(safe-area-inset-bottom))}}

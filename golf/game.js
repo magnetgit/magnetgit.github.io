@@ -5,7 +5,7 @@ var D=window.GOLF,K=window.GCOURSE,PH=window.GPHYS,N=window.G3NET,Q=N.Q,me=N.cid
 var COLORS=["#ff5d5d","#4da3ff","#ffd24d","#5fd38a","#c58bff","#ff9b4d","#4fd6d6","#ff7fc0"];
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울","봇 바람","봇 솔","봇 누리","봇 가람"];
 var LVN={1:"쉬움",2:"보통",3:"어려움"},CN=K.COURSEN;
-var TURN_MS=+Q.get("turn")||40000,BOT_MS=+Q.get("bot")||2600,GAP_MS=5500,NODB=Q.has("nodb");
+var LD_MS=25000,TURN_MS=+Q.get("turn")||40000,BOT_MS=+Q.get("bot")||2600,GAP_MS=5500,NODB=Q.has("nodb");
 var acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,autoSheet="",msgT=0,toastT=0,SND=window.G3SND;
 /* 화면에 보여 준 만큼만 담은 사람별 점수(날아가는 공의 결과를 먼저 보여 주지 않으려고) */
 var disp=[],dg=null,dh=-1,vp=0,ack=null,readyKey="";
@@ -108,11 +108,23 @@ function reduce(G,from,a){
       if(to<0||to===i||to>=G.g.P.length){if(G.aim[i]==null)return false;delete G.aim[i];return true;}
       if(G.aim[i]===to) return false;
       G.aim[i]=to;return true;
+    case "ld":         /* 새 코스 모델을 받는 중(on:1)·다 받음(on:0). 받는 동안 그 사람의 차례 시간은 흐르지 않음. 한 번에 최대 LD_MS, 한 판에 3번까지 */
+      for(i=0;i<G.players.length;i++) if(G.players[i].id===from) break;
+      if(i>=G.players.length) return false;
+      G.ld=G.ld||{};G.ldn=G.ldn||{};
+      if(a.on){if(G.ld[from]||(G.ldn[from]||0)>=3) return false;G.ldn[from]=(G.ldn[from]||0)+1;G.ld[from]=Date.now()+LD_MS;return true;}
+      if(!G.ld[from]) return false;
+      delete G.ld[from];ldDone(G,from,Date.now());return true;
     case "again":
       if(!host||G.phase!=="over") return false;
       G.phase="lobby";G.g=null;return true;
   }
   return false;
+}
+/* 로딩이 끝난(또는 기다림이 다 된) 사람은 그때부터 차례 시간을 새로 셈 */
+function ldDone(G,id,now){
+  if(G.phase!=="play"||!G.g||!G.dl) return;
+  G.g.P.forEach(function(p,i){if(p.id===id&&!p.done) G.dl[i]=Math.max(G.dl[i]||0,Math.max(now,G.bz&&G.bz[i]||0)+TURN_MS);});
 }
 function tick(G,ctx){
   var now=ctx.now,ch=false,i,p;
@@ -123,7 +135,8 @@ function tick(G,ctx){
     }
     return ch;
   }
-  if(G.phase!=="play") return false;
+  if(G.ld) for(var lk in G.ld) if(now>=G.ld[lk]){delete G.ld[lk];ldDone(G,lk,now);ch=true;}
+  if(G.phase!=="play") return ch;
   var g=G.g;
   if(g.wait){
     if(now<G.gapAt) return false;
@@ -141,7 +154,7 @@ function tick(G,ctx){
       var here=ctx.solo||ctx.present[p.id];
       if(here) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
       if(!here&&now-absent[p.id]>6000&&now-(lastSkip[i]||0)>1500){lastSkip[i]=now;D.skip(g,i);ch=true;}
-      else if(!G.opts.prac&&now>G.dl[i]+2500){D.skip(g,i);ch=true;}
+      else if(!G.opts.prac&&!(G.ld&&G.ld[p.id])&&now>G.dl[i]+2500){D.skip(g,i);ch=true;}
     }
   }
   if(ch) stamp(G,now);
@@ -264,10 +277,21 @@ function startWatch(){
 }
 
 /* ───── 그리기 ───── */
-function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");GV.showTag=id==="play";$("pinTag").hidden=id!=="play";}
+function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=k!==id;});document.body.classList.toggle("playing",id==="play");document.body.classList.toggle("looking",id==="look");GV.showTag=id==="play";$("pinTag").hidden=id!=="play";ldFull();}
+/* 로딩 표시: 새 코스 모델을 받는 동안 포포가 %와 남은 시간을 알려 줌. 그동안 3D 화면은 가려 둠(옛 모델이 먼저 보이지 않게).
+   3D 도구 0~15%, 코스 모델 15~100%. 못 받거나 25초가 넘으면 가림을 풀고 옛 장면으로 계속함 */
+var LD={t0:Date.now(),p:.04,on:1,tm:0};
+function ldSet(p){if(!LD.on)return;LD.p=Math.max(LD.p,Math.min(1,p));var el=(Date.now()-LD.t0)/1000,left=LD.p>.08&&el>.6?Math.ceil(el/LD.p*(1-LD.p)):0;
+  $("ldB").style.width=Math.round(LD.p*100)+"%";$("ldT").textContent="포포가 잔디를 고르는 중… "+Math.round(LD.p*100)+"%"+(left?" · 약 "+left+"초 남음":"");}
+function ldTell(){if(LD.on&&room&&G&&LD.told!==room){var i;for(i=0;i<G.players.length;i++)if(G.players[i].id===me){LD.told=room;room.act({t:"ld",on:1});break;}}}
+function ldHide(){if(!LD.on)return;LD.on=0;if(LD.told&&LD.told===room)try{room.act({t:"ld",on:0});}catch(e){}LD.told=null;clearTimeout(LD.tm);$("load").hidden=true;$("load").classList.remove("full");document.body.classList.remove("gwait");try{GV.poke&&GV.poke();}catch(e){}}
+function ldFull(){if(LD.on)$("load").classList.toggle("full",!$("play").hidden||!$("look").hidden);}
+function ldBoot(){var A=window.GAAA;if(!A||!A.busy){ldHide();return;}ldSet(.15+.85*A.p);A.onProg=function(p){ldSet(.15+.83*p);};A.onDone=function(){setTimeout(ldHide,A.ok?250:0);};LD.tm=setTimeout(ldHide,25000);}
+ldSet(.04);
 function myPi(){if(!G||!G.g)return -1;for(var i=0;i<G.g.P.length;i++)if(G.g.P[i].id===me)return i;return -1;}
 function idle(){GV.setAim(false);GV.stop();GV.setHole(K.make(0,0),[2,0]);GV.setBalls([{x:0,z:0,color:COLORS[1],look:SHOP.eq}],-1);GV.view(0);}
 function paint(){
+  ldTell();
   if(!G){if($("look").hidden){show("home");GV.setAim(false);}return;}
   if(!GV.ready()) return;
   if(room&&room.isHost()&&!G.solo) room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:(G.players[0]||{}).name||"",n:G.players.length,mode:G.opts.course,bump:G.opts.bump?1:0,st:G.phase==="lobby"?0:1}:null);
@@ -357,7 +381,7 @@ function paintPlay(){
   $("hMode").innerHTML='<b>'+(dh+1)+'</b>/'+g.holes.length+'홀'+(G.opts.prac?(G.opts.prac.k==="daily"?' · 오늘의 문제':' · 연습'):'')+(G.opts.bump?' · 공 날리기':'')+' · 파 <b>'+g.holes[dh].par+'</b> · '+esc(C.name);
   var hc=g.P.map(function(p,i){
     var q=disp[i];
-    return '<button class="chip'+(i===mine?" me":"")+(i===vp?" view":"")+(q.done?" done":"")+'" data-ci="'+i+'" style="--c:'+COLORS[i%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+D.relTxt(D.rel(g,q))+'<small>'+(q.done?"홀 끝":q.n+"타")+'</small></span></button>';
+    return '<button class="chip'+(i===mine?" me":"")+(i===vp?" view":"")+(q.done?" done":"")+'" data-ci="'+i+'" style="--c:'+COLORS[i%8]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s">'+D.relTxt(D.rel(g,q))+'<small>'+(G.ld&&G.ld[p.id]&&!q.done?"불러오는 중":q.done?"홀 끝":q.n+"타")+'</small></span></button>';
   }).join("");
   if($("hChips")._h!==hc)$("hChips").innerHTML=$("hChips")._h=hc;
   if(g.wait&&dh===g.h&&!anyFly()&&g.P.every(function(p,i){return disp[i].sn===p.sn;})&&prepFor!==G.gid+g.h){prepFor=G.gid+g.h;var pg=G.g,ph=g.h+1;setTimeout(function(){if(G&&G.g&&G.g.wait&&G.g.h===ph-1)GV.prep(holeOf(G.g,ph),G.g.holes[ph].wind);},1900);}
@@ -749,7 +773,7 @@ setInterval(function(){
   $("wArr").style.transform="rotate("+((Math.atan2(w[0],-w[1])-GV.camAng())*180/Math.PI).toFixed(0)+"deg)";$("wArr").style.visibility=sp<.3?"hidden":"visible";
   var wm=wxMax(w),wk=Math.min(1,sp/wm),wt=sp<.3?"바람 없음":sp.toFixed(1)+" m/s",wx=PH.wxOf(w),wl=WXL[wx.k]||"",wi=holeOf(G.g,dh).th==="winter";if(wi)wl=(wx.k==="rain"?"❄ 눈":"❄ "+wx.n)+" · 언 땅: 잘 튀고 멀리 굴러요";
   if($("wWx").textContent!==wl){$("wWx").textContent=wl;$("wWx").className=wi?"wx-ice":"wx-"+wx.k;$("wMax").textContent="최대 "+wm;}if($("wTxt").textContent!==wt){$("wTxt").textContent=wt;$("wFill").style.width=Math.round(wk*100)+"%";$("wFill").style.background=wk<.34?"#5fd38a":wk<.67?"#f2b63c":"#ff6f5e";}
-  var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&!G.opts.prac&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
+  var el=$("fTimer"),d=mine>=0&&disp[mine],go=d&&!d.done&&G.dl&&!G.opts.prac&&!LD.on&&!(G.ld&&G.ld[me])&&G.phase==="play"&&!G.g.wait&&!GV.flying(mine)&&!ack;
   var vs=go?"visible":"hidden";if(el.style.visibility!==vs)el.style.visibility=vs;
   if(go){var left=Math.max(0,Math.min(1,(G.dl[mine]-now)/TURN_MS));el.firstChild.style.transform="scaleX("+left+")";el.classList.toggle("low",left<.25);}
 },200);
@@ -764,7 +788,7 @@ window.G3CHAT.init({cid:me,name:myName,say:say});
 N.account().then(function(a){if(!a)return;acct=a;if(room&&G&&G.phase==="lobby")room.act({t:"hello",name:clean(a.name),u:a.uid});/* 방을 먼저 만들고 로그인이 늦게 확인되면 내 계정을 방에 알림(그래야 남들이 내 꾸미기를 봄) */myLookLoad();$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";});
 if(!Q.has("noassets"))SND.loadSfx("../assets/golf/sfx/",["gshot","gputt","gland","gsand","gwater","gtree","gpole","gcup","gace","good","bust","over","click"]);
 SND.play("golf");sndLabel();
-GV.init($("cv"),$("map"),$("pinTag")).then(function(){if(!G)idle();paint();setTimeout(GV.warm,400);if(GV.noaccel){var gl=document.createElement("p");gl.className="dim";gl.style.color="#f2b63c";gl.textContent="이 브라우저는 그래픽 가속이 꺼져 있어 버벅일 수 있어요. 브라우저 설정의 '시스템'에서 '그래픽 가속 사용'을 켜고 다시 시작해 주세요.";$("bSolo").parentNode.insertBefore(gl,$("bSolo"));}},function(){say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
+GV.init($("cv"),$("map"),$("pinTag")).then(function(){ldBoot();if(!G)idle();paint();setTimeout(GV.warm,400);if(GV.noaccel){var gl=document.createElement("p");gl.className="dim";gl.style.color="#f2b63c";gl.textContent="이 브라우저는 그래픽 가속이 꺼져 있어 버벅일 수 있어요. 브라우저 설정의 '시스템'에서 '그래픽 가속 사용'을 켜고 다시 시작해 주세요.";$("bSolo").parentNode.insertBefore(gl,$("bSolo"));}},function(){ldHide();say("3D 도구를 받지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.");});
 window.addEventListener("resize",function(){setTimeout(fitHud,50);});
 new MutationObserver(fitHud).observe($("play"),{attributes:true,attributeFilter:["hidden"]});
 if(Q.has("debug")) window.__g3={state:function(){return G;},room:function(){return room;},view:function(){return {vp:vp,dh:dh,ack:ack,disp:disp};},srv:function(){return sv;},me:me,swing:onSwing};
