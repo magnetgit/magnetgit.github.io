@@ -131,7 +131,7 @@ function floatAt(x,y,t){var d=coins.length<14?document.createElement("div"):coin
 
 /* ───── 단계가 바뀔 때 ───── */
 var banT=0;
-function ban(t,s,p,ic,ms){var b=$("ban");b.className=ic?"ic":"";b.querySelector("b").textContent=t;b.querySelector("span").textContent=s||"";b.querySelector("p").textContent=p||"";void b.offsetWidth;b.classList.add("on");clearTimeout(banT);banT=setTimeout(function(){b.classList.remove("on");},ms||2400);}
+function ban(t,s,p,ic,ms){var b=$("ban");b.className=ic?"cold":"";b.querySelector("b").textContent=t;b.querySelector("span").textContent=s||"";b.querySelector("p").textContent=p||"";void b.offsetWidth;b.classList.add("on");clearTimeout(banT);banT=setTimeout(function(){b.classList.remove("on");},ms||2400);}
 function resetUI(){ui.card=ui.tw=ui.bld=ui.forge=ui.arm=ui.open=null;ui.sk=-1;ui.g=0;ui.tab="mob";ui.iopen=false;lastPh="";speed=1;paused=false;acc=0;dirty=true;closeAll();}
 function closeAll(){document.body.classList.remove("sdend","sdintel","sdforge");["forge","end","ask","stopv","ghost","info"].forEach(function(k){$(k).hidden=true;});$("modal").hidden=true;askF=null;ui.forge=null;ui.ghost=null;clearMarks();$("labels").textContent="";coins=[];spL=[];$("ban").classList.remove("on");}
 function clearMarks(){var M=SV.mark;M.spots=M.range=M.paths=M.nodes=M.aim=M.bad=M.info=M.lanes=null;M.sel=null;}

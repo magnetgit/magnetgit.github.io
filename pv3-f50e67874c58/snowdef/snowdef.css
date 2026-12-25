@@ -119,7 +119,7 @@
 #ban{position:absolute;left:0;right:0;top:30%;display:grid;place-items:center;opacity:0;transition:opacity .45s}#ban.on{opacity:1}
 #ban>div{padding:17px 90px 19px;text-align:center;background:linear-gradient(90deg,#0d143000,#0d1430ee 24% 76%,#0d143000);border-block:1.5px solid;border-image:linear-gradient(90deg,#ffb24a00,#ffb24a,#ffb24a00) 1;transform:translateY(8px);transition:transform .5s}#ban.on>div{transform:none}
 #ban b{font:400 39px/1.15 var(--t);display:block;color:#fff}#ban span{font-size:15px;font-weight:700;color:var(--am2)}#ban p{margin:7px 0 0;font-size:14px;color:#d5dcf6}#ban p:empty{display:none}
-#ban.ic>div{border-image:linear-gradient(90deg,#8ff6ff00,#8ff6ff,#8ff6ff00) 1}#ban.ic span{color:var(--ic)}
+#ban.cold>div{border-image:linear-gradient(90deg,#8ff6ff00,#8ff6ff,#8ff6ff00) 1}#ban.cold span{color:var(--ic)}
 /* 대장간 */
 #forge{position:absolute;inset:0;z-index:14;pointer-events:auto;display:flex;flex-direction:column;background:radial-gradient(ellipse at 70% 100%,#6b3b17f0,#1b1a3af5 45%,#0b1130fa);padding:calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .fH{display:flex;align-items:center;gap:16px;flex:none}.fH h2{font:400 31px var(--t);color:#fff;margin:0;flex:1}.cn{display:flex;align-items:center;gap:7px;font-size:23px;color:var(--am)}.cn b{font:400 25px var(--t);color:#fff}
@@ -190,8 +190,8 @@ body.sdwatch #hC{margin-top:30px}
   #play .tc{flex-basis:88px;height:132px}.tc .ar{height:66px}.tc .ar img{height:104px}.tc b{font-size:11.5px}.tc kbd,.sk kbd{display:none}
   body.playing.sdplace #g3cBtn{top:calc(79px + env(safe-area-inset-top));height:34px;right:8px;padding:0 12px}
   #fight{flex-wrap:wrap;padding:0 8px calc(8px + env(safe-area-inset-bottom));gap:7px}#fHero{width:100%}#fHero>div{width:100%}#fHero>div>div{gap:4px}#play .wp{flex:1;width:auto;height:52px;font-size:20px}#play .wp.on{height:58px}.wpN{margin-bottom:4px;font-size:11.5px}
-  #fCtl{position:absolute;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));margin:0;flex-direction:column}
-  body.playing #g3cBtn{bottom:calc(190px + env(safe-area-inset-bottom));right:8px;padding:0 11px}
+  #fCtl{position:absolute;right:8px;bottom:calc(92px + env(safe-area-inset-bottom));margin:0;flex-direction:column}
+  body.playing #g3cBtn{bottom:calc(208px + env(safe-area-inset-bottom));right:8px;padding:0 11px}
   #fSk{position:static;transform:none;width:100%;gap:6px}#play .sk{flex:1;width:auto;height:78px;font-size:27px}
   #plan{padding:10px 8px calc(10px + env(safe-area-inset-bottom))}.pT{padding:0 8px;gap:5px}#play .gs button{padding:7px 11px;font-size:15px}#play .tb{padding:5px 9px;font-size:12px}.pB{flex-direction:column;align-items:stretch;gap:8px}.pB p{font-size:12.5px;padding:0 6px}
   body.playing.sdplan #g3cBtn{bottom:auto;top:calc(79px + env(safe-area-inset-top));height:34px}
