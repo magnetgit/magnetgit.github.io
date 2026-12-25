@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888"><canvas id="cv" width="2000" height="960"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const cv=document.getElementById('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setScissorTest(true);R.outputColorSpace=THREE.SRGBColorSpace;
+const S=new THREE.Scene();S.background=new THREE.Color(0xaebbe0);
+S.add(new THREE.HemisphereLight(0xffffff,0x8090a8,1.6));const d=new THREE.DirectionalLight(0xffffff,2.0);d.position.set(2,4,3);S.add(d);
+const gr=new THREE.Mesh(new THREE.CircleGeometry(6,48),new THREE.MeshBasicMaterial({color:0x8f9fc4}));gr.rotation.x=-Math.PI/2;S.add(gr);
+let root,mixer,clips={},cur;
+function box(){const b=new THREE.Box3();root.updateMatrixWorld(true);root.traverse(o=>{if(o.isSkinnedMesh){o.computeBoundingBox();b.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld))}else if(o.isMesh){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b}
+function pose(name,t){mixer.stopAllAction();root.traverse(o=>{if(o.morphTargetInfluences)o.morphTargetInfluences.fill(0)});if(!clips[name])return false;const a=mixer.clipAction(clips[name]);a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;a.play();mixer.setTime(Math.min(t,clips[name].duration-0.001));root.updateMatrixWorld(true);return true}
+function wp(n){const o=root.getObjectByName(n)||root.getObjectByName(n.replace(/\./g,''));return o?o.getWorldPosition(new THREE.Vector3()):null}
+function shot(i,j,c,half,az,el,cw=400,ch=480){const cam=new THREE.OrthographicCamera(-half*cw/ch,half*cw/ch,half,-half,0.01,100);const r=20;cam.position.set(c.x+r*Math.sin(az)*Math.cos(el),c.y+r*Math.sin(el),c.z+r*Math.cos(az)*Math.cos(el));cam.lookAt(c);R.setViewport(i*cw,(1-j)*480,cw,ch);R.setScissor(i*cw,(1-j)*480,cw,ch);R.render(S,cam)}
+window.run=async(name,info)=>{if(root)S.remove(root);const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('m/'+name+'.glb');root=g.scene;S.add(root);clips={};for(const c of g.animations)clips[c.name]=c;mixer=new THREE.AnimationMixer(root);
+ pose('idle',0);const b=box(),H=b.max.y-b.min.y,ctr=b.getCenter(new THREE.Vector3());const full=Math.max(H,b.max.x-b.min.x,b.max.z-b.min.z)*0.62;
+
+ let fv=null;function fb(){if(!fv){fv=[];root.traverse(o=>{if(o.isMesh&&o.morphTargetInfluences){const g=o.geometry,ms=g.morphAttributes.position,D=o.morphTargetDictionary||{};const m=ms&&ms[D.blink??0];if(m)for(let i=0;i<m.count;i++){if(Math.hypot(m.getX(i),m.getY(i),m.getZ(i))>1e-4)fv.push([o,i])}}});if(fv.length>600)fv=fv.filter((_,i)=>i%Math.ceil(fv.length/600)==0)}
+ if(fv.length){const bx=new THREE.Box3(),v=new THREE.Vector3();for(const[o,i]of fv){o.getVertexPosition(i,v);bx.expandByPoint(v.applyMatrix4(o.matrixWorld))}return bx}
+ if(wp('eye.L'))return new THREE.Box3().setFromPoints([wp('eye.L'),wp('eye.R')]);return null}
+ function fcen(){const q=fb(),h=wp('head');return q?q.getCenter(new THREE.Vector3()):h}
+ const f0=fcen(),nk=wp('neck')||wp('head')||f0;const fh=info.fh||Math.max(f0.distanceTo(nk)*1.05,H*0.13);const down=f0.clone();down.y-=fh*0.1;
+ const off=v=>{const q=v.clone();q.y-=fh*0.1;return q};
+ R.setScissor(0,0,2000,960);R.setViewport(0,0,2000,960);R.setClearColor(0x8f9fc4);R.clear();
+ shot(0,0,off(f0),fh,0,0.05);shot(1,0,off(f0),fh,0.78,0.1);shot(2,0,off(f0),fh,1.57,0);
+ const A=clips.attack,ht=info.hit&&info.hit.attack;const at=Array.isArray(ht)?ht[0]:(ht||(A?A.duration*0.45:0));
+ if(clips.hit){pose('hit',clips.hit.duration*0.4);shot(3,0,off(fcen()),fh,0.4,0.05)}
+ if(wp('sock_muzzle')&&wp('hand.R')){pose('attack',at);const a=wp('hand.R'),m=wp('sock_muzzle');shot(4,0,a.clone().lerp(m,0.4),Math.max(a.distanceTo(m)*0.8,H*0.24),0.9,0.25)}
+ else{pose('attack',at);shot(4,0,off(fcen()),fh,0.4,0.05)}
+ const seq=[['idle',0],['move',clips.move?clips.move.duration*0.25:0],['attack',at*0.6],['attack',at],['attack',A?at+(A.duration-at)*0.35:0],['hit',clips.hit?clips.hit.duration*0.4:0],['down',clips.down?clips.down.duration*0.4:0],['down',clips.down?clips.down.duration*0.95:0]];
+ seq.forEach(([n,t],i)=>{const ok=pose(n,t);if(!ok)return;const bb=box();const c2=bb.getCenter(new THREE.Vector3());const e=Math.max(bb.max.y-bb.min.y,bb.max.x-bb.min.x,(bb.max.z-bb.min.z));shot(i,1,c2,Math.max(H*0.62,Math.min(e*0.95,H*1.0)),0.6,0.35,250,480)});
+ root.__H=H;if(window.noNum)return{};
+ // numbers
+ const out={H:+H.toFixed(2),clips:{}};const sway=/tail|ear|cape|coat|scarf|skirt|ribbon|hair|cloak|apron|tuft|horn|feather|wing/i;
+ for(const n in clips){const c=clips[n];const N=Math.max(2,Math.round(c.duration*30));const rng={};let morph=0,hipsY=[1e9,-1e9],foot=0;const q0={};const prevF={};
+  for(let k=0;k<=N;k++){pose(n,c.duration*k/N);root.traverse(o=>{if(o.isBone&&sway.test(o.name)){const q=o.quaternion;if(!q0[o.name])q0[o.name]=q.clone();const a=2*Math.acos(Math.min(1,Math.abs(q.dot(q0[o.name]))))*57.3;rng[o.name]=Math.max(rng[o.name]||0,a)}if(o.morphTargetInfluences)for(const v of o.morphTargetInfluences)morph=Math.max(morph,v)});const h=wp('hips');if(h){hipsY[0]=Math.min(hipsY[0],h.y);hipsY[1]=Math.max(hipsY[1],h.y)}}
+  const sw=Object.values(rng);out.clips[n]={dur:+c.duration.toFixed(2),swayMax:+(Math.max(0,...sw)).toFixed(0),swayBones:sw.filter(v=>v>3).length+'/'+sw.length,morph:+morph.toFixed(2),hipsDy:+((hipsY[1]-hipsY[0])/H*100).toFixed(1),morphTracks:c.tracks.filter(t=>t.name.includes('morph')).length}}
+ return out};
+window.meas=async(info)=>{const o={};const at0=info.hit&&info.hit.attack;const c=clips.attack;if(!c)return o;const N=Math.round(c.duration*30);
+ const Bn=['hips','spine','chest','head','uarm.R','farm.R','thigh.L','thigh.R'];const q0={},mx={};let hip0,ft0={},hipT=0,ftT=0,mw=0,prev=null,sp=[];
+ for(let k=0;k<=N;k++){pose('attack',k/30);for(const b of Bn){const x=root.getObjectByName(b)||root.getObjectByName(b.replace('.',''));if(!x)continue;const q=x.quaternion.clone();q0[b]??=q;mx[b]=Math.max(mx[b]||0,2*Math.acos(Math.min(1,Math.abs(q.dot(q0[b]))))*57.3)}
+ const h=wp('hips');hip0??=h;hipT=Math.max(hipT,h.distanceTo(hip0));for(const f of['foot.L','foot.R']){const p=wp(f);if(p){ft0[f]??=p;ftT=Math.max(ftT,p.distanceTo(ft0[f]))}}
+ const m=wp('sock_muzzle')||wp('hand.R');if(m&&prev)sp.push(+(m.distanceTo(prev)*30).toFixed(1));prev=m}
+ for(const b in mx)mx[b]=Math.round(mx[b]);return{mx,hipT:+hipT.toFixed(3),ftT:+ftT.toFixed(3),sp:sp.join(',')}};
+
+window.weap=(info,slot)=>{ // 5 cells 400x320 in row slot
+ const bones=new Set();root.traverse(o=>{if(o.isBone&&/^(wpn\d|w_|prop|mace)/.test(o.name))bones.add(o.name)});
+ let vs=[];root.traverse(o=>{if(o.isSkinnedMesh){const si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight,B=o.skeleton.bones;for(let i=0;i<si.count;i++){let w=0;for(let k=0;k<4;k++)if(bones.has(B[si.getComponent(i,k)].name))w+=sw.getComponent(i,k);if(w>.5)vs.push([o,i])}}});
+ if(vs.length>900)vs=vs.filter((_,i)=>i%Math.ceil(vs.length/900)==0);
+ const wb=()=>{const b=new THREE.Box3(),v=new THREE.Vector3();for(const[o,i]of vs){o.getVertexPosition(i,v);b.expandByPoint(v.applyMatrix4(o.matrixWorld))}return b};
+ const ht=info.hit&&info.hit.attack;const at=Array.isArray(ht)?ht[0]:(ht||(clips.attack.duration*.45));
+ const cell=(i,n,t,az,el,hand)=>{pose(n,t);let c,h;if(hand){c=wp('hand.R');h=root.__H*.13}else{const b=wb();c=b.getCenter(new THREE.Vector3());const z=b.getSize(new THREE.Vector3());h=Math.max(z.length()*.42,root.__H*.15)}
+  const cw=400,ch=320;const cam=new THREE.OrthographicCamera(-h*cw/ch,h*cw/ch,h,-h,.01,100);cam.position.set(c.x+20*Math.sin(az)*Math.cos(el),c.y+20*Math.sin(el),c.z+20*Math.cos(az)*Math.cos(el));cam.lookAt(c);R.setViewport(i*cw,960-(slot+1)*ch,cw,ch);R.setScissor(i*cw,960-(slot+1)*ch,cw,ch);R.render(S,cam)};
+ cell(0,'idle',0,.9,.15);cell(1,'idle',0,-.7,.35);cell(2,'attack',at*.7,.9,.2);cell(3,'attack',at,.9,.2);cell(4,'idle',0,-.9,.1,1);return vs.length};
+window.partm=()=>{const o={};const c=clips.attack,N=Math.round(c.duration*30);const B=[];root.traverse(x=>{if(x.isBone&&/^w_/.test(x.name))B.push(x)});const p0={};for(let k=0;k<=N;k++){pose('attack',k/30);for(const x of B){const r=p0[x.name]??=[x.position.clone(),x.quaternion.clone(),0,0,0,x.scale.clone()];r[2]=Math.max(r[2],x.position.distanceTo(r[0]));r[3]=Math.max(r[3],2*Math.acos(Math.min(1,Math.abs(x.quaternion.dot(r[1]))))*57.3);r[4]=Math.max(r[4],x.scale.distanceTo(r[5]))}}for(const n in p0)o[n]=[+(p0[n][2]*100).toFixed(1),Math.round(p0[n][3]),+p0[n][4].toFixed(2)];return o};
+window.drum=()=>{const G={};root.traverse(o=>{if(o.isSkinnedMesh){const si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight,B=o.skeleton.bones;for(let i=0;i<si.count;i++){for(let k=0;k<4;k++){const n=B[si.getComponent(i,k)].name;if(/^wpn/.test(n)&&sw.getComponent(i,k)>.5)(G[n]??=[]).push([o,i])}}}});const c=clips.attack,out={at:[]};const N=Math.round(c.duration*30);for(const n in G)out[n]=G[n].length;
+for(let k=0;k<=N;k++){pose('attack',k/30);const P={};for(const n in G)P[n]=G[n].map(([o,i])=>o.getVertexPosition(i,new THREE.Vector3()).applyMatrix4(o.matrixWorld));const ks=Object.keys(P);const r=[];for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){let m=9;for(const u of P[ks[a]])for(const v of P[ks[b]])m=Math.min(m,u.distanceTo(v));r.push(ks[a].slice(3)+ks[b].slice(3)+':'+(m*100).toFixed(0))}out.at.push(r.join(' '))}return out};
+window.ready=true;
+</script></body></html>
