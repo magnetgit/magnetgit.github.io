@@ -79,9 +79,9 @@ var BK={
 var WP={
  ball:{n:"룬 눈구슬",r:4.5,iv:1.3,d:22,air:1,gnd:1,ht:.74,job:"하나를 맞히는 기본 투척"},
  sling:{n:"서리 새총",r:7,iv:.95,d:11,air:1,gnd:1,ht:.4,job:"멀리 있는 하나를 세게"},
- glaive:{n:"제설 글레이브",r:1.7,iv:1.15,d:14,gnd:1,arc:1,ht:.45,job:"가까운 여럿을 쓸어요 (지상만)"},
- blaster:{n:"눈보라 블래스터",r:4.5,iv:1.25,d:11,ao:1,gnd:1,ht:.3,job:"느리지만 터지는 큰 눈덩이 (지상만)"},
- staff:{n:"빙정 지팡이",r:5,iv:1.4,d:5,ao:1.4,sl:.3,sd:2.5,gnd:1,ht:.5,job:"바닥을 얼려 느리게 (지상만)"}
+ glaive:{n:"제설 글레이브",r:2.2,iv:1.15,d:14,push:.25,air:1,airx:.6,gnd:1,arc:1,ht:.45,job:"가까운 여럿을 쓸며 살짝 밀어내요 (나는 몹은 피해 60%)"},
+ blaster:{n:"눈보라 블래스터",r:4.5,iv:1.25,d:11,ao:1,air:1,airx:.6,gnd:1,ht:.3,job:"느리지만 터지는 큰 눈덩이 (나는 몹은 피해 60%)"},
+ staff:{n:"빙정 지팡이",r:5,iv:1.4,d:6,ao:1.4,sl:.3,sd:2.5,air:1,airx:.6,gnd:1,ht:.5,job:"바닥을 얼려 느리게 (나는 몹은 피해 60%)"}
 };
 /* ───── 오펜스 지원 기술 ───── */
 var SK=[
@@ -294,7 +294,7 @@ function tick_P(S,L){
   for(i=0;i<due.length;i++){p=due[i];if(S.ph==="over")return;
     if(p.ty==="u"){hitUnit(S,p);continue;}
     if(p.ty==="g"){hitGate(S,p);continue;}
-    if(p.ao){E({e:"boom",x:p.x,z:p.z,r:p.ao,k:p.fx});boomAt(S,p,L);}
+    if(p.ao){E({e:"boom",x:p.x,z:p.z,r:p.ao,k:p.fx,hi:p.hi});boomAt(S,p,L);}
     else if(p.pierce)pierceAt(S,p,L);
     else apply(S,byId(L,p.id),p);
   }
@@ -417,8 +417,9 @@ function heroStep(S,L){
   var s={R:W.r*C,MIN:0,air:W.air,gnd:W.gnd,ty:"bolt"},m=pick(S,h,s,L,1)[0];if(!m)return;
   var D=W.d*(1+.09*(S.w-1)),fl=Math.min(.45,dist(h,m)*.035);h.cd=W.iv;h.at=mv?0:.3;h.f=Math.atan2(m.x-h.x,m.z-h.z);
   E({e:"hatk",w:W.ht,k:h.wp,to:m.id});
-  if(W.arc){L.forEach(function(q){if(q.hp>0&&okT(s,q)&&dist(q,h)<=s.R+.3){var da=Math.abs(((Math.atan2(q.x-h.x,q.z-h.z)-h.f+Math.PI*3)%(Math.PI*2))-Math.PI);if(da<1.35)later(S,W.ht,{id:q.id,d:D,src:"hero"});}});return;}
-  if(W.ao){var p=lead(m,W.ht+fl);later(S,W.ht+fl,{x:p.x,z:p.z,ao:W.ao*C,d:D,gnd:1,air:0,sl:W.sl,sd:W.sd,src:"hero",fx:h.wp});E({e:"shot",id:"hero",k:"h_"+h.wp,x:p.x,z:p.z,w:W.ht,fl:fl,arc:h.wp==="blaster"?1:0});}
+  if(W.arc){L.forEach(function(q){if(q.hp>0&&okT(s,q)&&dist(q,h)<=s.R+.3){var da=Math.abs(((Math.atan2(q.x-h.x,q.z-h.z)-h.f+Math.PI*3)%(Math.PI*2))-Math.PI);if(da<1.35)later(S,W.ht,{id:q.id,d:D,push:W.push,airx:W.airx,src:"hero"});}});return;}
+  if(W.ao){var p=lead(m,W.ht+fl),hi=m.fly&&!(m.gr>0)?m.id:undefined;   /* hi: 나는 몹을 노림(그 높이에서 터짐, 보이는 데만 씀) */
+    later(S,W.ht+fl,{x:p.x,z:p.z,ao:W.ao*C,d:D,gnd:1,air:W.air,airx:W.airx,sl:W.sl,sd:W.sd,src:"hero",fx:h.wp,hi:hi});E({e:"shot",id:"hero",k:"h_"+h.wp,x:p.x,z:p.z,hi:hi,w:W.ht,fl:fl,arc:h.wp==="blaster"?1:0});}
   else{later(S,W.ht+fl,{id:m.id,d:D,src:"hero"});E({e:"shot",id:"hero",k:"h_"+h.wp,to:m.id,x:m.x,z:m.z,w:W.ht,fl:fl});}
 }
 function zones(S,L){
