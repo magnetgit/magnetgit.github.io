@@ -275,14 +275,15 @@ function die(S,m){
 function bb(S,m){return m.k==="citadel"?60:14+S.w;}
 function slow(m,a,d){if(!a)return;if(!(m.st>0)||a>=m.sl){m.sl=a;m.st=Math.max(m.st||0,d);}}
 function pushBack(m,cells){if(m.b||MK[m.k].big===2)return;if(m.guard){m.kb=cells*C;return;}m.pu=(m.pu||0)+1;m.s=Math.max(0,m.s-cells*C*Math.pow(.86,m.pu-1));m.bk="";m.ph="walk";}
-function ground(S,m,t){if(!m.fly||m.b)return;m.gr=Math.max(m.gr||0,t);m.vu=Math.max(m.vu||0,Math.min(t,999));E({e:"ground",id:m.id});}
+/* gw·gb: 무엇에 끌려 내려왔나(n 그물, h 갈고리, s 작살)와 던진 타워. 보이는 데만 씀 */
+function ground(S,m,t,p){if(!m.fly||m.b)return;if(p.gw&&!(m.gr>900)){m.gw=p.gw;m.gb=p.by;}m.gr=Math.max(m.gr||0,t);m.vu=Math.max(m.vu||0,Math.min(t,999));E({e:"ground",id:m.id,by:p.by,gw:p.gw});}
 /* 한 대상에 효과 묶음 적용 */
 function apply(S,m,p){
   if(!m||m.hp<=0)return;
-  if(p.gt)ground(S,m,p.gt);
+  if(p.gt)ground(S,m,p.gt,p);
   if(p.sl)slow(m,p.sl,p.sd||2);
   if(p.push)pushBack(m,p.push);
-  if(p.reel&&!m.fly&&!m.b&&MK[m.k].big){if(!m.guard){m.pu=(m.pu||0)+1;m.s=Math.max(0,m.s-p.reel*C*Math.pow(.86,m.pu-1));m.bk="";m.ph="walk";}m.g=1;E({e:"reel",id:m.id});}
+  if(p.reel&&!m.fly&&!m.b&&MK[m.k].big){if(!m.guard){m.pu=(m.pu||0)+1;m.s=Math.max(0,m.s-p.reel*C*Math.pow(.86,m.pu-1));m.bk="";m.ph="walk";}m.g=1;E({e:"reel",id:m.id,by:p.by});}
   if(p.stn&&m.b)m.stn=Math.max(m.stn||0,p.stn);
   if(p.d)hurt(S,m,p.d,p);
 }
@@ -327,7 +328,7 @@ function fire(S,t,s,L,asm,dmgm){
   var T=pick(S,t,s,L,s.two?2:1),m=T[0],wd=Math.min(.35,s.iv*.4),D=s.d*dmgm,fl,p,o;
   if(s.ty==="pulse"){
     var near=L.filter(function(q){return q.hp>0&&okT(s,q)&&gap(t,q)<=s.R;});if(!near.length)return;
-    t.cd=s.iv;t.pn=(t.pn||0)+1;var big=s.sixth&&t.pn%6===0;E({e:"atk",id:t.id,k:t.k,v:s.v,w:.2});E({e:"pulse",x:t.x,z:t.z,r:s.R,big:big?1:0,w:.2});
+    t.cd=s.iv;t.pn=(t.pn||0)+1;var big=s.sixth&&t.pn%6===0;E({e:"atk",id:t.id,k:t.k,v:s.v,w:.2});E({e:"pulse",id:t.id,v:s.v,x:t.x,z:t.z,r:s.R,big:big?1:0,w:.2});
     if(S.ph==="off"&&big){var nb=near.filter(function(q){return q.b&&BK[q.k].iv;}).sort(function(a,b){return gap(t,a)-gap(t,b);})[0];if(nb)nb.stn=Math.max(nb.stn||0,1);}
     near.forEach(function(q){if(q.b){q.as=Math.max(q.as||0,s.sl);q.ast=s.sd;}else{slow(q,s.sl,s.sd);if(big)q.stn=1;}hurt(S,q,D,{src:t.k,quiet:1});});return;}
   if(!m){t.foc="";if(s.ty==="beam")t.hot=0;return;}
@@ -349,7 +350,7 @@ function fire(S,t,s,L,asm,dmgm){
   if(s.ty==="chain"){var hit=[m],cur=m,dd=D;while(hit.length<4){var nx=null,bd=3.2*C;L.forEach(function(q){if(q.hp<=0||hit.indexOf(q)>=0||!okT(s,q))return;var g=gap(cur,q);if(g<bd){bd=g;nx=q;}});if(!nx)break;hit.push(nx);cur=nx;}
     hit.forEach(function(q,i){later(S,wd+.1*i,mk({id:q.id,d:dd}));dd*=.75;});E({e:"chain",id:t.id,to:hit.map(function(q){return q.id;}),w:wd});return;}
   if(s.ty==="hook"){fl=Math.min(.35,dist(t,m)*.035);
-    if(s.ao)later(S,wd+fl,mk({x:m.x,z:m.z,ao:s.AO,gt:s.gt,fx:"net",gnd:0,air:1,stn:0}));else later(S,wd+fl,mk({id:m.id,gt:m.fly?s.gt:0,reel:s.reel,d:m.fly?D:D*.4}));
+    if(s.ao)later(S,wd+fl,mk({x:m.x,z:m.z,ao:s.AO,gt:s.gt,gw:"n",by:t.id,fx:"net",gnd:0,air:1,stn:0}));else later(S,wd+fl,mk({id:m.id,gt:m.fly?s.gt:0,gw:s.gt>900?"s":"h",by:t.id,reel:s.reel,d:m.fly?D:D*.4}));
     if(s.ao&&S.ph==="off"){var tb=L.filter(function(q){return q.b&&q.hp>0&&BK[q.k].iv&&gap(t,q)<s.R;})[0];if(tb)tb.stn=Math.max(tb.stn||0,2);}
     E({e:"shot",id:t.id,k:"hook"+s.v,to:m.id,x:m.x,z:m.z,w:wd,fl:fl});return;}
   T.forEach(function(q,i){fl=Math.min(.4,dist(t,q)*.03);E({e:"shot",id:t.id,k:t.k+s.v,to:q.id,x:q.x,z:q.z,w:wd+i*.17,fl:fl,h2:i});
@@ -358,7 +359,7 @@ function fire(S,t,s,L,asm,dmgm){
     else later(S,wd+fl+i*.17,mk({id:q.id}));});
 }
 function aura(S,t,s){
-  if(s.shout){t.sh-=DT;if(t.sh<=0){t.sh=s.shout;t.on=3;E({e:"atk",id:t.id,k:"alp",v:"a",w:.2});E({e:"pulse",x:t.x,z:t.z,r:s.R,cheer:1,w:.2});}if(t.on>0)t.on-=DT;}
+  if(s.shout){t.sh-=DT;if(t.sh<=0){t.sh=s.shout;t.on=3;E({e:"atk",id:t.id,k:"alp",v:"a",w:.2});E({e:"pulse",id:t.id,x:t.x,z:t.z,r:s.R,cheer:1,w:.2});}if(t.on>0)t.on-=DT;}
   else if(t.cd<=0){t.cd=4;E({e:"atk",id:t.id,k:"alp",v:s.v,w:.2});}
   if(s.rep&&S.ph==="def"&&S.gate>0)S.gate=Math.min(GATEHP,S.gate+s.rep*DT);
 }
