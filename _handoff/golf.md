@@ -65,3 +65,10 @@
 - 다른 사람 화면: 위쪽 이름 칩에 "불러오는 중". 내 화면: 로딩 중에는 시간 막대를 숨김.
 - 중간에 들어오거나 다시 접속해도 같은 길(방에 들어온 뒤 첫 그리기에서 알림).
 - 확인: `tools/two.js`(`?net=bc&turn=8000`, 두 탭, 한쪽만 14초 늦게 / 응답 없음).
+
+### 로딩 화면·로딩 중 차례 시간 정식 반영 (2026-12-25 17:40, 학원 PC의 볼링 작업이 대신 올림)
+- 사용자 "올려버려". 골프를 만든 노트북이 꺼져 있어 코디네이터 지시로 볼링 작업이 옮김.
+- main 723e2226: 미리보기의 `golf/aaa.js·view.js·golf.css·game.js` 를 루트로 그대로, `golf/index.html` 에 `body.gwait`·`#load` 추가, `?v=1225-gl-live`. 루트 사전(en-golf 4줄)·news 2줄·en-news. 루트와 미리보기 골프 js·css 는 이제 같음.
+- **주의:** 노트북의 `golf-game` 가지와 OneDrive 원본에는 이 반영이 없을 수 있음. 다음에 `release.sh` 를 돌리기 전에 main 의 `golf/` 를 먼저 가져올 것(guard 가 막아 줌).
+- 확인(실제 주소): 느린 연결·실패·응답 없음 흉내, 두 명 방(차례 14초: 로딩 중 "불러오는 중", 끝난 뒤 12.9초), 영어("Popo is mowing the grass…", "Loading"). 올리기 전 `solo.js`·`multi.js` 통과. 시험 스크립트는 `C:\dev\g3-bowling-dev\test\gloadchk.js`.
+- 확인 못 한 것: 실제 휴대폰.
