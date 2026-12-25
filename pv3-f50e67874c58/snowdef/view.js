@@ -75,7 +75,7 @@ var BLK=/^blink(_?[LR])?$/,ARC=/^blinkArc/;
 function eyePrep(o){
   if(/_lo$/.test(o.n||""))return;var e=o.L.eye,bk=false,N=((e||{}).bones||["eye.L","eye.R"]).map(function(n){return n.replace(/[.\s]/g,"");}),B=N.map(function(n){return o.g.getObjectByName(n);});
   if(!e||!B[0]||!B[1]){o.g.traverse(function(m){for(var k in m.morphTargetDictionary||{})if(BLK.test(k))bk=true;});if(!bk)return;e={};B=[];}   /* 눈 뼈가 없어도 blink 표정이 있으면 깜박임만 */
-  o.ey={yaw:(e.yaw||20)*D2R,up:(e.up||e.pitch||12)*D2R,down:(e.down||e.pitch||18)*D2R,b:B.map(function(b){var q=b.parent.getWorldQuaternion(new T.Quaternion()).invert();
+  o.ey={yaw:(e.yaw||20)*D2R,up:(e.up||e.pitch||12)*D2R,down:(e.down||e.pitch||18)*D2R,lid:e.lid!=null?e.lid:/^hr_fox_/.test(o.n||"")?0:.3,b:B.map(function(b){var q=b.parent.getWorldQuaternion(new T.Quaternion()).invert();
     return {n:b.name,q:b.quaternion.clone(),f:new T.Vector3(0,0,1).applyQuaternion(q),u:new T.Vector3(0,1,0).applyQuaternion(q),r:new T.Vector3(1,0,0).applyQuaternion(q)};})};
   /* 아픔·쓰러짐·기쁨에서는 구운 눈동자 움직임(어지러운 눈)을 쓰고, 나머지 동작의 눈동자 방향은 게임이 돌림. 쉬기·걷기에 구운 깜박임도 무작위로 바꿈 */
   for(var k in o.clips){var c=o.clips[k];if(!/^(hit|down|cheer)/.test(k))c.tracks=c.tracks.filter(function(t){return !(/\.quaternion$/.test(t.name)&&N.indexOf(t.name.slice(0,-11))>=0);});
@@ -93,7 +93,7 @@ function eyeRig(m,b){
 function eyePre(e){if(!e)return;e.b.forEach(function(b,i){b.quaternion.copy(e.bq[i]);});e.mo.forEach(function(o){for(var i=0;i<o.raw.length;i++)o.m.morphTargetInfluences[i]=o.raw[i];});}
 var eV,eD,eQ,eR;
 /* 동작 계산 뒤. a: 몸, to: 바라볼 것(없으면 두리번), th: 바라볼 높이, busy: 아픔·쓰러짐(구운 눈동자, 깜박임 없음) */
-function eyePost(e,a,dt,to,th,busy){
+function eyePost(e,a,dt,to,th,busy,still){
   if(!e)return;if(!eV){eV=new T.Vector3();eD=new T.Vector3();eQ=new T.Quaternion();eR=new T.Quaternion();}
   var i,j,o,v,c=e.c,far=eV.copy(a.o.position).sub(cam.position).length(),px_=a.h*a.o.scale.x*H/(2*Math.tan(cam.fov*D2R/2)*far);
   e.b.forEach(function(b,i){e.bq[i].copy(b.quaternion);});e.mo.forEach(function(o){for(j=0;j<o.raw.length;j++)o.raw[j]=o.m.morphTargetInfluences[j];if(a.fl>0&&o.hu>=0)o.raw[o.hu]=Math.max(o.raw[o.hu],a.fk||0);});
@@ -104,11 +104,11 @@ function eyePost(e,a,dt,to,th,busy){
   else if(to){var q=c.b[0],b=e.b[0];b.parent.updateWorldMatrix(true,false);eD.set(to.x,th,to.z);b.parent.worldToLocal(eD);eD.sub(b.position).normalize();
     var z=eD.dot(q.f),x=eD.dot(q.r),y=eD.dot(q.u);if(z>-.2){e.ty=clamp(Math.atan2(x,z),-c.yaw,c.yaw);e.tp=clamp(Math.atan2(y,Math.hypot(x,z)),-c.down,c.up);}else e.ty=e.tp=0;e.w=.6;}
   else if((e.w-=dt)<=0){e.w=1.4+Math.random()*2.8;if(Math.random()<.45)e.ty=e.tp=0;else{e.ty=(Math.random()*1.5-.75)*c.yaw;v=Math.random()*1.1-.6;e.tp=v*(v>0?c.up:c.down);}}
-  if(!busy&&e.bp>8&&e.bt>.6&&Math.abs(e.ty-y0)+Math.abs(e.tp-p0)>.2&&Math.random()<.5)e.bt=0;
+  if(!busy&&!still&&e.bp>8&&e.bt>.6&&Math.abs(e.ty-y0)+Math.abs(e.tp-p0)>.2&&Math.random()<.5)e.bt=0;
   i=1-Math.exp(-dt*(to?9:14));e.y+=(e.ty-e.y)*i;e.p+=(e.tp-e.p)*i;e.g=clamp(e.g+(busy?-dt/.08:dt/.2),0,1);
   for(i=0;i<c.b.length;i++){o=c.b[i];eQ.setFromAxisAngle(o.u,e.y);eR.setFromAxisAngle(o.r,-e.p);eQ.multiply(eR).multiply(o.q);e.b[i].quaternion.slerp(eQ,e.g);}
   /* 깜박임: 감는 데 .08초, 잠깐 멈추고, 뜨는 데 .15초. 다섯에 한 번은 두 번 */
-  var bl=0;if(busy){e.bp=9;e.bn=0;e.bt=Math.max(e.bt,.8);}
+  var bl=0;if(busy||still&&(e.bp>8||e.bp<.12)){if(e.bp>8||busy)e.bp=9;else e.bp=.12+.15*(1-e.bp/.12);e.bn=0;e.bt=Math.max(e.bt,busy?.8:.35);}   /* still: 공격하는 동안. 감던 눈은 바로 다시 뜸 */
   else if((e.bt-=dt)<=0){e.bp=0;e.bn=Math.random()<.2?1:0;e.bt=2.4+Math.random()*4;}
   if(e.bp<.27){e.bp+=dt;bl=e.bp<.08?e.bp/.08:e.bp<.12?1:Math.max(0,1-(e.bp-.12)/.15);bl=bl*bl*(3-2*bl);}else{e.bp=9;if(e.bn){e.bn=0;e.bp=0;}}
   /* 표정: 나타날 때는 빠르게, 돌아올 때는 천천히 따라감 */
@@ -116,7 +116,7 @@ function eyePost(e,a,dt,to,th,busy){
   for(i=0;i<e.mo.length;i++){o=e.mo[i];var I=o.m.morphTargetInfluences,sh=0,k;for(j=0;j<o.v.length;j++){k=o.raw[j]-o.v[j];o.v[j]+=k*(k>0?up:dn);I[j]=o.v[j];}
     for(j=0;j<o.shut.length;j++)sh=Math.max(sh,Math.min(1,o.v[o.shut[j]]));                 /* 이미 감긴 표정(반달눈·꽉 감음)에는 깜박임을 겹치지 않음 */
     k=bl*(1-sh);for(j=0;j<o.wide.length;j++)I[o.wide[j]]=Math.max(I[o.wide[j]],.3*gu*(1-sh))*(1-k);for(j=0;j<o.sq.length;j++)I[o.sq[j]]*=1-k;
-    for(j=0;j<o.bl.length;j++){v=Math.max(I[o.bl[j][0]],k,.3*gd*(1-sh));I[o.bl[j][0]]=v;if(o.bl[j][1]>=0)I[o.bl[j][1]]=4*v*(1-v);}}
+    for(j=0;j<o.bl.length;j++){v=Math.max(I[o.bl[j][0]],k,c.lid*gd*(1-sh));I[o.bl[j][0]]=v;if(o.bl[j][1]>=0)I[o.bl[j][1]]=4*v*(1-v);}}
 }
 /* 한 동작에 세 발 넘게 쏘는 모델(회전포)은 첫 발~마지막 발 사이를 떼어 이어 쏘는 반복 동작으로 씀 */
 function volley(o){
@@ -260,7 +260,7 @@ function gust(x,z,r,p,dx,dz){if(!ON.spring)return;function f(a){var g=a&&(a===he
   [MA,TA,UA,GA].forEach(function(m){for(var k in m)f(m[k]);});f(heroA);}
 Actor.prototype.upd=function(dt){
   this.t+=dt;
-  if(this.mx){this.lean(dt);var md=held(this,dt);eyePre(this.ey);if(this.sp)this.sp.pre();this.unflinch();this.mx.update(md);if(this.ss&&this.ss.a.time>=this.ss.t-1e-4){this.ss.a.timeScale=1;this.ss=null;}this.flinch(dt);sway(this,dt);if(this.ey)eyePost(this.ey,this,dt,this.lk&&this.lk.o.position,this.lk?mid(this.lk):0,this.down||this.one>0&&this.oc==="hit");if(this.one>0&&!this.down){this.one-=md;if(this.one<=0){this.pri=0;var b=this.base;this.base="";this.loop(b||"idle",this.bsp);}}
+  if(this.mx){this.lean(dt);var md=held(this,dt);eyePre(this.ey);if(this.sp)this.sp.pre();this.unflinch();this.mx.update(md);if(this.ss&&this.ss.a.time>=this.ss.t-1e-4){this.ss.a.timeScale=1;this.ss=null;}this.flinch(dt);sway(this,dt);if(this.ey)eyePost(this.ey,this,dt,this.lk&&this.lk.o.position,this.lk?mid(this.lk):0,this.down||this.one>0&&this.oc==="hit",this.one>0);if(this.one>0&&!this.down){this.one-=md;if(this.one<=0){this.pri=0;var b=this.base;this.base="";this.loop(b||"idle",this.bsp);}}
     if(this.down&&!this.m.clips.down)this.tip(dt);
   }else if(this.pl){
     var mv=this.base==="move",p=this.pl,k=Math.sin(this.t*(mv?9:2.1));
@@ -612,7 +612,16 @@ function touchUpd(dt){
 function aim(s,a){var p=a.o.position,c=a.kick&&!a.b0&&a.b&&(a.cb&&a.cbo===a.b?a.cb:(a.cbo=a.b,a.cb=a.b.getObjectByName("chest")||a.b.getObjectByName("sock_hit")));
   if(!c||a.down){s.x=p.x;s.z=p.z;s.y=mid(a);return;}
   c.getWorldPosition(tmp2);var dx=s.x0-tmp2.x,dz=s.z0-tmp2.z,l=Math.hypot(dx,dz)||1,k=Math.min(.55,a.h*a.sc*.16,l*.5);s.x=tmp2.x+dx/l*k;s.z=tmp2.z+dz/l*k;s.y=Math.max(tmp2.y,mid(a));}
-function shotUpd(dt){
+/* 손에 든 눈구슬과 똑같은 공이 날아가게: 주인공 모델에서 무기 재질(Material_0)의 면만 떼어 냄. 없으면 예전 흰 덩어리 */
+var BM=[],bmN=0;
+function ballOf(d){if(d.bg!==undefined)return d.bg;d.bg=null;d.g.updateMatrixWorld(true);d.g.traverse(function(q){if(d.bg||!q.isSkinnedMesh||q.material.name!=="Material_0")return;
+    var a=q.geometry.attributes,n=a.position.count,P=new Float32Array(n*3),N=new Float32Array(n*3),U=a.uv&&new Float32Array(n*2),v=new T.Vector3(),g=new T.BufferGeometry(),i;
+    for(i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(q.bindMatrix).toArray(P,i*3);v.fromBufferAttribute(a.normal,i).transformDirection(q.bindMatrix).toArray(N,i*3);if(U){U[i*2]=a.uv.getX(i);U[i*2+1]=a.uv.getY(i);}}
+    g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("normal",new T.BufferAttribute(N,3));if(U)g.setAttribute("uv",new T.BufferAttribute(U,2));if(q.geometry.index)g.setIndex(q.geometry.index);g.center();g.computeBoundingSphere();
+    var m=q.material.clone();m.name="ball_fly";m.onBeforeCompile=q.material.onBeforeCompile;m.customProgramCacheKey=q.material.customProgramCacheKey;d.bg={g:g,m:m};});return d.bg;}
+function flyBall(s,x,y,z){var h=heroA,b=s.k==="h_ball"&&h&&h.d&&h.d.full&&h.wp==="ball"&&ballOf(h.d);if(!b||bmN>3)return false;var m=BM[bmN];if(!m){m=BM[bmN]=new T.Mesh(b.g,b.m);m.castShadow=!SOFT;DYN.add(m);}bmN++;
+  if(m.parent!==DYN)DYN.add(m);m.geometry=b.g;m.material=b.m;m.visible=true;m.position.set(x,y,z);m.scale.setScalar(h.o.scale.x*h.b.scale.x);m.rotation.set(s.t*11,Math.atan2(s.x-s.x0,s.z-s.z0),0,"YXZ");return true;}
+function shotUpd(dt){bmN=0;
   if(!Mx){Mx=new T.Matrix4();Pv=new T.Vector3();Qv=new T.Quaternion();Sv=new T.Vector3(1,1,1);Up=new T.Vector3(0,0,1);}
   var k;for(k in SH)SH[k].n=0;
   for(var i=shots.length-1;i>=0;i--){var s=shots[i];
@@ -628,10 +637,10 @@ function shotUpd(dt){
       else if(s.kd==="cocoa")puff(x,y,z,0,.1,0,.26,.2,.4,"#ff8a3c",.7);
       if(s.kd==="hook"||s.kd==="net")s.rope=1;}
     if(s.rope){var o=who(s.id);if(o){o.sock("line",tmp,.62,.55);rope(tmp.x,tmp.y,tmp.z,x,y,z,.12,1);}}
-    s.px=x;s.py=y;s.pz=z;if(s.kd!=="net")put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap?.5:s.k==="h_sling"?.6*Math.min(1,.45+s.t*6):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
+    s.px=x;s.py=y;s.pz=z;if(s.kd!=="net"&&!flyBall(s,x,y,z))put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap?.5:s.k==="h_sling"?.45*Math.min(1,.5+s.t*5):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
     if(f>=(s.fh||1)&&!s.st){s.st=1;strike(s);}
     if(f>=1)shots.splice(i,1);}
-  touchUpd(dt);lineUpd();
+  for(k=bmN;k<BM.length;k++)BM[k].visible=false;touchUpd(dt);lineUpd();
   for(k in SH){SH[k].m.count=SH[k].n;SH[k].m.instanceMatrix.needsUpdate=true;}
 }
 /* 쌍발 연노수: 두 손이 다 쏘는 동작이라 표적이 하나뿐이면 왼손 화살도 같은 몹에게 날아가 보이게 함(보이기만, 피해는 규칙대로 한 발). 둘째 표적이 있으면 그 화살이 왼손 것 */
@@ -871,7 +880,7 @@ function slash(g){var h=heroA;if(!h)return;var x=h.o.position.x,z=h.o.position.z
   crowd(function(m){var dx=m.o.position.x-x,dz=m.o.position.z-z;if(Math.hypot(dx,dz)<=R+.5&&Math.cos(Math.atan2(dx,dz)-g)>.2){m.kick(dx,dz,.5);n.push(m);}});if(n.length)Q.push([.045,function(){if(fxOn())n.forEach(function(m){FS.cut(m,x,z);});n.push(h);n.forEach(function(m){hold(m,.075);});}]);   /* 날이 몸에 닿는 것은 바로 다음 순간 */
   gust(x+Math.sin(g)*R*.4,z+Math.cos(g)*R*.4,R*1.3,3,Math.cos(g),-Math.sin(g));}
 function heroAtk(e){var h=heroA;if(h){h.am=e.to;h.aT=(e.w||0)+.22;}   /* 달리면서 쏠 때도 쏘는 동안은 맞힐 몹을 봄 */
-  if(S.h.wp==="glaive"){var q=who(e.to),g=q?Math.atan2(q.o.position.x-h.o.position.x,q.o.position.z-h.o.position.z):h.ry;Q.push([e.w,function(){slash(g);}]);if(fxOn()&&h&&h.d&&h.d.full)[.045,.08,.12].forEach(function(d,i){Q.push([e.w+d,function(){FS.tip(g,i);}]);});}if(!h||!h.d)return;var n="atk_"+S.h.wp,c=h.d.cl[n];if(!c)return;var rel=(c.rel||HREL[S.h.wp]||.45),sp=clamp(rel/Math.max(.05,e.w),1,2);var at0=Math.max(0,rel-e.w*sp);h.one=(c.duration-at0)/sp-.1;if(h.d.full&&h.d.cl["run_"+S.h.wp])heroSplit(n,sp,at0);else heroGo(n,false,sp,at0);h.swi=S.h.wp==="glaive"&&h.d.full?0:null;}
+  if(S.h.wp==="glaive"){var q=who(e.to),g=q?Math.atan2(q.o.position.x-h.o.position.x,q.o.position.z-h.o.position.z):h.ry;Q.push([e.w,function(){slash(g);}]);if(fxOn()&&h&&h.d&&h.d.full)[.045,.08,.12].forEach(function(d,i){Q.push([e.w+d,function(){(h.tipQ=h.tipQ||[]).push([g,i]);}]);});}if(!h||!h.d)return;var n="atk_"+S.h.wp,c=h.d.cl[n];if(!c)return;var rel=(c.rel||HREL[S.h.wp]||.45),sp=clamp(rel/Math.max(.05,e.w),1,2);var at0=Math.max(0,rel-e.w*sp);h.one=(c.duration-at0)/sp-.1;if(h.d.full&&h.d.cl["run_"+S.h.wp])heroSplit(n,sp,at0);else heroGo(n,false,sp,at0);h.swi=S.h.wp==="glaive"&&h.d.full?0:null;}
 function heroSync(dt){
   var q=S.h;heroBuild(q.an,q.wp);var h=heroA;h.o.visible=true;lerpTo(h,q.x,q.z,dt);var f=S.ph==="place"?(mode==="menu"||mode==="look"?0:Math.PI*.9):S.ph==="plan"?Math.PI*.95:q.f;
   if(h.aT>0){h.aT-=dt;var mt=who(h.am);if(mt)h.af=Math.atan2(mt.o.position.x-h.o.position.x,mt.o.position.z-h.o.position.z);else if(h.aT>.3)h.aT=0;if(h.aT>0&&h.af!=null)f=h.af;}else h.af=null;
@@ -881,7 +890,7 @@ function heroSync(dt){
   h.ry+=wrapA(f-h.ry)*Math.min(1,dt*11);h.o.rotation.y=h.ry;
   if(!h.d)return;heroWeapon(q.wp);var md=held(h,dt);if(h.one>0)h.one-=md;
   var want=(q.mv&&(S.ph==="def"||S.ph==="off")?"run_":"idle_")+q.wp;if(h.one<=0&&h.base!==want||h.base==="@"){var rt=h.sp&&q.mv?h.sp.r.time:0;h.base=want;heroGo(want,true,h.d.full&&q.mv?h.d.run:1,rt);if(h.sp&&h.cur)h.cur.fadeIn(.14);}else if(h.one>0)h.base="@1";
-  splitW(md);eyePre(h.ey);if(h.rg)h.rg.pre();h.mx.update(md);twist(h);if(h.rg&&(ON.spring||h.rg.live))h.rg.post(dt,!!ON.spring,1);if(h.ey){var lk=h.aT>0&&who(h.am)||(S.ph==="def"?near(h,S.M,9):null);eyePost(h.ey,h,dt,lk&&lk.o.position,lk?mid(lk):0,false);}if(h.swi!=null)swing();trail(h,dt,mode==="look"?lookT==="trail":q.mv&&(S.ph==="def"||S.ph==="off"));
+  splitW(md);eyePre(h.ey);if(h.rg)h.rg.pre();h.mx.update(md);twist(h);if(h.rg&&(ON.spring||h.rg.live))h.rg.post(dt,!!ON.spring,1);if(h.ey){var lk=h.aT>0&&who(h.am)||(S.ph==="def"?near(h,S.M,9):null);eyePost(h.ey,h,dt,lk&&lk.o.position,lk?mid(lk):0,false,h.aT>0||h.one>0);}if(h.tipQ){h.tipQ.forEach(function(q){FS.tip(q[0],q[1]);});h.tipQ=null;}if(h.swi!=null)swing();trail(h,dt,mode==="look"?lookT==="trail":q.mv&&(S.ph==="def"||S.ph==="off"));
 }
 /* heroA 도 다른 것처럼 자리를 물어볼 수 있게 */
 function heroSock(n,out){var h=heroA;if(h.wg){h.wg.getWorldPosition(out);return out;}return out.set(h.o.position.x,h.h*.65,h.o.position.z);}
