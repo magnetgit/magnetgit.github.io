@@ -4,7 +4,7 @@
 import fs from 'fs';import path from 'path';
 import {NodeIO,PropertyType} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import {dedup,prune,join,meshopt,textureCompress,resample,weld,simplify} from '@gltf-transform/functions';
-import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';import {foldFingers} from './hand.mjs';
 const [src,out]=process.argv.slice(2),TMP=process.argv.includes('--tmp');
 await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
@@ -38,7 +38,8 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   fs.writeFileSync(out+'/3d/'+n+'.glb',bin);
   const socks=R.listNodes().map(q=>q.getName()).filter(q=>/^sock_/.test(q)),old=L.models[n];
   if(/^(tw|hr)_/.test(n)&&n!=='tw_log'&&!socks.includes('sock_muzzle'))W.push('sock_muzzle 없음');
-  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall'])if(J[k]!=null)e[k]=J[k];if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
+  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall'])if(J[k]!=null)e[k]=J[k];else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
+  if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');
 }
@@ -46,7 +47,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
 const LO=5200;
 for(const f of TMP?[]:fs.readdirSync(src).filter(f=>/^(tw|mb)_[a-z0-9_]+\.glb$/.test(f)&&!/_(lo|break)\.glb$/.test(f)&&!fs.existsSync(path.join(src,f.slice(0,-4)+'_lo.glb')))){
   const n=f.slice(0,-4),b=L.models[n];if(!b||b.tri<8000)continue;
-  const doc=await io.read(path.join(src,f)),R=doc.getRoot();
+  const doc=await io.read(path.join(src,f)),R=doc.getRoot();foldFingers(doc);
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),weld(),simplify({simplifier:MeshoptSimplifier,ratio:LO/b.tri,error:.02,lockBorder:false}),textureCompress({encoder:sharp,targetFormat:'webp',resize:[512,512],quality:84}),resample(),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
   const t=Math.round(R.listMeshes().reduce((a,m)=>a+m.listPrimitives().reduce((q,p)=>q+p.getIndices().getCount()/3,0),0)),bin=await io.writeBinary(doc),old=L.models[n+'_lo'];
   if(t>b.tri*.7){console.log('줄지 않아 가벼운 판을 만들지 않음',n,t);continue;}   /* 면이 각진 모델은 점이 갈라져 있어 안 줄어듦: PC 에서 _lo 를 만들어 보냄 */
@@ -58,3 +59,8 @@ if(fs.existsSync(S))for(const f of fs.readdirSync(S)){const m=/^((?:mb|tw|eb|ob|
   fs.copyFileSync(path.join(S,f),path.join(out,'sfx',f));L.sfx[m[1]]=Math.max(L.sfx[m[1]]||0,+m[2]);}
 fs.writeFileSync(LF,JSON.stringify(L));
 console.log('모델',Object.keys(L.models).length,'소리',Object.keys(L.sfx).length,'확인할 것',warn);
+/* 팔·무기가 몸과 옷을 뚫는지 저절로 잼(pierce 폴더를 이 파일 옆에 함께 복사해 둠, gcc·python3·numpy 필요). --no-pierce 로 건너뜀 */
+const PC=path.join(path.dirname(new URL(import.meta.url).pathname),'pierce/check.py');
+const PN=TMP||process.argv.includes('--no-pierce')?[]:fs.readdirSync(src).filter(f=>/^(tw|hr|mb)_.*\.glb$/.test(f)&&!/_(lo|xs|break)\.glb$/.test(f)).map(f=>f.slice(0,-4)).filter(n=>L.models[n]&&L.models[n].c&&L.models[n].c.attack);
+if(PN.length&&fs.existsSync(PC)){const {spawnSync}=await import('child_process');const r=spawnSync('python3',[PC,out+'/3d',...PN],{stdio:'inherit'});if(r.status)console.log('뚫림 재기는 못 함(gcc, python3, numpy 확인)');}
+else if(PN.length)console.log('뚫림 재기 건너뜀: pierce 폴더가 없음');
