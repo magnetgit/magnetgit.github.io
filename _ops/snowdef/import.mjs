@@ -10,7 +10,7 @@ await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.re
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
 fs.mkdirSync(out+'/3d',{recursive:true});fs.mkdirSync(out+'/sfx',{recursive:true});
 const LF=out+'/3d/list.json',L=fs.existsSync(LF)?JSON.parse(fs.readFileSync(LF)):{models:{},sfx:{}};
-const need=n=>/^(mb_golem|eb_|ob_).*_break$|_break$/.test(n)?[]:/^mb_/.test(n)?['idle','move','attack','hit',...(n==='mb_golem'?[]:['down'])]:/^tw_/.test(n)?['idle','move','attack','hit','down']:/^hr_/.test(n)?['idle','move','attack']:/^eb_/.test(n)?['idle','break']:[];
+const need=n=>/^(mb_golem|eb_|ob_).*_break$|_break$/.test(n)?[]:n==='tw_log'?['idle','dmg1','dmg2','break']:n==='tw_flame'?['idle','fire']:/^ob_(gate|base)$/.test(n)?['idle','dmg1','dmg2','break']:/^mb_/.test(n)?['idle','move','attack','hit',...(n==='mb_golem'?[]:['down'])]:/^tw_/.test(n)?['idle','move','attack','hit','down']:/^hr_/.test(n)?['idle','move','attack']:/^eb_/.test(n)?['idle','break']:[];
 const NAME=/^(mb|tw|eb|ob|pr|hr)_[a-z0-9_]+$/;
 let warn=0;
 for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
@@ -37,7 +37,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   if(kb>(lo?600:/^(eb|ob|pr)_/.test(n)?900:2100))W.push('크기 '+kb+'KB');
   fs.writeFileSync(out+'/3d/'+n+'.glb',bin);
   const socks=R.listNodes().map(q=>q.getName()).filter(q=>/^sock_/.test(q)),old=L.models[n];
-  if(/^(tw|hr)_/.test(n)&&!socks.includes('sock_muzzle'))W.push('sock_muzzle 없음');
+  if(/^(tw|hr)_/.test(n)&&n!=='tw_log'&&!socks.includes('sock_muzzle'))W.push('sock_muzzle 없음');
   const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall'])if(J[k]!=null)e[k]=J[k];if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');

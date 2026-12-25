@@ -116,8 +116,8 @@ function heard(ev){
       case "hatk":SS.play({ball:"sdshot",sling:"sdarrow",glaive:"sdhit",blaster:"sdboom",staff:"sdice"}[e.k],80);break;
       case "matk":SS.play(mfile(e.id,"attack")||"sdhit",120);break;
       case "mdie":var q="mb_"+e.k+"_down";SS.play(SS.has(q)?q:"sddown",70);break;
-      case "tdown":case "udown":var w="tw_"+(e.k||kOf(e.id))+"_down";SS.play(SS.has(w)?w:"sddown",70);break;
-      case "ghit":case "bhit":SS.play("sdgate",140);break;case "gbreak":SS.play("sdbreak",200);break;case "bdie":var bb="eb_"+e.k+"_break";SS.play(SS.has(bb)?bb:"sdbreak",200);break;
+      case "tdown":case "udown":var w="tw_"+(e.k||kOf(e.id))+(e.k==="log"?"_break":"_down");SS.play(SS.has(w)?w:"sddown",70);break;
+      case "ghit":case "bhit":var gh=e.e==="ghit"?"ob_gate_hit":"ob_base_hit";SS.play(SS.has(gh)?gh:"sdgate",140);break;case "gbreak":if(!SS.has("ob_gate_break"))SS.play("sdbreak",200);break;case "bdie":var bb="eb_"+e.k+"_break";SS.play(SS.has(bb)?bb:"sdbreak",200);break;
       case "skill":SS.play("sdskill");break;case "batk":var ba="eb_"+e.k+"_attack";SS.play(SS.has(ba)?ba:e.k==="bolt"?"sdzap":e.k==="cata"?"sdboom":"sdice",120);break;
       case "defwin":case "offwin":SS.play("sdwin");break;case "over":SS.play("sdlose");break;
     }});
