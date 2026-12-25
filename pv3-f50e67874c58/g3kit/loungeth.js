@@ -67,7 +67,7 @@ window.G3LTH={check:check};
 /* 이 기기에 장착 테마가 저장돼 있으면 바로, 아니면 첫 화면을 다 그린 뒤 한가할 때 불러옴(첫 로딩에서 약 38KB 덜 받음) */
 function th3d(){
   if(document.getElementById("g3th3dJs")||!me)return;
-  var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/loungeth\.js.*$/,"theme3d.js?v=1225-pb2");
+  var s=document.createElement("script");s.id="g3th3dJs";s.src=me.replace(/loungeth\.js.*$/,"theme3d.js?v=1225-sd1");
   s.onload=function(){setTimeout(check,30);};document.head.appendChild(s);
 }
 var saved="";try{saved=localStorage.getItem("g3-th3d")||"";}catch(e){}
