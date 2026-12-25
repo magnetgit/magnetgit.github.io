@@ -90,7 +90,7 @@ function glb(n){return new Promise(function(ok,no){GLTF.load(AB+"room/"+n+".glb"
 function loadHall(){
   if(NOA||/[?&]noroom/.test(location.search)) return;
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+  G3LOAD.wait(Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")])).then(function(m){
     var d=new m[1].DRACOLoader();d.setDecoderPath(base+"libs/draco/gltf/");GLTF=new m[0].GLTFLoader();GLTF.setDRACOLoader(d);
     hallTable();
     return Promise.all([glb("hall"),lmap("room"),lmap("floor"),lmap("ceil")]).then(function(r){hallReady(r[0],{room:r[1],floor:r[2],ceil:r[3]});});
@@ -646,7 +646,7 @@ var PV={
   init:function(el){
     cv=el;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
+      T=m;G3LOAD.three(T);ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();loadHall();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",function(){pt={on:false};});
       window.addEventListener("resize",layout);requestAnimationFrame(frame);

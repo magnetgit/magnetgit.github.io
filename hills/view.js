@@ -128,7 +128,7 @@ function dressModel(g,k,ghost){
   m.userData.sharedGeo=true;var a=BODYAT[k];m.position.set(a[0],a[1],0);m.scale.setScalar(a[2]);m.rotation.y=a[3];body.add(m);
   u.mats.push(m.material);u.fl1=u.fl2=new T.Object3D();    /* 다리·날개 흔들기는 모델에선 쉼 */
 }
-/* 처음 그리기는 모델·그림을 다 받은 뒤(또는 못 받거나 6초가 지나면)부터: 코드 도형이 잠깐 보였다가 바뀌지 않게 */
+/* 처음 그리기는 모델·그림을 다 받은 뒤(또는 못 받아 로딩 화면(g3kit/load.js)이 걷히면)부터: 코드 도형이 잠깐 보였다가 바뀌지 않게 */
 var GLL=null,GLW={},GLF={},asReady=NOAS,asLeft=0;
 function asDone(){if(asReady)return;if(--asLeft<=0)asGo();}
 var asCb=[];
@@ -145,8 +145,8 @@ function needGLB(k,cb){
 }
 function loadAssets(){
   if(NOAS)return;
-  setTimeout(asGo,6000);asLeft=3;      /* 모델 묶음 1 + 그림 2 */
-  import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(function(m){
+  G3LOAD.end(asGo);asLeft=3;      /* 모델 묶음 1 + 그림 2 */
+  G3LOAD.wait(import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js")).then(function(m){
     GLL=new m.GLTFLoader();
     var need=GLBN.filter(function(k){return k!=="deer"&&k!=="peng"||k===charK;}),n=need.length;   /* 캐릭터는 지금 고른 것만 먼저 */
     need.forEach(function(k){needGLB(k,function(){if(--n===0)asDone();});});
@@ -519,7 +519,7 @@ var HV=window.HV={
   FIELDS:FIELDS,HATS:HATS,BAGS:BAGS,CHARS:CHARS,
   setChar:function(k){if(scene)setChar(k);else charK=CHARS[k]?k:"deer";},
   init:function(c){cv=c;return import("three").then(function(m){
-    T=m;ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"low-power"}));GP.tune(ren,T);
+    T=m;G3LOAD.three(T);ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"low-power"}));GP.tune(ren,T);
     ren.outputColorSpace=T.SRGBColorSpace;ren.setClearColor(0xb9dcf6,1);
     build();size();addEventListener("resize",size);requestAnimationFrame(loop);loadAssets();
   });},

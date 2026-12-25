@@ -172,7 +172,7 @@ function loadRoom(){
   new T.ImageLoader().load(A+"room/granite.webp"+RV,function(im){granImg=im;Object.keys(gMats).forEach(function(k){var m=gMats[k];if(m.map)m.map.dispose();m.map=graniteTex(k);m.needsUpdate=true;});dirty=true;});
   if(/[?&]noroom/.test(location.search))return;
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+  G3LOAD.wait(Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")])).then(function(m){
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader(),X={},left=5;dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
     function ok(k,v){X[k]=v;if(--left===0)roomReady(X);}function no(){left=-99;}
     ["hall","roof","nstones","ice"].forEach(function(n){tl.load(A+"room/lm_"+n+".webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;if(n!=="ice"){t.flipY=false;t.channel=1;}t.anisotropy=2;ok(n,t);},undefined,no);});
@@ -374,7 +374,7 @@ var PV={
   init:function(el){
     cv=el;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
+      T=m;G3LOAD.three(T);ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();pl=new T.Plane(new T.Vector3(0,1,0),0);
       build();layout();loadRoom();
       cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",function(){pt={on:false};});

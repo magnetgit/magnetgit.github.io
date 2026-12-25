@@ -235,7 +235,7 @@ function loadAssets(){
   tl.load(A+"board/sisal.webp"+RV,function(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;uDet.value=t;
     tl.load(A+"board/board_n.webp"+RV,function(n){n.anisotropy=4;var m=DV._face.material;m.normalMap=n;m.normalScale.set(1.1,1.1);m.roughness=.92;m.envMapIntensity=.55;sisal(m);dirty=true;});});
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+  G3LOAD.wait(Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")])).then(function(m){
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);gltf=gl;
     gl.load(A+"dart/classic.glb"+RV,function(g){dartTpl=g.scene;DV.assets.dart=true;},undefined,function(){});
     loadRoom(gl);
@@ -554,7 +554,7 @@ var DV={
   init:function(canvasEl){
     cv=canvasEl;
     return import("three").then(function(m){
-      T=m;ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);
+      T=m;G3LOAD.three(T);ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));G3GPU.tune(ren,T);
       ren.outputColorSpace=T.SRGBColorSpace;
       ray=new T.Raycaster();plane=new T.Plane(new T.Vector3(0,0,1),-FACE);v3=new T.Vector3();
       var qs=new URLSearchParams(location.search),w=+qs.get("wob");if(w>0)WOB=w;

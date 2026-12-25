@@ -100,9 +100,10 @@ function build(){
 }
 function loadRange(){
   if(!A||/[?&]norange/.test(location.search)){finishAssets();return;}
+  G3LOAD.end(finishAssets);
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
   new T.TextureLoader().load(A+"range/sky.webp"+RV,function(t){t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;sky.material.map=t;sky.material.color.set("#ffffff");sky.material.needsUpdate=true;sky.rotation.y=SKYROT;scene.background.set("#c9b9b0");dirty=true;});
-  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")]).then(function(m){
+  G3LOAD.wait(Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"loaders/DRACOLoader.js")])).then(function(m){
     var gl=new m[0].GLTFLoader(),dr=new m[1].DRACOLoader();dr.setDecoderPath(base+"libs/draco/gltf/");gl.setDRACOLoader(dr);
     var tl=new T.TextureLoader(),LM={},names=["ground","field","pav","butts","trees","club"],left=names.length+1,gltf=null,bad=false;
     function one(){if(--left===0&&gltf&&!bad)rangeReady(gltf,LM);}
@@ -406,7 +407,7 @@ var AV=window.AV={frames:0,FACES:FACES,BOWS:BOWS,ARROWS:ARROWS,SEATC:SEATC,LANE_
   init:function(c){
     cv=c;
     return import("three").then(function(m){
-      T=m;v1=new T.Vector3();v2=new T.Vector3();ZN=new T.Vector3(0,0,-1);CH.pos=new T.Vector3();CH.tgt=new T.Vector3();vig=document.getElementById('vig');
+      T=m;G3LOAD.three(T);v1=new T.Vector3();v2=new T.Vector3();ZN=new T.Vector3(0,0,-1);CH.pos=new T.Vector3();CH.tgt=new T.Vector3();vig=document.getElementById('vig');
       ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));GP.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
       build();layout();ok=true;loadRange();
       window.addEventListener("resize",layout);requestAnimationFrame(frame);
