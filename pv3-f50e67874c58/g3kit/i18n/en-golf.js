@@ -1,5 +1,6 @@
 /* 영어 사전: golf. "한국어":"영어" 한 줄에 하나. 쓰는 법은 _handoff/i18n.md */
 G3I18N.add({
+"불러오는 중":"Loading",
 "포포가 잔디를 고르는 중… {0}%{1}":"Popo is mowing the grass… {0}%{1}",
 "포포가 잔디를 고르는 중…":"Popo is mowing the grass…",
 "· 약 {0}초 남음":"· about {0}s left",
