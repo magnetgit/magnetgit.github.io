@@ -282,6 +282,8 @@ function lineUpd(){for(var i=0;i<2;i++){var G=i?UA:TA,id;for(id in G){var a=G[id
   if(out){if(k.hk.scale.x!==.0001)k.hs.copy(k.hk.scale);k.hk.scale.setScalar(.0001);a.hid=1;}else if(a.hid){if(k.hk.scale.x===.0001)k.hk.scale.copy(k.hs);a.hid=0;}   /* 동작이 바꾼 크기는 기억해 두었다가 되돌림 */
   if(!out&&k.w_tip&&k.w_hook&&!a.down){hkW=hkW||new T.Vector3();k.w_tip.getWorldPosition(tmp);k.w_hook.getWorldPosition(hkW);if(tmp.distanceTo(hkW)>.06)rib(tmp.x,tmp.y,tmp.z,hkW.x,hkW.y,hkW.z,.03,"#e8dcc0",.9);}}}}
 /* 오린 그림은 늘 카메라 쪽을 봄: 회전은 3D 만 */
+/* 타워가 도는 법: 천천히 빨라졌다 느려지고, 가장 빨라도 반 바퀴에 .5초쯤(쏠 때), 1초쯤(쉴 때) */
+function turn(a,f,dt,fast){var d=wrapA(f-a.ry),m=fast?(a.tk==="squ"?15:7.5):3.2,v=clamp(d*(fast?11:6),-m,m);a.vr=(a.vr||0)+(v-(a.vr||0))*Math.min(1,dt*(fast?22:9));var s=a.vr*dt;if(Math.abs(s)>Math.abs(d)&&s*d>0){s=d;a.vr=0;}a.ry=wrapA(a.ry+s);a.o.rotation.y=a.pl?0:a.ry;}
 function face(a,f,dt){var d=f-a.ry;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;a.ry+=d*Math.min(1,dt*10);a.o.rotation.y=a.pl?0:a.ry;}
 
 /* ───────── 땅 그리기 ───────── */
@@ -545,7 +547,7 @@ function touchInit(){
   wavM=quadGeo(WN,[["iP",4],["iD",4]]);var cy=new T.CylinderGeometry(1,1,1,SOFT||MOB?64:120,1,true);wavM.g.index=cy.index;wavM.g.setAttribute("position",cy.attributes.position);wavM.g.setAttribute("uv",cy.attributes.uv);
   /* iP = 자리·반지름, iD = 높이·진하기·종류(0 전령, 1 우퍼, 2 함성)·흐름 */
   var m=new T.Mesh(wavM.g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
-    vertexShader:"attribute vec4 iP;attribute vec4 iD;varying vec2 u;varying vec4 d;void main(){u=uv;d=iD;float a=uv.x*6.28318,n=d.z<.5?16.:d.z<1.5?9.:14.,k=d.z<.5?.02:d.z<1.5?.05:.03;float r=iP.w*(1.+k*sin(a*n+d.w));float y=iP.y+position.y*d.x+sin(a*n+d.w)*d.x*(d.z<.5?.38:.2);gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+position.x*r,y,iP.z+position.z*r,1.);}",
+    vertexShader:"attribute vec4 iP;attribute vec4 iD;varying vec2 u;varying vec4 d;void main(){u=uv;d=iD;float a=uv.x*6.28318,n=d.z<.5?6.:d.z<1.5?9.:14.,k=d.z<.5?.015:d.z<1.5?.05:.03;float r=iP.w*(1.+k*sin(a*n+d.w));float y=iP.y+position.y*d.x+sin(a*n+d.w)*d.x*(d.z<.5?.1:.2);gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+position.x*r,y,iP.z+position.z*r,1.);}",
     fragmentShader:"varying vec2 u;varying vec4 d;void main(){float v=u.y,e=smoothstep(0.,.22,v)*smoothstep(1.,.78,v),l=smoothstep(.26,.44,v)*smoothstep(.74,.56,v);vec3 c=d.z<.5?mix(vec3(.55,.36,.98),vec3(.86,.78,1.),l):d.z<1.5?mix(vec3(.24,.2,.66),vec3(.5,.56,1.),v):mix(vec3(1.,.62,.3),vec3(1.,.86,.5),l);float a=d.y*(d.z<.5?e*.45+l*.55:d.z<1.5?e*(.95-.45*v):e*.35+l*.4);if(a<.01)discard;gl_FragColor=vec4(c,a);}"}));
   m.frustumCulled=false;m.renderOrder=5;sc.add(m);wavM.m=m;
 }
@@ -607,7 +609,7 @@ function touchUpd(dt){
     var q=who(e.b);if(q){e.x1=q.o.position.x;e.y1=mid(q);e.z1=q.o.position.z;}if(e.x1==null||e.x==null)return;
     var dx=e.x1-e.x,dz=e.z1-e.z,g=Math.atan2(dx,dz),f=Math.min(1,e.t/e.l);
     if(f>=1&&!e.hit){e.hit=1;if(q){q.kick&&!q.b0&&q.kick(dx,dz,.4);if(fxOn())FS.echo(e.x1,e.y1,e.z1);else{burst(e.x1,e.y1,e.z1,5,"#c8a0ff",1.8,.24,.45,-3,.85);ring(e.x1,e.z1,.2,1.3,.45,"#b48cff",.7);}}}
-    for(i=0;i<4;i++){var h=f-i*.13;if(h<0||h>1)continue;var cx=e.x+dx*h,cy=e.y+(e.y1-e.y)*h,cz=e.z+dz*h,R=.42+h*.5,al=.95*(1-i*.17)*(e.t>e.l?Math.max(0,1-(e.t-e.l)/.12):1),px,pz;for(k=0;k<=6;k++){var an=g+(k/6-.5)*2,nx=cx+Math.sin(an)*R-Math.sin(g)*R*.7,nz=cz+Math.cos(an)*R-Math.cos(g)*R*.7;if(k){rib(px,cy,pz,nx,cy,nz,.2,"#8a5cf0",al*.6,0,1);rib(px,cy+.01,pz,nx,cy+.01,nz,.08,"#f0e4ff",al,0,1);}px=nx;pz=nz;}}});
+    for(i=0;i<4;i++){var h=f-i*.13;if(h<0||h>1)continue;var cx=e.x+dx*h,cy=e.y+(e.y1-e.y)*h,cz=e.z+dz*h,R=.42+h*.5,al=.95*(1-i*.17)*(e.t>e.l?Math.max(0,1-(e.t-e.l)/.12):1),px,pz;for(k=0;k<=12;k++){var an=g+(k/12-.5)*2,nx=cx+Math.sin(an)*R-Math.sin(g)*R*.7,nz=cz+Math.cos(an)*R-Math.cos(g)*R*.7;if(k){rib(px,cy,pz,nx,cy,nz,.2,"#8a5cf0",al*.6,0,1);rib(px,cy+.01,pz,nx,cy+.01,nz,.08,"#f0e4ff",al,0,1);}px=nx;pz=nz;}}});
 }
 /* 탄이 닿을 자리: 몸 가운데가 아니라 쏜 쪽을 보는 가슴 겉면. 모델이 아직 없거나 건물이면 가운데 */
 function aim(s,a){var p=a.o.position,c=a.kick&&!a.b0&&a.b&&(a.cb&&a.cbo===a.b?a.cb:(a.cbo=a.b,a.cb=a.b.getObjectByName("chest")||a.b.getObjectByName("sock_hit")));
@@ -625,8 +627,13 @@ function shardOf(d){if(d.sg!==undefined)return d.sg;d.sg=null;d.g.traverse(funct
     function on(t){for(k=0;k<4;k++)if(a.skinIndex.getComponent(t,k)===bi&&a.skinWeight.getComponent(t,k)>.5)return true;return false;}
     m4=q.skeleton.boneInverses[bi].clone().multiply(q.bindMatrix);
     for(i=0;i<ix.count;i+=3){if(!on(ix.getX(i)))continue;for(j=0;j<3;j++){nm=ix.getX(i+j);v.fromBufferAttribute(a.position,nm).applyMatrix4(m4);P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,nm).transformDirection(m4);N.push(v.x,v.y,v.z);if(a.uv)U.push(a.uv.getX(nm),a.uv.getY(nm));}}
-    if(!P.length)return;var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("normal",new T.Float32BufferAttribute(N,3));if(U.length)g.setAttribute("uv",new T.Float32BufferAttribute(U,2));g.computeBoundingBox();var c=g.boundingBox.getSize(v);
-    if(c.y>=c.x&&c.y>=c.z)g.rotateX(Math.PI/2);else if(c.x>=c.z)g.rotateY(-Math.PI/2);g.center();g.computeBoundingSphere();var m=q.material.clone();m.name="shard_fly";m.onBeforeCompile=q.material.onBeforeCompile;m.customProgramCacheKey=q.material.customProgramCacheKey;d.sg={g:g,m:m,z:1};});return d.sg;}
+    if(!P.length)return;var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("normal",new T.Float32BufferAttribute(N,3));if(U.length)g.setAttribute("uv",new T.Float32BufferAttribute(U,2));
+    /* 조각이 여럿이면 이어진 면끼리 묶어 가장 큰 조각의 긴 쪽을 z 로(무리 모양은 그대로) */
+    var id={},G=[],n=P.length/3,K=function(t){return Math.round(P[t*3]*2e3)+","+Math.round(P[t*3+1]*2e3)+","+Math.round(P[t*3+2]*2e3);};function top(t){while(G[t]!==t)t=G[t];return t;}
+    for(i=0;i<n;i++){G[i]=i;var ky=K(i);if(id[ky]==null)id[ky]=i;else G[i]=top(id[ky]);if(i%3)G[top(i)]=top(i-1);}
+    var C={},big=null,ax=new T.Vector3(0,0,1),ln=0;for(i=0;i<n;i++){k=top(i);(C[k]=C[k]||[]).push(i);}for(k in C)if(!big||C[k].length>big.length)big=C[k];
+    for(i=0;i<big.length;i++)for(j=0;j<i;j++){v.set(P[big[i]*3]-P[big[j]*3],P[big[i]*3+1]-P[big[j]*3+1],P[big[i]*3+2]-P[big[j]*3+2]);if(v.lengthSq()>ln){ln=v.lengthSq();ax.copy(v);}}
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(ax.normalize(),v.set(0,0,1)));g.center();g.computeBoundingSphere();var m=q.material.clone();m.name="shard_fly";m.onBeforeCompile=q.material.onBeforeCompile;m.customProgramCacheKey=q.material.customProgramCacheKey;d.sg={g:g,m:m,z:1};});return d.sg;}
 function flyBall(s,x,y,z){var h=heroA,b=h&&h.d&&h.d.full&&(s.k==="h_ball"&&h.wp==="ball"?ballOf(h.d):s.k==="h_staff"&&h.wp==="staff"?shardOf(h.d):null);if(!b||bmN>3)return false;var m=BM[bmN];if(!m){m=BM[bmN]=new T.Mesh(b.g,b.m);m.castShadow=!SOFT;DYN.add(m);}bmN++;
   if(m.parent!==DYN)DYN.add(m);m.geometry=b.g;m.material=b.m;m.visible=true;m.position.set(x,y,z);m.scale.setScalar(h.o.scale.x*h.b.scale.x);if(b.z)m.quaternion.copy(Qv);else m.rotation.set(s.t*11,Math.atan2(s.x-s.x0,s.z-s.z0),0,"YXZ");return true;}
 /* 국물: 국자 입에서 길게 이어져 나가는 방울 줄기(앞이 크고 뒤로 갈수록 작음) */
@@ -689,8 +696,8 @@ function watch(q){
 /* 큰북 너구리: 큰북이 받침대 밖 땅에 서 있어, 길 쪽을 보고 서서 좌우 조금만 돌아봄(북이 땅 위를 크게 미끄러지지 않게) */
 function gaze(q,a){var g=gaze_(q,a);if(a.n!=="tw_racc_a"||S.ph!=="def")return g;var w=watch(q);return w+clamp(wrapA(g-w),-.55,.55);}
 function gaze_(q,a){
-  if(S.ph!=="def")return watch(q);if(TIME-(a.fT||-9)<1.1)return q.f||0;
-  var s=q._s||SD.stat(S,q.k),b=null,bd=s.R*1.5;S.M.forEach(function(m){var d=Math.hypot(m.x-q.x,m.z-q.z);if(m.hp>0&&d<bd&&(m.fly?s.air:s.gnd!==0)){bd=d;b=m;}});
+  if(S.ph!=="def")return watch(q);var s=q._s||SD.stat(S,q.k);if(TIME-(a.fT||-9)<1.1&&s.ty!=="pulse"&&s.ty!=="aura")return q.f||0;   /* 둘레에 울리는 타워는 겨눈 쪽(q.f)이 없음 */
+  var b=null,bd=s.R*1.5;S.M.forEach(function(m){var d=Math.hypot(m.x-q.x,m.z-q.z);if(m.hp>0&&d<bd&&(m.fly?s.air:s.gnd!==0)){bd=d;b=m;}});
   return b?Math.atan2(b.x-q.x,b.z-q.z):watch(q);
 }
 /* 눈이 따라갈 것: 방금 겨눈 상대, 없으면 L 에서 가장 가까운 것 */
@@ -722,7 +729,7 @@ function sync(dt){
   /* 타워 */
   seen={};S.T.forEach(function(q){seen[q.id]=1;a=TA[q.id];var n=tname(q.k,(S.up[q.k]||{}).v);if(!a){a=TA[q.id]=mk(n,q.x,q.z);a.ry=Math.PI;a.nn=n;a.tk=q.k;a.pop=1;}if(a.nn!==n){a.nn=n;a.set(n);}
     var y=SD.SPOT[q.sp]&&!SD.SPOT[q.sp].road?.25:0;a.o.position.set(q.x,y,q.z);if(a.pop>0){a.pop=Math.max(0,a.pop-dt*4);var e=1-a.pop*a.pop*.5;a.o.scale.setScalar(BIG*e);}
-    var rf=TIME-(a.fT||-9)<.6;var gz=gaze(q,a);if(q.k==="log")a.o.rotation.y=gz;else if(a.pop>.95&&S.ph==="place"){a.ry=gz;face(a,gz,dt);}else if(!(q.dn>0))face(a,gz,dt*(rf?1:.45));if(a.ey){var s_=q._s||SD.stat(S,q.k);a.lk=S.ph==="def"?near(a,S.M,s_.R*1.6,function(m){return m.fly?s_.air:s_.gnd!==0;}):null;}
+    var rf=TIME-(a.fT||-9)<.6;var gz=gaze(q,a);if(q.k==="log")a.o.rotation.y=gz;else if(a.pop>.95&&S.ph==="place"){a.ry=gz;face(a,gz,dt);}else if(!(q.dn>0))turn(a,gz,dt,rf);if(a.ey){var s_=q._s||SD.stat(S,q.k);a.lk=S.ph==="def"?near(a,S.M,s_.R*1.6,function(m){return m.fly?s_.air:s_.gnd!==0;}):null;}
     a.loop(rf&&(a.rap||q.k==="flame")?"fire":a.dst&&a.m&&a.m.clips["idle_d"+a.dst]?"idle_d"+a.dst:"idle",rf&&a.rap||1);inStep(a);
     if(q.k==="log"&&a.mx&&q.mh)worn(a,q.hp/q.mh);
     if(q.dn>0){if(!a.down)a.fell();}else if(a.down)a.rise();a.upd(dt);});
@@ -874,9 +881,9 @@ function twist(h){if(!tq){tq=new T.Quaternion();tp=new T.Quaternion();tY=new T.V
   tq.setFromAxisAngle(tY,h.tw*.5);tq.multiply(tp);tp.invert();tq.premultiply(tp);b.quaternion.premultiply(tq);});}
 var HREL={ball:.44,sling:.62,glaive:.5,blaster:.43,staff:.58};
 /* 완성 모델의 눈삽: 공격 동작에서 날 끝이 지나는 길을 미리 재 두고, 휘두르는 동안 그 길을 따라 옅은 눈빛 띠를 그림 */
-/* 눈삽은 표시 뼈가 날 가운데에 있어 손에서 잰 길이를 1.28배로 늘려야 날 끝 */
+/* 여우 눈삽은 표시 뼈가 날 가운데에 있어(다른 동물은 날 끝에 있음) 손에서 잰 길이를 1.28배로 늘려야 날 끝 */
 function swPath(d){if(d.sw)return d.sw;var c=d.cl.atk_glaive;if(!c)return d.sw={t0:0,st:1,p:[]};var o=d.sw={t0:c.rel-.1,st:1/90,p:[]},g=SKU.clone(d.g),mx,tip,hd;if(d.s)g.scale.multiplyScalar(d.s);tip=g.getObjectByName("sock_muzzle")||g.getObjectByName("w_muzzle");hd=g.getObjectByName("handL");if(!tip||!hd)return o;
-  mx=new T.AnimationMixer(g);mx.clipAction(c).play();for(var i=0;i<=24;i++){mx.setTime(o.t0+i*o.st);g.updateMatrixWorld(true);var a=tip.getWorldPosition(new T.Vector3()),b=hd.getWorldPosition(new T.Vector3());a.sub(b).multiplyScalar(1.28).add(b);o.p.push([a,a.clone().lerp(b,.14),a.clone().lerp(b,.3)]);}
+  mx=new T.AnimationMixer(g);mx.clipAction(c).play();for(var i=0;i<=24;i++){mx.setTime(o.t0+i*o.st);g.updateMatrixWorld(true);var a=tip.getWorldPosition(new T.Vector3()),b=hd.getWorldPosition(new T.Vector3());a.sub(b).multiplyScalar(/^fox/.test(heroA.an)?1.28:1).add(b);o.p.push([a,a.clone().lerp(b,.14),a.clone().lerp(b,.3)]);}
   mx.stopAllAction();return o;}
 /* 타워의 망치·깃발이 지나는 길: 맞는 순간 앞뒤를 재 둠. t0 부터 st 초마다 [끝, 14% 안, 30% 안] */
 function toolPath(m,back,aft){if(m.tp)return m.tp;var c=m.clips.attack,ht=(m.L.hit||{}).attack,o=m.tp={t0:0,st:1/60,p:[]};if(Array.isArray(ht))ht=ht[0];if(!c||!ht)return o;var g=SKU.clone(m.g),n=Math.round((back+aft)*60),i,mx;o.t0=ht-back;o.ht=ht;g.scale.multiplyScalar(m.s||1);
