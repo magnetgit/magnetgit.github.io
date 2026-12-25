@@ -22,6 +22,10 @@ window.SDFXS=function(T,FX,h){
   var PRE={h_sling:[.3,.55,"#ffffff",30],h_ball:[.42,.5,"#8ff0e6",34],h_blaster:[.24,.8,"#ffffff",40],h_staff:[.4,.75,"#a8ecff",38],penga:[.45,.6,"#a8ecff",26]};
   function pre(s,dt){var q=PRE[s.k];if(!q||s.w>q[0]||R()>dt*q[3])return;var p=tip(s);if(p)gather(p.x,p.y,p.z,q[1],q[2]);}
 
+  /* 큰 총의 연기. 화면 쪽으로 쏠 때(d[2]>0)는 연기가 얼굴 앞에 겹치므로 그만큼 작게, 낮게, 앞으로 보냄 */
+  function blast(x,y,z,d,k){var f=Math.max(0,d[2]),m=k*(1-.42*f),o=.95+.2*f,l=1-.3*f,i;y-=.5*f;
+    flip("ring",x+d[0]*(.3+.5*f),y+d[1]*.3,z+d[2]*(.3+.5*f),1.45*m,.3*l);flip("spray",x+d[0]*o,y+d[1]*.95,z+d[2]*o,1.95*m,.34*l,{d:d});
+    for(i=-1;i<2;i+=2)flip("puff",x-d[2]*.3*i+d[0]*.5,y+.05,z+d[0]*.3*i+d[2]*.5,.78*m,.46*l,{vx:-d[2]*1.3*i+d[0]*1.9,vz:d[0]*1.3*i+d[2]*1.9,vy:.5*(1-f),a:.8});}
   var A={}; /* 무기별 */
   A.h_sling={
     shot:function(s,d,x,y,z){flip("ring",x+d[0]*.35,y+d[1]*.35,z+d[2]*.35,.85,.24,{a:.9});flip("spray",x+d[0]*.65,y+d[1]*.65,z+d[2]*.65,1.05,.28,{d:d});chips(4,x,y,z,d[0],d[2],3,1.6,.06,.5,SNOW);},
@@ -32,7 +36,7 @@ window.SDFXS=function(T,FX,h){
     w:.5,L:2,p:["#ffffff","#5cc6d4"],dust:22,dc:RUNE,
     hit:function(s,x,y,z,dx,dz){flip("burst",x,y,z,2,.42);flip("ring",x,y,z,2.1,.42,c({w:.06,a:.85},RUNE));flip("spray",x+dx*.7,y+.2,z+dz*.7,1.5,.36,{d:[dx*.92,.38,dz*.92],w:.03});chips(10,x,y,z,dx,dz,4,3.2,.09,.8,SNOW,RUNE);mark("rune",x+dx*.3,z+dz*.3,3,R()*6.28,2.6,{w:.1,c:"#e6fffb",s:"#4cc3d0"});}};
   A.h_blaster={
-    shot:function(s,d,x,y,z){flip("ring",x+d[0]*.3,y+d[1]*.3,z+d[2]*.3,1.5,.3);flip("spray",x+d[0]*.95,y+d[1]*.95,z+d[2]*.95,2,.34,{d:d});for(var i=-1;i<2;i+=2)flip("puff",x-d[2]*.35*i,y+.1,z+d[0]*.35*i,.8,.5,{vx:-d[2]*2*i,vz:d[0]*2*i,vy:.7,a:.8});chips(6,x,y,z,d[0],d[2],4,2,.08,.6,SNOW);},
+    shot:function(s,d,x,y,z){blast(x,y,z,d,1);chips(6,x,y,z,d[0],d[2],4,2,.08,.6,SNOW);},
     w:.85,L:2.4,p:["#ffffff","#8fb4ff"],dust:30};
   A.h_staff={
     shot:function(s,d,x,y,z){flip("ice",x,y,z,1.3,.34,c({},ICE));flip("ring",x+d[0]*.2,y+d[1]*.2,z+d[2]*.2,1,.28,c({a:.8},ICE));},
@@ -58,7 +62,7 @@ window.SDFXS=function(T,FX,h){
   A.squb={
     shot:function(s,d,x,y,z){smoke(x,y,z,d,1.35);},w:.24,L:1.6,p:["#e2e8a6","#77833c"],dust:0,hit:function(){}};
   A.beav={
-    shot:function(s,d,x,y,z){flip("ring",x+d[0]*.3,y+d[1]*.3,z+d[2]*.3,1.4,.3);flip("spray",x+d[0]*.9,y+d[1]*.9,z+d[2]*.9,1.9,.34,{d:d});flip("puff",x,y+.2,z,1.3,.6,{vx:d[0]*1.4,vy:1,vz:d[2]*1.4,a:.8,w:.05});},
+    shot:function(s,d,x,y,z){blast(x,y,z,d,1);},
     w:.75,L:2.6,p:["#ffffff","#8fb4ff"],dust:24};
   A.beava=Object.assign({},A.beav,{w:1.05,L:3.4,pre:1});
   A.beavb=Object.assign({},A.beav,{w:.4,L:2.4,p:["#fff0c0","#ff9a4a"],dust:26,dc:WARM});
