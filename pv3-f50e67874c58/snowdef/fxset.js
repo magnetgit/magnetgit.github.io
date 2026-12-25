@@ -39,7 +39,7 @@ window.SDFXS=function(T,FX,h){
     shot:function(s,d,x,y,z){blast(x,y,z,d,1);chips(6,x,y,z,d[0],d[2],4,2,.08,.6,SNOW);},
     w:.85,L:2.4,p:["#ffffff","#8fb4ff"],dust:30};
   A.h_staff={
-    shot:function(s,d,x,y,z){flip("ice",x,y,z,1.3,.34,c({},ICE));flip("ring",x+d[0]*.2,y+d[1]*.2,z+d[2]*.2,1,.28,c({a:.8},ICE));},
+    shot:function(s,d,x,y,z){flip("ice",x-d[0]*.1,y-d[1]*.1,z-d[2]*.1,.75,.24,c({a:.85},ICE));},
     w:.34,L:3,p:["#f2fdff","#58b4f2"],dust:34,dc:ICE};
   A.peng={
     shot:function(s,d,x,y,z){flip("ring",x+d[0]*.3,y+d[1]*.3,z+d[2]*.3,.6,.2,{a:.8});chips(2,x,y,z,d[0],d[2],1.6,1.2,.04,.4,SNOW);},
@@ -111,7 +111,7 @@ window.SDFXS=function(T,FX,h){
 
   /* 눈삽: 들어 올릴 때 발치의 눈이 끌려 올라옴 → 날이 지난 길 그대로의 휜 면(view.js swing) → 벤 자국 → 쓸린 호와 솟는 얼음. 얼음은 몹을 가리지 않게 닿는 끝과 양옆에 세우고 빨리 낮춤 */
   /* 눈삽 날이 닿는 순간부터 날 끝을 따라 눈이 튐 (i: 0 닿는 순간, 1·2 지나가며) */
-  function tip(g,i){var q=h.hero();if(!q||!q.wg)return;q.wg.getWorldPosition(v3);var hb=q.b&&q.b.getObjectByName("handL");if(hb){hb.getWorldPosition(v4);v3.sub(v4).multiplyScalar(1.2).add(v4);}var x=v3.x,y=Math.max(.2,Math.min(1.6,v3.y)),z=v3.z,S=Math.sin(g),C=Math.cos(g),k;flip("puff",x,y,z,.95-i*.15,.34,{vx:S*2.2,vy:.5,vz:C*2.2,a:.85-i*.15});
+  function tip(g,i){var q=h.hero();if(!q||!q.wg)return;q.wg.getWorldPosition(v3);var hb=q.b&&q.b.getObjectByName("handL");if(hb){hb.getWorldPosition(v4);v3.sub(v4).multiplyScalar(/^fox/.test(q.an)?1.2:1).add(v4);}var x=v3.x,y=Math.max(.2,Math.min(1.6,v3.y)),z=v3.z,S=Math.sin(g),C=Math.cos(g),k;flip("puff",x,y,z,.95-i*.15,.34,{vx:S*2.2,vy:.5,vz:C*2.2,a:.85-i*.15});
     for(k=0;k<6-i*2;k++)chip(x,y,z,S*3+rnd(3),1.6+R()*2.4,C*3+rnd(3),.06+R()*.07,.6,k%2?"#ffffff":"#bfe9ff");}
   function sweep(x,z,g,r){var i,a;mark("arc",x,z,r*2.1,g+Math.PI,2.6,{w:.04});
     for(i=0;i<4;i++){a=g-.9+i*.6;var S=Math.sin(a),C=Math.cos(a);flip("puff",x+S*r*.7,.3,z+C*r*.7,.75+R()*.25,.36+R()*.08,{w:.02,vx:S*3.6,vy:.2,vz:C*3.6,a:.8});}
