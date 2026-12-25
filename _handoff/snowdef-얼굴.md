@@ -200,6 +200,17 @@ three.js 0.160에서: 표정 모양은 glb의 morph target으로 실리고 `mesh
 | 눈썹 | 7 | 굵기 충분, 얼굴 면에서 도드라짐. 끝이 뜯긴 듯 들쭉날쭉 | 끝을 매끈하게 다듬고 안쪽 끝을 둥글게 |
 | 깨끗함 | 4 | 눈 사이와 눈가에 작은 돌기와 패인 자국, 색 그림에서 눈 아래 반투명한 테, 감은 눈꺼풀의 얼룩진 색 | 돌기 정리, 테 제거, 눈꺼풀 색을 주변 털색과 이어지게 |
 
+### 3차: 2026-12-26 눈 2단계(`squirrel-eye-clay-step2.jpg`), 여섯 항목
+
+| 항목 | 점수 | 본 것 |
+|---|---|---|
+| 눈 구조 | 7 | 동그란 테가 없어지고 아몬드 모양 구멍. 눈꺼풀 두께 면이 거의 안 보이고, 놀람 옆모습에서 흰자가 얼굴 윤곽 밖으로 판처럼 나옴 |
+| 눈꺼풀과 속눈썹 | 7 | 굵은 속눈썹 띠, 감은 선이 아래로 볼록한 호. 반쯤 감음과 감음에서 눈머리와 눈꼬리에 마름모꼴 구멍 |
+| 홍채와 색 | 6 | 초안의 짙은 갈색, 반짝임 두 개. 홍채가 단색이고 테와 흰자 위 그늘이 없음. 놀람에서 흰자에 부챗살 줄무늬 |
+| 눈썹 | 6 | 끝은 매끈해짐. 찰흙에서 얼굴 위에 떠 있는 덩어리로 보이고 그림자를 드리움 |
+| 깨끗함 | 6 | 돌기는 줄었음. 눈가 구멍, 흰자 줄무늬, 감은 눈꺼풀의 색 경계가 남음 |
+| 초안과 닮음 | 7 | 눈 크기와 색은 가까움. 평소 눈이 초안보다 가늘고 화난 인상(초안은 둥글고 순한 눈) |
+
 ## 출처
 
 - 얼굴 면 짜임과 점검: [Reallusion 얼굴 면 짜임 안내](https://wiki.reallusion.com/Content_Dev:CC_Face_Topology_Guide), [Blender Studio 양식화 캐릭터 제작 과정](https://studio.blender.org/training/stylized-character-workflow/5e5408388faf011a381510de), [Roblox 모델링 권장 사항](https://create.roblox.com/docs/art/characters/creating/modeling-best-practices), [위키백과 Edge loop](https://en.wikipedia.org/wiki/Edge_loop)
