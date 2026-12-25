@@ -33,7 +33,13 @@ function reduce(g,from,a){
 function makeRoom(){
   store("g3-name",myName());
   return new N.Room({game:"snowdef",cid:me,name:myName(),uid:function(){return acct?acct.uid:null;},reduce:reduce,tick:function(){return false;},
-    onState:function(g){G=g;onState();},onChat:function(p){window.G3CHAT.onRoomMsg(p);},onError:function(m){say(m);leave();}});
+    onState:function(g){G=g;onState();},onChat:function(p){window.G3CHAT.onRoomMsg(p);},onError:function(m){if(host&&S&&room&&!G.solo)alone();else{say(m);leave();}}});
+}
+/* 내가 하는 판은 연결이 끊겨도 멈추지 않음: 관전만 닫고 혼자 판으로 이어 감 */
+function alone(){
+  var g=Object.assign({},G,{pub:false,solo:true,code:"",run:SD.pack(S)}),old=room;room=null;try{old.leave();}catch(e){}
+  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  room=makeRoom();room.solo_(g);window.G3CHAT.setRoom(null);say("연결이 끊겨 관전 없이 이어서 해요.");
 }
 function stopWatch(){if(watch){watch.close();watch=null;}}
 function begin(run){
@@ -125,7 +131,7 @@ function floatAt(x,y,t){var d=coins.length<14?document.createElement("div"):coin
 
 /* ───── 단계가 바뀔 때 ───── */
 var banT=0;
-function ban(t,s,p,ic,ms){var b=$("ban");b.className=ic?"ic":"";b.querySelector("b").textContent=t;b.querySelector("span").textContent=s||"";b.querySelector("p").textContent=p||"";void b.offsetWidth;b.classList.add("on");clearTimeout(banT);banT=setTimeout(function(){b.classList.remove("on");},ms||2400);}
+function ban(t,s,p,ic,ms){var b=$("ban");b.className=ic?"cold":"";b.querySelector("b").textContent=t;b.querySelector("span").textContent=s||"";b.querySelector("p").textContent=p||"";void b.offsetWidth;b.classList.add("on");clearTimeout(banT);banT=setTimeout(function(){b.classList.remove("on");},ms||2400);}
 function resetUI(){ui.card=ui.tw=ui.bld=ui.forge=ui.arm=ui.open=null;ui.sk=-1;ui.g=0;ui.tab="mob";ui.iopen=false;lastPh="";speed=1;paused=false;acc=0;dirty=true;closeAll();}
 function closeAll(){document.body.classList.remove("sdend","sdintel","sdforge");["forge","end","ask","stopv","ghost","info"].forEach(function(k){$(k).hidden=true;});$("modal").hidden=true;askF=null;ui.forge=null;ui.ghost=null;clearMarks();$("labels").textContent="";coins=[];spL=[];$("ban").classList.remove("on");}
 function clearMarks(){var M=SV.mark;M.spots=M.range=M.paths=M.nodes=M.aim=M.bad=M.info=M.lanes=null;M.sel=null;}
