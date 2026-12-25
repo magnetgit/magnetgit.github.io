@@ -63,7 +63,7 @@ function model(n){
     root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.receiveShadow=false;m.frustumCulled=false;fixMat(m);});
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
-    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)?NAT.prep(root):null;if(o.sb&&/^hr_fox_/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
+    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)?NAT.prep(root):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
     return o;
   }).catch(function(e){console.warn("모델",n,e&&e.message);o.none=1;return null;});
   return o.p;
@@ -622,7 +622,7 @@ function aim(s,a){var p=a.o.position,c=a.kick&&!a.b0&&a.b&&(a.cb&&a.cbo===a.b?a.
   c.getWorldPosition(tmp2);var dx=s.x0-tmp2.x,dz=s.z0-tmp2.z,l=Math.hypot(dx,dz)||1,k=Math.min(.55,a.h*a.sc*.16,l*.5);s.x=tmp2.x+dx/l*k;s.z=tmp2.z+dz/l*k;s.y=Math.max(tmp2.y,mid(a));}
 /* 손에 든 눈구슬과 똑같은 공이 날아가게: 주인공 모델에서 무기 재질(Material_0)의 면만 떼어 냄. 없으면 예전 흰 덩어리 */
 var BM=[],bmN=0,Eq=null,Zv=null;
-function ballOf(d){if(d.bg!==undefined)return d.bg;d.bg=null;d.g.updateMatrixWorld(true);d.g.traverse(function(q){if(d.bg||!q.isSkinnedMesh||q.material.name!=="Material_0")return;
+function ballOf(d){if(d.bg!==undefined)return d.bg;d.bg=null;var w=facesOf(d.g,"w_ball");if(w){w.g.center();w.g.computeBoundingSphere();return d.bg={g:w.g,m:flyMat(w.m,"ball_fly")};}d.g.updateMatrixWorld(true);d.g.traverse(function(q){if(d.bg||!q.isSkinnedMesh||q.material.name!=="Material_0")return;
     var a=q.geometry.attributes,n=a.position.count,P=new Float32Array(n*3),N=new Float32Array(n*3),U=a.uv&&new Float32Array(n*2),v=new T.Vector3(),g=new T.BufferGeometry(),i;
     for(i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(q.bindMatrix).toArray(P,i*3);v.fromBufferAttribute(a.normal,i).transformDirection(q.bindMatrix).toArray(N,i*3);if(U){U[i*2]=a.uv.getX(i);U[i*2+1]=a.uv.getY(i);}}
     g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("normal",new T.BufferAttribute(N,3));if(U)g.setAttribute("uv",new T.BufferAttribute(U,2));if(q.geometry.index)g.setIndex(q.geometry.index);g.center();g.computeBoundingSphere();
