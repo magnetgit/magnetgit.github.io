@@ -65,7 +65,7 @@ window.SDFXS=function(T,FX,h){
     shot:function(s,d,x,y,z){blast(x,y,z,d,1);},
     w:.75,L:2.6,p:["#ffffff","#8fb4ff"],dust:24};
   A.beava=Object.assign({},A.beav,{w:1.05,L:3.4,pre:1});
-  A.beavb=Object.assign({},A.beav,{shot:function(s,d,x,y,z){blast(x,y,z,d,s.cap?.55:1);},hit:function(s,x,y,z){if(s.cz){flip("burst",x,y,z,1.1,.3,c({},["#fff0c0","#ff9a4a"]));chips(3,x,y,z,0,0,2.4,2,.06,.5,WARM);}},w:.4,L:2.4,p:["#fff0c0","#ff9a4a"],dust:26,dc:WARM});
+  A.beavb=Object.assign({},A.beav,{shot:function(s,d,x,y,z){if(s.cz)flip("puff",x+d[0]*1.1,y+d[1]*.6,z+d[2]*1.1,.42,.26,{vx:d[0]*3,vy:.3,vz:d[2]*3,a:.5});else blast(x+d[0]*.35,y,z+d[2]*.35,d,s.cap?.62:1);},hit:function(s,x,y,z){if(s.cz){flip("burst",x,y,z,1.1,.3,c({},["#fff0c0","#ff9a4a"]));chips(3,x,y,z,0,0,2.4,2,.06,.5,WARM);}},w:.4,L:2.4,p:["#fff0c0","#ff9a4a"],dust:26,dc:WARM});
   A.pool={
     shot:function(s,d,x,y,z){flip("drop",x,y+.25,z,1.5,.34,c({rot:0},LAVA));},w:.5,L:1.7,p:LAVA,dust:26,dc:LAVA,
     hit:function(s,x,y,z){flip("drop",x,.75,z,3.4,.44,c({rot:0},LAVA));flip("puff",x,.7,z,1.8,.8,c({vy:1.1,w:.1,a:.75},STEAM));around(8,x,.3,z,2.6,3.6,.09,.7,LAVA,COCOA);}};
