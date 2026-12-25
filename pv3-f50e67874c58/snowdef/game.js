@@ -110,19 +110,23 @@ function heard(ev){
   if(!room)return;
   ev.forEach(function(e){
     switch(e.e){
-      case "atk":var f="tw_"+e.k+"_attack";SS.play(SS.has(f)?f:SHK[e.k]||"sdshot",e.k==="squ"?90:70);break;
-      case "beam":SS.play("sdpour",520);break;case "chain":if(!(e.foe&&SS.has("eb_bolt_attack")))SS.play("sdzap",120);break;case "cone":SS.play("sdsteam",160);break;
+      case "atk":SS.play(vfile(e.k,"attack")||SHK[e.k]||"sdshot",e.k==="squ"?90:70);break;
+      case "beam":SS.play("sdpour",520);break;case "chain":if(!(e.foe?SS.has("eb_bolt_attack"):own("racc")))SS.play("sdzap",120);break;case "cone":if(!own(e.k))SS.play("sdsteam",160);break;
       case "boom":SS.play(e.k==="staff"?"sdice":"sdboom",90);break;
       case "hatk":SS.play({ball:"sdshot",sling:"sdarrow",glaive:"sdhit",blaster:"sdboom",staff:"sdice"}[e.k],80);break;
       case "matk":SS.play(mfile(e.id,"attack")||"sdhit",120);break;
       case "mdie":var q="mb_"+e.k+"_down";SS.play(SS.has(q)?q:"sddown",70);break;
-      case "tdown":case "udown":var w="tw_"+(e.k||kOf(e.id))+(e.k==="log"?"_break":"_down");SS.play(SS.has(w)?w:"sddown",70);break;
+      case "tdown":case "udown":SS.play(vfile(e.k||kOf(e.id),e.k==="log"?"break":"down")||"sddown",70);break;
       case "ghit":case "bhit":var gh=e.e==="ghit"?"ob_gate_hit":"ob_base_hit";SS.play(SS.has(gh)?gh:"sdgate",140);break;case "gbreak":if(!SS.has("ob_gate_break"))SS.play("sdbreak",200);break;case "bdie":var bb="eb_"+e.k+"_break";SS.play(SS.has(bb)?bb:"sdbreak",200);break;
       case "skill":SS.play("sdskill");break;case "batk":var ba="eb_"+e.k+"_attack";SS.play(SS.has(ba)?ba:e.k==="bolt"?"sdzap":e.k==="cata"?"sdboom":"sdice",120);break;
       case "defwin":case "offwin":SS.play("sdwin");break;case "over":SS.play("sdlose");break;
     }});
 }
 function kOf(id){var L=S.T.concat(S.off?S.off.U:[]),i;for(i=0;i<L.length;i++)if(L[i].id===id)return L[i].k;return "";}
+/* 변종 소리가 있으면 그것, 없으면 기본 동물 소리 */
+function vname(k){return "tw_"+k+"_"+((S.up[k]||{}).v||"-");}
+function own(k){return SS.has(vname(k)+"_attack");}
+function vfile(k,a){var f=vname(k)+"_"+a;if(SS.has(f))return f;f="tw_"+k+"_"+a;return SS.has(f)?f:null;}
 function mfile(id,a){var L=S.M.concat(S.off?S.off.G:[]),i;for(i=0;i<L.length;i++)if(L[i].id===id){var f="mb_"+L[i].k+"_"+a;return SS.has(f)?f:null;}return null;}
 SV.onhit=function(n){if(!SS.has(n+"_hit"))n=n.replace(/_[ab]$/,"");if(room&&SS.has(n+"_hit"))SS.play(n+"_hit",110);};
 SV.onbld=function(n,a,ix){n+="_"+a;if(room&&SS.has(n))SS.play(n,a==="hit"?230:120,ix);};   /* 상대 건물: 맞음·상함·둥지와 등대가 힘쓸 때 */
