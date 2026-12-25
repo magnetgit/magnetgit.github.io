@@ -288,11 +288,11 @@ function buildOff(S){
   glow(0,1.6,-21.5,9,"#7fdcff",offG,.45);
   O.B.forEach(function(b){var a=new Actor("eb_"+b.k);a.o.position.set(b.x,0,b.z);a.yw=yawB(O,b);offG.add(a.o);a.id=b.id;a.b0=b;bld[b.id]=a;if(b.hp<=0)rubble(a,true);});
 }
-/* 무너질 때 꼭대기는 모델의 오른쪽(+x)으로 4m 쯤 날아감: 길과 옆 건물을 덮지 않는 쪽으로 미리 돌려 세움. 앞뒤가 있는 건물은 60도까지만 */
+/* 무너질 때 가장 큰 조각이 떨어지는 곳(F, 모델 기준 x·z. json 의 fall 로 바꿀 수 있음)이 길과 옆 건물을 덮지 않게 미리 돌려 세움. 앞(+z, 쳐들어오는 쪽)을 크게 벗어나지 않게 60도까지만 */
 function yawB(O,b){
   if(b.k==="citadel"||b.k==="wall")return b.a||0;
-  var best=0,bs=-1e9,lim=b.k==="spire"||b.k==="bolt"||b.k==="beacon"?180:60;
-  for(var d=-lim;d<=lim;d+=20){var r=d*D2R,x=b.x+Math.cos(r)*3.7,z=b.z-Math.sin(r)*3.7,m=9;
+  var best=0,bs=-1e9,lim=60,L=LIST.models["eb_"+b.k],F=L&&L.fall||{bolt:[-2.6,2.7]}[b.k]||[3.7,0];
+  for(var d=-lim;d<=lim;d+=20){var r=d*D2R,x=b.x+Math.cos(r)*F[0]+Math.sin(r)*F[1],z=b.z-Math.sin(r)*F[0]+Math.cos(r)*F[1],m=9;
     O.E.forEach(function(e){var A=O.N[e[0]],B=O.N[e[1]],dx=B.x-A.x,dz=B.z-A.z,t=clamp(((x-A.x)*dx+(z-A.z)*dz)/(dx*dx+dz*dz),0,1);m=Math.min(m,Math.hypot(A.x+t*dx-x,A.z+t*dz-z));});
     O.B.forEach(function(q){if(q!==b)m=Math.min(m,Math.hypot(q.x-x,q.z-z)-SD.BK[q.k].rad);});
     m=Math.min(m,2.6)-Math.abs(d)*.002;if(m>bs){bs=m;best=r;}}

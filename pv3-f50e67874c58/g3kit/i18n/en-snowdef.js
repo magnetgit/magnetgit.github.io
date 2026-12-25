@@ -115,6 +115,7 @@ G3I18N.add({
 "순록이 녹이고 슬랩샷이 부숴요":"The reindeer melts it, the slapshot breaks it",
 "얼음 성채":"Ice Citadel",
 "기록":"Records",
+"연결이 끊겨 관전 없이 이어서 해요.":"Connection lost. Your game goes on without spectators.",
 "마지막 목표":"The final target",
 "비버가 건물에 강해요":"The beaver is strong against buildings",
 "룬 눈구슬":"Rune Snowball",

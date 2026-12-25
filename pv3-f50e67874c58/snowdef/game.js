@@ -33,7 +33,13 @@ function reduce(g,from,a){
 function makeRoom(){
   store("g3-name",myName());
   return new N.Room({game:"snowdef",cid:me,name:myName(),uid:function(){return acct?acct.uid:null;},reduce:reduce,tick:function(){return false;},
-    onState:function(g){G=g;onState();},onChat:function(p){window.G3CHAT.onRoomMsg(p);},onError:function(m){say(m);leave();}});
+    onState:function(g){G=g;onState();},onChat:function(p){window.G3CHAT.onRoomMsg(p);},onError:function(m){if(host&&S&&room&&!G.solo)alone();else{say(m);leave();}}});
+}
+/* 내가 하는 판은 연결이 끊겨도 멈추지 않음: 관전만 닫고 혼자 판으로 이어 감 */
+function alone(){
+  var g=Object.assign({},G,{pub:false,solo:true,code:"",run:SD.pack(S)}),old=room;room=null;try{old.leave();}catch(e){}
+  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  room=makeRoom();room.solo_(g);window.G3CHAT.setRoom(null);say("연결이 끊겨 관전 없이 이어서 해요.");
 }
 function stopWatch(){if(watch){watch.close();watch=null;}}
 function begin(run){

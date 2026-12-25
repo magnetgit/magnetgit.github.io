@@ -38,7 +38,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   fs.writeFileSync(out+'/3d/'+n+'.glb',bin);
   const socks=R.listNodes().map(q=>q.getName()).filter(q=>/^sock_/.test(q)),old=L.models[n];
   if(/^(tw|hr)_/.test(n)&&!socks.includes('sock_muzzle'))W.push('sock_muzzle 없음');
-  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h'])if(J[k]!=null)e[k]=J[k];if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
+  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall'])if(J[k]!=null)e[k]=J[k];if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');
 }
