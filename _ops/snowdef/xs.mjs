@@ -2,7 +2,7 @@
 // 쓰기: node xs.mjs <저장소 assets/snowdef 폴더> [이름 앞글자 …]     import.mjs 로 모델을 바꾼 뒤 그 이름으로 한 번 더 돌린다
 import fs from 'fs';import {NodeIO,PropertyType} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import {dedup,prune,meshopt,textureCompress,weld} from '@gltf-transform/functions';
-import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier as S} from 'meshoptimizer';import sharp from 'sharp';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier as S} from 'meshoptimizer';import sharp from 'sharp';import {foldFingers} from './hand.mjs';
 const [out,...only]=process.argv.slice(2);await MeshoptDecoder.ready;await MeshoptEncoder.ready;await S.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
 const W=+(process.env.W||3);const LF=out+'/3d/list.json',L=JSON.parse(fs.readFileSync(LF));
@@ -21,7 +21,7 @@ function flat(doc,p,R,v,A){
 }
 for(const n of Object.keys(L.models)){
   const g=goal(n),b=L.models[n];if(!g||/_(lo|xs)$/.test(n)||b.tmp||only.length&&!only.some(o=>n.startsWith(o)))continue;
-  const doc=await io.read(out+'/3d/'+n+'.glb');await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR]}),weld());
+  const doc=await io.read(out+'/3d/'+n+'.glb');foldFingers(doc);await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR]}),weld());
   const P=[];for(const m of doc.getRoot().listMeshes())for(const p of m.listPrimitives())P.push(p);
   const all=P.reduce((a,p)=>a+p.getIndices().getCount()/3,0);let t=0;S.useExperimentalFeatures=true;
   for(const p of P){const ix=p.getIndices(),pos=p.getAttribute('POSITION'),nV=pos.getCount(),v=new Float32Array(nV*3),e=[];for(let i=0;i<nV;i++){pos.getElement(i,e);v.set(e,i*3);}
