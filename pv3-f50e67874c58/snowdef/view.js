@@ -616,10 +616,10 @@ function shotUpd(dt){
   if(!Mx){Mx=new T.Matrix4();Pv=new T.Vector3();Qv=new T.Quaternion();Sv=new T.Vector3(1,1,1);Up=new T.Vector3(0,0,1);}
   var k;for(k in SH)SH[k].n=0;
   for(var i=shots.length-1;i>=0;i--){var s=shots[i];
-    if(s.w>0){s.w-=dt;if(s.w>0){if(fxOn())FS.pre(s,dt);continue;}var a=who(s.id);if(a){a.sock(s.h2?"sock_muzzle2":"sock_muzzle",tmp,.62,.55);s.x0=tmp.x;s.y0=tmp.y;s.z0=tmp.z;}else{s.x0=s.x;s.y0=3;s.z0=s.z;}s.t=0;muzzle(s);if(s.snd)V.onsfx&&V.onsfx(s.snd);}
+    if(s.w>0){s.w-=dt;if(s.w>0){if(fxOn())FS.pre(s,dt);continue;}var a=who(s.id);if(a){a.sock(s.h2?"sock_muzzle2":s.cap&&a.sk&&a.sk["w_cap"+s.cap]?"w_cap"+s.cap:"sock_muzzle",tmp,.62,.55);s.x0=tmp.x;s.y0=tmp.y;s.z0=tmp.z;}else{s.x0=s.x;s.y0=3;s.z0=s.z;}s.t=0;muzzle(s);if(s.snd)V.onsfx&&V.onsfx(s.snd);}
     s.t+=dt;var to=s.to&&who(s.to);if(to)aim(s,to);
-    var f=Math.min(1,s.t/s.fl),hb=s.hi&&who(s.hi),y1=hb?(s.y=mid(hb)):s.arc?s.hi&&s.y||(s.kd==="fw"?1.6:.15):s.y||.8,x=s.x0+(s.x-s.x0)*f,z=s.z0+(s.z-s.z0)*f,up=s.arc?Math.sin(f*Math.PI)*(2+Math.hypot(s.x-s.x0,s.z-s.z0)*.16):0,y=s.tg?Math.max(.45,s.y0+(y1-s.y0)*f/(s.fh||1)):s.y0+(y1-s.y0)*f+up;
-    if(s.px==null){Up.set(s.x-s.x0,(s.arc?1.4*Math.hypot(s.x-s.x0,s.z-s.z0):y1-s.y0),s.z-s.z0).normalize();Qv.setFromUnitVectors(tmp2.set(0,0,1),Up);}   /* 첫 장면부터 날아갈 쪽을 봄 */
+    var f=Math.min(1,s.t/s.fl),hb=s.hi&&who(s.hi),y1=hb?(s.y=mid(hb)):s.arc?s.hi&&s.y||(s.kd==="fw"?1.6:.15):s.y||.8,x=s.x0+(s.x-s.x0)*f,z=s.z0+(s.z-s.z0)*f,up=s.arc?Math.sin(f*Math.PI)*(2+Math.hypot(s.x-s.x0,s.z-s.z0)*.16)*(s.k==="beava"?1.9:1):0,y=s.tg?Math.max(.45,s.y0+(y1-s.y0)*f/(s.fh||1)):s.y0+(y1-s.y0)*f+up;
+    if(s.px==null){Up.set(s.x-s.x0,(s.arc?(s.k==="beava"?2:1.4)*Math.hypot(s.x-s.x0,s.z-s.z0):y1-s.y0),s.z-s.z0).normalize();Qv.setFromUnitVectors(tmp2.set(0,0,1),Up);}   /* 첫 장면부터 날아갈 쪽을 봄 */
     if(s.px!=null){Up.set(x-s.px,y-s.py,z-s.pz);if(Up.lengthSq()>1e-6)Qv.setFromUnitVectors(tmp2.set(0,0,1),Up.normalize());
       if(fxOn()&&FS.fly(s,x,y,z,dt));
       else if(TRL[s.kd])rib(s.px,s.py,s.pz,x,y,z,s.k==="penga"?.2:.12,s.foe||s.k==="penga"?"#8ff6ff":TRL[s.kd],.62,s.k==="penga"?.34:.2);
@@ -628,7 +628,7 @@ function shotUpd(dt){
       else if(s.kd==="cocoa")puff(x,y,z,0,.1,0,.26,.2,.4,"#ff8a3c",.7);
       if(s.kd==="hook"||s.kd==="net")s.rope=1;}
     if(s.rope){var o=who(s.id);if(o){o.sock("line",tmp,.62,.55);rope(tmp.x,tmp.y,tmp.z,x,y,z,.12,1);}}
-    s.px=x;s.py=y;s.pz=z;if(s.kd!=="net")put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.k==="h_sling"?.6*Math.min(1,.45+s.t*6):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
+    s.px=x;s.py=y;s.pz=z;if(s.kd!=="net")put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap?.5:s.k==="h_sling"?.6*Math.min(1,.45+s.t*6):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
     if(f>=(s.fh||1)&&!s.st){s.st=1;strike(s);}
     if(f>=1)shots.splice(i,1);}
   touchUpd(dt);lineUpd();
@@ -637,6 +637,9 @@ function shotUpd(dt){
 /* 쌍발 연노수: 두 손이 다 쏘는 동작이라 표적이 하나뿐이면 왼손 화살도 같은 몹에게 날아가 보이게 함(보이기만, 피해는 규칙대로 한 발). 둘째 표적이 있으면 그 화살이 왼손 것 */
 function twin(e){var n=shots.length-1,i;if(e.h2){for(i=n-1;i>=0;i--)if(shots[i].tw&&shots[i].id===e.id&&shots[i].w>0){shots.splice(i,1);break;}return;}
   if(n<0||n>=89)return;var o=shots[n],q={};for(i in o)q[i]=o[i];q.w=o.w+.17;q.h2=1;q.tw=1;shots.push(q);}
+/* 폭죽 대포: 여섯 발을 쏘는 동작이라 모델이 쏘는 때마다 한 발씩 제 구멍에서 나가 폭발 자리 둘레에 떨어짐. 규칙은 첫 발 하나(피해 한 번), 나머지는 보이기만 */
+function salvo(a){var o=shots[shots.length-1],h=a&&a.m&&a.m.L.hit&&a.m.L.hit.attack,i,j,q,sp,g;if(!o||!h||!h.length||!a.sk||!a.sk.w_cap2)return;o.cap=1;sp=clamp(h[0]/o.w,1,2.5);
+  for(i=1;i<h.length&&shots.length<90;i++){q={};for(j in o)q[j]=o[j];g=i*2.4;q.w=o.w+(h[i]-h[0])/sp;q.x+=Math.sin(g)*.6;q.z+=Math.cos(g)*.6;q.cap=i+1;q.cz=1;q.to=q.hi=null;shots.push(q);}}
 function muzzle(s){var k=s.k;if(fxOn()&&FS.shot(s))return;if(/^beav|h_blaster/.test(k)){for(var i=0;i<5;i++)puff(s.x0,s.y0,s.z0,rnd(1.2),.6+Math.random(),rnd(1.2),.35,.8,.7,"#ffffff",.6);}else if(/^squ/.test(k))puff(s.x0,s.y0,s.z0,0,.3,0,.22,.3,.25,"#ffe2b0",.55);else if(k==="e_spire")puff(s.x0,s.y0,s.z0,0,.1,0,.5,.4,.4,"#a8f0ff",.5);}
 
 /* ───────── 상태 맞추기 ───────── */
@@ -893,7 +896,7 @@ function events(ev){
       case "matk":if(a&&!(a.rt>0)){var ak=a.mx&&a.m.clips.attack2&&Math.random()<.4?"attack2":"attack";a.once(ak,e.w,2);V.onmatk&&V.onmatk(a.n,ak);if(fxOn()){var mq=mobOf(e.id);if(mq&&mq.k==="spirit"&&healT===TIME)FS.cast(a);else FS.matk(a,e.w,mq&&mq.g,a.chF);a.chF=0;}}break;
       case "batk":if(a){a.wob=1;if(a.mx&&a.m.clips.attack)a.once("attack",e.w,2);if(fxOn()&&e.k!=="cata")FS.charge(a,e.w);}break;
       case "hatk":heroAtk(e);break;
-      case "shot":if(shots.length<90)shots.push({id:e.id,to:e.to,k:e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w),fl:Math.max(.05,e.fl),arc:e.arc,hi:e.hi,h2:e.h2,foe:/^e_/.test(e.k)});if(e.k==="pengb")twin(e);if(e.k==="penga"&&a){var ps=shots[shots.length-1],pd=Math.hypot(e.x-a.o.position.x,e.z-a.o.position.z)||1,pr=Math.max(pd,SD.stat(S,"peng").R);b=who(e.to);if(ps&&b&&!b.b0){ps.y=mid(b);ps.x=a.o.position.x+(e.x-a.o.position.x)/pd*pr;ps.z=a.o.position.z+(e.z-a.o.position.z)/pd*pr;ps.to=null;ps.tg=e.to;ps.fh=pd/pr;ps.fl*=pr/pd;}}break;   /* 저격은 몹을 꿰뚫고 사거리 끝까지 */
+      case "shot":if(shots.length<90)shots.push({id:e.id,to:e.to,k:e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w),fl:Math.max(.05,e.fl),arc:e.arc,hi:e.hi,h2:e.h2,foe:/^e_/.test(e.k)});if(e.k==="pengb")twin(e);if(e.k==="beavb")salvo(a);if(e.k==="penga"&&a){var ps=shots[shots.length-1],pd=Math.hypot(e.x-a.o.position.x,e.z-a.o.position.z)||1,pr=Math.max(pd,SD.stat(S,"peng").R);b=who(e.to);if(ps&&b&&!b.b0){ps.y=mid(b);ps.x=a.o.position.x+(e.x-a.o.position.x)/pd*pr;ps.z=a.o.position.z+(e.z-a.o.position.z)/pd*pr;ps.to=null;ps.tg=e.to;ps.fh=pd/pr;ps.fl*=pr/pd;}}break;   /* 저격은 몹을 꿰뚫고 사거리 끝까지 */
       case "beam":beams[e.id]={to:e.to,t:.45};if(a){a.fT=TIME;}break;
       case "pulse":Q.push([e.w,function(){var y=1.1,p=e.id&&who(e.id);if(p){p.sock("sock_muzzle",tmp,.55,.3);y=clamp(tmp.y,.7,2.4);}if(fxOn())FS.pulse(e,p,y);
         if(e.cheer){for(var i=0;i<3;i++)wave(e.x,e.z,1.2+i*.5,e.r,.5,.95,.85,2,i*.14);ring(e.x,e.z,.6,e.r,1,"#ffc531",.8,.1);return;}
