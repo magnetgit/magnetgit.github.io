@@ -166,5 +166,9 @@ G3I18N.add({
 "강풍":"Strong wind",
 "{0}m 착지":"lands {0} m",
 "떨어질 곳이 물이에요":"It will land in water",
-"보기":"Bogey"
+"보기":"Bogey",
+"불러오는 중":"Loading",
+"포포가 잔디를 고르는 중… {0}%{1}":"Popo is mowing the grass… {0}%{1}",
+"포포가 잔디를 고르는 중…":"Popo is mowing the grass…",
+"· 약 {0}초 남음":"· about {0}s left"
 });
