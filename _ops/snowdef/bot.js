@@ -1,27 +1,34 @@
-// 눈고개 수비대 난이도 시험: 봇이 여러 판을 끝까지 돌린다. node _ops/snowdef/bot.js [판 수] [0 서툼 | 1 보통 | 2 보통+장치] [시작 번호]
-const path=require('path'),SD=require(path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
-const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+process.argv[4]||1000,VERB=process.argv.includes('-v');
+// 눈고개 수비대 난이도 시험: 봇이 여러 판을 끝까지 돌린다. node _ops/snowdef/bot.js [판 수] [0 서툼 | 1 보통 | 2 보통+장치] [시작 번호] [--wp 무기] [--still]
+// 주인공은 가장 앞선 몹 옆으로 옮겨 다니며 싸움(--still: 처음 자리에 서 있음). --wp all: 다섯 무기를 차례로 견줌
+const path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
+const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+process.argv[4]||1000,VERB=process.argv.includes('-v'),AG=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];},WPN=AG('--wp','ball'),STILL=process.argv.includes('--still');
+let WPK='ball';
+AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
   const c={};W.sum.forEach(s=>c[s.k]=(c[s.k]||0)+s.n*SD.MK[s.k].c);const w={peng:20,squ:22,beav:20,deer:8,racc:10,wal:10,ott:0,alp:5};
   const f=(k,q)=>(c[k]||0)*q/100;w.squ+=f('imp',30)+f('hare',10);w.beav+=f('imp',25)+f('hare',40);w.deer+=f('golem',40)+f('gnome',30)+f('yeti',30);w.peng+=f('owl',35)+f('spirit',30)+f('yeti',15);w.ott+=f('owl',15);w.racc+=f('hare',15)+f('ram',15);w.wal+=f('ram',25)+f('imp',8);w.squ+=f('owl',20);
+  if(!SD.WP[S.h.wp].air&&c.owl){w.peng+=f('owl',45);w.squ+=f('owl',35);w.ott+=f('owl',10);}   /* 주인공이 나는 몹을 못 때리면 타워로 메움(시작 전에 몹이 보이므로) */
   if(LV===0){Object.keys(w).forEach(k=>w[k]=1);}
   return w;
 }
-function score(s,W,R){let v=0;const rs={};W.sum.forEach(x=>rs[x.r]=(rs[x.r]||0)+x.n*SD.MK[x.k].c);for(const r in rs)SD.RT[r].p.forEach(p=>{if(Math.hypot(p[0]-s.x,p[1]-s.z)<R)v+=rs[r];});return v*(1+(s.z+30)/90);}
+function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.k].fly;if(f&&!air)return;const r=x.r+(f?3:0);rs[r]=(rs[r]||0)+x.n*SD.MK[x.k].c;});for(const r in rs)SD.RT[r].p.forEach(p=>{if(Math.hypot(p[0]-s.x,p[1]-s.z)<R)v+=rs[r];});return v*(1+(s.z+30)/90);}
+/* 주인공 옮기기: 0.4초마다 때릴 수 있는 몹 가운데 가장 앞선 것을 골라, 사거리의 70% 안으로 들어감(사람이 길을 눌러 옮기는 만큼만) */
+function walk(S){const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
+  const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
 function run(seed){
-  const S=SD.newRun(seed);let n=0,log=[];
+  const S=SD.newRun(seed,{an:'fox',wp:WPK});let n=0,log=[];
   while(S.ph!=='over'&&S.w<31){
     if(S.ph==='place'){
       const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
       const buyUp=()=>{const ks=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,4);for(const k of ks){const u=SD.up(S,k);if(u.l<3&&S.money>SD.UPC[u.l]+need*120)SD.act(S,{t:'up',k});else if(u.l===3&&!u.v&&S.money>SD.VARC+need*120)SD.act(S,{t:'var',k,v:Math.random()<.5?'a':'b'});}};
       if(LV>0)for(let i=0;i<6;i++)buyUp();
       while(guard++<30){let bk=null,bv=0;for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.4)*(LV===0?Math.random():1);if(v>bv){bv=v;bk=k;}}if(!bk)break;
-        const R=SD.stat(S,bk).R;let bs=-1,b=-1;SD.SPOT.forEach(s=>{if(!!s.road!==!!SD.TK[bk].road||S.T.some(t=>t.sp===s.i))return;const v=score(s,W,Math.max(R,3))*(LV===0?.3+Math.random():1);if(v>b){b=v;bs=s.i;}});
+        const R=SD.stat(S,bk).R;let bs=-1,b=-1;SD.SPOT.forEach(s=>{if(!!s.road!==!!SD.TK[bk].road||S.T.some(t=>t.sp===s.i))return;const v=score(s,W,Math.max(R,3),SD.stat(S,bk).air||bk==='ott')*(LV===0?.3+Math.random():1);if(v>b){b=v;bs=s.i;}});
         if(bs<0){w[bk]=0;continue;}if(!SD.act(S,{t:'place',k:bk,sp:bs})){w[bk]=0;continue;}have[bk]=(have[bk]||0)+1;if(LV>0&&S.T.length>=need&&S.money<400&&S.w<6)break;}
       if(LV===2&&S.w>3)for(const k of ['flame','log','flame','log'].slice(0,S.w>9?4:2)){let b=0,bs=-1;SD.SPOT.forEach(s=>{if(!s.road||S.T.some(t=>t.sp===s.i))return;const v=score(s,W,4);if(v>b){b=v;bs=s.i;}});if(bs>=0){while(S.money<SD.TK[k].cost&&S.T.length>4)SD.act(S,{t:'sell',id:S.T.filter(t=>!SD.TK[t.k].dev).pop().id});SD.act(S,{t:'place',k,sp:bs});}}
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
-    }else if(S.ph==='def'){SD.step(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
+    }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);SD.step(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
     else if(S.ph==='plan'){if(LV>0)S.off.U.length&&0;SD.act(S,{t:'goOff'});S._t0=S.off.left;}
     else if(S.ph==='off'){
       if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];
@@ -35,5 +42,5 @@ function run(seed){
   if(VERB)console.log(log.join('\n'));
   return {w:SD.cleared(S),why:S.why,play:S.play};
 }
-const r=[],why={};for(let i=0;i<N;i++){const q=run(S0+i*37);r.push(q.w);why[q.why]=(why[q.why]||0)+1;if(VERB)console.log('=> ',q);}
-r.sort((a,b)=>a-b);console.log('수준',LV,'깬 웨이브: 최소',r[0],'가운데',r[r.length>>1],'최대',r[r.length-1],JSON.stringify(why),r.join(' '));
+for(const w of WPN==='all'?Object.keys(SD.WP):[WPN]){WPK=w;const r=[],why={};for(let i=0;i<N;i++){const q=run(S0+i*37);r.push(q.w);why[q.why]=(why[q.why]||0)+1;if(VERB)console.log('=> ',q);}
+r.sort((a,b)=>a-b);console.log(w,'수준',LV,'깬 웨이브: 최소',r[0],'가운데',r[r.length>>1],'최대',r[r.length-1],JSON.stringify(why),r.join(' '));}
