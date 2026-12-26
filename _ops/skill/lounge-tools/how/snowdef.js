@@ -29,10 +29,10 @@ module.exports=async(p,K,shot)=>{
  await p.evaluate(()=>{__sd.ui.card=__sd.ui.hov=null;__sd.ui.iopen=true;__sd.ui.open='ram';__sd.paint();});await p.waitForTimeout(400);await still();
  const b2=await box('#intel');
  await shot(2,{dim:.5,holes:[{el:'#intel',pad:4},...(m?[{el:'#iBtn',pad:4}]:[])],labels:m?[[W/2,b2[1]+b2[3]+112,'몹을 누르면 잘 막는 타워가 나와요','c']]:[[b2[0]+b2[2]+240,H*.34,'어떤 몹이 몇 마리,\n어느 길로 오는지','c'],[b2[0]+b2[2]+240,H*.5,'몹을 누르면\n잘 막는 타워가 나와요','c']]});
- // 3) 강화
- await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();const S=__sd.S();__sd.act({t:'place',k:'squ',sp:__sd.cell('squ',-6.7,-15.3)});const L=S.T.filter(t=>t.k==='squ');__sd.merge({to:L[0].id,id:L[1].id});});await p.waitForTimeout(2500);await p.evaluate(()=>{const S=__sd.S(),L=S.T.filter(t=>t.k==='squ');__sd.merge({to:L[0].id,id:L[1].id});});await p.waitForTimeout(600);await still();
- await shot(3,{dim:.35,holes:[{el:'#mrg .vs',pad:4}],labels:[[W/2,m?H*.105:H-30,m?'둘 가운데 하나를 골라요':'같은 타워 둘을 겹치면 둘 가운데 하나를 골라 합쳐요','c']]});
- await p.click('#mrg [data-r=squ_a]');
+ // 3) 합치기: 다른 둘을 겹쳐 특수로
+ await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();const T=__sd.S().T,q=k=>T.find(t=>t.k===k).id;__sd.merge({to:q('deer'),id:q('squ')});});await p.waitForTimeout(3000);await still();
+ await shot(3,{dim:.35,holes:[{el:'#mrg .mix',pad:4},{el:'#mrg .vs',pad:4}],labels:[[W/2,m?H*.09:H-46,m?'무엇이 될지 골라요':'타워 둘을 겹치고 무엇이 될지 골라요','c']]});
+ await p.click('#mrg [data-r]');
  // 4) 방어
  await act({t:'go'});await p.evaluate(()=>{const S=__sd.S();for(let i=0;i<560;i++)SD.step(S);SD.take();S.h.x=S.h.tx=-1;S.h.z=S.h.tz=2.6;});await run(16,.05);await p.waitForTimeout(500);await still();
  const h0=await at(-1,2.6,1.2),h1=await at(8,-10,.1),w4=await box('#fHero'),b4=await box('#fBuy');

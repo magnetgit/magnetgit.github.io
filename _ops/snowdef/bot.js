@@ -23,7 +23,7 @@ const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+pro
 function swap(S){if(!MIX)return;const L=(S.ph==='def'?S.M:S.off.G.concat(S.off.B)).filter(m=>m.hp>0);let k='ball';if(S.ph==='def'){const fl=L.filter(m=>m.fly&&!(m.gr>0)).length,A=L.filter(m=>!m.fly);let c=0;A.forEach(a=>{const n=A.filter(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.2).length;if(n>c)c=n;});if(fl&&fl*3>=A.length)k='sling';else if(c>=4)k='glaive';else if(c>=3)k='blaster';}SD.act(S,{t:'wp',k});}
 const LOON=+AG('--loon',2);   /* --loon n: 열기구를 n 대까지 부름(0: 안 부름) */
 const TRT=AG('--tr','').split(',').filter(Boolean);
-AG('--gr','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GR[k]=+v;});AG('--mg','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.MGD[k]=+v;});   /* 세기 바꿔 보기 */
+AG('--gr','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GR[k]=+v;});AG('--hpc','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.HPC[k]=+v;});AG('--mg','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.MGD[k]=+v;});   /* 세기 바꿔 보기 */
 let WPK='ball';const SKN={},OFFS=[];
 AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
@@ -39,6 +39,7 @@ function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.
 /* 주인공 옮기기: 0.4초마다 때릴 수 있는 몹 가운데 가장 앞선 것을 골라, 사거리의 70% 안으로 들어감(사람이 길을 눌러 옮기는 만큼만) */
 function walk(S){swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
+const MK2={},GDC={},FST={};SD.KC1=k=>({deer:'near',wal:'grd',ott:'pull',alp:'sup',racc:'sup'}[k]||'far');
 const CBT={n:0,w:0},MM={},TW={};
 /* 공격 때 2초 넘게 아무도 때리지 않는 시간을 모은 것(웨이브별 평균 초), 막판까지 간 횟수와 이긴 횟수 */
 const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.hp),0):0;
@@ -56,29 +57,41 @@ function run(seed){
          --mrg never 합치지 않음 | cap 마릿수가 차면(기본) | asap 둘이 되면 바로. --nosup 공용 강화를 안 함 */
       const DRW=!process.argv.includes('--nodraw'),MRG=AG('--mrg','cap'),AL=+AG('--alp',-1);if(AL>=0)delete w.alp;
       S.T.forEach(t=>{have[t.k]=(have[t.k]||0)+(t.v?1.6:1);if(SD.fixCost(t)>0&&S.money>SD.fixCost(t)+60)SD.act(S,{t:'fix',id:t.id});});
-      const kk=k=>SD.stat(S,k),spot=(k,not)=>{const st=kk(k),ar=st.air||k==='ott';let bs=-1,b=-1,cur=0;SD.SPOT.forEach(s=>{if(k==='wal'?!s.road:!!s.road!==(SD.TK[k].road===1))return;const own=not&&S.T.some(t=>t.id===not&&t.sp===s.i);if(!own&&SD.placeNo(S,k,s.i,not))return;const v=score(s,W,Math.max(st.R,3),ar)*(LV===0?.3+Math.random():1);if(own)cur=v;if(v>b){b=v;bs=s.i;}});return {sp:bs,v:b,cur};};
-      if(LV>0)S.T.slice().forEach(t=>{if(SD.TK[t.k].dev||t.k==='alp')return;const q=spot(t.k,t.id);if(q.sp>=0&&q.sp!==t.sp&&q.v>q.cur*1.25)SD.act(S,{t:'move',id:t.id,sp:q.sp});});
+      const spot=(k,not,v0)=>{const me=not&&S.T.find(t=>t.id===not),v_=me?me.v:v0,st=SD.stat(S,k,v_||''),ar=st.air||k==='ott',rd=SD.roadOf(k,v_);let bs=-1,b=-1,cur=0;SD.SPOT.forEach(s=>{if(rd===2?!s.road:!!s.road!==(rd===1))return;const own=not&&S.T.some(t=>t.id===not&&t.sp===s.i);if(!own&&SD.placeNo(S,k,s.i,not,v_))return;const v=score(s,W,Math.max(st.R,3),ar)*(LV===0?.3+Math.random():1);if(own)cur=v;if(v>b){b=v;bs=s.i;}});return {sp:bs,v:b,cur};};
+      if(LV>0)S.T.slice().forEach(t=>{if(SD.TK[t.k].dev||t.k==='alp'||t.sp<0)return;const q=spot(t.k,t.id);if(q.sp>=0&&q.sp!==t.sp&&q.v>q.cur*1.25)SD.act(S,{t:'move',id:t.id,sp:q.sp});});
       const units=()=>S.T.reduce((a,t)=>a+(SD.TK[t.k].dev?0:t.paid/90),0);
       const buyUp=()=>{if(process.argv.includes('--nosup'))return;for(const k of ['a','s','r']){const c=SD.SUP[k].c[S.sup[k]];if(c&&S.money>=c&&(c<=4.5*units()*(k==='r'?1.6:1)*(LV===0?.5:1)||S.money>c+900))SD.act(S,{t:'sup',k});}};
-      const vr=k=>{const c=S.T.filter(t=>t.k===k);const a=c.filter(t=>t.v==='a').length,b=c.filter(t=>t.v==='b').length;const lo=v=>c.some(t=>t.v===v&&(t.b||0)<3);if(LV>0&&SD.heads(S)>=SD.capU(S.w)-3&&lo('a')!==lo('b'))return lo('a')?'a':'b';return AG('--v','')||(k==='wal'||k==='alp'?'a':a<b?'a':b<a?'b':Math.random()<.5?'a':'b');};
-      const merge=k=>{const L=S.T.filter(t=>t.k===k&&!t.v);return L.length>1&&SD.act(S,{t:'merge',id:L[1].id,to:L[0].id,r:k+'_'+vr(k)});};
-      /* 자리가 차면: 같은 기본 둘 → 같은 상위 둘(힘 보태기). 힘을 덜 보탠 것부터 */
-      const room=()=>{if(MRG==='never')return false;for(const k of Object.keys(w).concat('alp'))if(merge(k))return true;const U=S.T.filter(t=>t.v).sort((a,b)=>(a.b||0)-(b.b||0));for(const a of U)for(const b of U)if(a!==b&&SD.keyOf(a)===SD.keyOf(b)&&(b.b||0)+(a.b||0)<3&&SD.act(S,{t:'merge',id:a.id,to:b.id,r:SD.keyOf(b)}))return true;
-        /* 짝이 하나도 없고 돈이 많이 남으면 힘을 덜 보탠 것 하나를 팔아 자리를 냄 */
-        if(LV>0&&S.money>500){const t=U.find(t=>!t.b&&U.filter(q=>q.k===t.k).length>1)||U.find(t=>!t.b);if(t)return SD.act(S,{t:'sell',id:t.id});}return false;};
+      /* 합치기: 전용 조합식이 되면 먼저(--norx 안 씀), 자리가 차면 숫자가 가장 작은 짝부터 더하기. 지원은 여섯에 하나, 방어는 여덟에 하나까지 */
+      const RXU=LV>0&&!process.argv.includes('--norx'),beasts=()=>S.T.filter(t=>!SD.TK[t.k].dev),hv2=c=>beasts().filter(t=>SD.clsOf(t)[0]===c).length;
+      /* 하늘을 쏘는 몫이 적으면 하늘까지 쏘는 결과를 고름 */
+      const airP=()=>{let a=0,b=1;beasts().forEach(t=>{const s=SD.stat(S,t.k,t.v,t.b,t.tr),p=s.iv?s.d/s.iv*(1+(s.ao||0)*.6):0;b+=p;if(s.air)a+=p;});return a/b;};
+      const like=q=>{const [K_,V_]=q.r.split('_'),sa=SD.stat(S,K_,V_);return like0(q)*(LV>0&&airP()<.45?(sa.air&&sa.d>5?2.2:.7):1);};
+      const like0=q=>{const [k,v]=q.r.split('_'),u=SD.UN[v];if(q.up)return .9;const c=u?u.c:SD.KC1(k);const n=Math.max(8,SD.heads(S));return ({air:1.2,far:1.1,near:.9,grd:hv2('grd')*8>n?.1:.8,pull:hv2('pull')*7>n?.1:.7,sup:hv2('sup')*7>n?.1:.9,asup:hv2('asup')*9>n?.1:.9}[c]||1)*(LV===0?1:.8+Math.random()*.4)*(u||k!=='alp'?1:.3);};
+      const settle=id=>{const t=S.T.find(t=>t.id===id);if(!t||t.sp<0||LV===0)return;const q=spot(t.k,id);if(q.sp>=0&&q.sp!==t.sp&&q.v>q.cur*1.15)SD.act(S,{t:'move',id,sp:q.sp});};
+      const craft=()=>{if(!RXU)return false;const L=SD.RX.map(q=>SD.plan(S,q.r)).filter(q=>q.ok).sort((a,b)=>SD.UN[b.r].g-SD.UN[a.r].g||SD.UN[b.r].p-SD.UN[a.r].p);for(const q of L){const u=SD.UN[q.r],lost=q.use.reduce((a,x)=>a+(SD.UN[x.t.v]?SD.UN[x.t.v].p:x.t.v?2.4:1),0);if(u.g<5&&u.p<lost*.8||(u.c==='sup'||u.c==='asup')&&hv2(u.c)>4&&u.g<5||LV>0&&u.g<5&&!u.s.air&&u.s.d>0&&airP()<.35)continue;if(SD.act(S,{t:'craft',r:q.r})){MK2[SD.UN[q.r].g]=(MK2[SD.UN[q.r].g]||0)+1;const t=S.T.find(t=>t.v===q.r);if(t)settle(t.id);return true;}}return false;};
+      const room=()=>{if(MRG==='never')return false;const B=beasts().sort((a,b)=>SD.qOf(a)-SD.qOf(b)||(a.b||0)-(b.b||0)).slice(0,14);let best=null,bv=-1;for(const t of B)for(const a of B){if(a===t)continue;for(const q of SD.sums(S,t,a)){if(q.fee>S.money||q.up&&SD.gOf(t)<4&&LV>0&&Math.random()<.7)continue;const v=like(q)/(1+q.fee/400)/(SD.qOf(t)+SD.qOf(a))*(q.up?.5:1);if(v>bv){bv=v;best={t:'merge',id:a.id,to:t.id,r:q.r,up:q.up};}}}
+        if(!best){const L=S.T.concat().filter(t=>SD.gOf(t)>=4);for(const t of L)for(const a of beasts()){if(a===t||SD.gOf(a)<3||SD.gOf(a)>=4)continue;const q=SD.sums(S,t,a)[0];if(q){best={t:'merge',id:a.id,to:t.id,r:q.r,up:q.up};break;}}}
+        if(best&&SD.act(S,best)){settle(best.to);return true;}return false;};
+      /* 신화를 노림(수준 2, 또는 --myth): 재료가 다 모인 식이 있으면 값이 찰 때까지 다른 데 덜 씀 */
+      const saving=()=>LV>0&&S.w>=45&&SD.RX.some(q=>{if(SD.UN[q.r].g<5)return false;const p=SD.plan(S,q.r);return !p.taken&&p.n===0;});
       const card=()=>{for(let t;t=SD.pend(S);){const c=SD.cards(S,t);SD.act(S,{t:'trait',id:t.id,c:TRT&&c.c.find(q=>TRT.includes(q))||c.c[Math.floor(Math.random()*c.c.length)]});}};
       if(LV===2&&S.w>1){const D=SD.DL.filter(k=>k!=='aa'&&SD.isOpen(S,k)),nD=S.w>9?5:S.w>4?3:1,hv=S.T.filter(t=>SD.TK[t.k].dev);const L=[];for(let i=hv.length;i<nD;i++)L.push(D[(S.w+i)%D.length]);if(W.sum.some(x=>SD.MK[x.k].fly)&&!hv.some(t=>t.k==='aa')&&SD.isOpen(S,'aa'))L.unshift('aa');
         for(const k of L){if(S.money<SD.TK[k].cost)continue;const q=spot(k);if(q.sp>=0)SD.act(S,{t:'place',k,sp:q.sp});}
         S.T.forEach(t=>SD.TK[t.k].dev&&S.money>300&&SD.act(S,{t:'dup',id:t.id}));}
       if(SOLO){if(!S.T.length)SD.act(S,{t:'place',k:'squ',sp:spot('squ').sp});}
-      else{while(guard++<90){if(LV>0&&guard%2===0)buyUp();card();
-        if(!S.hd){if(S.money<SD.DRAW)break;let bk=null,bv=0;if(LV>0&&(!DRW||guard%3===1))for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.1);if(v>bv){bv=v;bk=k;}}
-          if(bk){if(SD.heads(S)>=SD.capU(S.w)&&!room())break;const q=spot(bk);if(q.sp<0||!SD.act(S,{t:'place',k:bk,sp:q.sp}))w[bk]=0;else{have[bk]=(have[bk]||0)+1;if(MRG==='asap')merge(bk);}continue;}
-          if(!SD.act(S,{t:'draw'}))break;}
-        if(S.hd.k===BAN){S.money+=S.hd.paid;S.hd=null;continue;}
-        const k=S.hd.k;if(SD.heads(S)>=SD.capU(S.w)){const t=S.T.find(t=>t.k===k&&!t.v);if(MRG!=='never'&&t&&SD.act(S,{t:'merge',to:t.id,hand:1,r:k+'_'+vr(k)})){have[k]=(have[k]||0)+.6;continue;}if(!room())break;}
-        const q=spot(k);if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;if(MRG==='asap')merge(k);continue;}break;}
-        if(LV>0)for(let i=0;i<5;i++)buyUp();card();}
+      else{const sv=saving(),keep=()=>sv?S.money*.0+(S.earn||0)*0:0;while(guard++<160){if(LV>0&&guard%2===0&&!sv)buyUp();card();if(craft())continue;
+        if(LV>0&&S.w>=22){const B=beasts(),g3=B.filter(t=>SD.gOf(t)===3),lo=B.filter(t=>SD.gOf(t)<4).sort((a,b)=>SD.qOf(a)-SD.qOf(b));if(S.money>=2800&&g3.length>3){const t=g3[Math.floor(Math.random()*g3.length)],x=lo.find(q=>q!==t),q=x&&SD.sums(S,t,x).filter(q=>!q.up).sort((a,b)=>like(b)-like(a))[0];if(q&&SD.act(S,{t:'merge',id:x.id,to:t.id,r:q.r})){settle(t.id);continue;}}
+          /* 전설 값을 모으는 중: 한도가 차고 고대가 넉넉하면 새로 뽑지 않음 */
+          if(g3.length>=B.length*.35&&SD.heads(S)>=SD.capU(S.w)-1&&S.money<2800&&B.filter(t=>SD.gOf(t)>=4).length<12)break;}
+        if(sv&&guard>6)break;
+        if(LV>0&&S.w>8&&S.money>1500&&room())continue;
+        if(!S.hd){if(S.money<SD.DRAW)break;if(SD.heads(S)>=SD.capU(S.w)&&!room())break;const g=LV>0&&S.money>(S.w<15?700:400)&&S.w>5?1:0;let bk=null,bv=0;if(LV>0&&!g&&guard%3===1&&S.w<12)for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.1);if(v>bv){bv=v;bk=k;}}
+          if(bk){const q=spot(bk);if(q.sp<0||!SD.act(S,{t:'place',k:bk,sp:q.sp}))w[bk]=0;else have[bk]=(have[bk]||0)+1;continue;}
+          if(!SD.act(S,{t:'draw',h:g})&&!SD.act(S,{t:'draw'}))break;}
+        const k=S.hd.k;if(SD.heads(S)>=SD.capU(S.w)&&!room())break;
+        const q=spot(k,null,S.hd.v);if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;continue;}break;}
+        if(LV>0&&!sv)for(let i=0;i<5;i++)buyUp();card();}
+      {const G=GDC[S.w]=GDC[S.w]||{n:0,g:[0,0,0,0,0,0,0]};G.n++;beasts().forEach(t=>G.g[SD.gOf(t)]++);beasts().forEach(t=>FST[SD.gOf(t)]=FST[SD.gOf(t)]||{});beasts().forEach(t=>{const f=FST[SD.gOf(t)];if(!f[seed])f[seed]=S.w;});}
       const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
@@ -96,6 +109,7 @@ function run(seed){
   }
   if(VERB)console.log(log.join('\n'));
   if(process.argv.includes('--stat'))console.log('기록',JSON.stringify({w:SD.cleared(S),k:S.st.kill,b:S.st.built,bo:S.st.boss||0,bl:S.st.bld||0,cl:S.st.cl||0,t:Math.round(S.play),v:new Set(S.vs.map(q=>q.split('_')[0])).size}));   /* 서버 기록 조건 맞추기용 */
+  if(process.argv.includes('--why')&&S.ph==='over'){const c={};S.T.filter(t=>!SD.TK[t.k].dev).forEach(t=>{const q=SD.keyOf(t);c[q]=(c[q]||0)+1;});console.log('짐 w'+S.w,'산장을 때린 몹',JSON.stringify(S.bh||{},(k,v)=>typeof v==='number'?Math.round(v):v),JSON.stringify(c).replace(/"/g,''),'강화',S.sup.a,S.sup.s,S.sup.r,'돈',S.money);}
   CBT.n++;CBT.w+=S.w;for(const k in S.st.cb||{})CBT[k]=(CBT[k]||0)+S.st.cb[k];
   return {w:SD.cleared(S),why:S.why,play:S.play};
 }
@@ -106,6 +120,7 @@ r.sort((a,b)=>a-b);console.log(w,'수준',LV,'깬 웨이브: 최소',r[0],'가�
 console.log('연계(판 '+CBT.n+', 웨이브 '+CBT.w+')',Object.keys(SD.CB||{}).map(k=>SD.CB[k].n+' '+((CBT[k]||0)/Math.max(1,CBT.w)).toFixed(1)).join(', '),'(웨이브마다)');
 const av=(L,f)=>(L.reduce((a,b)=>a+f(b),0)/Math.max(1,L.length));console.log('공격',OFFS.length,'이긴 비율',av(OFFS,q=>q[2]).toFixed(2),'평균 시간',av(OFFS,q=>q[1]).toFixed(0),'가장 긴',Math.max(...OFFS.map(q=>q[1])).toFixed(0),'기술',JSON.stringify(SKN),'주인공이 쓰러진 공격',HD+'/'+HN,'열기구',LN,'떨어짐',LD);
 if(process.argv.includes('--quiet'))console.log(Object.keys(QT).map(w=>{const q=QT[w];return 'w'+w+' 공격 '+(q.t/q.n).toFixed(0)+'초, 안 때림 '+(q.q/q.n).toFixed(0)+'초(길게 '+q.m.toFixed(0)+')'+(q.ot?', 막판 '+q.ot+'번 가운데 이김 '+(q.ow||0):'')+' /'+q.n;}).join('\n'));
+if(process.argv.includes('--gr73')){console.log('등급 수',Object.keys(GDC).filter(w=>w%10===0||w==5).map(w=>'w'+w+' '+GDC[w].g.map(x=>(x/GDC[w].n).toFixed(1)).join('/')+' ('+GDC[w].n+')').join('  '));console.log('처음 얻은 웨이브',Object.keys(FST).map(g=>{const L=Object.values(FST[g]).sort((a,b)=>a-b);return SD.GD[g].n+' '+L[L.length>>1]+' ('+L.length+'판)';}).join(', '));}
 if(process.argv.includes('--eco'))console.log(Object.keys(TW).map(w=>{const q=TW[w];return 'w'+w+' 들고 시작 '+Math.round(MM[w].reduce((a,b)=>a+b,0)/MM[w].length)+' 남김 '+Math.round(q.m/q.n)+' 기본 '+(q.b/q.n).toFixed(1)+' 상위 '+(q.v/q.n).toFixed(1)+' 장치 '+(q.d/q.n).toFixed(1);}).join('\n'));
 if(process.argv.includes('--ww'))console.log(Object.keys(WW).map(w=>'w'+w+' 막음 '+WW[w].d+'/'+WW[w].n+' 남은 체력 '+Math.round(WW[w].l/Math.max(1,WW[w].d))+' '+Math.round(WW[w].t/WW[w].n)+'초 다가옴 평균 '+Math.round(WW[w].a/WW[w].n*100)+' 가장 '+Math.round(WW[w].x/WW[w].n*100)+'%').join('  '),' 공격 '+[2,4,6,8,9].map(w=>{const o=OFFS.filter(q=>q[0]===w);return 'w'+w+' '+o.filter(q=>q[2]).length+'/'+o.length+' '+Math.round(av(o,q=>q[1]))+'초';}).join('  '));
 if(CAL)require('fs').writeFileSync('/tmp/w/cal_'+S0+'.json',JSON.stringify(CL));
