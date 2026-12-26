@@ -229,7 +229,7 @@ Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)thi
 Actor.prototype.stand=function(n,wait){this.clear();this.b=wait?blank():standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
-  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
+  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
   if(this.n==="vh_balloon")ride(this);if(OPR[(m.n||"").replace("_lo","")])board(this,OPR[m.n.replace("_lo","")]);
   var w=this.base||"idle";this.base="";this.loop(w);
 };
@@ -604,7 +604,7 @@ function rubUpd(a,dt){if(!a.hi||a.done)return;a.broke=Math.min(1,a.broke+dt*.75)
 var rgT,PN,pk=[],pm,pAttr,HN=90,hb,RN_=40,rings=[],discs=[],RB,rbN=420,rbPos,rbCol,ribs=[],SH={},shots=[];
 function quadGeo(n,attrs){var g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1);g.index=q.index;g.setAttribute("position",q.attributes.position);g.setAttribute("uv",q.attributes.uv);var o={};attrs.forEach(function(a){o[a[0]]=new T.InstancedBufferAttribute(new Float32Array(n*a[1]),a[1]).setUsage(T.DynamicDrawUsage);g.setAttribute(a[0],o[a[0]]);});g.instanceCount=0;return {g:g,o:o};}
 function fxInit(){
-  fireInit();touchInit();if(window.SDFX&&!SOFT)FX=SDFX(T,{scene:sc,base:B,v:AV,low:MOB});if(FX)FS=SDFXS(T,FX,{who:who,mid:mid,puff:puff,rnd:rnd,toolPath:toolPath,towers:function(f){for(var k in TA)f(TA[k]);for(k in UA)f(UA[k]);},quake:quake,crowd:crowd,later:function(t,f){Q.push([t,f]);},hero:function(){return heroA;}});if(window.SDSTY)ST_=SDSTY(T,{scene:sc,low:MOB||SOFT,fx:FX,who:who,mid:mid,puff:puff,ring:ring,rib:rib,gust:gust,quake:quake,mobs:function(){return S.ph==="off"&&S.off?S.off.G:S.M;},rim:function(x,z,r,c,a){for(var i=0,n=20;i<n;i++){var p=i/n*6.283,q=(i+.62)/n*6.283;rib(x+Math.cos(p)*r,.12,z+Math.sin(p)*r,x+Math.cos(q)*r,.12,z+Math.sin(q)*r,.11,c,a,0,1);}}});
+  fireInit();touchInit();if(window.SDFX&&!SOFT)FX=SDFX(T,{scene:sc,base:B,v:AV,low:MOB});if(FX)FS=SDFXS(T,FX,{who:who,mid:mid,puff:puff,rnd:rnd,toolPath:toolPath,towers:function(f){for(var k in TA)f(TA[k]);for(k in UA)f(UA[k]);},quake:quake,crowd:crowd,later:function(t,f){Q.push([t,f]);},hero:function(){return heroA;}});if(window.SDSTY)ST_=SDSTY(T,{faces:facesOf,mat:flyMat,scene:sc,low:MOB||SOFT,fx:FX,who:who,mid:mid,puff:puff,ring:ring,rib:rib,gust:gust,quake:quake,mobs:function(){return S.ph==="off"&&S.off?S.off.G:S.M;},rim:function(x,z,r,c,a){for(var i=0,n=20;i<n;i++){var p=i/n*6.283,q=(i+.62)/n*6.283;rib(x+Math.cos(p)*r,.12,z+Math.sin(p)*r,x+Math.cos(q)*r,.12,z+Math.sin(q)*r,.11,c,a,0,1);}}});
   PN=SOFT?260:MOB?520:900;
   var q=quadGeo(PN,[["iP",4],["iC",4]]);pAttr=q;pm=new T.Mesh(q.g,new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:"attribute vec4 iP;attribute vec4 iC;varying vec2 u;varying vec4 c;void main(){u=uv-.5;c=iC;vec4 v=viewMatrix*vec4(iP.xyz,1.);v.xy+=position.xy*iP.w;gl_Position=projectionMatrix*v;}",
     fragmentShader:"varying vec2 u;varying vec4 c;void main(){float d=length(u)*2.;float a=smoothstep(1.,.15,d)*c.a;if(a<.01)discard;gl_FragColor=vec4(c.rgb,a);}"}));pm.frustumCulled=false;pm.renderOrder=6;sc.add(pm);
@@ -1465,7 +1465,7 @@ function events(ev){
       case "sty":if(ST_)ST_.sty(e);break;
       case "skl":if(a){a.skT=1;a.one=0;a.once(a.m&&a.m.clips.roar?"roar":"cheer",null,3);ring(a.o.position.x,a.o.position.z,2.6,.5,.9,"#ffc65a",.7);}break;
       case "echo":if(a){a.sq=1;puff(a.o.position.x,a.h*.7,a.o.position.z,0,.6,0,.7,.7,.4,"#ffd27a",.5);}break;
-      case "leap":if(ST_&&a)ST_.leap(e,a);break;
+      case "leap":if(ST_&&a&&!(e.y==="fling"&&a.n==="tw_falc"))ST_.leap(e,a);break;
       case "hop":if(shots.length<90)shots.push({id:"",to:e.to,k:e.k==="wal"?"walb":e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w||0),fl:Math.max(.08,e.fl),arc:e.arc,hop:{x:e.x0,z:e.z0,f:e.from}});break;
       case "tr":trait(e,a);break;
       case "combo":comboFx(e,a);break;
