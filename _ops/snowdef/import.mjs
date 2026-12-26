@@ -34,12 +34,12 @@ function skirt(doc){const N=doc.getRoot().listNodes().filter(q=>q.getMesh()&&q.g
   const src=[],mk=new Map(),n0=P.getCount(),NR=H.getAttribute('NORMAL'),dup=i=>{if(!mk.has(i)){mk.set(i,n0+src.length);src.push(i);}return mk.get(i);},ix=[...H.getIndices().getArray()];for(const q of O){const a=dup(q.a),b=dup(q.b);ix.push(q.b,q.a,a,q.b,a,b);}
   const buf=doc.getRoot().listBuffers()[0];for(const k of H.listSemantics()){const A=H.getAttribute(k),s=A.getElementSize(),R=A.getArray(),o=new (R.constructor)(R.length+src.length*s);o.set(R);src.forEach((i,j)=>{for(let c=0;c<s;c++)o[(n0+j)*s+c]=R[i*s+c];if(k==='POSITION'){const d=D.get(id(i)),l=len(d),n=NR.getElement(i,[]);for(let c=0;c<3;c++)o[(n0+j)*3+c]+=d[c]/l*.007-n[c]*.0015;}});H.setAttribute(k,doc.createAccessor().setType(A.getType()).setNormalized(A.getNormalized()).setArray(o).setBuffer(buf));}
   H.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(ix)).setBuffer(buf));return O.length;}
-/* 몸 비율이 바뀐 모델: 키(배율), 걷는 빠르기, 머리 위 표시 높이를 모델에서 재서 맞춤. json 이 배율을 주면 그대로 쓰고 다르면 알리기만 함 */
+/* 몸 비율이 바뀐 모델: 키(배율), 걷는 빠르기, 머리 위 표시 높이를 모델에서 재서 맞춤. json 이 배율(scale)을 주면 그대로 쓰고 다르면 알리기만 함. 배율이 없으면 json 이 함께 와도 전과 같은 키 */
 async function prev(n){const f=out+'/3d/'+n+'.glb';return L.models[n]&&!L.models[n].tmp&&fs.existsSync(f)?fit(await io.read(f)):null;}
 function bodyFit(n,doc,J,own,W,was){const f=fit(doc),old=L.models[n]||{},r=x=>+x.toFixed(3),o=[];
   if(/_lo$/.test(n)){const b=L.models[n.slice(0,-3)];if(b)for(const k of ['speed','scale','h'])if(b[k]!=null)J[k]=b[k];return b?'본 모델의 값을 씀':'';}
-  const h0=was&&was.body*(old.scale||1);let s=J.scale??(own?1:old.scale??1);
-  if(h0&&J.scale==null&&!own&&Math.abs(f.body*s/h0-1)>.02){s=h0/f.body;o.push('배율 '+(old.scale||1)+' → '+r(s)+'(전과 같은 키)');}
+  const h0=was&&was.body*(old.scale||1);let s=J.scale??old.scale??1;
+  if(h0&&J.scale==null&&Math.abs(f.body*s/h0-1)>.02){s=h0/f.body;o.push('배율 '+(old.scale||1)+' → '+r(s)+'(전과 같은 키)');}
   if(s!==1||J.scale!=null)J.scale=r(s);const H=f.body*s;o.push('키 '+H.toFixed(2)+(h0?' (전 '+h0.toFixed(2)+')':''),'다리 '+(f.leg?(f.leg/f.body*100).toFixed(0)+'%'+(was&&was.leg?' (전 '+(was.leg/was.body*100).toFixed(0)+'%)':''):'?'));
   if(h0&&Math.abs(H/h0-1)>.06)W.push('키가 전과 '+((H/h0-1)*100).toFixed(0)+'% 다름');if(f.low*s<-.05)W.push('발이 땅 밑 '+(-f.low*s*100).toFixed(0)+'cm');
   const hh=J.h??(own?null:old.h);if(hh!=null&&!/owl|imp/.test(n)&&Math.abs(hh/H-1)>.06){o.push('h '+hh+' → '+r(H));J.h=r(H);}
