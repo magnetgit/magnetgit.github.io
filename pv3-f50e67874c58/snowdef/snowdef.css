@@ -385,3 +385,6 @@ html[lang=en] #play .vs.many .go{font-size:14px;letter-spacing:0;padding-left:8p
 #info .iB .gb+.gb{flex:1.35}#info .iB .gb:not(:only-child){padding:5px 7px}#info .iB .gb:not(:only-child) .ic{display:none}
 @media (max-width:799px) and (orientation:portrait){#info:has(.dvd){flex-wrap:wrap;row-gap:6px}#info:has(.dvd) .iT{flex:1 0 100%}#info:has(.dvd) .iB{flex:1}#info:has(.dvd) .iB .gb{flex:1}#play #info .go.dup.dvd{grid-template-columns:auto auto;flex:1.2;align-items:center}}
 .mts i{position:relative}.mts i>em{position:absolute;right:5px;bottom:3px;font:700 13px var(--f);color:#fff;text-shadow:0 1px 3px #000}
+/* 77: 새 유닛의 공격 방식은 세로 휴대폰에서도 보임 */
+@media (max-width:799px) and (orientation:portrait){#play #info p.jb{display:block!important;flex:1 0 100%;font-size:12px;line-height:1.35;order:0;word-break:keep-all}}
+@media (max-width:799px) and (orientation:portrait){#play #info:not([hidden]):not(:empty)~#zm{visibility:hidden}}

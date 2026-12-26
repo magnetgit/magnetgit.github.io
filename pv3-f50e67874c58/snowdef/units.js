@@ -10,27 +10,27 @@ var KC={peng:["far"],squ:["far"],beav:["far"],deer:["near"],wal:["grd","near"],o
 /* id: n 이름, g 등급, c 병과, q 더하기 숫자(6 은 전용 조합식으로만), k 몸, mv 빌린 모습, big 중앙에만, p 힘(하위 하나 = 1), s 능력. 피해 d 는 p 와 공격 꼴에서 셈 */
 function U(n,g,c,q,k,mv,p,s,big){return {n:n,g:g,c:c,q:q,k:k,mv:mv,p:p,s:s,big:big?1:0};}
 var UN={
- eagl:U("독수리 연발 석궁수",2,"air",2,"peng","b",2.9,{ty:"bolt",r:5.5,iv:.9,multi:3,air:1,gnd:1}),
- falA:U("송골매 강습병",2,"air",3,"beav","b",4.6,{ty:"shell",r:7,iv:3,ao:1.6,min:0,air:1,gnd:1}),
- fliz:U("날도마뱀 불씨 투척병",2,"air",3,"beav","b",4.2,{ty:"shell",r:6,iv:2.4,ao:1.1,min:0,brn:3,brm:.25,air:1,gnd:1}),
+ eagl:U("독수리 연발 석궁수",2,"air",2,"peng","b",2.9,{ty:"bolt",r:5.5,iv:3,multi:3,air:1,gnd:1}),
+ falA:U("송골매 강습병",2,"air",3,"beav","b",4.6,{ty:"shell",r:7,iv:5,ao:1.6,min:0,air:1,gnd:1}),
+ fliz:U("날도마뱀 불씨 투척병",2,"air",3,"beav","b",4.2,{ty:"shell",r:6,iv:3,ao:1.1,min:0,brn:3,brm:.25,air:1,gnd:1}),
  crnA:U("두루미 등불 길잡이",2,"asup",2,"alp","",1,{ty:"aura",r:3.5,as:.1,far:.8,nh:0}),
- goos:U("기러기 편대장",2,"asup",3,"alp","a",1,{ty:"aura",r:4.5,as:.1,shout:9,nh:0}),
+ goos:U("기러기 편대장",2,"asup",3,"alp","a",1,{ty:"aura",r:4.5,as:.1,v9:8,nh:0}),
  moos:U("말코손바닥사슴 코코아 포병",2,"far",2,"deer","a",2.9,{ty:"pool",r:6.5,iv:3,ao:1.4,dur:4,gnd:1}),
  boaA:U("멧돼지 물수제비 포수",2,"far",3,"beav","",4.6,{ty:"shell",r:6.5,iv:2.5,ao:1.2,min:1.5,clus:.4,gnd:1}),
  tigA:U("백두산호랑이 의수 검객",2,"near",2,"wal","",2.9,{ty:"slash",r:2.5,iv:1.6,wide:1.4,gnd:1}),
- badg:U("오소리 쌍도끼 돌격병",2,"near",3,"wal","b",4.6,{ty:"bolt",r:3.2,iv:1.3,ric:2,rim:.8,push:0,gnd:1}),
- porA:U("호저 가시 방패병",2,"grd",2,"wal","a",2.4,{ty:"slash",r:2.4,iv:2,wide:.8,cap:4,gnd:1,taunt:0}),
- pang:U("천산갑 굴림 방벽",2,"grd",3,"wal","a",3,{ty:"slash",r:2,iv:2.6,wide:1.2,cap:5,big:1,psm:1.2,gnd:1}),
+ badg:U("오소리 쌍도끼 돌격병",2,"near",3,"wal","b",4.6,{ty:"bolt",r:3.2,iv:3.2,ric:2,rim:.8,push:0,gnd:1}),
+ porA:U("호저 가시 방패병",2,"grd",2,"wal","a",2.4,{ty:"slash",r:2.4,iv:2.4,wide:.8,cap:4,gnd:1,taunt:0}),
+ pang:U("천산갑 굴림 방벽",2,"grd",3,"wal","a",3,{ty:"slash",r:2,iv:6,wide:1.2,cap:5,big:1,psm:1.2,gnd:1}),
  orcA:U("범고래 닻 사슬꾼",2,"pull",2,"ott","b",2.4,{ty:"hook",r:5,iv:2.4,pl:1,reel:1.5,gt:5,air:1,gnd:1}),
- lynx:U("스라소니 그물 포수",2,"pull",3,"ott","a",2.6,{ty:"hook",r:5,iv:3,pl:1,ao:1.7,gt:5,sl:.35,sd:4,air:1,gnd:1}),
- cmlA:U("쌍봉낙타 온기 배달부",2,"sup",2,"alp","",1,{ty:"aura",r:3.5,as:.22,brave:1,nh:.5}),
- belA:U("흰고래 메아리 나팔수",2,"sup",3,"racc","a",1.2,{ty:"pulse",r:4,iv:3,sl:.42,sd:3,air:1,gnd:1,sixth:0}),
- falB:U("송골매 눈폭탄 편대",3,"air",4,"beav","a",9,{ty:"shell",r:8,iv:3.6,ao:2.4,min:0,air:1,gnd:1}),
- drak:U("드레이크 불씨 지기",3,"air",4,"beav","b",9,{ty:"shell",r:7,iv:2.4,ao:1.4,min:0,brn:4,brm:.3,clus:.35,air:1,gnd:1}),
- arch:U("시조새 깃털 표식수",3,"asup",4,"alp","",1,{ty:"aura",r:4.5,as:.15,far:1.2,spot:6,mk:.2,mkt:4,nh:0}),
- hors:U("털말 화살비 궁수",3,"far",4,"squ","b",9,{ty:"bolt",r:7.5,iv:1.6,ao:1.8,air:1,gnd:1}),
- tigB:U("백두산호랑이 톱니 대검",3,"near",4,"wal","",9,{ty:"slash",r:2.9,iv:1.5,wide:1.1,chip:2,gnd:1}),
- musk:U("사향소 철벽 대장",3,"grd",4,"wal","a",6,{ty:"slash",r:2.4,iv:2.2,wide:1.6,cap:7,big:1,stm:.5,care:.02,gnd:1}),
+ lynx:U("스라소니 그물 포수",2,"pull",3,"ott","a",2.6,{ty:"hook",r:5,iv:5,pl:1,ao:1.7,gt:5,sl:.35,sd:4,air:1,gnd:1}),
+ cmlA:U("쌍봉낙타 온기 배달부",2,"sup",2,"alp","",1,{ty:"aura",r:3.5,as:.08,brave:1,nh:.5}),
+ belA:U("흰고래 메아리 나팔수",2,"sup",3,"racc","a",1.2,{ty:"pulse",r:4,iv:5.5,sl:.42,sd:3,air:1,gnd:1,sixth:0}),
+ falB:U("송골매 눈폭탄 편대",3,"air",4,"beav","a",9,{ty:"shell",r:8,iv:6,ao:2.4,min:0,air:1,gnd:1}),
+ drak:U("드레이크 불씨 지기",3,"air",4,"beav","b",9,{ty:"shell",r:7,iv:5,ao:1.4,min:0,brn:4,brm:.3,clus:.35,air:1,gnd:1}),
+ arch:U("시조새 깃털 표식수",3,"asup",4,"alp","",1,{ty:"aura",r:4.5,as:.15,far:.4,nh:0}),
+ hors:U("털말 화살비 궁수",3,"far",4,"squ","b",9,{ty:"bolt",r:7.5,iv:4.2,ao:1.8,air:1,gnd:1}),
+ tigB:U("백두산호랑이 톱니 대검",3,"near",4,"wal","",9,{ty:"slash",r:2.9,iv:3.4,wide:1.1,chip:2,gnd:1}),
+ musk:U("사향소 철벽 대장",3,"grd",4,"wal","a",6,{ty:"slash",r:2.4,iv:4.4,wide:1.6,cap:7,big:1,stm:.5,care:.02,gnd:1}),
  turt:U("바다거북 네 닻 항구",3,"pull",4,"ott","",7,{ty:"hook",r:5.5,iv:2.6,multi:4,pl:1,reel:1.5,gt:5,air:1,gnd:1}),
  slot:U("땅늘보 담요 거인",3,"sup",4,"alp","b",1,{ty:"aura",r:4.5,as:.25,brave:1,rep:6,care:.02,nh:1}),
  falC:U("송골매 칼깃 대장",4,"air",5,"peng","a",19,{ty:"bolt",r:8.5,iv:1.5,two:1,pierce:1,air:1,gnd:1}),
@@ -63,7 +63,7 @@ var UN={
 /* 한 번에 여럿을 맞히는 꼴을 하나 몫으로 바꾸는 배수(전투력 셈과 같이 씀) */
 function many(s){var a=1+(s.ao||0)*.6;if(s.multi)a*=1+(s.multi-1)*.6;else if(s.two)a*=2;if(s.ty==="slash")a*=1+Math.min(1.8,s.wide)*.55;else if(s.ty==="cone")a*=2;else if(s.ty==="pulse")a*=2;else if(s.ty==="pool")a*=Math.max(1,(s.dur||1)*.5);if(s.ric)a*=1+s.ric*.4;if(s.pierce)a*=1.5;if(s.clus)a*=1+s.clus*1.1;if(s.brn)a*=1+(s.brm||0);return a;}
 /* 3D 모델이 온 유닛의 모델 이름. 호랑이 줄의 윗등급은 제 모델이 올 때까지 특수 호랑이의 모습 */
-var MD={tigA:"tw_tiga",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigc",smil:"tw_tigc"};
+var MD={tigA:"tw_tiga",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
 var HPG=[0,0,420,900,1900,5200,6000];
 for(var id in UN){var u=UN[id],s=u.s;s.d=s.ty==="aura"?0:+(u.p*10*(s.ty==="beam"?1:s.iv)/many(s)).toFixed(2);if(s.ty==="beam"){s.d2=s.d*1.4;s.d*=.6;}
   s.hp=Math.round(HPG[u.g]*(u.c==="grd"?2.6:u.c==="near"?1.4:1));if(s.big==null)s.big=0;if(u.c!=="grd")s.cap=0;s.v=id;u.key=u.k+"_"+id;if(MD[id])u.md=MD[id];
@@ -74,6 +74,31 @@ var TRU={u1:{n:"무거운 한 방",ic:"rage",f:{xd:1.25},job:"피해와 응원�
  u4:{n:"사냥꾼의 표식",ic:"aim",f:{mk:.2,mkt:4},job:"맞은 몹은 4초 동안 모두에게 피해 20%를 더 받아요",no:"aura"},u5:{n:"마무리",ic:"fin",f:{fin:.1},job:"체력이 10%도 안 남은 몹을 바로 쓰러뜨려요 (대장 제외)",no:"aura"},
  u6:{n:"갑옷 부수기",ic:"crack",f:{chip:3},job:"맞힐 때마다 얼음 갑옷이 크게 깎여요",no:"aura"},u7:{n:"튼튼한 몸",ic:"guard",f:{xh:1.6},job:"체력이 60% 늘어요"},
  u8:{n:"마지막 힘",ic:"rage",f:{last:.5},job:"성문 체력이 절반 아래면 1.5배 빨리 공격해요",no:"aura"},u9:{n:"기운 나는 자리",ic:"up",f:{nas:.2},job:"2.5걸음 안의 다른 타워가 20% 빨리 공격해요"}};
+/* 새 유닛마다 다른 공격(미리보기 77: 특수와 고대). f 는 engine.js 의 style()·gift() 갈래 이름, j 는 정보 창의 한 줄 */
+var STY={
+ eagl:{f:"strafe",j:"도토리를 길을 따라 한 줄로 흩뿌려요. 줄지어 오는 몹에 좋아요"},
+ falA:{f:"rake",j:"가장 튼튼한 몹이 있는 길을 쇠 발톱으로 길게 긁어요"},
+ fliz:{f:"stick",j:"끈끈한 불씨를 붙여요. 2초 뒤에 터져 둘레까지 태워요"},
+ crnA:{f:"lamp",a:3,j:"둘레 타워가 더 멀리 봐요. 3초마다 등불 하나가 나는 몹부터 따라가요"},
+ goos:{f:"vee",a:8,j:"8초마다 새끼 기러기 다섯이 지나가요. 둘레 타워의 다음 두 발이 두 배로 세져요"},
+ boaA:{f:"skip",j:"포탄이 길을 따라 세 번 튕기며 나아가요"},
+ badg:{f:"hop",j:"약한 몹 셋을 차례로 뛰어다니며 찍어요"},
+ porA:{f:"fan",j:"앞을 막고 가시 여덟 개를 부채꼴로 한꺼번에 쏴요"},
+ pang:{f:"roll",j:"공처럼 말려 길을 굴러 갔다 돌아오며 몹을 밀어내요. 구르는 동안은 길이 비어요"},
+ lynx:{f:"gather",j:"넓은 그물로 덮고 끈을 당겨 앞선 몹을 뒤로 모아요"},
+ cmlA:{f:"parcel",a:3,j:"3초마다 바쁜 타워에 따뜻한 짐을 던져요. 받은 타워는 6초 동안 빨라지고 얼지 않아요"},
+ belA:{f:"swell",j:"앞으로 소리 벽을 천천히 밀어 보내요. 닿은 몹은 느려지고 나는 몹은 내려앉아요"},
+ falB:{f:"dump",j:"가장 붐비는 곳에 눈폭탄을 쏟아요. 눈더미가 길 앞뒤로 흘러내려 발을 묶어요"},
+ drak:{f:"ember",j:"불씨 하나가 가까운 몹으로 옮겨붙으며 여덟까지 번져요"},
+ arch:{f:"plume",a:10,j:"10초마다 센 타워 셋에 깃털을 꽂아요. 더 멀리, 더 세게 쏘고 한 발이 뒤까지 뚫어요"},
+ hors:{f:"rain",j:"하늘로 쏜 화살이 1초 뒤 넓은 자리에 비처럼 내려요"},
+ tigB:{f:"saw",j:"가장 튼튼한 몹에게 뛰어올라 대검을 내리찍고, 박힌 톱니가 1초 동안 돌아요"},
+ musk:{f:"quake",j:"철퇴로 땅을 울려요. 둘레 몹은 멈추고 둘레 벽과 타워는 고쳐져요"},
+ slot:{f:"quilt",a:14,j:"둘레 타워가 빨라져요. 14초마다 큰 담요를 덮어 3초 동안 다치지도 멈추지도 않아요"},
+ moos:{j:"높이 쏜 코코아가 떨어져 뜨거운 웅덩이를 남겨요"},
+ tigA:{j:"의수로 대검을 끌어올려 앞을 한 번에 넓게 베어요"},
+ orcA:{j:"닻을 곧게 던져 앞선 몹 하나를 제 앞으로 끌어와요"},
+ turt:{j:"닻줄 넷을 한꺼번에 던져 걸린 몹 넷을 감아 들여요"}};
 /* 전용 조합식. [개수, 등급, 무엇]: 유닛 id | 동물 | 병과 | "*" 아무 | "~" 서로 다른 */
 var RX=[
  ["falB",[[1,2,"falA"],[2,0,"beav"]]],["drak",[[1,2,"fliz"],[1,0,"deer"],[1,0,"*"]]],["arch",[[1,2,"asup"],[2,0,"peng"]]],["hors",[[1,1,"deer"],[3,0,"peng"]]],
@@ -91,6 +116,6 @@ var HINT={smil:"산의 임금은 따뜻한 이불 다섯을 좋아해요",samj:"
 /* 합치는 값: 더하기 / 전용 */
 var FEE={add:[0,30,80,500,2800],rx:[0,0,0,400,2400]};
 function feeRx(id,w){var u=UN[id];return u.g===6?440*w:u.g===5?350*w:u.g===4&&u.q===6?4200:FEE.rx[u.g];}
-var o={GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,FEE:FEE,feeRx:feeRx,many:many};
+var o={GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,STY:STY,FEE:FEE,feeRx:feeRx,many:many};
 if(typeof module!=="undefined"&&module.exports)module.exports=o;else root.SDU=o;
 })(typeof window!=="undefined"?window:this);
