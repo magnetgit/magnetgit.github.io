@@ -308,6 +308,9 @@ Actor.prototype.once=function(c,w,pri){
   var aft=!slow&&sp>1&&/^tw_alp/.test(this.n);   /* 알파카는 꽂고 외치는 순간까지만 빠르게 당기고, 외치는 모습은 제 빠르기로 */   /* 모델의 때가 규칙보다 이르면 첫 발까지만 천천히, 그 뒤는 제 빠르기 */
   if(this.go(cd,sp,false,.1,at)){if(slow||aft)this.ss={a:this.cur,t:ht};this.one=(aft?w+d-ht:slow?d+slow:(d-at)/sp)-.12;this.pri=pri||0;this.oc=c;}
 };
+/* 하던 동작을 앞의 때로 되돌려 이어 하기: 같은 동작의 사본과 겹쳐 넘김 */
+Actor.prototype.again=function(c,at,sp,fade){if(!this.mx||!this.m.clips[c]||!this.cur)return;var k=c+"@",A=this.ac,n;if(!this.m.clips[k]){this.m.clips[k]=this.m.clips[c].clone();this.m.clips[k].name=c;}
+  n=this.cur===A[k]?c:k;this.ss=null;if(this.go(n,sp,false,fade,at)){this.one=(this.m.clips[c].duration-at)/sp-.12;}};
 /* 긴 동작의 한 토막만: t0 부터 t1 까지 제 빠르기로 */
 Actor.prototype.seg=function(c,t0,t1){if(!this.mx||this.down||!this.m.clips[c]||(this.pri||0)>2&&this.one>0)return;this.ss=null;if(this.go(c,1,false,.18,t0)){this.one=t1-t0-.1;this.pri=2;this.oc=c;}};
 Actor.prototype.fell=function(){this.down=true;this.fall=0;if(this.mx&&this.m.clips.down)this.go("down",1,false,.08);};
