@@ -50,7 +50,7 @@ window.SDNAT=function(T,opt){
       d.gap=C.map(function(c,j){if(!c.leg)return null;return [.55,1].map(function(k){return Math.min(c.R*1.02,capD(CP[j],h.x+(e.x-h.x)*k,h.y+(e.y-h.y)*k,h.z+(e.z-h.z)*k,O));});});});
 
     root.traverse(function(q){if(need.has(q))ord.push(q.name);});
-    return {S:out,C:C,ord:ord};
+    return {S:out,C:C,ord:ord,kn:!!cloth};   /* kn: 무릎이 자락을 미는 모습까지 구워져 온 새 파일(json 에 cloth) */
   }
   function Rig(p,b){
     this.p=p;this.w=0;this.cw=1;this.sd=Math.random()*20;this.t=0;this.wx=this.wz=0;this.gx=this.gy=this.gz=0;var by={};b.traverse(function(q){by[q.name]=by[q.name]||q;});this.root=b;
@@ -105,7 +105,7 @@ window.SDNAT=function(T,opt){
         /* 자락은 몸 안쪽으로 못 들어가고, 옆으로 쏠리면 그만큼 살짝 떠서 다리를 넘어감. 무릎이 나오면 밖으로 밀림 */
         var bx=r0*s.d.ox-r2*s.d.oz,bz=r2*s.d.ox+r0*s.d.oz,mx=(dx-ax)*L,mz=(dz-az)*L,io=mx*bx+mz*bz,la=Math.abs(mx*bz-mz*bx),up=.3*la-io,X=hx+dx*L,Y=hy+dy*L,Z=hz+dz*L;
         if(up>0){X+=bx*up;Z+=bz*up;}
-        for(k=0;k<2;k++)for(j=0;j<this.C.length;j++){var gp=s.d.gap[j];if(!gp)continue;for(var kk=0;kk<2;kk++){var fr=kk?1:.55,dd=capD(this.C[j],hx+(X-hx)*fr,hy+(Y-hy)*fr,hz+(Z-hz)*fr,O),nd=gp[kk]*sc-dd;if(nd<=.002)continue;nd=Math.min(nd,.25*sc)/fr;X+=bx*nd;Z+=bz*nd;}}
+        for(k=0;k<2;k++)for(j=0;j<this.C.length;j++){var gp=s.d.gap[j];if(!gp)continue;for(var kk=0;kk<2;kk++){var fr=kk?1:.55,dd=capD(this.C[j],hx+(X-hx)*fr,hy+(Y-hy)*fr,hz+(Z-hz)*fr,O),nd=gp[kk]*sc-dd;if(nd<=.002)continue;if(this.p.kn){nd=Math.min(gp[kk]*sc,capD(this.C[j],hx+(tx-hx)*fr,hy+(ty-hy)*fr,hz+(tz-hz)*fr,O))-dd;if(nd<=.002)continue;}nd=Math.min(nd,.25*sc)/fr;X+=bx*nd;Z+=bz*nd;}}
         l=Math.sqrt((X-hx)*(X-hx)+(Y-hy)*(Y-hy)+(Z-hz)*(Z-hz))||1e-6;dx=(X-hx)/l;dy=(Y-hy)/l;dz=(Z-hz)/l;}
       /* 몸에 닿으면 바깥으로. 구운 자세가 이미 가까우면 그 자세만큼까지만 */
       for(j=0;j<this.C.length;j++){var C=this.C[j],px=hx+dx*L,py=hy+dy*L,pz=hz+dz*L,d=capD(C,px,py,pz,O);if(d>=C.r||d<1e-5)continue;var ox=O.x,oy=O.y,oz=O.z,d0=Math.min(C.r,capD(C,tx,ty,tz,O));if(d>=d0)continue;
