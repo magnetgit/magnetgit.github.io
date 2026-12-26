@@ -720,9 +720,9 @@ function tether(by,id,t){TH=TH.filter(function(h){return h.id!==id;});TH.push({b
 /* 울버린의 닻에 걸린 몹: 도는 동안 닻 뼈에 매달리고, 놓은 뒤에는 그 자리에서 이어서 날아감 */
 var hgV=null;
 function hung(a,q,f){
-  hgV=hgV||new T.Vector3();var o=who(q.lf.sp[4]),b=o&&o.b&&o.b.getObjectByName("sock_muzzle"),p=a.o.position,k,h;if(!b)return;
-  if(f<.6){b.getWorldPosition(hgV);h=mid(a)-p.y;k=clamp(q.lf.t/.16,0,1);k*=k*(3-2*k);a.hg=[q.lf.x0+(hgV.x-q.lf.x0)*k,Math.max(0,(hgV.y-h)*k),q.lf.z0+(hgV.z-q.lf.z0)*k];p.set(a.hg[0],a.hg[1],a.hg[2]);if(f+.03>=.6)a.hx=null;}
-  else if(a.hg){if(!a.hx)a.hx=[a.hg[0]-q.x,a.hg[1],a.hg[2]-q.z];k=(f-.6)/.4;p.set(q.x+a.hx[0]*(1-k),Math.max(0,a.hx[1]*(1-k)+Math.sin(k*Math.PI)*1.7),q.z+a.hx[2]*(1-k));}}
+  hgV=hgV||new T.Vector3();var gb=q.lf.gb,th=gb?.667:.6,o=who(gb||q.lf.sp[4]),b=o&&o.b&&o.b.getObjectByName(gb?"sock_grab":"sock_muzzle"),p=a.o.position,k,h;if(!b||gb&&!o.lp)return;
+  if(gb)p.y=0;if(f<th){b.getWorldPosition(hgV);h=(mid(a)-p.y)*(gb?1.35:1);k=clamp(q.lf.t/.16,0,1);k*=k*(3-2*k);a.hg=[q.lf.x0+(hgV.x-q.lf.x0)*k,Math.max(0,(hgV.y-h)*k),q.lf.z0+(hgV.z-q.lf.z0)*k];p.set(a.hg[0],a.hg[1],a.hg[2]);if(f+.03>=th)a.hx=null;}
+  else if(a.hg){if(!a.hx)a.hx=[a.hg[0]-q.x,a.hg[1],a.hg[2]-q.z];k=(f-th)/(1-th);p.set(q.x+a.hx[0]*(1-k),Math.max(0,a.hx[1]*(1-k)+Math.sin(k*Math.PI)*1.7),q.z+a.hx[2]*(1-k));}}
 function ironChain(x,y,z,x1,y1,z1,sag){var L=Math.hypot(x1-x,y1-y,z1-z),n=Math.max(4,Math.min(26,Math.round(L/.2))),px=x,py=y,pz=z,i;for(i=1;i<=n;i++){var f=i/n,nx=x+(x1-x)*f,ny=y+(y1-y)*f-Math.sin(f*Math.PI)*sag,nz=z+(z1-z)*f,w=i%2?.13:.06;rib(px,py,pz,nx,ny,nz,w,"#3b4254",1);rib(px,py,pz,nx,ny,nz,w*.5,"#a9b3c4",1);px=nx;py=ny;pz=nz;}}
 function rope(x,y,z,x1,y1,z1,sag,al){var n=6,px=x,py=y,pz=z,i;for(i=1;i<=n;i++){var f=i/n,nx=x+(x1-x)*f,ny=y+(y1-y)*f-Math.sin(f*Math.PI)*sag,nz=z+(z1-z)*f;strand(px,py,pz,nx,ny,nz,al);px=nx;py=ny;pz=nz;}}
 function put(kd,x,y,z,q,k){var h=SH[kd];if(!h||h.n>=24)return;Mx.compose(Pv.set(x,y,z),q,Sv.setScalar(k));h.m.setMatrixAt(h.n++,Mx);}
@@ -967,7 +967,7 @@ function sync(dt){
   /* 몹. 목록의 speed.move 는 모델 크기에서의 걷는 속도라 크게 그린 만큼(a.sc) 나눠야 딛는 발이 미끄러지지 않음(토끼는 뛰어다녀 그대로) */
   seen={};var cnt={};S.M.forEach(function(q){cnt[q.k]=(cnt[q.k]||0)+1;});
   S.M.forEach(function(q){seen[q.id]=1;a=MA[q.id];if(!a){a=MA[q.id]=mk(mbn(q.k),q.x,q.z,cnt[q.k]>8);a.big=SD.MK[q.k].big;if(SD.MK[q.k].boss){a.boss=q.k;a.sc*=SD.MK[q.k].sc;a.o.scale.setScalar(a.sc);a.ry=q.f||0;}if(q.el)elite(a);}
-    slip(a,q,dt);a.o.position.y=q.fly&&!(q.gr>0)?0:mndY(a.o.position.x,a.o.position.z);if(q.lf){var lf_=Math.min(1,q.lf.t/q.lf.T);a.o.position.x=q.x;a.o.position.z=q.z;a.o.position.y+=q.lf.h*Math.min(1,Math.sin(Math.min(1,lf_*1.15)*Math.PI)*1.25);if(q.lf.sp&&q.lf.sp[4])hung(a,q,lf_);a.lfz=1;a.o.rotation.z=Math.sin(TIME*9)*.22;}else if(a.lfz){a.lfz=0;a.hg=null;a.o.rotation.z=0;}face(a,q.f||0,dt);var walk=(q.ph==="walk"&&!q.bk||q.ph==="in")&&!(q.stn>0);
+    slip(a,q,dt);a.o.position.y=q.fly&&!(q.gr>0)?0:mndY(a.o.position.x,a.o.position.z);if(q.lf){var lf_=Math.min(1,q.lf.t/q.lf.T);a.o.position.x=q.x;a.o.position.z=q.z;a.o.position.y+=q.lf.h*Math.min(1,Math.sin(Math.min(1,lf_*1.15)*Math.PI)*1.25);if(q.lf.gb||q.lf.sp&&q.lf.sp[4])hung(a,q,lf_);a.lfz=1;a.o.rotation.z=Math.sin(TIME*9)*.22;}else if(a.lfz){a.lfz=0;a.hg=null;a.o.rotation.z=0;}face(a,q.f||0,dt);var walk=(q.ph==="walk"&&!q.bk||q.ph==="in")&&!(q.stn>0);
     var C_=a.mx?a.m.clips:{},ch=walk&&q.chg&&C_.charge;
     if(a.boss&&bossView(q,a,dt,walk)){}else if(!landed(q,a,dt)){var L_=a.m&&a.m.L.speed||{};a.loop(ch?"charge":walk?"move":"idle",walk&&a.m?clamp((SD.mbase(q.k)==="hare"?SD.MK[q.k].sp*(q.st>0?1-q.sl:1):SD.spd(q))/((ch?L_.charge:L_.move)||SD.MK[q.k].sp)/(SD.mbase(q.k)==="hare"?1:a.sc),.3,2.6):1);}
     /* 대장은 처음 멈춰 선 곳에서 한 번 포효(입김) */
