@@ -40,7 +40,7 @@ function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.
 function walk(S){swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
 const MK2={},GDC={},FST={};SD.KC1=k=>({deer:'near',wal:'grd',ott:'pull',alp:'sup',racc:'sup'}[k]||'far');
-const CBT={n:0,w:0},MM={},TW={};
+const TRN={},CBT={n:0,w:0},MM={},TW={};
 /* 공격 때 2초 넘게 아무도 때리지 않는 시간을 모은 것(웨이브별 평균 초), 막판까지 간 횟수와 이긴 횟수 */
 const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.hp),0):0;
 /* --cal: 공격 때마다 부대를 무작위로 덜어 여러 번 싸워 보고 전투력 비와 이긴 비율을 모음 */
@@ -75,9 +75,11 @@ function run(seed){
       /* 신화를 노림(수준 2, 또는 --myth): 재료가 다 모인 식이 있으면 값이 찰 때까지 다른 데 덜 씀 */
       const saving=()=>LV>0&&S.w>=45&&SD.RX.some(q=>{if(SD.UN[q.r].g<5)return false;const p=SD.plan(S,q.r);return !p.taken&&p.n===0;});
       const card=()=>{for(let t;t=SD.pend(S);){const c=SD.cards(S,t);SD.act(S,{t:'trait',id:t.id,c:TRT&&c.c.find(q=>TRT.includes(q))||c.c[Math.floor(Math.random()*c.c.length)]});}};
-      if(LV===2&&S.w>1){const D=SD.DL.filter(k=>k!=='aa'&&SD.isOpen(S,k)),nD=S.w>9?5:S.w>4?3:1,hv=S.T.filter(t=>SD.TK[t.k].dev);const L=[];for(let i=hv.length;i<nD;i++)L.push(D[(S.w+i)%D.length]);if(W.sum.some(x=>SD.MK[x.k].fly)&&!hv.some(t=>t.k==='aa')&&SD.isOpen(S,'aa'))L.unshift('aa');
-        for(const k of L){if(S.money<SD.TK[k].cost)continue;const q=spot(k);if(q.sp>=0)SD.act(S,{t:'place',k,sp:q.sp});}
-        S.T.forEach(t=>SD.TK[t.k].dev&&S.money>300&&SD.act(S,{t:'dup',id:t.id}));}
+      /* 함정: 이번 돈의 일부로 사고(--trap 0.18), 같은 것 둘은 합치고, 조합식이 되면 만듦. --notrap 안 삼 */
+      if(LV>0&&S.w>1&&!process.argv.includes('--notrap')){let bud=S.money*+AG('--trap',LV===2?.2:.15);const hv=()=>S.T.filter(t=>SD.TK[t.k].dev),D=SD.DL.filter(k=>SD.isOpen(S,k)),fly=W.sum.some(x=>SD.MK[x.k].fly),cap=SD.capD(S.w);let g=0;
+        while(g++<14){const C_=SD.TRX.map(q=>SD.plan(S,q.r)).filter(q=>q.ok).sort((a,b)=>SD.TK[b.r].g-SD.TK[a.r].g)[0];if(C_&&(S.w<8?C_.fee<bud:true)){bud-=C_.fee;SD.act(S,{t:'craft',r:C_.r});continue;}
+          const H=hv(),up=H.find(t=>!t.u&&SD.TK[t.k].cost&&SD.TK[t.k].cost<=bud&&(S.w>3));if(up&&(H.length>=Math.min(cap,2+S.w/3)||Math.random()<.3)){bud-=SD.TK[up.k].cost;SD.act(S,{t:'dup',id:up.id});continue;}
+          if(H.length>=cap||H.length>=2+S.w/3)break;const k=fly&&SD.isOpen(S,'aa')&&!H.some(t=>/^(aa|skynet|flak)$/.test(t.k))?'aa':D[Math.floor(Math.random()*D.length)];if(SD.TK[k].cost>bud)break;const q=spot(k);if(q.sp<0||!SD.act(S,{t:'place',k,sp:q.sp}))break;bud-=SD.TK[k].cost;}}
       if(SOLO){if(!S.T.length)SD.act(S,{t:'place',k:'squ',sp:spot('squ').sp});}
       else{const sv=saving(),keep=()=>sv?S.money*.0+(S.earn||0)*0:0;while(guard++<160){if(LV>0&&guard%2===0&&!sv)buyUp();card();if(craft())continue;
         if(LV>0&&S.w>=22){const B=beasts(),g3=B.filter(t=>SD.gOf(t)===3),lo=B.filter(t=>SD.gOf(t)<4).sort((a,b)=>SD.qOf(a)-SD.qOf(b));if(S.money>=2800&&g3.length>3){const t=g3[Math.floor(Math.random()*g3.length)],x=lo.find(q=>q!==t),q=x&&SD.sums(S,t,x).filter(q=>!q.up).sort((a,b)=>like(b)-like(a))[0];if(q&&SD.act(S,{t:'merge',id:x.id,to:t.id,r:q.r})){settle(t.id);continue;}}
@@ -92,7 +94,7 @@ function run(seed){
         const q=spot(k,null,S.hd.v);if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;continue;}break;}
         if(LV>0&&!sv)for(let i=0;i<5;i++)buyUp();card();}
       {const G=GDC[S.w]=GDC[S.w]||{n:0,g:[0,0,0,0,0,0,0]};G.n++;beasts().forEach(t=>G.g[SD.gOf(t)]++);beasts().forEach(t=>FST[SD.gOf(t)]=FST[SD.gOf(t)]||{});beasts().forEach(t=>{const f=FST[SD.gOf(t)];if(!f[seed])f[seed]=S.w;});}
-      const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
+      const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{if(SD.TK[t.k].dev)TRN[t.k+(t.u?'+':'')]=(TRN[t.k+(t.u?'+':'')]||0)+1;SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
     }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);if(HSK&&n%15===0)hsk(S);if(SHF&&n%30===0)shiftB(S);const w1=S.w;for(const m of S.M)if(m.hp>0&&!m.b)(WP[w1]=WP[w1]||{})[m.id]=Math.min(1,m.s/SD.RT[m.r].L);SD.step(S);if(BS)bossLog(S);n++;if(S.ph!=='def'){const pv=Object.values(WP[w1]||{}).sort((a,b)=>b-a);delete WP[w1];const q=WW[w1]=WW[w1]||{n:0,d:0,l:0};q.n++;q.t=(q.t||0)+n/30;q.a=(q.a||0)+pv.reduce((a,b)=>a+b,0)/pv.length;q.x=(q.x||0)+(pv[0]||0);if(S.ph!=='over')q.l+=S.last.gate+S.last.base,q.d++;}if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){S._c=0;log.push('  def '+S.t.toFixed(0)+'s '+(S.ph!=='over'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
