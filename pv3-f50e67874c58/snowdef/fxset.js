@@ -86,6 +86,7 @@ window.SDFXS=function(T,FX,h){
   A.e_cata={
     shot:function(s,d,x,y,z){flip("puff",x,y,z,1.9,.6,c({vx:d[0]*2,vy:1,vz:d[2]*2,a:.85},COLD));flip("spray",x+d[0],y+d[1],z+d[2],2,.36,c({d:d},COLD));chips(6,x,y,z,d[0],d[2],3,2,.1,.7,FROST);},
     w:1.1,L:3.6,p:["#eaf4ff","#7f86e8"],dust:34,dc:FROST};
+  A.aa=A.aau=A.pengb||A.peng;
   function shot(s){var q=A[s.k];if(!q)return false;s.sd=R()*9;q.shot(s,dir(s),s.x0,s.y0,s.z0);return true;}
   function fly(s,x,y,z,dt){var q=A[s.k];if(!q)return false;
     if(q.w&&!s.mt){var dx=x-s.px,dy=y-s.py,dz=z-s.pz,l=Math.hypot(dx,dy,dz);if(l>1e-4){dx/=l;dy/=l;dz/=l;var L=Math.min(q.L,Math.hypot(x-s.x0,y-s.y0,z-s.z0));FX.comet(x+dx*.12,y+dy*.12,z+dz*.12,x-dx*L,y-dy*L,z-dz*L,s.cap?q.w*.6:q.w,s.sd||0,q.p[0],q.p[1]);}}
@@ -153,9 +154,9 @@ window.SDFXS=function(T,FX,h){
 
   /* ───── 화염 방사기 ─────
      불길은 노즐에서 가늘게 나와 가면서 부풀고, 끝에서 찢어지며 연기로. 0.4초마다 한 번 오므로 그 사이를 이어 가게 나눠 놓음 */
-  function flame(e,id){var n=busy()?4:7,i;for(i=0;i<n;i++)(function(i){h.later(.01+i*.4/n,function(){var p=who(id);if(!p||p.down||p.dead)return;p.sock("sock_muzzle",v3,.5,1.1);var a=e.a+rnd(.55),S=Math.sin(a),C=Math.cos(a),v=e.r*(1.75+R()*.35),l=.5+R()*.1;
-      flip("fire",v3.x+S*.15,v3.y,v3.z+C*.15,.8,l,c({rot:rnd(.7),vx:S*v,vy:.15+R()*.5,vz:C*v,gs:3.1,a:.96},FIRE));
-      if(i%3===0){flip("spray",v3.x+S*.55,v3.y+.02,v3.z+C*.55,1.15,.2,c({d:[S,.02,C]},FIRE));chip(v3.x+S,v3.y+.2,v3.z+C,S*v*.8+rnd(1),2+R()*2,C*v*.8+rnd(1),.05,.6,EMBER[0],EMBER[1]);}
+  function flame(e,id){var n=busy()?4:7,i,FI=e.u?BFIRE:FIRE;for(i=0;i<n;i++)(function(i){h.later(.01+i*.4/n,function(){var p=who(id);if(!p||p.down||p.dead)return;p.sock("sock_muzzle",v3,.5,1.1);var a=e.a+rnd(.55),S=Math.sin(a),C=Math.cos(a),v=e.r*(1.75+R()*.35),l=.5+R()*.1;
+      flip("fire",v3.x+S*.15,v3.y,v3.z+C*.15,.8,l,c({rot:rnd(.7),vx:S*v,vy:.15+R()*.5,vz:C*v,gs:3.1,a:.96},FI));
+      if(i%3===0){flip("spray",v3.x+S*.55,v3.y+.02,v3.z+C*.55,1.15,.2,c({d:[S,.02,C]},FI));chip(v3.x+S,v3.y+.2,v3.z+C,S*v*.8+rnd(1),2+R()*2,C*v*.8+rnd(1),.05,.6,(e.u?FI:EMBER)[0],(e.u?FI:EMBER)[1]);}
       if(i%4===1&&!busy())flip("puff",v3.x+S*e.r*.85,v3.y+.7,v3.z+C*e.r*.85,.9,.8,c({w:.18,vx:S*.8,vy:1.3,vz:C*.8,gs:.5,a:.5},SMOKE));});})(i);}
   /* 부서져 가는 건물의 불. 우리: 주황 불과 회색 연기, 상대: 푸른 불과 흰 냉기 */
   function blaze(x,y,z,foe){flip("fire",x,y+.45,z+.25,.95+R()*.4,.75,c({rot:rnd(.3),vy:.55,gs:.35,a:.92},foe?BFIRE:FIRE));if(!busy())flip("puff",x,y+1.1,z,.9,1.3,c({w:.2,vy:.9,vx:rnd(.4),gs:.45,a:foe?.6:.5},foe?COLD:SMOKE));}

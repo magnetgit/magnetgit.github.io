@@ -84,9 +84,11 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   if(J.eye){const N=R.listNodes().map(q=>q.getName()),b=J.eye.bones||['eye.L','eye.R'],z=x=>x.replace(/[.\s]/g,'');b.forEach(x=>{if(!N.some(y=>z(y)===z(x)))W.push('안구 뼈 '+x+' 없음');});
     const T_=R.listMeshes().flatMap(m=>m.getExtras().targetNames||[]);if(!T_.some(x=>/^blink(_?[LR])?$/.test(x)))W.push('blink 표정 없음');}
   /* 게임이 쓰는 뼈와 얼굴 동작이 다 왔는지: 있음·없음을 한 줄로. 없어도 돌아가므로 '확인 필요'가 아니라 '빠짐'으로만 알림 */
-  if(/^(tw|hr|mb)_/.test(n)&&!lo&&n!=='tw_log'&&n!=='tw_flame'&&!/_break$/.test(n)){const z=x=>x.replace(/[.\s]/g,''),N=new Set(R.listNodes().map(q=>z(q.getName()))),miss=[];
+  if(/^(tw|hr|mb)_/.test(n)&&!lo&&!/^tw_(log|flame|aa|ice|net|roll)/.test(n)&&!/_break$/.test(n)){const z=x=>x.replace(/[.\s]/g,''),N=new Set(R.listNodes().map(q=>z(q.getName()))),miss=[];
     for(const b of ['chest','eyeL','eyeR','jaw'])if(!N.has(b))miss.push('뼈 '+b);if(!/^mb_/.test(n)&&!N.has('w_muzzle'))miss.push('뼈 w_muzzle');
     const TN=[...new Set(R.listMeshes().flatMap(m=>m.getExtras().targetNames||[]))],mv=[],no=[];if(!TN.some(x=>/^blink(_?[LR])?$/.test(x)))miss.push('blink 표정');
+    /* 묶는 과정에서 표정이 통째로 빠져 온 적이 있음(여우 t5): 주인공은 일곱, 타워는 셋이 꼭 있어야 하고 없으면 '확인 필요' */
+    {const lost=(/^hr_/.test(n)?['happy','hurt','effort','angry','wide','laugh']:/^tw_/.test(n)?['happy','hurt']:[]).filter(e=>!TN.some(x=>x.toLowerCase().startsWith(e)));if(lost.length)W.push('표정이 빠졌음: '+lost.join(', '));}
     for(const a of R.listAnimations()){let v=0;for(const c of a.listChannels())if(c.getTargetPath()==='weights'){const o=c.getSampler().getOutput(),A=o.getArray(),k=o.getNormalized()?A.constructor===Int8Array?127:A.constructor===Uint8Array?255:A.constructor===Int16Array?32767:65535:1;for(const x of A)v=Math.max(v,x/k);}(v>.05?mv:no).push(a.getName());}
     if(TN.length&&no.length)miss.push('표정 값이 없는 동작 '+no.join('/'));const bn=Math.max(0,...R.listSkins().map(k=>k.listJoints().length)),mt=R.listMaterials().length;
     console.log('  얼굴·뼈 '+n+': 표정 '+TN.length+'개, 뼈 '+bn+'개, 재질 '+mt+'개'+(mt>6?' (6개 넘음)':'')+(miss.length?' | 빠짐: '+miss.join(', '):' | 빠진 것 없음'));}
@@ -97,7 +99,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
     if(!who.length)continue;t.sort((x,y)=>x-y);const k=a.getName(),h=[].concat((J.hit||{})[k]??[]);if(!t.length){W.push(k+' 에서 사라지는 탄이 없음');continue;}   /* 탄이 여럿이면(탄창) 쏘는 것만 사라지면 됨 */
     if(!h.length){J.hit={...J.hit,[k]:t.length>1?t:t[0]};console.log(n,k,'hit 를 탄이 사라지는 순간으로:',t.join(' '));}
     else for(const x of h)if(!t.some(y=>Math.abs(x-y)<=.05))W.push(k+' hit '+x+' ≠ 탄 사라짐 '+t.join(' '));}
-  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall','eye','face','cloth'])if(J[k]!=null){if(k!=='face'||typeof J[k]==='string')e[k]=J[k];}else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
+  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall','eye','face','cloth','end'])if(J[k]!=null){if(k!=='face'||typeof J[k]==='string')e[k]=J[k];}else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
   if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');

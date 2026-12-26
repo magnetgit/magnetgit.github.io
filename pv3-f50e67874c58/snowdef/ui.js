@@ -23,11 +23,11 @@ function pips(l,v){var s='<span class="pips">';for(var i=0;i<(v?5:3);i++)s+=(i==
 function pend(S){return SD.TL.filter(function(k){return SD.cards(S,k);});}
 function trs(S,k,sw){var u=S.up[k]||{};return (u.tr||[]).filter(Boolean).length?'<div class="trs">'+u.tr.map(function(t,i){var q=t&&SD.TR[k][t];return q?'<div class="trr"><span>'+ic(q.ic)+'</span><p><b>'+q.n+'</b>'+(sw?q.job:"")+'</p>'+(sw?'<button class="gb" data-sw="'+i+'"'+(S.money<SD.SWC?" disabled":"")+'>'+ic("swap")+'바꾸기 <i>'+SD.SWC+'</i></button>':"")+'</div>':"";}).join("")+'</div>':"";}
 /* 아래 타워 카드 줄 */
-var SHORT={peng:"단일 저격",squ:"빠른 연사",beav:"광역 포격",deer:"갑옷 녹임",racc:"느리게",wal:"길 막기",ott:"비행 격추",alp:"아군 응원",log:"몹 세우기",flame:"가까이 태우기"};
+var SHORT={peng:"단일 저격",squ:"빠른 연사",beav:"광역 포격",deer:"갑옷 녹임",racc:"느리게",wal:"길 막기",ott:"비행 격추",alp:"아군 응원",log:"몹 세우기",flame:"가까이 태우기",aa:"하늘만 쏘기",ice:"미끄러짐",net:"묶어 두기",roll:"길 따라 치기"};
 function tray(S,sel){
   return SD.TL.concat(SD.DL).map(function(k,i){var dv=SD.TK[k].dev;var u=S.up[k]||{l:0},c=SD.TK[k].cost,no=S.money<c||SD.cnt(S,k)>=SD.capOf(S,k);
     if(!SD.isOpen(S,k))return '<button class="tc lkd" data-k="'+k+'"><span class="ar">'+art(k,"")+'</span>'+ic("lock")+'<b>'+SD.TK[k].n+'</b><small>'+SHORT[k]+'</small><span class="ct">'+SD.OPEN[k]+'웨이브에 열림</span></button>';
-    return (i===SD.TL.length?'<span class="dvT">장치</span>':"")+'<button class="tc'+(dv?" dv":"")+(sel===k?" on":"")+(no?" no":"")+'" data-k="'+k+'"><span class="ar">'+art(k,u.v)+'</span><b>'+nameOf(S,k)+'</b><small>'+SHORT[k]+'</small>'+(dv?"":pips(u.l,u.v)+'<span class="nq'+(SD.cnt(S,k)>=SD.capOf(S,k)?" f":"")+'">'+SD.cnt(S,k)+"/"+SD.capOf(S,k)+'</span>'+(SD.cards(S,k)?'<span class="tcn">특성</span>':""))+'<span class="ct">'+ic("coin")+c+'</span><kbd>'+(i+1)%10+'</kbd></button>';}).join("");
+    return (i===SD.TL.length?'<button class="dvT" data-a="dvs">장치</button>':"")+'<button class="tc'+(dv?" dv":"")+(sel===k?" on":"")+(no?" no":"")+'" data-k="'+k+'"><span class="ar">'+art(k,u.v)+'</span><b>'+nameOf(S,k)+'</b><small>'+SHORT[k]+'</small>'+(dv?"":pips(u.l,u.v)+'<span class="nq'+(SD.cnt(S,k)>=SD.capOf(S,k)?" f":"")+'">'+SD.cnt(S,k)+"/"+SD.capOf(S,k)+'</span>'+(SD.cards(S,k)?'<span class="tcn">특성</span>':""))+'<span class="ct">'+ic("coin")+c+'</span>'+(i<10?'<kbd>'+(i+1)%10+'</kbd>':"")+'</button>';}).join("");
 }
 /* 설명 속 숫자는 지금 강화가 더해진 값 */
 function say(t,s){return t.replace(/\{(r|sl|as)\}/g,function(z,k){return k==="r"?String(+s.r.toFixed(1)):String(Math.round((s[k]||0)*100));});}
@@ -39,12 +39,14 @@ function bars(s){
   if(s.ty!=="aura"&&s.ty!=="beam"&&s.iv)h+=b("공격 간격",1.2/Math.max(.2,s.iv),4,s.iv.toFixed(2).replace(/0$/,"")+"초");
   if(s.ao)h+=b("폭발 범위",s.ao,3,s.ao.toFixed(1)+"칸");
   if(s.k==="wal"||s.k==="log")h+=b("체력",s.hp,1100,n(s.hp));
+  if(s.use)h+=b("쓰는 횟수",s.use,40,s.use+"번");
+  if(s.prk||s.pad&&s.d||s.ball)h+=b("한 번 피해",s.d,90,s.d.toFixed(0));
   if(s.ty!=="none"&&s.ty!=="aura")h+='<div class="tg"><em class="'+(s.gnd||s.ty==="pulse"&&s.gnd?"y":"n")+'">지상</em><em class="'+(s.air?"y":"n")+'">비행</em>'+(s.min?'<em class="m">바로 앞 '+s.min+'칸은 못 쏨</em>':"")+'</div>';
   return h;
 }
 function info(S,k,t,bn){
-  var s=SD.stat(S,k),v=s.v,b=SD.TK[k];
-  return '<div class="iT"><span class="ar">'+art(k,v)+'</span><div><b>'+nameOf(S,k)+'</b>'+(b.dev?'<small class="dvN">장치 · 방어 때만 써요</small>':pips(s.l,v))+'</div><button class="gb more" data-a="tint">자세히</button></div><p>'+say(v?b[v].job:b.job,s)+'</p><p class="bad">'+say(v?b[v].lose:b.bad,s)+'</p>'+(bn>=0?'<p class="gdt bfn">'+ic("check")+'응원 받는 타워 <b>'+bn+'</b></p>':"")+(b.dev?"":trs(S,k))+bars(s)+
+  var b=SD.TK[k],s=b.dev&&t?SD.sOf(S,t):SD.stat(S,k),v=s.v;
+  return '<div class="iT"><span class="ar">'+art(k,b.dev?v?"up":"":v)+'</span><div><b>'+(b.dev&&v?b.u.n:nameOf(S,k))+'</b>'+(b.dev?'<small class="dvN">장치 · 방어 때만 써요</small>':pips(s.l,v))+'</div><button class="gb more" data-a="tint">자세히</button></div><p>'+say(v?b[v].job:b.job,s)+'</p>'+(b.dev&&t?"":'<p class="bad">'+say(v&&!b.dev?b[v].lose:b.bad,s)+'</p>')+(bn>=0?'<p class="gdt bfn">'+ic("check")+'응원 받는 타워 <b>'+bn+'</b></p>':"")+(b.dev?"":trs(S,k))+(b.dev&&t?"":bars(s))+(b.dev&&t&&!v&&S.w<SD.DUPW?'<p class="gdt">'+SD.DUPW+'웨이브부터 강화할 수 있어요</p>':"")+(b.dev&&t&&!v&&S.w>=SD.DUPW?'<button class="go dup" data-a="dup"'+(S.money<b.uc?" disabled":"")+'><span class="ar">'+art(k,"up")+'</span><span><b>'+b.u.n+'</b><small>'+b.u.job+'</small></span><em>'+ic("coin")+b.uc+'</em></button>':"")+
     (t?'<div class="iB"><button class="gb" data-a="sell">'+ic("back")+'돌려놓기 <i>+'+t.paid+'</i></button></div><p class="nt">옮기려면 끌거나 다른 빈자리를 누르세요</p>':'');
 }
 /* 아종으로 바꾸면 달라지는 것: 지금 ▸ 바꾼 뒤. 나아지면 초록, 못해지면 주황 */
@@ -59,17 +61,17 @@ function vary(a,q){
   return h||'<p class="nt">숫자는 그대로예요</p>';
 }
 /* 타워 소개 카드 */
-var SPOTS={peng:"길이 길게 내다보이는 가운데 자리",squ:"길이 꺾여 몹이 오래 머무는 곳 바로 옆",wal:"길 위의 둥근 자리. 뒤에는 공격하는 타워를 두어요",beav:"길에서 조금 물러난 자리. 앞에서 몹을 세워 주면 더 좋아요",deer:"몹이 막혀 서 있는 곳 바로 옆",alp:"공격하는 타워 여럿의 한가운데",racc:"길이 만나는 곳, 공격하는 타워들 앞쪽",ott:"성문 가까이. 나는 몹은 모두 성문으로 와요",log:"공격하는 타워들의 사거리 안쪽 길",flame:"벽이나 바다코끼리 바로 앞 길"};
+var SPOTS={peng:"길이 길게 내다보이는 가운데 자리",squ:"길이 꺾여 몹이 오래 머무는 곳 바로 옆",wal:"길 위의 둥근 자리. 뒤에는 공격하는 타워를 두어요",beav:"길에서 조금 물러난 자리. 앞에서 몹을 세워 주면 더 좋아요",deer:"몹이 막혀 서 있는 곳 바로 옆",alp:"공격하는 타워 여럿의 한가운데",racc:"길이 만나는 곳, 공격하는 타워들 앞쪽",ott:"성문 가까이. 나는 몹은 모두 성문으로 와요",log:"공격하는 타워들의 사거리 안쪽 길",flame:"벽이나 바다코끼리 바로 앞 길",aa:"성문 가까이. 나는 몹은 모두 성문으로 와요",ice:"공격하는 타워들의 사거리에 막 들어서는 길",net:"비버나 화염 방사기가 닿는 길",roll:"곧고 긴 길의 끝. 몹이 오는 쪽으로 굴러가요"};
 function reach(s,k){                               /* 위에서 본 사거리 그림 */
   var c=11,z=[],i,j,o=100,R=Math.max(.6,s.r),U=R>7?8:R>4.4?11:15;for(i=-9;i<=9;i++)for(j=-6;j<=6;j++){var d=Math.hypot(i,j);z.push('<rect x="'+(o+i*U-U/2+.7)+'" y="'+(66+j*U-U/2+.7)+'" width="'+(U-1.4)+'" height="'+(U-1.4)+'" fill="'+(i||j?d<=R+.05?d<(s.min||0)?"#ff7a6a55":"#ffb24a88":"#ffffff12":"#fff")+'"/>');}
   return '<svg viewBox="0 0 200 132" aria-hidden="true">'+z.join("")+'</svg>';}
 function intro(S,k,i,all,nw){
   var b=SD.TK[k],s=SD.stat(S,k),v=s.v,op=SD.isOpen(S,k),st=SD.ORDER.filter(function(m){return SD.MK[m].ans.indexOf(k)>=0;});
-  return '<div class="tiB"><button class="ib" data-a="x" aria-label="닫기">'+ic("x")+'</button><div class="tiL"><canvas id="tiC"></canvas><span class="tiK">'+(op?nw?S.w>1?"새 타워가 열렸어요":"처음부터 쓸 수 있어요":"타워 소개":SD.OPEN[k]+"웨이브에 열려요")+'</span></div>'+
+  return '<div class="tiB"><button class="ib" data-a="x" aria-label="닫기">'+ic("x")+'</button><div class="tiL"><canvas id="tiC"></canvas><span class="tiK">'+(op?nw?S.w>1?b.dev?"새 장치가 열렸어요":"새 타워가 열렸어요":"처음부터 쓸 수 있어요":b.dev?"장치 소개":"타워 소개":SD.OPEN[k]+"웨이브에 열려요")+'</span></div>'+
     '<div class="tiR"><small class="dvN">'+SHORT[k]+'</small><h2>'+nameOf(S,k)+'</h2><p class="jb">'+say(v?b[v].job:b.job,s)+'</p>'+
-    (st.length?'<div class="rw"><span>강한 상대</span><div class="ms">'+st.map(function(m){return '<i>'+cut("mb_"+m)+'<em>'+SD.MK[m].n+'</em></i>';}).join("")+'</div></div>':"")+
+    (b.dev?'<div class="rw"><span>강화하면</span><div class="upl"><i>'+art(k,"up")+'</i><p><b>'+b.u.n+'</b>'+b.u.job+'<small>'+ic("coin")+b.uc+' · '+(S.w<SD.DUPW?SD.DUPW+"웨이브부터 ":"")+'놓은 장치를 눌러 하나씩 강화해요</small></p></div></div>':"")+(st.length?'<div class="rw"><span>강한 상대</span><div class="ms">'+st.map(function(m){return '<i>'+cut("mb_"+m)+'<em>'+SD.MK[m].n+'</em></i>';}).join("")+'</div></div>':"")+
     '<div class="rw"><span>약한 점</span><p class="bad">'+say(v?b[v].lose:b.bad,s)+'</p></div><div class="rw"><span>좋은 자리</span><p>'+SPOTS[k]+'</p></div>'+
-    '<div class="rc"><div>'+reach(s,k)+'</div><div><div class="st2"><span>값</span><b>'+ic("coin")+b.cost+'</b></div><div class="st2"><span>사거리</span><b>'+(+s.r.toFixed(1))+'칸</b></div>'+(s.min?'<div class="st2"><span>못 쏘는 곳</span><b>바로 앞 '+s.min+'칸</b></div>':"")+'<div class="st2"><span>지상 몹</span><b class="'+(s.gnd||s.ty==="aura"?"gd":"wd")+'">'+(s.ty==="aura"?"돕기만 함":s.gnd?"공격":"못 함")+'</b></div><div class="st2"><span>나는 몹</span><b class="'+(s.air||s.ty==="aura"?"gd":"wd")+'">'+(s.ty==="aura"?"돕기만 함":s.air?"공격":"못 함")+'</b></div></div></div>'+
+    '<div class="rc"><div>'+reach(s,k)+'</div><div><div class="st2"><span>값</span><b>'+ic("coin")+b.cost+'</b></div><div class="st2"><span>'+(s.use?"쓰는 횟수":"사거리")+'</span><b>'+(s.use?s.use+"번":+s.r.toFixed(1)+"칸")+'</b></div>'+(s.min?'<div class="st2"><span>못 쏘는 곳</span><b>바로 앞 '+s.min+'칸</b></div>':"")+'<div class="st2"><span>지상 몹</span><b class="'+(s.gnd||s.ty==="aura"?"gd":"wd")+'">'+(s.ty==="aura"?"돕기만 함":s.gnd?"공격":"못 함")+'</b></div><div class="st2"><span>나는 몹</span><b class="'+(s.air||s.ty==="aura"?"gd":"wd")+'">'+(s.ty==="aura"?"돕기만 함":s.air?"공격":"못 함")+'</b></div></div></div>'+
     (b.a&&!v?'<p class="nt">세 번 강화하면 <b>'+b.a.n+'</b>, <b>'+b.b.n+'</b> 가운데 하나로 바꿀 수 있어요</p>':"")+
     '<button class="go" data-a="next"><span>'+(i+1<all?"다음":"알겠어요")+'</span>'+(all>1?'<em>'+(i+1)+' / '+all+'</em>':"")+'</button></div></div>';
 }
@@ -98,7 +100,7 @@ function arms(S){
       (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
 }
 /* 되돌릴 것의 이름 */
-function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="var"?T[h[1]][S.up[h[1]].v].n+" 고르기":h[0]==="trait"?SD.TR[h[1]][h[3]].n+" 고르기":h[0]==="swap"?SD.TR[h[1]][h[3]].n+" 바꾸기":h[0]==="loon"?"열기구 부르기":h[0]==="lodge"?"산장 강화":SD.WP[h[1]].n+" 사기";}
+function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="dup"?T[h[2]].u.n+" 강화":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="var"?T[h[1]][S.up[h[1]].v].n+" 고르기":h[0]==="trait"?SD.TR[h[1]][h[3]].n+" 고르기":h[0]==="swap"?SD.TR[h[1]][h[3]].n+" 바꾸기":h[0]==="loon"?"열기구 부르기":h[0]==="lodge"?"산장 강화":SD.WP[h[1]].n+" 사기";}
 function undo(S){return S.hist.length?'<button class="gb ub" data-a="undo">'+ic("back")+'<span>되돌리기<small>'+undoN(S)+'</small></span></button>':"";}
 /* 강화 화면 */
 function forge(S,k,arm){
