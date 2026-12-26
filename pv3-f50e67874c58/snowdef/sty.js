@@ -242,6 +242,7 @@ window.SDSTY=function(T,h){
     if(e.y==="roll"){var tt=n*e.dt;if(t>tt*2+.15){a.lp=null;a.o.visible=true;flip("puff",bx,.7,bz,1.5,.4,{});return;}f=Math.min(n,t<tt?t/e.dt:Math.max(0,(tt*2-t)/e.dt));i=Math.min(n-1,Math.floor(f));A=i?e.p[i-1]:[bx,bz];B=e.p[i];f-=i;var x=A[0]+(B[0]-A[0])*f,z=A[1]+(B[1]-A[1])*f;a.o.visible=false;L.r=(L.r||0)+(t<tt?1:-1)*dt*12;put("ball",x,.8,z,1.05,Q.setFromEuler(Eu.set(L.r,Math.atan2(B[0]-A[0],B[1]-A[1]),0)));
       if(R()<dt*40){flip("puff",x,.35,z,.9,.45,{vy:.5,a:.8});chips(x,.2,z,1,0,0,2,2,.07);}if((L.m=(L.m||0)+dt)>.1){L.m=0;mark("drag",x,z,1.5,Math.atan2(B[0]-A[0],B[1]-A[1]),2.4);}return;}
     if(e.y==="hop"&&e.to&&t<go)for(i=Math.floor(t/e.dt);i<n;i++){f=h.who(e.to[i]);if(f&&f.o&&f.o.visible)e.p[i]=[f.o.position.x,f.o.position.z];}
+    if(e.y==="hop"&&a.n==="tw_badg"&&a.mx&&e.dt>.5){axes(a,L,e,t,bx,by,bz,n);return;}
     if(D2[e.y]){D2[e.y](a,L,e,t,bx,by,bz);return;}
     if(t<go){i=Math.floor(t/e.dt);f=t/e.dt-i;A=i?e.p[i-1]:[bx,bz];B=e.p[i];}
     else if(t<go+st){i=n;A=B=e.p[n-1];f=1;h_=0;}
@@ -251,6 +252,22 @@ window.SDSTY=function(T,h){
     a.o.position.set(A[0]+dx*f*k,by*(i<n||i===n?1-Math.min(1,i===0?f:1):f)+Math.sin(f*Math.PI)*h_,A[1]+dz*f*k);if(d>.1&&i<n){a.o.rotation.y=Math.atan2(dx,dz);L.y=a.o.rotation.y;}else if(L.y!=null&&i<=n)a.o.rotation.y=L.y;
     if(i!==L.i){L.i=i;if(i>0&&i<=n){var c=e.p[i-1],m=e.to&&h.who(e.to[i-1]),y=m?h.mid(m):.4;flip("burst",c[0],y+.2,c[1],e.y==="saw"?2.4:1.5,.36,warm());flip("cut",c[0],y+.25,c[1],1.9,.3);chips(c[0],y,c[1],e.y==="saw"?12:6,0,0,3.4,3.4,.08);h.gust(c[0],c[1],2.6,1.8);if(e.y==="saw"){mark("crack",c[0],c[1],3.6,R()*6.28,3);dust(c[0],c[1],7,3.4);h.quake&&h.quake(.12);}}}
     if(i===n&&st&&(L.c=(L.c||0)+dt)>.05){L.c=0;var S0=e.p[n-1],sx=Math.sin(L.y||0),sz=Math.cos(L.y||0);chips(S0[0]+sx*.3,.3,S0[1]+sz*.3,LOW?2:4,sx,sz,6,3.2,.075);if(R()<.4)flip("spray",S0[0]+sx*.8,.5,S0[1]+sz*.8,1.5,.24,{d:[sx*.8,.55,sz*.8]});}
+  }
+
+  /* 오소리 쌍도끼: 뛰고 찍는 몸은 동작에 있음(.5 뜀, 1.0 찍음, 1.36 물러남, 1.66 제자리, 앞으로 .55). 뜀에서 찍음까지를 몹마다 되풀이하고 자리만 옮김.
+     몸이 앞으로 나간 만큼은 되풀이할 때 자리로 옮겨 적어 이어 붙임 */
+  function axes(a,L,e,t,bx,by,bz,n){var s=(a.sc||1.2)*(a.b.scale.x||1),R0=1.12*s,FW=.55*s,X=.05,go=.5+(n-1)*e.dt,i,f,o,g,ct,A,B,u,d;
+    if(!L.o){L.o=[[bx,bz]];L.a=[];}
+    if(t>=go+.8){a.lp=null;return;}
+    i=t<.5+X?0:Math.min(n-1,1+Math.floor((t-.5-X)/e.dt));                 /* 몇째 몹 */
+    while(L.a.length<=i){o=L.o[L.o.length-1];if(L.a.length){g=L.a[L.a.length-1];u=L.E||o;o=[u[0]+Math.sin(g)*FW,u[1]+Math.cos(g)*FW];L.o[L.a.length]=o;}L.a.push(0);L.E=null;}
+    if(L.i!==i){L.i=i;L.hit=0;if(i&&a.one>0&&a.cur)a.again("attack",.5,.5/(e.dt-X-.02),.07);}
+    o=L.o[i];B=e.p[i];f=i?t-.5-X-(i-1)*e.dt:t;var T_=i?e.dt-X:.5;
+    if(f<=T_||!L.E){d=Math.hypot(B[0]-o[0],B[1]-o[1]);if(d>.25)L.a[i]=Math.atan2(B[0]-o[0],B[1]-o[1]);u=[B[0]-Math.sin(L.a[i])*R0,B[1]-Math.cos(L.a[i])*R0];if(f>T_-.12&&L.u)u=L.u;L.u=f>T_-.12?u:null;L.E=u;}
+    if(t<go+X){g=ease(f/T_);a.o.position.set(o[0]+(L.E[0]-o[0])*g,by*(i?0:1-g)+Math.sin(Math.min(1,f/T_)*Math.PI)*.45,o[1]+(L.E[1]-o[1])*g);}
+    else{g=ease((t-go-.3)/.45);a.o.position.set(L.E[0]+(bx-L.E[0])*g,by*g+Math.sin(g*Math.PI)*.5,L.E[1]+(bz-L.E[1])*g);}
+    L.y=L.y==null?a.o.rotation.y:L.y;L.y+=Math.atan2(Math.sin(L.a[i]-L.y),Math.cos(L.a[i]-L.y))*Math.min(1,DT_*(i?20:14));a.o.rotation.y=L.y;
+    if(!L.hit&&f>=T_){L.hit=1;var c=B,m=e.to&&h.who(e.to[i]),y=m?h.mid(m):.4;flip("burst",c[0],y+.2,c[1],1.9,.36,warm());flip("cut",c[0],y+.25,c[1],2.1,.3,{rot:.7});flip("cut",c[0],y+.25,c[1],2.1,.3,{rot:-.7});chips(c[0],y,c[1],LOW?4:8,0,0,3.6,3.6,.08);mark("crack",c[0],c[1],1.9,R()*6.28,2.4);h.gust(c[0],c[1],2.6,1.8);}
   }
 
   function ease(f){f=Math.max(0,Math.min(1,f));return f*f*(3-2*f);}

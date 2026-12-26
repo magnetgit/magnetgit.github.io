@@ -44,7 +44,7 @@ function bodyFit(n,doc,J,own,W,was){const f=fit(doc),old=L.models[n]||{},r=x=>+x
   const h0=was?was.body*was.s:TALL[(/^hr_([a-z0-9]+)_/.exec(n)||[])[1]];let s=J.scale??(was?was.s:old.scale)??1;if(was&&was.k!==n)o.push('견준 모델 '+was.k);if(!h0&&/^hr_/.test(n)&&J.scale==null)W.push('같은 동물이 없어 키를 못 맞춤(키를 물어볼 것)');
   if(h0&&J.scale==null&&Math.abs(f.body*s/h0-1)>.02){s=h0/f.body;o.push('배율 '+(was?was.s:1)+' → '+r(s)+(was?'(전과 같은 키)':'(정한 키)'));}
   if(s!==1||J.scale!=null)J.scale=r(s);const H=f.body*s;o.push('키 '+H.toFixed(2)+(h0?' (전 '+h0.toFixed(2)+')':''),'다리 '+(f.leg?(f.leg/f.body*100).toFixed(0)+'%'+(was&&was.leg?' (전 '+(was.leg/was.body*100).toFixed(0)+'%)':''):'?'));
-  if(h0&&Math.abs(H/h0-1)>.06)W.push('키가 전과 '+((H/h0-1)*100).toFixed(0)+'% 다름');if(f.low*s<-.05)W.push('발이 땅 밑 '+(-f.low*s*100).toFixed(0)+'cm');
+  if(h0&&Math.abs(H/h0-1)>.06)W.push('키가 전과 '+((H/h0-1)*100).toFixed(0)+'% 다름');if(f.low*s<-.05)W.push('기본 자세(동작 아님)에서 땅 밑 '+(-f.low*s*100).toFixed(0)+'cm');
   const hh=J.h??(own?null:old.h);if(hh!=null&&!/owl|imp/.test(n)&&Math.abs(hh/H-1)>.06){o.push('h '+hh+' → '+r(H));J.h=r(H);}
   if(f.move&&!J.fly&&!/^mb_(hare|owl|ram|spirit)/.test(n)){const v=f.move*s,d=(J.speed||(own?{}:old.speed)||{});if(!d.move||Math.abs(d.move/v-1)>.05){o.push('걷는 빠르기 '+(d.move??'없음')+' → '+r(v));J.speed={...d,move:r(v)};}else o.push('걷는 빠르기 맞음');}
   return o.join(', ');}
