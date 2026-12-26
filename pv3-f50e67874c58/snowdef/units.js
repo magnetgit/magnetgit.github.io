@@ -51,9 +51,9 @@ var UN={
  drgn:U("눈고개의 용",5,"air",10,"deer","b",110,{mn:7,ty:"cone",r:7,iv:10,wide:.8,melt:4,push:0,brn:4,brm:.2,air:1,gnd:1}),
  phnx:U("봉황 하늘 길잡이",5,"asup",10,"alp","a",1,{ty:"aura",r:12,as:.55,far:1.5,shout:9,rep:10,rez:.5,nh:1}),
  mamm:U("매머드 이동 포대",5,"far",10,"beav","a",110,{mn:7,ty:"shell",r:12,iv:4,ao:2.2,min:3,gnd:1},1),
- tigD:U("기계 호랑이 대장군",5,"near",10,"wal","",110,{mn:8,ty:"slash",r:6.5,iv:8,wide:3.2,chip:6,gnd:1},1),
- haet:U("해태 산문 수호자",5,"grd",10,"wal","a",90,{mn:7,ty:"slash",r:6.5,iv:9,wide:3.2,cap:0,care:.03,gnd:1},1),
- hyun:U("현무 소용돌이",5,"pull",10,"ott","a",90,{mn:12,ty:"hook",r:10,iv:14,pl:1,ao:3.4,reel:3,gt:5,sl:.5,sd:3,air:1,gnd:1},1),
+ tigD:U("기계 호랑이 대장군",5,"near",10,"wal","",175,{mn:8,ty:"slash",r:6.5,iv:8,wide:3.2,chip:6,gnd:1},1),
+ haet:U("해태 산문 수호자",5,"grd",10,"wal","a",340,{mn:7,ty:"slash",r:6.5,iv:9,wide:3.2,cap:0,care:.03,gnd:1},1),
+ hyun:U("현무 소용돌이",5,"pull",10,"ott","a",230,{mn:12,ty:"hook",r:10,iv:14,pl:1,ao:3.4,reel:3,gt:5,sl:.5,sd:3,air:1,gnd:1},1),
  toad:U("금두꺼비 큰 종",5,"sup",10,"racc","",40,{mn:10,ty:"pulse",r:12,iv:20,sl:.4,sd:3,air:1,gnd:1,as:.8,brave:1},1),
  samj:U("삼족오 해 나르는 새",6,"air",12,"beav","b",120,{mn:90,ty:"shell",r:14,iv:30,ao:3.2,min:0,chip:12,brn:4,brm:.2,air:1,gnd:1}),
  mdrg:U("메카 드래곤",6,"air",12,"deer","",120,{mn:50,ty:"shell",r:9,ao:1,iv:12,melt:12,air:1,gnd:1,brn:3,brm:.3}),
@@ -63,7 +63,7 @@ var UN={
 /* 한 번에 여럿을 맞히는 꼴을 하나 몫으로 바꾸는 배수(전투력 셈과 같이 씀) */
 function many(s){if(s.mn)return s.mn;var a=1+(s.ao||0)*.6;if(s.multi)a*=1+(s.multi-1)*.6;else if(s.two)a*=2;if(s.ty==="slash")a*=1+Math.min(1.8,s.wide)*.55;else if(s.ty==="cone")a*=2;else if(s.ty==="pulse")a*=2;else if(s.ty==="pool")a*=Math.max(1,(s.dur||1)*.5);if(s.ric)a*=1+s.ric*.4;if(s.pierce)a*=1.5;if(s.clus)a*=1+s.clus*1.1;if(s.brn)a*=1+(s.brm||0);return a;}
 /* 3D 모델이 온 유닛의 모델 이름. 호랑이 줄의 윗등급은 제 모델이 올 때까지 특수 호랑이의 모습 */
-var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crnb",mamm:"tw_mamm",tigA:"tw_tiga",orcA:"tw_orca",eagl:"tw_eagl",arch:"tw_arch",wolv:"tw_wolv",porA:"tw_pora",rhin:"tw_rhin",fliz:"tw_fliz",moos:"tw_moos",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
+var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crnb",mamm:"tw_mamm",tigA:"tw_tiga",orcA:"tw_orca",eagl:"tw_eagl",arch:"tw_arch",wolv:"tw_wolv",porA:"tw_pora",rhin:"tw_rhin",fliz:"tw_fliz",moos:"tw_moos",turt:"tw_turt",slot:"tw_slot",drak:"tw_drak",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
 var HPG=[0,0,420,900,1900,5200,6000];
 for(var id in UN){var u=UN[id],s=u.s;if(u.g>4&&u.p>1)u.p=Math.round(u.p*1.7);   /* 신화를 세운 판이 더 쉬워지게(시험 봇 완주 14판 가운데 9 → 12) */
   s.d=s.ty==="aura"?0:+(u.p*10*(s.ty==="beam"?1:s.iv)/many(s)).toFixed(2);if(s.ty==="beam"){s.d2=s.d*1.4;s.d*=.6;}

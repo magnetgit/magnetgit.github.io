@@ -192,7 +192,7 @@ function phase(){
   if(SD.bossOf(S.seed,S.w))mobs.push("mb_imp",{bowl:"pr_bell",bgol:"pr_tower",bking:"pr_snowball"}[SD.bossOf(S.seed,S.w).k]||"tw_roll_ball");
   SD.waveOf(S.seed,S.w).sum.forEach(function(x){if(GADN[x.k])mobs.push(GADN[x.k]);});
   if(ph==="place"){SV.set("place");gate(SD.TL.map(function(k){return twN(k);}).concat(tws),"눈길을 다지는 중…");preload();SV.heroPre(S.h.an);
-    hold=false;var pn=SD.nextOff(S.w)-S.w,pt=!S.po&&(pn===1||pn===2)?(pn===2?"두 웨이브 뒤에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn)):"다음 웨이브에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn))):"";
+    hold=false;var pn=SD.nextOff(S.w)-S.w,pt=!S.po&&(pn===1||pn===2)?(pn===2?"두 웨이브 뒤에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn,S.ch)):"다음 웨이브에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn,S.ch))):"";
     if(from==="plan")ban("공격 전 배치","타워를 더 뽑고 합쳐요","시간 제한은 없어요",0,2200);
     else if(from==="def")ban(S.w+"웨이브","",pt,0,pt?3400:2000);
     else if(from==="off"&&S.w===SD.FIN+1&&S.fin)finAsk();
@@ -541,7 +541,7 @@ on("plan","click",function(e){
   else if(d.a==="forge"){SND.sfx("click");forgeOpen();}
   else if(d.a==="loon"){if(A({t:"loon",g:ui.g})){SS.play("sdput");ui.skn=false;dirty=true;save();}else SS.play("sdno");}
   else if(d.a==="back"){if(A({t:"back"}))SND.sfx("click");}
-  else if(d.a==="go"){var pw=SD.power(S,S.off.U),fw=SD.foePower(S.seed,S.w),run=function(){if(!A({t:"goOff"}))SS.play("sdno");};
+  else if(d.a==="go"){var pw=SD.power(S,S.off.U),fw=SD.foePower(S.seed,S.w,S.ch),run=function(){if(!A({t:"goOff"}))SS.play("sdno");};
     if(SD.odds(pw,fw)>0)run();else ask("지금 치면 위험해요","우리 전투력 <b>"+SU.n(pw)+"</b>, 상대 <b>"+SU.n(fw)+"</b>. <b>공격에 지면 이 판이 끝나요.</b> 돌아가서 타워를 더 뽑거나 합칠 수 있어요.","그래도 공격",run,"더 준비할게요",1);}
 });
 var skD=null;

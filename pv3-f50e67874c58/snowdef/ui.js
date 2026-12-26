@@ -148,7 +148,7 @@ function wx(S){if(!SD.wxNow(S))return "";
   return '<div class="spC wxC"><span class="ar"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#5b8fd8" stroke-width="3.4" stroke-linecap="round"><path d="M5 17h24a6 6 0 1 0-6-6M5 25h33a6 6 0 1 1-6 6M5 33h17a5 5 0 1 1-5 5"/><path d="M39 12v8M35.5 14l7 4M42.500 14l-7 4" stroke-width="2.4"/></svg></span><div><em>날씨</em><b>눈보라</b><p>하늘 유닛의 사거리가 1칸 줄어요. 따뜻한 지원 유닛이나 화염 방사기가 3칸 안에 있으면 줄지 않아요</p><small>몹도 조금 느리게 걸어요</small></div></div>';}
 /* 다음 공격의 상대와 우리 전투력 */
 var ODN=["위험","비슷","여유"];
-function pwr(S){var w=SD.nextOff(S.w),p=SD.power(S,S.ph==="plan"?S.off.U:null),f=SD.foePower(S.seed,w),o=SD.odds(p,f);
+function pwr(S){var w=SD.nextOff(S.w),p=SD.power(S,S.ph==="plan"?S.off.U:null),f=SD.foePower(S.seed,w,S.ch),o=SD.odds(p,f);
   return '<span>'+(S.ph==="plan"||S.po?"이번 공격":w===S.w?"이번 웨이브 공격":w+"웨이브 공격")+'</span><span class="us_p">우리 <b>'+n(p)+'</b></span><span>상대 <b>'+n(f)+'</b></span>'+(p?'<em class="o'+o+'">'+ODN[o]+'</em>':"");}
 /* 상대 진영의 특징 한 줄 */
 function trait(S){var c={},w=SD.nextOff(S.w),t=0;SD.campOf(S.seed,w).B.forEach(function(b){c[b.k]=(c[b.k]||0)+1;});
