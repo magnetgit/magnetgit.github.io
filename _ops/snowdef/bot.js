@@ -9,11 +9,15 @@ function hsk(S){if(!SD.hsNo||SD.hsNo(S))return;const H=SD.HS[S.h.wp],L=S.M.filte
 const SHF=process.argv.includes('--shift');
 function shiftB(S){const G=S.M.filter(m=>m.hp>0);if(!G.length)return;for(const t of S.T){if(SD.shiftNo(S,t)||/^(wal|alp|ott)$/.test(t.k))continue;const s=SD.sOf(S,t);if(G.some(m=>Math.hypot(m.x-t.x,m.z-t.z)<s.R+2))continue;
   const L=G.slice().sort((a,b)=>b.s-a.s)[0],Q=SD.pos(L.r,L.s+7);let b=null,bd=s.R*.8;SD.SPOT.forEach(q=>{if(q.road||S.T.some(o=>o.sp===q.i))return;const d=Math.hypot(q.x-Q.x,q.z-Q.z);if(d<bd){bd=d;b=q;}});if(b){SD.act(S,{t:'shift',id:t.id,sp:b.i});return;}}}
-/* --boss: 보스마다 만난 수, 지킨 수, 버틴 시간, 특별 공격과 막아 낸 수, 멈춘 타워 수. --upto n: n 웨이브를 깨면 그만 */
+/* --boss: 보스마다 만난 수, 지킨 수, 버틴 시간, 특별 공격과 막아 낸 수, 멈춘 타워 수. --upto n: n 웨이브까지만 */
 const BS=process.argv.includes('--boss'),BT={};let BC=null;
 function bossLog(S){const b=SD.bossOf(S.seed,S.w),e=SD.take();if(!b)return;const o=BT[b.k]=BT[b.k]||{met:0,won:0,sec:0,gate:0};if(BC!==S.seed+':'+S.w){BC=S.seed+':'+S.w;o.met++;}if(S.M.some(m=>m.k===b.k&&m.hp>0))o.sec+=SD.DT;if(S.ph==='plan'){o.won++;o.gate+=S.last.gate;}
   e.forEach(x=>{let k=x.e==='bcast'?'예고 '+x.k:x.e==='bopen'?'약점 '+x.why:x.e==='numb'?'멈춤 '+x.k:x.e==='drag'?'느려짐':x.e==='bland'?'성공 '+x.k:'';if(k)o[k]=(o[k]||0)+1;});}
 if(BS)process.on('exit',()=>Object.keys(BT).forEach(k=>{const o=BT[k];o.sec=+(o.sec/o.met).toFixed(1);o.gate=Math.round(o.gate/Math.max(1,o.won));console.log('보스',k,JSON.stringify(o).replace(/"/g,''));}));
+// --ban k: k 타워를 안 쓰는 봇, --ww: 웨이브마다 남은 성문·산장 체력, 걸린 시간, 몹이 길을 얼마나 왔나과 막은 비율
+// --spx 2:2.4,4:1.5: 새 타워 웨이브의 몹 배수를 바꿔 보기
+(i=>i<0||process.argv[i+1].split(',').forEach(q=>{const [w,x]=q.split(':');SD.SPOTW[w].x=+x;}))(process.argv.indexOf('--spx'));
+const BAN=(i=>i<0?'':process.argv[i+1])(process.argv.indexOf('--ban')),WW={},WP={};
 const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+process.argv[4]||1000,VERB=process.argv.includes('-v'),AG=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];},WPN=AG('--wp','ball'),STILL=process.argv.includes('--still'),MIX=WPN==='mix',SOLO=process.argv.includes('--solo');let HD=0,HN=0,LN=0,LD=0;
 /* 무기 바꿔 들기: 나는 몹이 앞서면 새총, 뭉쳐 오면 블래스터, 성문 앞에 붙으면 글레이브, 나머지는 눈구슬 */
 function swap(S){if(!MIX)return;const L=(S.ph==='def'?S.M:S.off.G.concat(S.off.B)).filter(m=>m.hp>0);let k='ball';if(S.ph==='def'){const fl=L.filter(m=>m.fly&&!(m.gr>0)).length,A=L.filter(m=>!m.fly);let c=0;A.forEach(a=>{const n=A.filter(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.2).length;if(n>c)c=n;});if(fl&&fl*3>=A.length)k='sling';else if(c>=4)k='glaive';else if(c>=3)k='blaster';}SD.act(S,{t:'wp',k});}
@@ -27,6 +31,7 @@ function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
   const f=(k,q)=>(c[k]||0)*q/100;w.squ+=f('imp',30)+f('hare',10);w.beav+=f('imp',25)+f('hare',40);w.deer+=f('golem',40)+f('gnome',30)+f('yeti',30);w.peng+=f('owl',35)+f('spirit',30)+f('yeti',15);w.ott+=f('owl',15);w.racc+=f('hare',15)+f('ram',15);w.wal+=f('ram',25)+f('imp',8);w.squ+=f('owl',20);
   if(!SD.WP[S.h.wp].air&&c.owl){w.peng+=f('owl',45);w.squ+=f('owl',35);w.ott+=f('owl',10);}   /* 주인공이 나는 몹을 못 때리면 타워로 메움(시작 전에 몹이 보이므로) */
   Object.keys(w).forEach(k=>{if(SD.isOpen&&!SD.isOpen(S,k))delete w[k];});
+  if(BAN)delete w[BAN];
   if(LV===0){Object.keys(w).forEach(k=>w[k]=1);}
   return w;
 }
@@ -39,7 +44,7 @@ const CBT={n:0,w:0},MM={},TW={};
 const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.hp),0):0;
 function run(seed){
   const S=SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)});let n=0,log=[];
-  while(S.ph!=='over'&&S.w<31){
+  while(S.ph!=='over'&&S.w<+AG('--upto',30)+1){
     if(S.ph==='place'){
       const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
       (MM[S.w]=MM[S.w]||[]).push(S.money);
@@ -60,6 +65,7 @@ function run(seed){
       if(SOLO){if(!S.T.length)SD.act(S,{t:'place',k:'squ',sp:spot('squ').sp});}
       else{while(guard++<60){if(LV>0&&guard%2===0){buyUp();card();}
         if(DRW&&S.money>=SD.DRAW&&(LV===0||guard%3!==1)){if(!S.hd&&!SD.act(S,{t:'draw'}))break;}
+        if(S.hd&&S.hd.k===BAN){S.money+=S.hd.paid;S.hd=null;continue;}
         if(S.hd){const k=S.hd.k,q=SD.cnt(S,k)<SD.capOf(S,k)?spot(k):{sp:-1};if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;if(MRG==='asap')merge(k);continue;}
           const t=S.T.find(t=>t.k===k&&!t.v);if(MRG!=='never'&&t&&SD.act(S,{t:'merge',to:t.id,hand:1,r:k+'_'+vr(k)})){have[k]=(have[k]||0)+.6;continue;}break;}
         let bk=null,bv=0;for(const k in w){if(SD.TK[k].cost>S.money)continue;if(SD.cnt(S,k)>=SD.capOf(S,k)&&!(MRG!=='never'&&S.T.filter(t=>t.k===k&&!t.v).length))continue;const v=w[k]/(1+(have[k]||0)*1.1)*(LV===0?Math.random():1);if(v>bv){bv=v;bk=k;}}if(!bk)break;
@@ -69,7 +75,7 @@ function run(seed){
       const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
-    }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);if(HSK&&n%15===0)hsk(S);if(SHF&&n%30===0)shiftB(S);SD.step(S);if(BS)bossLog(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
+    }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);if(HSK&&n%15===0)hsk(S);if(SHF&&n%30===0)shiftB(S);const w1=S.w;for(const m of S.M)if(m.hp>0&&!m.b)(WP[w1]=WP[w1]||{})[m.id]=Math.min(1,m.s/SD.RT[m.r].L);SD.step(S);if(BS)bossLog(S);n++;if(S.ph!=='def'){const pv=Object.values(WP[w1]||{}).sort((a,b)=>b-a);delete WP[w1];const q=WW[w1]=WW[w1]||{n:0,d:0,l:0};q.n++;q.t=(q.t||0)+n/30;q.a=(q.a||0)+pv.reduce((a,b)=>a+b,0)/pv.length;q.x=(q.x||0)+(pv[0]||0);if(S.ph==='plan')q.l+=S.last.gate+S.last.base,q.d++;}if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
     else if(S.ph==='plan'){if(LV>0)S.off.U.length&&0;if(LV>0&&!process.argv.includes('--straight')){const O=S.off,ob=O.B.filter(b=>SD.BK[b.k].obj).map(b=>b.id);for(let n=ob.length;n>0;n--){const p=ob.slice(0,n);if(SD.route(O,p).length<=14&&[0,1].every(g=>SD.act(S,{t:'pin',g,p})))break;}}if(LV>0&&S.w>=SD.LOONW&&LOON>0)for(let i=0;i<LOON;i++)if(S.money>SD.TK.loon.cost+(LOON>5?0:700))SD.act(S,{t:'loon',g:0});SD.act(S,{t:'goOff'});if(S.ph!=='off')throw 'goOff';}
     else if(S.ph==='off'){
       if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];
@@ -93,3 +99,4 @@ console.log('연계(판 '+CBT.n+', 웨이브 '+CBT.w+')',Object.keys(SD.CB||{}).
 const av=(L,f)=>(L.reduce((a,b)=>a+f(b),0)/Math.max(1,L.length));console.log('공격',OFFS.length,'이긴 비율',av(OFFS,q=>q[2]).toFixed(2),'평균 시간',av(OFFS,q=>q[1]).toFixed(0),'가장 긴',Math.max(...OFFS.map(q=>q[1])).toFixed(0),'기술',JSON.stringify(SKN),'주인공이 쓰러진 공격',HD+'/'+HN,'열기구',LN,'떨어짐',LD);
 if(process.argv.includes('--quiet'))console.log(Object.keys(QT).map(w=>{const q=QT[w];return 'w'+w+' 공격 '+(q.t/q.n).toFixed(0)+'초, 안 때림 '+(q.q/q.n).toFixed(0)+'초(길게 '+q.m.toFixed(0)+')'+(q.ot?', 막판 '+q.ot+'번 가운데 이김 '+(q.ow||0):'')+' /'+q.n;}).join('\n'));
 if(process.argv.includes('--eco'))console.log(Object.keys(TW).map(w=>{const q=TW[w];return 'w'+w+' 들고 시작 '+Math.round(MM[w].reduce((a,b)=>a+b,0)/MM[w].length)+' 남김 '+Math.round(q.m/q.n)+' 기본 '+(q.b/q.n).toFixed(1)+' 상위 '+(q.v/q.n).toFixed(1)+' 장치 '+(q.d/q.n).toFixed(1);}).join('\n'));
+if(process.argv.includes('--ww'))console.log(Object.keys(WW).map(w=>'w'+w+' 막음 '+WW[w].d+'/'+WW[w].n+' 남은 체력 '+Math.round(WW[w].l/Math.max(1,WW[w].d))+' '+Math.round(WW[w].t/WW[w].n)+'초 다가옴 평균 '+Math.round(WW[w].a/WW[w].n*100)+' 가장 '+Math.round(WW[w].x/WW[w].n*100)+'%').join('  '),' 공격 '+[2,4,6,8,9].map(w=>{const o=OFFS.filter(q=>q[0]===w);return 'w'+w+' '+o.filter(q=>q[2]).length+'/'+o.length+' '+Math.round(av(o,q=>q[1]))+'초';}).join('  '));
