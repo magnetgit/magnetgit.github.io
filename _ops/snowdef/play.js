@@ -40,6 +40,7 @@ a=await spot(5);await p.keyboard.press('Escape');await tap(a.x,a.y-14);await p.w
 // 주인공 무기 사기
 await p.evaluate(()=>{__sd.S().sh=70;__sd.forge('hero');});ok('못 사는 무기는 단추가 눌리지 않음',await p.locator('#forge [data-b=staff]').isDisabled());await p.click('#forge [data-b=glaive]');S=await st();ok('눈꽃으로 무기 사기',S.own.includes('glaive')&&S.sh===10);await p.click('#forge [data-a=close]');await p.click('#undo');S=await st();ok('되돌리기: 무기 값 환불',!S.own.includes('glaive')&&S.sh===70);
 await p.evaluate(()=>__sd.forge('hero'));await p.click('#forge [data-b=glaive]');
+await p.click('#forge .fl[data-k=book]');ok('연계 책: 다섯 줄, 못 찾은 것은 가림',await p.locator('#forge .cbR').count()===5&&await p.locator('#forge .cbR.nf').count()===5-(await st()).cb.length);
 await p.evaluate(()=>{__sd.S().money=2000;__sd.forge('peng');});await p.click('#forge [data-a=up]');await p.click('#forge [data-a=up]');
 {const cards=()=>p.$$eval('#forge .tk b',e=>e.map(x=>x.textContent).join());const c1=await cards();ok('2단계에 특성 카드 세 장',c1.split(',').length===3);await p.click('#forge [data-a=undo]');await p.click('#forge [data-a=up]');ok('되돌렸다 다시 강화해도 같은 카드',await cards()===c1);await p.click('#forge [data-a=reroll]');ok('다시 뽑으면 다른 카드',await cards()!==c1);await p.click('#forge [data-tr="0"]');S=await st();ok('특성 고르기',S.up.peng.tr.length===1&&await p.locator('#forge .trr').count()===1);await p.click('#forge [data-a=up]');}
 await p.click('#forge [data-v=b]');await p.click('#ask [data-y="0"]');S=await st();ok('갈래 확인에서 그만두면 안 바뀜',!S.up.peng.v);
@@ -73,10 +74,10 @@ const obj=await p.evaluate(()=>{const o=__sd.S().off,b=o.B.find(b=>SD.BK[b.k].ob
 await p.click('#plan .go');await p.waitForTimeout(1900);S=await st();ok('공격 시작',S.ph==='off');
 ok('첫 웨이브에는 기술 하나만 열림',await p.evaluate(()=>[0,1,2,3].filter(i=>SD.skNo(__sd.S(),i)!=='lock').length===1));
 const mp0=(await st()).off.mp;await p.click('.sk[data-s="0"]');await tap(touch?195:640,touch?500:420);await p.waitForTimeout(250);S=await st();ok('기술 쓰기: 온기와 횟수가 줄어듦',S.off.us[0]===1&&S.off.mp<mp0-20);
-{const h0=await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=u.mh=9999);return [S.h.x,S.h.z];});await p.waitForTimeout(2500);S=await st();ok('공격: 주인공이 부대를 따라감',Math.hypot(S.h.x-h0[0],S.h.z-h0[1])>.5&&await p.locator('.hhp').isVisible());
+{const h0=await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=u.mh=9999);return [S.h.x,S.h.z];});await p.waitForTimeout(2500);S=await st();ok('공격: 주인공이 부대를 따라감',S.off.U.some(u=>Math.hypot(S.h.x-u.x,S.h.z-u.z)<9)&&Math.hypot(S.h.x-4,S.h.z-20)>.5&&await p.locator('.hhp').isVisible());
 await tap(touch?195:640,touch?420:360);await p.waitForTimeout(300);S=await st();ok('공격: 바닥을 눌러 주인공을 보냄',S.h.od>0);
-await p.evaluate(()=>{__sd.S().P.push({ty:'u',id:'hero',d:9999,t:.01});});await p.waitForTimeout(900);S=await st();ok('공격: 주인공만 쓰러지고 싸움은 이어짐',S.h.dn===1&&S.ph==='off'&&await p.locator('.hhp.dn').isVisible());}
-await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=.01);S.off.left=.05;});await p.waitForTimeout(3600);ok('지면 결과 화면',await p.locator('#end').isVisible());ok('지면 저장이 지워짐',await p.evaluate(()=>!localStorage.getItem('sd-run')));
+await p.evaluate(()=>{__sd.S().P.push({ty:'u',id:'hero',d:9999,t:.01});});await p.waitForSelector('.hhp.dn',{timeout:6000}).catch(()=>0);S=await st();ok('공격: 주인공만 쓰러지고 싸움은 이어짐',S.h.dn===1&&S.ph==='off'&&await p.locator('.hhp.dn').isVisible());}
+await p.evaluate(()=>{const S=__sd.S();S.off.left=.05;});await p.waitForTimeout(700);ok('시간이 끝나면 지지 않고 막판',await p.evaluate(()=>__sd.S().ph==='off'&&__sd.S().off.ot>0));await p.evaluate(()=>{__sd.S().off.U.forEach(u=>u.hp=0);});await p.waitForTimeout(3600);ok('지면 결과 화면',await p.locator('#end').isVisible());ok('지면 저장이 지워짐',await p.evaluate(()=>!localStorage.getItem('sd-run')));
 await p.click('#end [data-a=again]');await p.waitForTimeout(700);S=await st();ok('다시 시작하면 1웨이브, 강화 초기화',S.w===1&&S.ph==='place'&&!(S.up.peng||{}).l);
 ok('콘솔 오류 없음',!err.filter(x=>!/WebGL|ws|supabase/i.test(x)).length);
 console.log(bad?'문제 '+bad+'개':'모두 통과');await b.close();s.close();process.exit(bad?1:0);})().catch(e=>{console.error(e.message.slice(0,900));process.exit(1);});
