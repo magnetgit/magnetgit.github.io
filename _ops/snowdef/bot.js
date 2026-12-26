@@ -20,6 +20,9 @@ function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.
 /* 주인공 옮기기: 0.4초마다 때릴 수 있는 몹 가운데 가장 앞선 것을 골라, 사거리의 70% 안으로 들어감(사람이 길을 눌러 옮기는 만큼만) */
 function walk(S){swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
+const CBT={n:0,w:0};
+/* 공격 때 2초 넘게 아무도 때리지 않는 시간을 모은 것(웨이브별 평균 초), 막판까지 간 횟수와 이긴 횟수 */
+const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.hp),0):0;
 function run(seed){
   const S=SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)});let n=0,log=[];
   while(S.ph!=='over'&&S.w<31){
@@ -48,17 +51,20 @@ function run(seed){
       if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];
         if(near&&near.d<9){const f=L.sort((a,b)=>Math.hypot(a.x-near.b.x,a.z-near.b.z)-Math.hypot(b.x-near.b.x,b.z-near.b.z))[0];const use=(k,x,z)=>{if(ONLY!=null&&ONLY!==k)return;const i=SD.SK.findIndex(q=>q.k===k);if(SD.act(S,{t:'skill',i,x,z}))SKN[k]=(SKN[k]||0)+1;};
           if(ONLY!=='none'){if(L.some(u=>u.hp<u.mh*.6))use('guard',f.x,f.z);use('crack',near.b.x,near.b.z);if(['spire','cata','bolt','bell'].includes(near.b.k))use('sleep',near.b.x,near.b.z);use('rage',f.x,f.z+1.5);}}}}
-      const w0=S.w,al=S.off.U.filter(u=>u.hp>0).length,lf=S.off.left;const hd=S.h.dn,LU=S.off.U.filter(u=>u.k==='loon');SD.step(S);if(!hd&&S.h.dn&&S.ph!=='place')HD++;if(S.ph!=='off'){HN++;if(LU.length){LN+=LU.length;LD+=LU.filter(u=>u.hp<=0).length;}}if(S.ph!=='off')OFFS.push([w0,200-lf,S.ph==='over'?0:1]);if(S.ph!=='off')log.push('  off '+(200-lf).toFixed(0)+'s 남은 '+al+(S.ph==='over'?' 패배 건물 '+S.off.B.filter(b=>b.hp>0).map(b=>b.k):' +'+S.last.earn));
+      const q0=offHp(S);const w0=S.w,al=S.off.U.filter(u=>u.hp>0).length,lf=S.off.left;const hd=S.h.dn,LU=S.off.U.filter(u=>u.k==='loon');SD.step(S);{const Q=QT[w0]=QT[w0]||{n:0,t:0,q:0,m:0,c:0,ot:0};if(S.off&&S.ph==='off'){Q.t+=1/30;Q.c=offHp(S)<q0?0:Q.c+1/30;if(Q.c>=2)Q.q+=Q.c<2.03?2:1/30;Q.m=Math.max(Q.m,Q.c);if(S.off.ot)Q.o=1;}else{Q.n++;Q.c=0;if(Q.o){Q.ot++;Q.o=0;if(S.ph!=='over')Q.ow=(Q.ow||0)+1;}}}if(!hd&&S.h.dn&&S.ph!=='place')HD++;if(S.ph!=='off'){HN++;if(LU.length){LN+=LU.length;LD+=LU.filter(u=>u.hp<=0).length;}}if(S.ph!=='off')OFFS.push([w0,200-lf,S.ph==='over'?0:1]);if(S.ph!=='off')log.push('  off '+(200-lf).toFixed(0)+'s 남은 '+al+(S.ph==='over'?' 패배 건물 '+S.off.B.filter(b=>b.hp>0).map(b=>b.k):' +'+S.last.earn));
       if(Math.random()<.002){const j=SD.pack(S),k=SD.unpack(j);if(!k)throw 'pack';}
     }
     const e=SD.take();
     for(const m of S.M.concat(S.T,S.off?S.off.U:[]))if(!isFinite(m.x)||!isFinite(m.hp)||!isFinite(m.z))throw new Error('NaN '+JSON.stringify(m));
   }
   if(VERB)console.log(log.join('\n'));
+  CBT.n++;CBT.w+=S.w;for(const k in S.st.cb||{})CBT[k]=(CBT[k]||0)+S.st.cb[k];
   return {w:SD.cleared(S),why:S.why,play:S.play};
 }
 const ONLY=AG('--sk',null);
 for(const w of MIX?['mix']:WPN==='all'?Object.keys(SD.WP):[WPN]){WPK=w;const r=[],why={};for(let i=0;i<N;i++){const q=run(S0+i*37);r.push(q.w);why[q.why]=(why[q.why]||0)+1;if(VERB)console.log('=> ',q);}
 r.sort((a,b)=>a-b);console.log(w,'수준',LV,'깬 웨이브: 최소',r[0],'가운데',r[r.length>>1],'최대',r[r.length-1],JSON.stringify(why),r.join(' '));}
 
+console.log('연계(판 '+CBT.n+', 웨이브 '+CBT.w+')',Object.keys(SD.CB||{}).map(k=>SD.CB[k].n+' '+((CBT[k]||0)/Math.max(1,CBT.w)).toFixed(1)).join(', '),'(웨이브마다)');
 const av=(L,f)=>(L.reduce((a,b)=>a+f(b),0)/Math.max(1,L.length));console.log('공격',OFFS.length,'이긴 비율',av(OFFS,q=>q[2]).toFixed(2),'평균 시간',av(OFFS,q=>q[1]).toFixed(0),'가장 긴',Math.max(...OFFS.map(q=>q[1])).toFixed(0),'기술',JSON.stringify(SKN),'주인공이 쓰러진 공격',HD+'/'+HN,'열기구',LN,'떨어짐',LD);
+if(process.argv.includes('--quiet'))console.log(Object.keys(QT).map(w=>{const q=QT[w];return 'w'+w+' 공격 '+(q.t/q.n).toFixed(0)+'초, 안 때림 '+(q.q/q.n).toFixed(0)+'초(길게 '+q.m.toFixed(0)+')'+(q.ot?', 막판 '+q.ot+'번 가운데 이김 '+(q.ow||0):'')+' /'+q.n;}).join('\n'));
