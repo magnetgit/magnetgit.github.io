@@ -63,7 +63,7 @@ var UN={
 /* 한 번에 여럿을 맞히는 꼴을 하나 몫으로 바꾸는 배수(전투력 셈과 같이 씀) */
 function many(s){if(s.mn)return s.mn;var a=1+(s.ao||0)*.6;if(s.multi)a*=1+(s.multi-1)*.6;else if(s.two)a*=2;if(s.ty==="slash")a*=1+Math.min(1.8,s.wide)*.55;else if(s.ty==="cone")a*=2;else if(s.ty==="pulse")a*=2;else if(s.ty==="pool")a*=Math.max(1,(s.dur||1)*.5);if(s.ric)a*=1+s.ric*.4;if(s.pierce)a*=1.5;if(s.clus)a*=1+s.clus*1.1;if(s.brn)a*=1+(s.brm||0);return a;}
 /* 3D 모델이 온 유닛의 모델 이름. 호랑이 줄의 윗등급은 제 모델이 올 때까지 특수 호랑이의 모습 */
-var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fala",crnA:"tw_crna",crnB:"tw_crna",tigA:"tw_tiga",orcA:"tw_orca",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
+var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crna",tigA:"tw_tiga",orcA:"tw_orca",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
 var HPG=[0,0,420,900,1900,5200,6000];
 for(var id in UN){var u=UN[id],s=u.s;s.d=s.ty==="aura"?0:+(u.p*10*(s.ty==="beam"?1:s.iv)/many(s)).toFixed(2);if(s.ty==="beam"){s.d2=s.d*1.4;s.d*=.6;}
   s.hp=Math.round(HPG[u.g]*(u.c==="grd"?2.6:u.c==="near"?1.4:1));if(s.big==null)s.big=0;if(u.c!=="grd")s.cap=0;s.v=id;u.key=u.k+"_"+id;if(MD[id])u.md=MD[id];

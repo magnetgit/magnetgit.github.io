@@ -199,7 +199,7 @@ function phase(){
     else if(from==="off")ban(S.w+"웨이브","","산장이 조금 고쳐졌어요. 타워는 그 자리에 그대로 있어요.",0,3000);
     else if(from==="")ban(S.w+"웨이브","고갯길을 지킬 타워를 세워요","",0,2000);
     var w0=S.w;setTimeout(function(){if(S&&S.ph==="place"&&S.w===w0&&room)opened();},from===""?500:1000);SND.play("sdcalm");}
-  else if(ph==="def"){SV.set("def");preload();gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;var bq=SD.bossOf(S.seed,S.w);if(bq)ban("보스 웨이브!",SD.MK[bq.k].n+"의 차례는 맨 마지막이에요",SD.MK[bq.k].tip[0],0,3000);else ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");SND.play("sdwar");}
+  else if(ph==="def"){SV.set("def");preload();gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;var bq=SD.bossOf(S.seed,S.w);if(bq)ban("보스 웨이브!",SD.MK[bq.k].n+"의 차례는 맨 마지막이에요",SD.MK[bq.k].tip[0],0,3000);else if(SD.wxOf(S.w))ban("눈보라!",S.w+"웨이브 방어","하늘 유닛 곁에 따뜻한 유닛을 두세요",1,2600);else ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");SND.play("sdwar");}
   else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),"얼음 성채로 가는 중…");preload();ui.g=0;ui.skn=S.w===SD.LOONW||SD.SK.some(function(s){return s.w===S.w;});ban("공격 준비",S.cbn>0?"이번 방어에서 연계 "+S.cbn+"번":"","이제 얼음 성채를 칠 차례예요",0,2200);SND.play("sdcalm");}
   else if(ph==="off"){SV.set("off");gate(ebs().concat(tws),"얼음 성채로 가는 중…");ban("공격 시작!","성채와 탑을 모두 부숴요","",1,1700);SS.play("sdhorn");SND.play("sdoff");}
   else if(ph==="over"){finish();}

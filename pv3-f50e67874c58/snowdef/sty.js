@@ -74,6 +74,7 @@ window.SDSTY=function(T,h){
   function mark(k,x,z,s,r,l,q){if(FX)FX.mark(k,x,z,s,r,l,q);}
   function warm(o){o=o||{};o.c=W[0];o.s=W[1];return o;}
 
+  function along2(p,f){var n=p.length-1,q=Math.max(0,Math.min(1,f))*n,i=Math.min(Math.max(0,n-1),Math.floor(q)),k=q-i,A=p[i],B=p[Math.min(n,i+1)];return [A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k];}
   /* 송골매 전설의 칼깃: [뼈, 떠나는 때, 꽂히는 때, 길이 배, 제자리에 맞추는 회전] */
   var BLD=[["blade1R",.52,1.98,.961,.664,.2431,.2431,-.664],["blade2R",.553,1.84,1,.6206,.339,.339,-.6206],["blade3R",.586,1.7,.727,-.5581,-.4342,-.4342,.5581],["blade4R",.62,1.56,.833,-.5681,.421,.421,.5681],
     ["blade1L",.92,2.05,.961,.2431,.664,.664,-.2431],["blade2L",.953,1.91,1,-.339,-.6206,-.6206,.339],["blade3L",.986,1.77,.727,-.4342,-.5581,-.5581,.4342],["blade4L",1.02,1.63,.833,-.421,.5681,.5681,.421]];
@@ -158,7 +159,13 @@ window.SDSTY=function(T,h){
     tempo:function(e){var C=["#ffd27a","#ff9a4a","#8fe0a0","#fff3dc"][e.n];h.ring(e.x,e.z,.5,e.r,.9,C,.7);if(e.n===2)for(var i=0;i<10;i++)h.puff(e.x+rn(e.r*.7),.4,e.z+rn(e.r*.7),0,1.1,0,.16,.05,1,"#a8f0b8",.85);},
     eyes:function(e){h.ring(e.x,e.z,.5,e.r,1.2,"#ffd27a",.6);var a=muz(e.id,.8);if(a)(e.to||[]).forEach(function(id,i){fly("eyem",e.w+i*.05,.5,function(f){var m=h.who(id),b=m?[m.o.position.x,m.o.position.y+m.h*1.25+.35,m.o.position.z]:a;return arc(a,b,1.6)(f);},{s:1.1,up:1});run(e.w+.5+i*.05,e.l-.6,function(f,t){var m=h.who(id);if(m)put("eyem",m.o.position.x,m.o.position.y+m.h*1.25+.35+Math.sin(t*2.4+i)*.05,m.o.position.z,1.1*Math.min(1,(1-f)*6),Q.setFromEuler(Eu.set(-.5,Math.sin(t*1.3+i)*.35,0)));});});},
     /* ── 신화와 히든 ── */
-    strip:function(e){e.p.forEach(function(o,i){if(i%2===0){mark("melt",o[0],o[1],3.2,R()*6.28,e.l,{w:e.w+i*.05,a:.85,c:"#ffb866",s:"#b5481c",y:.05});flip("fire",o[0],.9,o[1],2.6,.7,{w:e.w+i*.05,c:"#ffe6b0",s:"#e2602a",rot:0});}});},
+    strip:function(e){var n=Math.max(1,e.p.length-1);e.p.forEach(function(o,i){var w=e.w+i/n*e.fl;if(i%2===0){mark("melt",o[0],o[1],3.2,R()*6.28,e.l,{w:w,a:.85,c:"#ffb866",s:"#b5481c",y:.05});flip("fire",o[0],.9,o[1],2.4,.8,{w:w+.05,c:"#ffe6b0",s:"#e2602a",rot:0,vy:.5});}});
+      /* 꼬리 분사구에서 땅까지 이어지는 불길: 굵은 띠가 아래로 흐르며 번지고, 닿은 자리에서 불꽃과 불티가 옆으로 퍼짐 */
+      var a=h.who(e.id),lx=null,lz,ly;run(e.w,e.fl,function(f){if(!a)return;a.sock("sock_nozzle",P,.9,-.6);var x=P.x,y=P.y,z=P.z,o=along2(e.p,f),d=Math.hypot(o[0]-x,o[1]-z)||1;
+        for(var j=0;j<(LOW?2:5);j++){var k=R(),q=k*k*.4+k*.6;flip("fire",x+(o[0]-x)*q+rn(.12+.3*k),y+(.3-y)*q+rn(.1),z+(o[1]-z)*q+rn(.12+.3*k),.55+1.25*k,.24+.2*k,{c:k<.35?"#fff0c8":"#ffd08a",s:"#e2602a",vx:(o[0]-x)/d*2.2,vz:(o[1]-z)/d*2.2,vy:-1.4*(1-k)});}
+        h.rib(x,y,z,o[0],.25,o[1],.24,"#ff9a3c",.42,.1);h.rib(x,y,z,o[0],.25,o[1],.09,"#fff0c8",.7,.08);
+        if(lx!=null){h.rib(lx,.2,lz,o[0],.2,o[1],.34,"#ff8a34",.5,.7);h.rib(lx,ly,lz,x,y,z,.05,"#ffb648",.6,.4);}lx=o[0];lz=o[1];ly=y;
+        if(R()<.7)chips(o[0],.3,o[1],LOW?1:3,rn(1),rn(1),2.6,2.8,.06,EM);if(R()<.35)flip("puff",o[0]+rn(.5),.7,o[1]+rn(.5),1,.8,{c:"#d9cfd8",s:"#8b7f92",vy:1.2,a:.5});});},
     breath:function(e){run(e.w,e.l,function(f){var a=h.who(e.id);if(!a)return;var g=e.a+e.d*Math.min(1,f*1.04),sx=Math.sin(g),sz=Math.cos(g),b=muz(e.id)||[e.x,1.4,e.z],i,n=LOW?2:4;for(i=0;i<n;i++){var q=R(),v=e.r/.62*(.75+R()*.3);flip("fire",b[0]+sx*.5,b[1],b[2]+sz*.5,.8+R()*.5,.62,{d:null,vx:sx*v+sz*rn(1.6),vz:sz*v-sx*rn(1.6),vy:-b[1]/.7,gs:2.2,c:q<.5?"#fff0c0":"#ffd080",s:q<.5?"#ff8a30":"#d8481c"});}
         if(R()<.5){var r=e.r*(.35+R()*.6);h.puff(e.x+sx*r,.3,e.z+sz*r,rn(.4),1.2,rn(.4),.5,.6,1,"#f4ece6",.45);if(R()<.4)mark("melt",e.x+sx*r,e.z+sz*r,2.6,R()*6,4,{a:.7,c:"#ffb866",s:"#b5481c",y:.05});}});},
     orbit:function(e){run(e.w,e.l,function(f){var a=h.who(e.id);if(!a)return;var x=a.o.position.x,y=a.o.position.y+.8,z=a.o.position.z;for(var i=0;i<(LOW?1:3);i++)h.puff(x+rn(.7),y+rn(.4),z+rn(.7),rn(.4),-1.1,rn(.4),.2+R()*.12,.02,1.9,R()<.5?"#ffd27a":"#ff8a4a",.95,.1);if(R()<.18)fly("plume",0,1.6,function(x,y,z,o){return function(f){return [x+Math.sin(f*5+o)*.5,y*(1-f)+.1,z+Math.cos(f*4+o)*.4];};}(x,y,z,R()*6),{s:.9,stay:.8});});},
@@ -243,6 +250,16 @@ window.SDSTY=function(T,h){
       else{f=ease((t-T1-T2)/bk);x=q[0]+(bx-q[0])*f;z=q[1]+(bz-q[1])*f;y=lo+(by-lo)*f;yw=Math.atan2(bx-q[0],bz-q[1]);}
       if(L.y==null)L.y=a.o.rotation.y;L.y+=Math.atan2(Math.sin(yw-L.y),Math.cos(yw-L.y))*Math.min(1,DT_*13);a.o.position.set(x,y,z);a.o.rotation.y=a.ry=L.y;put("shade",x,.1,z,1.1,Q.identity());},
     /* 폭격: 높이를 지킨 채 몹 떼 위로 날아가 머물며 쏟고, 크게 돌아 제자리로 */
+    /* 송골매 신화: 내려꽂히듯 길머리로 가서(0.58~dt) 길을 따라 낮게 지나며 불길을 깔고(l) 크게 돌아 제자리로. 높낮이와 몸짓은 모델 동작에 들어 있음 */
+    strafe:function(a,L,e,t,bx,by,bz){var T0=.5,T1=e.dt,T2=T1+e.l,T3=T2+.85,s=(a.m&&a.m.s||1)*a.sc,bk=1.9*s,f,x,z,y=by,A,B,yw,ux,uz,l;if(t>=T3){a.lp=null;a.o.rotation.z=0;return;}
+      function at(q){A=along2(e.p,q-.08);B=along2(e.p,q+.08);ux=B[0]-A[0];uz=B[1]-A[1];l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;A=along2(e.p,q);x=A[0]+ux*bk;z=A[1]+uz*bk;yw=Math.atan2(ux,uz);}
+      function turn(b,k){var d=((b-L.y+9.4248)%6.2832)-3.1416;L.y+=d*k;return d;}
+      if(L.y==null)L.y=a.o.rotation.y;var d=0,k=1-Math.exp(-dtN()*11);
+      if(t<T0){d=turn(Math.atan2(e.p[0][0]-bx,e.p[0][1]-bz),k*.6);x=bx;z=bz;}
+      else if(t<T1){f=(t-T0)/(T1-T0);f=f*f*(3-2*f);at(0);d=turn(yw,k*(.4+.8*f));x=bx+(x-bx)*f;z=bz+(z-bz)*f;y=by*(1-f);}
+      else if(t<T2){at((t-T1)/e.l);d=turn(yw,k);y=0;}
+      else{f=ease((t-T2)/(T3-T2));at(1);var hx=x+ux*3.2,hz=z+uz*3.2,g=1-f;x=g*g*x+2*g*f*hx+f*f*bx;z=g*g*z+2*g*f*hz+f*f*bz;y=by*f+Math.sin(f*Math.PI)*.9;d=turn(f<.45?yw:Math.atan2(bx-x,bz-z),k*.5);}
+      a.o.position.set(x,y,z);a.o.rotation.y=a.ry=L.y;L.z=(L.z||0)+((t>=T0?Math.max(-.5,Math.min(.5,-d*.9)):0)-(L.z||0))*k*.6;a.o.rotation.z=L.z;},
     bomber:function(a,L,e,t,bx,by,bz){var p=e.p[0],T1=e.dt,T2=e.l,bk=.95,dx=p[0]-bx,dz=p[1]-bz,f,x,z,y=by,yw=Math.atan2(dx,dz),rx=0,rz=0;if(t>=T1+T2+bk){a.lp=null;a.o.rotation.x=0;return;}
       if(t<T1){f=ease(t/T1);x=bx+dx*f;z=bz+dz*f;rx=.38*Math.sin(f*Math.PI);}else if(t<T1+T2){f=(t-T1)/T2;x=p[0];z=p[1];y=by+.45*Math.sin(f*Math.PI);rx=-.2*Math.sin(f*Math.PI);}
       else{f=ease((t-T1-T2)/bk);var s=Math.sin(f*Math.PI)*.28;x=p[0]-dx*f+dz*s;z=p[1]-dz*f-dx*s;yw+=Math.PI*Math.min(1,f*1.6);rz=-.4*Math.sin(f*Math.PI);rx=.25*Math.sin(f*Math.PI);}
