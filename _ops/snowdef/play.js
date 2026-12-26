@@ -71,6 +71,9 @@ const obj=await p.evaluate(()=>{const o=__sd.S().off,b=o.B.find(b=>SD.BK[b.k].ob
 await p.click('#plan .go');await p.waitForTimeout(1900);S=await st();ok('공격 시작',S.ph==='off');
 ok('첫 웨이브에는 기술 하나만 열림',await p.evaluate(()=>[0,1,2,3].filter(i=>SD.skNo(__sd.S(),i)!=='lock').length===1));
 const mp0=(await st()).off.mp;await p.click('.sk[data-s="0"]');await tap(touch?195:640,touch?500:420);await p.waitForTimeout(250);S=await st();ok('기술 쓰기: 온기와 횟수가 줄어듦',S.off.us[0]===1&&S.off.mp<mp0-20);
+{const h0=await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=u.mh=9999);return [S.h.x,S.h.z];});await p.waitForTimeout(2500);S=await st();ok('공격: 주인공이 부대를 따라감',Math.hypot(S.h.x-h0[0],S.h.z-h0[1])>.5&&await p.locator('.hhp').isVisible());
+await tap(touch?195:640,touch?420:360);await p.waitForTimeout(300);S=await st();ok('공격: 바닥을 눌러 주인공을 보냄',S.h.od>0);
+await p.evaluate(()=>{__sd.S().P.push({ty:'u',id:'hero',d:9999,t:.01});});await p.waitForTimeout(900);S=await st();ok('공격: 주인공만 쓰러지고 싸움은 이어짐',S.h.dn===1&&S.ph==='off'&&await p.locator('.hhp.dn').isVisible());}
 await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=.01);S.off.left=.05;});await p.waitForTimeout(3600);ok('지면 결과 화면',await p.locator('#end').isVisible());ok('지면 저장이 지워짐',await p.evaluate(()=>!localStorage.getItem('sd-run')));
 await p.click('#end [data-a=again]');await p.waitForTimeout(700);S=await st();ok('다시 시작하면 1웨이브, 강화 초기화',S.w===1&&S.ph==='place'&&!(S.up.peng||{}).l);
 ok('콘솔 오류 없음',!err.filter(x=>!/WebGL|ws|supabase/i.test(x)).length);
