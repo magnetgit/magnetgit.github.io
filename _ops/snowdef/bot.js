@@ -2,7 +2,7 @@
 // 주인공은 가장 앞선 몹 옆으로 옮겨 다니며 싸움(--still: 처음 자리에 서 있음). --wp all: 다섯 무기를 차례로 견줌
 const path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
 const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+process.argv[4]||1000,VERB=process.argv.includes('-v'),AG=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];},WPN=AG('--wp','ball'),STILL=process.argv.includes('--still');
-let WPK='ball';
+let WPK='ball';const SKN={},OFFS=[];
 AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
   const c={};W.sum.forEach(s=>c[s.k]=(c[s.k]||0)+s.n*SD.MK[s.k].c);const w={peng:20,squ:22,beav:20,deer:8,racc:10,wal:10,ott:0,alp:5};
@@ -16,7 +16,7 @@ function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.
 function walk(S){const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
 function run(seed){
-  const S=SD.newRun(seed,{an:'fox',wp:WPK});let n=0,log=[];
+  const S=SD.newRun(seed,{an:'fox',wp:WPK,own:Object.keys(SD.WP)});let n=0,log=[];
   while(S.ph!=='over'&&S.w<31){
     if(S.ph==='place'){
       const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
@@ -29,11 +29,12 @@ function run(seed){
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
     }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);SD.step(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
-    else if(S.ph==='plan'){if(LV>0)S.off.U.length&&0;SD.act(S,{t:'goOff'});S._t0=S.off.left;}
+    else if(S.ph==='plan'){if(LV>0)S.off.U.length&&0;if(LV>0&&!process.argv.includes('--straight')){const O=S.off,ob=O.B.filter(b=>SD.BK[b.k].obj).map(b=>b.id);for(let n=ob.length;n>0;n--){const p=ob.slice(0,n);if(SD.route(O,p).length<=14&&[0,1].every(g=>SD.act(S,{t:'pin',g,p})))break;}}SD.act(S,{t:'goOff'});if(S.ph!=='off')throw 'goOff';}
     else if(S.ph==='off'){
       if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];
-        if(near&&near.d<9){const f=L.sort((a,b)=>Math.hypot(a.x-near.b.x,a.z-near.b.z)-Math.hypot(b.x-near.b.x,b.z-near.b.z))[0];if(L.some(u=>u.hp<u.mh*.6))SD.act(S,{t:'skill',i:0,x:f.x,z:f.z});SD.act(S,{t:'skill',i:1,x:f.x,z:f.z+1.5});SD.act(S,{t:'skill',i:2,x:near.b.x,z:near.b.z});if(['spire','cata','bolt'].includes(near.b.k))SD.act(S,{t:'skill',i:3,x:near.b.x,z:near.b.z});}}}
-      const w0=S.w,al=S.off.U.filter(u=>u.hp>0).length,lf=S.off.left;SD.step(S);if(S.ph!=='off')log.push('  off '+(200-lf).toFixed(0)+'s 남은 '+al+(S.ph==='over'?' 패배 건물 '+S.off.B.filter(b=>b.hp>0).map(b=>b.k):' +'+S.last.earn));
+        if(near&&near.d<9){const f=L.sort((a,b)=>Math.hypot(a.x-near.b.x,a.z-near.b.z)-Math.hypot(b.x-near.b.x,b.z-near.b.z))[0];const use=(k,x,z)=>{if(ONLY!=null&&ONLY!==k)return;const i=SD.SK.findIndex(q=>q.k===k);if(SD.act(S,{t:'skill',i,x,z}))SKN[k]=(SKN[k]||0)+1;};
+          if(ONLY!=='none'){if(L.some(u=>u.hp<u.mh*.6))use('guard',f.x,f.z);use('crack',near.b.x,near.b.z);if(['spire','cata','bolt','bell'].includes(near.b.k))use('sleep',near.b.x,near.b.z);use('rage',f.x,f.z+1.5);}}}}
+      const w0=S.w,al=S.off.U.filter(u=>u.hp>0).length,lf=S.off.left;SD.step(S);if(S.ph!=='off')OFFS.push([w0,200-lf,S.ph==='over'?0:1]);if(S.ph!=='off')log.push('  off '+(200-lf).toFixed(0)+'s 남은 '+al+(S.ph==='over'?' 패배 건물 '+S.off.B.filter(b=>b.hp>0).map(b=>b.k):' +'+S.last.earn));
       if(Math.random()<.002){const j=SD.pack(S),k=SD.unpack(j);if(!k)throw 'pack';}
     }
     const e=SD.take();
@@ -42,5 +43,8 @@ function run(seed){
   if(VERB)console.log(log.join('\n'));
   return {w:SD.cleared(S),why:S.why,play:S.play};
 }
+const ONLY=AG('--sk',null);
 for(const w of WPN==='all'?Object.keys(SD.WP):[WPN]){WPK=w;const r=[],why={};for(let i=0;i<N;i++){const q=run(S0+i*37);r.push(q.w);why[q.why]=(why[q.why]||0)+1;if(VERB)console.log('=> ',q);}
 r.sort((a,b)=>a-b);console.log(w,'수준',LV,'깬 웨이브: 최소',r[0],'가운데',r[r.length>>1],'최대',r[r.length-1],JSON.stringify(why),r.join(' '));}
+
+const av=(L,f)=>(L.reduce((a,b)=>a+f(b),0)/Math.max(1,L.length));console.log('공격',OFFS.length,'이긴 비율',av(OFFS,q=>q[2]).toFixed(2),'평균 시간',av(OFFS,q=>q[1]).toFixed(0),'가장 긴',Math.max(...OFFS.map(q=>q[1])).toFixed(0),'기술',JSON.stringify(SKN));

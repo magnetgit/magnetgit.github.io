@@ -4,7 +4,7 @@ const ok=(n,v)=>{console.log((v?'  좋음 ':'** 문제 ')+n);if(!v)bad++;};
 (async()=>{const {s,port}=await H.serve();const {b,c}=await H.open({vp:touch?{width:390,height:844}:{width:1280,height:720},touch});
 const U=`http://localhost:${port}/${H.PV}/snowdef/?net=bc&nodb&debug&soft3d&nohow&t=61d58755bacb3758&cid=`;
 const err=[];const p=await H.page(c,U+'aa',m=>{err.push(m);console.log(m);});
-const ready=async q=>q.waitForFunction(()=>document.getElementById('load').classList.contains('off'),null,{timeout:40000});await ready(p);
+const ready=async q=>q.waitForFunction(()=>window.G3LOAD&&!G3LOAD.busy(),null,{timeout:40000});await ready(p);
 await p.evaluate(()=>{SV.pauseDraw=true;setInterval(()=>SV.draw(.05),50);const m=document.querySelector('#g3how');if(m)m.hidden=true;});
 const cdp=touch?await c.newCDPSession(p):null;
 const T=async(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
@@ -31,7 +31,13 @@ S=await st();ok('시점 이동이 타워를 건드리지 않음',S.T.length===1)
 if(touch){await p.click('#iBtn');await p.waitForTimeout(250);}
 await p.click('#intel .mb');await p.waitForTimeout(250);ok('적 정보 펼침',await p.locator('.mbd').isVisible());await p.click('#intel [data-t=camp]');await p.waitForTimeout(250);ok('공격할 성채 보기',await p.locator('#intel .mb').count()>=1);if(touch)await p.click('#iBtn');
 await p.click('#tray [data-a=forge]');await p.click('.fl[data-k=peng]');await p.click('#forge [data-a=up]');S=await st();ok('강화',S.up.peng.l===1&&S.money===280);
-await p.evaluate(()=>{__sd.S().money=2000;__sd.forge('peng');});for(let i=0;i<2;i++)await p.click('#forge [data-a=up]');await p.click('#forge [data-v=b]');await p.click('#ask [data-y="0"]');S=await st();ok('갈래 확인에서 그만두면 안 바뀜',!S.up.peng.v);
+// 되돌리기: 강화 하나, 돌려놓기 하나씩 물리면 돈과 타워가 그대로
+await p.click('#forge [data-a=close]');await p.click('#undo');S=await st();ok('되돌리기: 강화 취소와 전액 환불',(S.up.peng||{l:0}).l===0&&S.money===360);await p.click('#undo');S=await st();ok('되돌리기: 돌려놓은 타워가 다시 섬',S.T.length===2&&S.money===260);
+a=await spot(5);await p.keyboard.press('Escape');await tap(a.x,a.y-14);await p.waitForTimeout(300);await p.click('#info [data-a=sell]');
+// 주인공 무기 사기
+await p.evaluate(()=>{__sd.S().sh=70;__sd.forge('hero');});ok('못 사는 무기는 단추가 눌리지 않음',await p.locator('#forge [data-b=staff]').isDisabled());await p.click('#forge [data-b=glaive]');S=await st();ok('눈꽃으로 무기 사기',S.own.includes('glaive')&&S.sh===10);await p.click('#forge [data-a=close]');await p.click('#undo');S=await st();ok('되돌리기: 무기 값 환불',!S.own.includes('glaive')&&S.sh===70);
+await p.evaluate(()=>__sd.forge('hero'));await p.click('#forge [data-b=glaive]');
+await p.evaluate(()=>{__sd.S().money=2000;__sd.forge('peng');});await p.click('#forge [data-a=up]');for(let i=0;i<2;i++)await p.click('#forge [data-a=up]');await p.click('#forge [data-v=b]');await p.click('#ask [data-y="0"]');S=await st();ok('갈래 확인에서 그만두면 안 바뀜',!S.up.peng.v);
 await p.click('#forge [data-v=b]');await p.click('#ask [data-y="1"]');S=await st();ok('갈래 고르기',S.up.peng.v==='b');ok('고른 뒤 다시 고르는 단추 없음',await p.locator('#forge [data-v]').count()===0);await p.click('#forge [data-a=close]');
 // 관전
 const q=await H.page(c,U+'bb',m=>{err.push(m);console.log('관전',m);});await ready(q);await q.waitForSelector('[data-code]',{timeout:9000}).catch(()=>{});ok('방 목록에 보임',await q.locator('#rooms [data-code]').count()===1);
@@ -39,7 +45,7 @@ await q.click('#rooms [data-code]');await q.waitForFunction(()=>__sd.S()&&__sd.S
 ok('관전 화면에 같은 판',await q.evaluate(()=>__sd.S().T.length===1&&__sd.S().up.peng.v==='b'&&document.getElementById('tray').hidden));
 await p.bringToFront();
 // 시작
-await p.click('#tray .go');await p.click('#ask [data-y="1"]');await p.waitForTimeout(1500);S=await st();ok('배치 완료 뒤 방어 시작',S.ph==='def');
+await p.click('#tray .go');await p.click('#ask [data-y="1"]');await p.waitForTimeout(1500);S=await st();ok('배치 완료 뒤 방어 시작',S.ph==='def');ok('전투가 시작되면 되돌리기 없음',!(await p.locator('#undo').isVisible()));ok('없는 무기는 단추가 없음',await p.locator('.wp[data-w=staff]').count()===0);
 await p.click('.wp[data-w=glaive]');const g=await p.evaluate(()=>{const r=SV.proj(3,0,2);return {x:r.x,y:r.y}});await tap(g.x,g.y);await p.waitForTimeout(700);S=await st();ok('무기 바꾸기와 주인공 이동',S.h.wp==='glaive'&&Math.hypot(S.h.tx-3,S.h.tz-2)<.6&&S.h.x>.3);
 await p.click('#bSpd');await p.click('#bPause');const t0=(await st()).t;await p.waitForTimeout(500);ok('잠시 멈춤',(await st()).t===t0&&await p.locator('#stopv').isVisible());await p.click('#stopv');await p.waitForTimeout(400);ok('이어서',(await st()).t>t0);
 ok('관전도 전투로 넘어감',await q.evaluate(()=>__sd.S().ph==='def'));
@@ -49,10 +55,17 @@ const before=await st();await p.click('#bQuit');await p.click('#ask [data-y="1"]
 await p.waitForTimeout(300);await p.reload();await ready(p);await p.evaluate(()=>{SV.pauseDraw=true;setInterval(()=>SV.draw(.05),50);});await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);S=await st();ok('새로고침 뒤 전투 중이던 판 이어짐',S.ph==='def'&&S.t>=before.t-.01&&S.up.peng.v==='b');
 // 공격까지
 await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<4e4){S.M.forEach(m=>m.hp=Math.min(m.hp,1));S.gate=420;SD.step(S);}SD.take();});await p.waitForTimeout(3600);S=await st();ok('방어 성공 뒤 공격 준비',S.ph==='plan'&&await p.locator('#plan').isVisible());
-await p.click('#plan [data-a=redo]');await p.waitForTimeout(250);ok('길이 안 이어지면 시작 못 함',await p.locator('#plan .go').isDisabled());
-const nd=await p.evaluate(()=>{const o=__sd.S().off,n=o.N[10],r=SV.proj(n.x,0,n.z);return {x:r.x,y:r.y}});await tap(nd.x,nd.y);await p.waitForTimeout(300);S=await st();ok('갈림길 눌러 길 잇기',S.off.path[0].slice(-1)[0]===10);
+const nodeAt=i=>p.evaluate(i=>{const o=__sd.S().off,n=o.N[i],r=SV.proj(n.x,0,n.z);return {x:r.x,y:r.y}},i),pins=async()=>(await st()).off.pin[0];
+const joined=async()=>p.evaluate(()=>{const o=__sd.S().off,q=o.path[0];return q[0]===0&&q[q.length-1]===o.N.length-1;});
+ok('찍지 않아도 성채까지 길이 있음',await joined()&&!(await p.locator('#plan .go').isDisabled()));
+if(!touch){const m=await p.evaluate(()=>{const o=__sd.S().off,P=document.querySelector('#plan').getBoundingClientRect();return o.N.filter(n=>{const r=SV.proj(n.x,0,n.z);return r.x<8||r.x>innerWidth-8||r.y<70||r.y>innerHeight-4&&n.z<16||(r.x>P.left&&r.x<P.right&&r.y>P.top&&r.y<P.bottom);}).length;});ok('갈림길이 판에 가리지 않음',m===0);}
+for(const i of [7,12,9]){const n=await nodeAt(i);await tap(n.x,n.y);await p.waitForTimeout(260);}ok('갈림길을 차례로 찍기',JSON.stringify(await pins())==='[7,12,9]'&&await joined());
+await p.click('#plan [data-p="2"]');await p.click('#plan [data-m="-1"]');ok('순서 앞으로',JSON.stringify(await pins())==='[7,9,12]'&&await joined());
+{const n=await nodeAt(9);await tap(n.x,n.y);await p.waitForTimeout(260);}ok('다시 누르면 빠짐',JSON.stringify(await pins())==='[7,12]'&&await joined());
+const obj=await p.evaluate(()=>{const o=__sd.S().off,b=o.B.find(b=>SD.BK[b.k].obj);if(!b)return null;const r=SV.proj(b.x,.8,b.z);return {x:r.x,y:r.y,id:b.id};});if(obj){await tap(obj.x,obj.y);await p.waitForTimeout(260);ok('목표물 찍기',(await pins()).length===3&&await joined());}
 await p.click('#plan .go');await p.waitForTimeout(1900);S=await st();ok('공격 시작',S.ph==='off');
-await p.click('.sk[data-s="1"]');await tap(touch?195:640,touch?500:420);await p.waitForTimeout(250);S=await st();ok('기술 쓰기',S.off.sk[1]>10);
+ok('첫 웨이브에는 기술 하나만 열림',await p.evaluate(()=>[0,1,2,3].filter(i=>SD.skNo(__sd.S(),i)!=='lock').length===1));
+const mp0=(await st()).off.mp;await p.click('.sk[data-s="0"]');await tap(touch?195:640,touch?500:420);await p.waitForTimeout(250);S=await st();ok('기술 쓰기: 온기와 횟수가 줄어듦',S.off.us[0]===1&&S.off.mp<mp0-20);
 await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=.01);S.off.left=.05;});await p.waitForTimeout(3600);ok('지면 결과 화면',await p.locator('#end').isVisible());ok('지면 저장이 지워짐',await p.evaluate(()=>!localStorage.getItem('sd-run')));
 await p.click('#end [data-a=again]');await p.waitForTimeout(700);S=await st();ok('다시 시작하면 1웨이브, 강화 초기화',S.w===1&&S.ph==='place'&&!S.up.peng);
 ok('콘솔 오류 없음',!err.filter(x=>!/WebGL|ws|supabase/i.test(x)).length);

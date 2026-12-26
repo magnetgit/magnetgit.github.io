@@ -67,29 +67,43 @@ var MK={
 var ORDER=["imp","hare","owl","golem","ram","spirit","gnome","yeti"];
 /* ───── 상대 건물 표. r 칸 ───── */
 var BK={
- spire:{n:"고드름 첨탑",hp:260,r:6,iv:2.4,d:34,ht:.5,h:4.2,rad:1,job:"멀리서 하나를 세게 저격해요",ans:"얼음 방패를 앞세우거나 저격수·박격포로"},
+ spire:{n:"고드름 첨탑",hp:260,r:6,iv:2.4,d:34,ht:.5,h:4.2,rad:1,air:1,job:"멀리서 하나를 세게 저격해요",ans:"얼음 방패를 앞세우거나 저격수·박격포로"},
  cata:{n:"눈사태 투석대",hp:320,r:6,min:2,iv:3.6,d:24,ao:1.6,ht:.58,h:3,rad:1.3,job:"느린 광역 포격. 가까운 곳은 못 쏴요",ans:"바짝 붙어서 부숴요"},
- beacon:{n:"한기 등대",hp:260,r:3,iv:1,d:0,h:3.8,rad:1.2,sl:.4,rep:.018,job:"둘레를 느리게 하고 가까운 탑을 천천히 고쳐요",ans:"먼저 부숴야 해요"},
- bolt:{n:"서리 번개탑",hp:240,r:4,iv:1.7,d:15,chain:4,ht:.6,h:4,rad:1,job:"여럿에게 튀는 번개",ans:"뭉치지 않게 조를 나눠요"},
+ beacon:{n:"한기 등대",hp:260,r:3,iv:1,d:0,h:3.8,rad:1.2,air:1,sl:.4,rep:.018,job:"둘레를 느리게 하고 가까운 탑을 천천히 고쳐요",ans:"먼저 부숴야 해요"},
+ bolt:{n:"서리 번개탑",hp:240,r:4,iv:1.7,d:15,chain:4,ht:.6,h:4,rad:1,air:1,job:"여럿에게 튀는 번개",ans:"뭉치지 않게 조를 나눠요"},
  nest:{n:"수정 둥지",hp:300,r:0,iv:7,d:0,h:2.8,rad:1.4,job:"지상 수비병과 나는 수비병을 계속 내보내요",ans:"먼저 부숴야 해요"},
+ bell:{n:"돌풍 종",hp:280,r:2.4,iv:4.2,d:12,push:3.6,ht:.45,h:3.6,rad:1.1,air:1,job:"가까이 온 우리 편을 한꺼번에 밀어내요",ans:"펭귄이나 비버로 멀리서 부숴요"},
  wall:{n:"빙벽 관문",hp:420,r:0,iv:0,d:0,h:3,rad:1.2,ar:4,job:"길을 막는 단단한 벽",ans:"순록이 녹이고 슬랩샷이 부숴요"},
- citadel:{n:"얼음 성채",hp:900,r:0,iv:0,d:0,h:9,rad:3.4,ar:2,job:"마지막 목표",ans:"비버가 건물에 강해요"}
+ citadel:{n:"얼음 성채",hp:900,r:0,iv:0,d:0,h:9,rad:3.4,ar:2,job:"마지막 목표",ans:"비버가 건물에 강해요"},
+ /* 목표물(obj): 안 부숴도 이기지만 부수면 얻는 것이 있음. 공격하지 않음 */
+ store:{n:"보급 창고",obj:1,hp:150,r:0,iv:0,d:0,h:2,rad:1.2,job:"부수면 돈을 더 받아요",ans:"길에 넣으면 지나가며 부숴요"},
+ cage:{n:"포로 우리",obj:1,hp:170,r:0,iv:0,d:0,h:2.4,rad:1.2,job:"부수면 쓰러진 우리 편 하나가 다시 일어나고 모두 조금 회복해요",ans:"싸움이 거세지기 전후에 들르면 좋아요"},
+ altar:{n:"서리 제단",obj:1,hp:200,r:0,iv:0,d:0,h:2.8,rad:1.2,boost:.3,job:"서 있는 동안 상대 탑의 공격이 30% 세져요",ans:"먼저 부수면 남은 싸움이 쉬워져요"},
+ keg:{n:"얼음 화약고",obj:1,hp:130,r:0,iv:0,d:0,h:2,rad:1.1,ao:4,bl:.5,job:"부수면 크게 터져 둘레 4칸의 상대 건물이 체력 절반을 잃어요",ans:"옆에 탑이 많을 때 먼저 터뜨려요"}
 };
+var OBJ=["store","cage","altar","keg"];
 /* ───── 주인공 무기 ───── */
 var WP={
  ball:{n:"룬 눈구슬",r:4.5,iv:1.3,d:22,air:1,gnd:1,ht:.74,job:"하나를 맞히는 기본 투척"},
- sling:{n:"서리 새총",r:7,iv:.95,d:11,air:1,gnd:1,ht:.4,job:"멀리 있는 하나를 세게"},
- glaive:{n:"제설 글레이브",r:2.2,iv:1.15,d:14,push:.25,air:1,airx:.6,gnd:1,arc:1,ht:.45,job:"가까운 여럿을 쓸며 살짝 밀어내요 (나는 몹은 피해 60%)"},
- blaster:{n:"눈보라 블래스터",r:4.5,iv:1.25,d:11,ao:1,air:1,airx:.6,gnd:1,ht:.3,job:"느리지만 터지는 큰 눈덩이 (나는 몹은 피해 60%)"},
- staff:{n:"빙정 지팡이",r:5,iv:1.4,d:6,ao:1.4,sl:.3,sd:2.5,air:1,airx:.6,gnd:1,ht:.5,job:"바닥을 얼려 느리게 (나는 몹은 피해 60%)"}
+ sling:{c:40,n:"서리 새총",r:7,iv:.95,d:11,air:1,gnd:1,ht:.4,job:"멀리 있는 하나를 세게"},
+ glaive:{c:60,n:"제설 글레이브",r:2.2,iv:1.15,d:14,push:.25,air:1,airx:.6,gnd:1,arc:1,ht:.45,job:"가까운 여럿을 쓸며 살짝 밀어내요 (나는 몹은 피해 60%)"},
+ blaster:{c:80,n:"눈보라 블래스터",r:4.5,iv:1.25,d:11,ao:1,air:1,airx:.6,gnd:1,ht:.3,job:"느리지만 터지는 큰 눈덩이 (나는 몹은 피해 60%)"},
+ staff:{c:100,n:"빙정 지팡이",r:5,iv:1.4,d:6,ao:1.4,sl:.3,sd:2.5,air:1,airx:.6,gnd:1,ht:.5,job:"바닥을 얼려 느리게 (나는 몹은 피해 60%)"}
 };
-/* ───── 오펜스 지원 기술 ───── */
+/* 눈꽃: 주인공 무기를 사는 재화. 막아 내면 8+웨이브, 이기면 12+웨이브, 목표물마다 4, 설인 대장마다 5.
+   KEEP: 판이 끝나도 눈꽃과 산 무기가 남음(이 기기). false 로 바꾸면 판마다 새로 모음 */
+var KEEP=true,SHD={def:8,off:12,obj:4,boss:5};
+function shard(S,n){S.sh+=n;S.esh=(S.esh||0)+n;}
+/* ───── 오펜스 지원 기술: 온기(mp)를 함께 씀. c 드는 온기, u 한 전투 횟수, w 열리는 웨이브 ───── */
+var MP={max:100,start:60,rg:1.5,bld:12,obj:20,gap:.35};
 var SK=[
- {k:"guard",n:"보온막",cd:24,r:2.2,dur:3.5,job:"이 자리의 우리 편은 3.5초 동안 다치지 않아요"},
- {k:"rage",n:"화롯불 함성",cd:18,r:2.4,dur:6,job:"이 자리의 우리 편은 6초 동안 공격이 1.6배"},
- {k:"crack",n:"금 가는 서리",cd:18,r:2.4,dur:7,job:"이 자리의 상대 건물은 7초 동안 피해를 1.5배 받아요"},
- {k:"sleep",n:"눈 덮기",cd:22,r:1.8,dur:5,job:"이 자리의 상대 탑이 5초 동안 멈춰요"}
+ {k:"guard",n:"보온막",w:1,c:35,u:3,r:2.2,dur:3.5,job:"이 자리의 우리 편은 3.5초 동안 다치지 않아요"},
+ {k:"crack",n:"금 가는 서리",w:3,c:30,u:3,r:2.4,dur:7,job:"이 자리의 상대 건물은 7초 동안 피해를 1.5배 받아요"},
+ {k:"sleep",n:"눈 덮기",w:5,c:40,u:2,r:1.8,dur:5,job:"이 자리의 상대 탑이 5초 동안 멈춰요"},
+ {k:"rage",n:"화롯불 함성",w:7,c:45,u:2,r:2.4,dur:6,job:"이 자리의 우리 편은 6초 동안 공격이 1.6배"}
 ];
+/* 쓸 수 없는 까닭: lock 아직 안 열림 / use 다 씀 / mp 온기 모자람 / gap 방금 씀 */
+function skNo(S,i){var K=SK[i],O=S.off;return !K||!O?"lock":S.w<K.w?"lock":O.us[i]>=K.u?"use":O.mp<K.c?"mp":O.gp>0?"gap":"";}
 
 /* ───── 디펜스 맵 "눈고개". 성문 (0,9), 기지 (0,15.5) ───── */
 var GATE={x:0,z:9},BASE={x:0,z:15.5},GATEHP=420,BASEHP=300;
@@ -138,7 +152,9 @@ function byId(L,id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];retur
 /* ───── 새 판 ───── */
 function newRun(seed,hero){
   var S={v:1,seed:seed|0,r:seed|0,w:1,money:460,ph:"place",up:{},gate:GATEHP,base:BASEHP,T:[],M:[],P:[],Z:[],Q:[],t:0,nid:1,
-    h:{an:hero&&hero.an||"fox",wp:hero&&hero.wp||"ball",x:0,z:4,tx:0,tz:4,cd:0,f:Math.PI},st:{kill:0,built:0,spent:0,best:0},off:null,play:0};
+    h:{an:hero&&hero.an||"fox",wp:hero&&hero.wp||"ball",x:0,z:4,tx:0,tz:4,cd:0,f:Math.PI},st:{kill:0,built:0,spent:0,best:0},off:null,play:0,
+    sh:hero&&hero.sh||0,own:hero&&hero.own?hero.own.slice():["ball"],hist:[]};
+  if(S.own.indexOf(S.h.wp)<0)S.h.wp="ball";
   prepWave(S);return S;
 }
 /* 웨이브 구성: 새 몹은 웨이브마다 하나씩, 여덟째부터 대장. 같은 판(seed)이면 늘 같음 */
@@ -166,87 +182,139 @@ function waveOf(seed,w){
   return {Q:Q,sum:sum,hm:hm,dm:1+.05*(w-1),rn:rn};
 }
 function prepWave(S){
-  S.ph="place";S.T=[];S.M=[];S.P=[];S.Z=[];S.off=null;S.t=0;S.gate=GATEHP;S.hist=null;
+  S.ph="place";S.T=[];S.M=[];S.P=[];S.Z=[];S.off=null;S.t=0;S.gate=GATEHP;S.hist=[];
   S.h.x=S.h.tx=0;S.h.z=S.h.tz=4;S.h.cd=0;
 }
-/* 상대 진영: 갈림길 표와 건물. 판 번호와 웨이브로 정해짐 */
+/* 상대 진영: 그물 모양 갈림길(가로 3 × 세로 5, 휴대폰 세로 화면에 맞춘 좁고 긴 꼴)과 건물. 판 번호와 웨이브로 정해짐. 0 = 출발, 마지막 = 성채 앞 */
 function campOf(seed,w){
-  var R=rng(seed*17+w*104729),N=[{x:0,z:17}],Ed=[],i,j,cx=[-12,0,12],rz=[9,-1,-11],B=[];
-  for(i=0;i<3;i++)for(j=0;j<3;j++)N.push({x:cx[j]+(rnd(R)-.5)*3,z:rz[i]+(rnd(R)-.5)*2.4});
-  N.push({x:0,z:-19,end:1});
+  var R=rng(seed*17+w*104729),N=[{x:0,z:17}],Ed=[],i,j,cx=[-9.8,0,9.8],rz=[11.2,5,-1.2,-7.4,-13.6],B=[];
+  for(i=0;i<5;i++)for(j=0;j<3;j++)N.push({x:cx[j]+(rnd(R)-.5)*2.4,z:rz[i]+(rnd(R)-.5)*1.1});
+  var end=N.length;N.push({x:0,z:-19,end:1});
   function id(r,c){return 1+r*3+c;}
-  for(j=0;j<3;j++){Ed.push([0,id(0,j)]);Ed.push([id(2,j),10]);for(i=0;i<2;i++)Ed.push([id(i,j),id(i+1,j)]);}
-  for(i=0;i<3;i++){var drop=i===0?-1:Math.floor(rnd(R)*3);for(j=0;j<2;j++)if(j!==drop)Ed.push([id(i,j),id(i,j+1)]);}
-  function free(x,z,m){for(var q=0;q<B.length;q++)if(Math.hypot(B[q].x-x,B[q].z-z)<m)return false;return Math.abs(x)<17&&z<11&&z>-22&&Math.hypot(x,z+25)>7;}
+  function deg(n){return Ed.filter(function(e){return e[0]===n||e[1]===n;}).length;}
+  Ed.push([0,id(0,0)],[0,id(0,1)],[0,id(0,2)],[id(4,0),end],[id(4,1),end],[id(4,2),end]);
+  for(i=0;i<5;i++)for(j=0;j<3;j++){if(j<2)Ed.push([id(i,j),id(i,j+1)]);if(i<4)Ed.push([id(i,j),id(i+1,j)]);}
+  /* 길 몇 개를 빼서 판마다 다르게: 막다른 곳이 없고 모든 갈림길이 이어져 있을 때만 */
+  var cut=3+Math.floor(rnd(R)*3);
+  for(var g=0;g<40&&cut>0;g++){var k=6+Math.floor(rnd(R)*(Ed.length-6)),e0=Ed[k];if(deg(e0[0])<3||deg(e0[1])<3)continue;Ed.splice(k,1);
+    if(reach({N:N,E:Ed})===N.length)cut--;else Ed.splice(k,0,e0);}
+  function free(x,z,m){for(var q=0;q<B.length;q++)if(Math.hypot(B[q].x-x,B[q].z-z)<m)return false;return Math.abs(x)<14.5&&z<13&&z>-20&&Math.hypot(x,z+25)>7.5;}
+  function road(x,z,q){var m=1e9;Ed.forEach(function(e){if(e!==q)m=Math.min(m,segD(N[e[0]],N[e[1]],x,z));});return m;}
   var hm=.62+.1*(w-1)+.011*(w-1)*(w-1);
   B.push({k:"citadel",x:0,z:-25});
-  var kinds=["spire"],n=Math.min(12,1+Math.floor(w*.8)),order=["spire","bolt","nest","wall","cata","beacon"];
-  if(w<=6&&w>1)kinds=[order[w-1]];else if(w>6)kinds=["nest","beacon"];
-  while(kinds.length<n)kinds.push(order[Math.floor(rnd(R)*Math.min(w,6))]);
-  var nn=0;kinds=kinds.filter(function(k){if(k==="nest"||k==="beacon"){nn++;return nn<=1+Math.floor(w/3);}return true;});
-  kinds.forEach(function(k){
-    for(var t=0;t<60;t++){var e=Ed[Math.floor(rnd(R)*Ed.length)],a=N[e[0]],b=N[e[1]],f=.3+rnd(R)*.4,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,ang=Math.atan2(b.x-a.x,b.z-a.z);
-      if(k==="wall"){if(e[0]===0||e[1]===10||Math.abs(a.z-b.z)<5||!free(x,z,4.5))continue;B.push({k:k,x:x,z:z,a:ang});return;}
-      var sd=(rnd(R)<.5?-1:1)*(2.6+rnd(R)*.9);x+=Math.cos(ang)*sd;z-=Math.sin(ang)*sd;
-      if(!free(x,z,4.2))continue;B.push({k:k,x:x,z:z,a:0});return;}
+  var kinds=["spire"],n=Math.min(12,1+Math.floor(w*.8)),order=["spire","bolt","nest","bell","wall","cata","beacon"];
+  if(w<=7&&w>1)kinds=[order[w-1]];else if(w>7)kinds=["nest","beacon"];
+  while(kinds.length<n)kinds.push(order[Math.floor(rnd(R)*Math.min(w,7))]);
+  var nn=0,nb=0;kinds=kinds.filter(function(k){if(k==="nest"||k==="beacon"){nn++;return nn<=1+Math.floor(w/3);}if(k==="bell")return ++nb<=1+Math.floor(w/5);return true;});
+  /* 목표물: 1웨이브 하나, 3부터 둘, 6부터 셋, 10부터 넷. 새 종류는 1·3·5·7웨이브에 처음 나옴 */
+  var no=w<3?1:w<6?2:w<10?3:4,op=OBJ.slice(0,Math.min(4,1+Math.floor((w-1)/2))),ob=[];
+  if(w===3||w===5||w===7)ob.push(op[op.length-1]);
+  while(ob.length<no){var ok_=op.filter(function(q){return ob.indexOf(q)<0;});if(!ok_.length)ok_=["store"];ob.push(ok_[Math.floor(rnd(R)*ok_.length)]);}
+  kinds.concat(ob).forEach(function(k){
+    for(var t=0;t<120;t++){var e=Ed[Math.floor(rnd(R)*Ed.length)],a=N[e[0]],b=N[e[1]],f=.3+rnd(R)*.4,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,ang=Math.atan2(b.x-a.x,b.z-a.z);
+      if(k==="wall"){if(e[0]===0||e[1]===end||Math.abs(a.z-b.z)<4.5||!free(x,z,4.2))continue;B.push({k:k,x:x,z:z,a:ang});return;}
+      var sd=(rnd(R)<.5?-1:1)*(2.6+rnd(R)*.7);x+=Math.cos(ang)*sd;z-=Math.sin(ang)*sd;
+      if(BK[k].obj&&Math.abs(x)<5&&t<60)continue;          /* 목표물은 되도록 곧은 길에서 벗어난 곳에 */
+      if(k==="keg"&&t<80&&!B.some(function(q){return must(q)&&q.k!=="citadel"&&Math.hypot(q.x-x,q.z-z)<7.5;}))continue;
+      if(!free(x,z,3.9)||road(x,z,e)<BK[k].rad+1.35)continue;B.push({k:k,x:x,z:z,a:0});return;}
   });
   B.forEach(function(b,i){b.id="b"+i;b.b=1;b.x=+b.x.toFixed(2);b.z=+b.z.toFixed(2);b.mh=b.hp=Math.round(BK[b.k].hp*hm);b.ar=BK[b.k].ar||0;b.cd=1.5+i*.23%1.5;b.a=+(b.a||0).toFixed(3);});
   N.forEach(function(q){q.x=+q.x.toFixed(2);q.z=+q.z.toFixed(2);});
   return {N:N,E:Ed,B:B,dm:.62+.07*(w-1),hm:hm};
 }
+function segD(a,c,x,z){var dx=c.x-a.x,dz=c.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(a.x+dx*t-x,a.z+dz*t-z);}
+function reach(o){var seen=[0],i=0;while(i<seen.length){var c=seen[i++];o.E.forEach(function(e){var q=e[0]===c?e[1]:e[1]===c?e[0]:-1;if(q>=0&&seen.indexOf(q)<0)seen.push(q);});}return seen.length;}
+/* ───── 찍은 곳을 차례로 지나는 길. 찍는 곳은 갈림길 번호이거나 건물 id(그 건물 앞을 지남) ───── */
+function short(o,a,b){                              /* a → b 가장 짧은 길(갈림길 번호 줄). 빙벽이 선 길은 돌아감 */
+  var D=[],P=[],Q=[],i,w=o.B.filter(function(q){return q.k==="wall"&&q.hp>0;});for(i=0;i<o.N.length;i++){D[i]=1e9;Q.push(i);}D[a]=0;
+  while(Q.length){Q.sort(function(x,y){return D[x]-D[y];});var c=Q.shift();if(c===b||D[c]>=1e9)break;
+    o.E.forEach(function(e){var q=e[0]===c?e[1]:e[1]===c?e[0]:-1;if(q<0||Q.indexOf(q)<0)return;var A=o.N[c],Z=o.N[q],l=D[c]+dist(A,Z)+(w.some(function(m){return segD(A,Z,m.x,m.z)<.6;})?14:0);if(l<D[q]-1e-6){D[q]=l;P[q]=c;}});}
+  if(D[b]>=1e9)return null;var r=[b];while(r[0]!==a)r.unshift(P[r[0]]);return {p:r,l:D[b]};
+}
+function edgeOf(o,b){var m=1e9,r=null;o.E.forEach(function(e){var d=segD(o.N[e[0]],o.N[e[1]],b.x,b.z);if(d<m){m=d;r=e;}});return r;}
+function route(o,pin){
+  var P=[0],last=o.N.length-1;function add(q){if(q)P=P.concat(q.p.slice(1));}
+  pin.forEach(function(q){var c=P[P.length-1];if(typeof q==="number"){add(short(o,c,q));return;}
+    var b=byId(o.B,q);if(!b)return;var e=edgeOf(o,b),n=P.length;if(n>1&&(P[n-2]===e[0]&&c===e[1]||P[n-2]===e[1]&&c===e[0]))return;
+    var A=short(o,c,e[0]),Z=short(o,c,e[1]);if(!A||!Z)return;if(A.l<=Z.l){add(A);P.push(e[1]);}else{add(Z);P.push(e[0]);}});
+  if(P[P.length-1]!==last)add(short(o,P[P.length-1],last));
+  return P;
+}
+function pinOk(o,q){if(typeof q==="number")return q>0&&q<o.N.length-1&&q%1===0;var b=byId(o.B,q);return !!b&&b.k!=="citadel";}
+function pinAt(o,q){var b=typeof q==="number"?o.N[q]:byId(o.B,q);return {x:b.x,z:b.z};}
+/* 갈 곳들: 땅은 길을 따라, 나는 우리 편(TK.fly, 앞으로 들어올 비행체)은 찍은 곳 사이를 곧게 */
+function way(O,u){return TK[u.k].fly?O.pin[u.g].map(function(q){return pinAt(O,q);}).concat([O.N[O.N.length-1]]):O.path[u.g].map(function(i){return O.N[i];});}
+function must(b){return !BK[b.k].obj;}               /* 이기려면 부숴야 하는 건물 */
 function linked(off,a,b){return off.E.some(function(e){return e[0]===a&&e[1]===b||e[0]===b&&e[1]===a;});}
 /* 길이 닿지 않는 건물(미리 보기) */
 function uncovered(off){
   var used=[0,1].filter(function(g){return off.U.some(function(u){return u.g===g;});}).map(function(g){return off.path[g];});if(!used.length)used=[off.path[0]];
-  return off.B.filter(function(b){return !used.some(function(p){for(var i=0;i<p.length-1;i++){var a=off.N[p[i]],c=off.N[p[i+1]],dx=c.x-a.x,dz=c.z-a.z,t=Math.max(0,Math.min(1,((b.x-a.x)*dx+(b.z-a.z)*dz)/(dx*dx+dz*dz)));if(Math.hypot(a.x+dx*t-b.x,a.z+dz*t-b.z)<ENG)return true;}return false;});}).map(function(b){return b.id;});
+  return off.B.filter(function(b){return !used.some(function(p){for(var i=0;i<p.length-1;i++){var a=off.N[p[i]],c=off.N[p[i+1]],dx=c.x-a.x,dz=c.z-a.z,t=Math.max(0,Math.min(1,((b.x-a.x)*dx+(b.z-a.z)*dz)/(dx*dx+dz*dz)));if(Math.hypot(a.x+dx*t-b.x,a.z+dz*t-b.z)<(must(b)?ENG:OBJR))return true;}return false;});}).map(function(b){return b.id;});
 }
-var ENG=8;                                         /* 길에서 이만큼 안에 있는 건물은 부수고 감 */
+var ENG=7,OBJR=4;                                        /* 길에서 이만큼 안에 있는 건물은 부수고 감. 목표물(OBJR)은 바로 옆을 지날 때만 */
 function pathDone(off,g){var p=off.path[g];return off.N[p[p.length-1]].end===1;}
 
 /* ───── 사람의 입력 ───── */
 function costOf(k){return TK[k].cost;}
+/* 되돌리기: 전투를 시작하기 전까지 한 일을 하나씩 무름. S.hist 는 [무엇, …되돌릴 값] 줄, 시작하면 비움 */
+function log(S,h){S.hist.push(h);if(S.hist.length>200)S.hist.shift();}
+function undo(S){
+  var h=S.hist.pop(),t;if(!h)return false;
+  switch(h[0]){
+   case "place":t=byId(S.T,h[1]);if(t){S.money+=t.paid;S.T.splice(S.T.indexOf(t),1);}break;
+   case "move":t=byId(S.T,h[1]);if(t){var q=seat(t.k,SPOT[h[2]]);t.sp=h[2];t.x=q.x;t.z=q.z;}break;
+   case "sell":S.T.splice(h[2],0,h[1]);S.money-=h[1].paid;break;
+   case "up":S.up[h[1]].l--;S.money+=h[2];break;
+   case "var":S.up[h[1]].v="";S.money+=h[2];break;
+   case "arm":S.own.splice(S.own.indexOf(h[1]),1);S.sh+=h[2];S.h.wp=h[3];break;
+  }
+  return h;
+}
 function act(S,a){
   var t,i,u,sp;
   switch(a.t){
    case "place":
     if(S.ph!=="place"||!TK[a.k]||!(sp=SPOT[a.sp])||!!TK[a.k].road!==!!sp.road||S.T.some(function(q){return q.sp===a.sp;})||S.money<costOf(a.k))return false;
-    S.money-=costOf(a.k);sp=seat(a.k,sp);S.T.push({id:"t"+S.nid++,k:a.k,sp:a.sp,x:sp.x,z:sp.z,paid:costOf(a.k),cd:.3,f:0,hp:1,mh:1});return true;
+    S.money-=costOf(a.k);sp=seat(a.k,sp);S.T.push({id:"t"+S.nid++,k:a.k,sp:a.sp,x:sp.x,z:sp.z,paid:costOf(a.k),cd:.3,f:0,hp:1,mh:1});log(S,["place","t"+(S.nid-1),a.k]);return true;
+   case "undo":return (S.ph==="place"||S.ph==="plan")&&undo(S);
    case "move":
     t=byId(S.T,a.id);sp=SPOT[a.sp];if(S.ph!=="place"||!t||!sp||!!TK[t.k].road!==!!sp.road||S.T.some(function(q){return q.sp===a.sp;}))return false;
-    sp=seat(t.k,sp);t.sp=a.sp;t.x=sp.x;t.z=sp.z;return true;
+    log(S,["move",t.id,t.sp,t.k]);sp=seat(t.k,sp);t.sp=a.sp;t.x=sp.x;t.z=sp.z;return true;
    case "sell":
-    t=byId(S.T,a.id);if(S.ph!=="place"||!t)return false;S.money+=t.paid;S.T.splice(S.T.indexOf(t),1);return true;
+    t=byId(S.T,a.id);if(S.ph!=="place"||!t)return false;S.money+=t.paid;i=S.T.indexOf(t);S.T.splice(i,1);log(S,["sell",t,i,t.k]);return true;
    case "go":
     if(S.ph!=="place"||!S.T.some(function(q){return !TK[q.k].dev;}))return false;
-    var W=waveOf(S.seed,S.w);S.Q=W.Q;S.hm=W.hm;S.dm=W.dm;S.ph="def";S.t=0;S.earn=0;S.st.built+=S.T.length;S.T.forEach(function(q){S.st.spent+=q.paid;fresh(S,q);});return true;
+    var W=waveOf(S.seed,S.w);S.Q=W.Q;S.hm=W.hm;S.dm=W.dm;S.ph="def";S.t=0;S.earn=0;S.esh=0;S.hist=[];S.st.built+=S.T.length;S.T.forEach(function(q){S.st.spent+=q.paid;fresh(S,q);});return true;
    case "up":
-    if(S.ph!=="place"&&S.ph!=="plan"||!TK[a.k]||TK[a.k].dev)return false;u=up(S,a.k);if(u.l>=3||S.money<UPC[u.l])return false;S.money-=UPC[u.l];u.l++;return true;
+    if(S.ph!=="place"&&S.ph!=="plan"||!TK[a.k]||TK[a.k].dev)return false;u=up(S,a.k);if(u.l>=3||S.money<UPC[u.l])return false;log(S,["up",a.k,UPC[u.l]]);S.money-=UPC[u.l];u.l++;return true;
    case "var":
-    if(S.ph!=="place"&&S.ph!=="plan"||!TK[a.k]||TK[a.k].dev||a.v!=="a"&&a.v!=="b")return false;u=up(S,a.k);if(u.l<3||u.v||S.money<VARC)return false;S.money-=VARC;u.v=a.v;return true;
+    if(S.ph!=="place"&&S.ph!=="plan"||!TK[a.k]||TK[a.k].dev||a.v!=="a"&&a.v!=="b")return false;u=up(S,a.k);if(u.l<3||u.v||S.money<VARC)return false;log(S,["var",a.k,VARC]);S.money-=VARC;u.v=a.v;return true;
+   case "arm":                                       /* 주인공 무기 사기: 사면 바로 듦 */
+    if(S.ph!=="place"&&S.ph!=="plan"||!WP[a.k]||S.own.indexOf(a.k)>=0||S.sh<WP[a.k].c)return false;
+    log(S,["arm",a.k,WP[a.k].c,S.h.wp]);S.sh-=WP[a.k].c;S.own.push(a.k);S.h.wp=a.k;return true;
    case "hero":
     if(S.ph!=="def"&&S.ph!=="off")return false;S.h.tx=Math.max(-20,Math.min(20,+a.x||0));S.h.tz=Math.max(-28,Math.min(18,+a.z||0));return true;
    case "wp":
-    if(!WP[a.k]||S.h.wp===a.k)return false;S.h.wp=a.k;S.h.cd=Math.max(S.h.cd,.6);S.h.at=0;return true;
-   case "path":
-    if(S.ph!=="plan"||!Array.isArray(a.p)||a.p[0]!==0||a.p.length>24||(a.g!==0&&a.g!==1))return false;
-    for(i=1;i<a.p.length;i++)if(!S.off.N[a.p[i]]||!linked(S.off,a.p[i-1],a.p[i]))return false;
-    S.off.path[a.g]=a.p.slice();return true;
+    if(!WP[a.k]||S.h.wp===a.k||S.own.indexOf(a.k)<0)return false;S.h.wp=a.k;S.h.cd=Math.max(S.h.cd,.6);S.h.at=0;return true;
+   case "pin":                                       /* 갈 곳 차례(통째로 바꿈). 사이 길은 저절로 이어짐 */
+    if(S.ph!=="plan"||!Array.isArray(a.p)||a.p.length>PINS||(a.g!==0&&a.g!==1)||!a.p.every(function(q,i){return pinOk(S.off,q)&&a.p.indexOf(q)===i;}))return false;
+    S.off.pin[a.g]=a.p.slice();S.off.path[a.g]=route(S.off,a.p);return true;
    case "grp":
     if(S.ph!=="plan"||!(u=byId(S.off.U,a.id)))return false;u.g=u.g?0:1;return true;
    case "goOff":
     if(S.ph!=="plan")return false;
     for(i=0;i<2;i++)if(S.off.U.some(function(q){return q.g===i;})&&!pathDone(S.off,i))return false;
-    S.ph="off";S.t=0;S.P=[];S.Z=[];S.off.sk=[0,0,0,0];S.off.left=OFFT;S.earn=0;
+    S.ph="off";S.t=0;S.P=[];S.Z=[];S.off.mp=MP.start;S.off.us=[0,0,0,0];S.off.gp=0;S.off.left=OFFT;S.earn=0;S.esh=0;S.hist=[];
     [0,1].forEach(function(g){var L=S.off.U.filter(function(q){return q.g===g;}).sort(function(p,q){return RK(p.k)-RK(q.k);}),n0=S.off.N[0];
-      L.forEach(function(q,j){var s=stat(S,q.k);q.x=n0.x+(g?3:-3)*(S.off.U.some(function(z){return z.g!==g;})?1:0)+(j%3-1)*1.3;q.z=n0.z+Math.floor(j/3)*1.4;q.hp=q.mh=s.hp;q.wi=1;q.f=Math.PI;fresh(S,q);});});
+      L.forEach(function(q,j){var s=stat(S,q.k);q.x=n0.x+(g?3:-3)*(S.off.U.some(function(z){return z.g!==g;})?1:0)+(j%3-1)*1.3;q.z=n0.z+Math.floor(j/3)*1.4;q.hp=q.mh=s.hp;q.wi=TK[q.k].fly?0:1;q.pb=0;q.f=Math.PI;fresh(S,q);});});
     S.h.x=S.h.tx=4;S.h.z=S.h.tz=18;return true;
    case "skill":
-    if(S.ph!=="off"||!SK[a.i]||S.off.sk[a.i]>0)return false;var K=SK[a.i];S.off.sk[a.i]=K.cd;
+    if(S.ph!=="off"||skNo(S,a.i))return false;var K=SK[a.i];S.off.mp-=K.c;S.off.us[a.i]++;S.off.gp=MP.gap;
     S.Z.push({k:K.k,x:+a.x,z:+a.z,r:K.r*C,t:K.dur,m:K.dur});E({e:"skill",k:K.k,x:+a.x,z:+a.z,r:K.r*C});return true;
   }
   return false;
 }
-var OFFT=200;
+var OFFT=200,PINS=10;
 function RK(k){return {wal:0,squ:1,deer:2,racc:3,peng:4,alp:5,ott:6,beav:7}[k];}
 function fresh(S,t){var s=stat(S,t.k);t.cd=.4+rnd(S)*.4;t.fx=0;t.foc="";t.pn=0;t.sh=4;t.dn=0;t.stn=0;if(S.ph!=="off"){t.hp=t.mh=s.hp;}}
 
@@ -267,12 +335,21 @@ function hurt(S,m,d,o){
 }
 function die(S,m){
   m.hp=0;
-  if(m.b){S.st.bld=(S.st.bld||0)+1;S.money+=bb(S,m);S.earn=(S.earn||0)+bb(S,m);E({e:"bdie",id:m.id,k:m.k,x:m.x,z:m.z});return;}
+  if(m.b){S.st.bld=(S.st.bld||0)+1;S.money+=bb(S,m);S.earn=(S.earn||0)+bb(S,m);if(S.off)S.off.mp=Math.min(MP.max,S.off.mp+(must(m)?MP.bld:MP.obj));E({e:"bdie",id:m.id,k:m.k,x:m.x,z:m.z});if(!must(m))prize(S,m);return;}
   if(m.guard){E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z});return;}
-  var b=MK[m.k].b;S.money+=b;S.earn=(S.earn||0)+b;S.st.kill++;if(m.k==="yeti")S.st.boss=(S.st.boss||0)+1;
+  var b=MK[m.k].b;S.money+=b;S.earn=(S.earn||0)+b;S.st.kill++;if(m.k==="yeti"){S.st.boss=(S.st.boss||0)+1;shard(S,SHD.boss);}
   E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:b});
 }
-function bb(S,m){return m.k==="citadel"?60:14+S.w;}
+function bb(S,m){return m.k==="citadel"?60:m.k==="store"?50+9*S.w:14+S.w;}
+/* 목표물을 부순 덕 */
+function prize(S,m){
+  var O=S.off,K=BK[m.k],o={e:"prize",k:m.k,x:m.x,z:m.z,n:bb(S,m)};shard(S,SHD.obj);
+  if(m.k==="cage"){var d=O.U.filter(function(u){return u.hp<=0;})[0],L=O.U.filter(function(u){return u.hp>0;}).sort(function(a,b){return dist(a,m)-dist(b,m);})[0];
+    O.U.forEach(function(u){if(u.hp>0)u.hp=Math.min(u.mh,u.hp+u.mh*.3);});
+    if(d&&L){d.hp=d.mh*.6;d.x=m.x;d.z=m.z+.5;d.g=L.g;d.wi=L.wi;d.pb=0;d.cd=.6;o.up=d.id;E({e:"urise",id:d.id});}}
+  if(m.k==="keg"){O.B.forEach(function(q){if(q.hp>0&&q!==m&&gap(m,q)<=K.ao*C)hurt(S,q,q.mh*(q.k==="citadel"?.12:K.bl),{pure:1});});E({e:"boom",x:m.x,z:m.z,r:K.ao*C*.75,k:"ecata"});}
+  E(o);
+}
 function slow(m,a,d){if(!a)return;if(!(m.st>0)||a>=m.sl){m.sl=a;m.st=Math.max(m.st||0,d);}}
 function pushBack(m,cells){if(m.b||MK[m.k].big===2)return;if(m.guard){m.kb=cells*C;return;}m.pu=(m.pu||0)+1;m.s=Math.max(0,m.s-cells*C*Math.pow(.86,m.pu-1));m.bk="";m.ph="walk";}
 /* gw·gb: 무엇에 끌려 내려왔나(n 그물, h 갈고리, s 작살)와 던진 타워. 보이는 데만 씀 */
@@ -444,25 +521,23 @@ function defStep(S){
   if(!S.Q.length&&!S.M.length)defWin(S);
 }
 function defWin(S){
-  var bonus=190+38*S.w;S.money+=bonus;S.earn+=bonus;if(S.gate>=GATEHP)S.st.cl=(S.st.cl||0)+1;E({e:"defwin",earn:S.earn,bonus:bonus});
-  S.last={earn:S.earn,bonus:bonus,gate:S.gate,base:S.base};
-  var c=campOf(S.seed,S.w);S.off={N:c.N,E:c.E,B:c.B,dm:c.dm,U:S.T.filter(function(t){return !TK[t.k].dev;}).map(function(t){return {id:"u"+t.id.slice(1),k:t.k,g:0,x:0,z:0,hp:1,mh:1};}),G:[],path:[autoPath(c),autoPath(c)],sk:[0,0,0,0],left:OFFT};
-  S.P=[];S.Z=[];S.T=[];S.M=[];S.ph="plan";S.t=0;
+  var bonus=190+38*S.w;S.money+=bonus;S.earn+=bonus;shard(S,SHD.def+S.w);if(S.gate>=GATEHP)S.st.cl=(S.st.cl||0)+1;E({e:"defwin",earn:S.earn,bonus:bonus});
+  S.last={earn:S.earn,bonus:bonus,gate:S.gate,base:S.base,sh:S.esh};
+  var c=campOf(S.seed,S.w);S.off={N:c.N,E:c.E,B:c.B,dm:c.dm,U:S.T.filter(function(t){return !TK[t.k].dev;}).map(function(t){return {id:"u"+t.id.slice(1),k:t.k,g:0,x:0,z:0,hp:1,mh:1};}),G:[],pin:[[],[]],path:[route(c,[]),route(c,[])],mp:MP.start,us:[0,0,0,0],gp:0,left:OFFT};
+  S.P=[];S.Z=[];S.T=[];S.M=[];S.ph="plan";S.t=0;S.hist=[];
 }
-/* 처음 놓아 두는 길: 건물이 가장 많이 걸리는 곧은 길 */
-function autoPath(c){var best=null,bn=-1;[[0,1,4,7,10],[0,2,5,8,10],[0,3,6,9,10]].forEach(function(p){for(var i=1;i<p.length;i++)if(!linked(c,p[i-1],p[i]))return;var n=c.B.length-uncovered({N:c.N,B:c.B,U:[{g:0}],path:[p,p]}).length;if(n>bn){bn=n;best=p;}});return best;}
 
 /* ───── 오펜스 ───── */
 function hitUnit(S,p){
   var O=S.off;
   function one(u,d){if(!u||u.hp<=0)return;for(var i=0;i<S.Z.length;i++)if(S.Z[i].k==="guard"&&dist(S.Z[i],u)<S.Z[i].r)return;
     if(u._s&&u._s.taunt)d*=.5;else if(u.k==="wal")d*=.75;u.hp-=d;E({e:"uhit",id:u.id});if(u.hp<=0){u.hp=0;E({e:"udown",id:u.id,k:u.k});}}
-  if(p.ao){E({e:"boom",x:p.x,z:p.z,r:p.ao,k:"ecata"});O.U.forEach(function(u){if(Math.hypot(u.x-p.x,u.z-p.z)<p.ao)one(u,p.d);});}
-  else one(byId(O.U,p.id),p.d);
+  if(p.ao){E({e:"boom",x:p.x,z:p.z,r:p.ao,k:"ecata"});O.U.forEach(function(u){if(!(p.gnd&&TK[u.k].fly)&&Math.hypot(u.x-p.x,u.z-p.z)<p.ao)one(u,p.d);});}
+  else{var u=byId(O.U,p.id);one(u,p.d);if(p.push&&u&&u.hp>0&&!S.Z.some(function(z){return z.k==="guard"&&dist(z,u)<z.r;})){var dx=u.x-p.fx,dz=u.z-p.fz,d=Math.hypot(dx,dz)||1;u.px=dx/d;u.pz=dz/d;u.pb=p.push*(u.k==="wal"?.5:1);}}
 }
 function offStep(S){
   var O=S.off,U=O.U,L,i;S.t+=DT;O.left-=DT;
-  for(i=0;i<4;i++)if(O.sk[i]>0)O.sk[i]=Math.max(0,O.sk[i]-DT);
+  O.mp=Math.min(MP.max,O.mp+MP.rg*DT);if(O.gp>0)O.gp-=DT;
   U.forEach(function(u){u._s=stat(S,u.k);});
   var live=U.filter(function(u){return u.hp>0;});
   if(!live.length||O.left<=0){over(S,"off");return;}
@@ -474,7 +549,7 @@ function offStep(S){
   live.forEach(function(u){O.B.forEach(function(b){if(b.hp<=0)return;var r=BK[b.k].rad+.45,dx=u.x-b.x,dz=u.z-b.z,d=Math.hypot(dx,dz)||.01;if(d<r){u.x=b.x+dx/d*r;u.z=b.z+dz/d*r;}});});
   heroStep(S,[]);pools(S);tick_P(S,L);if(S.ph!=="off")return;zones(S,L);
   O.G=O.G.filter(function(g){return g.hp>0;});
-  if(!O.B.some(function(b){return b.hp>0;}))offWin(S);
+  if(!O.B.some(function(b){return b.hp>0&&must(b);}))offWin(S);
 }
 function inZone(S,k,u){return S.Z.some(function(z){return z.k===k&&dist(z,u)<z.r;});}
 function unitStep(S,O,u,live,L){
@@ -482,20 +557,22 @@ function unitStep(S,O,u,live,L){
   u.ch=ch?1:0;if(ch)as*=.8;if(s.v==="b"&&u.k==="alp")live.forEach(function(q){if(dist(q,u)<s.R)q.hp=Math.min(q.mh,q.hp+q.mh*.012*DT*3);});
   var esc=s.ty==="aura"||s.ty==="hook"&&!s.reel||s.ty==="hook"||s.ty==="pulse",tgt=null,i,d,bd=1e9,mv=null;
   /* 가까운 건물이나 수비병이 있으면 사거리까지 다가가 싸우고, 없으면 정한 길로 */
-  if(!esc){L.forEach(function(m){if(!okT(s,m))return;d=gap(u,m);var sc=d+(m.k==="citadel"?5:0)+(m.k==="wall"?-1:0);if(d<Math.max(s.R,ENG)&&sc<bd){bd=sc;tgt=m;}});}
-  if(esc){var lead=null,lw=-1;live.forEach(function(q){if(q.g!==u.g||q._s.ty==="aura"||q._s.ty==="hook"||q._s.ty==="pulse")return;var w=q.wi*100-dist(q,O.N[Math.min(q.wi,O.path[q.g].length-1)]||q);if(w>lw){lw=w;lead=q;}});
+  if(!esc){L.forEach(function(m){if(!okT(s,m))return;d=gap(u,m);var sc=d+(m.k==="citadel"?5:0)+(m.k==="wall"?-1:0);if(d<(m.b&&!must(m)?OBJR:Math.max(s.R,ENG))&&sc<bd){bd=sc;tgt=m;}});}
+  if(esc){var lead=null,lw=-1;live.forEach(function(q){if(q.g!==u.g||q._s.ty==="aura"||q._s.ty==="hook"||q._s.ty==="pulse")return;var w=q.wi*100-dist(q,way(O,q)[Math.min(q.wi,way(O,q).length-1)]||q);if(w>lw){lw=w;lead=q;}});
     if(lead){d=dist(u,lead);if(d>2.4)mv={x:lead.x,z:lead.z};}else esc=false;}
   if(!esc&&!mv){
     if(tgt){d=gap(u,tgt);var want=s.ty==="melee"?.7:s.R*.9;if(d>want)mv={x:tgt.x,z:tgt.z};else if(s.MIN&&d<s.MIN)mv={x:2*u.x-tgt.x,z:2*u.z-tgt.z};}
-    else{var P=O.path[u.g];while(u.wi<P.length&&dist(u,O.N[P[u.wi]])<1.6)u.wi++;
-      if(u.wi<P.length)mv=O.N[P[u.wi]];
-      else{var nb=null;bd=1e9;O.B.forEach(function(b){if(b.hp>0&&(d=dist(u,b))<bd){bd=d;nb=b;}});if(nb&&bd>3.5)mv=nb;}}
+    else{var P=way(O,u);while(u.wi<P.length&&dist(u,P[u.wi])<1.6)u.wi++;
+      if(u.wi<P.length)mv=P[u.wi];
+      else{var nb=null;bd=1e9;O.B.forEach(function(b){if(b.hp>0&&must(b)&&(d=dist(u,b))<bd){bd=d;nb=b;}});if(nb&&bd>3.5)mv=nb;}}
   }
   u.mv=0;if(u.kt>0)u.kt-=DT;
-  if(mv){var dx=mv.x-u.x,dz=mv.z-u.z;d=Math.hypot(dx,dz)||1;var sp=(u.k==="wal"?2.3:2)*(ch?1-BK.beacon.sl:1)*(live.some(function(q){return q.k==="alp"&&(q.on>0||q._s.as)&&dist(q,u)<q._s.R;})?1.2:1);u.x+=dx/d*Math.min(d,sp*DT);u.z+=dz/d*Math.min(d,sp*DT);u.f=Math.atan2(dx,dz);u.mv=1;}
+  if(u.pb>0){var k=Math.min(u.pb,9*DT);u.pb-=k;u.x=Math.max(-21,Math.min(21,u.x+u.px*k));u.z=Math.min(20,u.z+u.pz*k);}   /* 돌풍 종에 밀리는 동안은 걷지 않음 */
+  else if(mv){var dx=mv.x-u.x,dz=mv.z-u.z;d=Math.hypot(dx,dz)||1;var sp=(u.k==="wal"?2.3:2)*(ch?1-BK.beacon.sl:1)*(live.some(function(q){return q.k==="alp"&&(q.on>0||q._s.as)&&dist(q,u)<q._s.R;})?1.2:1);u.x+=dx/d*Math.min(d,sp*DT);u.z+=dz/d*Math.min(d,sp*DT);u.f=Math.atan2(dx,dz);u.mv=1;}
   fire(S,u,s,L,as,inZone(S,"rage",u)?1.6:1);
 }
 function bldStep(S,O,live){
+  var bo=1;O.B.forEach(function(b){if(b.k==="altar"&&b.hp>0&&!(b.stn>0))bo=1+BK.altar.boost;});var DM=O.dm*bo;O.bo=bo>1?1:0;
   O.B.forEach(function(b){if(b.hp<=0)return;var K=BK[b.k];
     if(b.ast>0){b.ast-=DT;if(b.ast<=0)b.as=0;}
     if(inZoneB(S,"sleep",b))b.stn=Math.max(b.stn||0,.1);
@@ -504,28 +581,29 @@ function bldStep(S,O,live){
     if(b.k==="beacon"){if(b.cd<=0){b.cd=1;var no=live.some(function(u){return u.k==="alp"&&u._s.v==="b"&&dist(u,b)<u._s.R+4;});if(!no)O.B.forEach(function(q){if(q!==b&&q.hp>0&&q.hp<q.mh&&dist(q,b)<9)q.hp=Math.min(q.mh,q.hp+q.mh*K.rep);});}return;}
     if(b.k==="nest"){if(b.cd<=0){b.cd=K.iv;if(live.some(function(u){return dist(u,b)<17;})&&O.G.filter(function(g){return g.o===b.id;}).length<3){b.n=(b.n||0)+1;var k=b.n%2?"imp":"owl",M=MK[k],g={id:"g"+S.nid++,guard:1,k:k,o:b.id,x:b.x+1.6,z:b.z+1.6,hp:M.hp*O.dm,mh:M.hp*O.dm,ar:0,cd:.5,f:0};if(M.fly)g.fly=1;O.G.push(g);E({e:"nest",id:b.id});}}return;}
     if(b.cd>0)return;
-    var T=live.filter(function(u){var d=dist(u,b)-K.rad;return d<=K.r*C&&d>=(K.min||0)*C;});if(!T.length)return;
+    var T=live.filter(function(u){if(TK[u.k].fly&&!K.air)return false;var d=dist(u,b)-K.rad;return d<=K.r*C&&d>=(K.min||0)*C;});if(!T.length)return;
     var ta=T.filter(function(u){return u._s.taunt&&dist(u,b)<=3*C+K.rad;});if(ta.length)T=ta;
     T.sort(function(p,q){return dist(p,b)-dist(q,b);});var t=T[0];b.cd=K.iv;b.f=Math.atan2(t.x-b.x,t.z-b.z);
     E({e:"batk",id:b.id,k:b.k,w:K.ht});
-    if(b.k==="cata"){var fl=.9;later(S,K.ht+fl,{ty:"u",x:t.x,z:t.z,ao:K.ao*C,d:K.d*O.dm});E({e:"shot",id:b.id,k:"e_cata",x:t.x,z:t.z,w:K.ht,fl:fl,arc:1});E({e:"warn",x:t.x,z:t.z,r:K.ao*C,t:K.ht+fl});}
-    else if(b.k==="bolt"){var H=[t],c=t,dd=K.d*O.dm;while(H.length<K.chain){var n=null,bd=2.4*C;live.forEach(function(u){if(H.indexOf(u)>=0)return;var g=dist(u,c);if(g<bd){bd=g;n=u;}});if(!n)break;H.push(n);c=n;}
+    if(b.k==="cata"){var fl=.9;later(S,K.ht+fl,{ty:"u",x:t.x,z:t.z,ao:K.ao*C,d:K.d*DM,gnd:1});E({e:"shot",id:b.id,k:"e_cata",x:t.x,z:t.z,w:K.ht,fl:fl,arc:1});E({e:"warn",x:t.x,z:t.z,r:K.ao*C,t:K.ht+fl});}
+    else if(b.k==="bolt"){var H=[t],c=t,dd=K.d*DM;while(H.length<K.chain){var n=null,bd=2.4*C;live.forEach(function(u){if(H.indexOf(u)>=0)return;var g=dist(u,c);if(g<bd){bd=g;n=u;}});if(!n)break;H.push(n);c=n;}
       H.forEach(function(u,i){later(S,K.ht+.08*i,{ty:"u",id:u.id,d:dd});dd*=.85;});E({e:"chain",id:b.id,to:H.map(function(u){return u.id;}),w:K.ht,foe:1});}
-    else{later(S,K.ht+.25,{ty:"u",id:t.id,d:K.d*O.dm});E({e:"shot",id:b.id,k:"e_spire",to:t.id,x:t.x,z:t.z,w:K.ht,fl:.25});}
+    else if(b.k==="bell"){T.forEach(function(u){later(S,K.ht,{ty:"u",id:u.id,d:K.d*DM,push:K.push,fx:b.x,fz:b.z});});E({e:"gale",id:b.id,x:b.x,z:b.z,r:K.r*C+K.rad,w:K.ht});}
+    else{later(S,K.ht+.25,{ty:"u",id:t.id,d:K.d*DM});E({e:"shot",id:b.id,k:"e_spire",to:t.id,x:t.x,z:t.z,w:K.ht,fl:.25});}
   });
 }
 function inZoneB(S,k,b){return S.Z.some(function(z){return z.k===k&&dist(z,b)<z.r+BK[b.k].rad;});}
 function guardStep(S,O,live){
   O.G.forEach(function(g){if(g.hp<=0)return;var K=MK[g.k],t=null,bd=1e9;if(g.st>0)g.st-=DT;if(g.vu>0)g.vu-=DT;if(g.gr>0&&g.gr<900)g.gr-=DT;if(g.stn>0){g.stn-=DT;return;}
-    live.forEach(function(u){var d=dist(u,g)-(u.k==="wal"?2:0);if(d<bd){bd=d;t=u;}});if(!t)return;
+    live.forEach(function(u){if(TK[u.k].fly&&!g.fly)return;var d=dist(u,g)-(u.k==="wal"?2:0);if(d<bd){bd=d;t=u;}});if(!t)return;
     var dx=t.x-g.x,dz=t.z-g.z,d=Math.hypot(dx,dz)||1;g.f=Math.atan2(dx,dz);g.mv=0;
     if(g.kb>0){var k=Math.min(g.kb,8*DT);g.kb-=k;g.x-=dx/d*k;g.z-=dz/d*k;return;}
     if(d>1.2){var v=K.sp*(g.fly&&g.gr>0?.35:1)*(g.st>0?1-g.sl:1)*DT;g.x+=dx/d*v;g.z+=dz/d*v;g.mv=1;}
     else{g.cd-=DT;if(g.cd<=0){g.cd=K.iv;E({e:"matk",id:g.id,w:K.ht});later(S,K.ht,{ty:"u",id:t.id,d:K.d*O.dm});}}});
 }
 function offWin(S){
-  var up_=S.off.U.filter(function(u){return u.hp>0;}).length,bonus=210+42*S.w+up_*8;S.money+=bonus;S.earn+=bonus;
-  S.last={earn:S.earn,bonus:bonus,alive:up_,of:S.off.U.length};S.st.best=S.w;E({e:"offwin",earn:S.earn,w:S.w});
+  var up_=S.off.U.filter(function(u){return u.hp>0;}).length,bonus=210+42*S.w+up_*8;S.money+=bonus;S.earn+=bonus;shard(S,SHD.off+S.w);
+  S.last={earn:S.earn,bonus:bonus,alive:up_,of:S.off.U.length,sh:S.esh};S.st.best=S.w;E({e:"offwin",earn:S.earn,w:S.w});
   S.base=Math.min(BASEHP,S.base+BASEHP*.2);S.w++;prepWave(S);
 }
 function over(S,why){S.ph="over";S.why=why;S.P=[];E({e:"over",why:why});}
@@ -534,10 +612,16 @@ function step(S){if(S.ph==="def"){S.play+=DT;defStep(S);}else if(S.ph==="off"){S
 function cleared(S){return S.w-1;}
 /* 저장: 밑줄로 시작하는 임시 값은 빼고, 소수는 줄임 */
 function pack(S){return JSON.stringify(S,function(k,v){return k.charAt(0)==="_"?undefined:typeof v==="number"&&v%1?Math.round(v*1000)/1000:v;});}
-function unpack(s){try{var S=typeof s==="string"?JSON.parse(s):s;return S&&S.v===1&&S.up&&S.h?S:null;}catch(e){return null;}}
+/* 예전에 저장된 판: 새로 생긴 값을 채움(그때는 무기가 모두 공짜였으므로 들고 있던 것은 가진 것으로) */
+function mend(S){
+  if(!Array.isArray(S.hist))S.hist=[];if(S.sh==null)S.sh=0;if(!S.own){S.own=["ball"];if(S.h.wp!=="ball")S.own.push(S.h.wp);}
+  var O=S.off;if(O){if(!O.pin){O.pin=[[],[]];if(S.ph==="plan")O.path=[route(O,[]),route(O,[])];}if(O.mp==null){O.mp=MP.start;O.us=[0,0,0,0];O.gp=0;}}
+  return S;
+}
+function unpack(s){try{var S=typeof s==="string"?JSON.parse(s):s;return S&&S.v===1&&S.up&&S.h?mend(S):null;}catch(e){return null;}}
 /* 사거리 원이 덮는 길 토막(배치 화면) */
 function cover(x,z,R,MIN,rn){var o=[];for(var r=0;r<rn;r++){var P=RT[r].p,c=null;for(var i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-x,P[i][1]-z),on=d<=R&&d>=MIN;if(on){if(!c){c={r:r,a:i,b:i};o.push(c);}c.b=i;}else c=null;}}return o;}
-var SD={DT:DT,C:C,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,UPC:UPC,VARC:VARC,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
+var SD={DT:DT,C:C,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,UPC:UPC,VARC:VARC,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
   newRun:newRun,act:act,step:step,stat:stat,up:up,waveOf:waveOf,campOf:campOf,uncovered:uncovered,linked:linked,pathDone:pathDone,pos:pos,cover:cover,cleared:cleared,pack:pack,unpack:unpack,
   take:function(){var e=ev;ev=[];return e;}};
 if(typeof module!=="undefined"&&module.exports)module.exports=SD;else root.SD=SD;

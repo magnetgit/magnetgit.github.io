@@ -151,9 +151,9 @@ function sweep(){if(!ren)return;var U=new Set(),each=function(r,f){r.traverse(fu
   for(var k in MD)if(/^(tw|hr)_/.test(k)&&MD[k].g)each(MD[k].g,function(x){var i=x.image;if(!U.has(x)&&i&&i.width>=512){U.add(x);x.dispose();n++;}});return n;}
 /* 고글 렌즈(lens)와 맑은 얼음(crystal): 굴절 없이 반투명 + 비침. 불투명한 것을 다 그린 뒤 그리므로 뒤의 털과 눈이 남고, 깊이를 써서 앞뒤가 섞이지 않음.
    비스듬할수록 진하고 많이 비침. 햇빛 반짝임은 줄여 번쩍이지 않게 */
-var GLS=/(^|_)(lens|crystal)(?![a-z])/;
+var GLS=/(^|_)(lens|crystal)(?![a-z])|^ice(\.\d+)?$/;
 function glass(t){
-  var ice=/crystal/.test(t.name),k=t.opacity<.995?t.opacity:ice?.62:.55;t.transparent=true;t.depthWrite=true;t.side=T.FrontSide;t.alphaTest=0;t.metalness=0;t.opacity=1;
+  var ice=/crystal|^ice/.test(t.name),k=t.opacity<.995?t.opacity:ice?.62:.55;t.transparent=true;t.depthWrite=true;t.side=T.FrontSide;t.alphaTest=0;t.metalness=0;t.opacity=1;
   if(SOFT){t.opacity=ice?.85:.75;return;}
   t.roughness=clamp(t.roughness,ice?.16:.12,.5);t.envMap=ENV;t.envMapIntensity=1;t.customProgramCacheKey=function(){return "gls"+ice+k.toFixed(2);};
   t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>","float nv=clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.),fr=pow(1.-nv,"+(ice?"2.5":"3.")+");"+
@@ -213,7 +213,7 @@ function standee(n,h){
 var BIG=1.5;function bigOf(n){return BIG*(/^mb_(imp|hare)/.test(n)?1.25:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
 /* ───────── 움직이는 것 하나 ─────────
    3D 모델이면 동작을 섞어 틀고, 오린 그림이면 기울이고 튕겨 흉내만 냄 */
-var HGT={tw_peng:1.75,tw_squ:1.7,tw_beav:1.75,tw_deer:2.2,tw_racc:1.75,tw_wal:1.95,tw_ott:1.85,tw_alp:2.1,eb_spire:4.2,eb_cata:3.4,eb_beacon:3.9,eb_bolt:4.1,eb_nest:3.2,eb_wall:3.6,eb_citadel:9,mb_imp:1,mb_hare:.6,mb_golem:2.4,mb_owl:1.4,mb_spirit:1.6,mb_ram:1.3,mb_gnome:1.6,mb_yeti:3.3};
+var HGT={tw_peng:1.75,tw_squ:1.7,tw_beav:1.75,tw_deer:2.2,tw_racc:1.75,tw_wal:1.95,tw_ott:1.85,tw_alp:2.1,eb_spire:4.2,eb_cata:3.4,eb_beacon:3.9,eb_bolt:4.1,eb_nest:3.2,eb_bell:3.6,eb_store:2.4,eb_cage:2.7,eb_altar:3,eb_keg:2.7,eb_wall:3.6,eb_citadel:9,mb_imp:1,mb_hare:.6,mb_golem:2.4,mb_owl:1.4,mb_spirit:1.6,mb_ram:1.3,mb_gnome:1.6,mb_yeti:3.3};
 function hOf(n){return HGT[n]||HGT[n.replace(/_[ab]$/,"")]||1.6;}
 var free={};
 function Actor(n){this.n=n;this.o=new T.Group();this.h=hOf(n);this.ry=0;this.base="";this.t=Math.random()*6;this.one=0;this.wob=0;this.fall=0;this.sq=0;this.set(n);}
@@ -480,7 +480,7 @@ function buildOff(S){
   var O=S.off,key=S.seed+":"+S.w;if(offKey===key)return;offKey=key;
   if(offG){OFF.remove(offG);offG.traverse(function(q){if(q.isMesh&&!q.userData.keep){if(q.material.map&&q.material.map.isCanvasTexture)q.material.map.dispose();if(q.isInstancedMesh)q.dispose();else q.geometry.dispose();}});}
   bld={};offG=new T.Group();OFF.add(offG);
-  var K=snowCanvas(S.seed%9999+S.w*13+5,true);var ps=O.E.map(function(e){return [[[O.N[e[0]].x,O.N[e[0]].z],[O.N[e[1]].x,O.N[e[1]].z]],2.7];});ps.push([[[0,24],[O.N[0].x,O.N[0].z]],3.2],[[[O.N[10].x,O.N[10].z],[0,-22]],4,1]);roads(K,ps,true);offG.add(groundMesh(K));
+  var K=snowCanvas(S.seed%9999+S.w*13+5,true);var ps=O.E.map(function(e){return [[[O.N[e[0]].x,O.N[e[0]].z],[O.N[e[1]].x,O.N[e[1]].z]],2.7];});ps.push([[[0,24],[O.N[0].x,O.N[0].z]],3.2],[[[O.N[O.N.length-1].x,O.N[O.N.length-1].z],[0,-22]],4,1]);roads(K,ps,true);offG.add(groundMesh(K));
   function onRoad(x,z,m){return O.E.some(function(e){var a=O.N[e[0]],c=O.N[e[1]],dx=c.x-a.x,dz=c.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(a.x+dx*t-x,a.z+dz*t-z)<m;});}
   var R=mulb(S.seed%7777+S.w*31+3),L=[],t=0,x,z;
   while(L.length<(SOFT?90:190)&&t++<4000){x=(R()-.5)*92;z=-48+R()*76;var inn=Math.abs(x)<21&&z>-34&&z<20;if(onRoad(x,z,2.5)||Math.hypot(x,z+25)<8||z>14&&Math.abs(x)<9||O.B.some(function(b){return Math.hypot(b.x-x,b.z-z)<3.2;})||inn&&R()<.6)continue;L.push([x,z,(inn?.75:1)+R()*.5,R()*6,new T.Color().setHSL(.62,.35,.62+R()*.16)]);}
@@ -494,7 +494,7 @@ function buildOff(S){
 }
 /* 무너질 때 가장 큰 조각이 떨어지는 곳(F, 모델 기준 x·z. json 의 fall 로 바꿀 수 있음)이 길과 옆 건물을 덮지 않게 미리 돌려 세움. 앞(+z, 쳐들어오는 쪽)을 크게 벗어나지 않게 60도까지만 */
 function yawB(O,b,c,lim){                            /* c 를 가운데로 ±lim 도 안에서 고름 */
-  if(b.k==="citadel"||b.k==="wall")return b.a||0;c=c||0;lim=lim||60;
+  if(b.k==="citadel"||b.k==="wall")return b.a||0;if(SD.BK[b.k].obj)return b.x>0?-.35:.35;c=c||0;lim=lim||60;
   var best=c,bs=-1e9,L=LIST.models["eb_"+b.k],F=L&&L.fall||{bolt:[-2.6,2.7]}[b.k]||[3.7,0];
   for(var d=-lim;d<=lim;d+=20){var r=c+d*D2R,x=b.x+Math.cos(r)*F[0]+Math.sin(r)*F[1],z=b.z-Math.sin(r)*F[0]+Math.cos(r)*F[1],m=9;
     O.E.forEach(function(e){var A=O.N[e[0]],B=O.N[e[1]],dx=B.x-A.x,dz=B.z-A.z,t=clamp(((x-A.x)*dx+(z-A.z)*dz)/(dx*dx+dz*dz),0,1);m=Math.min(m,Math.hypot(A.x+t*dx-x,A.z+t*dz-z));});
@@ -856,7 +856,7 @@ function sync(dt){
   /* 오펜스 */
   seen={};if(off&&S.off){if(S.ph==="off")spread(S.off.U,dt);S.off.U.forEach(function(q,j){var x=q.x,z=q.z,a_=UA[q.id];if(S.ph==="off"&&a_&&a_.ox!=null){x+=a_.ox;z+=a_.oz;}if(S.ph==="plan"){var c=S.off.U.length,cl=Math.min(8,c);x=(j%cl-(cl-1)/2)*2.05+(q.g?.5:0);z=19+Math.floor(j/cl)*1.9;}
       seen[q.id]=1;a=UA[q.id];var n=tname(q.k,(S.up[q.k]||{}).v);if(!a){a=UA[q.id]=mk(n,x,z);a.ry=Math.PI;a.nn=n;if(q.hp<=0){a.fell();a.fall=1;}}if(a.nn!==n){a.nn=n;a.set(n);}
-      if(q.hp>0){lerpTo(a,x,z,dt);var rf=TIME-(a.fT||-9)<.6;face(a,S.ph==="plan"?Math.PI*.9:q.f||0,dt);a.loop(q.mv&&S.ph==="off"?"move":rf&&a.rap?"fire":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp((q.k==="wal"?2.3:2)*(q.ch?1-SD.BK.beacon.sl:1)/(a.m.L.speed.move*a.sc),.5,2.9):1);inStep(a);if(a.ey)a.lk=S.ph==="off"?near(a,S.off.B.concat(S.off.G),16):null;if(S.ph==="off"&&!q.mv)early(a,q,S.off.B.concat(S.off.G),dt);}
+      if(q.hp>0){if(a.down){a.rise();a.o.position.set(x,0,z);}lerpTo(a,x,z,dt);var rf=TIME-(a.fT||-9)<.6;face(a,S.ph==="plan"?Math.PI*.9:q.f||0,dt);a.loop(q.mv&&S.ph==="off"?"move":rf&&a.rap?"fire":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp((q.k==="wal"?2.3:2)*(q.ch?1-SD.BK.beacon.sl:1)/(a.m.L.speed.move*a.sc),.5,2.9):1);inStep(a);if(a.ey)a.lk=S.ph==="off"?near(a,S.off.B.concat(S.off.G),16):null;if(S.ph==="off"&&!q.mv)early(a,q,S.off.B.concat(S.off.G),dt);}
       else if(!a.down)a.fell();
       /* 쓰러지면 눈이 쌓이며 몸을 살짝 받침: 놓친 무기가 발보다 0.25 아래에 눕게 만들어져 있어 평지에서는 묻힘 */
       a.mh=q.hp>0?0:Math.min(1,(a.mh||0)+dt*2.2);var mh_=a.mh*a.mh*(3-2*a.mh);if(a.mh>0)mound(a.o.position.x,a.o.position.z,mh_);a.o.position.y=.25*mh_;a.upd(dt);});
@@ -1071,6 +1071,9 @@ function events(ev){
       case "gbreak":burst(0,1.2,9,26,"#c99a68",3.6,.3,1.2);burst(0,.6,9,14,"#ffffff",2.4,.8,1.4,-1,.6);break;
       case "bhit":if(fxOn()){FS.wood(rnd(3),1.4,13,4);break;}burst(rnd(3),1.4,13,5,"#d9a878",2,.18,.6);break;
       case "warn":ring(e.x,e.z,e.r,e.r,e.t+.2,"#ff5a5a",.95);break;
+      case "gale":Q.push([e.w,function(){gust(e.x,e.z,e.r*1.6,7);boomKick(e.x,e.z,e.r);if(fxOn())FS.gale(e.x,e.z,e.r);else{ring(e.x,e.z,.4,e.r,.55,"#cfe4ff",.8);ring(e.x,e.z,.4,e.r*.7,.45,"#b9a2ff",.6);}}]);break;
+      case "prize":ring(e.x,e.z,.4,e.k==="keg"?SD.BK.keg.ao*SD.C:3.4,.8,{store:"#ffd27a",cage:"#ffb27a",altar:"#b9a2ff",keg:"#8ff6ff"}[e.k],.8);if(e.k==="keg"){boomKick(e.x,e.z,6);gust(e.x,e.z,10,6);}V.onprize&&V.onprize(e);break;
+      case "urise":if(a){burst(a.o.position.x,.5,a.o.position.z,12,"#ffd27a",1.6,.25,.9,1.5,.7);ring(a.o.position.x,a.o.position.z,.3,1.8,.7,"#ffd27a",.8);}break;
       case "nest":if(a){a.wob=1;if(a.mx&&a.m.clips.attack)a.once("attack",null,2);V.onbld&&V.onbld(a.n,"attack");if(fxOn()){FS.nest(a);break;}burst(a.o.position.x,1,a.o.position.z+1.4,8,"#8ff6ff",1.2,.3,.8,1,.6);}break;
       case "heal":healT=TIME;if(a&&fxOn()){FS.heal(a);break;}if(a)for(var i=0;i<4;i++)puff(a.o.position.x+rnd(.7),.5+Math.random(),a.o.position.z+rnd(.5),0,1,0,.17,0,.8,"#9dffb0",.85);break;
       case "reel":if(a){tether(e.by,e.id,.85);a.dg=.9;if(fxOn())FS.drag(a,who(e.by));for(var ri=0;ri<8;ri++)puff(a.o.position.x+rnd(1.2),.2,a.o.position.z+rnd(1.2),rnd(1),.7,rnd(1),.4,.5,.8,"#ffffff",.65);if(b=who(e.by))a.kick(b.o.position.x-a.o.position.x,b.o.position.z-a.o.position.z,.8);}break;
@@ -1097,6 +1100,7 @@ function marks(){
     if(R.cover)R.cover.forEach(function(c){var P=SD.RT[c.r].p;for(var i=c.a;i<c.b;i+=2){var a=P[i],b=P[Math.min(i+2,c.b)];rib(a[0],.13,a[1],b[0],.13,b[1],1.5,"#ffb24a",.55,0,1);}});}
   if(M.nodes&&S&&S.off){var O=S.off;O.E.forEach(function(e){var a=O.N[e[0]],b=O.N[e[1]];rib(a.x,.1,a.z,b.x,.1,b.z,.16,"#7a86c8",.7,0,1);});
     O.N.forEach(function(n,i){mr(n.x,n.z,.62+(M.nodes.indexOf(i)>=0?pul*.22:0),M.nodes.indexOf(i)>=0?"#ffffff":"#8c98d6",M.nodes.indexOf(i)>=0?1:.6);});}
+  if(M.pins&&S&&S.off)M.pins.forEach(function(q){mr(q.x,q.z,q.b?q.r:.95,q.c,1,.3);mr(q.x,q.z,(q.b?q.r:.95)+.28+pul*.2,"#ffffff",.75,.29);});
   if(M.paths&&S&&S.off)M.paths.forEach(function(p){var N=S.off.N,o=p.o||0;for(var i=0;i<p.p.length-1;i++){var a=N[p.p[i]],b=N[p.p[i+1]],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,ox=-dz/l*o,oz=dx/l*o;rib(a.x+ox,.16,a.z+oz,b.x+ox,.16,b.z+oz,.42,p.c,.9,0,1);
       for(var k=0;k<3;k++){var f=((k/3+TIME*.12)%1),x=a.x+dx*f+ox,z=a.z+dz*f+oz,ux=dx/l,uz=dz/l;rib(x-ux*.5-uz*.42,.2,z-uz*.5+ux*.42,x+ux*.1,.2,z+uz*.1,.2,"#ffffff",.85,0,1);rib(x-ux*.5+uz*.42,.2,z-uz*.5-ux*.42,x+ux*.1,.2,z+uz*.1,.2,"#ffffff",.85,0,1);}}});
   if(M.bad&&S&&S.off)M.bad.forEach(function(id){S.off.B.forEach(function(b){if(b.id===id)mr(b.x,b.z,SD.BK[b.k].rad+.7+pul*.2,"#ff6a5a",.95);});});
@@ -1138,8 +1142,8 @@ function view(k){                                  /* 정해 둔 보기 */
   if(k==="menu"){C.tx=p?0:-7;C.tz=2;C.td=p?66:46;}
   else if(k==="def"){C.tx=0;C.tz=p?-9:-9.5;C.td=p?100:66;}
   else if(k==="place"){C.tx=0;C.tz=p?(H<740?-1.5:-6.5):-4.6;C.td=p?110:70;}
-  else if(k==="plan"){C.tx=0;C.tz=p?0:1.5;C.td=p?108:74;}
-  else if(k==="off"){C.tx=0;C.tz=p?2:2;C.td=p?92:58;}
+  else if(k==="plan"){C.td=p?126:a<1.1?92:H<481?80:70;C.tx=p||a<1.1?0:176*2*C.td*Math.tan(cam.fov*D2R/2)/H;C.tz=p?7:a<1.1?4:-2.4;}   /* 옆 판(너비 352)이 가리는 만큼 지도를 왼쪽으로 */
+  else if(k==="off"){C.tx=0;C.tz=p?1:1;C.td=p?104:62;}
   else if(k==="gate"){C.tx=0;C.tz=2;C.td=p?70:46;}
   else if(k==="look"){if(lookT==="lamp"){C.tx=8;C.tz=7.7;C.td=p?7:6;}else if(lookT==="pad"){C.tx=8;C.tz=-6;C.td=p?11:8.5;}else{C.tx=p?0:.6;C.tz=0;C.td=p?9:7.5;}}
 }
