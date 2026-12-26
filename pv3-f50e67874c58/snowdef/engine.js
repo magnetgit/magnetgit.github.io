@@ -515,6 +515,8 @@ function freeBy(S,k,v,a,id){var b=null,bd=1e9;SPOT.forEach(function(q){if(q.road
 /* 완주한 뒤 무한 모드로 가지 않고 마침 */
 function finish(S){if(!S.fin||S.w!==FIN+1||S.ph!=="place")return false;over(S,"fin");return true;}
 /* 상대 진영: 그물 모양 갈림길(가로 3 × 세로 5, 휴대폰 세로 화면에 맞춘 좁고 긴 꼴)과 건물. 판 번호와 웨이브로 정해짐. 0 = 출발, 마지막 = 성채 앞 */
+/* 상대 건물의 피해를 키우는 배수: 5웨이브 1.16, 20웨이브 1.76, 100웨이브 5.3. 전에는 봇이 공격을 모두 이기고 유닛 여덟 할이 남아 긴장이 없었음 */
+function campX(w){return (1+.04*(Math.min(w,20)-1))*Math.pow(1.0138,Math.max(0,w-20));}
 function campOf(seed,w){
   var R=rng(seed*17+w*104729),N=[{x:0,z:17}],Ed=[],i,j,cx=[-9.8,0,9.8],rz=[11.2,5,-1.2,-7.4,-13.6],B=[];
   for(i=0;i<5;i++)for(j=0;j<3;j++)N.push({x:cx[j]+(rnd(R)-.5)*2.4,z:rz[i]+(rnd(R)-.5)*1.1});
@@ -529,7 +531,7 @@ function campOf(seed,w){
     if(reach({N:N,E:Ed})===N.length)cut--;else Ed.splice(k,0,e0);}
   function free(x,z,m){for(var q=0;q<B.length;q++)if(Math.hypot(B[q].x-x,B[q].z-z)<m)return false;return Math.abs(x)<14.5&&z<13&&z>-20&&Math.hypot(x,z+25)>7.5;}
   function road(x,z,q){var m=1e9;Ed.forEach(function(e){if(e!==q)m=Math.min(m,segD(N[e[0]],N[e[1]],x,z));});return m;}
-  var b=Math.min(w,20),hm=(.62+.1*(b-1)+.011*(b-1)*(b-1))*late(b)*(1+GR.o*(b-1)+GR.o2*(b-1)*(b-1))*(w>20?hpOf(w)/HPC.h:1);
+  var b=Math.min(w,20),hm=(.62+.1*(b-1)+.011*(b-1)*(b-1))*late(b)*(1+GR.o*(b-1)+GR.o2*(b-1)*(b-1))*(w>20?hpOf(w)/HPC.h*Math.pow(.8,(w-20)/80):1);
   B.push({k:"citadel",x:0,z:-25});
   /* 탑: 공격할 때마다 새 종류가 둘씩. 공격이 드문 만큼 한 번이 큼 */
   var oi=Math.ceil(w/OFFE),order=["spire","bolt","wall","nest","bell","cata","beacon"],av=Math.min(7,1+oi*2),kinds=order.slice(oi>1?av-2:0,av),n=Math.min(14,2+Math.floor(w*.8));if(oi>3)kinds=["nest","beacon"];
@@ -548,7 +550,7 @@ function campOf(seed,w){
   });
   B.forEach(function(b,i){b.id="b"+i;b.b=1;b.x=+b.x.toFixed(2);b.z=+b.z.toFixed(2);b.mh=b.hp=Math.round(BK[b.k].hp*hm);b.ar=BK[b.k].ar||0;b.cd=1.5+i*.23%1.5;b.a=+(b.a||0).toFixed(3);});
   N.forEach(function(q){q.x=+q.x.toFixed(2);q.z=+q.z.toFixed(2);});
-  return {N:N,E:Ed,B:B,dm:(.62+.07*(b-1))*(1+GR.m*(b-1))*Math.pow(1.0125,w-b),hm:hm};
+  return {N:N,E:Ed,B:B,dm:(.62+.07*(b-1))*(1+GR.m*(b-1))*Math.pow(1.0125,w-b)*campX(w),hm:hm};
 }
 function segD(a,c,x,z){var dx=c.x-a.x,dz=c.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return Math.hypot(a.x+dx*t-x,a.z+dz*t-z);}
 function reach(o){var seen=[0],i=0;while(i<seen.length){var c=seen[i++];o.E.forEach(function(e){var q=e[0]===c?e[1]:e[1]===c?e[0]:-1;if(q>=0&&seen.indexOf(q)<0)seen.push(q);});}return seen.length;}
@@ -1059,7 +1061,7 @@ function gift(S,t,s){
   if(Y.f==="vee"){A=A.filter(function(q){return near(q)<=q._s.R+3;});if(!A.length)return;A.forEach(function(q){q.nx=2;});act({x:t.x,z:t.z,r:s.R,to:A.map(function(q){return q.id;}),w:.3});return;}
   if(Y.f==="parcel"){q=top_(A.filter(function(q){return !(q.prc>1);}),function(q){return -near(q)-(q.prc||0);});if(!q||near(q)>q._s.R+3)return;q.prc=6;act({to:q.id,x:q.x,z:q.z,w:.6,fl:.6});return;}
   if(Y.f==="plume"){A=A.sort(function(a,b){return dpsOf(b._s)-dpsOf(a._s);}).slice(0,3);i=t.v==="arch";A.forEach(function(q,n){q.fea=i?11.07+.9*n:10;});act({to:A.map(function(q){return q.id;}),w:i?.52:.3});return;}
-  if(Y.f==="quilt"){A=team(S).filter(function(q){return q.hp>0&&!(q.dn>0)&&dist(q,t)<=s.R;});if(!A.some(function(q){return near(q)<4||q.zz>0;}))return;A.forEach(function(q){q.blk=3;if(q.zz>.05)q.zz=.05;if(q.stn>0)q.stn=0;});act({x:t.x,z:t.z,r:s.R,w:.3,l:3});}
+  if(Y.f==="quilt"){A=team(S).filter(function(q){return q.hp>0&&!(q.dn>0)&&dist(q,t)<=s.R;});if(!A.some(function(q){return near(q)<4||q.zz>0;}))return;A.forEach(function(q){q.blk=3.6;if(q.zz>.05)q.zz=.05;if(q.stn>0)q.stn=0;});act({x:t.x,z:t.z,r:s.R,w:.8,l:3});}
 }
 function fire(S,t,s,L,asm,dmgm){
   if(t.prc>0)t.prc-=DT;if(t.fea>0)t.fea-=DT;if(t.blk>0)t.blk-=DT;if(t.rol>0)t.rol-=DT;
@@ -1070,7 +1072,7 @@ function fire(S,t,s,L,asm,dmgm){
   if(SKL[s.v]&&S.ph==="def")skill(S,t,s);
   if(s.ty==="none")return;if(s.ty==="aura"){aura(S,t,s);return;}if(t.fea>0)dmgm*=1.25;if(t.nx>0&&t.cd<=0&&s.ty!=="beam")dmgm*=2;
   if(t.cd>0)return;
-  var i,T=pick(S,t,s,L,s.multi||(s.two?2:1)),m=T[0],wd=s.ty==="bomb"?.6:s.v==="falC"?.52:s.v==="falD"?.96:s.v==="eagl"?.467:s.v==="wolv"?1.8:s.v==="porA"?.6:s.v==="mamm"?.92:s.v==="rhin"?1.5:s.v==="fliz"?.5:s.v==="moos"?.9:Math.min(.35,s.iv*.4),D=s.d*dmgm,fl,p,o;
+  var i,T=pick(S,t,s,L,s.multi||(s.two?2:1)),m=T[0],wd=s.ty==="bomb"?.6:s.v==="falC"?.52:s.v==="falD"?.96:s.v==="eagl"?.467:s.v==="wolv"?1.8:s.v==="porA"?.6:s.v==="mamm"?.92:s.v==="rhin"?1.5:s.v==="fliz"?.5:s.v==="moos"?.9:s.v==="drak"?.833:s.v==="turt"?.567:Math.min(.35,s.iv*.4),D=s.d*dmgm,fl,p,o;
   if(s.ty==="pulse"&&!(STY[s.v]&&STY[s.v].f)){
     var near=L.filter(function(q){return q.hp>0&&okT(s,q)&&gap(t,q)<=s.R;});if(!near.length)return;
     t.cd=s.iv;t.pn=(t.pn||0)+1;var big=s.sixth&&t.pn%6===0;E({e:"atk",id:t.id,k:t.k,v:s.lv,w:.2});E({e:"pulse",id:t.id,v:s.lv,x:t.x,z:t.z,r:s.R,big:big?1:0,w:.2});
@@ -1435,19 +1437,19 @@ function defWin(S){
 }
 /* 공격 준비로: 놓인 타워가 부대가 됨 */
 function toPlan(S){
-  var c=campOf(S.seed,S.w);S.off={N:c.N,E:c.E,B:c.B,dm:c.dm,U:S.T.filter(function(t){return !TK[t.k].dev;}).map(function(t){return {id:"u"+t.id.slice(1),k:t.k,v:t.v||"",b:t.b||0,tr:(t.tr||[]).slice(),g:0,x:0,z:0,hp:1,mh:1};}),G:[],pin:[[],[]],path:[route(c,[]),route(c,[])],mp:MP.start,us:[0,0,0,0],gp:0,left:OFFT};
+  var c=campOf(S.seed,S.w);S.off={N:c.N,E:c.E,B:c.B,dm:S.ch?c.dm/campX(S.w):c.dm,U:S.T.filter(function(t){return !TK[t.k].dev;}).map(function(t){return {id:"u"+t.id.slice(1),k:t.k,v:t.v||"",b:t.b||0,tr:(t.tr||[]).slice(),g:0,x:0,z:0,hp:1,mh:1};}),G:[],pin:[[],[]],path:[route(c,[]),route(c,[])],mp:MP.start,us:[0,0,0,0],gp:0,left:OFFT};
   S.K=S.T;S.T=[];S.po=0;S.ph="plan";S.t=0;S.hist=[];
 }
 
 /* ───── 전투력: 공격 때 우리 부대와 상대 진영의 세기. 초당 피해 합과 체력 합을 곱한 것의 제곱근. 둘이 같으면 반반보다 조금 유리하게 PWF 로 맞춤(봇으로 잼) ───── */
-var PWF=6.566,PWA=.55,PWE=.3461;
+var PWF=3.487,PWA=.55,PWE=.3962;
 function dpsOf(s){return (s.ty==="beam"?s.d2:s.iv?s.d/s.iv*U_.many(s):0)*(s.bx?1.25:1);}
 function power(S,L){
   var d=0,h=0,as=0;(L||S.T).forEach(function(t){if(TK[t.k].dev)return;var s=stat(S,t.k,t.v,t.b,t.tr);d+=dpsOf(s)*s.sx;h+=s.hp;if(s.as)as+=s.as;});
   if(!d)return 0;var W=WP[S.h.wp];d+=W.d*(1+.09*(S.w-1))/W.iv;h+=HHP;return Math.round(Math.pow(d*(1+Math.min(.6,as))*h,PWA));
 }
-function foePower(seed,w){
-  var c=campOf(seed,w),d=0,h=0;c.B.forEach(function(b){if(!must(b))return;var K=BK[b.k];h+=b.hp*(1+(K.ar||0)*.08);d+=K.iv&&K.d?K.d*c.dm/K.iv*(1+(K.ao||0)*.6+(K.chain?.8:0)):b.k==="nest"?9*c.dm:0;});
+function foePower(seed,w,ch){
+  var c=campOf(seed,w),d=0,h=0;if(ch)c.dm/=campX(w);c.B.forEach(function(b){if(!must(b))return;var K=BK[b.k];h+=b.hp*(1+(K.ar||0)*.08);d+=K.iv&&K.d?K.d*c.dm/K.iv*(1+(K.ao||0)*.6+(K.chain?.8:0)):b.k==="nest"?9*c.dm:0;});
   return Math.round(Math.pow(d*h,PWE)*PWF);
 }
 /* 세기 견주기: 0 위험, 1 비슷, 2 여유. 봇이 이긴 비율은 0.85배에서 두셋 가운데 하나, 같을 때 여섯 할, 1.45배부터 아홉 할 */
@@ -1557,7 +1559,7 @@ function unpack(s){try{var S=typeof s==="string"?JSON.parse(s):s;return S&&S.v==
 function oldRun(s){try{var S=typeof s==="string"?JSON.parse(s):s;return S&&S.v===1&&S.h?{w:S.w}:null;}catch(e){return null;}}
 /* 사거리 원이 덮는 길 토막(배치 화면) */
 function cover(x,z,R,MIN,rl){var o=[];for(var n=0;n<rl.length;n++){var r=rl[n],P=RT[r].p,c=null;for(var i=0;i<P.length;i++){var d=Math.hypot(P[i][0]-x,P[i][1]-z),on=d<=R&&d>=MIN;if(on){if(!c){c={r:r,a:i,b:i};o.push(c);}c.b=i;}else c=null;}}return o;}
-var SD={wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR),BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
+var SD={campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR),BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
   newRun:newRun,act:act,step:step,stat:stat,waveOf:waveOf,campOf:campOf,uncovered:uncovered,linked:linked,pathDone:pathDone,pos:pos,cover:cover,cleared:cleared,pack:pack,unpack:unpack,
   take:function(){var e=ev;ev=[];return e;}};
 if(typeof module!=="undefined"&&module.exports)module.exports=SD;else root.SD=SD;
