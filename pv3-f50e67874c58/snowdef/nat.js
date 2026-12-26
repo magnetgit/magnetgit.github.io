@@ -7,7 +7,7 @@
 /* [이름, 1초에 흔들리는 횟수, 줄어드는 정도(1이면 안 출렁임), 가장 많이 꺾이는 각도(도), 바람을 받는 정도] */
 var KIND=[
   [/^(ear|eart)[LR]?\d*$/,4.2,.34,20,.55],[/^tuft\d*$|^(hair|bang|beard)[LRFB]?\d*$/,3.6,.4,22,.8],[/^tail\d*$/,2.5,.42,17,.7],
-  [/^(scarf|strap|string|ribbon)[LRFB]?\d*$/,2.3,.32,34,1.5],[/^(cape|capeS|mantle|cloak)[LRMFB]?\d*$|^c[LMR]\d$/,2.3,.46,24,1.25],[/^(coat|skirt|tabard|lc)[LRFBb]?\d*$/,2.7,.5,22,1],
+  [/^(scarf|strap|string|ribbon)[FB]?\d*[LRM]?\d*$/,2.3,.32,34,1.5],[/^(cape|capeS|mantle|cloak)[FB]?\d*[LRM]?\d*$|^c[LMR]\d$/,2.3,.46,24,1.25],[/^(coat|skirt|tabard|lc)[FBb]?\d*[LRM]?\d*$/,2.7,.5,22,1],
   [/^(back|side)\d[LR]$|^[cw]\d[ab]$/,2,.45,16,1]                /* 눈꽃 정령의 옷자락과 리본 */
 ],BODY=/^(hips|spine\d?|chest|head|thigh[LR]|shin[LR]|(uarm|upperarm|upper_arm)[LR]|(farm|forearm)[LR])$/i,D2R=Math.PI/180;
 function kind(n){for(var i=0;i<KIND.length;i++)if(KIND[i][0].test(n))return KIND[i];return null;}
@@ -30,7 +30,7 @@ window.SDNAT=function(T){
       if(c)t.copy(c.position);
       else if(P){for(i=0;i<P.length;i+=3)t.add(V.set(P[i],P[i+1],P[i+2]));t.multiplyScalar(3/P.length);var l=t.length();if(l>1e-4){t.divideScalar(l);m=0;for(i=0;i<P.length;i+=3)m=Math.max(m,P[i]*t.x+P[i+1]*t.y+P[i+2]*t.z);t.multiplyScalar(Math.max(l,m*.9));}}
       if(t.length()<.02)t.set(0,.12,0);
-      up(q);return {n:q.name,t:t,w:k[1]*Math.PI*2,z:k[2],m:k[3]*D2R,g:k[4]};});
+      up(q);return {n:q.name,t:t,w:k[1]*Math.PI*2,z:k[2],m:k[3]*D2R,g:k[4],c:k===KIND[3]||k===KIND[4]||k===KIND[5]};});
     root.traverse(function(q){if(!q.isBone||!BODY.test(q.name)||!F[q.name])return;var P=F[q.name],b=new T.Vector3(),a=new T.Vector3(),c=q.children.filter(function(x){return x.isBone&&(BODY.test(x.name)||/^(neck|hand|foot)/i.test(x.name));})[0],D=[],i;
       if(/^head$/i.test(q.name)){for(i=0;i<P.length;i+=3)a.add(V.set(P[i],P[i+1],P[i+2]));a.multiplyScalar(3/P.length);}else if(c)b.copy(c.position);
       for(i=0;i<P.length;i+=3)D.push(segD(P[i]-a.x,P[i+1]-a.y,P[i+2]-a.z,b));D.sort(function(x,y){return x-y;});
@@ -39,7 +39,7 @@ window.SDNAT=function(T){
     return {S:out,C:C,ord:ord};
   }
   function Rig(p,b){
-    this.p=p;this.w=0;this.gx=this.gy=this.gz=0;var by={};b.traverse(function(q){by[q.name]=by[q.name]||q;});this.root=b;
+    this.p=p;this.w=0;this.cw=1;this.gx=this.gy=this.gz=0;var by={};b.traverse(function(q){by[q.name]=by[q.name]||q;});this.root=b;
     this.ord=p.ord.map(function(n){return by[n];});var s=this.S=p.S.map(function(d){var q=by[d.n];return {d:d,q:q,raw:q.quaternion.clone(),x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0};});
     this.is=this.ord.map(function(q){for(var i=0;i<s.length;i++)if(s[i].q===q)return s[i];return null;});
     this.C=p.C.map(function(d){return {d:d,q:by[d.n],ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0};});this.live=false;
@@ -51,7 +51,8 @@ window.SDNAT=function(T){
   function capD(c,x,y,z,o){var ux=c.bx-c.ax,uy=c.by-c.ay,uz=c.bz-c.az,l=ux*ux+uy*uy+uz*uz,t=l>1e-9?((x-c.ax)*ux+(y-c.ay)*uy+(z-c.az)*uz)/l:0;t=t<0?0:t>1?1:t;o.x=x-c.ax-ux*t;o.y=y-c.ay-uy*t;o.z=z-c.az-uz*t;return Math.sqrt(o.x*o.x+o.y*o.y+o.z*o.z);}
   var O={x:0,y:0,z:0};
   /* 동작 계산 뒤. on: 지금 흔들지, amt: 섞는 비율(쓰러지는 동작처럼 크게 구르는 때는 낮춤) */
-  Rig.prototype.post=function(dt,on,amt){
+  Rig.prototype.post=function(dt,on,amt,dn){
+    this.cw+=((dn?0:1)-this.cw)*Math.min(1,dt*(dn?9:3));   /* 쓰러지는 동작은 자락이 다리와 바닥에 걸친 모습까지 구워져 있어 옷은 그대로 둠 */
     this.w+=((on?amt:0)-this.w)*Math.min(1,dt*6);if(!on&&this.w<.02){this.w=0;this.live=false;return;}
     var fresh=!this.live,i,j,k,s,q,e,R=this.root,n=Math.max(1,Math.ceil(dt*90)),h=dt/n,sc;this.live=true;
     R.parent.updateMatrix();R.parent.matrixWorld.multiplyMatrices(R.parent.parent?R.parent.parent.matrixWorld:M.identity(),R.parent.matrix);R.updateMatrix();R.matrixWorld.multiplyMatrices(R.parent.matrixWorld,R.matrix);
@@ -82,7 +83,7 @@ window.SDNAT=function(T){
       for(j=0;j<this.C.length;j++){var C=this.C[j],px=hx+dx*L,py=hy+dy*L,pz=hz+dz*L,d=capD(C,px,py,pz,O);if(d>=C.r||d<1e-5)continue;var ox=O.x,oy=O.y,oz=O.z,d0=Math.min(C.r,capD(C,tx,ty,tz,O));if(d>=d0)continue;
         k=(d0-d)/d;px+=ox*k-hx;py+=oy*k-hy;pz+=oz*k-hz;l=Math.sqrt(px*px+py*py+pz*pz)||1e-6;dx=px/l;dy=py/l;dz=pz/l;}
       s.x=hx+dx*L;s.y=hy+dy*L;s.z=hz+dz*L;var vr=s.vx*dx+s.vy*dy+s.vz*dz;s.vx-=vr*dx*.5;s.vy-=vr*dy*.5;s.vz-=vr*dz*.5;
-      cx=ay*dz-az*dy;cy=az*dx-ax*dz;cz=ax*dy-ay*dx;sn=Math.sqrt(cx*cx+cy*cy+cz*cz);if(sn<1e-5)continue;an=Math.atan2(sn,ax*dx+ay*dy+az*dz)*this.w;
+      cx=ay*dz-az*dy;cy=az*dx-ax*dz;cz=ax*dy-ay*dx;sn=Math.sqrt(cx*cx+cy*cy+cz*cz);if(sn<1e-5)continue;an=Math.atan2(sn,ax*dx+ay*dy+az*dz)*this.w*(s.d.c?this.cw:1);
       e=q.parent.matrixWorld.elements;Ax.set(e[0]*cx+e[1]*cy+e[2]*cz,e[4]*cx+e[5]*cy+e[6]*cz,e[8]*cx+e[9]*cy+e[10]*cz).normalize();
       q.quaternion.premultiply(Qx.setFromAxisAngle(Ax,an));q.updateMatrix();q.matrixWorld.multiplyMatrices(q.parent.matrixWorld,q.matrix);
     }
