@@ -1002,7 +1002,7 @@ function great(S,t,s,L,m,wd,D,mk){
 function sky(t){var u=UN[t.v];return !!u&&(u.c==="air"||u.c==="asup");}   /* 하늘 유닛은 등급과 상관없이 맞음 */
 function legs(S,big){return S.T.filter(function(t){var u=UN[t.v];return u&&(u.g>3||sky(t))&&(!big||u.big||sky(t))&&t.hp>0&&!(t.dn>0)&&!t.go&&!t.mg&&!t.mb;});}
 function nearLeg(S,m,far,big){return top_(legs(S,big).filter(function(t){return dist(t,m)<=far;}),function(t){return (UN[t.v].big?5:0)-dist(t,m);});}
-function legHit(S,t,f){return f*UN[t.v].s.hp*(1+.012*S.w);}
+function legHit(S,t,f){return f*UN[t.v].s.hp*(1+.012*S.w)*(UN[t.v].g>4?.4:1);}   /* 신화부터는 덜 다침: 웨이브 내내 쓰러져 있으면 재료 값을 못 함(미리보기 82) */
 function aimers(S){var n=0;S.M.forEach(function(q){if(q.hp>0&&(q.tg||q.aim))n++;});return n;}
 function letGo(m){if(m.tg){var p=pos(m.r,m.s);m.jx=m.x-(p.x-p.dz*m.o*1.9);m.jz=m.z-(p.z+p.dx*m.o*1.9);}m.tg="";m.aim=null;m.hu=0;}
 function hunt(S,m,K){
