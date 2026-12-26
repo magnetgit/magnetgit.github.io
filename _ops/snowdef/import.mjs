@@ -46,7 +46,7 @@ function bodyFit(n,doc,J,own,W,was){const f=fit(doc),old=L.models[n]||{},r=x=>+x
   if(s!==1||J.scale!=null)J.scale=r(s);const H=f.body*s;o.push('키 '+H.toFixed(2)+(h0?' (전 '+h0.toFixed(2)+')':''),'다리 '+(f.leg?(f.leg/f.body*100).toFixed(0)+'%'+(was&&was.leg?' (전 '+(was.leg/was.body*100).toFixed(0)+'%)':''):'?'));
   if(h0&&Math.abs(H/h0-1)>.06)W.push('키가 전과 '+((H/h0-1)*100).toFixed(0)+'% 다름');if(f.low*s<-.05)W.push('발이 땅 밑 '+(-f.low*s*100).toFixed(0)+'cm');
   const hh=J.h??(own?null:old.h);if(hh!=null&&!/owl|imp/.test(n)&&Math.abs(hh/H-1)>.06){o.push('h '+hh+' → '+r(H));J.h=r(H);}
-  if(f.move&&!/^mb_(hare|owl|ram|spirit)/.test(n)){const v=f.move*s,d=(J.speed||(own?{}:old.speed)||{});if(!d.move||Math.abs(d.move/v-1)>.05){o.push('걷는 빠르기 '+(d.move??'없음')+' → '+r(v));J.speed={...d,move:r(v)};}else o.push('걷는 빠르기 맞음');}
+  if(f.move&&!J.fly&&!/^mb_(hare|owl|ram|spirit)/.test(n)){const v=f.move*s,d=(J.speed||(own?{}:old.speed)||{});if(!d.move||Math.abs(d.move/v-1)>.05){o.push('걷는 빠르기 '+(d.move??'없음')+' → '+r(v));J.speed={...d,move:r(v)};}else o.push('걷는 빠르기 맞음');}
   return o.join(', ');}
 const AMMO=/^w_(ammo|ball|bolt|shard|round|harpoon|hook)/;let warn=0;
 for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
@@ -57,7 +57,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   {const [a,b]=fuse(doc);if(b<a){await doc.transform(prune({keepAttributes:true,keepLeaves:true,keepSolidTextures:true}));console.log(n,'재질이 같은 조각을 합침',a+' → '+b);}}
   {const k=skirt(doc);if(k)console.log(n,'얼굴 둘레 틈을 가림: 모서리',k);}
   const jf=path.join(src,n+'.json'),J=fs.existsSync(jf)?JSON.parse(fs.readFileSync(jf)):{};
-  if(/_lo$/.test(n)&&!fs.existsSync(jf)&&L.models[n.slice(0,-3)]){const b=L.models[n.slice(0,-3)];for(const k of ['hit','speed','scale','h'])if(b[k]!=null)J[k]=b[k];}   /* 따로 온 가벼운 판은 본 모델의 값을 씀 */
+  if(/_lo$/.test(n)&&!fs.existsSync(jf)&&L.models[n.slice(0,-3)]){const b=L.models[n.slice(0,-3)];for(const k of ['hit','speed','scale','h','fly','dive','stand','yaw','shots','pitch','throw'])if(b[k]!=null)J[k]=b[k];}   /* 따로 온 가벼운 판은 본 모델의 값을 씀 */
   const FIT=/^(tw|hr|mb)_/.test(n)&&!/^tw_(log|flame)|_break$/.test(n)?bodyFit(n,doc,J,fs.existsSync(jf),W,await prev(n)):null;if(FIT)console.log('  몸 비율 '+n+': '+FIT);
   const MT=d=>d.getRoot().listMeshes().map(m=>[(m.getExtras().targetNames||[]).join(),Math.max(0,...m.listPrimitives().map(p=>p.listTargets().length))]).filter(x=>x[1]).map(x=>x.join(':')).sort().join('|'),MT0=MT(doc);
   const tri=()=>R.listMeshes().reduce((a,m)=>a+m.listPrimitives().reduce((b,p)=>b+(p.getIndices()?p.getIndices().getCount():p.getAttribute('POSITION').getCount())/3,0),0);
@@ -99,7 +99,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
     if(!who.length)continue;t.sort((x,y)=>x-y);const k=a.getName(),h=[].concat((J.hit||{})[k]??[]);if(!t.length){W.push(k+' 에서 사라지는 탄이 없음');continue;}   /* 탄이 여럿이면(탄창) 쏘는 것만 사라지면 됨 */
     if(!h.length){J.hit={...J.hit,[k]:t.length>1?t:t[0]};console.log(n,k,'hit 를 탄이 사라지는 순간으로:',t.join(' '));}
     else for(const x of h)if(!t.some(y=>Math.abs(x-y)<=.05))W.push(k+' hit '+x+' ≠ 탄 사라짐 '+t.join(' '));}
-  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall','eye','face','cloth','end'])if(J[k]!=null){if(k!=='face'||typeof J[k]==='string')e[k]=J[k];}else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
+  const e={c:clips,tri:Math.round(t0),kb,socks};for(const k of ['hit','speed','scale','h','fall','eye','face','cloth','end','fly','dive','stand','yaw','shots','pitch','throw'])if(J[k]!=null){if(k!=='face'||typeof J[k]==='string')e[k]=J[k];}else if(!fs.existsSync(jf)&&old&&old[k]!=null)e[k]=old[k];   /* json 없이 모델만 다시 오면 전 값을 그대로 씀 */
   if(TMP)e.tmp=1;e.r=(old&&old.r||0)+1;
   L.models[n]=e;if(W.length)warn++;
   console.log((W.length?'확인 필요 ':'통과 ')+n,Math.round(t0)+'면',kb+'KB','재질 '+R.listMaterials().length,Object.keys(clips).join('/'),W.length?'← '+W.join(', '):'');

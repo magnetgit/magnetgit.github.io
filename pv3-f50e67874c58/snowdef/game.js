@@ -143,7 +143,8 @@ function heard(ev){
       case "boom":SS.play(e.k==="staff"?"sdice":"sdboom",90);break;
       case "hatk":SS.play({ball:"sdshot",sling:"sdarrow",glaive:"sdhit",blaster:"sdboom",staff:"sdice"}[e.k],80);break;
       case "mdie":var q="mb_"+SD.mbase(e.k)+"_down";SS.play(SS.has(q)?q:"sddown",70);break;
-      case "lwarn":if(!said["lw"+e.k]){said["lw"+e.k]=1;ban(e.k==="owl"?"부엉이가 전설을 노려요":"난쟁이가 큰 전설을 노려요",e.k==="owl"?"머리 위를 도는 부엉이를 먼저 떨어뜨리세요":"눈덩이를 던지기 전에 쓰러뜨리거나 멈추게 하세요","쓰러진 전설은 이번 웨이브만 쉬고 다음 웨이브에 돌아와요",1,3400);}SS.play("sdno",400);break;
+      case "skl":if(!said["sk"+e.v]){said["sk"+e.v]=1;var K_=SD.SKL[e.v];ban(SD.UN[e.v].n,K_.n,K_.j,0,3000);}SS.play("sdhorn",300);break;
+      case "lwarn":var lt=S&&S.T.find(function(q){return q.id===e.to;}),lo=lt&&SD.UN[lt.v]&&SD.UN[lt.v].g<4;if(!said["lw"+e.k]){said["lw"+e.k]=1;ban(e.k==="owl"?(lo?"부엉이가 하늘 유닛을 노려요":"부엉이가 전설을 노려요"):"난쟁이가 큰 전설을 노려요",e.k==="owl"?"머리 위를 도는 부엉이를 먼저 떨어뜨리세요":"눈덩이를 던지기 전에 쓰러뜨리거나 멈추게 하세요","쓰러져도 이번 웨이브만 쉬고 다음 웨이브에 돌아와요",1,3400);}SS.play("sdno",400);break;
       case "tdown":case "udown":if(e.e==="tdown"&&e.v&&SD.UN[e.v]&&SD.UN[e.v].g>3)ban(SD.UN[e.v].n,"쓰러졌어요","이번 웨이브만 쉬고 다음 웨이브에 다시 일어나요",1,2600);SS.play(vfile(e.k||kOf(e.id),e.k==="log"?"break":"down",e.id)||"sddown",70);break;
       case "net":SS.play("sdhook",120);break;case "roll":SS.play("sdshot",120);break;case "rend":SS.play(e.r?"sdboom":"sdhit",120);break;case "prick":SS.play("sdhit",260);break;case "slip":SS.play("sdice",420);break;
       case "ghit":case "bhit":var gh=e.e==="ghit"?"ob_gate_hit":"ob_base_hit";SS.play(SS.has(gh)?gh:"sdgate",140);break;case "gbreak":if(!SS.has("ob_gate_break"))SS.play("sdbreak",200);break;case "bdie":var bb="eb_"+e.k+"_break";SS.play(SS.has(bb)?bb:"sdbreak",200);break;
