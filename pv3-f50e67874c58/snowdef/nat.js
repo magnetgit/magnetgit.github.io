@@ -10,9 +10,14 @@ var KIND=[
   [/^(scarf|strap|string|ribbon)[FB]?\d*[LRM]?\d*$/,2.3,.32,34,1.5],[/^(cape|capeS|mantle|cloak)[FB]?\d*[LRM]?\d*$|^c[LMR]\d$/,2.3,.46,24,1.25],[/^(coat|skirt|tabard|lc)[FBb]?\d*[LRM]?\d*$/,2.7,.5,22,1],
   [/^(back|side)\d[LR]$|^[cw]\d[ab]$/,2,.45,16,1]                /* 눈꽃 정령의 옷자락과 리본 */
 ],BODY=/^(hips|spine\d?|chest|head|thigh[LR]|shin[LR]|(uarm|upperarm|upper_arm)[LR]|(farm|forearm)[LR])$/i,D2R=Math.PI/180;
+/* 옷의 무게: 1 = 두꺼운 외투, 작을수록 가벼워 잘 날림. 모델 json 의 cloth 가 있으면 그 값 */
+var HEAVY={coat:1,skirt:.9,tabard:.9,lc:.9,cape:.5,capeS:.5,mantle:.7,cloak:.7,scarf:.35,strap:.5,string:.4,ribbon:.35};
+/* 눈 산의 바람: 약하게 늘 불고, 센 바람이 10여 초에 한 번 왼쪽에서 오른쪽으로 지나감(자리마다 닿는 때가 다름). 내리는 눈도 같은 값을 씀. o = {x,z} 빠르기 */
+function wind(x,z,t,o){var u=t-(x*.9+z*.35)/7,g=Math.max(0,Math.sin(u*.52)+.35*Math.sin(u*.23+1.7)-.62);g=Math.min(1,g*1.9);g=g*g*(3-2*g);var v=.9+.35*Math.sin(u*1.3)+.2*Math.sin(u*2.9+x)+4.2*g,a=.38+.25*Math.sin(u*.31);o.x=v*Math.cos(a);o.z=v*Math.sin(a);return o;}
 function kind(n){for(var i=0;i<KIND.length;i++)if(KIND[i][0].test(n))return KIND[i];return null;}
 
-window.SDNAT=function(T){
+window.SDNAT=function(T,opt){
+  var LOW=opt&&opt.low;   /* 휴대폰: 옷과 꼬리만, 한 줄에 두 마디까지, 막는 살은 다리와 허리만 */
   var V=new T.Vector3(),M=new T.Matrix4(),Qx=new T.Quaternion(),Ax=new T.Vector3();
   /* 뼈마다 그 뼈를 따라가는 살의 점들(뼈 기준 자리) */
   function flesh(root){
@@ -22,16 +27,19 @@ window.SDNAT=function(T){
   }
   function segD(x,y,z,b){var l=b.x*b.x+b.y*b.y+b.z*b.z,t=l>1e-9?Math.max(0,Math.min(1,(x*b.x+y*b.y+z*b.z)/l)):0;x-=b.x*t;y-=b.y*t;z-=b.z*t;return Math.sqrt(x*x+y*y+z*z);}
   /* 모델 하나에 한 번: 흔들 뼈, 끝점, 몸 캡슐 */
-  function prep(root){
+  function prep(root,cloth){
     var S=[],C=[],need=new Set(),F=null,ord=[];
-    root.traverse(function(q){if(q.isBone&&kind(q.name))S.push(q);});if(!S.length)return null;F=flesh(root);
+    root.traverse(function(q){if(!q.isBone||!kind(q.name))return;if(LOW&&(!/^(coat|skirt|tabard|cape|cloak|mantle|scarf|tail)/.test(q.name)||/[3-9][LMR]?$/.test(q.name)))return;S.push(q);});if(!S.length)return null;F=flesh(root);
     function up(q){while(q&&q!==root){need.add(q);q=q.parent;}}
     var out=S.map(function(q){var c=q.children.filter(function(x){return x.isBone;})[0],t=new T.Vector3(),P=F[q.name],i,k=kind(q.name),m;
       if(c)t.copy(c.position);
       else if(P){for(i=0;i<P.length;i+=3)t.add(V.set(P[i],P[i+1],P[i+2]));t.multiplyScalar(3/P.length);var l=t.length();if(l>1e-4){t.divideScalar(l);m=0;for(i=0;i<P.length;i+=3)m=Math.max(m,P[i]*t.x+P[i+1]*t.y+P[i+2]*t.z);t.multiplyScalar(Math.max(l,m*.9));}}
       if(t.length()<.02)t.set(0,.12,0);
       up(q);return {n:q.name,t:t,w:k[1]*Math.PI*2,z:k[2],m:k[3]*D2R,g:k[4],c:k===KIND[3]||k===KIND[4]||k===KIND[5]};});
-    root.traverse(function(q){if(!q.isBone||!BODY.test(q.name)||!F[q.name])return;var P=F[q.name],b=new T.Vector3(),a=new T.Vector3(),c=q.children.filter(function(x){return x.isBone&&(BODY.test(x.name)||/^(neck|hand|foot)/i.test(x.name));})[0],D=[],i;
+    out.forEach(function(d,i){if(!d.c)return;var pn=S[i].parent&&S[i].parent.name,a=/^[a-zA-Z]+?(?=[FBb]?\d*[LRM]?\d*$)/.exec(d.n)[0],u=out.filter(function(e){return e.n===pn&&e.c;})[0];
+      d.st=u?u.st+1:1;d.hv=cloth&&cloth[a]||HEAVY[a]||.8;d.ph=u?u.ph-1.15:(/R\d*$/.test(d.n)?1.3:/L\d*$/.test(d.n)?0:.6)+(/^[a-z]+B/.test(d.n)?.8:0);
+      d.w*=Math.pow(.84,d.st-1)*(1.12-.12*d.hv)/(.6+.4*Math.sqrt(d.hv));d.z*=.72+.28*d.hv;d.m*=1+.3*(d.st-1);d.kd=3.4*(1+.45*(d.st-1))/(.35+.65*d.hv);});   /* 아래 마디일수록 늦게 따라오고 더 꺾이며, 가벼울수록 바람을 더 탐 */
+    root.traverse(function(q){if(!q.isBone||!BODY.test(q.name)||!F[q.name]||LOW&&!/^(hips|thigh|shin)/i.test(q.name))return;var P=F[q.name],b=new T.Vector3(),a=new T.Vector3(),c=q.children.filter(function(x){return x.isBone&&(BODY.test(x.name)||/^(neck|hand|foot)/i.test(x.name));})[0],D=[],i;
       if(/^head$/i.test(q.name)){for(i=0;i<P.length;i+=3)a.add(V.set(P[i],P[i+1],P[i+2]));a.multiplyScalar(3/P.length);}else if(c)b.copy(c.position);
       for(i=0;i<P.length;i+=3)D.push(segD(P[i]-a.x,P[i+1]-a.y,P[i+2]-a.z,b));D.sort(function(x,y){return x-y;});
       up(q);C.push({n:q.name,a:a,b:b.add(a),r:D[Math.floor(D.length*.6)]});});
@@ -39,8 +47,8 @@ window.SDNAT=function(T){
     return {S:out,C:C,ord:ord};
   }
   function Rig(p,b){
-    this.p=p;this.w=0;this.cw=1;this.gx=this.gy=this.gz=0;var by={};b.traverse(function(q){by[q.name]=by[q.name]||q;});this.root=b;
-    this.ord=p.ord.map(function(n){return by[n];});var s=this.S=p.S.map(function(d){var q=by[d.n];return {d:d,q:q,raw:q.quaternion.clone(),x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0};});
+    this.p=p;this.w=0;this.cw=1;this.sd=Math.random()*20;this.t=0;this.wx=this.wz=0;this.gx=this.gy=this.gz=0;var by={};b.traverse(function(q){by[q.name]=by[q.name]||q;});this.root=b;
+    this.ord=p.ord.map(function(n){return by[n];});var s=this.S=p.S.map(function(d){var q=by[d.n];return {d:d,q:q,raw:q.quaternion.clone(),x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0,lm:d.m};});
     this.is=this.ord.map(function(q){for(var i=0;i<s.length;i++)if(s[i].q===q)return s[i];return null;});
     this.C=p.C.map(function(d){return {d:d,q:by[d.n],ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0};});this.live=false;
   }
@@ -52,6 +60,7 @@ window.SDNAT=function(T){
   var O={x:0,y:0,z:0};
   /* 동작 계산 뒤. on: 지금 흔들지, amt: 섞는 비율(쓰러지는 동작처럼 크게 구르는 때는 낮춤) */
   Rig.prototype.post=function(dt,on,amt,dn){
+    this.t+=dt;
     this.cw+=((dn?0:1)-this.cw)*Math.min(1,dt*(dn?9:3));   /* 쓰러지는 동작은 자락이 다리와 바닥에 걸친 모습까지 구워져 있어 옷은 그대로 둠 */
     this.w+=((on?amt:0)-this.w)*Math.min(1,dt*6);if(!on&&this.w<.02){this.w=0;this.live=false;return;}
     var fresh=!this.live,i,j,k,s,q,e,R=this.root,n=Math.max(1,Math.ceil(dt*90)),h=dt/n,sc;this.live=true;
@@ -68,8 +77,14 @@ window.SDNAT=function(T){
       else if(dt>0){
         var W=s.d.w,z2=2*s.d.z*W,ux=(tx-s.tx)/dt,uy=(ty-s.ty)/dt,uz=(tz-s.tz)/dt;
         s.vx+=this.gx*s.d.g;s.vy+=this.gy*s.d.g;s.vz+=this.gz*s.d.g;
+        /* 옷은 공기를 밀고 나감: 바람과 제 빠르기의 차이만큼 밀리고, 셀수록 마디를 따라 물결이 내려가며 펄럭임 */
+        var fx=0,fy=0,fz=0,lim=s.d.m;
+        if(s.d.c){var rx=this.wx-ux*.85,ry=-uy*.5,rz=this.wz-uz*.85,sp=Math.sqrt(rx*rx+rz*rz),q1=Math.min(1,sp/6),om=(5.2+Math.min(9,sp*1.5))/(.7+.3*s.d.hv),pa=(s.pa=(s.pa==null?this.sd:s.pa)+om*dt)+s.d.ph,b=(.28+.5*q1)*Math.sin(pa),k1=s.d.kd*Math.max(.8,Math.min(2.6,L/.34))*Math.min(1,9/(sp+.01));   /* 긴 자락도 짧은 자락과 같은 각도로 */
+          
+          fx=k1*(rx*(1+b)-rz*.34*Math.sin(pa*.73+1));fz=k1*(rz*(1+b)+rx*.34*Math.sin(pa*.73+1));fy=k1*(ry+sp*.22*q1*(1+Math.sin(pa+.9)));lim*=1+.75*q1;}
+        s.lm+=((lim||s.d.m)-s.lm)*Math.min(1,dt*5);
         for(k=1;k<=n;k++){var f=k/n-1;                                    /* 돌아갈 자리도 한 장 사이에서 고르게 옮겨 가며 셈 */
-          s.vx+=(W*W*(tx+ux*dt*f-s.x)+z2*(ux*.6-s.vx))*h;s.vy+=(W*W*(ty+uy*dt*f-s.y)+z2*(uy*.6-s.vy))*h;s.vz+=(W*W*(tz+uz*dt*f-s.z)+z2*(uz*.6-s.vz))*h;
+          s.vx+=(W*W*(tx+ux*dt*f-s.x)+z2*(ux*.6-s.vx)+fx)*h;s.vy+=(W*W*(ty+uy*dt*f-s.y)+z2*(uy*.6-s.vy)+fy)*h;s.vz+=(W*W*(tz+uz*dt*f-s.z)+z2*(uz*.6-s.vz)+fz)*h;
           s.x+=s.vx*h;s.y+=s.vy*h;s.z+=s.vz*h;}
       }
       s.tx=tx;s.ty=ty;s.tz=tz;ax/=L;ay/=L;az/=L;
@@ -77,7 +92,7 @@ window.SDNAT=function(T){
       /* 꺾이는 각도는 부드럽게 한도에 다가감 */
       var cx=ay*dz-az*dy,cy=az*dx-ax*dz,cz=ax*dy-ay*dx,sn=Math.sqrt(cx*cx+cy*cy+cz*cz),cs=ax*dx+ay*dy+az*dz,an=Math.atan2(sn,cs);
       if(sn<1e-5){s.x=tx;s.y=ty;s.z=tz;continue;}
-      an=s.d.m*Math.tanh(an/s.d.m);cx/=sn;cy/=sn;cz/=sn;
+      an=s.lm*Math.tanh(an/s.lm);cx/=sn;cy/=sn;cz/=sn;
       var ca=Math.cos(an),sa=Math.sin(an);dx=ax*ca+(cy*az-cz*ay)*sa;dy=ay*ca+(cz*ax-cx*az)*sa;dz=az*ca+(cx*ay-cy*ax)*sa;
       /* 몸에 닿으면 바깥으로. 구운 자세가 이미 가까우면 그 자세만큼까지만 */
       for(j=0;j<this.C.length;j++){var C=this.C[j],px=hx+dx*L,py=hy+dy*L,pz=hz+dz*L,d=capD(C,px,py,pz,O);if(d>=C.r||d<1e-5)continue;var ox=O.x,oy=O.y,oz=O.z,d0=Math.min(C.r,capD(C,tx,ty,tz,O));if(d>=d0)continue;
@@ -118,6 +133,6 @@ window.SDNAT=function(T){
       g.setAttribute("normal",new T.InterleavedBufferAttribute(new T.InterleavedBuffer(O,4),3,0,true));
     });
   }
-  return {face:face,prep:prep,rig:function(p,b){return p?new Rig(p,b):null;},kind:kind};
+  return {wind:wind,face:face,prep:prep,rig:function(p,b){return p?new Rig(p,b):null;},kind:kind};
 };
 })();
