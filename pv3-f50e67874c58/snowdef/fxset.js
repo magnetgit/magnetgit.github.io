@@ -104,6 +104,10 @@ window.SDFXS=function(T,FX,h){
     staff:function(e,y,r){flip("ice",e.x,y+.8,e.z,r*1.05,.44,c({},ICE));flip("ring",e.x,.5,e.z,r*1.3,.4,c({a:.7,w:.03},ICE));around(8,e.x,.6,e.z,r*.9,4,.09,.8,ICE);if(e.hi)return;
       for(var i=0;i<8;i++){var a=i/8*6.28+rnd(.3),q=r*(.6+R()*.25);FX.spire(e.x+Math.cos(a)*q,e.z+Math.sin(a)*q,.5+R()*.2,.7+R()*.7,Math.atan2(-Math.sin(a),Math.cos(a)),-.45-R()*.2,.03+i%3*.03,.65+R()*.2);}mark("crack",e.x,e.z,r*2,R()*6.28,2.6,{w:.05,c:"#eafaff",s:"#5f9df0"});}
   };
+  /* 특성: 작은 눈덩이, 끌려 떨어질 때의 눈보라, 끝소리 */
+  B.clus=function(e,y,r){flip("burst",e.x,y+.4,e.z,r*1.5,.34);around(5,e.x,.5,e.z,r*1.2,3.4,.1,.7,SNOW,ICE);mark("dent",e.x,e.z,r*1.4,R()*6.28,1.8,{a:.5});};
+  B.slam=function(e,y,r){flip("ring",e.x,.35,e.z,r*1.9,.4,c({a:.85},WATER));for(var i=0;i<5;i++){var a=i/5*6.28;flip("puff",e.x+Math.cos(a)*r*.4,.4,e.z+Math.sin(a)*r*.4,r*.5,.45,{vx:Math.cos(a)*r,vz:Math.sin(a)*r,vy:.4,a:.8});}mark("dent",e.x,e.z,r*1.4,R()*6.28,2,{a:.6});};
+  B.echo=function(e,y,r){flip("ring",e.x,Math.max(.8,y),e.z,r*2,.42,c({a:.9},VIO));flip("ring",e.x,Math.max(.8,y),e.z,r*1.3,.34,c({w:.06,a:.8},VIO));};
   B.ecata=function(e,y,r){var i,a;flip("burst",e.x,1,e.z,r*1.15,.42,c({},COLD));flip("ice",e.x,1,e.z,r*.95,.4,c({w:.03},FROST));for(i=0;i<5;i++){a=i/5*6.28+R();flip("puff",e.x+Math.cos(a)*r*.55,.55,e.z+Math.sin(a)*r*.55,r*.42,.5,c({w:.05,vx:Math.cos(a)*r*.8,vz:Math.sin(a)*r*.8,vy:.4,a:.8},COLD));}
       for(i=0;i<7;i++){a=i/7*6.28+rnd(.3);FX.spire(e.x+Math.cos(a)*r*.8,e.z+Math.sin(a)*r*.8,.5+R()*.2,.7+R()*.6,Math.atan2(-Math.sin(a),Math.cos(a)),-.5-R()*.2,.03+i%3*.03,.6+R()*.2,i%2?"#c4b8ff":"#bfe4ff",i%2?"#6b52d6":"#5f8fe6");}
       around(12,e.x,.5,e.z,r*1.2,5,.14,.95,FROST,VIO);mark("dent",e.x,e.z,r*1.5,R()*6.28,2.6,{w:.06,a:.65,s:"#7476d8"});};
