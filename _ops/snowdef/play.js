@@ -76,7 +76,14 @@ if(process.env.SHOT){await q.screenshot({path:'/tmp/w/shots/'+dv+'-watch.jpg',ty
 const before=await st();await p.click('#bQuit');await p.click('#ask [data-y="1"]');await p.waitForTimeout(400);ok('첫 화면에 이어서 하기',/이어서/.test(await p.textContent('#bSolo')));
 await p.waitForTimeout(300);await p.reload();await ready(p);await p.evaluate(()=>{SV.pauseDraw=true;setInterval(()=>SV.draw(.05),50);});await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);S=await st();ok('새로고침 뒤 전투 중이던 판 이어짐',S.ph==='def'&&S.t>=before.t-.01&&S.T[0].v==='b');
 // 공격까지
-await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<4e4){S.M.forEach(m=>m.hp=Math.min(m.hp,1));S.gate=420;SD.step(S);}SD.take();});await p.waitForTimeout(3600);S=await st();ok('방어 성공 뒤 공격 준비',S.ph==='plan'&&await p.locator('#plan').isVisible());
+await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<4e4){S.M.forEach(m=>m.hp=Math.min(m.hp,1));S.gate=420;SD.step(S);}SD.take();});await p.waitForTimeout(3600);S=await st();ok('방어 성공 뒤 다음 웨이브 준비',S.ph==='place'&&S.w===2&&await p.locator('#tray').isVisible()&&S.T.length>0);
+// 대기 시간: 줄어들고, 멈출 수 있고, 창이 떠 있으면 안 줄고, 다 되면 저절로 시작
+{for(let k=0;k<4;k++){const g=p.locator('#tint .go');if(await g.isVisible())await g.click();await p.waitForTimeout(200);}const wt=async()=>(await st()).wt;const a0=await wt();await p.waitForTimeout(900);const a1=await wt();ok('대기 시간이 줄어듦',a0>30&&a1<a0);await p.click('#wBtn');const a2=await wt();await p.waitForTimeout(500);ok('대기 시간 멈추기',await wt()===a2);await p.click('#wBtn');await p.click('#tray [data-a=forge]');const a3=await wt();await p.waitForTimeout(500);ok('강화 창이 떠 있으면 안 줄어듦',await wt()===a3);await p.click('#forge [data-a=close]');
+ok('전투력이 보임',/\d/.test(await p.textContent('#hPw'))&&await p.evaluate(()=>SD.power(__sd.S())>0));
+ok('바로 시작하면 돈을 더 받음',await p.evaluate(()=>{const S=SD.unpack(SD.pack(__sd.S())),m=S.money,e=SD.early(S);return e>0&&SD.act(S,{t:'go'})&&S.money===m+e;}));
+await p.evaluate(()=>{__sd.S().wt=.4;});await p.waitForTimeout(1500);S=await st();ok('시간이 다 되면 저절로 시작',S.ph==='def'&&S.w===2);}
+await p.evaluate(()=>{const S=__sd.S();S.w=5;S.Q=[];S.M=[];SD.step(S);SD.take();});await p.waitForTimeout(3600);S=await st();ok('5웨이브를 막으면 공격 준비',S.ph==='plan'&&await p.locator('#plan').isVisible());
+await p.click('#plan [data-a=back]');await p.waitForTimeout(500);S=await st();ok('돌아가 더 준비',S.ph==='place'&&S.po===1&&S.w===5&&S.wt==null&&S.T.length>0);await p.click('#tray .go');await p.waitForTimeout(700);S=await st();ok('다시 공격 준비로',S.ph==='plan'&&S.off.U.length>0);
 const nodeAt=i=>p.evaluate(i=>{const o=__sd.S().off,n=o.N[i],r=SV.proj(n.x,0,n.z);return {x:r.x,y:r.y}},i),pins=async()=>(await st()).off.pin[0];
 const joined=async()=>p.evaluate(()=>{const o=__sd.S().off,q=o.path[0];return q[0]===0&&q[q.length-1]===o.N.length-1;});
 ok('찍지 않아도 성채까지 길이 있음',await joined()&&!(await p.locator('#plan .go').isDisabled()));
@@ -85,8 +92,8 @@ for(const i of [7,12,9]){const n=await nodeAt(i);await tap(n.x,n.y);await p.wait
 await p.click('#plan [data-p="2"]');await p.click('#plan [data-m="-1"]');ok('순서 앞으로',JSON.stringify(await pins())==='[7,9,12]'&&await joined());
 {const n=await nodeAt(9);await tap(n.x,n.y);await p.waitForTimeout(260);}ok('다시 누르면 빠짐',JSON.stringify(await pins())==='[7,12]'&&await joined());
 const obj=await p.evaluate(()=>{const o=__sd.S().off,b=o.B.find(b=>SD.BK[b.k].obj);if(!b)return null;const r=SV.proj(b.x,.8,b.z);return {x:r.x,y:r.y,id:b.id};});if(obj){await tap(obj.x,obj.y);await p.waitForTimeout(260);ok('목표물 찍기',(await pins()).length===3&&await joined());}
-await p.click('#plan .go');await p.waitForTimeout(1900);S=await st();ok('공격 시작',S.ph==='off');
-ok('첫 웨이브에는 기술 하나만 열림',await p.evaluate(()=>[0,1,2,3].filter(i=>SD.skNo(__sd.S(),i)!=='lock').length===1));
+await p.click('#plan .go');await p.waitForTimeout(300);ok('위험하면 한 번 더 물어봄',await p.locator('#ask').isVisible());await p.click('#ask [data-y="1"]');await p.waitForTimeout(1900);S=await st();ok('공격 시작',S.ph==='off');
+ok('첫 공격에는 기술 둘이 열림',await p.evaluate(()=>[0,1,2,3].filter(i=>SD.skNo(__sd.S(),i)!=='lock').length===2));
 const mp0=(await st()).off.mp;await p.click('.sk[data-s="0"]');await tap(touch?195:640,touch?500:420);await p.waitForTimeout(250);S=await st();ok('기술 쓰기: 온기와 횟수가 줄어듦',S.off.us[0]===1&&S.off.mp<mp0-20);
 {const h0=await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=u.mh=9999);return [S.h.x,S.h.z];});await p.waitForTimeout(2500);S=await st();ok('공격: 주인공이 부대를 따라감',S.off.U.some(u=>Math.hypot(S.h.x-u.x,S.h.z-u.z)<9)&&Math.hypot(S.h.x-4,S.h.z-20)>.5&&await p.locator('.hhp').isVisible());
 await tap(touch?195:640,touch?420:360);await p.waitForTimeout(300);S=await st();ok('공격: 바닥을 눌러 주인공을 보냄',S.h.od>0);
