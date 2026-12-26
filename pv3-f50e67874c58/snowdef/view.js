@@ -19,7 +19,7 @@ function load(prog){
   prog=prog||function(){};
   ready=Promise.all([import("three").then(function(m){if(window.G3LOAD)G3LOAD.three(m);return m;}),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js"),import("three/addons/libs/meshopt_decoder.module.js"),
     fetch(B+"3d/list.json"+AV).then(function(r){return r.json();}).catch(function(){return LIST;})]).then(function(a){
-    T=a[0];NAT=window.SDNAT&&SDNAT(T,{low:MOB});GLTF=new a[1].GLTFLoader();SKU=a[2];GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
+    T=a[0];NAT=window.SDNAT&&SDNAT(T,{low:MOB});var LM=new T.LoadingManager();if(MOB)LM.setURLModifier(function(u){return u.replace(/\/t\/h-(\w+)\.webp/,"/t/h-$1_m.webp");});GLTF=new a[1].GLTFLoader(LM);SKU=a[2];GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
     tmp=new T.Vector3();tmp2=new T.Vector3();tmpQ=new T.Quaternion();
     prog(.3);init();prog(.5);
     /* 첫 화면에서 바로 보이는 것만 먼저 */
@@ -138,18 +138,26 @@ var GOLD="{vec3 q=diffuseColor.rgb;float t=(q.r-q.b)/max(q.r,.02),w=smoothstep(.
 var BRASS="{vec3 q=diffuseColor.rgb;diffuseColor.rgb=mix(q,q*vec3(.72,.55,.35),smoothstep(.55,.62,q.r)*smoothstep(.7,.78,(q.r-q.b)/q.r));}";
 /* 크림색 털 뭉치(작은 알갱이)는 알마다 남색 테두리가 겹치면 잿빛으로 보이므로 테두리와 어둡게 하기를 줄임 */
 var WOOL="smoothstep(.2,.38,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.02))*smoothstep(.4,.6,lm)";
+/* 천·가죽·털 결을 구운 그림(3d/t/ 의 따로 둔 파일)은 아종·무기끼리 같은 파일을 가리킴: 그래픽 메모리에는 한 장만 둠 */
+var TXS={},TXK=["map","normalMap","roughnessMap","metalnessMap","aoMap","emissiveMap"];
+function share(t){TXK.forEach(function(k){var x=t[k],n=x&&x.name;if(!n||!/^t\/[ht]-/.test(n))return;var K=n+x.colorSpace+x.channel+x.wrapS+x.wrapT+x.repeat.x+x.repeat.y+x.offset.x+x.offset.y,o=TXS[K];
+  if(!o)TXS[K]=x;else if(o!==x){t[k]=o;}});}
+/* 화면에 없는 캐릭터의 큰 그림을 그래픽 메모리에서 내림(다시 나오면 three 가 저절로 올림). 화면이 바뀔 때 한 번 */
+function sweep(){if(!ren)return;var U=new Set(),each=function(r,f){r.traverse(function(q){if(q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){TXK.forEach(function(k){if(t[k])f(t[k]);});});});},n=0;each(sc,function(x){U.add(x);});
+  for(var k in MD)if(/^(tw|hr)_/.test(k)&&MD[k].g)each(MD[k].g,function(x){var i=x.image;if(!U.has(x)&&i&&i.width>=512){U.add(x);x.dispose();n++;}});return n;}
 function fixMat(m){
   var a=Array.isArray(m.material)?m.material:[m.material];
-  a.forEach(function(t){if(t.userData.sd)return;t.userData.sd=1;
-    if(t.map)t.map.anisotropy=SOFT?1:4;
-    if(t.name==="pal"&&t.map){t.map.wrapS=t.map.wrapT=T.ClampToEdgeWrapping;t.map.minFilter=t.map.magFilter=T.NearestFilter;t.map.generateMipmaps=false;t.map.needsUpdate=true;}   /* 작은 색판: 가장자리 칸이 반대쪽 색과 섞여 얼룩지지 않게 */
+  a.forEach(function(t){if(t.userData.sd)return;t.userData.sd=1;share(t);
+    var det=!!t.normalMap,skin=t.name==="pal"||t.name==="body";   /* det: 결을 구운 새 재질. body: 색판 대신 그림을 쓰는 몸(눈·속눈썹도 함께) */
+    if(t.map)t.map.anisotropy=SOFT?1:4;if(det)t.normalMap.anisotropy=4;
+    if(t.name==="pal"&&t.map&&!(t.map.image&&t.map.image.width>256)){t.map.wrapS=t.map.wrapT=T.ClampToEdgeWrapping;t.map.minFilter=t.map.magFilter=T.NearestFilter;t.map.generateMipmaps=false;t.map.needsUpdate=true;}   /* 작은 색판: 가장자리 칸이 반대쪽 색과 섞여 얼룩지지 않게 */
     if(t.name==="eye_glow"&&t.emissive&&t.emissive.b>t.emissive.r){t.color.setRGB(0,0,0);t.emissive.setRGB(0,.62,1);t.emissiveIntensity=1;t.toneMapped=false;t.envMapIntensity=0;return;}   /* 눈빛은 하얗게 날아가지 않게 색 그대로 */
     if(t.emissiveMap)t.emissiveIntensity=Math.min(t.emissiveIntensity,.9);
     if(SOFT){t.metalness=0;}
-    else{t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;
-      var pal=t.name==="pal",gold=/_metal$/.test(t.name);if(pal||gold)t.customProgramCacheKey=function(){return pal?t.userData.brass?"palb":"pal":"metal";};
-      t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";"+(t.userData.brass?BRASS:"")+"diffuseColor.rgb*=mix(1.,.62,smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=pow(1.-nv,2.5)*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),smoothstep(.6,.86,1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(t.name==="pal")palFace(s);};
-      if(t.name==="pal")faceAt(m);}
+    else{if(!t.metalnessMap)t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;   /* 금속 그림이 있으면 그 값을 그대로 */
+      var pal=skin,gold=/_metal$/.test(t.name)&&!det,brs=function(){return t.userData.brass&&!det;};if(pal||gold)t.customProgramCacheKey=function(){return pal?brs()?"palb":"pal":"metal";};   /* 결을 구운 그림은 색이 이미 맞으므로 금색·놋쇠색으로 바꾸지 않음 */
+      t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";"+(brs()?BRASS:"")+"diffuseColor.rgb*=mix(1.,.62,smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.);outgoingLight+=pow(1.-nv,2.5)*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),smoothstep(.6,.86,1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(skin)palFace(s);};
+      if(skin)faceAt(m);}
     if(/eye|glow/.test(t.name)&&t.emissive&&t.emissive.getHex()===0&&t.map){t.emissiveMap=t.map;t.emissive.setHex(0x888888);}
   });
   if(SOFT)m.material=Array.isArray(m.material)?a.map(lam):lam(m.material);
@@ -1148,6 +1156,7 @@ function loop(now){
 /* 가속이 꺼진 컴퓨터에서 1초에 24장보다 느리면 그리는 크기를 조금씩 낮춤(가장 낮게 64%). 다시 올리지는 않아 화면이 들썩이지 않음 */
 var qn=0,qt=0;function ease(ms){if(mode==="menu"||ms>400)return;qt+=ms;if(++qn<50)return;var a=qt/qn;qn=qt=0;if(a>42&&qs>.65){qs=Math.max(.64,qs*.86);resize();}}
 function draw(dt){
+  if(padG)padG.visible=!(mode==="look"&&(lookT==="an"||lookT==="trail"));   /* 상점에서 앞쪽 타워 받침이 주인공의 발을 가림 */
   var r=frameCb?frameCb(dt):null,sd=r?r.dt:dt;             /* sd: 게임 시간(두 배 빠르기·멈춤) */
   if(r){S=r.S;}TIME+=sd;
   if(r&&r.ev&&r.ev.length)events(r.ev);
@@ -1161,7 +1170,7 @@ function draw(dt){
 /* 관전·이어하기처럼 상태가 통째로 바뀔 때 */
 function reset(){clearAll();LASTPH="";gateReset();offKey="";}
 
-window.SV=Object.assign(V,{load:load,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);},frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
+window.SV=Object.assign(V,{load:load,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
   hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an){["ball","sling","glaive","blaster","staff"].forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:function(L){L.forEach(function(n){if(has(n)){real(n).forEach(model);if(has(n+"_break"))model(n+"_break");}});},
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */

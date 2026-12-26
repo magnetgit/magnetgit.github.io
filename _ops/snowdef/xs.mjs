@@ -29,6 +29,7 @@ for(const n of Object.keys(L.models)){
     if(uv)for(let i=0;i<nV;i++){uv.getElement(i,e);A[i*2]=e[0];A[i*2+1]=e[1];}   /* 그림이 어긋나지 않게 그림 자리도 함께 지킴 */
     const [R]=S.simplifyWithAttributes(I,v,3,A,2,[W,W],null,want,1,['Permissive']);
     if(uv)flat(doc,p,R,v,A);else p.setIndices(acc(doc,'SCALAR',R));t+=R.length/3;}
+  for(const m of doc.getRoot().listMaterials()){if(m.getMetallicRoughnessTexture())m.setMetallicFactor(0);m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);}   /* 결 그림은 아주 가벼운 판에서 뺌 */
   await doc.transform(prune({keepLeaves:true,keepAttributes:true}),textureCompress({encoder:sharp,targetFormat:'webp',resize:[256,256],quality:82}),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
   const bin=await io.writeBinary(doc),old=L.models[n+'_xs'];fs.writeFileSync(out+'/3d/'+n+'_xs.glb',bin);
   L.models[n+'_xs']={...b,tri:Math.round(t),kb:Math.round(bin.length/1024),r:(old&&old.r||0)+1};console.log(n+'_xs',all+' → '+Math.round(t)+'면',L.models[n+'_xs'].kb+'KB');
