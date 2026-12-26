@@ -13,7 +13,10 @@ const drag=async(a,b2)=>{if(touch){await T('touchStart',a.x,a.y);for(let i=1;i<=
 const mid=async q=>{const r=await p.locator(q).first().boundingBox();return {x:r.x+r.width/2,y:r.y+r.height/2};};
 const spot=i=>p.evaluate(i=>{const q=SD.SPOT[i],r=SV.proj(q.x,.3,q.z);return {x:r.x,y:r.y};},i);
 const st=()=>p.evaluate(()=>JSON.parse(SD.pack(__sd.S())));
-await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(2600);
+await p.click('#bSolo');await p.click('#mSolo');await p.waitForFunction(()=>!document.getElementById('tint').hidden,null,{timeout:9000}).catch(()=>{});
+ok('처음 타워 소개가 뜸',await p.locator('#tint .tiB').isVisible());await p.waitForTimeout(1500);ok('소개 카드에 3D 모습',await p.evaluate(()=>{const c=document.getElementById('tiC'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,k=new Set();for(let i=0;i<d.length;i+=388)k.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return k.size>12;}));
+for(let i=0;i<3;i++)await p.click('#tint .go');ok('세 장을 넘기면 닫힘',!(await p.locator('#tint .tiB').count()));await p.waitForTimeout(900);
+ok('아직 안 열린 타워는 살 수 없음',await p.evaluate(()=>!__sd.act({t:'place',k:'beav',sp:3})&&__sd.S().T.length===0));await p.locator('.tc[data-k=beav]').scrollIntoViewIfNeeded();await p.click('.tc[data-k=beav]');ok('잠긴 타워를 누르면 소개',/2웨이브에 열려요/.test(await p.textContent('#tint')));await p.click('#tint [data-a=x]');await p.locator('.tc[data-k=peng]').scrollIntoViewIfNeeded();
 let S=await st();ok('새 판 시작, 배치 단계',S.ph==='place'&&S.w===1);
 // 카드 끌어 놓기 (휴대폰은 손가락 위로 58px)
 let to=await spot(3);await drag(await mid('.tc[data-k=peng]'),{x:to.x,y:to.y+(touch?58:6)});S=await st();ok('끌어서 사고 세우기',S.T.length===1&&S.T[0].sp===3&&S.money===360);

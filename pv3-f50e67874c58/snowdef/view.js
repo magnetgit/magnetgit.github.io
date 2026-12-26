@@ -1096,6 +1096,7 @@ function marks(){
       rib(x-ux*.45-uz*.6,y,z-uz*.45+ux*.6,x+ux*.25,y,z+uz*.25,.26,c,al,0,1);rib(x-ux*.45+uz*.6,y,z-uz*.45-ux*.6,x+ux*.25,y,z+uz*.25,.26,c,al,0,1);}});
   if(M.spots)M.spots.forEach(function(i){var s=SD.SPOT[i];mr(s.x,s.z,1.25+pul*.12,"#ffb24a",.95,s.road?.14:.3);disc(s.x,s.z,1.1,"#ffc86a",0);});
   if(M.sel!=null){var q=SD.SPOT[M.sel];mr(q.x,q.z,1.4,"#ffffff",1,.32);}
+  if(M.buf)M.buf.forEach(function(b){mr(b.x,b.z,1.2+pul*.1,"#a6f07a",1,.33);disc(b.x,b.z,1.15,"#a6f07a",.35);if(b.R)mr(b.x,b.z,b.R,"#a6f07a",.7);});   /* 응원을 받는 타워 */
   if(M.range){var R=M.range;disc(R.x,R.z,R.R,R.c||"#ffd27a",.16);mr(R.x,R.z,R.R,R.c||"#ffc24a",.95);if(R.MIN)mr(R.x,R.z,R.MIN,"#ff7a6a",.8);
     if(R.cover)R.cover.forEach(function(c){var P=SD.RT[c.r].p;for(var i=c.a;i<c.b;i+=2){var a=P[i],b=P[Math.min(i+2,c.b)];rib(a[0],.13,a[1],b[0],.13,b[1],1.5,"#ffb24a",.55,0,1);}});}
   if(M.nodes&&S&&S.off){var O=S.off;O.E.forEach(function(e){var a=O.N[e[0]],b=O.N[e[1]];rib(a.x,.1,a.z,b.x,.1,b.z,.16,"#7a86c8",.7,0,1);});
@@ -1185,12 +1186,49 @@ function draw(dt){
   if(mode!=="look"&&!SOFT&&Math.random()<dt*9){var fl=[C.x+rnd(C.d*.9),C.z+rnd(C.d*.7)];if(NAT)NAT.wind(fl[0],fl[1],TIME,WD);else WD.x=.9,WD.z=.35;puff(fl[0],9,fl[1],WD.x*.55,-1.3,WD.z*.55,.13,0,6,"#ffffff",.75,0);}
   beamUpd(sd);camUpd(dt);marks();shotUpd(sd);fxUpd(Math.max(sd,.0001));bars();
   var g=performance.now()/1000;glows.forEach(function(q){q.m.material.opacity=q.o*(.88+.12*Math.sin(g*.9+q.p));});
+  if(SG)stageDraw(dt);
   ren.render(sc,cam);
 }
 /* 관전·이어하기처럼 상태가 통째로 바뀔 때 */
 function reset(){clearAll();LASTPH="";gateReset();offKey="";}
 
-window.SV=Object.assign(V,{load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
+/* ───────── 작은 무대 ─────────
+   게임과 같은 모델·빛으로 하나만 그림. 소개 카드의 움직이는 모습(open)과 목록 그림 찍기(snap, _ops/snowdef/cuts.mjs) */
+var ST=null;
+function stInit(){
+  if(ST)return ST;var s=new T.Scene(),d=new T.DirectionalLight("#ffd9a6",2.5),k=new T.DirectionalLight("#b9c8ff",.7);
+  s.add(new T.HemisphereLight("#c3d0ff","#8d86c8",1.55));d.position.set(-6,9,8);k.position.set(7,4,-5);s.add(d,k);if(sc.environment)s.environment=sc.environment;
+  var p=new T.Mesh(new T.CylinderGeometry(.92,1.02,.16,40),lam(new T.MeshStandardMaterial({color:"#27325f",roughness:.95})));p.position.y=-.08;s.add(p);
+  return ST={s:s,c:new T.PerspectiveCamera(24,1,.1,60),p:p,g:new T.Group(),bg:new T.Color("#1c2857"),b0:new T.Color(0,0,0),b1:new T.Color(1,1,1),box:new T.Box3()};
+}
+function stFit(o,asp,pad){                          /* 움직인 모습 그대로의 크기를 재서 화면에 꽉 차게 */
+  var b=ST.box.setFromObject(o,true),v=b.getSize(tmp),f=Math.tan(ST.c.fov*D2R/2),c=b.getCenter(tmp2),h=v.y*pad,w=Math.max(v.x,v.z*.6)*pad,d=Math.max(h/(2*f),w/(2*f*asp))+v.z*.5;
+  ST.c.aspect=asp;ST.c.position.set(c.x,c.y+d*.16,c.z+d*.987);ST.c.lookAt(c.x,c.y,c.z);ST.c.updateProjectionMatrix();return v.clone();
+}
+function stShot(w,h,bg){ST.s.background=bg;ren.render(ST.s,ST.c);}
+function snap(n,o){                                 /* o: {c 동작, t 때, ry 도, h 높이}. 까만 바탕과 흰 바탕을 견줘 투명한 그림을 얻음 */
+  return model(n).then(function(m){
+    stInit();var a=new Actor(n);a.build(m);ST.s.add(a.o);ST.p.visible=false;var c=m.clips[o.c]?o.c:"idle";a.ry=0;a.o.rotation.y=(o.ry==null?-24:o.ry)*D2R;a.go(c,1,false,0);a.cur.time=Math.min(o.t||0,m.clips[c]?m.clips[c].duration-.01:0);a.mx.update(0);a.o.updateMatrixWorld(true);
+    var v=stFit(a.o,1,1.04);if(o.head){a.o.updateMatrixWorld(true);var hb=a.b.getObjectByName("head")||a.sk.sock_head,hp=hb.getWorldPosition(new T.Vector3()),r=a.h*o.head;hp.y+=a.h*(o.hy||.06);ST.c.position.set(hp.x,hp.y+r*.5,hp.z+r/Math.tan(ST.c.fov*D2R/2));ST.c.lookAt(hp);}var H_=o.h||1024,W_=H_,R=[];ren.setPixelRatio(1);ren.setSize(W_,H_,false);
+    [ST.b0,ST.b1].forEach(function(b){stShot(W_,H_,b);var q=document.createElement("canvas");q.width=W_;q.height=H_;var g=q.getContext("2d",{willReadFrequently:true});g.drawImage(ren.domElement,0,0);R.push([q,g,g.getImageData(0,0,W_,H_)]);});
+    var A=R[0][2].data,Bb=R[1][2].data;for(var i=0;i<A.length;i+=4){var al=255-Math.max(0,Math.min(Bb[i]-A[i],Bb[i+1]-A[i+1],Bb[i+2]-A[i+2]));for(var j=0;j<3;j++)A[i+j]=al?Math.min(255,A[i+j]*255/al):0;A[i+3]=al;}
+    R[0][1].putImageData(R[0][2],0,0);ST.s.remove(a.o);ST.p.visible=true;resize();return R[0][0].toDataURL("image/png");});
+}
+var SG=null;
+function stage(n,cv){                               /* 소개 카드: 서 있다가 되풀이해 공격 */
+  if(SG){ST.s.remove(SG.a.o);SG=null;}if(!n||!cv)return;stInit();var a=new Actor(n);a.o.rotation.y=-.42;ST.s.add(a.o);SG={a:a,cv:cv,g:cv.getContext("2d"),t:.9,n:n,v:0};
+}
+function stageDraw(dt){
+  var q=SG,a=q.a,m=a.m;if(!a.mx||!q.cv.isConnected)return;
+  if(q.m!==m){q.m=m;a.base="";a.loop("idle");a.mx.update(0);a.o.updateMatrixWorld(true);q.r=Math.min(2,GPU.ratio(W,H,2));q.w=Math.max(2,Math.round(q.cv.clientWidth*q.r));q.h=Math.max(2,Math.round(q.cv.clientHeight*q.r));q.cv.width=q.w;q.cv.height=q.h;stFit(a.o,q.w/q.h,q.w>q.h?1.5:1.34);}
+  q.t-=dt;if(a.one>0){a.one-=dt;if(a.one<=0)a.go(a.base||"idle",1,true,.25);}
+  if(q.t<=0){var c=m.clips.fire&&/^tw_(squ|deer)/.test(q.n)?"fire":"attack",k=m.clips[c];q.t=3.1;if(k){if(c==="fire"){a.go(c,1,true,.15);a.one=1.5;}else{a.go(c,1,false,.12);a.one=k.duration-.15;}}}
+  a.mx.update(dt);a.o.rotation.y=-.42+Math.sin(TIME*.35)*.35;
+  var pr=ren.getPixelRatio(),w=Math.min(q.w,ren.domElement.width),h=Math.min(q.h,ren.domElement.height);ren.setViewport(0,0,w/pr,h/pr);ren.setScissor(0,0,w/pr,h/pr);ren.setScissorTest(true);stShot(w,h,ST.bg);ren.setScissorTest(false);ren.setViewport(0,0,W,H);
+  q.g.drawImage(ren.domElement,0,ren.domElement.height-h,w,h,0,0,q.w,q.h);
+}
+
+window.SV=Object.assign(V,{snap:snap,stage:stage,load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
   hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an){["ball","sling","glaive","blaster","staff"].forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:function(L){L.forEach(function(n){if(has(n)){real(n).forEach(model);if(has(n+"_break"))model(n+"_break");}});},
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */
