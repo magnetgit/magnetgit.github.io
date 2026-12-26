@@ -63,7 +63,7 @@ function model(n){
     root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.receiveShadow=false;m.frustumCulled=false;fixMat(m);});
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
-    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
+    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(/^tw_deer_b/.test(n))root.traverse(function(q){if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){if(t.name==="pal")t.userData.brass=1;});});if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
     return o;
   }).catch(function(e){console.warn("모델",n,e&&e.message);o.none=1;return null;});
   return o.p;
@@ -134,6 +134,8 @@ function bakedCloth(o){var A=new T.Quaternion(),B=new T.Quaternion();o.sb.S.forE
 var RIM={value:0};
 /* 무기 금속 그림이 옅은 크림색이라 따뜻한 색만 짙은 금색·놋쇠색으로(회색 쇠는 그대로) */
 var GOLD="{vec3 q=diffuseColor.rgb;float t=(q.r-q.b)/max(q.r,.02),w=smoothstep(.05,.3,t)*(1.-smoothstep(.68,.93,t));diffuseColor.rgb=mix(q,pow(q,vec3(1.1,1.8,2.7))*vec3(.94,.92,1.),w);}\n";
+/* 순록 B 의 등 통은 무기가 아닌 옷 색판(pal)에 있어 따로 놋쇠색으로 */
+var BRASS="{vec3 q=diffuseColor.rgb;diffuseColor.rgb=mix(q,q*vec3(.72,.55,.35),smoothstep(.55,.62,q.r)*smoothstep(.7,.78,(q.r-q.b)/q.r));}";
 /* 크림색 털 뭉치(작은 알갱이)는 알마다 남색 테두리가 겹치면 잿빛으로 보이므로 테두리와 어둡게 하기를 줄임 */
 var WOOL="smoothstep(.2,.38,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.02))*smoothstep(.4,.6,lm)";
 function fixMat(m){
@@ -145,8 +147,8 @@ function fixMat(m){
     if(t.emissiveMap)t.emissiveIntensity=Math.min(t.emissiveIntensity,.9);
     if(SOFT){t.metalness=0;}
     else{t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;
-      var pal=t.name==="pal",gold=/_metal$/.test(t.name);if(pal||gold)t.customProgramCacheKey=function(){return pal?"pal":"metal";};
-      t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";diffuseColor.rgb*=mix(1.,.62,smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=pow(1.-nv,2.5)*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),smoothstep(.6,.86,1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(t.name==="pal")palFace(s);};
+      var pal=t.name==="pal",gold=/_metal$/.test(t.name);if(pal||gold)t.customProgramCacheKey=function(){return pal?t.userData.brass?"palb":"pal":"metal";};
+      t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";"+(t.userData.brass?BRASS:"")+"diffuseColor.rgb*=mix(1.,.62,smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=pow(1.-nv,2.5)*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),smoothstep(.6,.86,1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(t.name==="pal")palFace(s);};
       if(t.name==="pal")faceAt(m);}
     if(/eye|glow/.test(t.name)&&t.emissive&&t.emissive.getHex()===0&&t.map){t.emissiveMap=t.map;t.emissive.setHex(0x888888);}
   });
@@ -771,12 +773,14 @@ function joyUpd(a,dt){
   a.jt-=dt;if(a.jt<=0){a.jt=0;a.jy=null;}return a.jt>0;
 }
 function sceneOn(from){
-  if(!S||LASTPH!==from||!heroA)return false;var M=from==="def"?TA:UA,L=[],P=[heroA.o.position],k,a,b=null,p=W/H<.7,R=p?3.6:6.5;
+  if(!S||LASTPH!==from||!heroA)return false;var M=from==="def"?TA:UA,L=[],P=[],k,a,b=null,p=W/H<.7,hp=heroA.o.position;
   for(k in M){a=M[k];if(a.down||!a.mx||a.tk&&SD.TK[a.tk].dev)continue;joyIn(a);L.push(a);P.push(a.o.position);}
   for(k in MA)bury(k,MA);for(k in GA)bury(k,GA);beams={};
-  /* 가장 많이 모인 곳. 같으면 주인공이 있는 쪽 */
-  P.forEach(function(c,i){var x=0,z=0,n=0,r=0;P.forEach(function(q){if(Math.hypot(q.x-c.x,q.z-c.z)<R){x+=q.x;z+=q.z;n++;}});x/=n;z/=n;P.forEach(function(q){if(Math.hypot(q.x-c.x,q.z-c.z)<R)r=Math.max(r,Math.abs(q.x-x)+.4*Math.abs(q.z-z));});if(!b||n>b.n)b={x:x,z:z,r:r,n:n};});
-  C.tx=b.x;C.tz=b.z+.6;C.td=clamp((b.r+1.6)/Math.tan(cam.fov*D2R/2)/Math.min(1.1,W/H),p?17:12.5,p?30:22.5);C.tp=(p?34:30)*D2R;
+  /* 타워가 가장 많이 모인 곳(가까우면 주인공까지). 타워가 없을 때만 주인공 */
+  P.push(hp);var RX=p?3.3:8,RZ=p?9:5;   /* 세로 화면은 위아래로, 가로 화면은 옆으로 넓게 모음 */
+  P.forEach(function(c){if(c===hp&&P.length>1)return;var q=P.filter(function(q){return Math.abs(q.x-c.x)<RX&&Math.abs(q.z-c.z)<RZ;}),x=q.map(function(o){return o.x;}),z=q.map(function(o){return o.z;}),x0=Math.min.apply(0,x),x1=Math.max.apply(0,x),z0=Math.min.apply(0,z),z1=Math.max.apply(0,z);if(!b||q.length>b.n)b={x:(x0+x1)/2,z:(z0+z1)/2,r:(x1-x0)/2,h:(z1-z0)/2,n:q.length};});
+  var u=clamp((b.z+b.h-1)/6,0,1),pt=((p?34:30)+u*(p?16:12))*D2R,tn=Math.tan(cam.fov*D2R/2);   /* 산장 가까이면 지붕에 가리지 않게 조금 더 위에서 */
+  C.tx=b.x;C.tz=b.z+.6-u*1.6;C.td=clamp(Math.max((b.r+1.7)/tn/Math.min(1.25,W/H),(b.h*Math.sin(pt)+2.6)/tn*.95+b.h*.6),p?17:12.5,p?36:26);C.tp=pt;
   heroA.jy=.1;heroA.jt=0;SC={from:from,M:M,L:L};return true;
 }
 function sceneOff(){if(!SC)return;SC=null;C.tp=C.pitch=PIT;for(var k in TA)TA[k].jy=null;}

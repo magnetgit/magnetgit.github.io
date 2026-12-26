@@ -228,6 +228,6 @@ body.sdwatch #hC{margin-top:30px}
 /* 시험판 표시: 게임 중에는 아래 단추를 가리지 않게 맨 위 FPS 옆으로 */
 body.playing>div[style*="rgb(242, 182, 50)"]{left:150px!important;top:3px!important;bottom:auto!important;padding:0 7px!important;font-size:10px!important}
 
-/* 기뻐하는 장면: 이름은 위쪽에 작게, 나머지 단추는 잠깐 치움 */
-body.sdjoy #ban{top:76px}body.sdjoy #ban>div{padding:9px 60px 11px}body.sdjoy #ban b{font-size:28px}body.sdjoy #hC,body.sdjoy #zm,body.sdjoy #labels{visibility:hidden}
-@media (max-height:480px){body.sdjoy #ban{top:56px}body.sdjoy #ban>div{padding:5px 50px 6px}body.sdjoy #ban b{font-size:21px}}
+/* 기뻐하는 장면: 이름은 얼굴을 가리지 않게 맨 아래에 작게, 나머지 단추는 잠깐 치움 */
+body.sdjoy #ban{top:auto;bottom:max(16px,4%)}body.sdjoy #ban>div{padding:9px 60px 11px}body.sdjoy #ban b{font-size:28px}body.sdjoy #hC,body.sdjoy #hint,body.sdjoy #zm,body.sdjoy #labels{visibility:hidden}
+@media (max-height:480px){body.sdjoy #ban{bottom:8px}body.sdjoy #ban>div{padding:5px 50px 6px}body.sdjoy #ban b{font-size:21px}}
