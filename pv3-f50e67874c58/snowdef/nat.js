@@ -7,11 +7,11 @@
 /* [이름, 1초에 흔들리는 횟수, 줄어드는 정도(1이면 안 출렁임), 가장 많이 꺾이는 각도(도), 바람을 받는 정도] */
 var KIND=[
   [/^(ear|eart)[LR]?\d*$/,4.2,.34,20,.55],[/^tuft\d*$|^(hair|bang|beard)[LRFB]?\d*$/,3.6,.4,22,.8],[/^tail\d*$/,2.5,.42,17,.7],
-  [/^(scarf|strap|string|ribbon)[FB]?\d*[LRM]?\d*$/,2.3,.32,34,1.5],[/^(cape|capeS|mantle|cloak)[FB]?\d*[LRM]?\d*$|^c[LMR]\d$/,2.3,.46,24,1.25],[/^(coat|skirt|tabard|lc)[FBb]?\d*[LRM]?\d*$/,2.7,.5,22,1],
+  [/^(scarf|strap|string|ribbon)[FB]?\d*[LRM]?\d*$/,1.7,.5,26,1],[/^(cape|capeS|mantle|cloak)[FB]?\d*[LRM]?\d*$|^c[LMR]\d$/,2.3,.46,24,1.25],[/^(coat|skirt|tabard|lc)[FBb]?\d*[LRM]?\d*$/,2.7,.5,22,1],
   [/^(back|side)\d[LR]$|^[cw]\d[ab]$/,2,.45,16,1]                /* 눈꽃 정령의 옷자락과 리본 */
 ],BODY=/^(hips|spine\d?|chest|head|thigh[LR]|shin[LR]|(uarm|upperarm|upper_arm)[LR]|(farm|forearm)[LR])$/i,D2R=Math.PI/180;
 /* 옷의 무게: 1 = 두꺼운 외투, 작을수록 가벼워 잘 날림. 모델 json 의 cloth 가 있으면 그 값 */
-var HEAVY={coat:1,skirt:.9,tabard:.9,lc:.9,cape:.5,capeS:.5,mantle:.7,cloak:.7,scarf:.35,strap:.5,string:.4,ribbon:.35};
+var HEAVY={coat:1,skirt:.9,tabard:.9,lc:.9,cape:.5,capeS:.5,mantle:.7,cloak:.7,scarf:.6,strap:.5,string:.6,ribbon:.6};
 /* 눈 산의 바람: 약하게 늘 불고, 센 바람이 10여 초에 한 번 왼쪽에서 오른쪽으로 지나감(자리마다 닿는 때가 다름). 내리는 눈도 같은 값을 씀. o = {x,z} 빠르기 */
 function wind(x,z,t,o){var u=t-(x*.9+z*.35)/7,g=Math.max(0,Math.sin(u*.52)+.35*Math.sin(u*.23+1.7)-.62);g=Math.min(1,g*1.9);g=g*g*(3-2*g);var v=.9+.35*Math.sin(u*1.3)+.2*Math.sin(u*2.9+x)+4.2*g,a=.38+.25*Math.sin(u*.31);o.x=v*Math.cos(a);o.z=v*Math.sin(a);return o;}
 function kind(n){for(var i=0;i<KIND.length;i++)if(KIND[i][0].test(n))return KIND[i];return null;}
@@ -38,17 +38,23 @@ window.SDNAT=function(T,opt){
       up(q);return {n:q.name,t:t,w:k[1]*Math.PI*2,z:k[2],m:k[3]*D2R,g:k[4],c:k===KIND[3]||k===KIND[4]||k===KIND[5]};});
     out.forEach(function(d,i){if(!d.c)return;var pn=S[i].parent&&S[i].parent.name,a=/^[a-zA-Z]+?(?=[FBb]?\d*[LRM]?\d*$)/.exec(d.n)[0],u=out.filter(function(e){return e.n===pn&&e.c;})[0];
       d.st=u?u.st+1:1;d.hv=cloth&&cloth[a]||HEAVY[a]||.8;d.ph=u?u.ph-1.15:(/R\d*$/.test(d.n)?1.3:/L\d*$/.test(d.n)?0:.6)+(/^[a-z]+B/.test(d.n)?.8:0);
-      d.w*=Math.pow(.84,d.st-1)*(1.12-.12*d.hv)/(.6+.4*Math.sqrt(d.hv));d.z*=.72+.28*d.hv;d.m*=1+.3*(d.st-1);d.kd=3.4*(1+.45*(d.st-1))/(.35+.65*d.hv);});   /* 아래 마디일수록 늦게 따라오고 더 꺾이며, 가벼울수록 바람을 더 탐 */
+      d.w*=Math.pow(.84,d.st-1)*(1.12-.12*d.hv)/(.6+.4*Math.sqrt(d.hv));d.z*=.72+.28*d.hv;d.m*=1+.3*(d.st-1);d.scf=/^(scarf|strap|ribbon|string)/.test(d.n);d.kd=3.4*(1+.45*(d.st-1))/(.35+.65*d.hv);});   /* 아래 마디일수록 늦게 따라오고 더 꺾이며, 가벼울수록 바람을 더 탐 */
     root.traverse(function(q){if(!q.isBone||!BODY.test(q.name)||!F[q.name]||LOW&&!/^(hips|thigh|shin)/i.test(q.name))return;var P=F[q.name],b=new T.Vector3(),a=new T.Vector3(),c=q.children.filter(function(x){return x.isBone&&(BODY.test(x.name)||/^(neck|hand|foot)/i.test(x.name));})[0],D=[],i;
       if(/^head$/i.test(q.name)){for(i=0;i<P.length;i+=3)a.add(V.set(P[i],P[i+1],P[i+2]));a.multiplyScalar(3/P.length);}else if(c)b.copy(c.position);
       for(i=0;i<P.length;i+=3)D.push(segD(P[i]-a.x,P[i+1]-a.y,P[i+2]-a.z,b));D.sort(function(x,y){return x-y;});
-      up(q);C.push({n:q.name,a:a,b:b.add(a),r:D[Math.floor(D.length*.6)]});});
+      up(q);C.push({n:q.name,a:a,b:b.add(a),r:D[Math.floor(D.length*.6)],R:D[Math.floor(D.length*.85)],leg:/^(thigh|shin)/i.test(q.name)});});
+    /* 옷: 몸 바깥쪽(ox,oz)과, 처음 자세에서 다리와 떨어진 거리(gap: 뼈 가운데·끝). 이보다 가까워지면 다리가 자락을 밖으로 밀어냄 */
+    root.updateMatrixWorld(true);var inv=new T.Matrix4().copy(root.matrixWorld).invert(),hip=new T.Vector3();root.traverse(function(q){if(/^hips$/i.test(q.name)){hip.setFromMatrixPosition(q.matrixWorld).applyMatrix4(inv);}});
+    var CP=C.map(function(c){var q=root.getObjectByName(c.n);M.multiplyMatrices(inv,q.matrixWorld);var a=c.a.clone().applyMatrix4(M),b=c.b.clone().applyMatrix4(M);return {ax:a.x,ay:a.y,az:a.z,bx:b.x,by:b.y,bz:b.z};});
+    out.forEach(function(d,i){if(!d.c)return;M.multiplyMatrices(inv,S[i].matrixWorld);var h=new T.Vector3().setFromMatrixPosition(M),e=d.t.clone().applyMatrix4(M),x=(e.x-hip.x)*.5,z=e.z-hip.z,l=Math.hypot(x,z)||1;if(d.st>1){var u=out.filter(function(o){return S[i].parent.name===o.n;})[0];if(u){x=u.ox;z=u.oz;l=1;}}d.ox=x/l;d.oz=z/l;
+      d.gap=C.map(function(c,j){if(!c.leg)return null;return [.55,1].map(function(k){return Math.min(c.R*1.02,capD(CP[j],h.x+(e.x-h.x)*k,h.y+(e.y-h.y)*k,h.z+(e.z-h.z)*k,O));});});});
+
     root.traverse(function(q){if(need.has(q))ord.push(q.name);});
     return {S:out,C:C,ord:ord};
   }
   function Rig(p,b){
     this.p=p;this.w=0;this.cw=1;this.sd=Math.random()*20;this.t=0;this.wx=this.wz=0;this.gx=this.gy=this.gz=0;var by={};b.traverse(function(q){by[q.name]=by[q.name]||q;});this.root=b;
-    this.ord=p.ord.map(function(n){return by[n];});var s=this.S=p.S.map(function(d){var q=by[d.n];return {d:d,q:q,raw:q.quaternion.clone(),x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0,lm:d.m};});
+    this.ord=p.ord.map(function(n){return by[n];});var s=this.S=p.S.map(function(d){var q=by[d.n];return {d:d,q:q,raw:q.quaternion.clone(),x:0,y:0,z:0,vx:0,vy:0,vz:0,tx:0,ty:0,tz:0,lm:d.m,rx:0,ry:0,rz:0};});
     this.is=this.ord.map(function(q){for(var i=0;i<s.length;i++)if(s[i].q===q)return s[i];return null;});
     this.C=p.C.map(function(d){return {d:d,q:by[d.n],ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0};});this.live=false;
   }
@@ -66,6 +72,7 @@ window.SDNAT=function(T,opt){
     var fresh=!this.live,i,j,k,s,q,e,R=this.root,n=Math.max(1,Math.ceil(dt*90)),h=dt/n,sc;this.live=true;
     R.parent.updateMatrix();R.parent.matrixWorld.multiplyMatrices(R.parent.parent?R.parent.parent.matrixWorld:M.identity(),R.parent.matrix);R.updateMatrix();R.matrixWorld.multiplyMatrices(R.parent.matrixWorld,R.matrix);
     e=R.matrixWorld.elements;sc=Math.hypot(e[0],e[1],e[2]);
+    var rl=Math.hypot(e[0],e[2])||1,r0=e[0]/rl,r2=e[2]/rl;   /* 모델의 오른쪽. 앞은 (-r2,r0) */
     /* 몸부터 */
     for(i=0;i<this.ord.length;i++){if(this.is[i])continue;q=this.ord[i];q.updateMatrix();q.matrixWorld.multiplyMatrices(q.parent.matrixWorld,q.matrix);}
     for(i=0;i<this.C.length;i++){var c=this.C[i];V.copy(c.d.a).applyMatrix4(c.q.matrixWorld);c.ax=V.x;c.ay=V.y;c.az=V.z;V.copy(c.d.b).applyMatrix4(c.q.matrixWorld);c.bx=V.x;c.by=V.y;c.bz=V.z;c.r=c.d.r*sc;}
@@ -79,9 +86,9 @@ window.SDNAT=function(T,opt){
         s.vx+=this.gx*s.d.g;s.vy+=this.gy*s.d.g;s.vz+=this.gz*s.d.g;
         /* 옷은 공기를 밀고 나감: 바람과 제 빠르기의 차이만큼 밀리고, 셀수록 마디를 따라 물결이 내려가며 펄럭임 */
         var fx=0,fy=0,fz=0,lim=s.d.m;
-        if(s.d.c){var rx=this.wx-ux*.85,ry=-uy*.5,rz=this.wz-uz*.85,sp=Math.sqrt(rx*rx+rz*rz),q1=Math.min(1,sp/6),om=(5.2+Math.min(9,sp*1.5))/(.7+.3*s.d.hv),pa=(s.pa=(s.pa==null?this.sd:s.pa)+om*dt)+s.d.ph,b=(.28+.5*q1)*Math.sin(pa),k1=s.d.kd*Math.max(.8,Math.min(2.6,L/.34))*Math.min(1,9/(sp+.01));   /* 긴 자락도 짧은 자락과 같은 각도로 */
+        if(s.d.c){var gx=r0*s.d.ox-r2*s.d.oz,gz=r2*s.d.ox+r0*s.d.oz,wi=this.wx*gx+this.wz*gz,wk=wi<0?-wi*.85:0,rx=this.wx+gx*wk-ux*.85,ry=-uy*.5,rz=this.wz+gz*wk-uz*.85,sp=Math.sqrt(rx*rx+rz*rz),q1=Math.min(1,sp/6),om=(5.2+Math.min(9,sp*1.5))/(.7+.3*s.d.hv),pa=(s.pa=(s.pa==null?this.sd:s.pa)+om*dt)+s.d.ph,b=(.28+.5*q1)*Math.sin(pa),k1=s.d.kd*Math.max(.8,Math.min(2.6,L/.34))*Math.min(1,9/(sp+.01));   /* 긴 자락도 짧은 자락과 같은 각도로 */
           
-          fx=k1*(rx*(1+b)-rz*.34*Math.sin(pa*.73+1));fz=k1*(rz*(1+b)+rx*.34*Math.sin(pa*.73+1));fy=k1*(ry+sp*.22*q1*(1+Math.sin(pa+.9)));lim*=1+.75*q1;}
+          fx=k1*(rx*(1+b)-rz*.34*Math.sin(pa*.73+1));fz=k1*(rz*(1+b)+rx*.34*Math.sin(pa*.73+1));fy=k1*(ry+sp*.22*q1*(1+Math.sin(pa+.9)));lim*=1+(s.d.hv<.65&&!/^cape/.test(s.d.n)?.3:.75)*q1;}   /* 몸 쪽으로 미는 바람은 몸이 막아 줌 */
         s.lm+=((lim||s.d.m)-s.lm)*Math.min(1,dt*5);
         for(k=1;k<=n;k++){var f=k/n-1;                                    /* 돌아갈 자리도 한 장 사이에서 고르게 옮겨 가며 셈 */
           s.vx+=(W*W*(tx+ux*dt*f-s.x)+z2*(ux*.6-s.vx)+fx)*h;s.vy+=(W*W*(ty+uy*dt*f-s.y)+z2*(uy*.6-s.vy)+fy)*h;s.vz+=(W*W*(tz+uz*dt*f-s.z)+z2*(uz*.6-s.vz)+fz)*h;
@@ -91,15 +98,24 @@ window.SDNAT=function(T,opt){
       var dx=s.x-hx,dy=s.y-hy,dz=s.z-hz,l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6;dx/=l;dy/=l;dz/=l;
       /* 꺾이는 각도는 부드럽게 한도에 다가감 */
       var cx=ay*dz-az*dy,cy=az*dx-ax*dz,cz=ax*dy-ay*dx,sn=Math.sqrt(cx*cx+cy*cy+cz*cz),cs=ax*dx+ay*dy+az*dz,an=Math.atan2(sn,cs);
-      if(sn<1e-5){s.x=tx;s.y=ty;s.z=tz;continue;}
+      if(sn<1e-5){cx=1;cy=cz=0;sn=1;an=0;}
       an=s.lm*Math.tanh(an/s.lm);cx/=sn;cy/=sn;cz/=sn;
       var ca=Math.cos(an),sa=Math.sin(an);dx=ax*ca+(cy*az-cz*ay)*sa;dy=ay*ca+(cz*ax-cx*az)*sa;dz=az*ca+(cx*ay-cy*ax)*sa;
+      if(s.d.c){
+        /* 자락은 몸 안쪽으로 못 들어가고, 옆으로 쏠리면 그만큼 살짝 떠서 다리를 넘어감. 무릎이 나오면 밖으로 밀림 */
+        var bx=r0*s.d.ox-r2*s.d.oz,bz=r2*s.d.ox+r0*s.d.oz,mx=(dx-ax)*L,mz=(dz-az)*L,io=mx*bx+mz*bz,la=Math.abs(mx*bz-mz*bx),up=.3*la-io,X=hx+dx*L,Y=hy+dy*L,Z=hz+dz*L;
+        if(up>0){X+=bx*up;Z+=bz*up;}
+        for(k=0;k<2;k++)for(j=0;j<this.C.length;j++){var gp=s.d.gap[j];if(!gp)continue;for(var kk=0;kk<2;kk++){var fr=kk?1:.55,dd=capD(this.C[j],hx+(X-hx)*fr,hy+(Y-hy)*fr,hz+(Z-hz)*fr,O),nd=gp[kk]*sc-dd;if(nd<=.002)continue;nd=Math.min(nd,.25*sc)/fr;X+=bx*nd;Z+=bz*nd;}}
+        l=Math.sqrt((X-hx)*(X-hx)+(Y-hy)*(Y-hy)+(Z-hz)*(Z-hz))||1e-6;dx=(X-hx)/l;dy=(Y-hy)/l;dz=(Z-hz)/l;}
       /* 몸에 닿으면 바깥으로. 구운 자세가 이미 가까우면 그 자세만큼까지만 */
       for(j=0;j<this.C.length;j++){var C=this.C[j],px=hx+dx*L,py=hy+dy*L,pz=hz+dz*L,d=capD(C,px,py,pz,O);if(d>=C.r||d<1e-5)continue;var ox=O.x,oy=O.y,oz=O.z,d0=Math.min(C.r,capD(C,tx,ty,tz,O));if(d>=d0)continue;
         k=(d0-d)/d;px+=ox*k-hx;py+=oy*k-hy;pz+=oz*k-hz;l=Math.sqrt(px*px+py*py+pz*pz)||1e-6;dx=px/l;dy=py/l;dz=pz/l;}
       s.x=hx+dx*L;s.y=hy+dy*L;s.z=hz+dz*L;var vr=s.vx*dx+s.vy*dy+s.vz*dz;s.vx-=vr*dx*.5;s.vy-=vr*dy*.5;s.vz-=vr*dz*.5;
-      cx=ay*dz-az*dy;cy=az*dx-ax*dz;cz=ax*dy-ay*dx;sn=Math.sqrt(cx*cx+cy*cy+cz*cz);if(sn<1e-5)continue;an=Math.atan2(sn,ax*dx+ay*dy+az*dz)*this.w*(s.d.c?this.cw:1);
-      e=q.parent.matrixWorld.elements;Ax.set(e[0]*cx+e[1]*cy+e[2]*cz,e[4]*cx+e[5]*cy+e[6]*cz,e[8]*cx+e[9]*cy+e[10]*cz).normalize();
+      cx=ay*dz-az*dy;cy=az*dx-ax*dz;cz=ax*dy-ay*dx;sn=Math.sqrt(cx*cx+cy*cy+cz*cz);an=sn<1e-5?0:Math.atan2(sn,ax*dx+ay*dy+az*dz);
+      e=q.parent.matrixWorld.elements;Ax.set(e[0]*cx+e[1]*cy+e[2]*cz,e[4]*cx+e[5]*cy+e[6]*cz,e[8]*cx+e[9]*cy+e[10]*cz);if(an)Ax.normalize().multiplyScalar(an);else Ax.set(0,0,0);
+      /* 한 번에 꺾이는 빠르기의 상한 */
+      if(s.d.c&&!fresh){var qx=Ax.x-s.rx,qy=Ax.y-s.ry,qz=Ax.z-s.rz,ql=Math.sqrt(qx*qx+qy*qy+qz*qz),qm=(s.d.scf?150:300)*D2R*dt;if(ql>qm){ql=qm/ql;Ax.set(s.rx+qx*ql,s.ry+qy*ql,s.rz+qz*ql);}}
+      s.rx=Ax.x;s.ry=Ax.y;s.rz=Ax.z;an=Ax.length();if(an<1e-5)continue;Ax.divideScalar(an);an*=this.w*(s.d.c?this.cw:1);
       q.quaternion.premultiply(Qx.setFromAxisAngle(Ax,an));q.updateMatrix();q.matrixWorld.multiplyMatrices(q.parent.matrixWorld,q.matrix);
     }
     this.gx=this.gy=this.gz=0;
