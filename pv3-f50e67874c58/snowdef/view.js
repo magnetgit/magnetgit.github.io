@@ -861,7 +861,7 @@ function airUpd(a,q,dt){
   a.st_+=((on&&!q.go&&!a.lp?1:0)-a.st_)*Math.min(1,dt*1.8);if(on&&!a.lp)a.th_+=dt*(rf?.35:.62);
   var h=Math.max(0,SKY-own),y=.25*(1-a.sk_)+(dn?h*a.sk_:own?Math.max(0,h*a.sk_+(a.sk_<.9&&!dn?-(own-.7)*(1-a.sk_)*.9:0)):h*a.sk_)+(dn?0:Math.sin(TIME*1.7+a.th_)*.09*a.sk_);
   x=q.x+Math.cos(a.th_)*SKR*a.st_;z=q.z+Math.sin(a.th_)*SKR*a.st_;a.o.position.set(x,Math.max(y,own&&!dn?-(own-.3):0),z);
-  var tg=a.st_>.35&&!rf&&!q.go,rl=tg&&a.st_>.6?-.17:0;a.o.rotation.z+=((dn?0:rl)-a.o.rotation.z)*Math.min(1,dt*3);if(!(a.lp&&/^(fling|stoop)$/.test(a.lp.e.y)))a.o.rotation.x+=((dn||own?0:a.lp?.42:q.go?.34:tg?.2:.1)-a.o.rotation.x)*Math.min(1,dt*5);
+  var tg=a.st_>.35&&!rf&&!q.go,rl=tg&&a.st_>.6?-.17:0;a.o.rotation.z+=((dn?0:rl)-a.o.rotation.z)*Math.min(1,dt*3);if(!(a.lp&&/^(fling|stoop|bomber)$/.test(a.lp.e.y)))a.o.rotation.x+=((dn||own?0:a.lp?.42:q.go?.34:tg?.2:.1)-a.o.rotation.x)*Math.min(1,dt*5);
   if(own||!a.mx){if(a.wg&&a.wg.parent){a.wg.parent.remove(a.wg);a.wgB=null;}}else if(ST_&&a.b){if(a.wgB!==a.b){a.wgB=a.b;if(a.wg&&a.wg.parent)a.wg.parent.remove(a.wg);if(!a.wg)a.wg=ST_.wing();var b=a.b.getObjectByName("chest")||a.b.getObjectByName("spine");a.o.updateWorldMatrix(true,true);
       a.wg.position.set(0,(a.h||1.6)*.56,-.2);a.wg.quaternion.identity();a.wg.scale.setScalar((a.h||1.6)/1.85);if(b){a.o.add(a.wg);a.wg.updateWorldMatrix(true,false);b.attach(a.wg);}else a.o.add(a.wg);}
     a.fp=(a.fp||0)+dt*(dn?0:a.lp||q.go?15:rf?10:7);var f=dn?-.7:Math.sin(a.fp)*.42+.1,f2=dn?-.5:Math.sin(a.fp-.9)*.3;a.wg.userData.w.forEach(function(w,i){var s=i?-1:1;w.rotation.z=s*f;w.userData.o.rotation.z=s*f2;});}
