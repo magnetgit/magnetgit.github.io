@@ -75,7 +75,7 @@ function model(n){
 /* ───────── 시선·깜박임 ─────────
    안구 뼈와 목록의 eye:{yaw,up,down,bones}(도)가 함께 있는 새 얼굴만. 옛 얼굴과 가벼운 판은 동작에 구운 표정 그대로.
    표정 이름은 얼굴-만들기-안내 4단계: blink·blinkArc·wide·squint·happy·tight 에 _L·_R (좌우를 안 나눈 이름도 됨) */
-var BLK=/^blink(_?[LR])?$/,ARC=/^blinkArc/;
+var BLK=/^(?:s_)?blink(_?[LR])?$/,ARC=/^blinkArc/;
 function eyePrep(o){
   if(/_lo$/.test(o.n||""))return;var e=o.L.eye,bk=false,N=((e||{}).bones||["eye.L","eye.R"]).map(function(n){return n.replace(/[.\s]/g,"");}),B=N.map(function(n){return o.g.getObjectByName(n);});
   if(!e||!B[0]||!B[1]){o.g.traverse(function(m){for(var k in m.morphTargetDictionary||{})if(BLK.test(k))bk=true;});if(!bk)return;e={};B=[];}   /* 눈 뼈가 없어도 blink 표정이 있으면 깜박임만 */
@@ -90,7 +90,7 @@ function eyeRig(m,b){
   if(!m||!m.ey)return null;var e={c:m.ey,b:m.ey.b.map(function(q){return b.getObjectByName(q.n);}),mo:[],y:0,p:0,ty:0,tp:0,g:1,w:Math.random()*2,bt:1+Math.random()*3,bn:0,bp:9};e.bq=e.b.map(function(q){return q.quaternion.clone();});
   b.traverse(function(q){var d=q.morphTargetDictionary;if(!d)return;var o={hu:d.hurt==null?-1:d.hurt,ha:d.happy==null?-1:d.happy,m:q,bl:[],wide:[],sq:[],shut:[],raw:q.morphTargetInfluences.slice(),v:q.morphTargetInfluences.slice()};
     function old(k){return d[k]!=null&&(d[k+"_L"]!=null||d[k+"_R"]!=null);}var ob=old("blink"),ow=old("wide");   /* 옛 이름과 새 이름(_L·_R)이 함께 있으면 새 이름만 움직임 */
-    for(var n in d){if(n==="blink"&&ob||n==="wide"&&ow)continue;if(BLK.test(n)){var a=d[n.replace("blink","blinkArc")];o.bl.push([d[n],a==null?-1:a]);}else if(/^wide/.test(n))o.wide.push(d[n]);else if(/^squint/.test(n))o.sq.push(d[n]);else if(/^(happy|tight|dizzy)/.test(n))o.shut.push(d[n]);}
+    for(var n in d){if(n==="blink"&&ob||n==="wide"&&ow)continue;if(BLK.test(n)){var a=d[n.replace("blink","blinkArc")];o.bl.push([d[n],a==null?-1:a]);}else if(/^wide/.test(n))o.wide.push(d[n]);else if(/^squint/.test(n))o.sq.push(d[n]);else if(/^(s_)?(happy|tight|dizzy|laugh)/.test(n))o.shut.push(d[n]);}
     e.mo.push(o);});return e;
 }
 /* 동작 계산 앞: 동작이 낸 원래 값으로 되돌림(동작 계산은 값이 바뀔 때만 다시 쓰기 때문) */
@@ -305,7 +305,7 @@ Actor.prototype.once=function(c,w,pri){
   if(c==="attack2"&&!this.m.clips.attack2)c="attack";var cd=this.dst?c+"_d"+this.dst:c;if(!this.m.clips[cd])cd=c;if(!this.m.clips[cd])return;   /* 상한 건물은 떨어진 조각이 되살아나지 않는 동작으로 */
   var d=this.m.clips[cd].duration,sp=1,at=0,slow=0;this.ss=null;
   if(w!=null){var ht=(this.m.L.hit||{})[c];if(ht&&ht.length)ht=ht[0];if(ht==null)ht=d*.4;sp=clamp(ht/Math.max(.05,w),1,2.5);at=Math.max(0,ht-w*sp);if(ht<w&&ht>0){sp=Math.max(.6,ht/w);slow=ht/sp-ht;}}
-  var aft=!slow&&sp>1&&/^tw_alp/.test(this.n);   /* 알파카는 꽂고 외치는 순간까지만 빠르게 당기고, 외치는 모습은 제 빠르기로 */   /* 모델의 때가 규칙보다 이르면 첫 발까지만 천천히, 그 뒤는 제 빠르기 */
+  var aft=!slow&&sp>1&&(c==="cast"||/^tw_alp/.test(this.n));   /* 알파카는 꽂고 외치는 순간까지만 빠르게 당기고, 외치는 모습은 제 빠르기로 */   /* 모델의 때가 규칙보다 이르면 첫 발까지만 천천히, 그 뒤는 제 빠르기 */
   if(this.go(cd,sp,false,.1,at)){if(slow||aft)this.ss={a:this.cur,t:ht};this.one=(aft?w+d-ht:slow?d+slow:(d-at)/sp)-.12;this.pri=pri||0;this.oc=c;}
 };
 /* 하던 동작을 앞의 때로 되돌려 이어 하기: 같은 동작의 사본과 겹쳐 넘김 */
