@@ -379,3 +379,8 @@ body.sdend #mini,body.sdforge #mini,body.sdjoy #mini,body.sdtint #mini{display:n
 @media (max-height:480px) and (orientation:landscape){#info .chs span{font-size:10.5px;padding:2px 5px}#play .mgR>*{min-height:32px;font-size:12px;padding:3px 7px}.vs.many .vc{display:flex}.vs.many{grid-template-columns:repeat(3,1fr)}.vs.many .vc .big{height:70px!important}.vs.many .vc .big img{max-height:70px!important}.mix{margin-bottom:5px}.mix .ar{height:30px;width:30px}.mix img{height:42px}.rx{padding:5px 9px}#forge .two.bk{height:auto}.rxs{overflow:visible;flex:none}.swL{grid-template-columns:repeat(4,1fr)}.swB .ar{height:56px}.swB img{height:74px}}
 @media (max-height:800px) and (min-width:800px){#info .mgR~.nt{display:none}}
 html[lang=en] #play .vs.many .go{font-size:14px;letter-spacing:0;padding-left:8px;padding-right:8px}
+/* 함정 합치기 단추와 정보 창 단추 줄 */
+#play .go.dup.dvd{grid-template-columns:1fr auto;padding-left:12px}#info .iB{display:flex;gap:6px}#info .iB .gb{width:auto;flex:1;white-space:nowrap}#play .dvT i{font-style:normal;letter-spacing:0;font-size:12px}
+@media (max-width:799px) and (orientation:portrait){#play .go.dup.dvd{grid-template-columns:1fr;padding:4px 9px}#play .go.dup.dvd b{font-size:12px}#info .iB{gap:4px}#info .iB .gb{min-height:38px;padding:4px 8px;font-size:12.5px;flex:none}#info .iB .gb .ic{display:none}}
+#info .iB .gb+.gb{flex:1.35}#info .iB .gb:not(:only-child){padding:5px 7px}#info .iB .gb:not(:only-child) .ic{display:none}
+@media (max-width:799px) and (orientation:portrait){#info:has(.dvd){flex-wrap:wrap;row-gap:6px}#info:has(.dvd) .iT{flex:1 0 100%}#info:has(.dvd) .iB{flex:1}#info:has(.dvd) .iB .gb{flex:1}#play #info .go.dup.dvd{grid-template-columns:auto auto;flex:1.2;align-items:center}}
