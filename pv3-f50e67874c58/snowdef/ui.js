@@ -8,7 +8,8 @@ var I={coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2
  eye:'<path d="M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7zm0 3.500A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.500z"/>',flag:'<path d="M5 3h2v2h12l-3 4 3 4H7v8H5z"/>',
  guard:'<path d="M12 2l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V5z"/>',rage:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 1.5-3 .5-7 2-10.500z"/>',crack:'<path d="M12 2l3 6-2 3 4 3-5 8 1-7-4-2 2-4z"/>',sleep:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2"/>',
  ball:'<circle cx="12" cy="12" r="7.5"/><path d="M8 11l3-3 5 1-1 5-4 1z" fill="#0d1430" stroke="none"/>',sling:'<path d="M5 3l2 0 1 7a4 4 0 0 0 8 0l1-7h2l-1 8a6 6 0 0 1-5 5v6h-2v-6a6 6 0 0 1-5-5z"/>',glaive:'<path d="M4 21L14 9l-2-4c4-3 7-3 9-2 .5 4-1 8-6 10l-1.5-2L5.5 22z"/>',blaster:'<path d="M2 8h13l2-2h4v7h-5l-1 2h-4l-2 5H5l2-6H2z"/>',staff:'<path d="M15 2l5 5-4 5-4-4-1 0-7 14-2-1L9.5 7.500z"/>',
- clock:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4v5l3.5 2-1 1.700L11 13V7z"/>',warn:'<path d="M12 3l10 18H2zm-1 6v6h2V9zm0 7.500v2h2v-2z" fill-rule="evenodd"/>',check:'<path d="M4 12l3-3 3.5 3.500L18 5l3 3-10.5 11z"/>',lock:'<path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/>'};
+ clock:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4v5l3.5 2-1 1.700L11 13V7z"/>',warn:'<path d="M12 3l10 18H2zm-1 6v6h2V9zm0 7.500v2h2v-2z" fill-rule="evenodd"/>',check:'<path d="M4 12l3-3 3.5 3.500L18 5l3 3-10.5 11z"/>',flake:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.800L12 6l2.500-2.200M9.500 20.200L12 18l2.500 2.200M3 10.500l3.200-1-.7-3.300M21 13.500l-3.200 1 .7 3.300M21 10.500l-3.200-1 .7-3.300M3 13.500l3.200 1-.7 3.300" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',pin:'<path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.500A2.500 2.500 0 1 0 12 11.500 2.500 2.500 0 0 0 12 6.500z"/>',
+ lock:'<path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/>'};
 function ic(k){return '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+(I[k]||"")+'</svg>';}
 function n(v){return Math.round(v).toLocaleString();}
 function cut(k){return '<img src="'+SV.cut(k)+'" alt="" draggable="false">';}
@@ -57,37 +58,60 @@ function spawn(S){                                 /* 길마다 나오는 적 �
   var W=SD.waveOf(S.seed,S.w),r={};W.sum.forEach(function(x){(r[x.r]=r[x.r]||{})[x.k]=(r[x.r][x.k]||0)+x.n;});
   return Object.keys(r).map(function(q){return {r:+q,h:'<div class="sp">'+Object.keys(r[q]).map(function(k){return '<span>'+cut("mb_"+k)+'<b>'+r[q][k]+'</b></span>';}).join("")+'</div>'};});
 }
+/* 주인공 무기: 눈꽃으로 사서 골라 듦 */
+function arms(S){
+  return '<div class="arms"><h3>주인공 무기</h3><p class="nt">눈꽃은 웨이브를 막아 내거나 이길 때, 공격에서 목표물을 부술 때 모여요.'+(SD.KEEP?" 산 무기와 눈꽃은 다음 판에도 남아요.":" 이 판에서만 써요.")+' 전투 중에는 가진 무기끼리 바로 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.sh<w.c;
+    return '<div class="awc'+(on?" on":"")+(own?"":" lk")+'"><span class="wi">'+ic(k)+'</span><div class="wt"><b>'+w.n+'</b><p>'+w.job+'</p><div class="ws"><span>피해 <b>'+w.d+'</b></span><span>사거리 <b>'+w.r+'</b></span><span>간격 <b>'+w.iv+'초</b></span></div></div>'+
+      (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
+}
+/* 되돌릴 것의 이름 */
+function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="var"?T[h[1]][S.up[h[1]].v].n+" 고르기":SD.WP[h[1]].n+" 사기";}
+function undo(S){return S.hist.length?'<button class="gb ub" data-a="undo">'+ic("back")+'<span>되돌리기<small>'+undoN(S)+'</small></span></button>':"";}
 /* 강화 화면 */
 function forge(S,k,arm){
-  var u=S.up[k]||{l:0,v:""},s=SD.stat(S,k),b=SD.TK[k],r="";
-  var L=SD.TL.map(function(q){var w=S.up[q]||{l:0};return '<button class="fl'+(q===k?" on":"")+'" data-k="'+q+'"><span class="ar">'+art(q,w.v)+'</span><span><b>'+nameOf(S,q)+'</b>'+pips(w.l,w.v)+'</span></button>';}).join("");
+  var he=k==="hero",u=S.up[k]||{l:0,v:""},s=he?null:SD.stat(S,k),b=SD.TK[k],r="";
+  var L='<button class="fl hw'+(k==="hero"?" on":"")+'" data-k="hero"><span class="ar">'+ic(S.h.wp)+'</span><span><b>주인공 무기</b><small>'+S.own.length+' / 5</small></span></button>'+SD.TL.map(function(q){var w=S.up[q]||{l:0};return '<button class="fl'+(q===k?" on":"")+'" data-k="'+q+'"><span class="ar">'+art(q,w.v)+'</span><span><b>'+nameOf(S,q)+'</b>'+pips(w.l,w.v)+'</span></button>';}).join("");
   function stat2(a,c){var o="";[["피해",a.d2||a.d,c.d2||c.d,1],["사거리",a.r,c.r,1],["체력",a.hp,c.hp,0]].forEach(function(q){if(q[1]>0&&!(q[0]==="체력"&&0))o+='<div class="df"><span>'+q[0]+'</span><b>'+q[1].toFixed(q[3])+'</b><i>▸</i><b class="gd">'+q[2].toFixed(q[3])+'</b></div>';});return o;}
-  if(u.l<3){var nx=SD.stat(S,k,u.l+1),c=SD.UPC[u.l];
+  if(he)r=arms(S);else if(u.l<3){var nx=SD.stat(S,k,u.l+1),c=SD.UPC[u.l];
     r='<div class="one"><div class="big">'+art(k,"")+'</div><div class="dt"><h3>'+b.n+'</h3>'+pips(u.l)+'<p>'+say(b.job,s)+'</p><div class="dfs">'+stat2(s,nx)+'</div><button class="go" data-a="up"'+(S.money<c?" disabled":"")+'>'+ic("up")+'<span>강화 '+(u.l+1)+'단계</span><em>'+ic("coin")+c+'</em></button><p class="nt">'+(S.money<c?"돈이 "+(c-S.money)+" 모자라요. ":"")+'강화는 이 판이 끝날 때까지 이어져요. 세 번 강화하면 두 갈래 가운데 하나로 바꿀 수 있어요.</p><div class="tw2"><span>'+art(k,"a")+'<b>'+b.a.n+'</b></span><span>'+art(k,"b")+'<b>'+b.b.n+'</b></span></div></div></div>';
   }else if(!u.v){
-    r='<div class="two"><h3>어느 쪽으로 갈까요?</h3><p class="wr">'+ic("warn")+'한 번 고르면 이 판이 끝날 때까지 바꿀 수 없어요</p><div class="vs">'+["a","b"].map(function(v){var q=SD.stat(S,k,3,v),d=b[v];
+    r='<div class="two"><h3>어느 쪽으로 갈까요?</h3><p class="wr">'+ic("warn")+'전투를 시작하면 이 판이 끝날 때까지 바꿀 수 없어요</p><div class="vs">'+["a","b"].map(function(v){var q=SD.stat(S,k,3,v),d=b[v];
       return '<div class="vc'+(arm===v?" arm":"")+'"><div class="big">'+art(k,v)+'</div><h4>'+d.n+'</h4><p class="ga"><i>+</i>'+say(d.job,q)+'</p><p class="ls"><i>−</i>'+say(d.lose,q)+'</p><div class="bs">'+bars(q)+'</div><button class="go" data-v="'+v+'"'+(S.money<SD.VARC?" disabled":"")+'><span>이쪽으로</span><em>'+ic("coin")+SD.VARC+'</em></button></div>';}).join("")+'</div></div>';
   }else r='<div class="one"><div class="big">'+art(k,u.v)+'</div><div class="dt"><h3>'+b[u.v].n+'</h3>'+pips(3,1)+'<p>'+say(b[u.v].job,s)+'</p><p class="bad">'+say(b[u.v].lose,s)+'</p><div class="bs">'+bars(s)+'</div><p class="nt">'+ic("lock")+'이 판에서는 이 모습으로 끝까지 가요</p></div></div>';
-  return '<div class="fH"><h2>대장간</h2><div class="cn">'+ic("coin")+'<b>'+n(S.money)+'</b></div><button class="ib" data-a="close" aria-label="닫기">'+ic("x")+'</button></div><div class="fB"><div class="fL">'+L+'</div><div class="fR">'+r+'</div></div>';
+  return '<div class="fH"><h2>대장간</h2>'+undo(S)+'<div class="cn fk">'+ic("flake")+'<b>'+n(S.sh)+'</b></div><div class="cn">'+ic("coin")+'<b>'+n(S.money)+'</b></div><button class="ib" data-a="close" aria-label="닫기">'+ic("x")+'</button></div><div class="fB"><div class="fL">'+L+'</div><div class="fR">'+r+'</div></div>';
 }
-/* 공격 준비 */
-function plan(S,g){
-  var O=S.off,c=[0,0],un=SD.uncovered(O);O.U.forEach(function(u){c[u.g]++;});
-  var ok=[0,1].every(function(q){return !c[q]||SD.pathDone(O,q);});
-  return '<div class="pT"><div class="gs"><button class="g0'+(g===0?" on":"")+'" data-g="0">1조 <b>'+c[0]+'</b></button><button class="g1'+(g===1?" on":"")+'" data-g="1">2조 <b>'+c[1]+'</b></button></div><button class="tb" data-a="redo">'+ic("back")+'길 다시 그리기</button><button class="tb" data-a="forge">'+ic("up")+'강화</button></div>'+
+/* 공격 준비: 들를 곳 줄(sel = 고른 칸) */
+function pins(S,g,sel){
+  var O=S.off,P=O.pin[g];
+  return '<div class="pins g'+g+'"><span class="pe">출발</span>'+P.map(function(q,i){var b=typeof q==="number"?null:O.B.filter(function(x){return x.id===q;})[0];
+    return '<i class="ar_"></i><button class="pc'+(sel===i?" on":"")+(b?" b":"")+'" data-p="'+i+'" aria-label="'+(i+1)+'번째 '+(b?SD.BK[b.k].n:"갈림길")+'"><em>'+(i+1)+'</em>'+(b?cut("eb_"+b.k):ic("pin"))+'</button>';}).join("")+'<i class="ar_"></i><span class="pe z">'+cut("eb_citadel")+'성채</span></div>'+
+    (P.length?'<div class="pk">'+(sel>=0&&sel<P.length?'<span>'+(sel+1)+'번째를</span><button class="tb" data-m="-1"'+(sel?"":" disabled")+'>앞으로</button><button class="tb" data-m="1"'+(sel<P.length-1?"":" disabled")+'>뒤로</button><button class="tb" data-m="0">'+ic("x")+'빼기</button>':'<span class="dim">번호를 누르면 순서를 바꾸거나 뺄 수 있어요</span>')+'</div>':"");
+}
+function plan(S,g,sel){
+  var O=S.off,c=[0,0],un=SD.uncovered(O),far,ob;O.U.forEach(function(u){c[u.g]++;});
+  far=O.B.filter(function(b){return SD.must(b)&&un.indexOf(b.id)>=0;}).length;ob=O.B.filter(function(b){return !SD.must(b);});var get=ob.filter(function(b){return un.indexOf(b.id)<0;}).length;
+  return '<div class="pT"><div class="gs"><button class="g0'+(g===0?" on":"")+'" data-g="0">1조 <b>'+c[0]+'</b></button><button class="g1'+(g===1?" on":"")+'" data-g="1">2조 <b>'+c[1]+'</b></button></div>'+(O.pin[g].length?'<button class="tb" data-a="redo">'+ic("x")+'모두 지우기</button>':"")+'<button class="tb" data-a="forge">'+ic("up")+'강화·무기</button></div>'+pins(S,g,sel)+
     '<div class="us">'+O.U.map(function(u){return '<button class="un g'+u.g+'" data-u="'+u.id+'">'+art(u.k,(S.up[u.k]||{}).v)+'<i>'+(u.g+1)+'</i></button>';}).join("")+'</div>'+
-    '<div class="pB"><p'+(ok&&un.length?' class="w"':"")+'>'+(!ok?"길을 성채 앞까지 이어 주세요. 빛나는 갈림길을 차례로 누르면 돼요.":un.length?ic("warn")+"이 길에서 먼 건물이 "+un.length+"개 있어요. 길 끝에 닿은 뒤 따로 찾아가느라 시간이 걸려요.":"모든 건물이 길 가까이에 있어요. 제한 시간은 "+SD.OFFT+"초예요.")+'</p><button class="go big" data-a="go"'+(ok?"":" disabled")+'>'+ic("flag")+'<span>공격 시작</span></button></div>';
+    '<div class="pB"><p'+(far?' class="w"':"")+'>'+(!O.pin[g].length?"지도에서 들를 갈림길이나 건물을 차례로 눌러요. 사이 길은 저절로 이어져요.":far?ic("warn")+"길에서 먼 탑이 "+far+"개 있어요. 길 끝에 닿은 뒤 찾아가느라 시간이 걸려요.":"성채와 탑을 "+SD.OFFT+"초 안에 모두 부수면 이겨요.")+(ob.length?' <b class="og">목표물 '+get+" / "+ob.length+'</b>':"")+'</p><button class="go big" data-a="go">'+ic("flag")+'<span>공격 시작</span></button></div>';
 }
-function bld(b,dm){var K=SD.BK[b.k];return '<div class="iT"><span class="ar">'+cut("eb_"+b.k)+'</span><div><b>'+K.n+'</b><small>체력 '+n(b.hp)+'</small></div></div><p>'+K.job+'</p><p class="gdt">'+ic("check")+K.ans+'</p>'+(K.d?'<div class="st"><span>한 번 피해</span><u><s style="width:'+Math.min(100,K.d*dm/1.2)+'%"></s></u><b>'+n(K.d*dm)+'</b></div><div class="st"><span>사거리</span><u><s style="width:'+K.r/9*100+'%"></s></u><b>'+K.r+'칸</b></div>':"");}
+/* 새로 열린 기술 알림 */
+function skNew(s){return '<div class="iT"><span class="ar sn">'+ic(s.k)+'</span><div><small class="dvN">새 기술이 열렸어요</small><b>'+s.n+'</b></div></div><p>'+s.job+'</p><p class="gdt">'+ic("check")+'공격 중에 단추를 누르고 도울 곳을 눌러요. 온기 '+s.c+', 한 전투에 '+s.u+'번</p>';}
+/* 공격 화면의 온기와 기술 단추(값은 game.js 가 고침) */
+var SKC=["#ffd27a","#8ff6ff","#dfe6ff","#ff9a5c"],SKK=["Q","W","E","R"];
+function skills(S){
+  return '<div class="mpB"><span>온기</span><u><s></s>'+[25,50,75].map(function(x){return '<i style="left:'+x+'%"></i>';}).join("")+'</u><b></b></div><div class="skR">'+SD.SK.map(function(s,i){var lk=S.w<s.w;
+    return '<button class="sk'+(lk?" lk":"")+'" data-s="'+i+'" style="--k:'+SKC[i]+'"><kbd>'+SKK[i]+'</kbd>'+ic(lk?"lock":s.k)+'<small>'+s.n+'</small>'+(lk?'<em class="lw">'+s.w+'웨이브에 열림</em>':'<em class="cs">'+s.c+'</em><span class="us_">'+Array(s.u+1).join("<i></i>")+'</span>')+'</button>';}).join("")+'</div>';
+}
+function bld(b,dm){var K=SD.BK[b.k];return '<div class="iT"><span class="ar">'+cut("eb_"+b.k)+'</span><div><b>'+K.n+'</b><small>'+(K.obj?"목표물 · ":"")+'체력 '+n(b.hp)+'</small></div></div><p>'+K.job+'</p><p class="gdt">'+ic("check")+K.ans+'</p>'+(K.d?'<div class="st"><span>한 번 피해</span><u><s style="width:'+Math.min(100,K.d*dm/1.2)+'%"></s></u><b>'+n(K.d*dm)+'</b></div><div class="st"><span>사거리</span><u><s style="width:'+K.r/9*100+'%"></s></u><b>'+K.r+'칸</b></div>':"");}
 /* 끝 */
 function end(S,best,isNew,mine){
   var w=SD.cleared(S),off=S.why==="off";
   return '<div class="eB"><small>'+(off?"공격대가 모두 쓰러졌어요":"산장을 지키지 못했어요")+'</small><div class="eN"><b>'+w+'</b><span>웨이브 돌파</span></div>'+(isNew?'<p class="nw">'+ic("flag")+'새 최고 기록</p>':'<p class="nw o">내 최고 '+best+'웨이브</p>')+
     '<div class="eS"><div><b>'+n(S.st.kill)+'</b><span>잡은 몹</span></div><div><b>'+n(S.st.built)+'</b><span>세운 타워</span></div><div><b>'+Math.floor(S.play/60)+'<i>분</i></b><span>싸운 시간</span></div></div>'+
-    '<div class="eU">'+SD.TL.filter(function(k){return S.up[k]&&S.up[k].l;}).map(function(k){return '<span>'+art(k,S.up[k].v)+pips(S.up[k].l,S.up[k].v)+'</span>';}).join("")+'</div>'+
-    '<p class="tip">'+(off?"먼저 노릴 건물과 갈림길을 바꿔 보세요. 둥지와 등대부터 부수면 쉬워져요.":"적 정보에서 잘 막는 타워를 확인하고 강화를 한두 종류에 모아 보세요.")+'</p>'+
+    '<p class="eF">'+ic("flake")+'모은 눈꽃 <b>'+n(S.sh)+'</b>'+(SD.KEEP?" · 다음 판에도 남아요":"")+'</p><div class="eU">'+SD.TL.filter(function(k){return S.up[k]&&S.up[k].l;}).map(function(k){return '<span>'+art(k,S.up[k].v)+pips(S.up[k].l,S.up[k].v)+'</span>';}).join("")+'</div>'+
+    '<p class="tip">'+(off?"들를 곳과 순서를 바꿔 보세요. 둥지, 등대, 서리 제단부터 부수면 쉬워져요.":"적 정보에서 잘 막는 타워를 확인하고 강화를 한두 종류에 모아 보세요.")+'</p>'+
     '<div class="eA">'+(mine?'<button class="go" data-a="again">'+ic("play")+'<span>1웨이브부터 다시</span></button>':"")+'<button class="gb" data-a="leave">나가기</button></div></div>';
 }
 function ask(t,d,y,no,warn){return '<div class="pl aB'+(warn?" wn":"")+'"><h3>'+t+'</h3><div class="aD">'+d+'</div><div class="aA"><button class="gb" data-y="0">'+(no||"아직이요")+'</button><button class="go" data-y="1"><span>'+y+'</span></button></div></div>';}
-window.SU={ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,plan:plan,bld:bld,end:end,ask:ask};
+window.SU={ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
 })();

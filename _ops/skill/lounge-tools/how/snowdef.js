@@ -4,7 +4,7 @@ const path=require('path');
 module.exports=async(p,K,shot)=>{
  const m=K.m;
  await p.goto(p.url()+'&nodb&debug');
- await p.waitForFunction(()=>window.SV&&SV.ready&&window.__sd&&document.getElementById('load').classList.contains('off'),null,{timeout:60000});
+ await p.waitForFunction(()=>window.SV&&SV.ready&&window.__sd&&window.G3LOAD&&!G3LOAD.busy(),null,{timeout:60000});
  await p.addScriptTag({path:path.join(__dirname,'ann.js')});
  await p.addStyleTag({content:'#g3gpuNote,#g3chat,#g3cFloat,#g3perf,#g3cBtn,#ban,#g3pvTag{visibility:hidden!important}'});
  const [W,H]=await p.evaluate(()=>[innerWidth,innerHeight]);
@@ -15,7 +15,7 @@ module.exports=async(p,K,shot)=>{
  const box=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height];},q);
  const circ=(c,r)=>({r:[(c[0]-r)/W,(c[1]-r)/H,2*r/W,2*r/H],round:r,pad:0});
  const act=a=>p.evaluate(a=>{__sd.act(a);__sd.paint();},a);
- await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=6;S.money=1500;S.up.squ={l:3,v:''};__sd.begin(S);});
+ await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=6;S.money=1500;S.sh=75;S.own=['ball','sling'];S.up.squ={l:3,v:''};__sd.begin(S);});
  for(const [k,sp] of [['peng',6],['squ',4],['racc',9],['wal',24],['log',25]])await act({t:'place',k,sp});
  await run(8,.15);
  // 1) 타워 세우기
@@ -28,8 +28,8 @@ module.exports=async(p,K,shot)=>{
  const b2=await box('#intel');
  await shot(2,{dim:.5,holes:[{el:'#intel',pad:4},...(m?[{el:'#iBtn',pad:4}]:[])],labels:m?[[W/2,b2[1]+b2[3]+112,'몹을 누르면 잘 막는 타워가 나와요','c']]:[[b2[0]+b2[2]+240,H*.34,'어떤 몹이 몇 마리,\n어느 길로 오는지','c'],[b2[0]+b2[2]+240,H*.5,'몹을 누르면\n잘 막는 타워가 나와요','c']]});
  // 3) 강화
- await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();__sd.forge('squ');});await p.waitForTimeout(600);await still();
- await shot(3,{dim:.35,holes:[{el:'#forge .vs',pad:4}],labels:[[W/2,m?H-46:H-60,m?'세 번 강화하면 두 갈래 중 하나\n고르면 이 판에서는 못 바꿔요':'세 번 강화하면 두 갈래 가운데 하나를 골라요. 고르면 이 판에서는 바꿀 수 없어요','c']]});
+ await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();__sd.forge('hero');});await p.waitForTimeout(600);await still();
+ await shot(3,{dim:.35,holes:[{el:'#forge .arms',pad:4}],labels:[[W/2,m?H-46:H-60,m?'모은 눈꽃으로 무기를 사서 들어요\n시작 전에는 되돌리기로 물려요':'모은 눈꽃으로 주인공 무기를 사서 골라 들어요. 전투를 시작하기 전에는 되돌리기로 물릴 수 있어요','c']]});
  await p.click('#forge [data-a=close]');
  // 4) 방어
  await act({t:'place',k:'squ',sp:2});await act({t:'go'});await p.evaluate(()=>{const S=__sd.S();for(let i=0;i<560;i++)SD.step(S);SD.take();S.h.x=S.h.tx=-1;S.h.z=S.h.tz=2.6;});await run(16,.05);await p.waitForTimeout(500);await still();
@@ -37,12 +37,12 @@ module.exports=async(p,K,shot)=>{
  await shot(4,Object.assign({dim:.45,holes:[circ(h0,m?26:44),circ(h1,m?24:36),{el:'#fHero',pad:4}],arrows:[{pts:[h0,[(h0[0]+h1[0])/2+30,(h0[1]+h1[1])/2+30],h1]}],
   labels:[[W/2,H*(m?.3:.24),m?'바닥을 누르면 주인공이 가요\n공격은 저절로 해요':'바닥을 누르면 주인공이 그리로 가요\n공격은 저절로 해요','c'],[m?W*.42:200,w4[1]-(m?22:26),'무기 바꾸기','b']]},m?{touch:[h1]}:{keys:[[430,H-50,'1'],[466,H-50,'~'],[502,H-50,'5']]}));
  // 5) 공격 준비
- await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<1e5){S.M.forEach(q=>q.hp=Math.min(q.hp,3));S.gate=400;SD.step(S);}SD.take();});await run(20,.05);await p.waitForTimeout(2600);
- const pa=await p.evaluate(()=>{__sd.paint();const O=__sd.S().off;return O.path[0].map(i=>{const q=SV.proj(O.N[i].x,0,O.N[i].z);return [q.x,q.y];});});await still();
- await shot(5,{dim:.45,holes:[...pa.slice(1).map(c=>circ(c,m?18:28)),{el:'#plan .go',pad:4}],labels:[[W/2,m?H*.24:H*.2,m?'빛나는 갈림길을 차례로 눌러\n성채까지 길을 이어요':'빛나는 갈림길을 차례로 눌러 성채까지 길을 이어요\n상대 건물을 누르면 무엇인지 나와요','c']]});
+ await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<1e5){S.M.forEach(q=>q.hp=Math.min(q.hp,3));S.gate=400;SD.step(S);}SD.take();});for(let i=0;i<14;i++){await run(8,.05);await p.waitForTimeout(300);}
+ const pa=await p.evaluate(()=>{const O=__sd.S().off,b=O.B.filter(b=>SD.BK[b.k].obj).slice(0,2).map(b=>b.id);__sd.act({t:'pin',g:0,p:[b[0],8,b[1]].filter(x=>x!=null)});__sd.ui.skn=null;__sd.paint();return O.pin[0].map(i=>{const n=typeof i==='number'?O.N[i]:O.B.find(b=>b.id===i),q=SV.proj(n.x,.6,n.z);return [q.x,q.y];});});await run(6,.05);await still();
+ await shot(5,{dim:.45,holes:[...pa.map(c=>circ(c,m?18:28)),{el:'#plan .go',pad:4}],labels:[[W/2,m?H*.24:H*.2,m?'들를 곳을 차례로 눌러요\n사이 길은 저절로 이어져요':'들를 갈림길이나 건물을 차례로 눌러요\n사이 길은 저절로 이어져요','c']]});
  // 6) 공격
  await p.evaluate(()=>{const S=__sd.S();__sd.act({t:'goOff'});S.off.U.forEach(u=>u.hp=u.mh=9999);for(let i=0;i<330;i++)SD.step(S);SD.take();});await run(12,.05);await p.waitForTimeout(1500);
- const u=await p.evaluate(()=>{const U=__sd.S().off.U,x=U.reduce((a,b)=>a+b.x,0)/U.length,z=U.reduce((a,b)=>a+b.z,0)/U.length;__sd.act({t:'skill',i:1,x,z});return [x,z];});await run(5,.05);await still();
+ const u=await p.evaluate(()=>{const U=__sd.S().off.U,x=U.reduce((a,b)=>a+b.x,0)/U.length,z=U.reduce((a,b)=>a+b.z,0)/U.length;__sd.act({t:'skill',i:0,x,z});return [x,z];});await run(5,.05);await still();
  const u1=await at(u[0],u[1],.4);
- await shot(6,Object.assign({dim:.45,holes:[circ(u1,m?48:84),{el:'#fSk',pad:4}],labels:[[W/2,m?H*.26:H*.22,m?'기술을 고르고 도울 곳을 눌러요\n시간 안에 모두 부수면 이겨요':'기술을 고르고 도울 곳을 눌러요\n시간 안에 성채와 모든 탑을 부수면 이겨요','c']]},m?{touch:[u1]}:{}));
+ await shot(6,Object.assign({dim:.45,holes:[circ(u1,m?48:84),{el:'#fSk',pad:4}],labels:[[W/2,m?H*.26:H*.22,m?'기술을 고르고 도울 곳을 눌러요\n온기와 남은 횟수를 나눠 써요':'기술을 고르고 도울 곳을 눌러요\n온기를 나눠 쓰고 쓸 수 있는 횟수가 있어요','c']]},m?{touch:[u1]}:{}));
 };

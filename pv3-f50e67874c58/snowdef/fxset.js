@@ -180,6 +180,9 @@ window.SDFXS=function(T,FX,h){
   function bolt(e){var p=who(e.id);if(!p)return;p.sock("sock_muzzle",v3,.85,.4);var x=v3.x,y=v3.y,z=v3.z;flip("ice",x,y,z,1.7,.34,c({},VIO));(e.to||[]).forEach(function(id,i){var q=who(id);if(!q)return;var o=q.o.position,x1=o.x,y1=o.y+q.h*(q.sc||1)*.5,z1=o.z,dx=x1-x,dy=y1-y,dz=z1-z,l=Math.hypot(dx,dy,dz)||1,w=i*.08,X=x,Y=y,Z=z;
       flip("bolt",x+dx/2,y+dy/2,z+dz/2,l*1.02,.36,c({w:w,d:[dx/l,dy/l,dz/l]},i%2?VIO:["#d2f3ff","#5a62e6"]));h.later(w,function(){flip("ice",x1,y1,z1,1.5,.34,c({},FROST));chips(5,x1,y1,z1,(x1-X)/l,(z1-Z)/l,2.4,2.4,.07,.6,FROST,VIO);mark("crack",x1,z1,1.5,R()*6.28,2,{c:"#e6f3ff",s:"#7a6be6"});});x=x1;y=y1;z=z1;});}
   function nest(a,g){var p=a.o.position,x=p.x+1.6,z=p.z+1.6,i;mark("rune",x,z,3,R()*6.28,2,{c:"#efe6ff",s:"#7a5fe0"});flip("ice",x,.9,z,2.2,.44,c({w:.1},VIO));flip("puff",x,.7,z,1.7,.7,c({w:.08,vy:.8,a:.75},COLD));for(i=0;i<5;i++){g=i/5*6.28;FX.spire(x+Math.cos(g)*.95,z+Math.sin(g)*.95,.5,.7+R()*.4,Math.atan2(-Math.sin(g),Math.cos(g)),-.4,i*.03,.7,"#c4b8ff","#6b52d6");}around(6,x,.5,z,2,3,.09,.8,VIO,FROST);}
+  /* 돌풍 종: 종에서 터져 나가는 둥근 바람과 밀려나는 눈 */
+  function gale(x,z,r){var i,g;flip("ring",x,1.5,z,r*1.1,.4,c({a:.9},FROST));flip("ring",x,.5,z,r*2.1,.5,c({w:.06,a:.85},VIO));mark("ripple",x,z,r*2.2,R()*6,1.2,{a:.7,c:"#eef4ff",s:"#8f8cf0"});
+    for(i=0;i<10;i++){g=i/10*6.28+R()*.3;flip("puff",x+Math.cos(g)*r*.45,.5,z+Math.sin(g)*r*.45,1.6,.6,c({w:i%2*.05,vx:Math.cos(g)*r*1.3,vz:Math.sin(g)*r*1.3,vy:.3,gs:.6,a:.75},COLD));}around(10,x,.5,z,r*1.6,2.4,.09,.7,FROST,SNOW);}
   /* 한기 등대: 둘레로 천천히 퍼지는 냉기 / 고치는 탑에는 눈꽃 고리 */
   function chill(a,r){var p=a.o.position,i,g;a.sock("sock_muzzle",v3,.9,0);flip("ring",v3.x,v3.y,v3.z,1.9,.6,c({a:.8},FROST));mark("ripple",p.x,p.z,r*2,R()*6,2.4,{a:.5,c:"#e6f3ff",s:"#7f8cf0"});for(i=0;i<8;i++){g=i/8*6.28+R()*.4;flip("puff",p.x+Math.cos(g)*r*.4,.4,p.z+Math.sin(g)*r*.4,1.2,1.1,c({w:i%2*.1,vx:Math.cos(g)*r*.5,vz:Math.sin(g)*r*.5,vy:.05,gs:.5,a:.6},COLD));}}
   function mend(a,r){var p=a.o.position;mark("rune",p.x,p.z,r*2.6,R()*6.28,1.8,{a:.7,c:"#e4fff6",s:"#58bfae"});for(var i=0;i<6;i++){var g=i/6*6.28;puff(p.x+Math.cos(g)*r,.3+i*.2,p.z+Math.sin(g)*r,-Math.sin(g),1.6,Math.cos(g),.2,-.05,1,"#a6f5dc",.85);}}
@@ -188,6 +191,6 @@ window.SDFXS=function(T,FX,h){
     around(big?12:7,x,1.4,z,r*1.4,5,big?.2:.14,1,FROST,VIO);P(x,z,.5,0);h.later(land,function(){P(X,Z,1,0);around(big?24:12,X,.8,Z,r*2,6,big?.26:.17,1.2,FROST,VIO);mark("dent",X,Z,r*3.2,R()*6.28,4,{a:.55,s:"#7476d8"});});}
   /* 우리 문·벽·기지가 맞을 때: 나뭇조각 */
   function wood(x,y,z,n){around(n,x,y,z,2.2,3,.08,.75,WOOD,SNOW);}
-  return {pre:pre,shot:shot,fly:fly,hit:hit,boom:boom,tip:tip,sweep:sweep,cut:cut,maul:maul,atk:atk,pulse:pulse,shout:shout,echo:echo,cone:cone,pour:pour,wet:wet,drag:drag,flame:flame,blaze:blaze,matk:matk,rush:rush,heal:heal,cast:cast,charge:charge,bolt:bolt,nest:nest,chill:chill,mend:mend,fall:fall,wood:wood};
+  return {pre:pre,shot:shot,fly:fly,hit:hit,boom:boom,tip:tip,sweep:sweep,cut:cut,maul:maul,atk:atk,pulse:pulse,shout:shout,echo:echo,cone:cone,pour:pour,wet:wet,drag:drag,flame:flame,blaze:blaze,matk:matk,rush:rush,heal:heal,cast:cast,charge:charge,bolt:bolt,nest:nest,gale:gale,chill:chill,mend:mend,fall:fall,wood:wood};
 };
 })();
