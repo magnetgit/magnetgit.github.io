@@ -5,6 +5,10 @@
 
 
 
+## 미리보기 84 (`1227-sd85`)
+- 튀던 동작을 고친 파일로 바꿈: tw_tiga(tiger_sp_v3), tw_tigb(tiger_an_v4), tw_tigc(tiger_le_v2), tw_orca(orca_v2), tw_crna(crane_v7).
+- 범고래는 json 의 hit(.84, 닻이 닿는 때)가 아니라 anchor.release(.58)를 list.json 의 `hit.attack` 에 손으로 적음. **다시 들여오면 .58 로 되돌릴 것.**
+
 ## 미리보기 83 (`1227-sd84`)
 - 송골매 전설 `tw_falc`(falC): 모델의 깃 뼈 `blade1~4.L/R` 가 json blades 의 out~back 사이 숨고, 그동안 `sty.js` feath 가 그 깃을 모델에서 떼어(`bit()`) 날림. 때와 제자리 회전은 `BLD` 표. 오른 날개 넷은 첫 길, 왼 날개 넷은 .4초 뒤 둘째 길. 피해는 칼깃이 나갈 때와 돌아올 때 지나가는 순간(`engine.js` feath, 동작을 제 빠르기로 보이려고 wd .52). 그래픽 가속 끈 가벼운 판(_xs)에는 깃 조각이 없어 코드로 그린 어두운 깃을 씀. falD 는 아직 tw_fala 를 빌림.
 - 쌍봉낙타 `tw_cmla`(cmlA): 손의 보따리(뼈 `prop`)를 떼어 던짐. 손을 떠나는 때 .6초.
