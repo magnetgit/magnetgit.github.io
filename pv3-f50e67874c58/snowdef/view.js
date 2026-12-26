@@ -8,7 +8,7 @@ var SD=window.SD,GPU=window.G3GPU||{soft:false,ratio:function(){return Math.min(
 var MOB=Math.min(innerWidth,innerHeight)<600||/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),SOFT=GPU.soft;
 var NOA=/[?&]noassets/.test(location.search),B="../assets/snowdef/",AV="?v="+((document.currentScript&&(document.currentScript.src.match(/v=([^&]+)/)||[])[1])||"1");
 var T=null,GLTF=null,SKU=null,ren,sc,cam,sun,LIST={models:{},sfx:{}},ready=null,W=0,H=0,mode="menu",V={};
-var D2R=Math.PI/180,tmp,tmp2,tmpQ,NAT=null,FX=null,FS=null,ON=V.nat={fx:1,shake:0,spring:1,stop:1,face:/nat=face0/.test(location.search)?0:1};   /* ON: 시험할 때 하나씩 끌 수 있게 */
+var D2R=Math.PI/180,tmp,tmp2,tmpQ,NAT=null,FX=null,FS=null,ON=V.nat={fx:1,shake:0,spring:1,wind:1,stop:1,face:/nat=face0/.test(location.search)?0:1};   /* ON: 시험할 때 하나씩 끌 수 있게 */
 
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function mulb(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
@@ -19,7 +19,7 @@ function load(prog){
   prog=prog||function(){};
   ready=Promise.all([import("three").then(function(m){if(window.G3LOAD)G3LOAD.three(m);return m;}),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js"),import("three/addons/libs/meshopt_decoder.module.js"),
     fetch(B+"3d/list.json"+AV).then(function(r){return r.json();}).catch(function(){return LIST;})]).then(function(a){
-    T=a[0];NAT=window.SDNAT&&SDNAT(T);GLTF=new a[1].GLTFLoader();SKU=a[2];GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
+    T=a[0];NAT=window.SDNAT&&SDNAT(T,{low:MOB});GLTF=new a[1].GLTFLoader();SKU=a[2];GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
     tmp=new T.Vector3();tmp2=new T.Vector3();tmpQ=new T.Quaternion();
     prog(.3);init();prog(.5);
     /* 첫 화면에서 바로 보이는 것만 먼저 */
@@ -63,7 +63,7 @@ function model(n){
     root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.receiveShadow=false;m.frustumCulled=false;fixMat(m);});
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
-    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)?NAT.prep(root):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
+    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
     return o;
   }).catch(function(e){console.warn("모델",n,e&&e.message);o.none=1;return null;});
   return o.p;
@@ -257,9 +257,10 @@ Actor.prototype.lean=function(dt){
 };
 /* ───────── 흔들림과 타격감 ─────────
    흔들림(nat.js)은 화면에서 충분히 크게 보이는 것만, 주인공 다음으로 한 장에 SWN 명까지. 가벼운 모델(_lo·_xs)에는 없음 */
-var SWN=14,swn=0;
+var swn=0,WD={x:0,z:0};
+function wind(r,p){if(ON.wind)NAT.wind(p.x,p.z,TIME,WD);else WD.x=WD.z=0;r.wx=WD.x;r.wz=WD.z;}
 function pxOf(a){return a.h*a.o.scale.x*H/(2*Math.tan(cam.fov*D2R/2)*tmp.copy(a.o.position).sub(cam.position).length());}
-function sway(a,dt){var r=a.sp;if(!r)return;var on=ON.spring&&swn<SWN&&pxOf(a)>(r.live?52:62);if(on)swn++;if(on||r.live)r.post(dt,on,a.down?.35:1,a.down);}
+function sway(a,dt){var r=a.sp;if(!r)return;var on=ON.spring&&swn<(MOB?12:24)&&pxOf(a)>(r.live?28:34);if(on){swn++;wind(r,a.o.position);}if(on||r.live)r.post(dt,on,a.down?.35:1,a.down);}
 /* 맞는 순간 그 몸의 동작만 아주 짧게 느려짐. 옷과 귀는 제 빠르기로 계속 흔들려 앞으로 더 나갔다 돌아옴.
    같은 몸은 .5초 안에 다시 멈추지 않아, 연달아 맞아도 끊겨 보이지 않음 */
 function hold(a,t){if(!ON.stop||!a||a.b0||a.down||!a.mx||TIME-(a.hsT||-9)<.5)return;a.hsT=TIME;a.hs=t;}
@@ -997,7 +998,7 @@ function heroSync(dt){
   h.ry+=wrapA(f-h.ry)*Math.min(1,dt*11);h.o.rotation.y=h.ry;
   if(!h.d)return;heroWeapon(q.wp);var md=held(h,dt);if(h.one>0)h.one-=md;
   var want=(q.mv&&(S.ph==="def"||S.ph==="off")?"run_":"idle_")+q.wp;if(h.one<=0&&h.base!==want||h.base==="@"){var rt=h.sp&&q.mv?h.sp.r.time:0;h.base=want;heroGo(want,true,h.d.full&&q.mv?h.d.run:1,rt);if(h.sp&&h.cur)h.cur.fadeIn(.14);}else if(h.one>0)h.base="@1";
-  splitW(md);eyePre(h.ey);if(h.rg)h.rg.pre();h.mx.update(md);twist(h);if(h.rg&&(ON.spring||h.rg.live))h.rg.post(dt,!!ON.spring,1);if(h.ey){var lk=h.aT>0&&who(h.am)||(S.ph==="def"?near(h,S.M,9):null);eyePost(h.ey,h,dt,lk&&lk.o.position,lk?mid(lk):0,!!(h.ch&&h.one>0),h.aT>0||h.one>0);}if(h.tipQ){h.tipQ.forEach(function(q){FS.tip(q[0],q[1]);});h.tipQ=null;}crystalUpd(h,dt);if(h.swi!=null)swing();trail(h,dt,mode==="look"?lookT==="trail":q.mv&&(S.ph==="def"||S.ph==="off"));
+  splitW(md);eyePre(h.ey);if(h.rg)h.rg.pre();h.mx.update(md);twist(h);if(h.rg&&(ON.spring||h.rg.live))wind(h.rg,h.o.position),h.rg.post(dt,!!ON.spring,1);if(h.ey){var lk=h.aT>0&&who(h.am)||(S.ph==="def"?near(h,S.M,9):null);eyePost(h.ey,h,dt,lk&&lk.o.position,lk?mid(lk):0,!!(h.ch&&h.one>0),h.aT>0||h.one>0);}if(h.tipQ){h.tipQ.forEach(function(q){FS.tip(q[0],q[1]);});h.tipQ=null;}crystalUpd(h,dt);if(h.swi!=null)swing();trail(h,dt,mode==="look"?lookT==="trail":q.mv&&(S.ph==="def"||S.ph==="off"));
 }
 /* heroA 도 다른 것처럼 자리를 물어볼 수 있게 */
 function heroSock(n,out){var h=heroA;if(h.wg){h.wg.getWorldPosition(out);return out;}return out.set(h.o.position.x,h.h*.65,h.o.position.z);}
@@ -1139,7 +1140,7 @@ function draw(dt){
   if(r&&r.ev&&r.ev.length)events(r.ev);
   for(var i=Q.length-1;i>=0;i--){Q[i][0]-=sd;if(Q[i][0]<=0){var f=Q[i][1];Q.splice(i,1);f();}}
   if(S)sync(sd);
-  if(mode!=="look"&&!SOFT&&Math.random()<dt*9)puff(C.x+rnd(C.d*.9),9,C.z+rnd(C.d*.7),.5,-1.3,.2,.13,0,6,"#ffffff",.75,0);
+  if(mode!=="look"&&!SOFT&&Math.random()<dt*9){var fl=[C.x+rnd(C.d*.9),C.z+rnd(C.d*.7)];if(NAT)NAT.wind(fl[0],fl[1],TIME,WD);else WD.x=.9,WD.z=.35;puff(fl[0],9,fl[1],WD.x*.55,-1.3,WD.z*.55,.13,0,6,"#ffffff",.75,0);}
   beamUpd(sd);camUpd(dt);marks();shotUpd(sd);fxUpd(Math.max(sd,.0001));bars();
   var g=performance.now()/1000;glows.forEach(function(q){q.m.material.opacity=q.o*(.88+.12*Math.sin(g*.9+q.p));});
   ren.render(sc,cam);
