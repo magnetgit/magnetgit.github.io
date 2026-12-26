@@ -95,6 +95,8 @@ function run(seed){
         if(LV>0&&!sv)for(let i=0;i<5;i++)buyUp();card();}
       {const G=GDC[S.w]=GDC[S.w]||{n:0,g:[0,0,0,0,0,0,0]};G.n++;beasts().forEach(t=>G.g[SD.gOf(t)]++);beasts().forEach(t=>FST[SD.gOf(t)]=FST[SD.gOf(t)]||{});beasts().forEach(t=>{const f=FST[SD.gOf(t)];if(!f[seed])f[seed]=S.w;});}
       const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{if(SD.TK[t.k].dev)TRN[t.k+(t.u?'+':'')]=(TRN[t.k+(t.u?'+':'')]||0)+1;SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
+      /* 신화 힘 재기(myth.js)에 쓸 판을 남김: --save 60,75,90 --out <폴더> */
+      if(AG('--save','').split(',').includes(''+S.w))require('fs').writeFileSync(path.join(AG('--out','.'),'st_'+seed+'_'+S.w+'.json'),JSON.stringify(SD.pack(S)));
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
     }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);if(HSK&&n%15===0)hsk(S);if(SHF&&n%30===0)shiftB(S);const w1=S.w;for(const m of S.M)if(m.hp>0&&!m.b)(WP[w1]=WP[w1]||{})[m.id]=Math.min(1,m.s/SD.RT[m.r].L);SD.step(S);if(BS)bossLog(S);n++;if(S.ph!=='def'){const pv=Object.values(WP[w1]||{}).sort((a,b)=>b-a);delete WP[w1];const q=WW[w1]=WW[w1]||{n:0,d:0,l:0};q.n++;q.t=(q.t||0)+n/30;q.a=(q.a||0)+pv.reduce((a,b)=>a+b,0)/pv.length;q.x=(q.x||0)+(pv[0]||0);if(S.ph!=='over')q.l+=S.last.gate+S.last.base,q.d++;}if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){S._c=0;log.push('  def '+S.t.toFixed(0)+'s '+(S.ph!=='over'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
