@@ -229,7 +229,7 @@ Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)thi
 Actor.prototype.stand=function(n,wait){this.clear();this.b=wait?blank():standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
-  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name))s.sk[q.name]=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
+  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
   if(this.n==="vh_balloon")ride(this);if(OPR[(m.n||"").replace("_lo","")])board(this,OPR[m.n.replace("_lo","")]);
   var w=this.base||"idle";this.base="";this.loop(w);
 };
@@ -347,7 +347,7 @@ Actor.prototype.sock=function(n,out,def,fwd){
   var a=this.o.rotation.y;return out.set(this.o.position.x+Math.sin(a)*(fwd||0),this.o.position.y+this.h*def*(this.sc||1),this.o.position.z+Math.cos(a)*(fwd||0));
 };
 /* 움직이는 무기 부품(w_…): 탄이 나오는 자리는 w_muzzle, 줄이 나오는 자리는 w_tip(없으면 총구). 갈고리·작살은 줄에 매달려 나가 있는 동안 무기에서 숨김 */
-function gunParts(k){if(k.w_muzzle)k.sock_muzzle=k.w_muzzle;if(!k.sock_muzzle2&&(k.w_muzzleL||k.w_muzzle2))k.sock_muzzle2=k.w_muzzleL||k.w_muzzle2;k.line=k.w_guide||k.w_tip||k.w_spool||k.sock_muzzle;k.hk=k.w_harpoon||k.w_hook||null;if(k.hk)k.hs=k.hk.scale.clone();}
+function gunParts(k){if(k.w_muzzle)k.sock_muzzle=k.w_muzzle;if(!k.sock_muzzle2&&(k.w_muzzleL||k.w_muzzle2))k.sock_muzzle2=k.w_muzzleL||k.w_muzzle2;k.line=k.w_guide||k.w_tip||k.w_spool||k.sock_muzzle;k.hk=k.w_harpoon||k.w_hook||k.w_anchor||null;if(k.w_anchor){k.line=k.handL||k.line;k.ch=Object.keys(k).filter(function(n){return /^w_chain\d/.test(n);}).map(function(n){return k[n];});}if(k.hk)k.hs=k.hk.scale.clone();}
 var hkW=null;
 /* 낚싯대: 쉴 때는 대 끝에서 갈고리까지 짧은 줄. 줄이 나가 있으면 갈고리를 숨기고, 돌아오면 다시 보임 */
 function cord(p,q,sag){var n=sag?5:1,i,f,x=p.x,y=p.y,z=p.z,X,Y,Z;for(i=1;i<=n;i++){f=i/n;X=p.x+(q.x-p.x)*f;Y=p.y+(q.y-p.y)*f-Math.sin(f*Math.PI)*sag;Z=p.z+(q.z-p.z)*f;strand(x,y,z,X,Y,Z,1);x=X;y=Y;z=Z;}}
@@ -359,7 +359,7 @@ function overPts(a){if(a.ovB===a.b)return a.ov;a.ovB=a.b;a.ov=null;var g=a.m.g,c
 function overCord(a,p,q){var o=overPts(a);if(!o){cord(p,q,.05);return;}if(!ovC)ovC=new T.CatmullRomCurve3(OVER.concat([0,0]).map(function(){return new T.Vector3();}),false,"centripetal");
   var P=ovC.points,i,n=14,v=P[0].copy(p);for(i=0;i<o.p.length;i++)P[i+1].copy(o.p[i]).applyMatrix4(o.b.matrixWorld);P[P.length-1].copy(q);var x=p.x,y=p.y,z=p.z;for(i=1;i<=n;i++){v=ovC.getPoint(i/n,tmp2);strand(x,y,z,v.x,v.y,v.z,1);x=v.x;y=v.y;z=v.z;}}
 function lineUpd(){for(var i=0;i<2;i++){var G=i?UA:TA,id;for(id in G){var a=G[id],k=a.sk;if(!k||!k.hk||!a.mx)continue;var out=shots.some(function(s){return s.id===id&&s.rope;})||TH.some(function(h){return h.by===id;});
-  if(out){if(k.hk.scale.x!==.0001)k.hs.copy(k.hk.scale);k.hk.scale.setScalar(.0001);a.hid=1;}else if(a.hid){if(k.hk.scale.x===.0001)k.hk.scale.copy(k.hs);a.hid=0;}   /* 동작이 바꾼 크기는 기억해 두었다가 되돌림 */
+  if(out){if(k.hk.scale.x!==.0001)k.hs.copy(k.hk.scale);k.hk.scale.setScalar(.0001);if(k.ch)k.ch.forEach(function(c){c.scale.setScalar(.0001);});a.hid=1;a.hT=TIME;}else if(a.hid&&k.ch&&TIME-a.hT<.15){k.hk.scale.setScalar(.0001);k.ch.forEach(function(c){c.scale.setScalar(.0001);});}else if(a.hid){if(k.ch)k.ch.forEach(function(c){c.scale.setScalar(1);});if(k.hk.scale.x===.0001)k.hk.scale.copy(k.hs);a.hid=0;}   /* 동작이 바꾼 크기는 기억해 두었다가 되돌림 */
   if(k.w_out_b&&k.w_guide&&!a.down){hkW=hkW||new T.Vector3();k.w_out_b.getWorldPosition(tmp);k.w_guide.getWorldPosition(hkW);overCord(a,tmp,hkW);if(!out&&k.w_line&&k.hk.scale.x>.5){k.w_line.getWorldPosition(tmp);cord(hkW,tmp,0);}}   /* 등 감개에서 총 위 고리를 지나 작살까지 */
   if(!out&&k.w_tip&&k.w_hook&&!a.down){hkW=hkW||new T.Vector3();k.w_tip.getWorldPosition(tmp);k.w_hook.getWorldPosition(hkW);if(tmp.distanceTo(hkW)>.06)strand(tmp.x,tmp.y,tmp.z,hkW.x,hkW.y,hkW.z,1);}}}}
 /* 오린 그림은 늘 카메라 쪽을 봄: 회전은 3D 만 */
@@ -708,6 +708,8 @@ function strike(s){
 }
 function boomKick(x,z,r){crowd(function(a){var dx=a.o.position.x-x,dz=a.o.position.z-z;if(dx*dx+dz*dz<=(r+.4)*(r+.4))a.kick(dx||.1,dz,.5);});}
 function tether(by,id,t){TH=TH.filter(function(h){return h.id!==id;});TH.push({by:by,id:id,t:t,l:t});}
+/* 쇠사슬: 넓고 좁은 고리가 번갈아 */
+function ironChain(x,y,z,x1,y1,z1,sag){var L=Math.hypot(x1-x,y1-y,z1-z),n=Math.max(4,Math.min(26,Math.round(L/.2))),px=x,py=y,pz=z,i;for(i=1;i<=n;i++){var f=i/n,nx=x+(x1-x)*f,ny=y+(y1-y)*f-Math.sin(f*Math.PI)*sag,nz=z+(z1-z)*f,w=i%2?.13:.06;rib(px,py,pz,nx,ny,nz,w,"#3b4254",1);rib(px,py,pz,nx,ny,nz,w*.5,"#a9b3c4",1);px=nx;py=ny;pz=nz;}}
 function rope(x,y,z,x1,y1,z1,sag,al){var n=6,px=x,py=y,pz=z,i;for(i=1;i<=n;i++){var f=i/n,nx=x+(x1-x)*f,ny=y+(y1-y)*f-Math.sin(f*Math.PI)*sag,nz=z+(z1-z)*f;strand(px,py,pz,nx,ny,nz,al);px=nx;py=ny;pz=nz;}}
 function put(kd,x,y,z,q,k){var h=SH[kd];if(!h||h.n>=24)return;Mx.compose(Pv.set(x,y,z),q,Sv.setScalar(k));h.m.setMatrixAt(h.n++,Mx);}
 var Eu=null,Qn=null;
@@ -730,7 +732,7 @@ function touchUpd(dt){
   TH=TH.filter(function(h){h.t-=dt;return h.t>0;});
   TH.forEach(function(h){var o=who(h.by);a=who(h.id);if(!o||!a)return;o.sock("line",tmp,.62,.55);var y=mid(a),e,b=Math.min(1,h.t/.28);   /* 끝나는 0.28초는 갈고리가 줄에 끌려 무기로 돌아옴 */
     Up.set(a.o.position.x-tmp.x,y-tmp.y,a.o.position.z-tmp.z).normalize();h.q=(h.q||new T.Quaternion()).setFromUnitVectors(tmp2.set(0,0,1),Up);b=b*b;var x=tmp.x+(a.o.position.x-Up.x*.3-tmp.x)*b,z=tmp.z+(a.o.position.z-Up.z*.3-tmp.z)*b;y=tmp.y+(y-Up.y*.3-tmp.y)*b;
-    e=o.m&&o.m.g&&hookOf(o.m)?hookAt(o,x,y,z,h.q):0;if(!e)put("hook",x,y,z,h.q,SZ.hook);rope(tmp.x,tmp.y,tmp.z,x-Up.x*e,y-Up.y*e,z-Up.z*e,b<1?.12:.03+Math.sin(TIME*20)*.02,1);});
+    e=o.m&&o.m.g&&hookOf(o.m)?hookAt(o,x,y,z,h.q):0;if(!e)put("hook",x,y,z,h.q,SZ.hook);(o.sk&&o.sk.ch?ironChain:rope)(tmp.x,tmp.y,tmp.z,x-Up.x*e,y-Up.y*e,z-Up.z*e,b<1?.12:.03+Math.sin(TIME*20)*.02,1);});
   /* 작살은 박힌 채 남음 */
   function stuck(q,a){if(a&&q.hp>0&&q.gw==="s"&&q.gr>0&&!TH.some(function(h){return h.id===q.id;})){Eu.set(.9,a.ry+.5,0,"YXZ");put("hook",a.o.position.x-.15,mid(a)+.45,a.o.position.z-.2,Qn.setFromEuler(Eu),1.4);}}
   S.M.forEach(function(q){stuck(q,MA[q.id]);});if(S.off&&S.ph==="off")S.off.G.forEach(function(q){stuck(q,GA[q.id]);});
@@ -780,7 +782,7 @@ function shardOf(d){if(d.sg!==undefined)return d.sg;d.sg=null;var f=facesOf(d.g,
     return d.sg={g:g,m:flyMat(f.m,"shard_fly"),z:1,n:L.length};}
 /* 하키 퍽(w_puck): 납작한 쪽을 y 로 세워 눕힌 채 돌며 날아감 */
 /* 갈고리·작살(w_hook, w_harpoon): 긴 쪽을 z 로, 줄이 매이는 쪽이 뒤로 가게. 줄 끝(e)은 꽁무니 */
-function hookOf(d){if(d.hg!==undefined)return d.hg;d.hg=null;var bn=null,g0=d.g,o=g0.getObjectByName("w_harpoon")||g0.getObjectByName("w_hook"),l=g0.getObjectByName("w_line")||g0.getObjectByName("w_tip"),f=o&&facesOf(g0,bn=o.name);if(!f)return null;g0.updateMatrixWorld(true);f.g.computeBoundingBox();var c=f.g.boundingBox.getCenter(new T.Vector3()),z=f.g.boundingBox.getSize(new T.Vector3()),ax=z.x>z.y&&z.x>z.z?0:z.y>z.z?1:2,v=new T.Vector3().setComponent(ax,1);
+function hookOf(d){if(d.hg!==undefined)return d.hg;d.hg=null;var bn=null,g0=d.g,o=g0.getObjectByName("w_harpoon")||g0.getObjectByName("w_hook")||g0.getObjectByName("w_anchor"),l=g0.getObjectByName("w_chain17")||g0.getObjectByName("w_line")||g0.getObjectByName("w_tip"),f=o&&facesOf(g0,bn=o.name);if(!f)return null;g0.updateMatrixWorld(true);f.g.computeBoundingBox();var c=f.g.boundingBox.getCenter(new T.Vector3()),z=f.g.boundingBox.getSize(new T.Vector3()),ax=z.x>z.y&&z.x>z.z?0:z.y>z.z?1:2,v=new T.Vector3().setComponent(ax,1);
   if(l){var p=o.worldToLocal(l.getWorldPosition(new T.Vector3()));if(p.getComponent(ax)>c.getComponent(ax))v.negate();}
   f.g.center();f.g.applyQuaternion(new T.Quaternion().setFromUnitVectors(v,new T.Vector3(0,0,1)));f.g.computeBoundingSphere();return d.hg={g:f.g,m:flyMat(f.m,"hook_fly"),z:1,e:z.getComponent(ax)/2};}
 function hookAt(a,x,y,z,q){var b=a&&a.m&&a.m.g&&hookOf(a.m);if(!b||bmN>7)return 0;var m=BM[bmN];if(!m){m=BM[bmN]=new T.Mesh(b.g,b.m);m.castShadow=!SOFT;DYN.add(m);}bmN++;if(m.parent!==DYN)DYN.add(m);if(m.geometry!==b.g){m.geometry=b.g;m.updateMorphTargets();}m.material=b.m;m.visible=true;m.position.set(x,y,z);m.quaternion.copy(q);m.scale.setScalar(a.o.scale.x*a.b.scale.x);return b.e*m.scale.x;}
@@ -813,7 +815,7 @@ function shotUpd(dt){bmN=0;Eq=Eq||new T.Quaternion();Zv=Zv||new T.Vector3(0,0,1)
       else if(s.kd==="fw")puff(x,y,z,0,.1,0,.28,.2,.45,"#ffb24a",.7);
       else if(s.kd==="cocoa")puff(x,y,z,0,.1,0,.26,.2,.4,"#ff8a3c",.7);
       if(s.kd==="hook"||s.kd==="net"&&s.k!=="skynet")s.rope=1;}
-    var hk=0;if(s.rope){var o=who(s.id);if(o){if(s.kd==="hook")hk=hookAt(o,x,y,z,Qv);tmp2.set(0,0,-hk).applyQuaternion(Qv);o.sock("line",tmp,.62,.55);rope(tmp.x,tmp.y,tmp.z,x+tmp2.x,y+tmp2.y,z+tmp2.z,.12,1);}}
+    if(s.kd==="hook")s.rope=1;var hk=0;if(s.rope){var o=who(s.id);if(o){if(s.kd==="hook")hk=hookAt(o,x,y,z,Qv);tmp2.set(0,0,-hk).applyQuaternion(Qv);o.sock("line",tmp,.62,.55);(o.sk&&o.sk.ch?ironChain:rope)(tmp.x,tmp.y,tmp.z,x+tmp2.x,y+tmp2.y,z+tmp2.z,.12,1);}}
     s.px=x;s.py=y;s.pz=z;if(s.kd==="cocoa")soup(s);else if(s.kd!=="net"&&!hk&&!flyBall(s,x,y,z))put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap||s.k==="clus"?.5:s.k==="h_sling"?.45*Math.min(1,.5+s.t*5):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
     if(f>=(s.fh||1)&&!s.st){s.st=1;strike(s);}
     if(f>=1)shots.splice(i,1);}
