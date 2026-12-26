@@ -63,7 +63,7 @@ var UN={
 /* 한 번에 여럿을 맞히는 꼴을 하나 몫으로 바꾸는 배수(전투력 셈과 같이 씀) */
 function many(s){if(s.mn)return s.mn;var a=1+(s.ao||0)*.6;if(s.multi)a*=1+(s.multi-1)*.6;else if(s.two)a*=2;if(s.ty==="slash")a*=1+Math.min(1.8,s.wide)*.55;else if(s.ty==="cone")a*=2;else if(s.ty==="pulse")a*=2;else if(s.ty==="pool")a*=Math.max(1,(s.dur||1)*.5);if(s.ric)a*=1+s.ric*.4;if(s.pierce)a*=1.5;if(s.clus)a*=1+s.clus*1.1;if(s.brn)a*=1+(s.brm||0);return a;}
 /* 3D 모델이 온 유닛의 모델 이름. 호랑이 줄의 윗등급은 제 모델이 올 때까지 특수 호랑이의 모습 */
-var MD={tigA:"tw_tiga",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
+var MD={falA:"tw_fala",falB:"tw_fala",falC:"tw_fala",falD:"tw_fala",crnA:"tw_crna",crnB:"tw_crna",tigA:"tw_tiga",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_tigc"};
 var HPG=[0,0,420,900,1900,5200,6000];
 for(var id in UN){var u=UN[id],s=u.s;s.d=s.ty==="aura"?0:+(u.p*10*(s.ty==="beam"?1:s.iv)/many(s)).toFixed(2);if(s.ty==="beam"){s.d2=s.d*1.4;s.d*=.6;}
   s.hp=Math.round(HPG[u.g]*(u.c==="grd"?2.6:u.c==="near"?1.4:1));if(s.big==null)s.big=0;if(u.c!=="grd")s.cap=0;s.v=id;u.key=u.k+"_"+id;if(MD[id])u.md=MD[id];
@@ -143,6 +143,17 @@ var HINT={smil:"산의 임금은 따뜻한 이불 다섯을 좋아해요",samj:"
 /* 합치는 값: 더하기 / 전용 */
 var FEE={add:[0,30,80,500,2800],rx:[0,0,0,400,2400]};
 function feeRx(id,w){var u=UN[id];return u.g===6?440*w:u.g===5?350*w:u.g===4&&u.q===6?4200:FEE.rx[u.g];}
-var o={GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,STY:STY,FEE:FEE,feeRx:feeRx,many:many};
+/* 신화의 고유 스킬: 평소 공격과 따로 t 초마다 차오르고, 1초 준비한 뒤 저절로 나감. f 는 engine.js 의 cast() 갈래, d 는 한 번 공격(s.d)의 몇 배인가 */
+var SKL={
+ tigD:{n:"산울림 포효",f:"roar",t:40,d:2.2,j:"포효로 모든 몹의 얼음 갑옷을 깨고, 가장 센 몹을 여섯 번 이어 베어요"},
+ falD:{n:"구름 꿰뚫기",f:"stoop",t:40,d:4,j:"구름 위로 솟았다가 가장 붐비는 곳에 내리꽂혀요"},
+ drgn:{n:"불비",f:"rain",t:40,d:.22,j:"하늘을 돌며 모든 길에 5초 동안 불비를 내려요"},
+ phnx:{n:"되살리는 불꽃",f:"rise",t:40,d:0,j:"쓰러진 우리 편을 모두 일으켜 세워요"},
+ mamm:{n:"초대형 눈덩이",f:"mega",t:40,d:8,j:"포 여덟 문을 모아 보스나 가장 센 몹에게 큰 눈덩이 한 발을 쏴요"},
+ haet:{n:"산문 세우기",f:"gate",t:40,d:0,j:"몹이 오는 길마다 산문을 세워 5초 동안 막아요"},
+ hyun:{n:"큰 물결",f:"tide",t:40,d:.6,j:"큰 물결로 길 위의 모든 몹을 뒤로 밀어내요. 보스는 조금만 밀려요"},
+ toad:{n:"복 주머니",f:"gold",t:40,d:0,j:"10초 동안 쓰러뜨린 몹이 금화를 두 배로 줘요"}
+};
+var o={SKL:SKL,GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,STY:STY,FEE:FEE,feeRx:feeRx,many:many};
 if(typeof module!=="undefined"&&module.exports)module.exports=o;else root.SDU=o;
 })(typeof window!=="undefined"?window:this);

@@ -6,7 +6,7 @@ const A=path.join(path.dirname(fileURLToPath(import.meta.url)),'../../pv3-f50e67
 const arg=process.argv.slice(2),ti=arg.indexOf('--to'),TO=ti<0?A+'/cut':arg[ti+1],nm=arg.filter((a,i)=>!a.startsWith('--')&&(ti<0||i!==ti+1));
 /* 아직 임시 모델(dev3.js)인 장치: 이름을 적으면 찍음 */
 const TMP=['aa','ice','net','roll'].flatMap(k=>['tw_'+k,'tw_'+k+'_up']).filter(k=>!M[k]);TMP.forEach(k=>{M[k]={r:'tmp',kb:0};});
-const ALL=Object.keys(M).filter(k=>/^(tw|mb|eb|vh)_/.test(k)&&!/_(lo|xs|break)$|_man_[ab]$/.test(k)),sig=k=>M[k].r+'-'+M[k].kb;
+const ALL=Object.keys(M).filter(k=>/^(tw|mb|eb|vh)_/.test(k)&&!/_(lo|xs|break)$|_man_[ab]$|^tw_(fixwall_beav|turn_ott|flak_squ|sluice_wal|maker_alp)$/.test(k)),sig=k=>M[k].r+'-'+M[k].kb;
 const L=nm[0]==='all'?ALL:nm.length?nm.filter(k=>ALL.includes(k)):ALL.filter(k=>R[k]!==sig(k)&&!(TMP.includes(k)&&R[k])),HF=['fox','bear','husky','leopard','redpanda','rabbit'].filter(h=>['ball','sling','glaive','blaster','staff'].every(w=>M['hr_'+h+'_'+w])&&R['hr_'+h+'_ball']!==sig('hr_'+h+'_ball'));
 if(arg.includes('--check')){console.log(L.length+HF.length?'옛 그림: '+L.concat(HF).join(' '):'그림이 모두 지금 모델과 같음');process.exit(L.length+HF.length?1:0);}
 if(!L.length&&!HF.length){console.log('다시 찍을 그림 없음');process.exit(0);}
