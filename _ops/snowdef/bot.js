@@ -2,6 +2,10 @@
 // 주인공은 가장 앞선 몹 옆으로 옮겨 다니며 싸움(--still: 처음 자리에 서 있음). --wp all: 다섯 무기를 차례로 견줌, --wp mix: 다섯 무기를 다 가지고 상황에 맞게 바꿔 듦, --solo: 타워 한 대와 주인공만
 const path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
 /* 전투 중 옮기기: 둘레가 빈 타워를, 성문에 가장 다가온 무리가 곧 지날 빈자리로 */
+// --nohsk: 방어 때 주인공 기술을 안 씀
+const HSK=!process.argv.includes('--nohsk'),HSU={n:0};
+function hsk(S){if(!SD.hsNo||SD.hsNo(S))return;const H=SD.HS[S.h.wp],L=S.M.filter(m=>m.hp>0);if(!L.length)return;const v=q=>L.filter(m=>Math.hypot(m.x-q.x,m.z-q.z)<H.r*SD.C).reduce((s,m)=>s+Math.min(m.hp,60*S.hm)+(m.cs?300*S.hm:0),0);let b=null,bv=0;for(const q of L){const s=v(q);if(s>bv){bv=s;b=q;}}
+  if(bv>(LV===0?20:110)*S.hm*(S.hw>85?.4:1)&&SD.act(S,{t:'hskill',x:b.x,z:b.z}))HSU.n++;}
 const SHF=process.argv.includes('--shift');
 function shiftB(S){const G=S.M.filter(m=>m.hp>0);if(!G.length)return;for(const t of S.T){if(SD.shiftNo(S,t)||/^(wal|alp|ott)$/.test(t.k))continue;const s=SD.sOf(S,t);if(G.some(m=>Math.hypot(m.x-t.x,m.z-t.z)<s.R+2))continue;
   const L=G.slice().sort((a,b)=>b.s-a.s)[0],Q=SD.pos(L.r,L.s+7);let b=null,bd=s.R*.8;SD.SPOT.forEach(q=>{if(q.road||S.T.some(o=>o.sp===q.i))return;const d=Math.hypot(q.x-Q.x,q.z-Q.z);if(d<bd){bd=d;b=q;}});if(b){SD.act(S,{t:'shift',id:t.id,sp:b.i});return;}}}
@@ -65,7 +69,7 @@ function run(seed){
       const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
-    }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);if(SHF&&n%30===0)shiftB(S);SD.step(S);if(BS)bossLog(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
+    }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);if(HSK&&n%15===0)hsk(S);if(SHF&&n%30===0)shiftB(S);SD.step(S);if(BS)bossLog(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
     else if(S.ph==='plan'){if(LV>0)S.off.U.length&&0;if(LV>0&&!process.argv.includes('--straight')){const O=S.off,ob=O.B.filter(b=>SD.BK[b.k].obj).map(b=>b.id);for(let n=ob.length;n>0;n--){const p=ob.slice(0,n);if(SD.route(O,p).length<=14&&[0,1].every(g=>SD.act(S,{t:'pin',g,p})))break;}}if(LV>0&&S.w>=SD.LOONW&&LOON>0)for(let i=0;i<LOON;i++)if(S.money>SD.TK.loon.cost+(LOON>5?0:700))SD.act(S,{t:'loon',g:0});SD.act(S,{t:'goOff'});if(S.ph!=='off')throw 'goOff';}
     else if(S.ph==='off'){
       if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];

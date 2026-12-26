@@ -108,7 +108,7 @@ function intel(S,tab,open,seen){
   var W=SD.waveOf(S.seed,S.w),by={},h='<div class="iH"><button data-t="mob"'+(tab==="mob"?' class="on"':"")+'>다가오는 적</button><button data-t="camp"'+(tab==="camp"?' class="on"':"")+'>공격할 성채</button></div>';
   if(tab==="mob"){
     W.sum.forEach(function(x){var b=by[x.k]||(by[x.k]={n:0,r:{}});b.n+=x.n;b.r[x.r]=(b.r[x.r]||0)+x.n;});
-    h+='<div class="iL">'+boss(S)+SD.ORDER.filter(function(k){return by[k];}).map(function(k){var m=SD.MK[k];
+    h+='<div class="iL">'+boss(S)+SD.mobs.filter(function(k){return by[k];}).map(function(k){var m=SD.MK[k];
       return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut(SV.mbn(k))+'</span><span class="tx"><b>'+m.n+(seen[k]?"":' <em>처음</em>')+'</b><span class="rt">'+Object.keys(by[k].r).map(function(r){return '<i class="r'+r+'">'+["가운데","왼쪽","오른쪽"][r]+' '+by[k].r[r]+'</i>';}).join("")+'</span></span><strong>×'+by[k].n+'</strong></button>'+
         (open===k?'<div class="mbd"><p>'+m.job+'</p><div class="an"><span>잘 막는 타워</span>'+m.ans.filter(function(a){return SD.isOpen(S,a);}).map(function(a){return '<i>'+art(a,"")+'</i>';}).join("")+'</div></div>':"");}).join("")+'</div>';
   }else{
@@ -172,6 +172,8 @@ function skills(S){
   return '<div class="mpB"><span>온기</span><u><s></s>'+[25,50,75].map(function(x){return '<i style="left:'+x+'%"></i>';}).join("")+'</u><b></b></div><div class="skR">'+SD.SK.map(function(s,i){var lk=S.w<s.w;
     return '<button class="sk'+(lk?" lk":"")+'" data-s="'+i+'" style="--k:'+SKC[i]+'"><kbd>'+SKK[i]+'</kbd>'+ic(lk?"lock":s.k)+'<small>'+s.n+'</small>'+(lk?'<em class="lw">'+s.w+'웨이브에 열림</em>':'<em class="cs">'+s.c+'</em><span class="us_">'+Array(s.u+1).join("<i></i>")+'</span>')+'</button>';}).join("")+'</div>';
 }
+/* 방어 때: 온기와 든 무기의 기술 하나 */
+function hskill(S){var s=SD.HS[S.h.wp];return '<div class="mpB"><span>온기</span><u><s></s><i style="left:'+s.c+'%"></i></u><b></b></div><div class="skR"><button class="sk hs" data-s="0" style="--k:#ffd27a"><kbd>Q</kbd>'+ic(S.h.wp)+'<small>'+s.n+'</small><em class="cs">'+s.c+'</em></button></div>';}
 function bld(b,dm){var K=SD.BK[b.k];return '<div class="iT"><span class="ar">'+cut("eb_"+b.k)+'</span><div><b>'+K.n+'</b><small>'+(K.obj?"목표물 · ":"")+'체력 '+n(b.hp)+'</small></div></div><p>'+K.job+'</p><p class="gdt">'+ic("check")+K.ans+'</p>'+(K.d?'<div class="st"><span>한 번 피해</span><u><s style="width:'+Math.min(100,K.d*dm/1.2)+'%"></s></u><b>'+n(K.d*dm)+'</b></div><div class="st"><span>사거리</span><u><s style="width:'+K.r/9*100+'%"></s></u><b>'+K.r+'칸</b></div>':"");}
 /* 진 까닭 한 줄: 공격은 성채와 탑이 얼마나 남았나, 방어는 산장을 가장 많이 때린 몹과 그것을 잘 막는 타워 */
 function whyL(S,off){
@@ -190,5 +192,5 @@ function end(S,best,isNew,mine){
     '<div class="eA">'+(mine?'<button class="go" data-a="again">'+ic("play")+'<span>1웨이브부터 다시</span></button>':"")+'<button class="gb" data-a="leave">나가기</button></div></div>';
 }
 function ask(t,d,y,no,warn){return '<div class="pl aB'+(warn?" wn":"")+'"><h3>'+t+'</h3><div class="aD">'+d+'</div><div class="aA"><button class="gb" data-y="0">'+(no||"아직이요")+'</button><button class="go" data-y="1"><span>'+y+'</span></button></div></div>';}
-window.SU={merge:merge,mates:mates,pend:pend,intro:intro,ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,loonNew:loonNew,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
+window.SU={merge:merge,mates:mates,pend:pend,intro:intro,ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,hskill:hskill,loonNew:loonNew,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
 })();
