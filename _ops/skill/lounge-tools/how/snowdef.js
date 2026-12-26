@@ -29,8 +29,8 @@ module.exports=async(p,K,shot)=>{
  const b2=await box('#intel');
  await shot(2,{dim:.5,holes:[{el:'#intel',pad:4},...(m?[{el:'#iBtn',pad:4}]:[])],labels:m?[[W/2,b2[1]+b2[3]+112,'몹을 누르면 잘 막는 타워가 나와요','c']]:[[b2[0]+b2[2]+240,H*.34,'어떤 몹이 몇 마리,\n어느 길로 오는지','c'],[b2[0]+b2[2]+240,H*.5,'몹을 누르면\n잘 막는 타워가 나와요','c']]});
  // 3) 강화
- await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();__sd.forge('hero');});await p.waitForTimeout(600);await still();
- await shot(3,{dim:.35,holes:[{el:'#forge .arms',pad:4}],labels:[[W/2,m?H-46:H-60,m?'모은 눈꽃으로 무기를 사서 들어요\n시작 전에는 되돌리기로 물려요':'모은 눈꽃으로 주인공 무기를 사서 골라 들어요. 전투를 시작하기 전에는 되돌리기로 물릴 수 있어요','c']]});
+ await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();__sd.S().up.peng={l:2,v:'',tr:[],rr:[]};__sd.forge('peng');});await p.waitForTimeout(600);await still();
+ await shot(3,{dim:.35,holes:[{el:'#forge .tcs',pad:4}],labels:[[W/2,m?H-90:H-90,m?'세 장 가운데 하나를 골라요\n시작 전에는 되돌리기로 물려요':'특성 카드 세 장 가운데 하나를 골라요. 전투를 시작하기 전에는 되돌리기로 물릴 수 있어요','c']]});
  await p.click('#forge [data-a=close]');
  // 4) 방어
  await act({t:'place',k:'squ',sp:2});await act({t:'go'});await p.evaluate(()=>{const S=__sd.S();for(let i=0;i<560;i++)SD.step(S);SD.take();S.h.x=S.h.tx=-1;S.h.z=S.h.tz=2.6;});await run(16,.05);await p.waitForTimeout(500);await still();

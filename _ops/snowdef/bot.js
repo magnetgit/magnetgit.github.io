@@ -2,6 +2,7 @@
 // 주인공은 가장 앞선 몹 옆으로 옮겨 다니며 싸움(--still: 처음 자리에 서 있음). --wp all: 다섯 무기를 차례로 견줌
 const path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
 const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+process.argv[4]||1000,VERB=process.argv.includes('-v'),AG=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];},WPN=AG('--wp','ball'),STILL=process.argv.includes('--still');
+const TRT=AG('--tr','').split(',').filter(Boolean);
 let WPK='ball';const SKN={},OFFS=[];
 AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
@@ -21,12 +22,13 @@ function run(seed){
   while(S.ph!=='over'&&S.w<31){
     if(S.ph==='place'){
       const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
-      const buyUp=()=>{const ks=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,4);for(const k of ks){const u=SD.up(S,k);if(u.l<3&&S.money>SD.UPC[u.l]+need*120)SD.act(S,{t:'up',k});else if(u.l===3&&!u.v&&S.money>SD.VARC+need*120)SD.act(S,{t:'var',k,v:Math.random()<.5?'a':'b'});}};
-      if(LV>0)for(let i=0;i<6;i++)buyUp();
+      const card=()=>{if(!SD.cards)return;for(const k in w){const c=SD.cards(S,k);if(c)SD.act(S,{t:'trait',k,c:TRT&&c.c.find(q=>TRT.includes(q))||c.c[Math.floor(Math.random()*c.c.length)]});}if(LV>0&&S.w>4&&S.ldg<3&&S.money>SD.LDG[S.ldg]+need*110)SD.act(S,{t:'lodge'});};
+      const buyUp=()=>{const ks=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,4);for(const k of ks){const u=SD.up(S,k);if((u.l<3||SD.cards&&u.v&&u.l<5)&&S.money>SD.UPC[u.l]+need*120)SD.act(S,{t:'up',k});else if(u.l===3&&!u.v&&S.money>SD.VARC+need*120)SD.act(S,{t:'var',k,v:Math.random()<.5?'a':'b'});}};
+      if(LV>0)for(let i=0;i<6;i++){buyUp();card();}
       const AL=+AG('--alp',-1);if(AL>=0)delete w.alp;   /* --alp n: 응원 타워를 n 마리까지, 공격 타워가 가장 많이 드는 자리에 */
       const cheer=()=>{if(!(AL>0)||SD.isOpen&&!SD.isOpen(S,'alp'))return;for(let i=0;i<AL;i++){const R=SD.stat(S,'alp').R,T=S.T.filter(t=>t.k!=='alp'&&!SD.TK[t.k].road);let b=3,bs=-1;SD.SPOT.forEach(q=>{if(q.road||S.T.some(t=>t.sp===q.i))return;const v=T.filter(t=>Math.hypot(t.x-q.x,t.z-q.z)<=R&&!S.T.some(o=>o.k==='alp'&&Math.hypot(o.x-t.x,o.z-t.z)<=R)).length;if(v>b){b=v;bs=q.i;}});if(bs<0)return;if(S.money<150&&S.T.length>4)SD.act(S,{t:'sell',id:S.T[S.T.length-1].id});if(S.money<150&&S.T.length>4)SD.act(S,{t:'sell',id:S.T[S.T.length-1].id});SD.act(S,{t:'place',k:'alp',sp:bs});}
         const u=SD.up(S,'alp');while(u.l<3&&S.money>400&&SD.act(S,{t:'up',k:'alp'}));if(u.l===3&&!u.v&&S.money>500)SD.act(S,{t:'var',k:'alp',v:'a'});};
-      while(guard++<30){let bk=null,bv=0;for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.4)*(LV===0?Math.random():1);if(v>bv){bv=v;bk=k;}}if(!bk)break;
+      while(guard++<30){let bk=null,bv=0;for(const k in w){if(SD.TK[k].cost>S.money||SD.capOf&&SD.cnt(S,k)>=SD.capOf(S,k))continue;const v=w[k]/(1+(have[k]||0)*1.4)*(LV===0?Math.random():1);if(v>bv){bv=v;bk=k;}}if(!bk)break;
         const R=SD.stat(S,bk).R;let bs=-1,b=-1;SD.SPOT.forEach(s=>{if(!!s.road!==!!SD.TK[bk].road||S.T.some(t=>t.sp===s.i))return;const v=score(s,W,Math.max(R,3),SD.stat(S,bk).air||bk==='ott')*(LV===0?.3+Math.random():1);if(v>b){b=v;bs=s.i;}});
         if(bs<0){w[bk]=0;continue;}if(!SD.act(S,{t:'place',k:bk,sp:bs})){w[bk]=0;continue;}have[bk]=(have[bk]||0)+1;if(LV>0&&S.T.length>=need&&S.money<400&&S.w<6)break;}
       cheer();
