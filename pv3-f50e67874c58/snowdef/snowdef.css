@@ -384,3 +384,4 @@ html[lang=en] #play .vs.many .go{font-size:14px;letter-spacing:0;padding-left:8p
 @media (max-width:799px) and (orientation:portrait){#play .go.dup.dvd{grid-template-columns:1fr;padding:4px 9px}#play .go.dup.dvd b{font-size:12px}#info .iB{gap:4px}#info .iB .gb{min-height:38px;padding:4px 8px;font-size:12.5px;flex:none}#info .iB .gb .ic{display:none}}
 #info .iB .gb+.gb{flex:1.35}#info .iB .gb:not(:only-child){padding:5px 7px}#info .iB .gb:not(:only-child) .ic{display:none}
 @media (max-width:799px) and (orientation:portrait){#info:has(.dvd){flex-wrap:wrap;row-gap:6px}#info:has(.dvd) .iT{flex:1 0 100%}#info:has(.dvd) .iB{flex:1}#info:has(.dvd) .iB .gb{flex:1}#play #info .go.dup.dvd{grid-template-columns:auto auto;flex:1.2;align-items:center}}
+.mts i{position:relative}.mts i>em{position:absolute;right:5px;bottom:3px;font:700 13px var(--f);color:#fff;text-shadow:0 1px 3px #000}
