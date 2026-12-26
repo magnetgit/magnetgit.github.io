@@ -41,11 +41,15 @@ function init(){
   /* 금속이 까맣게 보이지 않게 아주 작은 하늘을 비춰 둠 */
   if(!SOFT){var es=new T.Scene(),g=new T.SphereGeometry(10,24,12),m=new T.ShaderMaterial({side:T.BackSide,vertexShader:"varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader:"varying vec3 p;void main(){vec3 c=mix(vec3(.55,.56,.72),vec3(.80,.88,1.),smoothstep(-.3,.6,p.y));c+=vec3(1.,.72,.42)*pow(max(0.,dot(normalize(vec3(-.6,.45,.55)),p)),6.)*1.6;gl_FragColor=vec4(c,1.);}"});
-    es.add(new T.Mesh(g,m));var pm=new T.PMREMGenerator(ren);sc.environment=pm.fromScene(es,.02).texture;pm.dispose();}
+    es.add(new T.Mesh(g,m));var pm=new T.PMREMGenerator(ren);sc.environment=pm.fromScene(es,.02).texture;
+    /* 쇠·렌즈·얼음·결이 있는 재질에 비칠 설산: 위 하늘, 서쪽 노을, 지평선의 먼 산과 숲, 밝은 눈밭. 밝은 점이 없어 움직여도 번쩍이지 않음 */
+    m.fragmentShader="varying vec3 p;float h(float a){return sin(a*3.+.6)*.05+sin(a*7.+2.)*.03+sin(a*17.)*.012;}void main(){float a=atan(p.x,p.z),y=p.y;vec3 sk=mix(vec3(.86,.84,.95),vec3(.20,.33,.72),smoothstep(.02,.75,y));sk+=vec3(1.,.62,.30)*pow(max(0.,dot(normalize(vec3(-.6,.4,.55)),p)),5.)*1.5;"+
+      "float mt=.17+h(a),tr=.045+abs(fract(a*5.1)-.5)*.07;vec3 c=mix(vec3(.42,.47,.72),sk,smoothstep(mt-.015,mt+.015,y));c=mix(vec3(.07,.12,.22),c,smoothstep(tr-.01,tr+.01,y));c=mix(mix(vec3(.62,.66,.86),vec3(.95,.95,1.),smoothstep(-.7,-.05,y)),c,smoothstep(-.03,-.01,y));gl_FragColor=vec4(c,1.);}";
+    m.needsUpdate=true;ENV=pm.fromScene(es,0).texture;pm.dispose();}
   DEF=new T.Group();OFF=new T.Group();DYN=new T.Group();sc.add(DEF,OFF,DYN);OFF.visible=false;
   fxInit();resize();addEventListener("resize",resize);
 }
-var DEF,OFF,DYN,qs=1;
+var DEF,OFF,DYN,qs=1,ENV=null;
 function resize(){if(!ren)return;W=innerWidth;H=innerHeight;ren.setPixelRatio(GPU.ratio(W,H,MOB?1.75:2)*qs);ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fitLimits();}
 
 /* ───────── 모델 불러오기 ───────── */
@@ -145,16 +149,28 @@ function share(t){TXK.forEach(function(k){var x=t[k],n=x&&x.name;if(!n||!/^t\/[h
 /* 화면에 없는 캐릭터의 큰 그림을 그래픽 메모리에서 내림(다시 나오면 three 가 저절로 올림). 화면이 바뀔 때 한 번 */
 function sweep(){if(!ren)return;var U=new Set(),each=function(r,f){r.traverse(function(q){if(q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){TXK.forEach(function(k){if(t[k])f(t[k]);});});});},n=0;each(sc,function(x){U.add(x);});
   for(var k in MD)if(/^(tw|hr)_/.test(k)&&MD[k].g)each(MD[k].g,function(x){var i=x.image;if(!U.has(x)&&i&&i.width>=512){U.add(x);x.dispose();n++;}});return n;}
+/* 고글 렌즈(lens)와 맑은 얼음(crystal): 굴절 없이 반투명 + 비침. 불투명한 것을 다 그린 뒤 그리므로 뒤의 털과 눈이 남고, 깊이를 써서 앞뒤가 섞이지 않음.
+   비스듬할수록 진하고 많이 비침. 햇빛 반짝임은 줄여 번쩍이지 않게 */
+var GLS=/(^|_)(lens|crystal)(?![a-z])/;
+function glass(t){
+  var ice=/crystal/.test(t.name),k=t.opacity<.995?t.opacity:ice?.62:.55;t.transparent=true;t.depthWrite=true;t.side=T.FrontSide;t.alphaTest=0;t.metalness=0;t.opacity=1;
+  if(SOFT){t.opacity=ice?.85:.75;return;}
+  t.roughness=clamp(t.roughness,ice?.16:.12,.5);t.envMap=ENV;t.envMapIntensity=1;t.customProgramCacheKey=function(){return "gls"+ice+k.toFixed(2);};
+  t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>","float nv=clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.),fr=pow(1.-nv,"+(ice?"2.5":"3.")+");"+
+    "vec3 tn=mix(diffuseColor.rgb/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.05),vec3(1.),"+(ice?".5":".12")+"+.8*fr);"+   /* 비친 것에도 렌즈 색이 배게(코팅 렌즈) */
+    "vec3 sp=min(radiance*tn*("+(ice?".40":".26")+"+.6*fr)+min(reflectedLight.directSpecular,vec3(1.))*.15,vec3(1.)),df=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse"+(ice?")*mix(vec3(1.),pow(diffuseColor.rgb,vec3(1.6))*1.15,.8)*(.62+.5*fr":"")+");"+
+    "float a0=mix("+k.toFixed(3)+",.92,fr)*diffuseColor.a,a1=1.-(1.-a0)*(1.-min(1.,dot(sp,vec3(.3,.5,.2))));outgoingLight=(df*a0+sp)/max(a1,.01)+totalEmissiveRadiance;diffuseColor.a=a1;\n#include <opaque_fragment>");};
+}
 function fixMat(m){
   var a=Array.isArray(m.material)?m.material:[m.material];
-  a.forEach(function(t){if(t.userData.sd)return;t.userData.sd=1;share(t);
+  a.forEach(function(t){if(t.userData.sd)return;t.userData.sd=1;share(t);if(GLS.test(t.name)){glass(t);return;}
     var det=!!t.normalMap,skin=t.name==="pal"||t.name==="body";   /* det: 결을 구운 새 재질. body: 색판 대신 그림을 쓰는 몸(눈·속눈썹도 함께) */
     if(t.map)t.map.anisotropy=SOFT?1:4;if(det)t.normalMap.anisotropy=4;
     if(t.name==="pal"&&t.map&&!(t.map.image&&t.map.image.width>256)){t.map.wrapS=t.map.wrapT=T.ClampToEdgeWrapping;t.map.minFilter=t.map.magFilter=T.NearestFilter;t.map.generateMipmaps=false;t.map.needsUpdate=true;}   /* 작은 색판: 가장자리 칸이 반대쪽 색과 섞여 얼룩지지 않게 */
     if(t.name==="eye_glow"&&t.emissive&&t.emissive.b>t.emissive.r){t.color.setRGB(0,0,0);t.emissive.setRGB(0,.62,1);t.emissiveIntensity=1;t.toneMapped=false;t.envMapIntensity=0;return;}   /* 눈빛은 하얗게 날아가지 않게 색 그대로 */
     if(t.emissiveMap)t.emissiveIntensity=Math.min(t.emissiveIntensity,.9);
     if(SOFT){t.metalness=0;}
-    else{if(!t.metalnessMap)t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;   /* 금속 그림이 있으면 그 값을 그대로 */
+    else{if(!t.metalnessMap)t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;if(det||t.metalnessMap||/(^|_)metal/.test(t.name)){t.envMap=ENV;t.envMapIntensity=1;}   /* 금속 그림이 있으면 그 값을 그대로 */
       var pal=skin,gold=/_metal$/.test(t.name)&&!det,brs=function(){return t.userData.brass&&!det;};if(pal||gold)t.customProgramCacheKey=function(){return pal?brs()?"palb":"pal":"metal";};   /* 결을 구운 그림은 색이 이미 맞으므로 금색·놋쇠색으로 바꾸지 않음 */
       t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";"+(brs()?BRASS:"")+"diffuseColor.rgb*=mix(1.,.62,smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.);outgoingLight+=pow(1.-nv,2.5)*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),smoothstep(.6,.86,1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(skin)palFace(s);};
       if(skin)faceAt(m);}
@@ -1170,7 +1186,7 @@ function draw(dt){
 /* 관전·이어하기처럼 상태가 통째로 바뀔 때 */
 function reset(){clearAll();LASTPH="";gateReset();offKey="";}
 
-window.SV=Object.assign(V,{load:load,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
+window.SV=Object.assign(V,{load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
   hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an){["ball","sling","glaive","blaster","staff"].forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:function(L){L.forEach(function(n){if(has(n)){real(n).forEach(model);if(has(n+"_break"))model(n+"_break");}});},
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */
