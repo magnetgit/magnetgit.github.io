@@ -13,7 +13,8 @@ var KIND=[
 /* 옷의 무게: 1 = 두꺼운 외투, 작을수록 가벼워 잘 날림. 모델 json 의 cloth 가 있으면 그 값 */
 var HEAVY={coat:1,skirt:.9,tabard:.9,lc:.9,cape:.5,capeS:.5,mantle:.7,cloak:.7,scarf:.6,strap:.5,string:.6,ribbon:.6};
 /* 눈 산의 바람: 약하게 늘 불고, 센 바람이 10여 초에 한 번 왼쪽에서 오른쪽으로 지나감(자리마다 닿는 때가 다름). 내리는 눈도 같은 값을 씀. o = {x,z} 빠르기 */
-function wind(x,z,t,o){var u=t-(x*.9+z*.35)/7,g=Math.max(0,Math.sin(u*.52)+.35*Math.sin(u*.23+1.7)-.62);g=Math.min(1,g*1.9);g=g*g*(3-2*g);var v=.9+.35*Math.sin(u*1.3)+.2*Math.sin(u*2.9+x)+4.2*g,a=.38+.25*Math.sin(u*.31);o.x=v*Math.cos(a);o.z=v*Math.sin(a);return o;}
+var GALE=0;   /* 눈보라의 세기 0~1 */
+function wind(x,z,t,o){var u=t-(x*.9+z*.35)/7,g=Math.max(0,Math.sin(u*.52)+.35*Math.sin(u*.23+1.7)-.62);g=Math.min(1,g*1.9);g=g*g*(3-2*g);var v=.9+.35*Math.sin(u*1.3)+.2*Math.sin(u*2.9+x)+4.2*g+2.4*GALE,a=.38+.25*Math.sin(u*.31);o.x=v*Math.cos(a);o.z=v*Math.sin(a);return o;}
 function kind(n){for(var i=0;i<KIND.length;i++)if(KIND[i][0].test(n))return KIND[i];return null;}
 
 window.SDNAT=function(T,opt){
@@ -149,6 +150,6 @@ window.SDNAT=function(T,opt){
       g.setAttribute("normal",new T.InterleavedBufferAttribute(new T.InterleavedBuffer(O,4),3,0,true));
     });
   }
-  return {wind:wind,face:face,prep:prep,rig:function(p,b){return p?new Rig(p,b):null;},kind:kind};
+  return {wind:wind,gale:function(k){GALE=k;},face:face,prep:prep,rig:function(p,b){return p?new Rig(p,b):null;},kind:kind};
 };
 })();

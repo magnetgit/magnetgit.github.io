@@ -1331,5 +1331,11 @@ G3I18N.add({
  "복 주머니":"Lucky Pouch",
  "10초 동안 쓰러뜨린 몹이 금화를 두 배로 줘요":"For 10 seconds beaten foes give double gold",
  "부엉이가 하늘 유닛을 노려요":"Owls are after your flyers",
- "쓰러져도 이번 웨이브만 쉬고 다음 웨이브에 돌아와요":"If it falls, it rests this wave and returns next wave"
+ "쓰러져도 이번 웨이브만 쉬고 다음 웨이브에 돌아와요":"If it falls, it rests this wave and returns next wave",
+ "눈보라":"Blizzard",
+ "눈보라!":"Blizzard!",
+ "날씨":"Weather",
+ "하늘 유닛 곁에 따뜻한 유닛을 두세요":"Keep a warm unit near your flyers",
+ "하늘 유닛의 사거리가 1칸 줄어요. 따뜻한 지원 유닛이나 화염 방사기가 3칸 안에 있으면 줄지 않아요":"Flyers lose 1 cell of range, unless a warm support unit or a flamethrower is within 3 cells",
+ "몹도 조금 느리게 걸어요":"Foes also walk a little slower"
 });
