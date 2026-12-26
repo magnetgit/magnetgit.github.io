@@ -951,7 +951,7 @@ function style(S,t,s,L,m,wd,D,mk){
   if(f==="ember"){m=thick(S,L,inR(S,t,s,L),3.4)||m;look(m);l=.4+dist(t,m)*.03;later(S,wd+l,mk({id:m.id,ric:7,rim:.93,rdl:.26,rr:1.8*C,rk:"ember",clus:0}));E({e:"sty",y:"ember",id:t.id,to:m.id,x:m.x,z:m.z,w:wd,fl:l});return;}
   if(f==="rain"){m=thick(S,L,inR(S,t,s,L),s.AO)||m;look(m);c=lead(m,1.35);r=s.AO*1.15;for(i=0;i<3;i++)later(S,wd+1+.22*i,mk({x:c.x,z:c.z,ao:r,d:D*.4,fx:"none"}));E({e:"sty",y:"rain",id:t.id,x:c.x,z:c.z,r:r,w:wd,l:1});return;}
   if(f==="saw"){m=top_(inR(S,t,s,L,1.6),function(q){return q.hp;})||m;look(m);r=1.35*C*.75;c=lead(m,wd+.05);later(S,wd+.05,mk({x:c.x,z:c.z,ao:r,d:D*.55,sl:.6,sd:.45,fx:"none"}));for(i=1;i<=5;i++)later(S,wd+.05+.2*i,mk({x:c.x,z:c.z,ao:r,d:D*.13,sl:.6,sd:.45,fx:"none"}));E({e:"leap",id:t.id,y:"saw",p:[[c.x,c.z]],w:Math.max(0,wd-.33),dt:.38,h:1.7,st:1.05,a:t.f});return;}
-  if(f==="quake"){inR(S,t,s,L).forEach(function(q){later(S,wd+gap(t,q)*.05,mk({id:q.id,stm:s.stm}));});team(S).forEach(function(q){if(q.hp>0&&!(q.dn>0)&&q.mh&&q.hp<q.mh&&dist(q,t)<=3*C)q.hp=Math.min(q.mh,q.hp+q.mh*.06);});E({e:"sty",y:"quake",id:t.id,x:t.x,z:t.z,r:s.R,w:wd});}
+  if(f==="quake"){look(m);inR(S,t,s,L).forEach(function(q){later(S,wd+gap(t,q)*.05,mk({id:q.id,stm:s.stm}));});team(S).forEach(function(q){if(q.hp>0&&!(q.dn>0)&&q.mh&&q.hp<q.mh&&dist(q,t)<=3*C)q.hp=Math.min(q.mh,q.hp+q.mh*.06);});E({e:"sty",y:"quake",id:t.id,x:t.x,z:t.z,r:s.R,w:wd,a:t.f});}
 }
 /* 공격 대신 챙겨 주는 유닛: a 초마다 한 번 */
 /* ───── 전설·신화·히든의 공격(미리보기 78). 길을 따라 움직이는 것은 S.Z 의 {p:점들, v:빠르기} 로, 몹을 드는 것은 m.lf 로 ───── */
@@ -998,7 +998,7 @@ function great(S,t,s,L,m,wd,D,mk){
     if(f==="bowl")later(S,.84,{ty:"lf",id:q.id,T:T,h:1.6,s:s1,sp:[t.x,t.z,2.4,t.f,t.id]});else{q.stn=Math.max(q.stn||0,wd+.35);later(S,wd+.35,{ty:"lf",id:q.id,T:T,h:4.2,s:s1,gb:t.id});}
     var at=f==="bowl"?.84+T:wd+.35+T;later(S,at,mk({x:p.x,z:p.z,ao:r,stm:f==="bowl"?.9:.4,psm:f==="bowl"?0:.6,gt:f==="bowl"?3:0,fx:"none"}));later(S,at,mk({id:q.id,d:D*1.4,gt:q.fly?999:0,gw:"h"}));
     if(f==="snatch")E({e:"leap",id:t.id,y:"claw",p:[[q.x,q.z],[p.x,p.z]],w:wd,dt:.35,d2:T,h:4.2});E({e:"sty",y:f,id:t.id,to:q.id,x0:q.x,z0:q.z,x:p.x,z:p.z,r:r,w:f==="bowl"?0:wd+.35,l:f==="bowl"?.84+T:T});return;}
-  if(f==="log"){m=top_(A,function(z){return -prog(z);})||m;look(m);P=along(S,t,m,1.5,-17,1.1);later(S,wd+.3,{ty:"zn",o:{k:"log",p:P,v:5.4,r:1.45,t:lenOf(P)/5.4+.1,d:D,h:[],by:t.id}});E({e:"shot",id:t.id,k:"beav",x:P[0][0],z:P[0][1],w:wd,fl:.3,arc:.3});E({e:"sty",y:"log",id:t.id,x:P[0][0],z:P[0][1],w:wd});return;}
+  if(f==="log"){m=top_(A,function(z){return -prog(z);})||m;look(m);P=along(S,t,m,1.5,-17,1.1);later(S,wd+.6,{ty:"zn",o:{k:"log",p:P,v:5.4,r:1.45,t:lenOf(P)/5.4+.1,d:D,h:[],by:t.id}});c=P[1]||P[0];E({e:"sty",y:"log",id:t.id,x:P[0][0],z:P[0][1],a:Math.atan2(c[0]-P[0][0],c[1]-P[0][1]),w:wd,fl:.6});return;}
   if(f==="swarm"){A.sort(function(a,b){return b.hp-a.hp;});P=[];for(i=0;i<12&&A.length;i++){q=A[i%A.length];if(i>=A.length*2)break;P.push(q);later(S,wd+.7+i*.06,mk({ty:"on",id:q.id,x:q.x,z:q.z}));}look(m);E({e:"sty",y:"swarm",id:t.id,to:ids(P),p:P.map(function(q){return [q.x,q.z];}),w:wd,fl:.7});return;}
   if(f==="xcut"){m=thick(S,L,inR(S,t,s,L,1.6),2.4)||m;look(m);c=lead(m,wd);r=1.5*C*.75;[.45,.85].forEach(function(k,i){later(S,wd+.05+i*.3,mk({x:c.x,z:c.z,ao:r,d:D*k,fx:"none"}));});E({e:"leap",id:t.id,y:"xcut",p:[[c.x,c.z]],w:Math.max(0,wd-.28),dt:.33,h:1.4,st:.55,a:t.f});return;}
   if(f==="maul"){D*=1+.09*(t.fat||0);A.forEach(function(z){var a=(Math.atan2(z.x-t.x,z.z-t.z)-t.f+12.566)%6.283;later(S,wd+a/6.283*.8,mk({id:z.id,d:D,psm:.5}));});q=top_(L.filter(function(z){return light(z)&&z.hp>0&&okT(s,z)&&z.hp<z.mh*.35&&gap(t,z)<=s.R;}),function(z){return z.hp;});
@@ -1072,7 +1072,7 @@ function fire(S,t,s,L,asm,dmgm){
   if(SKL[s.v]&&S.ph==="def")skill(S,t,s);
   if(s.ty==="none")return;if(s.ty==="aura"){aura(S,t,s);return;}if(t.fea>0)dmgm*=1.25;if(t.nx>0&&t.cd<=0&&s.ty!=="beam")dmgm*=2;
   if(t.cd>0)return;
-  var i,T=pick(S,t,s,L,s.multi||(s.two?2:1)),m=T[0],wd=s.ty==="bomb"?.6:s.v==="falC"?.52:s.v==="falD"?.96:s.v==="eagl"?.467:s.v==="wolv"?1.8:s.v==="porA"?.6:s.v==="mamm"?.92:s.v==="rhin"?1.5:s.v==="fliz"?.5:s.v==="moos"?.9:s.v==="drak"?.833:s.v==="turt"?.567:s.v==="wyvr"?.45:s.v==="badg"?1:Math.min(.35,s.iv*.4),D=s.d*dmgm,fl,p,o;
+  var i,T=pick(S,t,s,L,s.multi||(s.two?2:1)),m=T[0],wd=s.ty==="bomb"?.6:s.v==="falC"?.52:s.v==="falD"?.96:s.v==="eagl"?.467:s.v==="wolv"?1.8:s.v==="porA"?.6:s.v==="mamm"?.92:s.v==="rhin"?1.5:s.v==="fliz"?.5:s.v==="moos"?.9:s.v==="drak"?.833:s.v==="turt"?.567:s.v==="wyvr"?.45:s.v==="badg"?1:s.v==="boaB"?1.2:s.v==="musk"?.92:Math.min(.35,s.iv*.4),D=s.d*dmgm,fl,p,o;
   if(s.ty==="pulse"&&!(STY[s.v]&&STY[s.v].f)){
     var near=L.filter(function(q){return q.hp>0&&okT(s,q)&&gap(t,q)<=s.R;});if(!near.length)return;
     t.cd=s.iv;t.pn=(t.pn||0)+1;var big=s.sixth&&t.pn%6===0;E({e:"atk",id:t.id,k:t.k,v:s.lv,w:.2});E({e:"pulse",id:t.id,v:s.lv,x:t.x,z:t.z,r:s.R,big:big?1:0,w:.2});
