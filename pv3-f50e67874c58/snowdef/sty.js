@@ -293,7 +293,13 @@ window.SDSTY=function(T,h){
       else{f=ease((t-T1-T2)/bk);var s=Math.sin(f*Math.PI)*.28;x=p[0]-dx*f+dz*s;z=p[1]-dz*f-dx*s;yw+=Math.PI*Math.min(1,f*1.6);rz=-.4*Math.sin(f*Math.PI);rx=.25*Math.sin(f*Math.PI);}
       if(L.y==null)L.y=a.o.rotation.y;L.y+=Math.atan2(Math.sin(yw-L.y),Math.cos(yw-L.y))*Math.min(1,DT_*9);a.o.position.set(x,y,z);a.o.rotation.y=a.ry=L.y;a.o.rotation.x=rx;a.o.rotation.z=rz;put("shade",x,.1,z,1.1,Q.identity());},
     /* 낚아채기: 몹에게 날아가 붙들고 높이 올랐다가 떨어뜨리고 돌아옴 */
-    claw:function(a,L,e,t,bx,by,bz){var p=e.p[0],q=e.p[1],T1=e.dt,T2=e.d2,bk=.55,f,x,z,y;if(t>=T1+T2+bk){a.lp=null;return;}
+    claw:function(a,L,e,t,bx,by,bz){var p=e.p[0],q=e.p[1],T1=e.dt,T2=e.d2,bk=.55,f,x,z,y;
+      if(a.n==="tw_wyvr"&&a.mx){   /* 와이번: 내리꽂히고 솟는 높이와 발놀림은 동작에 있으므로 자리만 옮김. 발(sock_grab)은 몸 앞 1.08 에서 챔 */
+        var s_=(a.sc||1.5)*(a.b.scale.x||1),dx_=p[0]-bx,dz_=p[1]-bz,d_=Math.hypot(dx_,dz_)||1,ux=dx_/d_,uz=dz_/d_,A=[p[0]-ux*1.08*s_,p[1]-uz*1.08*s_],vx=q[0]-A[0],vz=q[1]-A[1],v_=Math.hypot(vx,vz)||1,go_=Math.max(0,v_-3),B=[A[0]+vx/v_*go_,A[1]+vz/v_*go_],T3=1,yw;bk=.7;
+        if(t>=T1+T3+bk){a.lp=null;return;}
+        if(t<T1){f=ease(t/T1);x=bx+(A[0]-bx)*f;z=bz+(A[1]-bz)*f;y=by*(1-f);yw=Math.atan2(ux,uz);}else if(t<T1+T3){f=ease((t-T1)/T3);x=A[0]+(B[0]-A[0])*f;z=A[1]+(B[1]-A[1])*f;y=Math.sin(f*Math.PI*.5)*1.1;yw=t<T1+.12?Math.atan2(ux,uz):Math.atan2(vx,vz);}else{f=ease((t-T1-T3)/bk);x=B[0]+(bx-B[0])*f;z=B[1]+(bz-B[1])*f;y=1.1*(1-f)+by*f;yw=Math.atan2(vx,vz);}
+        L.y=L.y==null?a.o.rotation.y:L.y;L.y+=Math.atan2(Math.sin(yw-L.y),Math.cos(yw-L.y))*Math.min(1,DT_*(t<T1?16:7));a.o.position.set(x,y,z);a.o.rotation.y=L.y;put("shade",x,.1,z,1.3,Q.identity());return;}
+if(t>=T1+T2+bk){a.lp=null;return;}
       if(t<T1){f=ease(t/T1);x=bx+(p[0]-bx)*f;z=bz+(p[1]-bz)*f;y=Math.sin(f*Math.PI)*1.6+1.5*f;}else if(t<T1+T2){f=(t-T1)/T2;x=p[0]+(q[0]-p[0])*f;z=p[1]+(q[1]-p[1])*f;y=1.5+Math.sin(Math.min(1,f*1.35)*Math.PI*.5)*e.h;}else{f=ease((t-T1-T2)/bk);x=q[0]+(bx-q[0])*f;z=q[1]+(bz-q[1])*f;y=(1.5+e.h)*(1-f);}
       var dx=x-(L.px==null?bx:L.px),dz=z-(L.pz==null?bz:L.pz);L.px=x;L.pz=z;if(Math.hypot(dx,dz)>.01)L.y=Math.atan2(dx,dz);a.o.position.set(x,Math.max(by*(1-Math.min(1,t*3)),y),z);if(L.y!=null)a.o.rotation.y=L.y;put("shade",x,.1,z,1+.12*y,Q.identity());},
     /* 내려앉아 버티기 */
