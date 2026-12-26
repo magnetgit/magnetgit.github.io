@@ -4,7 +4,7 @@
 import fs from 'fs';import path from 'path';
 import {NodeIO,PropertyType} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import {dedup,prune,join,meshopt,textureCompress,resample,weld,simplify} from '@gltf-transform/functions';
-import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';import {foldFingers} from './hand.mjs';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';import {foldFingers} from './hand.mjs';import {fit} from './fit.mjs';
 const [src,out]=process.argv.slice(2),TMP=process.argv.includes('--tmp');
 await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
@@ -34,6 +34,17 @@ function skirt(doc){const N=doc.getRoot().listNodes().filter(q=>q.getMesh()&&q.g
   const src=[],mk=new Map(),n0=P.getCount(),NR=H.getAttribute('NORMAL'),dup=i=>{if(!mk.has(i)){mk.set(i,n0+src.length);src.push(i);}return mk.get(i);},ix=[...H.getIndices().getArray()];for(const q of O){const a=dup(q.a),b=dup(q.b);ix.push(q.b,q.a,a,q.b,a,b);}
   const buf=doc.getRoot().listBuffers()[0];for(const k of H.listSemantics()){const A=H.getAttribute(k),s=A.getElementSize(),R=A.getArray(),o=new (R.constructor)(R.length+src.length*s);o.set(R);src.forEach((i,j)=>{for(let c=0;c<s;c++)o[(n0+j)*s+c]=R[i*s+c];if(k==='POSITION'){const d=D.get(id(i)),l=len(d),n=NR.getElement(i,[]);for(let c=0;c<3;c++)o[(n0+j)*3+c]+=d[c]/l*.007-n[c]*.0015;}});H.setAttribute(k,doc.createAccessor().setType(A.getType()).setNormalized(A.getNormalized()).setArray(o).setBuffer(buf));}
   H.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(ix)).setBuffer(buf));return O.length;}
+/* 몸 비율이 바뀐 모델: 키(배율), 걷는 빠르기, 머리 위 표시 높이를 모델에서 재서 맞춤. json 이 배율을 주면 그대로 쓰고 다르면 알리기만 함 */
+async function prev(n){const f=out+'/3d/'+n+'.glb';return L.models[n]&&!L.models[n].tmp&&fs.existsSync(f)?fit(await io.read(f)):null;}
+function bodyFit(n,doc,J,own,W,was){const f=fit(doc),old=L.models[n]||{},r=x=>+x.toFixed(3),o=[];
+  if(/_lo$/.test(n)){const b=L.models[n.slice(0,-3)];if(b)for(const k of ['speed','scale','h'])if(b[k]!=null)J[k]=b[k];return b?'본 모델의 값을 씀':'';}
+  const h0=was&&was.body*(old.scale||1);let s=J.scale??(own?1:old.scale??1);
+  if(h0&&J.scale==null&&!own&&Math.abs(f.body*s/h0-1)>.02){s=h0/f.body;o.push('배율 '+(old.scale||1)+' → '+r(s)+'(전과 같은 키)');}
+  if(s!==1||J.scale!=null)J.scale=r(s);const H=f.body*s;o.push('키 '+H.toFixed(2)+(h0?' (전 '+h0.toFixed(2)+')':''),'다리 '+(f.leg?(f.leg/f.body*100).toFixed(0)+'%'+(was&&was.leg?' (전 '+(was.leg/was.body*100).toFixed(0)+'%)':''):'?'));
+  if(h0&&Math.abs(H/h0-1)>.06)W.push('키가 전과 '+((H/h0-1)*100).toFixed(0)+'% 다름');if(f.low*s<-.05)W.push('발이 땅 밑 '+(-f.low*s*100).toFixed(0)+'cm');
+  const hh=J.h??(own?null:old.h);if(hh!=null&&!/owl|imp/.test(n)&&Math.abs(hh/H-1)>.06){o.push('h '+hh+' → '+r(H));J.h=r(H);}
+  if(f.move&&!/^mb_(hare|owl|ram|spirit)/.test(n)){const v=f.move*s,d=(J.speed||(own?{}:old.speed)||{});if(!d.move||Math.abs(d.move/v-1)>.05){o.push('걷는 빠르기 '+(d.move??'없음')+' → '+r(v));J.speed={...d,move:r(v)};}else o.push('걷는 빠르기 맞음');}
+  return o.join(', ');}
 const AMMO=/^w_(ammo|ball|bolt|shard|round|harpoon|hook)/;let warn=0;
 for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   const n=f.slice(0,-4);if(!NAME.test(n)){console.log('이름이 규격과 달라 건너뜀:',f);warn++;continue;}
@@ -44,6 +55,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   {const k=skirt(doc);if(k)console.log(n,'얼굴 둘레 틈을 가림: 모서리',k);}
   const jf=path.join(src,n+'.json'),J=fs.existsSync(jf)?JSON.parse(fs.readFileSync(jf)):{};
   if(/_lo$/.test(n)&&!fs.existsSync(jf)&&L.models[n.slice(0,-3)]){const b=L.models[n.slice(0,-3)];for(const k of ['hit','speed','scale','h'])if(b[k]!=null)J[k]=b[k];}   /* 따로 온 가벼운 판은 본 모델의 값을 씀 */
+  const FIT=/^(tw|hr|mb)_/.test(n)&&!/^tw_(log|flame)|_break$/.test(n)?bodyFit(n,doc,J,fs.existsSync(jf),W,await prev(n)):null;if(FIT)console.log('  몸 비율 '+n+': '+FIT);
   const MT=d=>d.getRoot().listMeshes().map(m=>[(m.getExtras().targetNames||[]).join(),Math.max(0,...m.listPrimitives().map(p=>p.listTargets().length))]).filter(x=>x[1]).map(x=>x.join(':')).sort().join('|'),MT0=MT(doc);
   const tri=()=>R.listMeshes().reduce((a,m)=>a+m.listPrimitives().reduce((b,p)=>b+(p.getIndices()?p.getIndices().getCount():p.getAttribute('POSITION').getCount())/3,0),0);
   const clips={};R.listAnimations().forEach(a=>{let d=0;a.listSamplers().forEach(s=>{d=Math.max(d,s.getInput().getMax([])[0]);});clips[a.getName()]=+d.toFixed(2);});

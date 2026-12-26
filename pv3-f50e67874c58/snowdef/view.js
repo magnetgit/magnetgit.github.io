@@ -780,7 +780,7 @@ function sceneOn(from){
   P.push(hp);var RX=p?3.3:8,RZ=p?9:5;   /* 세로 화면은 위아래로, 가로 화면은 옆으로 넓게 모음 */
   P.forEach(function(c){if(c===hp&&P.length>1)return;var q=P.filter(function(q){return Math.abs(q.x-c.x)<RX&&Math.abs(q.z-c.z)<RZ;}),x=q.map(function(o){return o.x;}),z=q.map(function(o){return o.z;}),x0=Math.min.apply(0,x),x1=Math.max.apply(0,x),z0=Math.min.apply(0,z),z1=Math.max.apply(0,z);if(!b||q.length>b.n)b={x:(x0+x1)/2,z:(z0+z1)/2,r:(x1-x0)/2,h:(z1-z0)/2,n:q.length};});
   var u=clamp((b.z+b.h-1)/6,0,1),pt=((p?34:30)+u*(p?16:12))*D2R,tn=Math.tan(cam.fov*D2R/2);   /* 산장 가까이면 지붕에 가리지 않게 조금 더 위에서 */
-  C.tx=b.x;C.tz=b.z+.6-u*1.6;C.td=clamp(Math.max((b.r+1.7)/tn/Math.min(1.25,W/H),(b.h*Math.sin(pt)+2.6)/tn*.95+b.h*.6),p?17:12.5,p?36:26);C.tp=pt;
+  C.tx=b.x;C.td=clamp(Math.max((b.r+1.7)/tn/Math.min(1.25,W/H),(b.h*Math.sin(pt)+2.6)/tn*.95+b.h*.6),p?17:12.5,p?36:26);C.tz=b.z+.6-u*1.6+(p?C.td*.045:0);C.tp=pt;
   heroA.jy=.1;heroA.jt=0;SC={from:from,M:M,L:L};return true;
 }
 function sceneOff(){if(!SC)return;SC=null;C.tp=C.pitch=PIT;for(var k in TA)TA[k].jy=null;}
