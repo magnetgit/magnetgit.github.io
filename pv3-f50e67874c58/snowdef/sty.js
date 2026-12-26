@@ -79,9 +79,12 @@ window.SDSTY=function(T,h){
   var BLD=[["blade1R",.52,1.98,.961,.664,.2431,.2431,-.664],["blade2R",.553,1.84,1,.6206,.339,.339,-.6206],["blade3R",.586,1.7,.727,-.5581,-.4342,-.4342,.5581],["blade4R",.62,1.56,.833,-.5681,.421,.421,.5681],
     ["blade1L",.92,2.05,.961,.2431,.664,.664,-.2431],["blade2L",.953,1.91,1,-.339,-.6206,-.6206,.339],["blade3L",.986,1.77,.727,-.4342,-.5581,-.5581,.4342],["blade4L",1.02,1.63,.833,-.421,.5681,.5681,.421]];
   var Y={
-    strafe:function(e){var n=LOW?8:12,a=muz(e.id);if(!a)return;var dx=e.x-e.x0,dz=e.z-e.z0,L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
-      for(var i=0;i<n;i++){(function(i){var f=i/(n-1),s=i%2?.16:-.16,x=e.x0+(e.x-e.x0)*f-dz*s,z=e.z0+(e.z-e.z0)*f+dx*s,w=e.w+f*e.l,fl=.34;
-        fly("seed",Math.max(0,w-fl),fl,arc(a,[x,.12,z],1.5),{s:1.75,stay:1.1,tl:[.1,"#ffb04e",.55,.16,.04],end:function(){chips(x,.15,z,3,dx,dz,1.6,2,.045);if(i%2===0)flip("spray",x,.3,z,.7,.26,{d:[dx*.4,.9,dz*.4]});mark("dent",x,z,.5,0,1.6);}});})(i);}},
+    /* 연발 석궁: 도토리 여섯 발이 제 시각에 석궁 끝에서 나가 길을 따라 한 줄로 꽂힘. 낮고 곧게 날며 빙글 돌고, 꽂힌 자리에서 눈이 길 쪽으로 튐 */
+    strafe:function(e){var n=6,fl=.3,dx=e.x-e.x0,dz=e.z-e.z0,L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
+      for(var i=0;i<n;i++){(function(i){var f=i/(n-1),s=i%2?.14:-.14,x=e.x0+(e.x-e.x0)*f-dz*s,z=e.z0+(e.z-e.z0)*f+dx*s;
+        var go=0;run(Math.max(0,e.w+f*e.l-fl),.02,function(){if(go++)return;var a=muz(e.id);if(!a)return;var bx=x-a[0],by=.12-a[1],bz=z-a[2],d=Math.hypot(bx,by,bz)||1;bx/=d;by/=d;bz/=d;
+          flip("spray",a[0]+bx*.25,a[1]+by*.25,a[2]+bz*.25,.75,.16,{d:[bx,by,bz],c:"#fff0d0",s:"#e39a4a"});flip("ring",a[0]+bx*.15,a[1]+by*.15,a[2]+bz*.15,.6,.16,{c:"#ffdf9e",s:"#e39a4a",a:.7});
+          fly("seed",0,fl,arc(a,[x,.12,z],.25),{s:2,stay:1.3,tl:[.13,"#ffb04e",.65,.22,.06],end:function(){chips(x,.15,z,LOW?3:6,dx,dz,2.4,2.6,.055);flip("burst",x,.35,z,1.15,.26,{c:"#fff3dc",s:"#e39a4a"});flip("spray",x,.3,z,1.1,.3,{d:[dx*.5,.85,dz*.5]});mark("dent",x,z,.75,0,2);}});});})(i);}},
     rake:function(e){var dx=e.x-e.x0,dz=e.z-e.z0,L=Math.hypot(dx,dz)||1,yaw=Math.atan2(dx,dz),n=LOW?4:6;dx/=L;dz/=L;
       for(var i=0;i<n;i++){var f=(i+.5)/n,x=e.x0+(e.x-e.x0)*f,z=e.z0+(e.z-e.z0)*f,w=e.w+f*e.l;[-.42,0,.42].forEach(function(s){mark("drag",x-dz*s,z+dx*s,L/n*1.35,yaw,3.2,{w:w,c:"#dfe9ff",s:"#6f86c8"});});
         flip("spray",x,.45,z,1.5,.32,{w:w,d:[dx*.8,.5,dz*.8]});(function(x,z,w){run(w,.01,function(){chips(x,.2,z,LOW?3:6,dx,dz,4,3,.07);});})(x,z,w);}},
