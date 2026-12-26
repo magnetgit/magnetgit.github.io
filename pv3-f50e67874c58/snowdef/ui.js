@@ -93,8 +93,8 @@ function spawn(S){                                 /* 길마다 나오는 적 �
 }
 /* 주인공 무기: 눈꽃으로 사서 골라 듦 */
 function arms(S){
-  return '<div class="arms"><h3>주인공 무기</h3><p class="nt">눈꽃은 웨이브를 막아 내거나 이길 때, 공격에서 목표물을 부술 때 모여요.'+(SD.KEEP?" 산 무기와 눈꽃은 다음 판에도 남아요.":" 이 판에서만 써요.")+' 전투 중에는 가진 무기끼리 바로 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.sh<w.c;
-    return '<div class="awc'+(on?" on":"")+(own?"":" lk")+'"><span class="wi">'+ic(k)+'</span><div class="wt"><b>'+w.n+'</b><p>'+w.job+'</p><div class="ws"><span>피해 <b>'+w.d+'</b></span><span>사거리 <b>'+w.r+'</b></span><span>간격 <b>'+w.iv+'초</b></span></div></div>'+
+  return '<div class="arms"><h3>주인공 무기</h3><p class="nt">눈꽃은 웨이브를 막아 내거나 이길 때, 공격에서 목표물을 부술 때 모여요.'+(SD.KEEP?" 산 무기와 눈꽃은 다음 판에도 남아요.":" 이 판에서만 써요.")+' 방어와 공격 모두 가진 무기끼리 바로 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.sh<w.c;
+    return '<div class="awc'+(on?" on":"")+(own?"":" lk")+'"><span class="wi">'+ic(k)+'</span><div class="wt"><b>'+w.n+'</b><p>'+w.job+'</p><p class="rl">'+w.rl+'</p><div class="ws"><span>피해 <b>'+w.d+'</b></span><span>사거리 <b>'+w.r+'</b></span><span>간격 <b>'+w.iv+'초</b></span></div></div>'+
       (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
 }
 /* 되돌릴 것의 이름 */
