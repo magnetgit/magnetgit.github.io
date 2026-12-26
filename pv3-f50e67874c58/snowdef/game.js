@@ -120,6 +120,7 @@ function frame(dt){
 var stopHidden=false;
 /* 전투 중에 합치기·특성·강화 창을 열면 시간이 멈춤 */
 function busy(){return host&&(!$("mrg").hidden||!$("forge").hidden);}
+var said={};
 /* 이번 장면에 나올 모델이 다 올 때까지 시간을 멈추고 가림(오린 그림이나 빈자리가 먼저 보이지 않게). 20초가 지나면 그냥 시작 */
 var gt=null;
 function gate(L,t){L=L.filter(function(x,i){return L.indexOf(x)===i;});var q=SV.need(L);gt=q.n<q.all?{L:L,t0:Date.now()}:null;if(gt)$("wait").querySelector("p").textContent=t;gateUp();}
@@ -142,7 +143,8 @@ function heard(ev){
       case "boom":SS.play(e.k==="staff"?"sdice":"sdboom",90);break;
       case "hatk":SS.play({ball:"sdshot",sling:"sdarrow",glaive:"sdhit",blaster:"sdboom",staff:"sdice"}[e.k],80);break;
       case "mdie":var q="mb_"+SD.mbase(e.k)+"_down";SS.play(SS.has(q)?q:"sddown",70);break;
-      case "tdown":case "udown":SS.play(vfile(e.k||kOf(e.id),e.k==="log"?"break":"down",e.id)||"sddown",70);break;
+      case "lwarn":if(!said["lw"+e.k]){said["lw"+e.k]=1;ban(e.k==="owl"?"부엉이가 전설을 노려요":"난쟁이가 큰 전설을 노려요",e.k==="owl"?"머리 위를 도는 부엉이를 먼저 떨어뜨리세요":"눈덩이를 던지기 전에 쓰러뜨리거나 멈추게 하세요","쓰러진 전설은 이번 웨이브만 쉬고 다음 웨이브에 돌아와요",1,3400);}SS.play("sdno",400);break;
+      case "tdown":case "udown":if(e.e==="tdown"&&e.v&&SD.UN[e.v]&&SD.UN[e.v].g>3)ban(SD.UN[e.v].n,"쓰러졌어요","이번 웨이브만 쉬고 다음 웨이브에 다시 일어나요",1,2600);SS.play(vfile(e.k||kOf(e.id),e.k==="log"?"break":"down",e.id)||"sddown",70);break;
       case "net":SS.play("sdhook",120);break;case "roll":SS.play("sdshot",120);break;case "rend":SS.play(e.r?"sdboom":"sdhit",120);break;case "prick":SS.play("sdhit",260);break;case "slip":SS.play("sdice",420);break;
       case "ghit":case "bhit":var gh=e.e==="ghit"?"ob_gate_hit":"ob_base_hit";SS.play(SS.has(gh)?gh:"sdgate",140);break;case "gbreak":if(!SS.has("ob_gate_break"))SS.play("sdbreak",200);break;case "bdie":var bb="eb_"+e.k+"_break";SS.play(SS.has(bb)?bb:"sdbreak",200);break;
       case "skill":SS.play("sdskill");break;case "gale":SS.play("sdhorn",300);break;case "prize":SS.play("sdup");break;case "batk":var ba="eb_"+e.k+"_attack";SS.play(SS.has(ba)?ba:e.k==="bolt"?"sdzap":e.k==="cata"?"sdboom":"sdice",120);break;
