@@ -43,12 +43,21 @@ await p.evaluate(()=>__sd.forge('hero'));await p.click('#forge [data-b=glaive]')
 await p.click('#forge .fl[data-k=book]');ok('연계 책: 다섯 줄, 못 찾은 것은 가림',await p.locator('#forge .cbR').count()===5&&await p.locator('#forge .cbR.nf').count()===5-(await st()).cb.length);
 await p.evaluate(()=>{__sd.S().money=2000;__sd.forge('peng');});await p.click('#forge [data-a=up]');await p.click('#forge [data-a=up]');
 {const cards=()=>p.$$eval('#forge .tk b',e=>e.map(x=>x.textContent).join());const c1=await cards();ok('2단계에 특성 카드 세 장',c1.split(',').length===3);await p.click('#forge [data-a=undo]');await p.click('#forge [data-a=up]');ok('되돌렸다 다시 강화해도 같은 카드',await cards()===c1);await p.click('#forge [data-a=reroll]');ok('다시 뽑으면 다른 카드',await cards()!==c1);await p.click('#forge [data-tr="0"]');S=await st();ok('특성 고르기',S.up.peng.tr.length===1&&await p.locator('#forge .trr').count()===1);await p.click('#forge [data-a=up]');}
-await p.click('#forge [data-v=b]');await p.click('#ask [data-y="0"]');S=await st();ok('갈래 확인에서 그만두면 안 바뀜',!S.up.peng.v);
-await p.click('#forge [data-v=b]');await p.click('#ask [data-y="1"]');S=await st();ok('갈래 고르기',S.up.peng.v==='b');ok('산장 강화로 같은 타워 한도가 늘어남',await p.evaluate(()=>{const S=__sd.S(),m=S.money;S.money=9999;const n0=SD.capOf(S,'squ');__sd.act({t:'lodge'});const r=SD.capOf(S,'squ')===n0+1;__sd.act({t:'undo'});S.money=m;return r&&SD.capOf(S,'squ')===n0;}));ok('고른 뒤 다시 고르는 단추 없음',await p.locator('#forge [data-v]').count()===0);await p.click('#forge [data-a=close]');
+await p.click('#forge [data-a=close]');ok('산장 강화로 같은 타워 한도가 늘어남',await p.evaluate(()=>{const S=__sd.S(),m=S.money;S.money=9999;const n0=SD.capOf(S,'squ');__sd.act({t:'lodge'});const r=SD.capOf(S,'squ')===n0+1;__sd.act({t:'undo'});S.money=m;return r&&SD.capOf(S,'squ')===n0;}));
+// 뽑기: 되돌리고 다시 뽑아도 같은 것, 자리를 누르면 세워짐
+await p.evaluate(x=>{SV.cam.x=SV.cam.tx=x;},c0);await p.waitForTimeout(200);await p.keyboard.press('Escape');await p.locator('.tc.dr').scrollIntoViewIfNeeded();await p.click('.tc.dr');await p.waitForTimeout(350);S=await st();const dk=S.hd&&S.hd.k;ok('뽑으면 손에 듦',!!dk&&await p.locator('.tc.hd').isVisible());await p.click('#undo');await p.waitForTimeout(350);ok('되돌리면 손이 빔',!(await st()).hd);await p.click('.tc.dr');await p.waitForTimeout(700);S=await st();ok('다시 뽑아도 같은 것',S.hd.k===dk);
+to=await spot(3);await tap(to.x,to.y);await p.waitForTimeout(300);S=await st();ok('뽑은 타워 세우기',!S.hd&&S.T.length===2&&S.T[1].k===dk&&S.T[1].sp===3);await p.keyboard.press('Escape');await p.waitForTimeout(250);
+// 합치기: 정보 칸 단추(하나 사서), 닫으면 그대로, 고르면 하나로
+a=await spot(3);await tap(a.x,a.y-14);await p.waitForTimeout(300);await p.click('#info [data-a=sell]');
+a=await spot(7);await tap(a.x,a.y-14);await p.waitForTimeout(300);await p.click('#info [data-a=mrg]');ok('합치기 창에 결과 둘',await p.locator('#mrg .vc').count()===2);await p.click('#mrg [data-a=x]');S=await st();ok('닫으면 그대로',!S.T[0].v&&S.T.length===1);
+{const m0=S.money;await p.click('#info [data-a=mrg]');await p.click('#mrg [data-r=peng_b]');S=await st();ok('하나 사서 합치기',S.T.length===1&&S.T[0].v==='b'&&S.money===m0-100);await p.keyboard.press('Escape');
+await p.evaluate(()=>{for(const sp of [5,3])__sd.act({t:'place',k:'squ',sp});__sd.paint();});await p.waitForTimeout(500);a=await spot(3);to=await spot(5);await drag({x:a.x,y:a.y-14},{x:to.x,y:to.y-14+(touch?58:6)});ok('같은 타워 위에 끌어 놓으면 합치기 창',await p.locator('#mrg .vc').count()===2);await p.click('#mrg [data-r=squ_a]');S=await st();ok('끌어서 합치기',S.T.length===2&&S.T[1].k==='squ'&&S.T[1].v==='a'&&S.T[1].sp===5);
+await p.click('#undo');S=await st();ok('합치기 되돌리기',S.T.filter(t=>t.k==='squ'&&!t.v).length===2);await p.click('#undo');await p.click('#undo');await p.keyboard.press('Escape');}
+await p.evaluate(()=>__sd.forge('rcp'));ok('조합표 열여섯 가지, 만든 것만 보임',await p.locator('#forge .rr').count()===16&&await p.locator('#forge .rr:not(.nf)').count()===2);await p.click('#forge [data-a=close]');
 // 관전
 const q=await H.page(c,U+'bb',m=>{err.push(m);console.log('관전',m);});await ready(q);await q.waitForSelector('[data-code]',{timeout:9000}).catch(()=>{});ok('방 목록에 보임',await q.locator('#rooms [data-code]').count()===1);
 await q.click('#rooms [data-code]');await q.waitForFunction(()=>__sd.S()&&__sd.S().T.length===1&&!document.getElementById('play').hidden,null,{timeout:9000}).catch(()=>{});
-ok('관전 화면에 같은 판',await q.evaluate(()=>__sd.S().T.length===1&&__sd.S().up.peng.v==='b'&&document.getElementById('tray').hidden));
+ok('관전 화면에 같은 판',await q.evaluate(()=>__sd.S().T.length===1&&__sd.S().T[0].v==='b'&&document.getElementById('tray').hidden));
 await p.bringToFront();
 // 시작
 /* 장치: 열린 웨이브에만 살 수 있고, 놓은 장치를 하나씩 강화하고, 되돌리면 강화만 물러남 */
@@ -60,7 +69,7 @@ ok('관전도 전투로 넘어감',await q.evaluate(()=>__sd.S().ph==='def'));
 if(process.env.SHOT){await q.screenshot({path:'/tmp/w/shots/'+dv+'-watch.jpg',type:'jpeg'});}
 // 나갔다가 이어 하기
 const before=await st();await p.click('#bQuit');await p.click('#ask [data-y="1"]');await p.waitForTimeout(400);ok('첫 화면에 이어서 하기',/이어서/.test(await p.textContent('#bSolo')));
-await p.waitForTimeout(300);await p.reload();await ready(p);await p.evaluate(()=>{SV.pauseDraw=true;setInterval(()=>SV.draw(.05),50);});await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);S=await st();ok('새로고침 뒤 전투 중이던 판 이어짐',S.ph==='def'&&S.t>=before.t-.01&&S.up.peng.v==='b');
+await p.waitForTimeout(300);await p.reload();await ready(p);await p.evaluate(()=>{SV.pauseDraw=true;setInterval(()=>SV.draw(.05),50);});await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);S=await st();ok('새로고침 뒤 전투 중이던 판 이어짐',S.ph==='def'&&S.t>=before.t-.01&&S.T[0].v==='b');
 // 공격까지
 await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<4e4){S.M.forEach(m=>m.hp=Math.min(m.hp,1));S.gate=420;SD.step(S);}SD.take();});await p.waitForTimeout(3600);S=await st();ok('방어 성공 뒤 공격 준비',S.ph==='plan'&&await p.locator('#plan').isVisible());
 const nodeAt=i=>p.evaluate(i=>{const o=__sd.S().off,n=o.N[i],r=SV.proj(n.x,0,n.z);return {x:r.x,y:r.y}},i),pins=async()=>(await st()).off.pin[0];
