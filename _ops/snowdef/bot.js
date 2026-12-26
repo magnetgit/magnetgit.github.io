@@ -48,11 +48,21 @@ const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.
 const CAL=process.argv.includes('--cal'),CL=[];
 function offBot(S){if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];if(near&&near.d<9){const f=L.sort((a,b)=>Math.hypot(a.x-near.b.x,a.z-near.b.z)-Math.hypot(b.x-near.b.x,b.z-near.b.z))[0];const use=(k,x,z)=>SD.act(S,{t:'skill',i:SD.SK.findIndex(q=>q.k===k),x,z});if(L.some(u=>u.hp<u.mh*.6))use('guard',f.x,f.z);use('crack',near.b.x,near.b.z);if(['spire','cata','bolt','bell'].includes(near.b.k))use('sleep',near.b.x,near.b.z);use('rage',f.x,f.z+1.5);}}}}
 function calib(S0){const w=S0.w;for(let i=0;i<6;i++){const S=SD.unpack(SD.pack(S0)),keep=.12+.88*Math.random();S.off.U=S.off.U.filter(()=>Math.random()<keep);if(!S.off.U.length)continue;const p=SD.power(S,S.off.U),f=SD.foePower(S.seed,S.w);SD.act(S,{t:'goOff'});let n=0;while(S.ph==='off'&&n++<30*400){offBot(S);SD.step(S);}SD.take();CL.push([w,p,f,S.ph==='over'?0:1]);}}
+/* --from 판.json,…: --save 로 남긴 판에서 이어 함. --myth n: n 웨이브에 신화 하나를 조합식의 재료와 값을 치르고 세움, --myx 1.6: 신화 피해를 그만큼 키워 봄(신화를 만든 판의 난이도 재기) */
+const FROM=(q=>q&&q.split(','))(AG('--from','')),MYW=+AG('--myth',0);for(const k in SD.UN)if(SD.UN[k].g>=5&&SD.UN[k].s.d)SD.UN[k].s.d*=+AG('--myx',1);let RI=0,MYI=+AG('--mi',0);
+function mythIn(S){const IDS=Object.keys(SD.UN).filter(k=>SD.UN[k].g===5),id=IDS[MYI++%IDS.length],u=SD.UN[id],rx=SD.RX.find(q=>q.r===id),use=[],B=()=>S.T.filter(t=>!SD.TK[t.k].dev&&!use.includes(t));
+  if(!B().some(t=>SD.gOf(t)===4)){MYI--;return 0;}   /* 전설이 아직 없으면 다음 웨이브에 다시 */
+  rx.m.slice().sort((a,b)=>b[1]-a[1]).forEach(([n,g])=>{for(let i=0;i<n;i++){let t=null;for(let h=g;h>=0&&!t;h--)t=(u.big&&h===4&&B().find(q=>q.sp===SD.MID))||B().filter(q=>SD.gOf(q)===h).sort((a,b)=>SD.qOf(a)-SD.qOf(b))[0];if(t)use.push(t);}});
+  if(u.big){const m=B().find(t=>t.sp===SD.MID);if(m)use.push(m);}
+  S.T=S.T.filter(t=>!use.includes(t));S.money=Math.max(0,S.money-(SD.plan(S,id).fee||0));
+  const R=SD.stat(S,u.k,id).R||4,L=(u.big?[SD.SPOT[SD.MID]]:SD.SPOT).filter(q=>!SD.placeNo(S,u.k,u.big?SD.MID:q.i,null,id)),val=q=>{let v=0;for(const l of SD.lanes(S.seed,S.w))for(let s=0;s<SD.RT[l].L;s+=.6){const p=SD.pos(l,s);if(Math.hypot(p.x-q.x,p.z-q.z)<R)v++;}return v;};
+  if(!L.length)throw new Error('신화 자리 없음 '+id);const b=L.map(q=>[val(q),q]).sort((a,b)=>b[0]-a[0])[0][1];
+  S.T.push({id:'t9'+S.w+'000',k:u.k,v:id,sp:u.big?SD.MID:b.i,x:b.x,z:b.z,paid:1,fr:0,cd:.3,f:0,hp:1,mh:1,tr:[],b:0,kp:0});console.log('신화 w'+S.w,id,'재료',use.length);return 1;}
 function run(seed){
-  const S=SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
+  const S=FROM?SD.unpack(JSON.parse(require('fs').readFileSync(FROM[RI++]))):SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
   while(S.ph!=='over'&&S.w<+AG('--upto',30)+1){
     if(S.ph==='place'){
-      const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
+      if(MYW&&S.w>=MYW&&!S._my)S._my=mythIn(S);const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
       (MM[S.w]=MM[S.w]||[]).push(S.money);
       /* 놓은 타워는 남으므로 웨이브마다 하는 일: 장치 고치기 → 자리 옮기기 → 공용 강화·카드 → 새 타워와 합치기.
          --mrg never 합치지 않음 | cap 마릿수가 차면(기본) | asap 둘이 되면 바로. --nosup 공용 강화를 안 함 */
@@ -119,7 +129,7 @@ function run(seed){
   return {w:SD.cleared(S),why:S.why,play:S.play};
 }
 const ONLY=AG('--sk',null);
-for(const w of MIX?['mix']:WPN==='all'?Object.keys(SD.WP):[WPN]){WPK=w;const r=[],why={};for(let i=0;i<N;i++){const q=run(S0+i*37);r.push(q.w);why[q.why]=(why[q.why]||0)+1;if(VERB)console.log('=> ',q);}
+for(const w of MIX?['mix']:WPN==='all'?Object.keys(SD.WP):[WPN]){WPK=w;const r=[],why={};for(let i=0;i<N;i++){const q=run(S0+i*37);r.push(q.w);if(FROM)console.log('이어 한 판',path.basename(FROM[i]),'깬 웨이브',q.w,q.why||'');why[q.why]=(why[q.why]||0)+1;if(VERB)console.log('=> ',q);}
 r.sort((a,b)=>a-b);console.log(w,'수준',LV,'깬 웨이브: 최소',r[0],'가운데',r[r.length>>1],'최대',r[r.length-1],JSON.stringify(why),r.join(' '));}
 
 console.log('연계(판 '+CBT.n+', 웨이브 '+CBT.w+')',Object.keys(SD.CB||{}).map(k=>SD.CB[k].n+' '+((CBT[k]||0)/Math.max(1,CBT.w)).toFixed(1)).join(', '),'(웨이브마다)');
