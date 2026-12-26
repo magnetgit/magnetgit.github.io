@@ -16,7 +16,7 @@ var I={coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2
 function ic(k){return '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+(I[k]||"")+'</svg>';}
 function n(v){return Math.round(v).toLocaleString();}
 function cut(k){return '<img src="'+SV.cut(k)+'" alt="" draggable="false">';}
-function art(k,v){return cut("tw_"+k+(v?"_"+v:""));}
+function art(k,v){return cut(k==="loon"?"vh_balloon":"tw_"+k+(v?"_"+v:""));}
 function nameOf(S,k){var u=S.up[k];return u&&u.v?SD.TK[k][u.v].n:SD.TK[k].n;}
 function pips(l,v){var s='<span class="pips">';for(var i=0;i<(v?5:3);i++)s+=(i===3?'<em></em>':'')+'<i'+(i<l?' class="on"':'')+'></i>';return s+'</span>';}
 /* 특성: 고를 카드가 남은 타워들, 가진 특성 줄 */
@@ -98,7 +98,7 @@ function arms(S){
       (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
 }
 /* 되돌릴 것의 이름 */
-function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="var"?T[h[1]][S.up[h[1]].v].n+" 고르기":h[0]==="trait"?SD.TR[h[1]][h[3]].n+" 고르기":h[0]==="swap"?SD.TR[h[1]][h[3]].n+" 바꾸기":h[0]==="lodge"?"산장 강화":SD.WP[h[1]].n+" 사기";}
+function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="var"?T[h[1]][S.up[h[1]].v].n+" 고르기":h[0]==="trait"?SD.TR[h[1]][h[3]].n+" 고르기":h[0]==="swap"?SD.TR[h[1]][h[3]].n+" 바꾸기":h[0]==="loon"?"열기구 부르기":h[0]==="lodge"?"산장 강화":SD.WP[h[1]].n+" 사기";}
 function undo(S){return S.hist.length?'<button class="gb ub" data-a="undo">'+ic("back")+'<span>되돌리기<small>'+undoN(S)+'</small></span></button>':"";}
 /* 강화 화면 */
 function forge(S,k,arm){
@@ -128,11 +128,12 @@ function plan(S,g,sel){
   var O=S.off,c=[0,0],un=SD.uncovered(O),far,ob;O.U.forEach(function(u){c[u.g]++;});
   far=O.B.filter(function(b){return SD.must(b)&&un.indexOf(b.id)>=0;}).length;ob=O.B.filter(function(b){return !SD.must(b);});var get=ob.filter(function(b){return un.indexOf(b.id)<0;}).length;
   return '<div class="pT"><div class="gs"><button class="g0'+(g===0?" on":"")+'" data-g="0">1조 <b>'+c[0]+'</b></button><button class="g1'+(g===1?" on":"")+'" data-g="1">2조 <b>'+c[1]+'</b></button></div>'+(O.pin[g].length?'<button class="tb" data-a="redo">'+ic("x")+'모두 지우기</button>':"")+'<button class="tb" data-a="forge">'+ic("up")+'강화·무기'+(pend(S).length?'<i class="dot"></i>':"")+'</button></div>'+pins(S,g,sel)+
-    '<div class="us">'+O.U.map(function(u){return '<button class="un g'+u.g+'" data-u="'+u.id+'">'+art(u.k,(S.up[u.k]||{}).v)+'<i>'+(u.g+1)+'</i></button>';}).join("")+'</div>'+
+    '<div class="us">'+(S.w>=SD.LOONW&&SD.loons(S)<SD.LOONM?'<button class="un lo" data-a="loon"'+(S.money<SD.TK.loon.cost?" disabled":"")+' aria-label="비버 열기구 부르기">'+art("loon","")+'<b>+</b><em>'+ic("coin")+SD.TK.loon.cost+'</em></button>':"")+O.U.map(function(u){return '<button class="un g'+u.g+'" data-u="'+u.id+'">'+art(u.k,(S.up[u.k]||{}).v)+'<i>'+(u.g+1)+'</i></button>';}).join("")+'</div>'+
     '<div class="pB"><p'+(far?' class="w"':"")+'>'+(!O.pin[g].length?"지도에서 들를 갈림길이나 건물을 차례로 눌러요. 사이 길은 저절로 이어져요.":far?ic("warn")+"길에서 먼 탑이 "+far+"개 있어요. 길 끝에 닿은 뒤 찾아가느라 시간이 걸려요.":"성채와 탑을 "+SD.OFFT+"초 안에 모두 부수면 이겨요.")+(ob.length?' <b class="og">목표물 '+get+" / "+ob.length+'</b>':"")+'</p><button class="go big" data-a="go">'+ic("flag")+'<span>공격 시작</span></button></div>';
 }
 /* 새로 열린 기술 알림 */
 function skNew(s){return '<div class="iT"><span class="ar sn">'+ic(s.k)+'</span><div><small class="dvN">새 기술이 열렸어요</small><b>'+s.n+'</b></div></div><p>'+s.job+'</p><p class="gdt">'+ic("check")+'공격 중에 단추를 누르고 도울 곳을 눌러요. 온기 '+s.c+', 한 전투에 '+s.u+'번</p>';}
+function loonNew(){var t=SD.TK.loon;return '<div class="iT"><span class="ar">'+art("loon","")+'</span><div><small class="dvN">열기구를 부를 수 있어요</small><b>'+t.n+'</b></div></div><p>'+t.job+'</p><p>'+ic("warn")+t.bad+'</p><p class="gdt">'+ic("check")+'부대 옆의 + 단추로 불러요. 이번 공격에만 함께 가고, 한 번에 '+SD.LOONM+'대까지예요</p>';}
 /* 공격 화면의 온기와 기술 단추(값은 game.js 가 고침) */
 var SKC=["#ffd27a","#8ff6ff","#dfe6ff","#ff9a5c"],SKK=["Q","W","E","R"];
 function skills(S){
@@ -150,5 +151,5 @@ function end(S,best,isNew,mine){
     '<div class="eA">'+(mine?'<button class="go" data-a="again">'+ic("play")+'<span>1웨이브부터 다시</span></button>':"")+'<button class="gb" data-a="leave">나가기</button></div></div>';
 }
 function ask(t,d,y,no,warn){return '<div class="pl aB'+(warn?" wn":"")+'"><h3>'+t+'</h3><div class="aD">'+d+'</div><div class="aA"><button class="gb" data-y="0">'+(no||"아직이요")+'</button><button class="go" data-y="1"><span>'+y+'</span></button></div></div>';}
-window.SU={pend:pend,intro:intro,ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
+window.SU={pend:pend,intro:intro,ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,loonNew:loonNew,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
 })();

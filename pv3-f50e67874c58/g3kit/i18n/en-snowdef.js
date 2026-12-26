@@ -656,5 +656,14 @@ G3I18N.add({
 "바닥을 <b>톡 누르면</b> 주인공이 그리로 가요. 공격은 저절로 해요. 왼쪽 단추로 <b>가진 무기</b>를 언제든 바꿔 들어요. 방어에서는 다치지 않아요.":"<b>Tap</b> the ground to send your hero there. Attacks are automatic. Swap between <b>owned weapons</b> any time with the buttons on the left. Your hero can't be hurt in defense.",
 "바닥을 <b>누르면</b> 주인공이 그리로 가요. 공격은 저절로 해요. 숫자 <b>1~5</b>로 가진 무기를 바꿔 들고, <b>스페이스</b>로 잠시 멈춰요. 방어에서는 다치지 않아요.":"<b>Click</b> the ground to send your hero there. Attacks are automatic. Swap owned weapons with <b>1–5</b> and pause with <b>Space</b>. Your hero can't be hurt in defense.",
 "모은 <b>눈꽃</b>으로 주인공 무기를 사요. 산 무기는 다음 판에도 남고, 무기마다 <b>모자란 타워</b>를 대신하는 곳이 달라요.":"Buy hero weapons with <b>snowflakes</b>. They stay for later runs, and each one covers for a different <b>missing tower</b>.",
-"공격에서는 주인공도 <b>맞고 쓰러질 수 있어요</b>. 쓰러지면 그 공격에서만 빠지고 다음 웨이브에 일어나요. 부대가 모두 쓰러지면 주인공이 서 있어도 져요.":"In attacks your hero <b>can be hit and fall</b>. A fallen hero only misses that attack and gets up next wave. If the whole squad falls you lose, even with the hero standing."
+"공격에서는 주인공도 <b>맞고 쓰러질 수 있어요</b>. 쓰러지면 그 공격에서만 빠지고 다음 웨이브에 일어나요. 부대가 모두 쓰러지면 주인공이 서 있어도 져요.":"In attacks your hero <b>can be hit and fall</b>. A fallen hero only misses that attack and gets up next wave. If the whole squad falls you lose, even with the hero standing.",
+"비버 열기구":"Beaver Balloon",
+"벽과 길을 넘어 곧게 날아가 모인 건물 위에 눈 폭탄을 떨어뜨려요. 비버의 강화가 그대로 이어져요":"Flies straight over walls and paths and drops snow bombs on clustered buildings. Beaver upgrades apply to it too",
+"첨탑, 등대, 번개탑, 돌풍 종과 부엉이에게 맞아요. 나는 적은 못 맞혀요":"Spires, beacons, storm towers, gale bells and owls can hit it. It can't hit flyers",
+"비버 열기구 부르기":"Call a Beaver Balloon",
+"열기구 부르기":"Call balloon",
+"열기구를 부를 수 있어요":"You can call balloons now",
+"부대 옆의 + 단추로 불러요. 이번 공격에만 함께 가고, 한 번에 {0}대까지예요":"Call one with the + button next to your squad. It joins this attack only, up to {0} at a time",
+"<b>10웨이브</b>부터 공격 준비에서 돈을 내고 <b>비버 열기구</b>를 2대까지 불러요. 벽을 넘어 곧게 날며 모인 건물을 폭격하지만, 대공 탑과 부엉이에게 맞아요. 이번 공격에만 함께 가요.":"From <b>wave 10</b> you can pay to call up to two <b>Beaver Balloons</b> while planning an attack. They fly straight over walls and bomb clustered buildings, but anti-air towers and owls can hit them. They join that attack only.",
+"{0}부대 옆의 + 단추로 불러요. 이번 공격에만 함께 가고, 한 번에 {1}대까지예요":"{0}Call one with the + button next to your squad. It joins this attack only, up to {1} at a time"
 });
