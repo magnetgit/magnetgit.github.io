@@ -23,6 +23,7 @@ S.tracks.sdoff=song(132,.24,[40,40,36,38,40,43,36,35],[[64,67,71],[64,67,71],[60
 var D=function(n,f){S.def(n,f);};
 D("sdpick",function(k){k.tone(k.t,"triangle",k.hz(76),0,.09,.08);});
 D("sdput",function(k){k.tone(k.t,"sine",190,80,.14,.32);k.noise(k.t,"lowpass",1400,400,1,.12,.16);k.tone(k.t+.05,"triangle",k.hz(79),0,.16,.05);});
+D("sdtick",function(k){k.tone(k.t,"sine",k.hz(76),0,.12,.05);});
 D("sdsell",function(k){[84,79].forEach(function(m,i){k.tone(k.t+i*.06,"triangle",k.hz(m),0,.14,.06);});});
 D("sdno",function(k){k.tone(k.t,"triangle",200,150,.16,.12);});
 D("sdhorn",function(k){[[50,0],[57,.18],[62,.36]].forEach(function(n){k.tone(k.t+n[1],"sawtooth",k.hz(n[0]),0,.5,.05,.04);k.tone(k.t+n[1],"triangle",k.hz(n[0]),0,.55,.14,.04);});});

@@ -15,7 +15,7 @@ module.exports=async(p,K,shot)=>{
  const box=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height];},q);
  const circ=(c,r)=>({r:[(c[0]-r)/W,(c[1]-r)/H,2*r/W,2*r/H],round:r,pad:0});
  const act=a=>p.evaluate(a=>{__sd.act(a);__sd.paint();},a);
- await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=6;S.money=1500;S.sh=75;S.own=['ball','sling'];__sd.begin(S);});
+ await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=5;S.wt=30;S.money=1500;S.sh=75;S.own=['ball','sling'];__sd.begin(S);});
  for(const [k,sp] of [['peng',6],['squ',4],['deer',9],['wal',24],['log',25]])await act({t:'place',k,sp});
  for(let i=0;i<40;i++){await run(2,.05);await p.waitForTimeout(500);if(i>2&&await p.evaluate(()=>!G3LOAD.busy()))break;}await p.waitForTimeout(900);
  await run(8,.15);
@@ -23,7 +23,7 @@ module.exports=async(p,K,shot)=>{
  await p.evaluate(()=>{__sd.ui.card='beav';__sd.ui.hov=14;__sd.paint();});await run(4,.1);await p.waitForTimeout(500);if(m)await p.evaluate(()=>{const c=document.querySelector('.tc[data-k=beav]');c.scrollIntoView({inline:'center'});});
  await still();const s1=await spot(14),c1=await box('.tc[data-k=beav]'),cc=[c1[0]+c1[2]/2,c1[1]+30];
  await shot(1,Object.assign({dim:.5,holes:[{el:'.tc[data-k=beav]',pad:4},circ(s1,m?26:40),{el:'#tray .go',pad:4}],arrows:[{pts:[cc,[(cc[0]+s1[0])/2-(m?30:60),(cc[1]+s1[1])/2],[s1[0],s1[1]+(m?18:26)]]}],
-  labels:[[W/2,H*(m?.4:.3),m?'타워를 누르고 빛나는 자리를 눌러요\n끌어다 놓아도 돼요':'타워를 끌어다 빛나는 자리에 놓아요\n누르고 자리를 골라도 돼요','c'],...(m?[]:[[1130,H-150,'다 세우면 배치 완료','b']])]},m?{touch:[s1]}:{}));
+  labels:[[W/2,H*(m?.4:.3),m?'타워를 누르고 빛나는 자리를 눌러요\n끌어다 놓아도 돼요':'타워를 끌어다 빛나는 자리에 놓아요\n누르고 자리를 골라도 돼요','c'],...(m?[]:[[1080,H-150,'시간이 다 되면 저절로 시작해요','b']])]},m?{touch:[s1]}:{}));
  // 2) 적 정보
  await p.evaluate(()=>{__sd.ui.card=__sd.ui.hov=null;__sd.ui.iopen=true;__sd.ui.open='ram';__sd.paint();});await p.waitForTimeout(400);await still();
  const b2=await box('#intel');
