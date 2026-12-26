@@ -38,10 +38,11 @@ function skirt(doc){const N=doc.getRoot().listNodes().filter(q=>q.getMesh()&&q.g
 async function prev(n){const ok=k=>L.models[k]&&!L.models[k].tmp&&fs.existsSync(out+'/3d/'+k+'.glb'),a=/^hr_[a-z0-9]+_/.exec(n);
   const k=ok(n)?n:a&&Object.keys(L.models).find(k=>k.startsWith(a[0])&&!/_(lo|xs)$/.test(k)&&ok(k));   /* 처음 오는 무기는 같은 동물의 다른 무기 모델과 같은 키로 */
   return k?{...fit(await io.read(out+'/3d/'+k+'.glb')),k,s:L.models[k].scale||1}:null;}
+const TALL={rabbit:1.8};   /* 견줄 모델이 없는 주인공의 키(귀 포함, 미터). 총괄이 정한 값, 화면에서 어색하면 바꿔도 됨 */
 function bodyFit(n,doc,J,own,W,was){const f=fit(doc),old=L.models[n]||{},r=x=>+x.toFixed(3),o=[];
   if(/_lo$/.test(n)){const b=L.models[n.slice(0,-3)];if(b)for(const k of ['speed','scale','h'])if(b[k]!=null)J[k]=b[k];return b?'본 모델의 값을 씀':'';}
-  const h0=was&&was.body*was.s;let s=J.scale??(was?was.s:old.scale)??1;if(was&&was.k!==n)o.push('견준 모델 '+was.k);if(!was&&/^hr_/.test(n)&&J.scale==null)W.push('같은 동물이 없어 키를 못 맞춤(키를 물어볼 것)');
-  if(h0&&J.scale==null&&Math.abs(f.body*s/h0-1)>.02){s=h0/f.body;o.push('배율 '+was.s+' → '+r(s)+'(전과 같은 키)');}
+  const h0=was?was.body*was.s:TALL[(/^hr_([a-z0-9]+)_/.exec(n)||[])[1]];let s=J.scale??(was?was.s:old.scale)??1;if(was&&was.k!==n)o.push('견준 모델 '+was.k);if(!h0&&/^hr_/.test(n)&&J.scale==null)W.push('같은 동물이 없어 키를 못 맞춤(키를 물어볼 것)');
+  if(h0&&J.scale==null&&Math.abs(f.body*s/h0-1)>.02){s=h0/f.body;o.push('배율 '+(was?was.s:1)+' → '+r(s)+(was?'(전과 같은 키)':'(정한 키)'));}
   if(s!==1||J.scale!=null)J.scale=r(s);const H=f.body*s;o.push('키 '+H.toFixed(2)+(h0?' (전 '+h0.toFixed(2)+')':''),'다리 '+(f.leg?(f.leg/f.body*100).toFixed(0)+'%'+(was&&was.leg?' (전 '+(was.leg/was.body*100).toFixed(0)+'%)':''):'?'));
   if(h0&&Math.abs(H/h0-1)>.06)W.push('키가 전과 '+((H/h0-1)*100).toFixed(0)+'% 다름');if(f.low*s<-.05)W.push('발이 땅 밑 '+(-f.low*s*100).toFixed(0)+'cm');
   const hh=J.h??(own?null:old.h);if(hh!=null&&!/owl|imp/.test(n)&&Math.abs(hh/H-1)>.06){o.push('h '+hh+' → '+r(H));J.h=r(H);}
