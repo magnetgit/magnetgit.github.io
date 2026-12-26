@@ -19,7 +19,7 @@ function load(prog){
   prog=prog||function(){};
   ready=Promise.all([import("three").then(function(m){if(window.G3LOAD)G3LOAD.three(m);return m;}),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js"),import("three/addons/libs/meshopt_decoder.module.js"),
     fetch(B+"3d/list.json"+AV).then(function(r){return r.json();}).catch(function(){return LIST;})]).then(function(a){
-    T=a[0];NAT=window.SDNAT&&SDNAT(T,{low:MOB});var LM=new T.LoadingManager();if(MOB)LM.setURLModifier(function(u){return u.replace(/\/t\/h-(\w+)\.webp/,"/t/h-$1_m.webp");});GLTF=new a[1].GLTFLoader(LM);SKU=a[2];GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
+    T=a[0];NAT=window.SDNAT&&SDNAT(T,{low:MOB});var LM=new T.LoadingManager();if(MOB)LM.setURLModifier(function(u){return u.replace(/\/t\/h-(\w+)\.webp/,"/t/h-$1_m.webp");});GLTF=new a[1].GLTFLoader(LM);SKU=skelKeep(a[2]);GLTF.setMeshoptDecoder(a[3].MeshoptDecoder);if(!NOA)LIST=a[4];
     tmp=new T.Vector3();tmp2=new T.Vector3();tmpQ=new T.Quaternion();
     prog(.3);init();prog(.5);
     /* 첫 화면에서 바로 보이는 것만 먼저 */
@@ -146,8 +146,12 @@ var WOOL="smoothstep(.2,.38,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.
 var TXS={},TXK=["map","normalMap","roughnessMap","metalnessMap","aoMap","emissiveMap"];
 function share(t){TXK.forEach(function(k){var x=t[k],n=x&&x.name;if(!n||!/^t\/[ht]-/.test(n))return;var K=n+x.colorSpace+x.channel+x.wrapS+x.wrapT+x.repeat.x+x.repeat.y+x.offset.x+x.offset.y,o=TXS[K];
   if(!o)TXS[K]=x;else if(o!==x){t[k]=o;}});}
+/* 캐릭터를 만들 때마다 뼈 그림이 한 장씩 그래픽 메모리에 올라감: 화면에서 빠진 것은 바로 내림(다시 붙으면 three 가 저절로 다시 만듦) */
+var SKL=[];
+function skelKeep(u){return {clone:function(g){var o=u.clone(g),L=[];o.traverse(function(q){if(q.isSkinnedMesh&&L.indexOf(q.skeleton)<0)L.push(q.skeleton);});if(L.length)SKL.push({o:o,s:L});return o;}};}
+function skelSweep(){var n=0;SKL=SKL.filter(function(e){var p=e.o;while(p&&p!==sc)p=p.parent;if(p){e.w=0;return true;}e.s.forEach(function(k){if(k.boneTexture){k.dispose();n++;}});return (e.w=(e.w||0)+1)<20;});return n;}
 /* 화면에 없는 캐릭터의 큰 그림을 그래픽 메모리에서 내림(다시 나오면 three 가 저절로 올림). 화면이 바뀔 때 한 번 */
-function sweep(){if(!ren)return;var U=new Set(),each=function(r,f){r.traverse(function(q){if(q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){TXK.forEach(function(k){if(t[k])f(t[k]);});});});},n=0;each(sc,function(x){U.add(x);});
+function sweep(){if(!ren)return;skelSweep();var U=new Set(),each=function(r,f){r.traverse(function(q){if(q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){TXK.forEach(function(k){if(t[k])f(t[k]);});});});},n=0;each(sc,function(x){U.add(x);});
   for(var k in MD)if(/^(tw|hr)_/.test(k)&&MD[k].g)each(MD[k].g,function(x){var i=x.image;if(!U.has(x)&&i&&i.width>=512){U.add(x);x.dispose();n++;}});return n;}
 /* 고글 렌즈(lens)와 맑은 얼음(crystal): 굴절 없이 반투명 + 비침. 불투명한 것을 다 그린 뒤 그리므로 뒤의 털과 눈이 남고, 깊이를 써서 앞뒤가 섞이지 않음.
    비스듬할수록 진하고 많이 비침. 햇빛 반짝임은 줄여 번쩍이지 않게 */
@@ -229,7 +233,7 @@ Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)thi
 Actor.prototype.stand=function(n,wait){this.clear();this.b=wait?blank():standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
-  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
+  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if(q.name==="pouch"&&!s.sk.sock_muzzle)s.sk.sock_muzzle=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
   if(this.n==="vh_balloon")ride(this);if(OPR[(m.n||"").replace("_lo","")])board(this,OPR[m.n.replace("_lo","")]);
   var w=this.base||"idle";this.base="";this.loop(w);
 };
@@ -302,6 +306,8 @@ Actor.prototype.once=function(c,w,pri){
   var aft=!slow&&sp>1&&/^tw_alp/.test(this.n);   /* 알파카는 꽂고 외치는 순간까지만 빠르게 당기고, 외치는 모습은 제 빠르기로 */   /* 모델의 때가 규칙보다 이르면 첫 발까지만 천천히, 그 뒤는 제 빠르기 */
   if(this.go(cd,sp,false,.1,at)){if(slow||aft)this.ss={a:this.cur,t:ht};this.one=(aft?w+d-ht:slow?d+slow:(d-at)/sp)-.12;this.pri=pri||0;this.oc=c;}
 };
+/* 긴 동작의 한 토막만: t0 부터 t1 까지 제 빠르기로 */
+Actor.prototype.seg=function(c,t0,t1){if(!this.mx||this.down||!this.m.clips[c]||(this.pri||0)>2&&this.one>0)return;this.ss=null;if(this.go(c,1,false,.18,t0)){this.one=t1-t0-.1;this.pri=2;this.oc=c;}};
 Actor.prototype.fell=function(){this.down=true;this.fall=0;if(this.mx&&this.m.clips.down)this.go("down",1,false,.08);};
 Actor.prototype.rise=function(){this.down=false;this.fall=0;this.one=0;if(this.mx){this.base="";this.loop("idle");if(this.m.clips.up)this.once("up",null,3);}};
 /* 맞은 쪽으로 몸이 밀렸다가 돌아옴. dx·dz: 밀리는 방향(세계), p: 세기 */
@@ -810,7 +816,7 @@ function shotUpd(dt){bmN=0;Eq=Eq||new T.Quaternion();Zv=Zv||new T.Vector3(0,0,1)
   if(!Mx){Mx=new T.Matrix4();Pv=new T.Vector3();Qv=new T.Quaternion();Sv=new T.Vector3(1,1,1);Up=new T.Vector3(0,0,1);}
   var k;for(k in SH)SH[k].n=0;
   for(var i=shots.length-1;i>=0;i--){var s=shots[i];
-    if(s.w>0){s.w-=dt;if(s.w>0){if(fxOn())FS.pre(s,dt);continue;}var a=!s.hop&&who(s.id);if(s.hop){var hf=s.hop.f&&who(s.hop.f);s.x0=hf?hf.o.position.x:s.hop.x;s.z0=hf?hf.o.position.z:s.hop.z;s.y0=hf?mid(hf):.6;}else if(a){a.sock(s.h2?"sock_muzzle2":s.cap&&a.sk&&a.sk["w_cap"+s.cap]?"w_cap"+s.cap:"sock_muzzle",tmp,.62,.55);s.x0=tmp.x;s.y0=tmp.y;s.z0=tmp.z;}else{s.x0=s.x;s.y0=3;s.z0=s.z;}s.t=0;if(s.hop)ring(s.x0,s.z0,.15,.8,.3,"#ffffff",.6);else muzzle(s);if(s.snd)V.onsfx&&V.onsfx(s.snd);}
+    if(s.w>0){s.w-=dt;if(s.w>0){if(fxOn())FS.pre(s,dt);continue;}var a=!s.hop&&who(s.id);if(s.hop){var hf=s.hop.f&&who(s.hop.f);s.x0=hf?hf.o.position.x:s.hop.x;s.z0=hf?hf.o.position.z:s.hop.z;s.y0=hf?mid(hf):.6;var hb=s.hop.sk&&who(s.hop.by);if(hb){var hs=hb.b&&hb.b.getObjectByName(s.hop.sk);if(hs){hs.getWorldPosition(tmp);s.x0=tmp.x;s.y0=tmp.y;s.z0=tmp.z;}else s.y0=2.4;s.hop.s=1;}}else if(a){a.sock(s.h2?"sock_muzzle2":s.cap&&a.sk&&a.sk["w_cap"+s.cap]?"w_cap"+s.cap:"sock_muzzle",tmp,.62,.55);s.x0=tmp.x;s.y0=tmp.y;s.z0=tmp.z;}else{s.x0=s.x;s.y0=3;s.z0=s.z;}s.t=0;if(s.hop&&!s.hop.s)ring(s.x0,s.z0,.15,.8,.3,"#ffffff",.6);else muzzle(s);if(s.snd)V.onsfx&&V.onsfx(s.snd);}
     if(s.kd==="cocoa"&&s.px==null)s.t=.001;else s.t+=dt;var to=s.to&&who(s.to);if(to)aim(s,to);
     var f=Math.min(1,s.t/s.fl),hb=s.hi&&who(s.hi),y1=hb?(s.y=mid(hb)):s.arc?s.hi&&s.y||(s.kd==="fw"?1.6:.15):s.y||.8,x=s.x0+(s.x-s.x0)*f,z=s.z0+(s.z-s.z0)*f,up=s.kd==="cocoa"?Math.sin(f*Math.PI)*(.55+Math.hypot(s.x-s.x0,s.z-s.z0)*.12):s.arc?Math.sin(f*Math.PI)*(2+Math.hypot(s.x-s.x0,s.z-s.z0)*.16)*(s.k==="beava"?1.9:1)*(s.arc<1?s.arc:1):0,y=s.tg?Math.max(.45,s.y0+(y1-s.y0)*f/(s.fh||1)):s.y0+(y1-s.y0)*f+up;
     if(s.px==null){Up.set(s.x-s.x0,(s.arc?(s.k==="beava"?2:1.4)*Math.hypot(s.x-s.x0,s.z-s.z0):y1-s.y0),s.z-s.z0).normalize();Qv.setFromUnitVectors(tmp2.set(0,0,1),Up);}   /* 첫 장면부터 날아갈 쪽을 봄 */
@@ -822,7 +828,7 @@ function shotUpd(dt){bmN=0;Eq=Eq||new T.Quaternion();Zv=Zv||new T.Vector3(0,0,1)
       else if(s.kd==="cocoa")puff(x,y,z,0,.1,0,.26,.2,.4,"#ff8a3c",.7);
       if(s.kd==="hook"||s.kd==="net"&&s.k!=="skynet")s.rope=1;}
     if(s.kd==="hook")s.rope=1;var hk=0;if(s.rope){var o=who(s.id);if(o){if(s.kd==="hook")hk=hookAt(o,x,y,z,Qv);tmp2.set(0,0,-hk).applyQuaternion(Qv);o.sock("line",tmp,.62,.55);(o.sk&&o.sk.ch?ironChain:rope)(tmp.x,tmp.y,tmp.z,x+tmp2.x,y+tmp2.y,z+tmp2.z,.12,1);}}
-    s.px=x;s.py=y;s.pz=z;if(s.kd==="cocoa")soup(s);else if(s.kd!=="net"&&!hk&&!flyBall(s,x,y,z))put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap||s.k==="clus"?.5:s.k==="h_sling"?.45*Math.min(1,.5+s.t*5):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
+    s.px=x;s.py=y;s.pz=z;if(s.kd==="cocoa")soup(s);else if(s.kd!=="net"&&!hk&&!flyBall(s,x,y,z))put(s.kd,x,y,z,Qv,(SZ[s.kd]||1)*(s.cap||s.k==="clus"?.5:s.hop&&s.hop.s?.55:s.k==="h_sling"?.45*Math.min(1,.5+s.t*5):s.k==="h_ball"?.75:s.kd==="shell"&&!s.foe?.4+.6*Math.min(1,f/.45):1));   /* 큰 눈덩이는 포구 크기로 나와 날아가며 커짐: 쏜 이의 얼굴을 덮지 않게 */
     if(f>=(s.fh||1)&&!s.st){s.st=1;strike(s);}
     if(f>=1)shots.splice(i,1);}
   for(k=bmN;k<BM.length;k++)BM[k].visible=false;if(ST_){ST_.upd(dt,S&&(S.ph==="off"?S.off&&S.off.U:S.T),TIME,S&&S.Z);sitUpd();}touchUpd(dt);lineUpd();
@@ -844,7 +850,7 @@ function unwreck(){WR.forEach(function(a){a.dead=1;DYN.remove(a.o);});WR=[];}
 function clearAll(){if(ST_)ST_.clear();for(var bk_ in BAGS)DYN.remove(BAGS[bk_].o);BAGS={};for(bk_ in BALLS)DYN.remove(BALLS[bk_].i);BALLS={};for(bk_ in MEN)DYN.remove(MEN[bk_].o);MEN={};for(bk_ in WAVES)dropWave(bk_);SC=null;C.pitch=C.tp=PIT;[MA,TA,UA,GA].forEach(function(m){for(var k in m)drop(m,k);});corpse.forEach(function(c){DYN.remove(c.a.o);});corpse=[];unwreck();shots=[];pk=[];ribs=[];beams={};GF=[];NL=[];TH=[];STK=[];WV=[];ECH=[];Q.length=0;if(FX)FX.clear();}
 /* 바닥 그늘(그림자를 안 쓰는 기기와 오린 그림) */
 var PUD=new WeakSet();   /* 코코아 웅덩이를 이미 그린 자리 */
-var blobM=null;function blob(r){blobM=blobM||new T.MeshBasicMaterial({map:softTex(),color:"#2c3468",transparent:true,opacity:.72,depthWrite:false});var m=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),blobM);m.scale.setScalar(r);m.position.y=.05;m.renderOrder=2;return m;}
+var blobM=null,blobG=null;function blob(r){blobG=blobG||new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);blobM=blobM||new T.MeshBasicMaterial({map:softTex(),color:"#2c3468",transparent:true,opacity:.72,depthWrite:false});var m=new T.Mesh(blobG,blobM);m.scale.setScalar(r);m.position.y=.05;m.renderOrder=2;return m;}
 function mk(n,x,z,many){var a=new Actor(n);if(many){a.many=1;}a.o.position.set(x,0,z);a.sc=bigOf(n);a.o.scale.setScalar(a.sc);a.bl=blob(Math.max(.95,a.h*.72));a.o.add(a.bl);DYN.add(a.o);a.sx=x;a.sz=z;return a;}
 /* 장치는 하나씩 강화. 그물 덫의 임시 모델은 몹을 묶은 동안 기둥이 모인 모습으로 바뀜 */
 function tnameT(q){if(!SD.TK[q.k].dev)return tname(q.k,q.v);var n="tw_"+q.k+(q.u?"_up":"");if(q.k==="net"&&TA[q.id]&&TA[q.id].hd>TIME&&!LIST.models[n])n+="_on";return n;}
@@ -942,6 +948,7 @@ function sync(dt){
   var i,k,seen,a,m;if(!S)return;swn=0;if(SC){sceneSync(dt);return;}
   var off=S.ph==="plan"||S.ph==="off"||S.ph==="over"&&S.why==="off";
   if(DEF.visible===off){DEF.visible=!off;OFF.visible=off;clearAll();}
+  if(TIME-(V.skT||0)>4||TIME<(V.skT||0)){V.skT=TIME;skelSweep();}
   if(LASTPH!==S.ph){if(S.ph==="place"){for(k in MA)drop(MA,k);corpse.forEach(function(c){DYN.remove(c.a.o);});corpse=[];unwreck();GF=[];gateReset();}LASTPH=S.ph;}
   if(!off&&landTo(SD.landNo(S.w)))gateReset();mistUpd(dt);
   if(off)buildOff(S);else for(i=1;i<3;i++)if(shutG[i])shutG[i].visible=SD.rnOf(S.w)<=i;
@@ -1438,7 +1445,7 @@ var beams={},Q=[],healT=-9;
 function events(ev){
   ev.forEach(function(e){var a=e.id&&who(e.id),b;if(e.k==="alp"&&e.e==="atk"||e.e==="pulse"&&e.cheer)e.w=.5;   /* 알파카의 응원은 때리는 것이 없어, 깃대를 들었다 꽂는 모습이 다 보이게 보이는 때만 늦춤(규칙은 그대로) */
     switch(e.e){
-      case "atk":if(!a)break;if(a.m&&a.m.L.dive){a.fT=TIME;a.lt=e.to;if(a.uv==="falA"||a.k_==="falA")a.once("attack",.62,2);break;}if(e.k==="loon"){a.once("attack",e.w,1);if(a.rd)a.rd.once("drop",null,1);break;}if(fxOn())FS.atk(e,a);if(e.k==="wal"&&e.v!=="b"&&e.to&&!/^tw_tig/.test(a.n)){var wh=a.m&&a.m.L.hit&&a.m.L.hit.attack,w2=wh&&wh.length>1?(wh[1]-wh[0])/clamp(wh[0]/Math.max(.05,e.w),1,2.5):0;[0].concat(w2?[w2]:[]).forEach(function(wd){Q.push([e.w+wd,function(){var m=who(e.to);if(!m||!who(e.id))return;var x=m.o.position.x,y=mid(m),z=m.o.position.z;m.kick&&m.kick(x-a.o.position.x,z-a.o.position.z,.6);hold(m,.09);hold(a,.09);gust(x,z,4,3.2);if(fxOn()){FS.maul(a,m,e.v);return;}ring(x,z,.2,1.5,.4,"#ffffff",.8);burst(x,y,z,10,e.v==="a"?"#bfe6ff":"#ffe2b0",2.8,.28,.5,-5,.9);}]);});}   /* 망치: 맞는 순간 몸이 밀리고 눈이 튐 */
+      case "atk":if(!a||a.n==="tw_crnb"&&a.mx)break;if(a.m&&a.m.L.dive){a.fT=TIME;a.lt=e.to;if(a.uv==="falA"||a.k_==="falA")a.once("attack",.62,2);break;}if(e.k==="loon"){a.once("attack",e.w,1);if(a.rd)a.rd.once("drop",null,1);break;}if(fxOn())FS.atk(e,a);if(e.k==="wal"&&e.v!=="b"&&e.to&&!/^tw_tig/.test(a.n)){var wh=a.m&&a.m.L.hit&&a.m.L.hit.attack,w2=wh&&wh.length>1?(wh[1]-wh[0])/clamp(wh[0]/Math.max(.05,e.w),1,2.5):0;[0].concat(w2?[w2]:[]).forEach(function(wd){Q.push([e.w+wd,function(){var m=who(e.to);if(!m||!who(e.id))return;var x=m.o.position.x,y=mid(m),z=m.o.position.z;m.kick&&m.kick(x-a.o.position.x,z-a.o.position.z,.6);hold(m,.09);hold(a,.09);gust(x,z,4,3.2);if(fxOn()){FS.maul(a,m,e.v);return;}ring(x,z,.2,1.5,.4,"#ffffff",.8);burst(x,y,z,10,e.v==="a"?"#bfe6ff":"#ffe2b0",2.8,.28,.5,-5,.9);}]);});}   /* 망치: 맞는 순간 몸이 밀리고 눈이 튐 */
         a.fT=TIME;a.wT=e.w;a.lt=e.to;if(a.tk==="squ"||e.k==="squ"){var iv=TIME-(a.lT||0);a.lT=TIME;a.rap=a.m&&a.m.shot?clamp(a.m.shot/Math.max(.08,iv),.2,2.5):clamp(.5/Math.max(.1,iv),1,2.5);if(a.m&&a.m.clips.fire){a.wob=1;a.sy=e.w;break;}}
         if(TIME-(a.oT||-9)>.18){a.oT=TIME;if(!onHit(a,e.w))a.once(e.k==="alp"||e.k==="racc"?(a.m&&a.m.clips.cast?"cast":"attack"):"attack",e.w,2);}break;
       case "matk":if(a&&!(a.rt>0)){var ak=a.mx&&a.m.clips.attack2&&Math.random()<.4?"attack2":"attack";a.once(ak,e.w,2);V.onmatk&&V.onmatk(a.n,ak);if(fxOn()){var mq=mobOf(e.id);if(mq&&mq.k==="spirit"&&healT===TIME)FS.cast(a);else FS.matk(a,e.w,mq&&mq.g,a.chF);a.chF=0;}}break;
@@ -1472,7 +1479,7 @@ function events(ev){
       case "skl":if(a){a.skT=1;a.one=0;a.once(a.m&&a.m.clips.roar?"roar":"cheer",null,3);ring(a.o.position.x,a.o.position.z,2.6,.5,.9,"#ffc65a",.7);}break;
       case "echo":if(a){a.sq=1;puff(a.o.position.x,a.h*.7,a.o.position.z,0,.6,0,.7,.7,.4,"#ffd27a",.5);}break;
       case "leap":if(ST_&&a&&!(e.y==="fling"&&a.n==="tw_falc"))ST_.leap(e,a);break;
-      case "hop":if(shots.length<90)shots.push({id:"",to:e.to,k:e.k==="wal"?"walb":e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w||0),fl:Math.max(.08,e.fl),arc:e.arc,hop:{x:e.x0,z:e.z0,f:e.from}});break;
+      case "hop":if(shots.length<90)shots.push({id:"",to:e.to,k:e.k==="wal"?"walb":e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w||0),fl:Math.max(.08,e.fl),arc:e.arc,hop:{x:e.x0,z:e.z0,f:e.from,by:e.by,sk:e.sk}});break;
       case "tr":trait(e,a);break;
       case "combo":comboFx(e,a);break;
       case "beam":beams[e.id]={to:e.to,t:.45};if(a){a.fT=TIME;if(a.m&&a.m.clips.fire)a.rap=1;}break;   /* 붓는 동안은 fire 동작을 되풀이 */
