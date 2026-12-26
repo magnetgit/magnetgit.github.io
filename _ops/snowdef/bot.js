@@ -6,6 +6,7 @@ const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+pro
 function swap(S){if(!MIX)return;const L=(S.ph==='def'?S.M:S.off.G.concat(S.off.B)).filter(m=>m.hp>0);let k='ball';if(S.ph==='def'){const fl=L.filter(m=>m.fly&&!(m.gr>0)).length,A=L.filter(m=>!m.fly);let c=0;A.forEach(a=>{const n=A.filter(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.2).length;if(n>c)c=n;});if(fl&&fl*3>=A.length)k='sling';else if(c>=4)k='glaive';else if(c>=3)k='blaster';}SD.act(S,{t:'wp',k});}
 const LOON=+AG('--loon',2);   /* --loon n: 열기구를 n 대까지 부름(0: 안 부름) */
 const TRT=AG('--tr','').split(',').filter(Boolean);
+AG('--gr','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GR[k]=+v;});AG('--mg','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.MGD[k]=+v;});   /* 세기 바꿔 보기 */
 let WPK='ball';const SKN={},OFFS=[];
 AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
@@ -20,7 +21,7 @@ function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.
 /* 주인공 옮기기: 0.4초마다 때릴 수 있는 몹 가운데 가장 앞선 것을 골라, 사거리의 70% 안으로 들어감(사람이 길을 눌러 옮기는 만큼만) */
 function walk(S){swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
-const CBT={n:0,w:0};
+const CBT={n:0,w:0},MM={},TW={};
 /* 공격 때 2초 넘게 아무도 때리지 않는 시간을 모은 것(웨이브별 평균 초), 막판까지 간 횟수와 이긴 횟수 */
 const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.hp),0):0;
 function run(seed){
@@ -28,21 +29,31 @@ function run(seed){
   while(S.ph!=='over'&&S.w<31){
     if(S.ph==='place'){
       const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
-      const card=()=>{if(!SD.cards)return;for(const k in w){const c=SD.cards(S,k);if(c)SD.act(S,{t:'trait',k,c:TRT&&c.c.find(q=>TRT.includes(q))||c.c[Math.floor(Math.random()*c.c.length)]});}if(LV>0&&S.w>4&&S.ldg<3&&S.money>SD.LDG[S.ldg]+need*110)SD.act(S,{t:'lodge'});};
-      const buyUp=()=>{const ks=Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0,4);for(const k of ks){const u=SD.up(S,k);if((u.l<3||SD.cards&&u.v&&u.l<5)&&S.money>SD.UPC[u.l]+need*120)SD.act(S,{t:'up',k});else if(u.l===3&&!u.v&&S.money>SD.VARC+need*120)SD.act(S,{t:'var',k,v:Math.random()<.5?'a':'b'});}};
-      if(LV>0)for(let i=0;i<6;i++){buyUp();card();}
-      const AL=+AG('--alp',-1);if(AL>=0)delete w.alp;   /* --alp n: 응원 타워를 n 마리까지, 공격 타워가 가장 많이 드는 자리에 */
-      const cheer=()=>{if(!(AL>0)||SD.isOpen&&!SD.isOpen(S,'alp'))return;for(let i=0;i<AL;i++){const R=SD.stat(S,'alp').R,T=S.T.filter(t=>t.k!=='alp'&&!SD.TK[t.k].road);let b=3,bs=-1;SD.SPOT.forEach(q=>{if(q.road||S.T.some(t=>t.sp===q.i))return;const v=T.filter(t=>Math.hypot(t.x-q.x,t.z-q.z)<=R&&!S.T.some(o=>o.k==='alp'&&Math.hypot(o.x-t.x,o.z-t.z)<=R)).length;if(v>b){b=v;bs=q.i;}});if(bs<0)return;if(S.money<150&&S.T.length>4)SD.act(S,{t:'sell',id:S.T[S.T.length-1].id});if(S.money<150&&S.T.length>4)SD.act(S,{t:'sell',id:S.T[S.T.length-1].id});SD.act(S,{t:'place',k:'alp',sp:bs});}
-        const u=SD.up(S,'alp');while(u.l<3&&S.money>400&&SD.act(S,{t:'up',k:'alp'}));if(u.l===3&&!u.v&&S.money>500)SD.act(S,{t:'var',k:'alp',v:'a'});};
-      if(SOLO){if(!S.T.length){let b=0,bs=0;SD.SPOT.forEach(s=>{if(s.road)return;const v=score(s,W,3,1);if(v>b){b=v;bs=s.i;}});SD.act(S,{t:'place',k:'squ',sp:bs});}}
-      else while(guard++<30){let bk=null,bv=0;for(const k in w){if(SD.TK[k].cost>S.money||SD.capOf&&SD.cnt(S,k)>=SD.capOf(S,k))continue;const v=w[k]/(1+(have[k]||0)*1.4)*(LV===0?Math.random():1);if(v>bv){bv=v;bk=k;}}if(!bk)break;
-        const R=SD.stat(S,bk).R;let bs=-1,b=-1;SD.SPOT.forEach(s=>{if(!!s.road!==!!SD.TK[bk].road||S.T.some(t=>t.sp===s.i))return;const v=score(s,W,Math.max(R,3),SD.stat(S,bk).air||bk==='ott')*(LV===0?.3+Math.random():1);if(v>b){b=v;bs=s.i;}});
-        if(bs<0){w[bk]=0;continue;}if(!SD.act(S,{t:'place',k:bk,sp:bs})){w[bk]=0;continue;}have[bk]=(have[bk]||0)+1;if(LV>0&&S.T.length>=need&&S.money<400&&S.w<6)break;}
-      cheer();
-      /* 수준 2: 열린 장치를 돌아가며 2~4개 놓고, 남는 돈으로 강화. 부엉이가 오면 요격 터렛부터 */
-      if(LV===2&&S.w>3){const D=SD.DL.filter(k=>k!=='aa'&&SD.isOpen(S,k)),nD=S.w>9?4:2,L=[];for(let i=0;i<nD;i++)L.push(D[(S.w+i)%D.length]);if(W.sum.some(x=>SD.MK[x.k].fly))L[0]='aa';
-        for(const k of L){let b=0,bs=-1;SD.SPOT.forEach(s=>{if(!s.road||S.T.some(t=>t.sp===s.i))return;const v=score(s,W,4,k==='aa');if(v>b){b=v;bs=s.i;}});if(bs>=0){while(S.money<SD.TK[k].cost&&S.T.length>4)SD.act(S,{t:'sell',id:S.T.filter(t=>!SD.TK[t.k].dev).pop().id});SD.act(S,{t:'place',k,sp:bs});}}
-        S.T.forEach(t=>SD.TK[t.k].dev&&SD.act(S,{t:'dup',id:t.id}));}
+      (MM[S.w]=MM[S.w]||[]).push(S.money);
+      /* 놓은 타워는 남으므로 해마다 하는 일: 장치 고치기 → 자리 옮기기 → 강화·카드 → 새 타워와 합치기.
+         --mrg never 합치지 않음 | cap 한도가 차면(기본) | asap 둘이 되면 바로 */
+      const DRW=!process.argv.includes('--nodraw'),MRG=AG('--mrg','cap'),AL=+AG('--alp',-1);if(AL>=0)delete w.alp;
+      S.T.forEach(t=>{have[t.k]=(have[t.k]||0)+(t.v?1.6:1);if(SD.fixCost(t)>0&&S.money>SD.fixCost(t)+60)SD.act(S,{t:'fix',id:t.id});});
+      const spot=(k,not)=>{const R=SD.stat(S,k).R,ar=SD.stat(S,k).air||k==='ott';let bs=-1,b=-1,cur=0;SD.SPOT.forEach(s=>{if(!!s.road!==!!SD.TK[k].road)return;const o=S.T.find(t=>t.sp===s.i);if(o&&o.id!==not)return;const v=score(s,W,Math.max(R,3),ar)*(LV===0?.3+Math.random():1);if(o)cur=v;if(v>b){b=v;bs=s.i;}});return {sp:bs,v:b,cur};};
+      if(LV>0)S.T.slice().forEach(t=>{if(SD.TK[t.k].dev||t.k==='alp')return;const q=spot(t.k,t.id);if(q.sp>=0&&q.sp!==t.sp&&q.v>q.cur*1.25)SD.act(S,{t:'move',id:t.id,sp:q.sp});});
+      const n=()=>S.T.filter(t=>!SD.TK[t.k].dev).length;
+      const buyUp=()=>{const ks=Object.keys(w).filter(k=>have[k]).sort((a,b)=>w[b]*have[b]-w[a]*have[a]).slice(0,4);for(const k of ks){const u=SD.up(S,k);if(u.l<5&&S.money>SD.UPC[u.l]+(S.w<4?150:40)&&have[k]*150>SD.UPC[u.l]*(u.l<3?.9:1.2))SD.act(S,{t:'up',k});}};
+      const vr=k=>{const c=S.T.filter(t=>t.k===k);const a=c.filter(t=>t.v==='a').length,b=c.filter(t=>t.v==='b').length;return AG('--v','')||(k==='wal'||k==='alp'?'a':a<b?'a':b<a?'b':Math.random()<.5?'a':'b');};
+      const merge=k=>{const L=S.T.filter(t=>t.k===k&&!t.v);if(L.length>1){if(SD.act(S,{t:'merge',id:L[1].id,to:L[0].id,r:k+'_'+vr(k)})){have[k]-=.4;return true;}}return false;};
+      const card=()=>{if(LV<1)return;for(const k in SD.TR){const c=SD.cards(S,k);if(c)SD.act(S,{t:'trait',k,c:TRT&&c.c.find(q=>TRT.includes(q))||c.c[Math.floor(Math.random()*c.c.length)]});}};
+      if(LV===2&&S.w>1){const D=SD.DL.filter(k=>k!=='aa'&&SD.isOpen(S,k)),nD=S.w>9?5:S.w>4?3:1,hv=S.T.filter(t=>SD.TK[t.k].dev);const L=[];for(let i=hv.length;i<nD;i++)L.push(D[(S.w+i)%D.length]);if(W.sum.some(x=>SD.MK[x.k].fly)&&!hv.some(t=>t.k==='aa')&&SD.isOpen(S,'aa'))L.unshift('aa');
+        for(const k of L){if(S.money<SD.TK[k].cost)continue;const q=spot(k);if(q.sp>=0)SD.act(S,{t:'place',k,sp:q.sp});}
+        S.T.forEach(t=>SD.TK[t.k].dev&&S.money>300&&SD.act(S,{t:'dup',id:t.id}));}
+      if(SOLO){if(!S.T.length)SD.act(S,{t:'place',k:'squ',sp:spot('squ').sp});}
+      else{while(guard++<60){if(LV>0&&guard%2===0){buyUp();card();}
+        if(DRW&&S.money>=SD.DRAW&&(LV===0||guard%3!==1)){if(!S.hd&&!SD.act(S,{t:'draw'}))break;}
+        if(S.hd){const k=S.hd.k,q=SD.cnt(S,k)<SD.capOf(S,k)?spot(k):{sp:-1};if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;if(MRG==='asap')merge(k);continue;}
+          const t=S.T.find(t=>t.k===k&&!t.v);if(MRG!=='never'&&t&&SD.act(S,{t:'merge',to:t.id,hand:1,r:k+'_'+vr(k)})){have[k]=(have[k]||0)+.6;continue;}break;}
+        let bk=null,bv=0;for(const k in w){if(SD.TK[k].cost>S.money)continue;if(SD.cnt(S,k)>=SD.capOf(S,k)&&!(MRG!=='never'&&S.T.filter(t=>t.k===k&&!t.v).length))continue;const v=w[k]/(1+(have[k]||0)*1.1)*(LV===0?Math.random():1);if(v>bv){bv=v;bk=k;}}if(!bk)break;
+        if(SD.cnt(S,bk)>=SD.capOf(S,bk)){const t=S.T.find(t=>t.k===bk&&!t.v);if(!SD.act(S,{t:'merge',to:t.id,r:bk+'_'+vr(bk)}))w[bk]=0;else have[bk]=(have[bk]||0)+.6;continue;}
+        const q=spot(bk);if(q.sp<0||!SD.act(S,{t:'place',k:bk,sp:q.sp})){if(!(MRG!=='never'&&merge(bk)))w[bk]=0;continue;}have[bk]=(have[bk]||0)+1;if(MRG==='asap')merge(bk);}
+        if(LV>0){for(let i=0;i<5;i++){buyUp();card();}while(S.ldg<3&&S.money>SD.LDG[S.ldg])if(!SD.act(S,{t:'lodge'}))break;}}
+      const Q=TW[S.w]=TW[S.w]||{n:0,b:0,v:0,d:0,m:0};Q.n++;Q.m+=S.money;S.T.forEach(t=>{SD.TK[t.k].dev?Q.d++:t.v?Q.v++:Q.b++;});
       if(!SD.act(S,{t:'go'})){S.ph='over';S.why='돈 없음';break;}
       const c={};S.T.forEach(t=>c[t.k]=(c[t.k]||0)+1);log.push('w'+S.w+' '+JSON.stringify(c)+' $'+S.money);
     }else if(S.ph==='def'){if(!STILL&&n%12===0)walk(S);SD.step(S);n++;if(n>30*400){console.log('디펜스가 끝나지 않음',seed,S.w,S.M.length);process.exit(1);}if(S.ph!=='def'){log.push('  def '+S.t.toFixed(0)+'s '+(S.ph==='plan'?'gate '+S.last.gate.toFixed(0)+' base '+S.last.base.toFixed(0)+' +'+S.last.earn:'패배'));n=0;}}
@@ -68,3 +79,4 @@ r.sort((a,b)=>a-b);console.log(w,'수준',LV,'깬 웨이브: 최소',r[0],'가�
 console.log('연계(판 '+CBT.n+', 웨이브 '+CBT.w+')',Object.keys(SD.CB||{}).map(k=>SD.CB[k].n+' '+((CBT[k]||0)/Math.max(1,CBT.w)).toFixed(1)).join(', '),'(웨이브마다)');
 const av=(L,f)=>(L.reduce((a,b)=>a+f(b),0)/Math.max(1,L.length));console.log('공격',OFFS.length,'이긴 비율',av(OFFS,q=>q[2]).toFixed(2),'평균 시간',av(OFFS,q=>q[1]).toFixed(0),'가장 긴',Math.max(...OFFS.map(q=>q[1])).toFixed(0),'기술',JSON.stringify(SKN),'주인공이 쓰러진 공격',HD+'/'+HN,'열기구',LN,'떨어짐',LD);
 if(process.argv.includes('--quiet'))console.log(Object.keys(QT).map(w=>{const q=QT[w];return 'w'+w+' 공격 '+(q.t/q.n).toFixed(0)+'초, 안 때림 '+(q.q/q.n).toFixed(0)+'초(길게 '+q.m.toFixed(0)+')'+(q.ot?', 막판 '+q.ot+'번 가운데 이김 '+(q.ow||0):'')+' /'+q.n;}).join('\n'));
+if(process.argv.includes('--eco'))console.log(Object.keys(TW).map(w=>{const q=TW[w];return 'w'+w+' 들고 시작 '+Math.round(MM[w].reduce((a,b)=>a+b,0)/MM[w].length)+' 남김 '+Math.round(q.m/q.n)+' 기본 '+(q.b/q.n).toFixed(1)+' 상위 '+(q.v/q.n).toFixed(1)+' 장치 '+(q.d/q.n).toFixed(1);}).join('\n'));

@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 var SD=window.SD,SV=window.SV;
-var I={wall:'<path d="M3 5h11v4H3zM3 11h6v4H3zM11 11h6v4h-6zM3 17h11v3H3zM17 3l5 3-3 1 2 4-4-3z"/>',steam:'<path d="M7 20c-3-3 2-5 0-8s2-5 0-8h2.500c2 3-2 5 0 8s-3 5 0 8zM13.500 20c-3-3 2-5 0-8s2-5 0-8H16c2 3-2 5 0 8s-3 5 0 8z"/>',dizzy:'<path d="M12 3a9 9 0 1 1-9 9h2.500A6.500 6.500 0 1 0 12 5.500 5 5 0 1 1 7 11h2.300A2.700 2.700 0 1 0 12 7.800 3 3 0 0 1 12 3z"/>',book:'<path d="M4 4h6a2 2 0 0 1 2 2 2 2 0 0 1 2-2h6v14h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2.6.8 3.9-3.4-2-3.4 2 .8-3.9-2.9-2.6 3.9-.4z" fill="#0d1430" stroke="none"/>',
+var I={draw:'<path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 3.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm8 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm-4 4a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm-4 4a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm8 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/>',merge:'<path d="M2 4h6l4 6 4-6h6l-7.500 10v6h-5v-6z"/>',wall:'<path d="M3 5h11v4H3zM3 11h6v4H3zM11 11h6v4h-6zM3 17h11v3H3zM17 3l5 3-3 1 2 4-4-3z"/>',steam:'<path d="M7 20c-3-3 2-5 0-8s2-5 0-8h2.500c2 3-2 5 0 8s-3 5 0 8zM13.500 20c-3-3 2-5 0-8s2-5 0-8H16c2 3-2 5 0 8s-3 5 0 8z"/>',dizzy:'<path d="M12 3a9 9 0 1 1-9 9h2.500A6.500 6.500 0 1 0 12 5.500 5 5 0 1 1 7 11h2.300A2.700 2.700 0 1 0 12 7.800 3 3 0 0 1 12 3z"/>',book:'<path d="M4 4h6a2 2 0 0 1 2 2 2 2 0 0 1 2-2h6v14h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2.6.8 3.9-3.4-2-3.4 2 .8-3.9-2.9-2.6 3.9-.4z" fill="#0d1430" stroke="none"/>',
  gate:'<path d="M4 20V8l4-4h8l4 4v12h-5v-7a3 3 0 0 0-6 0v7z"/>',home:'<path d="M3 12l9-8 9 8h-2.5v8h-5v-5h-3v5h-5v-8z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',play:'<path d="M7 4.5v15l12-7.5z"/>',ff:'<path d="M3 5.5v13l9-6.5zM12 5.5v13l9-6.5z"/>',
  up:'<path d="M12 3l8 9h-5v8H9v-8H4z"/>',back:'<path d="M10 5L3 12l7 7v-4h5a4 4 0 0 0 0-8h-1V4h1a7 7 0 0 1 0 14h-5z"/>',x:'<path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/>',
  eye:'<path d="M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7zm0 3.500A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.500z"/>',flag:'<path d="M5 3h2v2h12l-3 4 3 4H7v8H5z"/>',
@@ -17,17 +17,21 @@ function ic(k){return '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" a
 function n(v){return Math.round(v).toLocaleString();}
 function cut(k){return '<img src="'+SV.cut(k)+'" alt="" draggable="false">';}
 function art(k,v){return cut(k==="loon"?"vh_balloon":"tw_"+k+(v?"_"+v:""));}
-function nameOf(S,k){var u=S.up[k];return u&&u.v?SD.TK[k][u.v].n:SD.TK[k].n;}
-function pips(l,v){var s='<span class="pips">';for(var i=0;i<(v?5:3);i++)s+=(i===3?'<em></em>':'')+'<i'+(i<l?' class="on"':'')+'></i>';return s+'</span>';}
+function nameOf(S,k,v){return v?SD.TK[k][v].n:SD.TK[k].n;}
+function pips(l){var s='<span class="pips">';for(var i=0;i<5;i++)s+='<i'+(i<l?' class="on"':'')+'></i>';return s+'</span>';}
 /* 특성: 고를 카드가 남은 타워들, 가진 특성 줄 */
 function pend(S){return SD.TL.filter(function(k){return SD.cards(S,k);});}
 function trs(S,k,sw){var u=S.up[k]||{};return (u.tr||[]).filter(Boolean).length?'<div class="trs">'+u.tr.map(function(t,i){var q=t&&SD.TR[k][t];return q?'<div class="trr"><span>'+ic(q.ic)+'</span><p><b>'+q.n+'</b>'+(sw?q.job:"")+'</p>'+(sw?'<button class="gb" data-sw="'+i+'"'+(S.money<SD.SWC?" disabled":"")+'>'+ic("swap")+'바꾸기 <i>'+SD.SWC+'</i></button>':"")+'</div>':"";}).join("")+'</div>':"";}
 /* 아래 타워 카드 줄 */
 var SHORT={peng:"단일 저격",squ:"빠른 연사",beav:"광역 포격",deer:"갑옷 녹임",racc:"느리게",wal:"길 막기",ott:"비행 격추",alp:"아군 응원",log:"몹 세우기",flame:"가까이 태우기",aa:"하늘만 쏘기",ice:"미끄러짐",net:"묶어 두기",roll:"길 따라 치기"};
+/* 뽑기 단추. 뽑은 것은 손에 든 채로 여기 보이고, 자리를 고르면 세워짐 */
+function drawB(S,sel){var h=S.hd;
+  return h?'<button class="tc hd'+(sel===h.k?" on":"")+'" data-k="'+h.k+'" data-h="1"><span class="ar">'+art(h.k,"")+'</span><b>'+SD.TK[h.k].n+'</b><small>'+SHORT[h.k]+'</small><span class="ct">뽑은 타워</span></button>'
+   :'<button class="tc dr'+(S.money<SD.DRAW?" no":"")+'" data-a="draw"><span class="ar">'+ic("draw")+'</span><b>타워 뽑기</b><small>무작위 하나</small><span class="ct">'+ic("coin")+SD.DRAW+'</span><kbd>R</kbd></button>';}
 function tray(S,sel){
-  return SD.TL.concat(SD.DL).map(function(k,i){var dv=SD.TK[k].dev;var u=S.up[k]||{l:0},c=SD.TK[k].cost,no=S.money<c||SD.cnt(S,k)>=SD.capOf(S,k);
+  return drawB(S,sel)+SD.TL.concat(SD.DL).map(function(k,i){var dv=SD.TK[k].dev;var u=S.up[k]||{l:0},c=SD.TK[k].cost,no=S.money<c||SD.cnt(S,k)>=SD.capOf(S,k);
     if(!SD.isOpen(S,k))return '<button class="tc lkd" data-k="'+k+'"><span class="ar">'+art(k,"")+'</span>'+ic("lock")+'<b>'+SD.TK[k].n+'</b><small>'+SHORT[k]+'</small><span class="ct">'+SD.OPEN[k]+'웨이브에 열림</span></button>';
-    return (i===SD.TL.length?'<button class="dvT" data-a="dvs">장치</button>':"")+'<button class="tc'+(dv?" dv":"")+(sel===k?" on":"")+(no?" no":"")+'" data-k="'+k+'"><span class="ar">'+art(k,u.v)+'</span><b>'+nameOf(S,k)+'</b><small>'+SHORT[k]+'</small>'+(dv?"":pips(u.l,u.v)+'<span class="nq'+(SD.cnt(S,k)>=SD.capOf(S,k)?" f":"")+'">'+SD.cnt(S,k)+"/"+SD.capOf(S,k)+'</span>'+(SD.cards(S,k)?'<span class="tcn">특성</span>':""))+'<span class="ct">'+ic("coin")+c+'</span>'+(i<10?'<kbd>'+(i+1)%10+'</kbd>':"")+'</button>';}).join("");
+    return (i===SD.TL.length?'<button class="dvT" data-a="dvs">장치</button>':"")+'<button class="tc'+(dv?" dv":"")+(sel===k&&!(S.hd&&S.hd.k===k)?" on":"")+(no?" no":"")+'" data-k="'+k+'"><span class="ar">'+art(k,"")+'</span><b>'+nameOf(S,k)+'</b><small>'+SHORT[k]+'</small>'+(dv?"":pips(u.l)+'<span class="nq'+(SD.cnt(S,k)>=SD.capOf(S,k)?" f":"")+'">'+SD.cnt(S,k)+"/"+SD.capOf(S,k)+'</span>'+(SD.cards(S,k)?'<span class="tcn">특성</span>':""))+'<span class="ct">'+ic("coin")+c+'</span>'+(i<10?'<kbd>'+(i+1)%10+'</kbd>':"")+'</button>';}).join("");
 }
 /* 설명 속 숫자는 지금 강화가 더해진 값 */
 function say(t,s){return t.replace(/\{(r|sl|as)\}/g,function(z,k){return k==="r"?String(+s.r.toFixed(1)):String(Math.round((s[k]||0)*100));});}
@@ -45,10 +49,31 @@ function bars(s){
   return h;
 }
 function info(S,k,t,bn){
-  var b=SD.TK[k],s=b.dev&&t?SD.sOf(S,t):SD.stat(S,k),v=s.v;
-  return '<div class="iT"><span class="ar">'+art(k,b.dev?v?"up":"":v)+'</span><div><b>'+(b.dev&&v?b.u.n:nameOf(S,k))+'</b>'+(b.dev?'<small class="dvN">장치 · 방어 때만 써요</small>':pips(s.l,v))+'</div><button class="gb more" data-a="tint">자세히</button></div><p>'+say(v?b[v].job:b.job,s)+'</p>'+(b.dev&&t?"":'<p class="bad">'+say(v&&!b.dev?b[v].lose:b.bad,s)+'</p>')+(bn>=0?'<p class="gdt bfn">'+ic("check")+'응원 받는 타워 <b>'+bn+'</b></p>':"")+(b.dev?"":trs(S,k))+(b.dev&&t?"":bars(s))+(b.dev&&t&&!v&&S.w<SD.DUPW?'<p class="gdt">'+SD.DUPW+'웨이브부터 강화할 수 있어요</p>':"")+(b.dev&&t&&!v&&S.w>=SD.DUPW?'<button class="go dup" data-a="dup"'+(S.money<b.uc?" disabled":"")+'><span class="ar">'+art(k,"up")+'</span><span><b>'+b.u.n+'</b><small>'+b.u.job+'</small></span><em>'+ic("coin")+b.uc+'</em></button>':"")+
-    (t?'<div class="iB"><button class="gb" data-a="sell">'+ic("back")+'돌려놓기 <i>+'+t.paid+'</i></button></div><p class="nt">옮기려면 끌거나 다른 빈자리를 누르세요</p>':'');
+  var b=SD.TK[k],s=t?SD.sOf(S,t):SD.stat(S,k),v=s.v,fx=t&&b.dev&&SD.worn(t)?SD.fixCost(t):0,mb=t&&!b.dev?mates(S,t):null;
+  return '<div class="iT'+(t?" pk_":"")+'"><span class="ar">'+art(k,b.dev?v?"up":"":v)+'</span><div><b>'+(b.dev&&v?b.u.n:nameOf(S,k,b.dev?"":v))+'</b>'+(b.dev?'<small class="dvN">장치 · 방어 때만 써요</small>':pips(s.l))+'</div><button class="gb more" data-a="tint">자세히</button></div><p>'+say(v?b[v].job:b.job,s)+'</p>'+(b.dev&&t?"":'<p class="bad">'+say(v&&!b.dev?b[v].lose:b.bad,s)+'</p>')+(bn>=0?'<p class="gdt bfn">'+ic("check")+'응원 받는 타워 <b>'+bn+'</b></p>':"")+(b.dev?"":trs(S,k))+(b.dev&&t?"":bars(s))+(b.dev&&t&&!v&&S.w<SD.DUPW?'<p class="gdt">'+SD.DUPW+'웨이브부터 강화할 수 있어요</p>':"")+(b.dev&&t&&!v&&S.w>=SD.DUPW?'<button class="go dup" data-a="dup"'+(S.money<b.uc?" disabled":"")+'><span class="ar">'+art(k,"up")+'</span><span><b>'+b.u.n+'</b><small>'+b.u.job+'</small></span><em>'+ic("coin")+b.uc+'</em></button>':"")+
+    (mb?'<button class="go dup mgb" data-a="mrg"'+(mb.how==="buy"&&S.money<mb.c?" disabled":"")+'><span class="ar">'+art(k,"")+'</span><span><b>'+(mb.how==="buy"?"하나 사서 합치기":mb.how==="hand"?"뽑은 것과 합치기":"같은 타워와 합치기")+'</b><small>'+b.a.n+' 또는 '+b.b.n+'</small></span>'+(mb.how==="buy"?'<em>'+ic("coin")+mb.c+'</em>':"")+'</button>':"")+
+    (fx?'<button class="go dup fxb" data-a="fix"'+(S.money<fx?" disabled":"")+'><span><b>고치기</b><small>'+(t.k==="log"?"남은 체력 "+n(t.hp):"남은 횟수 "+(t.n||0))+'</small></span><em>'+ic("coin")+fx+'</em></button>':"")+
+    (t?'<div class="iB"><button class="gb" data-a="sell">'+ic("back")+(t.fr>=t.paid?"돌려놓기":"팔기")+' <i>+'+SD.refund(t)+'</i></button></div><p class="nt">옮기려면 끌거나 다른 빈자리를 누르세요'+(!b.dev&&!v?"<br><span>같은 타워 위에 놓으면 합쳐져요</span>":"")+'</p>':'');
 }
+/* 이 타워와 합칠 짝: 손에 든 것, 놓인 것(가까운 것부터), 없으면 하나 사기 */
+function mates(S,t){
+  if(!SD.recipes(SD.keyOf(t),SD.keyOf(t)).length)return null;
+  if(S.hd&&S.hd.k===t.k)return {how:"hand",o:{to:t.id,hand:1}};
+  var L=S.T.filter(function(q){return q!==t&&SD.keyOf(q)===SD.keyOf(t);}).sort(function(a,b){return Math.hypot(a.x-t.x,a.z-t.z)-Math.hypot(b.x-t.x,b.z-t.z);});
+  return L.length?{how:"two",o:{to:t.id,id:L[0].id}}:{how:"buy",c:SD.TK[t.k].cost,o:{to:t.id}};
+}
+/* 합치기 창: 나올 수 있는 결과를 나란히 놓고 지금 타워와 견줌 */
+function merge(S,o){
+  var t=S.T.filter(function(q){return q.id===o.to;})[0],p=o.id&&S.T.filter(function(q){return q.id===o.id;})[0];if(!t)return "";
+  var R=SD.recipes(SD.keyOf(t),p?SD.keyOf(p):t.k),s=SD.sOf(S,t),b=SD.TK[t.k],c=o.id||o.hand?0:b.cost;
+  return '<div class="mgB two"><div class="mgH"><h3>어떤 타워로 합칠까요?</h3><button class="ib" data-a="x" aria-label="닫기">'+ic("x")+'</button></div><p class="wr tq">'+ic("check")+b.n+' 둘이 하나가 돼요. 다음에 합칠 때는 다른 쪽을 골라도 돼요</p><div class="vs">'+R.map(function(r){var z=r.split("_"),q=SD.stat(S,z[0],null,z[1]),d=SD.TK[z[0]][z[1]];
+    return '<div class="vc"><div class="big">'+art(z[0],z[1])+'</div><h4>'+d.n+'</h4><p class="ga"><i>+</i>'+say(d.job,q)+'</p><p class="ls"><i>−</i>'+say(d.lose,q)+'</p><div class="bs">'+vary(s,q)+'</div><button class="go" data-r="'+r+'"'+(S.money<c?" disabled":"")+'><span>이걸로 합치기</span>'+(c?'<em>'+ic("coin")+c+'</em>':"")+'</button></div>';}).join("")+'</div></div>';
+}
+/* 조합표: 재료와 결과. 아직 안 만든 것은 그림자로 */
+function recipe(S){var c=S.rc||[],G=[],by={};SD.RCP.forEach(function(q){var k=q.m.join("+");if(!by[k])G.push(by[k]={m:q.m,r:[]});by[k].r.push(q.r);});
+  function a(x){var z=x.split("_");return art(z[0],z[1]);}
+  return '<div class="two bk"><h3>조합표 <small>'+c.length+' / '+SD.RCP.length+'</small></h3><p class="wr tq">'+ic("check")+'같은 타워 둘을 겹치면 하나로 합쳐져요. 결과는 그때마다 골라요</p><div class="rcs">'+G.map(function(g){var lk=!g.m.every(function(x){return SD.isOpen(S,x.split("_")[0]);});
+    return '<div class="rcR'+(lk?" lkd":"")+'"><span class="rm">'+a(g.m[0])+'<i>+</i>'+a(g.m[1])+'</span><i class="rq">▸</i>'+g.r.map(function(r){var z=r.split("_"),on=c.indexOf(r)>=0,d=SD.TK[z[0]][z[1]];return '<span class="rr'+(on?"":" nf")+'"><span class="ar">'+a(r)+'</span><b>'+(on?d.n:"아직 안 만들어 봄")+'</b></span>';}).join("")+'</div>';}).join("")+'</div></div>';}
 /* 아종으로 바꾸면 달라지는 것: 지금 ▸ 바꾼 뒤. 나아지면 초록, 못해지면 주황 */
 function vary(a,q){
   function dps(s){return s.ty==="beam"?s.d2:s.ty==="pool"?s.d:s.iv?s.d/s.iv*(s.two?2:1):0;}
@@ -66,13 +91,13 @@ function reach(s,k){                               /* 위에서 본 사거리 �
   var c=11,z=[],i,j,o=100,R=Math.max(.6,s.r),U=R>7?8:R>4.4?11:15;for(i=-9;i<=9;i++)for(j=-6;j<=6;j++){var d=Math.hypot(i,j);z.push('<rect x="'+(o+i*U-U/2+.7)+'" y="'+(66+j*U-U/2+.7)+'" width="'+(U-1.4)+'" height="'+(U-1.4)+'" fill="'+(i||j?d<=R+.05?d<(s.min||0)?"#ff7a6a55":"#ffb24a88":"#ffffff12":"#fff")+'"/>');}
   return '<svg viewBox="0 0 200 132" aria-hidden="true">'+z.join("")+'</svg>';}
 function intro(S,k,i,all,nw){
-  var b=SD.TK[k],s=SD.stat(S,k),v=s.v,op=SD.isOpen(S,k),st=SD.ORDER.filter(function(m){return SD.MK[m].ans.indexOf(k)>=0;});
+  var z_=k.split("_"),b=SD.TK[k=z_[0]],s=SD.stat(S,k,null,b.dev?"":z_[1]||""),v=s.v,op=SD.isOpen(S,k),st=SD.ORDER.filter(function(m){return SD.MK[m].ans.indexOf(k)>=0;});
   return '<div class="tiB"><button class="ib" data-a="x" aria-label="닫기">'+ic("x")+'</button><div class="tiL"><canvas id="tiC"></canvas><span class="tiK">'+(op?nw?S.w>1?b.dev?"새 장치가 열렸어요":"새 타워가 열렸어요":"처음부터 쓸 수 있어요":b.dev?"장치 소개":"타워 소개":SD.OPEN[k]+"웨이브에 열려요")+'</span></div>'+
-    '<div class="tiR"><small class="dvN">'+SHORT[k]+'</small><h2>'+nameOf(S,k)+'</h2><p class="jb">'+say(v?b[v].job:b.job,s)+'</p>'+
+    '<div class="tiR"><small class="dvN">'+SHORT[k]+'</small><h2>'+nameOf(S,k,v)+'</h2><p class="jb">'+say(v?b[v].job:b.job,s)+'</p>'+
     (b.dev?'<div class="rw"><span>강화하면</span><div class="upl"><i>'+art(k,"up")+'</i><p><b>'+b.u.n+'</b>'+b.u.job+'<small>'+ic("coin")+b.uc+' · '+(S.w<SD.DUPW?SD.DUPW+"웨이브부터 ":"")+'놓은 장치를 눌러 하나씩 강화해요</small></p></div></div>':"")+(st.length?'<div class="rw"><span>강한 상대</span><div class="ms">'+st.map(function(m){return '<i>'+cut("mb_"+m)+'<em>'+SD.MK[m].n+'</em></i>';}).join("")+'</div></div>':"")+
     (CBK.some(function(c){return CBW[c].indexOf(k)>=0;})?'<div class="rw"><span>연계</span><div class="cbL">'+CBK.filter(function(c){return CBW[c].indexOf(k)>=0;}).map(function(c){var q=SD.CB[c];return '<p><b class="c_'+c+'">'+ic(q.ic)+q.n+'</b><span>'+q.a+'</span> + <span>'+q.b+'</span></p>';}).join("")+'</div></div>':"")+'<div class="rw"><span>약한 점</span><p class="bad">'+say(v?b[v].lose:b.bad,s)+'</p></div><div class="rw"><span>좋은 자리</span><p>'+SPOTS[k]+'</p></div>'+
     '<div class="rc"><div>'+reach(s,k)+'</div><div><div class="st2"><span>값</span><b>'+ic("coin")+b.cost+'</b></div><div class="st2"><span>'+(s.use?"쓰는 횟수":"사거리")+'</span><b>'+(s.use?s.use+"번":+s.r.toFixed(1)+"칸")+'</b></div>'+(s.min?'<div class="st2"><span>못 쏘는 곳</span><b>바로 앞 '+s.min+'칸</b></div>':"")+'<div class="st2"><span>지상 몹</span><b class="'+(s.gnd||s.ty==="aura"?"gd":"wd")+'">'+(s.ty==="aura"?"돕기만 함":s.gnd?"공격":"못 함")+'</b></div><div class="st2"><span>나는 몹</span><b class="'+(s.air||s.ty==="aura"?"gd":"wd")+'">'+(s.ty==="aura"?"돕기만 함":s.air?"공격":"못 함")+'</b></div></div></div>'+
-    (b.a&&!v?'<p class="nt">세 번 강화하면 <b>'+b.a.n+'</b>, <b>'+b.b.n+'</b> 가운데 하나로 바꿀 수 있어요</p>':"")+
+    (b.a&&!v?'<p class="nt">같은 타워 둘을 합치면 <b>'+b.a.n+'</b>, <b>'+b.b.n+'</b> 가운데 하나가 돼요</p>':"")+
     '<button class="go" data-a="next"><span>'+(i+1<all?"다음":"알겠어요")+'</span>'+(all>1?'<em>'+(i+1)+' / '+all+'</em>':"")+'</button></div></div>';
 }
 /* 적 정보 */
@@ -82,7 +107,7 @@ function intel(S,tab,open,seen){
     W.sum.forEach(function(x){var b=by[x.k]||(by[x.k]={n:0,r:{}});b.n+=x.n;b.r[x.r]=(b.r[x.r]||0)+x.n;});
     h+='<div class="iL">'+SD.ORDER.filter(function(k){return by[k];}).map(function(k){var m=SD.MK[k];
       return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut("mb_"+k)+'</span><span class="tx"><b>'+m.n+(seen[k]?"":' <em>처음</em>')+'</b><span class="rt">'+Object.keys(by[k].r).map(function(r){return '<i class="r'+r+'">'+["가운데","왼쪽","오른쪽"][r]+' '+by[k].r[r]+'</i>';}).join("")+'</span></span><strong>×'+by[k].n+'</strong></button>'+
-        (open===k?'<div class="mbd"><p>'+m.job+'</p><div class="an"><span>잘 막는 타워</span>'+m.ans.filter(function(a){return SD.isOpen(S,a);}).map(function(a){return '<i>'+art(a,(S.up[a]||{}).v)+'</i>';}).join("")+'</div></div>':"");}).join("")+'</div>';
+        (open===k?'<div class="mbd"><p>'+m.job+'</p><div class="an"><span>잘 막는 타워</span>'+m.ans.filter(function(a){return SD.isOpen(S,a);}).map(function(a){return '<i>'+art(a,"")+'</i>';}).join("")+'</div></div>':"");}).join("")+'</div>';
   }else{
     SD.campOf(S.seed,S.w).B.forEach(function(b){(by[b.k]=by[b.k]||{n:0}).n++;});
     h+='<div class="iL">'+Object.keys(SD.BK).filter(function(k){return by[k];}).map(function(k){var m=SD.BK[k];return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut("eb_"+k)+'</span><span class="tx"><b>'+m.n+'</b><span class="ds">'+m.job+'</span></span><strong>×'+by[k].n+'</strong></button>'+(open===k?'<div class="mbd"><p>'+m.ans+'</p></div>':"");}).join("")+'</div><p class="nt">지금 배치한 타워들이 이 성채를 치러 가요</p>';
@@ -100,21 +125,18 @@ function arms(S){
       (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
 }
 /* 되돌릴 것의 이름 */
-function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="dup"?T[h[2]].u.n+" 강화":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="var"?T[h[1]][S.up[h[1]].v].n+" 고르기":h[0]==="trait"?SD.TR[h[1]][h[3]].n+" 고르기":h[0]==="swap"?SD.TR[h[1]][h[3]].n+" 바꾸기":h[0]==="loon"?"열기구 부르기":h[0]==="lodge"?"산장 강화":SD.WP[h[1]].n+" 사기";}
+function undoN(S){var h=S.hist[S.hist.length-1];if(!h)return "";var T=SD.TK;return h[0]==="place"?T[h[2]].n+" 세우기":h[0]==="move"?T[h[3]].n+" 옮기기":h[0]==="sell"?T[h[3]].n+" 돌려놓기":h[0]==="dup"?T[h[2]].u.n+" 강화":h[0]==="up"?T[h[1]].n+" 강화":h[0]==="draw"?"타워 뽑기":h[0]==="merge"?T[h[4].k].n+" 합치기":h[0]==="fix"?T[h[5]].n+" 고치기":h[0]==="trait"?SD.TR[h[1]][h[3]].n+" 고르기":h[0]==="swap"?SD.TR[h[1]][h[3]].n+" 바꾸기":h[0]==="loon"?"열기구 부르기":h[0]==="lodge"?"산장 강화":SD.WP[h[1]].n+" 사기";}
 function undo(S){return S.hist.length?'<button class="gb ub" data-a="undo">'+ic("back")+'<span>되돌리기<small>'+undoN(S)+'</small></span></button>':"";}
 /* 강화 화면 */
 function forge(S,k,arm){
-  var he=k==="hero"||k==="lodge"||k==="book",cd=he?null:SD.cards(S,k),u=S.up[k]||{l:0,v:""},s=he?null:SD.stat(S,k),b=SD.TK[k],r="";
-  var L='<button class="fl hw'+(k==="hero"?" on":"")+'" data-k="hero"><span class="ar">'+ic(S.h.wp)+'</span><span><b>주인공 무기</b><small>'+S.own.length+' / 5</small></span></button><button class="fl hw'+(k==="lodge"?" on":"")+'" data-k="lodge"><span class="ar">'+ic("home")+'</span><span><b>산장</b><small>한도 '+(3+(S.ldg||0))+'개</small></span></button><button class="fl hw'+(k==="book"?" on":"")+'" data-k="book"><span class="ar">'+ic("book")+'</span><span><b>연계 책</b><small>'+(S.cb||[]).length+' / '+CBK.length+'</small></span></button>'+SD.TL.map(function(q){var w=S.up[q]||{l:0};if(!SD.isOpen(S,q))return '<button class="fl lkd" data-k="'+q+'" disabled><span class="ar">'+art(q,"")+'</span><span><b>'+SD.TK[q].n+'</b><small>'+ic("lock")+SD.OPEN[q]+'웨이브에 열림</small></span></button>';return '<button class="fl'+(q===k?" on":"")+'" data-k="'+q+'"><span class="ar">'+art(q,w.v)+'</span><span><b>'+nameOf(S,q)+'</b>'+pips(w.l,w.v)+'</span>'+(SD.cards(S,q)?'<span class="tcn">특성</span>':"")+'</button>';}).join("");
+  var he=k==="hero"||k==="lodge"||k==="book"||k==="rcp",cd=he?null:SD.cards(S,k),u=S.up[k]||{l:0,v:""},s=he?null:SD.stat(S,k),b=SD.TK[k],r="";
+  var L='<button class="fl hw'+(k==="hero"?" on":"")+'" data-k="hero"><span class="ar">'+ic(S.h.wp)+'</span><span><b>주인공 무기</b><small>'+S.own.length+' / 5</small></span></button><button class="fl hw'+(k==="lodge"?" on":"")+'" data-k="lodge"><span class="ar">'+ic("home")+'</span><span><b>산장</b><small>한도 '+(3+(S.ldg||0))+'개</small></span></button><button class="fl hw'+(k==="book"?" on":"")+'" data-k="book"><span class="ar">'+ic("book")+'</span><span><b>연계 책</b><small>'+(S.cb||[]).length+' / '+CBK.length+'</small></span></button><button class="fl hw'+(k==="rcp"?" on":"")+'" data-k="rcp"><span class="ar">'+ic("merge")+'</span><span><b>조합표</b><small>'+(S.rc||[]).length+' / '+SD.RCP.length+'</small></span></button>'+SD.TL.map(function(q){var w=S.up[q]||{l:0};if(!SD.isOpen(S,q))return '<button class="fl lkd" data-k="'+q+'" disabled><span class="ar">'+art(q,"")+'</span><span><b>'+SD.TK[q].n+'</b><small>'+ic("lock")+SD.OPEN[q]+'웨이브에 열림</small></span></button>';return '<button class="fl'+(q===k?" on":"")+'" data-k="'+q+'"><span class="ar">'+art(q,"")+'</span><span><b>'+nameOf(S,q)+'</b>'+pips(w.l)+'</span>'+(SD.cards(S,q)?'<span class="tcn">특성</span>':"")+'</button>';}).join("");
   function stat2(a,c){var o="";[["피해",a.d2||a.d,c.d2||c.d,1],["사거리",a.r,c.r,1],["체력",a.hp,c.hp,0]].forEach(function(q){if(q[1]>0&&!(q[0]==="체력"&&0))o+='<div class="df"><span>'+q[0]+'</span><b>'+q[1].toFixed(q[3])+'</b><i>▸</i><b class="gd">'+q[2].toFixed(q[3])+'</b></div>';});return o;}
-  if(k==="book")r=book(S);else if(k==="lodge")r=lodge(S);else if(he)r=arms(S);else if(cd){var rk=S.money<cd.cost;
+  if(k==="book")r=book(S);else if(k==="rcp")r=recipe(S);else if(k==="lodge")r=lodge(S);else if(he)r=arms(S);else if(cd){var rk=S.money<cd.cost;
     r='<div class="two"><h3>'+nameOf(S,k)+'의 특성을 하나 골라요</h3><p class="wr tq">'+ic("check")+'고른 특성은 이 판에서 '+b.n+' 모두에게 이어져요</p><div class="tcs">'+cd.c.map(function(t,i){var q=SD.TR[k][t];return '<button class="tk'+(q.v?" v":"")+'" data-tr="'+i+'"><span class="tkI">'+ic(q.ic)+'</span><b>'+q.n+'</b><p>'+q.job+'</p><em>'+(q.v?b[q.v].n+' 특성':'고르기')+'</em></button>';}).join("")+'</div><div class="tcF">'+(cd.cost?'<button class="gb" data-a="reroll"'+(rk?" disabled":"")+'>'+ic("dice")+'다시 뽑기 <i>'+cd.cost+'</i></button>':"")+'<span>나중에 와서 골라도 돼요. 그동안 카드는 그대로예요.</span></div>'+trs(S,k)+'</div>';
-  }else if(u.l<3){var nx=SD.stat(S,k,u.l+1),c=SD.UPC[u.l];
-    r='<div class="one"><div class="big">'+art(k,"")+'</div><div class="dt"><h3>'+b.n+'</h3>'+pips(u.l)+'<p>'+say(b.job,s)+'</p><div class="dfs">'+stat2(s,nx)+'</div>'+(u.l===1?'<p class="gdt tg_">'+ic("aim")+'2단계부터 특성 카드를 골라요</p>':"")+trs(S,k,1)+'<button class="go" data-a="up"'+(S.money<c?" disabled":"")+'>'+ic("up")+'<span>강화 '+(u.l+1)+'단계</span><em>'+ic("coin")+c+'</em></button><p class="nt">'+(S.money<c?"돈이 "+(c-S.money)+" 모자라요. ":"")+'강화는 이 판이 끝날 때까지 이어져요. 세 번 강화하면 두 갈래 가운데 하나로 바꿀 수 있어요.</p><div class="tw2"><span>'+art(k,"a")+'<b>'+b.a.n+'</b></span><span>'+art(k,"b")+'<b>'+b.b.n+'</b></span></div></div></div>';
-  }else if(!u.v){
-    r='<div class="two"><h3>어느 쪽으로 갈까요?</h3><p class="wr">'+ic("warn")+'전투를 시작하면 이 판이 끝날 때까지 바꿀 수 없어요</p><div class="vs">'+["a","b"].map(function(v){var q=SD.stat(S,k,3,v),d=b[v];
-      return '<div class="vc'+(arm===v?" arm":"")+'"><div class="big">'+art(k,v)+'</div><h4>'+d.n+'</h4><p class="ga"><i>+</i>'+say(d.job,q)+'</p><p class="ls"><i>−</i>'+say(d.lose,q)+'</p><div class="bs">'+vary(s,q)+'</div><button class="go" data-v="'+v+'"'+(S.money<SD.VARC?" disabled":"")+'><span>이쪽으로</span><em>'+ic("coin")+SD.VARC+'</em></button></div>';}).join("")+'</div></div>';
-  }else r='<div class="one"><div class="big">'+art(k,u.v)+'</div><div class="dt"><h3>'+b[u.v].n+'</h3>'+pips(3,1)+'<p>'+say(b[u.v].job,s)+'</p><p class="bad">'+say(b[u.v].lose,s)+'</p><div class="bs">'+bars(s)+'</div>'+trs(S,k,1)+(u.l<5?'<button class="go" data-a="up"'+(S.money<SD.UPC[u.l]?" disabled":"")+'>'+ic("aim")+'<span>강화 '+(u.l+1)+'단계 · 특성 하나 더</span><em>'+ic("coin")+SD.UPC[u.l]+'</em></button>':"")+'<p class="nt">'+ic("lock")+'이 판에서는 이 모습으로 끝까지 가요</p></div></div>';
+  }else{var mx=u.l>=SD.UPC.length,nx=SD.stat(S,k,Math.min(3,u.l+1)),c=SD.UPC[u.l];
+    r='<div class="one"><div class="big">'+art(k,"")+'</div><div class="dt"><h3>'+b.n+'</h3>'+pips(u.l)+'<p>'+say(b.job,s)+'</p><div class="dfs">'+(u.l<3?stat2(s,nx):"")+'</div>'+(u.l>0&&!mx?'<p class="gdt tg_">'+ic("aim")+'강화하면 특성 카드를 하나 골라요</p>':"")+trs(S,k,1)+(mx?'<p class="gdt">'+ic("check")+'끝까지 강화했어요</p>':'<button class="go" data-a="up"'+(S.money<c?" disabled":"")+'>'+ic("up")+'<span>강화 '+(u.l+1)+'단계</span><em>'+ic("coin")+c+'</em></button>')+'<p class="nt">'+(!mx&&S.money<c?"돈이 "+(c-S.money)+" 모자라요. ":"")+'강화는 '+b.n+' 모두와 합친 타워에도 들어가고, 이 판이 끝날 때까지 이어져요. 둘을 합치면 이렇게 돼요.</p><div class="tw2"><span>'+art(k,"a")+'<b>'+b.a.n+'</b></span><span>'+art(k,"b")+'<b>'+b.b.n+'</b></span></div></div></div>';
+  }
   return '<div class="fH"><h2>대장간</h2>'+undo(S)+'<div class="cn fk">'+ic("flake")+'<b>'+n(S.sh)+'</b></div><div class="cn">'+ic("coin")+'<b>'+n(S.money)+'</b></div><button class="ib" data-a="close" aria-label="닫기">'+ic("x")+'</button></div><div class="fB"><div class="fL">'+L+'</div><div class="fR">'+r+'</div></div>';
 }
 /* 연계 책: 아직 못 찾은 것은 앞의 반만 보여 줌 */
@@ -135,7 +157,7 @@ function plan(S,g,sel){
   var O=S.off,c=[0,0],un=SD.uncovered(O),far,ob;O.U.forEach(function(u){c[u.g]++;});
   far=O.B.filter(function(b){return SD.must(b)&&un.indexOf(b.id)>=0;}).length;ob=O.B.filter(function(b){return !SD.must(b);});var get=ob.filter(function(b){return un.indexOf(b.id)<0;}).length;
   return '<div class="pT"><div class="gs"><button class="g0'+(g===0?" on":"")+'" data-g="0">1조 <b>'+c[0]+'</b></button><button class="g1'+(g===1?" on":"")+'" data-g="1">2조 <b>'+c[1]+'</b></button></div>'+(O.pin[g].length?'<button class="tb" data-a="redo">'+ic("x")+'모두 지우기</button>':"")+'<button class="tb" data-a="forge">'+ic("up")+'강화·무기'+(pend(S).length?'<i class="dot"></i>':"")+'</button></div>'+pins(S,g,sel)+
-    '<div class="us">'+(S.w>=SD.LOONW&&SD.loons(S)<SD.LOONM?'<button class="un lo" data-a="loon"'+(S.money<SD.TK.loon.cost?" disabled":"")+' aria-label="비버 열기구 부르기">'+art("loon","")+'<b>+</b><em>'+ic("coin")+SD.TK.loon.cost+'</em></button>':"")+O.U.map(function(u){return '<button class="un g'+u.g+'" data-u="'+u.id+'">'+art(u.k,(S.up[u.k]||{}).v)+'<i>'+(u.g+1)+'</i></button>';}).join("")+'</div>'+
+    '<div class="us">'+(S.w>=SD.LOONW&&SD.loons(S)<SD.LOONM?'<button class="un lo" data-a="loon"'+(S.money<SD.TK.loon.cost?" disabled":"")+' aria-label="비버 열기구 부르기">'+art("loon","")+'<b>+</b><em>'+ic("coin")+SD.TK.loon.cost+'</em></button>':"")+O.U.map(function(u){return '<button class="un g'+u.g+'" data-u="'+u.id+'">'+art(u.k,u.v)+'<i>'+(u.g+1)+'</i></button>';}).join("")+'</div>'+
     '<div class="pB"><p'+(far?' class="w"':"")+'>'+(!O.pin[g].length?"지도에서 들를 갈림길이나 건물을 차례로 눌러요. 사이 길은 저절로 이어져요.":far?ic("warn")+"길에서 먼 탑이 "+far+"개 있어요. 길 끝에 닿은 뒤 찾아가느라 시간이 걸려요.":"성채와 탑을 모두 부수면 이겨요. "+SD.OFFT+"초가 지나면 막판이에요.")+(ob.length?' <b class="og">목표물 '+get+" / "+ob.length+'</b>':"")+'</p><button class="go big" data-a="go">'+ic("flag")+'<span>공격 시작</span></button></div>';
 }
 /* 새로 열린 기술 알림 */
@@ -160,10 +182,10 @@ function end(S,best,isNew,mine){
   var w=SD.cleared(S),off=S.why==="off";
   return '<div class="eB"><small>'+(off?"공격대가 모두 쓰러졌어요":"산장을 지키지 못했어요")+'</small>'+whyL(S,off)+'<div class="eN"><b>'+w+'</b><span>웨이브 돌파</span></div>'+(isNew?'<p class="nw">'+ic("flag")+'새 최고 기록</p>':'<p class="nw o">내 최고 '+best+'웨이브</p>')+
     '<div class="eS"><div><b>'+n(S.st.kill)+'</b><span>잡은 몹</span></div><div><b>'+n(S.st.built)+'</b><span>세운 타워</span></div><div><b>'+Math.floor(S.play/60)+'<i>분</i></b><span>싸운 시간</span></div></div>'+
-    '<p class="eF">'+ic("flake")+'모은 눈꽃 <b>'+n(S.sh)+'</b>'+(SD.KEEP?" · 다음 판에도 남아요":"")+'</p><div class="eU">'+SD.TL.filter(function(k){return S.up[k]&&S.up[k].l;}).map(function(k){return '<span>'+art(k,S.up[k].v)+pips(S.up[k].l,S.up[k].v)+'</span>'+(S.up[k].tr||[]).filter(Boolean).map(function(t){return '<i class="eT" title="'+SD.TR[k][t].n+'">'+ic(SD.TR[k][t].ic)+'</i>';}).join("");}).join("")+'</div>'+
+    '<p class="eF">'+ic("flake")+'모은 눈꽃 <b>'+n(S.sh)+'</b>'+(SD.KEEP?" · 다음 판에도 남아요":"")+'</p><div class="eU">'+SD.TL.filter(function(k){return S.up[k]&&S.up[k].l;}).map(function(k){return '<span>'+art(k,"")+pips(S.up[k].l)+'</span>'+(S.up[k].tr||[]).filter(Boolean).map(function(t){return '<i class="eT" title="'+SD.TR[k][t].n+'">'+ic(SD.TR[k][t].ic)+'</i>';}).join("");}).join("")+'</div>'+
     '<p class="tip">'+(off?"들를 곳과 순서를 바꿔 보세요. 둥지, 등대, 서리 제단부터 부수면 쉬워져요.":"적 정보에서 잘 막는 타워를 확인하고 강화를 한두 종류에 모아 보세요.")+'</p>'+
     '<div class="eA">'+(mine?'<button class="go" data-a="again">'+ic("play")+'<span>1웨이브부터 다시</span></button>':"")+'<button class="gb" data-a="leave">나가기</button></div></div>';
 }
 function ask(t,d,y,no,warn){return '<div class="pl aB'+(warn?" wn":"")+'"><h3>'+t+'</h3><div class="aD">'+d+'</div><div class="aA"><button class="gb" data-y="0">'+(no||"아직이요")+'</button><button class="go" data-y="1"><span>'+y+'</span></button></div></div>';}
-window.SU={pend:pend,intro:intro,ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,loonNew:loonNew,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
+window.SU={merge:merge,mates:mates,pend:pend,intro:intro,ic:ic,n:n,cut:cut,art:art,nameOf:nameOf,pips:pips,tray:tray,info:info,intel:intel,spawn:spawn,forge:forge,arms:arms,undo:undo,undoN:undoN,plan:plan,skills:skills,loonNew:loonNew,skNew:skNew,SKC:SKC,bld:bld,end:end,ask:ask};
 })();
