@@ -10,8 +10,8 @@ await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.re
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
 fs.mkdirSync(out+'/3d',{recursive:true});fs.mkdirSync(out+'/sfx',{recursive:true});
 const LF=out+'/3d/list.json',L=fs.existsSync(LF)?JSON.parse(fs.readFileSync(LF)):{models:{},sfx:{}};
-const need=n=>/^(mb_golem|eb_|ob_).*_break$|_break$/.test(n)?[]:n==='tw_log'?['idle','dmg1','dmg2','break']:n==='tw_flame'?['idle','fire']:/^ob_(gate|base)$/.test(n)?['idle','dmg1','dmg2','break']:/^mb_/.test(n)?['idle','move','attack','hit',...(n==='mb_golem'?[]:['down'])]:/^tw_/.test(n)?['idle','move','attack','hit','down']:/^hr_/.test(n)?['idle','move','attack']:/^eb_/.test(n)?['idle','break']:[];
-const NAME=/^(mb|tw|eb|ob|pr|hr)_[a-z0-9_]+$/;
+const need=n=>/^vh_/.test(n)?['idle','move','attack','hit','down','cheer']:/^(mb_golem|eb_|ob_).*_break$|_break$/.test(n)?[]:n==='tw_log'?['idle','dmg1','dmg2','break']:n==='tw_flame'?['idle','fire']:/^ob_(gate|base)$/.test(n)?['idle','dmg1','dmg2','break']:/^mb_/.test(n)?['idle','move','attack','hit',...(n==='mb_golem'?[]:['down'])]:/^tw_/.test(n)?['idle','move','attack','hit','down']:/^hr_/.test(n)?['idle','move','attack']:/^eb_/.test(n)?['idle','break']:[];
+const NAME=/^(mb|tw|eb|ob|pr|hr|vh)_[a-z0-9_]+$/;
 /* 색판(pal) 재질이 둘째 좌표를 쓰는데 무기 점에는 둘째 좌표가 비어(0,1) 한 색이나 얼룩으로 보이는 파일(비버 기본): 그 점만 첫째 좌표의 색칸을 씀 */
 function palUV(doc){let c=0;for(const m of doc.getRoot().listMeshes())for(const p of m.listPrimitives()){const M=p.getMaterial(),t=M&&M.getName()==='pal'&&M.getBaseColorTextureInfo(),a=p.getAttribute('TEXCOORD_0'),b=p.getAttribute('TEXCOORD_1');if(!t||t.getTexCoord()!==1||!a||!b)continue;
   for(let i=0;i<b.getCount();i++){const v=b.getElement(i,[]);if(v[0]<.001&&v[1]>.999){b.setElement(i,a.getElement(i,[]));c++;}}}return c;}
@@ -70,7 +70,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
       p.setAttribute('COLOR_0',doc.createAccessor().setType('VEC4').setArray(a).setBuffer(buf));p.setAttribute('TEXCOORD_0',null);p.setMaterial(mt&&mt.getName()==='glow'?glow:base);}));
     await doc.transform(prune(),join({keepNamed:false}));
   }
-  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?10500:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^(tw|hr)_/.test(n)?35000:20500;
+  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?10500:/^vh_/.test(n)?15000:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^(tw|hr)_/.test(n)?35000:20500;
   if(t0>lim)W.push('삼각형 '+Math.round(t0)+' > '+lim);
   const had=R.listExtensionsUsed().some(e=>e.extensionName==='EXT_meshopt_compression');
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}));const TX=await tex(doc,n,lo,W);if(TX)console.log('  그림 '+n+': '+TX);

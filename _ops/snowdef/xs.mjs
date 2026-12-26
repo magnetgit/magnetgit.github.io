@@ -6,7 +6,7 @@ import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier as S} from 'meshoptimize
 const [out,...only]=process.argv.slice(2);await MeshoptDecoder.ready;await MeshoptEncoder.ready;await S.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
 const W=+(process.env.W||3);const LF=out+'/3d/list.json',L=JSON.parse(fs.readFileSync(LF));
-const goal=n=>/^mb_(imp|hare)/.test(n)?1000:/^mb_yeti/.test(n)?2400:/^mb_/.test(n)?1700:/^tw_(log|flame)/.test(n)?0:/^tw_/.test(n)?2200:/^hr_/.test(n)?5500:n==='eb_citadel'?3600:/^eb_/.test(n)?1800:n==='ob_base'?6400:/^ob_/.test(n)?3600:0;
+const goal=n=>/^mb_(imp|hare)/.test(n)?1000:/^mb_yeti/.test(n)?2400:/^mb_/.test(n)?1700:/^tw_(log|flame)/.test(n)?0:/^tw_/.test(n)?2200:/^hr_/.test(n)?5500:/^vh_/.test(n)?2200:n==='eb_citadel'?3600:/^eb_/.test(n)?1800:n==='ob_base'?6400:/^ob_/.test(n)?3600:0;
 const acc=(doc,type,a)=>doc.createAccessor().setType(type).setBuffer(doc.getRoot().listBuffers()[0]).setArray(a);
 /* 면을 많이 줄이면 그림의 서로 다른 조각에 걸친 면이 생겨 줄무늬로 늘어남 → 그런 면은 꼭짓점을 따로 떼어 한 가지 색(첫 꼭짓점의 색)으로 칠함 */
 function flat(doc,p,R,v,A){

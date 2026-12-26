@@ -164,7 +164,7 @@ function phase(){
     else if(from==="")ban(S.w+"웨이브","고갯길을 지킬 타워를 세워요","",0,2000);
     var w0=S.w;setTimeout(function(){if(S&&S.ph==="place"&&S.w===w0&&room)opened();},from===""?500:1000);SND.play("sdcalm");}
   else if(ph==="def"){SV.set("def");gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");SND.play("sdwar");}
-  else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),"얼음 성채로 가는 중…");preload();ui.g=0;ui.skn=SD.SK.some(function(s){return s.w===S.w;});ban("공격 준비","","이제 얼음 성채를 칠 차례예요",0,2200);SND.play("sdcalm");}
+  else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),"얼음 성채로 가는 중…");preload();ui.g=0;ui.skn=S.w===SD.LOONW||SD.SK.some(function(s){return s.w===S.w;});ban("공격 준비","","이제 얼음 성채를 칠 차례예요",0,2200);SND.play("sdcalm");}
   else if(ph==="off"){SV.set("off");gate(ebs().concat(tws),"얼음 성채로 가는 중…");ban("공격 시작!","성채와 탑을 모두 부숴요","",1,1700);SS.play("sdhorn");SND.play("sdoff");}
   else if(ph==="over"){finish();}
   if(host){save();push();}
@@ -183,7 +183,7 @@ function joyEnd(){joy=null;SV.sceneOff();document.body.classList.remove("sdjoy")
 function joySkip(e){if(!joy||e.target.closest&&e.target.closest("#hud,#ask,#stopv,#modal,[id^=g3c]"))return;joy.t=0;eat=e.type==="pointerdown"?1:0;e.preventDefault();e.stopPropagation();}
 window.addEventListener("pointerdown",function(e){eat=0;joySkip(e);},true);window.addEventListener("keydown",function(e){if(!/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)&&!(e.target.closest&&e.target.closest("input,textarea")))joySkip(e);},true);
 window.addEventListener("click",function(e){if(eat){eat=0;e.preventDefault();e.stopPropagation();}},true);   /* 넘기려고 누른 손가락이 막 올라온 단추를 누르지 않게 */
-function preload(){var W=SD.waveOf(S.seed,S.w),L=SD.TL.map(function(k){var v=(S.up[k]||{}).v;return "tw_"+k+(v?"_"+v:"");});W.sum.forEach(function(x){L.push("mb_"+x.k);});if(S.ph==="plan"||S.w>1)SD.campOf(S.seed,S.w).B.forEach(function(b){L.push("eb_"+b.k);});SV.preload(L.filter(function(x,i){return L.indexOf(x)===i;}));}
+function preload(){var W=SD.waveOf(S.seed,S.w),L=SD.TL.map(function(k){var v=(S.up[k]||{}).v;return "tw_"+k+(v?"_"+v:"");});W.sum.forEach(function(x){L.push("mb_"+x.k);});if(S.ph==="plan"||S.w>1)SD.campOf(S.seed,S.w).B.forEach(function(b){L.push("eb_"+b.k);});if(S.w>=SD.LOONW)L.push("vh_balloon","tw_beav");SV.preload(L.filter(function(x,i){return L.indexOf(x)===i;}));}
 var endT=0;
 function finish(){
   if(!host){endT=setTimeout(function(){if(S&&S.ph==="over")showEnd(false,0);},1500);return;}
@@ -275,7 +275,7 @@ function paintPlan(){
   M.nodes=[];O.N.forEach(function(n,i){if(SD.pinOk(O,i)&&P.indexOf(i)<0)M.nodes.push(i);});
   M.pins=P.map(function(q){var p=SD.pinAt(O,q),b=typeof q==="number"?null:O.B.filter(function(z){return z.id===q;})[0];return {x:p.x,z:p.z,b:!!b,r:b?SD.BK[b.k].rad+.5:0,c:GC[ui.g]};});
   var un=SD.uncovered(O);M.bad=P.length?O.B.filter(function(b){return SD.must(b)&&un.indexOf(b.id)>=0;}).map(function(b){return b.id;}):null;M.info=ui.bld;
-  var b=ui.bld&&O.B.filter(function(q){return q.id===ui.bld;})[0],nw=!b&&ui.skn&&SD.SK.filter(function(q){return q.w===S.w;})[0];$("info").hidden=!b&&!nw;$("info").classList.toggle("nw_",!!nw);document.body.classList.toggle("sdpinfo",!!(b||nw));if(b)html($("info"),SU.bld(b,O.dm));else if(nw)html($("info"),SU.skNew(nw));
+  var b=ui.bld&&O.B.filter(function(q){return q.id===ui.bld;})[0],nw=!b&&ui.skn&&(S.w===SD.LOONW?{loon:1}:SD.SK.filter(function(q){return q.w===S.w;})[0]);$("info").hidden=!b&&!nw;$("info").classList.toggle("nw_",!!nw);document.body.classList.toggle("sdpinfo",!!(b||nw));if(b)html($("info"),SU.bld(b,O.dm));else if(nw)html($("info"),nw.loon?SU.loonNew():SU.skNew(nw));
   $("play").style.setProperty("--ph",$("plan").offsetHeight+"px");pinLabels();
 }
 /* 지도 위 번호와 목표물 이름표 */
@@ -412,6 +412,7 @@ on("plan","click",function(e){
   else if(d.p){ui.pin=ui.pin===+d.p?-1:+d.p;ui.bld=null;SND.sfx("click");dirty=true;}
   else if(d.m){var P=S.off.pin[ui.g].slice(),i=ui.pin,m=+d.m;if(i<0)return;if(!m){P.splice(i,1);setPins(P);SS.play("sdsell");}else if(P[i+m]!==undefined){var q=P[i];P[i]=P[i+m];P[i+m]=q;setPins(P,i+m);SND.sfx("click");}}
   else if(d.a==="forge"){SND.sfx("click");forgeOpen();}
+  else if(d.a==="loon"){if(A({t:"loon",g:ui.g})){SS.play("sdput");ui.skn=false;dirty=true;save();}else SS.play("sdno");}
   else if(d.a==="go"){if(!A({t:"goOff"}))SS.play("sdno");}
 });
 var skD=null;
