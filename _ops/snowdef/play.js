@@ -90,8 +90,15 @@ ok('첫 웨이브에는 기술 하나만 열림',await p.evaluate(()=>[0,1,2,3].
 const mp0=(await st()).off.mp;await p.click('.sk[data-s="0"]');await tap(touch?195:640,touch?500:420);await p.waitForTimeout(250);S=await st();ok('기술 쓰기: 온기와 횟수가 줄어듦',S.off.us[0]===1&&S.off.mp<mp0-20);
 {const h0=await p.evaluate(()=>{const S=__sd.S();S.off.U.forEach(u=>u.hp=u.mh=9999);return [S.h.x,S.h.z];});await p.waitForTimeout(2500);S=await st();ok('공격: 주인공이 부대를 따라감',S.off.U.some(u=>Math.hypot(S.h.x-u.x,S.h.z-u.z)<9)&&Math.hypot(S.h.x-4,S.h.z-20)>.5&&await p.locator('.hhp').isVisible());
 await tap(touch?195:640,touch?420:360);await p.waitForTimeout(300);S=await st();ok('공격: 바닥을 눌러 주인공을 보냄',S.h.od>0);
-await p.evaluate(()=>{__sd.S().P.push({ty:'u',id:'hero',d:9999,t:.01});});await p.waitForSelector('.hhp.dn',{timeout:6000}).catch(()=>0);S=await st();ok('공격: 주인공만 쓰러지고 싸움은 이어짐',S.h.dn===1&&S.ph==='off'&&await p.locator('.hhp.dn').isVisible());}
+await p.evaluate(()=>{__sd.S().P.push({ty:'u',id:'hero',d:9999,t:.01});});await p.waitForSelector('.hhp.dn',{timeout:6000}).catch(()=>0);S=await st();{const v=await p.locator('.hhp.dn').isVisible();if(!(S.h.dn===1&&S.ph==='off'&&v))console.log('상태',S.h.dn,S.h.hp,S.ph,v,S.off&&S.off.left,JSON.stringify(S.P).slice(0,200));ok('공격: 주인공만 쓰러지고 싸움은 이어짐',S.h.dn===1&&S.ph==='off'&&v);}}
 await p.evaluate(()=>{const S=__sd.S();S.off.left=.05;});await p.waitForTimeout(700);ok('시간이 끝나면 지지 않고 막판',await p.evaluate(()=>__sd.S().ph==='off'&&__sd.S().off.ot>0));await p.evaluate(()=>{__sd.S().off.U.forEach(u=>u.hp=0);});await p.waitForTimeout(3600);ok('지면 결과 화면',await p.locator('#end').isVisible());ok('지면 저장이 지워짐',await p.evaluate(()=>!localStorage.getItem('sd-run')));
 await p.click('#end [data-a=again]');await p.waitForTimeout(700);S=await st();ok('다시 시작하면 1웨이브, 강화 초기화',S.w===1&&S.ph==='place'&&!(S.up.peng||{}).l);
+await p.evaluate(()=>{const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=5;S.money=9000;SD.act(S,{t:'place',k:'peng',sp:SD.SPOT.filter(q=>!q.road)[0].i});__sd.run(S);});await p.waitForTimeout(1800);
+for(let i=0;i<14;i++){if(await p.locator('#tint .go').isVisible().catch(()=>0))await p.click('#tint .go');await p.waitForTimeout(150);}
+ok('보스 웨이브: 준비 화면에 이름과 막는 법 셋',await p.evaluate(()=>{const b=document.querySelector('.bsC');return !!b&&/돌뿔 대장/.test(b.textContent)&&b.querySelectorAll('li').length===3;}));
+await p.evaluate(()=>{const S=__sd.S();SD.act(S,{t:'go'});S.Q=S.Q.filter(q=>SD.MK[q.k].boss);S.t=S.Q[0].t-.1;});
+ok('보스가 나오면 체력 줄',await p.waitForSelector('#hBs:not([hidden])',{timeout:15000}).then(()=>1,()=>0));
+ok('예고 때 막는 법 글',await p.waitForFunction(()=>/돌진/.test(document.getElementById('hBt').textContent),null,{timeout:25000}).then(()=>1,()=>0));
+await p.evaluate(()=>{const S=__sd.S(),t=S.T[0];t.zz=t.zm=1.5;t.zk='ice';});await p.waitForTimeout(400);ok('멈춘 타워는 못 옮김',await p.evaluate(()=>SD.shiftNo(__sd.S(),__sd.S().T[0])==='zz'));
 ok('콘솔 오류 없음',!err.filter(x=>!/WebGL|ws|supabase/i.test(x)).length);
 console.log(bad?'문제 '+bad+'개':'모두 통과');await b.close();s.close();process.exit(bad?1:0);})().catch(e=>{console.error(e.message.slice(0,900));process.exit(1);});
