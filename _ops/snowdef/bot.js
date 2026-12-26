@@ -2,6 +2,7 @@
 // 주인공은 가장 앞선 몹 옆으로 옮겨 다니며 싸움(--still: 처음 자리에 서 있음). --wp all: 다섯 무기를 차례로 견줌, --wp mix: 다섯 무기를 다 가지고 상황에 맞게 바꿔 듦, --solo: 타워 한 대와 주인공만
 const path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
 /* 전투 중 옮기기: 둘레가 빈 타워를, 성문에 가장 다가온 무리가 곧 지날 빈자리로 */
+// --ch snow|fast|few|trap|hero|rich: 도전 판(20웨이브)으로 돌림
 // --nohsk: 방어 때 주인공 기술을 안 씀
 const HSK=!process.argv.includes('--nohsk'),HSU={n:0};
 function hsk(S){if(!SD.hsNo||SD.hsNo(S))return;const H=SD.HS[S.h.wp],L=S.M.filter(m=>m.hp>0);if(!L.length)return;const v=q=>L.filter(m=>Math.hypot(m.x-q.x,m.z-q.z)<H.r*SD.C).reduce((s,m)=>s+Math.min(m.hp,60*S.hm)+(m.cs?300*S.hm:0),0);let b=null,bv=0;for(const q of L){const s=v(q);if(s>bv){bv=s;b=q;}}
@@ -48,7 +49,7 @@ const CAL=process.argv.includes('--cal'),CL=[];
 function offBot(S){if(LV>0&&Math.round(S.t*30)%15===0){const O=S.off,L=O.U.filter(u=>u.hp>0);if(L.length){const near=O.B.filter(b=>b.hp>0).map(b=>({b,d:Math.min(...L.map(u=>Math.hypot(u.x-b.x,u.z-b.z)))})).sort((a,b)=>a.d-b.d)[0];if(near&&near.d<9){const f=L.sort((a,b)=>Math.hypot(a.x-near.b.x,a.z-near.b.z)-Math.hypot(b.x-near.b.x,b.z-near.b.z))[0];const use=(k,x,z)=>SD.act(S,{t:'skill',i:SD.SK.findIndex(q=>q.k===k),x,z});if(L.some(u=>u.hp<u.mh*.6))use('guard',f.x,f.z);use('crack',near.b.x,near.b.z);if(['spire','cata','bolt','bell'].includes(near.b.k))use('sleep',near.b.x,near.b.z);use('rage',f.x,f.z+1.5);}}}}
 function calib(S0){const w=S0.w;for(let i=0;i<6;i++){const S=SD.unpack(SD.pack(S0)),keep=.12+.88*Math.random();S.off.U=S.off.U.filter(()=>Math.random()<keep);if(!S.off.U.length)continue;const p=SD.power(S,S.off.U),f=SD.foePower(S.seed,S.w);SD.act(S,{t:'goOff'});let n=0;while(S.ph==='off'&&n++<30*400){offBot(S);SD.step(S);}SD.take();CL.push([w,p,f,S.ph==='over'?0:1]);}}
 function run(seed){
-  const S=SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)});let n=0,log=[];
+  const S=SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
   while(S.ph!=='over'&&S.w<+AG('--upto',30)+1){
     if(S.ph==='place'){
       const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
