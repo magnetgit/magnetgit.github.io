@@ -96,7 +96,7 @@ A, B는 같은 몸을 쓰므로 같은 값으로 시작한다. 펭귄 B만 다�
 
 # 주인공 6마리
 
-새 비율은 모델 파일이 없어 **그림**(`body_ratio_fix.jpg`, `body_ratio_fix2.jpg`, `redpanda_ratio.jpg`, `rabbit_ratio.jpg`)에서 쟀다. 여우는 새 몸이 아직 없어 미리보기 52 모델로 쟀고, 새 몸이 오면 초안 목표값과만 견주면 된다.
+새 비율은 모델 파일이 없어 **그림**(`body_ratio_fix.jpg`, `body_ratio_fix2.jpg`, `redpanda_ratio.jpg`, `rabbit_ratio.jpg`)에서 쟀다. 여우는 새 몸 그림(`fox_body_shape_vs_draft.jpg`)에서 쟀다.
 새 비율 그림은 팔을 벌린 기본자세라 팔 바깥 폭은 견주지 않았다. 앞과 뒤 초안을 함께 썼다. 옆모습 초안은 쓸 만한 것이 없어 두께는 재지 않았다(폭의 절반쯤만 바꾸는 것부터).
 겹친 그림: `snow-defense/score/body-shape-heroes.jpg`
 
