@@ -3,6 +3,13 @@
 키 `snowdef`. 맡은 대화: "눈고개 수비대 게임 만들기"(클라우드). 모델·동작은 PC 대화가 만든다(`_handoff/snowdef.md`, `snowdef-몹동작.md`).
 미리보기: `pv3-f50e67874c58/snowdef/`. 정식(루트)에는 아직 아무것도 없다.
 
+
+## 미리보기 80 (`1227-sd81`)
+- **멈춤 고침**: 79 에서 `sty.js` 의 효과 이름 `rain` 이 둘(고대 `hors` 화살비, 신화 용 불비)이라 `hors` 가 쏘면 그리기가 멈췄다. 신화 쪽을 `firerain` 으로 바꿨고, 보이기만 하는 효과에서 난 오류는 그 효과만 버리게 했다. 새 효과를 더할 때 이름이 겹치는지 볼 것.
+- 고대 송골매 falcon2_v1 → `tw_falb`. `dump` 때 몹 떼 위로 날아가(`D2.bomber`) 폭탄을 쏟고 돌아온다.
+- 신화 호랑이 tiger_my_v8 → `tw_tigd`.
+- 다음(81): 화살비·불씨·가시·배달 짐의 꼬리와 크기, 신화를 가진 판의 난이도 재기.
+
 ## 파일
 - `snowdef/engine.js` 규칙(상태는 순수 JSON, 씨앗 난수, 1/30초 걸음) · `view.js` 3D 장면 · `ui.js` 게임 안 화면 · `game.js` 저장·관전·흐름 · `bgm.js` · `snowdef.css`
 - `assets/snowdef/` 모델 `3d/`(목록 `list.json`), 카드 그림 `cut/`, 설명서 `how/`, 소리 `sfx/`, 글꼴 `font/sdt.woff2`(쓰는 글자만 담음), `출처.md`

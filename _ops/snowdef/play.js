@@ -93,7 +93,7 @@ ok('전투력이 보임',/\d/.test(await p.textContent('#hPw'))&&await p.evaluat
 ok('바로 시작하면 돈을 더 받음',await p.evaluate(()=>{const S=SD.unpack(SD.pack(__sd.S())),m=S.money,e=SD.early(S);return e>0&&SD.act(S,{t:'go'})&&S.money===m+e;}));
 await p.evaluate(()=>{__sd.S().wt=.4;});await p.waitForTimeout(1500);S=await st();ok('시간이 다 되면 저절로 시작',S.ph==='def'&&S.w===2);}
 await p.evaluate(()=>{const S=__sd.S();S.w=5;S.Q=[];S.M=[];SD.step(S);SD.take();});await p.waitForTimeout(3600);S=await st();ok('5웨이브를 막으면 공격 준비',S.ph==='plan'&&await p.locator('#plan').isVisible());
-await p.click('#plan [data-a=back]');await p.waitForTimeout(500);S=await st();ok('돌아가 더 준비',S.ph==='place'&&S.po===1&&S.w===5&&S.wt==null&&S.T.length>0);await p.click('#tray .go');await p.waitForTimeout(700);S=await st();ok('다시 공격 준비로',S.ph==='plan'&&S.off.U.length>0);
+await p.click('#plan [data-a=back]');await p.waitForTimeout(500);S=await st();ok('돌아가 더 준비',S.ph==='place'&&S.po===1&&S.w===5&&S.wt==null&&S.T.length>0);for(let k=0;k<4;k++){const g=p.locator('#tint .go');if(await g.isVisible())await g.click();await p.waitForTimeout(200);}await p.click('#tray .go');await p.waitForTimeout(700);S=await st();ok('다시 공격 준비로',S.ph==='plan'&&S.off.U.length>0);
 const nodeAt=i=>p.evaluate(i=>{const o=__sd.S().off,n=o.N[i],r=SV.proj(n.x,0,n.z);return {x:r.x,y:r.y}},i),pins=async()=>(await st()).off.pin[0];
 const joined=async()=>p.evaluate(()=>{const o=__sd.S().off,q=o.path[0];return q[0]===0&&q[q.length-1]===o.N.length-1;});
 ok('찍지 않아도 성채까지 길이 있음',await joined()&&!(await p.locator('#plan .go').isDisabled()));
