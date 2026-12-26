@@ -765,7 +765,7 @@ var OFFT=200,PINS=10;
    JOG: 둘레 JOGR 안에 상대가 없는 조는 달려감 */
 var LSB=.005,LSG=.0004,LSD=.05,JOG=1.9,JOGR=9;
 function RK(k){return {wal:0,squ:1,deer:2,racc:3,peng:4,alp:5,ott:6,beav:7,loon:8}[k];}
-function fresh(S,t){var s=sOf(S,t);if(s.use&&!t.kp)t.n=s.use;var kp=t.kp&&t.mh>0?t.hp/t.mh:1;t.dt=0;t.cd=.4+rnd(S)*.4;t.fx=0;t.foc="";t.pn=0;t.sh=4;t.dn=0;t.stn=0;t.hy=0;t.rz=0;t.sq=0;t.zz=0;t.lz=0;t.zi=0;t.ey=t.ob=t.en=t.fat=t.ec=t.er=t.wt=0;t.sw=null;t.sc=0;t.sk=SKL[t.v]?.45:0;if(S.ph!=="off"){t.mh=s.hp;t.hp=s.hp*kp;}}
+function fresh(S,t){var s=sOf(S,t);if(s.use&&!t.kp)t.n=s.use;var kp=t.kp&&t.mh>0?t.hp/t.mh:1;t.dt=0;t.cd=.4+rnd(S)*.4;t.fx=0;t.foc="";t.pn=0;t.sh=4;t.dn=0;t.stn=0;t.hy=0;t.rz=0;t.sq=0;t.zz=0;t.lz=0;t.zi=0;t.ey=t.ob=t.en=t.fat=t.ec=t.er=t.wt=0;t.sw=null;t.rb=0;t.sc=0;t.sk=SKL[t.v]?.45:0;if(S.ph!=="off"){t.mh=s.hp;t.hp=s.hp*kp;}}
 
 /* 밀어내기는 같은 몹에게 되풀이할수록 약해지고, 치유는 한 몹이 2초에 한 번만 받음(끝나지 않는 판 막기) */
 /* ───── 피해 ───── */
@@ -1058,7 +1058,7 @@ function gift(S,t,s){
   if(Y.f==="tempo"){t.bm=((t.bm==null?3:t.bm)+1)%4;if(t.bm===2){S.gate=S.ph==="def"&&S.gate>0?Math.min(GATEHP,S.gate+s.rep*6):S.gate;team(S).forEach(function(q){if(q.hp>0&&!(q.dn>0)&&q.mh&&dist(q,t)<=s.R)q.hp=Math.min(q.mh,q.hp+q.mh*.08);});}
     if(t.bm===3)F.forEach(function(m){if(gap(t,m)<=s.R)hold(m,.9);});act({x:t.x,z:t.z,r:s.R,n:t.bm,w:.3});return;}
   if(Y.f==="eyes"){A=F.filter(function(m){return gap(t,m)<=s.R*1.4;});if(!A.length)return;A=A.sort(function(a,b){return b.hp-a.hp;}).slice(0,8);t.ey=8;A.forEach(function(m,i){later(S,PEY[i]+.5,{id:m.id,mk:s.mk*1.4,mkt:8});});act({x:t.x,z:t.z,r:s.R*1.4,to:A.map(function(m){return m.id;}),w:2.05,on:PEY,l:8});return;}
-  if(Y.f==="orbit"){if(F.length<3&&!F.some(function(m){return !light(m);}))return;t.ob=12;var P=[],i,X=0,Z=0,N=team(S);N.forEach(function(q){X+=q.x/N.length;Z+=q.z/N.length;});for(i=1;i<=16;i++){var g=i/16*6.283;P.push([+(X+Math.sin(g)*13).toFixed(1),+(Z+Math.cos(g)*10).toFixed(1)]);}E({e:"leap",id:t.id,y:"dash",p:P,w:.3,dt:.75,h:4.4,cl:"move"});act({p:P,w:.3,l:12});return;}
+  if(Y.f==="orbit"){if(F.length<3&&!F.some(function(m){return !light(m);}))return;t.ob=12;var P=[],i,X=0,Z=0,N=team(S);N.forEach(function(q){X+=q.x/N.length;Z+=q.z/N.length;});for(i=1;i<=16;i++){var g=i/16*6.283;P.push([+(X+Math.sin(g)*13).toFixed(1),+(Z+Math.cos(g)*10).toFixed(1)]);}E({e:"leap",id:t.id,y:"dash",p:P,w:1.25,dt:.69,h:4.4,cl:"move"});act({p:P,w:1.25,l:11});return;}
   A=team(S).filter(on);if(!A.length)return;
   if(Y.f==="vee"){A=A.filter(function(q){return near(q)<=q._s.R+3;});if(!A.length)return;t.vt=2.6;act({x:t.x,z:t.z,r:s.R,to:A.map(function(q){return q.id;}),w:1.85});return;}
   if(Y.f==="parcel"){q=top_(A.filter(function(q){return !(q.prc>1);}),function(q){return -near(q)-(q.prc||0);});if(!q||near(q)>q._s.R+3)return;q.prc=6;act({to:q.id,x:q.x,z:q.z,w:.6,fl:.6});return;}
@@ -1151,6 +1151,7 @@ function cast(S,t,s,K){
 /* 둘레 타워의 다음 공격을 앞당김 */
 function beat(S,t,s){if(!s.beat)return;var n=0;team(S).forEach(function(q){if(q===t||!q._s||q._s.ty==="aura"||q._s.ty==="none"||q.k==="racc"||q.dn>0||dist(q,t)>s.R)return;q.cd-=s.beat;n++;tr("beat",{id:q.id});});}
 function aura(S,t,s){
+  if(t.rb>0){t.rb-=DT;return;}
   if(STY[s.v]&&STY[s.v].a)gift(S,t,s);
   if(s.spot){t.sq=(t.sq||0)+DT;if(t.sq>=s.spot){var sp_=foes(S).filter(function(m){return m.hp>0&&!m.b&&dist(m,t)<=s.R;});if(sp_.length){t.sq=0;tr("a4",{x:t.x,z:t.z,r:s.R});sp_.forEach(function(m){apply(S,m,{mk:s.mk,mkt:s.mkt});});}}}
   if(s.shout){t.sh-=DT;if(t.sh<=0){t.sh=s.shout;t.on=3;if(s.encore)team(S).forEach(function(q){if(q!==t&&q._s&&q._s.ty!=="aura"&&dist(q,t)<=s.R){q.cd=0;tr("beat",{id:q.id});}});E({e:"atk",id:t.id,k:"alp",v:"a",w:.2});E({e:"pulse",id:t.id,x:t.x,z:t.z,r:s.R,cheer:1,w:.2});}if(t.on>0)t.on-=DT;}
@@ -1186,9 +1187,10 @@ function spawn(S,q){var K=MK[q.k],m={id:"m"+S.nid++,k:q.k,r:K.fly?q.r+NR:q.r,s:0
   if(K.fly&&!K.boss&&legs(S).length){S.oq=(S.oq||0)+1;if(S.oq%5===1||S.oq%5===3)m.hu=1;}
   if(q.e)m.el=1;if(q.x==="ice"){m.x3=1;m.ar+=3;}if(q.x)m.xk=q.x;if(K.boss)m.o=0;
   m.hp=m.mh=Math.round(K.hp*S.hm*(q.hx||1)*(ch.hp||1));if(K.fly)m.fly=1;if(mbase(q.k)==="gnome")m.g=1;var p=pos(m.r,0);m.x=p.x-p.dz*m.o;m.z=p.z+p.dx*m.o;S.M.push(m);}
+var RBT=8;   /* 봉황: 체력은 바로 돌아오고, 알에서 다시 날아오르는 동안(보이는 동작)은 돌기와 고유 기술을 시작하지 않음 */
 function hitGate(S,p){
   if(p.bid){var w=byId(S.T,p.bid);if(w&&w.hp>0){if(w.blk>0)return;w.hp-=p.d;if(w.v==="rhin")w.en=Math.min(1,(w.en||0)+.22);w.lh=S.t;E({e:"thit",id:w.id});var ws=w._s||{};if(ws.prk){var pm=byId(S.M,p.mid);if(pm&&pm.hp>0){E({e:"prick",id:w.id,to:pm.id});hurt(S,pm,ws.d,{src:"log",quiet:1});}}var am=ws.thn&&byId(S.M,p.mid);if(am&&am.hp>0){tr("w1",{id:am.id,by:w.id});hurt(S,am,p.d*ws.thn,{pure:1,src:"wal",by:w.id});}
-    if(w.hp<=0&&ws.rez&&!w.rz){w.rz=1;w.hp=w.mh*ws.rez;tr("w3",{id:w.id});}
+    if(w.hp<=0&&ws.rez&&!w.rz){w.rz=1;w.hp=w.mh*ws.rez;if(w.v==="phnx"){w.rb=RBT;E({e:"egg",id:w.id,x:w.x,z:w.z});}else tr("w3",{id:w.id});}
     if(w.hp<=0){w.hp=0;w.dn=TK[w.k].g||UN[w.v]&&UN[w.v].g>3?1e6:12;E({e:"tdown",id:w.id,k:w.k,v:w.v,x:w.x,z:w.z});if(TK[w.k].dev&&!TK[w.k].g)S.T.splice(S.T.indexOf(w),1);}}return;}
   if(S.gate>0&&!p.b){S.gate-=p.d;E({e:"ghit",d:p.d});if(S.gate<=0){S.gate=0;E({e:"gbreak"});S.M.forEach(function(m){if(m.ph==="gate"){m.ph="in";m.it=0;}});}}
   else if(S.gate<=0){S.base-=p.d;if(p.mk){if(!S.bh)S.bh={};S.bh[p.mk]=(S.bh[p.mk]||0)+p.d;}E({e:"bhit",d:p.d});if(S.base<=0){S.base=0;over(S,"def");}}
