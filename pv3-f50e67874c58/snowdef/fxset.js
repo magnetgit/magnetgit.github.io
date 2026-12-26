@@ -131,7 +131,7 @@ window.SDFXS=function(T,FX,h){
   function maul_(a,m,v){var p=m.o.position,q=a.o.position,y=mid(m),dx=p.x-q.x,dz=p.z-q.z,l=Math.hypot(dx,dz)||1,P=v==="a"?ICE:SNOW;dx/=l;dz/=l;var x=p.x-dx*.35,z=p.z-dz*.35;
     flip(v==="a"?"ice":"burst",x,y,z,2,.38,c({},P));flip("ring",x,.4,z,1.8,.34,c({a:.8,w:.03},P));chips(9,x,y*.7,z,dx,dz,3.6,3.6,.11,.8,P,ICE);mark("crack",p.x,p.z,2.2,R()*6.28,2.6,{w:.05,c:"#f1f7ff",s:"#7d95d6"});}
   /* 무기가 지난 길의 휜 면: 망치는 눈빛, 깃발은 따뜻한 색 */
-  function atk(e,a){var K=e.k==="wal"&&!e.v?1:e.k==="alp"?2:0;if(!K||!a.mx||!a.m||!a.m.g)return;
+  function atk(e,a){var K=e.k==="wal"&&!e.v&&a.n!=="tw_tiga"?1:e.k==="alp"?2:0;if(!K||!a.mx||!a.m||!a.m.g)return;
     var w=h.toolPath(a.m,K===2?.3:.2,K===2?.12:.04);if(w.p.length>3){var g=w.geo||(w.geo=FX.arcGeo(w.p.map(function(q){return [q[0],q[0].clone().lerp(q[2],K===2?2.4:1.7)];}))),sp=Math.max(1,Math.min(2.5,w.ht/Math.max(.05,e.w))),ts=(w.p.length-1)*w.st/sp;
       h.later(Math.max(.01,e.w-(w.ht-w.t0)/sp),function(){if(!a.dead&&!a.down)FX.arc(g,a.o,a.o.rotation.y,ts,ts+.3,K===2?{c:"#fff1cf",s:"#f3a64e"}:null);});}
     if(K===2)h.later(e.w,function(){if(a.dead||a.down)return;var p=a.o.position,n=0;a.sock(e.v?"sock_muzzle":"w_foot",v3,.4,.9);var fx=v3.x,fy=v3.y,fz=v3.z;   /* 깃대는 꽂힌 자리, 망치는 치는 면에서 퍼짐 */
