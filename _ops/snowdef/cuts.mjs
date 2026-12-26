@@ -4,8 +4,10 @@ import {createRequire} from 'module';import fs from 'fs';import path from 'path'
 const require=createRequire(process.env.NODE_PATH?process.env.NODE_PATH.split(':')[0]+'/x.js':execSync('npm root -g').toString().trim()+'/x.js');
 const A=path.join(path.dirname(fileURLToPath(import.meta.url)),'../../pv3-f50e67874c58/assets/snowdef'),M=JSON.parse(fs.readFileSync(A+'/3d/list.json')).models,RF=A+'/cut/r.json',R=fs.existsSync(RF)?JSON.parse(fs.readFileSync(RF)):{};
 const arg=process.argv.slice(2),ti=arg.indexOf('--to'),TO=ti<0?A+'/cut':arg[ti+1],nm=arg.filter((a,i)=>!a.startsWith('--')&&(ti<0||i!==ti+1));
+/* 아직 임시 모델(dev3.js)인 장치: 이름을 적으면 찍음 */
+const TMP=['aa','ice','net','roll'].flatMap(k=>['tw_'+k,'tw_'+k+'_up']).filter(k=>!M[k]);TMP.forEach(k=>{M[k]={r:'tmp',kb:0};});
 const ALL=Object.keys(M).filter(k=>/^(tw|mb|eb|vh)_/.test(k)&&!/_(lo|xs|break)$/.test(k)),sig=k=>M[k].r+'-'+M[k].kb;
-const L=nm[0]==='all'?ALL:nm.length?nm.filter(k=>ALL.includes(k)):ALL.filter(k=>R[k]!==sig(k)),HF=['fox','bear','husky','leopard','redpanda','rabbit'].filter(h=>['ball','sling','glaive','blaster','staff'].every(w=>M['hr_'+h+'_'+w])&&R['hr_'+h+'_ball']!==sig('hr_'+h+'_ball'));
+const L=nm[0]==='all'?ALL:nm.length?nm.filter(k=>ALL.includes(k)):ALL.filter(k=>R[k]!==sig(k)&&!(TMP.includes(k)&&R[k])),HF=['fox','bear','husky','leopard','redpanda','rabbit'].filter(h=>['ball','sling','glaive','blaster','staff'].every(w=>M['hr_'+h+'_'+w])&&R['hr_'+h+'_ball']!==sig('hr_'+h+'_ball'));
 if(arg.includes('--check')){console.log(L.length+HF.length?'옛 그림: '+L.concat(HF).join(' '):'그림이 모두 지금 모델과 같음');process.exit(L.length+HF.length?1:0);}
 if(!L.length&&!HF.length){console.log('다시 찍을 그림 없음');process.exit(0);}
 /* 자세: 얼굴과 쥔 무기가 함께 잘 보이는 때. [동작, 때(초), 도는 각도(도)] */

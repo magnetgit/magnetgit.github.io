@@ -50,6 +50,8 @@ await q.click('#rooms [data-code]');await q.waitForFunction(()=>__sd.S()&&__sd.S
 ok('관전 화면에 같은 판',await q.evaluate(()=>__sd.S().T.length===1&&__sd.S().up.peng.v==='b'&&document.getElementById('tray').hidden));
 await p.bringToFront();
 // 시작
+/* 장치: 열린 웨이브에만 살 수 있고, 놓은 장치를 하나씩 강화하고, 되돌리면 강화만 물러남 */
+{const r=await p.evaluate(()=>{const S=__sd.S(),w=S.w,m=S.money,n=S.hist.length,R=SD.SPOT.filter(s=>s.road&&!S.T.some(t=>t.sp===s.i)),o=[];o.push(!SD.act(S,{t:'place',k:'roll',sp:R[0].i}));S.w=7;S.money=5000;SD.DL.forEach((k,i)=>{if(!SD.act(S,{t:'place',k,sp:R[i].i})||!SD.act(S,{t:'dup',id:S.T[S.T.length-1].id}))o.push(k);});const t=S.T[S.T.length-1];o.push(t.u===1&&!SD.act(S,{t:'dup',id:t.id}));SD.act(S,{t:'undo'});o.push(!t.u&&S.T.includes(t));while(S.hist.length>n)SD.act(S,{t:'undo'});o.push(S.money===5000);S.w=w;S.money=m;return o;});ok('장치 여섯 가지 놓기, 강화, 되돌리기 '+JSON.stringify(r),r.length===4&&r.every(x=>x===true));}
 await p.click('#tray .go');await p.click('#ask [data-y="1"]');await p.waitForTimeout(1500);S=await st();ok('배치 완료 뒤 방어 시작',S.ph==='def');ok('전투가 시작되면 되돌리기 없음',!(await p.locator('#undo').isVisible()));ok('없는 무기는 단추가 없음',await p.locator('.wp[data-w=staff]').count()===0);
 await p.click('.wp[data-w=glaive]');const g=await p.evaluate(()=>{const r=SV.proj(3,0,2);return {x:r.x,y:r.y}});await tap(g.x,g.y);await p.waitForTimeout(700);S=await st();ok('무기 바꾸기와 주인공 이동',S.h.wp==='glaive'&&Math.hypot(S.h.tx-3,S.h.tz-2)<.6&&S.h.x>.3);
 await p.click('#bSpd');await p.click('#bPause');const t0=(await st()).t;await p.waitForTimeout(500);ok('잠시 멈춤',(await st()).t===t0&&await p.locator('#stopv').isVisible());await p.click('#stopv');await p.waitForTimeout(400);ok('이어서',(await st()).t>t0);
