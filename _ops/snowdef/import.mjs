@@ -124,3 +124,6 @@ const PC=path.join(path.dirname(new URL(import.meta.url).pathname),'pierce/check
 const PN=TMP||process.argv.includes('--no-pierce')?[]:fs.readdirSync(src).filter(f=>/^(tw|hr|mb)_.*\.glb$/.test(f)&&!/_(lo|xs|break)\.glb$/.test(f)).map(f=>f.slice(0,-4)).filter(n=>L.models[n]&&L.models[n].c&&L.models[n].c.attack);
 if(PN.length&&fs.existsSync(PC)){const {spawnSync}=await import('child_process');const r=spawnSync('python3',[PC,out+'/3d',...PN],{stdio:'inherit'});if(r.status)console.log('뚫림 재기는 못 함(gcc, python3, numpy 확인)');}
 else if(PN.length)console.log('뚫림 재기 건너뜀: pierce 폴더가 없음');
+/* 목록과 소개 카드의 그림을 새 모델로 다시 찍음(바뀐 것만). --no-cuts 로 건너뜀. 올리기 전에 node _ops/snowdef/cuts.mjs --check 로 확인 */
+const CU=path.join(out,'../../../_ops/snowdef/cuts.mjs');
+if(!process.argv.includes('--no-cuts')&&fs.existsSync(CU)){const {spawnSync}=await import('child_process');const r=spawnSync('node',[path.resolve(CU)],{stdio:'inherit'});if(r.status)console.log('그림 찍기는 못 함(Playwright 확인): node _ops/snowdef/cuts.mjs 를 따로 돌릴 것');}

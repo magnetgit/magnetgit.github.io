@@ -3,7 +3,7 @@
 const path=require('path');
 module.exports=async(p,K,shot)=>{
  const m=K.m;
- await p.goto(p.url()+'&nodb&debug');
+ await p.goto(p.url()+'&nodb&debug&notint');
  await p.waitForFunction(()=>window.SV&&SV.ready&&window.__sd&&window.G3LOAD&&!G3LOAD.busy(),null,{timeout:60000});
  await p.addScriptTag({path:path.join(__dirname,'ann.js')});
  await p.addStyleTag({content:'#g3gpuNote,#g3chat,#g3cFloat,#g3perf,#g3cBtn,#ban,#g3pvTag{visibility:hidden!important}'});
@@ -16,7 +16,8 @@ module.exports=async(p,K,shot)=>{
  const circ=(c,r)=>({r:[(c[0]-r)/W,(c[1]-r)/H,2*r/W,2*r/H],round:r,pad:0});
  const act=a=>p.evaluate(a=>{__sd.act(a);__sd.paint();},a);
  await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=6;S.money=1500;S.sh=75;S.own=['ball','sling'];S.up.squ={l:3,v:''};__sd.begin(S);});
- for(const [k,sp] of [['peng',6],['squ',4],['racc',9],['wal',24],['log',25]])await act({t:'place',k,sp});
+ for(const [k,sp] of [['peng',6],['squ',4],['deer',9],['wal',24],['log',25]])await act({t:'place',k,sp});
+ for(let i=0;i<40;i++){await run(2,.05);await p.waitForTimeout(500);if(i>2&&await p.evaluate(()=>!G3LOAD.busy()))break;}await p.waitForTimeout(900);
  await run(8,.15);
  // 1) 타워 세우기
  await p.evaluate(()=>{__sd.ui.card='beav';__sd.ui.hov=14;__sd.paint();});await run(4,.1);await p.waitForTimeout(500);if(m)await p.evaluate(()=>{const c=document.querySelector('.tc[data-k=beav]');c.scrollIntoView({inline:'center'});});
