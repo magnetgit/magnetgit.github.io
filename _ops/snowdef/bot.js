@@ -95,6 +95,7 @@ function run(seed){
     for(const m of S.M.concat(S.T,S.off?S.off.U:[]))if(!isFinite(m.x)||!isFinite(m.hp)||!isFinite(m.z))throw new Error('NaN '+JSON.stringify(m));
   }
   if(VERB)console.log(log.join('\n'));
+  if(process.argv.includes('--stat'))console.log('기록',JSON.stringify({w:SD.cleared(S),k:S.st.kill,b:S.st.built,bo:S.st.boss||0,bl:S.st.bld||0,cl:S.st.cl||0,t:Math.round(S.play),v:new Set(S.vs.map(q=>q.split('_')[0])).size}));   /* 서버 기록 조건 맞추기용 */
   CBT.n++;CBT.w+=S.w;for(const k in S.st.cb||{})CBT[k]=(CBT[k]||0)+S.st.cb[k];
   return {w:SD.cleared(S),why:S.why,play:S.play};
 }

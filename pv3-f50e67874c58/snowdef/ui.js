@@ -5,7 +5,7 @@ var SD=window.SD,SV=window.SV;
 var I={draw:'<path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 3.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm8 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm-4 4a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm-4 4a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zm8 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/>',merge:'<path d="M2 4h6l4 6 4-6h6l-7.500 10v6h-5v-6z"/>',wall:'<path d="M3 5h11v4H3zM3 11h6v4H3zM11 11h6v4h-6zM3 17h11v3H3zM17 3l5 3-3 1 2 4-4-3z"/>',steam:'<path d="M7 20c-3-3 2-5 0-8s2-5 0-8h2.500c2 3-2 5 0 8s-3 5 0 8zM13.500 20c-3-3 2-5 0-8s2-5 0-8H16c2 3-2 5 0 8s-3 5 0 8z"/>',dizzy:'<path d="M12 3a9 9 0 1 1-9 9h2.500A6.500 6.500 0 1 0 12 5.500 5 5 0 1 1 7 11h2.300A2.700 2.700 0 1 0 12 7.800 3 3 0 0 1 12 3z"/>',book:'<path d="M4 4h6a2 2 0 0 1 2 2 2 2 0 0 1 2-2h6v14h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2.6.8 3.9-3.4-2-3.4 2 .8-3.9-2.9-2.6 3.9-.4z" fill="#0d1430" stroke="none"/>',
  gate:'<path d="M4 20V8l4-4h8l4 4v12h-5v-7a3 3 0 0 0-6 0v7z"/>',home:'<path d="M3 12l9-8 9 8h-2.5v8h-5v-5h-3v5h-5v-8z"/>',pause:'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',play:'<path d="M7 4.5v15l12-7.5z"/>',ff:'<path d="M3 5.5v13l9-6.5zM12 5.5v13l9-6.5z"/>',
  up:'<path d="M12 3l8 9h-5v8H9v-8H4z"/>',back:'<path d="M10 5L3 12l7 7v-4h5a4 4 0 0 0 0-8h-1V4h1a7 7 0 0 1 0 14h-5z"/>',x:'<path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/>',
- eye:'<path d="M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7zm0 3.500A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.500z"/>',flag:'<path d="M5 3h2v2h12l-3 4 3 4H7v8H5z"/>',
+ eye:'<path d="M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7zm0 3.500A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.500z"/>',crown:'<path d="M3 7l4.500 4L12 4l4.500 7L21 7l-2 11H5z"/>',flag:'<path d="M5 3h2v2h12l-3 4 3 4H7v8H5z"/>',
  guard:'<path d="M12 2l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V5z"/>',rage:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 1.5-3 .5-7 2-10.500z"/>',crack:'<path d="M12 2l3 6-2 3 4 3-5 8 1-7-4-2 2-4z"/>',sleep:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2"/>',
  ball:'<circle cx="12" cy="12" r="7.5"/><path d="M8 11l3-3 5 1-1 5-4 1z" fill="#0d1430" stroke="none"/>',sling:'<path d="M5 3l2 0 1 7a4 4 0 0 0 8 0l1-7h2l-1 8a6 6 0 0 1-5 5v6h-2v-6a6 6 0 0 1-5-5z"/>',glaive:'<path d="M4 21L14 9l-2-4c4-3 7-3 9-2 .5 4-1 8-6 10l-1.5-2L5.5 22z"/>',blaster:'<path d="M2 8h13l2-2h4v7h-5l-1 2h-4l-2 5H5l2-6H2z"/>',staff:'<path d="M15 2l5 5-4 5-4-4-1 0-7 14-2-1L9.5 7.500z"/>',
  clock:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4v5l3.5 2-1 1.700L11 13V7z"/>',warn:'<path d="M12 3l10 18H2zm-1 6v6h2V9zm0 7.500v2h2v-2z" fill-rule="evenodd"/>',check:'<path d="M4 12l3-3 3.5 3.500L18 5l3 3-10.5 11z"/>',flake:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.800L12 6l2.500-2.200M9.500 20.200L12 18l2.500 2.200M3 10.500l3.200-1-.7-3.300M21 13.500l-3.200 1 .7 3.300M21 10.500l-3.200-1 .7-3.300M3 13.500l3.200 1-.7 3.300" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',pin:'<path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.500A2.500 2.500 0 1 0 12 11.500 2.500 2.500 0 0 0 12 6.500z"/>',
@@ -125,10 +125,10 @@ function trait(S){var c={},w=SD.nextOff(S.w),t=0;SD.campOf(S.seed,w).B.forEach(f
 function intel(S,tab,open,seen){
   var W=SD.waveOf(S.seed,S.w),by={},h='<div class="iH"><button data-t="mob"'+(tab==="mob"?' class="on"':"")+'>다가오는 적</button><button data-t="camp"'+(tab==="camp"?' class="on"':"")+'>공격할 성채</button></div>';
   if(tab==="mob"){
-    W.sum.forEach(function(x){var b=by[x.k]||(by[x.k]={n:0,r:{}});b.n+=x.n;b.r[x.r]=(b.r[x.r]||0)+x.n;});
+    W.sum.forEach(function(x){var b=by[x.k]||(by[x.k]={n:0,e:0,r:{}});b.n+=x.n;b.e+=x.e||0;b.r[x.r]=(b.r[x.r]||0)+x.n;});
     h+='<div class="iL">'+boss(S)+spotC(S)+SD.mobs.filter(function(k){return by[k];}).map(function(k){var m=SD.MK[k];
-      return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut(SV.mbn(k))+'</span><span class="tx"><b>'+m.n+(seen[k]?"":' <em>처음</em>')+'</b><span class="rt">'+Object.keys(by[k].r).map(function(r){return '<i class="r'+r+'">'+["가운데","왼쪽","오른쪽"][r]+' '+by[k].r[r]+'</i>';}).join("")+'</span></span><strong>×'+by[k].n+'</strong></button>'+
-        (open===k?'<div class="mbd"><p>'+m.job+'</p><div class="an"><span>잘 막는 타워</span>'+m.ans.filter(function(a){return SD.isOpen(S,a);}).map(function(a){return '<i>'+art(a,"")+'</i>';}).join("")+'</div></div>':"");}).join("")+'</div>';
+      return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut(SV.mbn(k))+'</span><span class="tx"><b>'+m.n+(seen[k]?"":' <em>처음</em>')+'</b><span class="rt">'+Object.keys(by[k].r).map(function(r){return '<i class="r'+r+'">'+["가운데","왼쪽","오른쪽","동쪽","서쪽 위","서쪽 아래","북쪽","북동쪽"][r]+' '+by[k].r[r]+'</i>';}).join("")+(by[k].e?'<i class="el">'+ic("crown")+'정예 '+by[k].e+'</i>':"")+'</span></span><strong>×'+by[k].n+'</strong></button>'+
+        (open===k?'<div class="mbd"><p>'+m.job+(by[k].e?'. 왕관을 쓴 정예는 체력이 '+SD.ELH+'배이고 돈을 더 줘요':"")+'</p><div class="an"><span>잘 막는 타워</span>'+m.ans.filter(function(a){return SD.isOpen(S,a);}).map(function(a){return '<i>'+art(a,"")+'</i>';}).join("")+'</div></div>':"");}).join("")+'</div>';
   }else{
     SD.campOf(S.seed,SD.nextOff(S.w)).B.forEach(function(b){(by[b.k]=by[b.k]||{n:0}).n++;});
     h+='<div class="iL"><p class="ctr"><b>'+SD.nextOff(S.w)+'웨이브 공격</b>'+trait(S)+'</p>'+Object.keys(SD.BK).filter(function(k){return by[k];}).map(function(k){var m=SD.BK[k];return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut("eb_"+k)+'</span><span class="tx"><b>'+m.n+'</b><span class="ds">'+m.job+'</span></span><strong>×'+by[k].n+'</strong></button>'+(open===k?'<div class="mbd"><p>'+m.ans+'</p></div>':"");}).join("")+'</div><p class="nt">'+SD.OFFE+'웨이브마다 보스를 막아 낸 뒤, 그때 서 있는 타워들이 치러 가요</p>';
@@ -136,8 +136,8 @@ function intel(S,tab,open,seen){
   return h;
 }
 function spawn(S){                                 /* 길마다 나오는 적 표: 3D 위에 띄움 */
-  var W=SD.waveOf(S.seed,S.w),r={};W.sum.forEach(function(x){(r[x.r]=r[x.r]||{})[x.k]=(r[x.r][x.k]||0)+x.n;});
-  return Object.keys(r).map(function(q){return {r:+q,h:'<div class="sp">'+Object.keys(r[q]).map(function(k){return '<span>'+cut(SV.mbn(k))+'<b>'+r[q][k]+'</b></span>';}).join("")+'</div>'};});
+  var W=SD.waveOf(S.seed,S.w),r={};var E={};W.sum.forEach(function(x){(r[x.r]=r[x.r]||{})[x.k]=(r[x.r][x.k]||0)+x.n;if(x.e)E[x.r+x.k]=1;});
+  return Object.keys(r).map(function(q){return {r:+q,h:'<div class="sp">'+Object.keys(r[q]).map(function(k){return '<span'+(E[q+k]?' class="el"':'')+'>'+cut(SV.mbn(k))+'<b>'+r[q][k]+'</b></span>';}).join("")+'</div>'};});
 }
 /* 주인공 무기: 눈꽃으로 사서 골라 듦 */
 function arms(S){
@@ -213,11 +213,11 @@ function whyL(S,off){
 function endT(S){return S.T.concat(S.off?S.off.U:[]).filter(function(t){return t.v;}).sort(function(a,b){return (b.b||0)-(a.b||0);}).slice(0,8).map(function(t){return '<span>'+art(t.k,t.v)+pips(t.b||0,SD.BUM)+'</span>';}).join("");}
 /* 끝 */
 function end(S,best,isNew,mine){
-  var w=SD.cleared(S),off=S.why==="off";
-  return '<div class="eB"><small>'+(off?"공격대가 모두 쓰러졌어요":"산장을 지키지 못했어요")+'</small>'+whyL(S,off)+'<div class="eN"><b>'+w+'</b><span>웨이브 돌파</span></div>'+(isNew?'<p class="nw">'+ic("flag")+'새 최고 기록</p>':'<p class="nw o">내 최고 '+best+'웨이브</p>')+
+  var w=SD.cleared(S),off=S.why==="off",fin=S.why==="fin",inf=w>SD.FIN;
+  return '<div class="eB"><small>'+(fin?"고개를 끝까지 지켰어요":off?"공격대가 모두 쓰러졌어요":"산장을 지키지 못했어요")+'</small>'+(fin?"":whyL(S,off))+'<div class="eN"><b>'+w+'</b><span>'+(fin?"웨이브 완주":inf?"웨이브 돌파 · 무한 모드":"웨이브 돌파")+'</span></div>'+(isNew?'<p class="nw">'+ic("flag")+'새 최고 기록</p>':'<p class="nw o">내 최고 '+best+'웨이브</p>')+
     '<div class="eS"><div><b>'+n(S.st.kill)+'</b><span>잡은 몹</span></div><div><b>'+n(S.st.built)+'</b><span>세운 타워</span></div><div><b>'+Math.floor(S.play/60)+'<i>분</i></b><span>싸운 시간</span></div></div>'+
     '<p class="eF">'+ic("flake")+'모은 눈꽃 <b>'+n(S.sh)+'</b>'+(SD.KEEP?" · 다음 판에도 남아요":"")+'</p><div class="eU">'+endT(S)+'</div>'+
-    '<p class="tip">'+(off?"들를 곳과 순서를 바꿔 보세요. 둥지, 등대, 서리 제단부터 부수면 쉬워져요.":"적 정보에서 잘 막는 타워를 확인하고 똑같은 타워끼리 힘을 보태 보세요.")+'</p>'+
+    '<p class="tip">'+(fin?"눈꽃과 산 무기는 다음 판에도 남아요. 다음에는 무한 모드로 더 멀리 가 보세요.":off?"들를 곳과 순서를 바꿔 보세요. 둥지, 등대, 서리 제단부터 부수면 쉬워져요.":"적 정보에서 잘 막는 타워를 확인하고 똑같은 타워끼리 힘을 보태 보세요.")+'</p>'+
     '<div class="eA">'+(mine?'<button class="go" data-a="again">'+ic("play")+'<span>1웨이브부터 다시</span></button>':"")+'<button class="gb" data-a="leave">나가기</button></div></div>';
 }
 function ask(t,d,y,no,warn){return '<div class="pl aB'+(warn?" wn":"")+'"><h3>'+t+'</h3><div class="aD">'+d+'</div><div class="aA"><button class="gb" data-y="0">'+(no||"아직이요")+'</button><button class="go" data-y="1"><span>'+y+'</span></button></div></div>';}
