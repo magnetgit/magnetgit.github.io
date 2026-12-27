@@ -426,3 +426,6 @@ html[lang=en] .tc small{font-size:9.5px;letter-spacing:-.35px}
 @media (orientation:landscape) and (max-height:820px){.eB{padding:0;width:min(720px,100%)}.eN b{font-size:78px}.eN span{font-size:22px}.nw{margin-bottom:8px}.eS{padding:7px 0}.eS b{font-size:23px}.eT,.eV{margin-top:9px}.eX{margin-top:8px;padding:6px 12px}.eF{margin:8px 0 0}}
 @media (orientation:landscape) and (max-height:820px) and (min-width:700px){.eT:not(:has(p)){display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}.eT h4{grid-column:1/-1}}
 @media (max-width:600px) and (orientation:portrait){.eB>.eA{padding-bottom:78px}}
+/* 로비·대기실: 스크롤 막대는 숨기고(밀기는 그대로), 아래에 더 있으면 아래쪽을 옅게 덮고 화살표를 보여 줌(game.js 의 more) */
+#home,#home .panel,#room .panel{scrollbar-width:none}#home::-webkit-scrollbar,#home .panel::-webkit-scrollbar,#room .panel::-webkit-scrollbar{display:none}
+.panel>.moreB{position:sticky;bottom:-16px;z-index:3;flex:none;height:58px;margin:-68px -18px -16px;display:grid;place-items:end center;padding-bottom:9px;color:#dfe6ff;background:linear-gradient(#141b2600,#141b26e6 70%);pointer-events:none;opacity:0;transition:opacity .25s}.panel>.moreB.on{opacity:1}.moreB svg{width:22px;height:12px}
