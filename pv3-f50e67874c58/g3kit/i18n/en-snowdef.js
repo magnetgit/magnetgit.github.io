@@ -809,7 +809,7 @@ G3I18N.add({
 "비버 포탄이나 굴림대가 여러 번 맞으면 망루가 무너져요":"Several beaver shells or snowball rollers bring down its watchtower",
 "두 팔을 들었을 때 주인공이 세 번 맞히면 멈춰요":"Three hero hits while its arms are raised stop the slam",
 "설인 왕":"Yeti King",
-"포효해 몹은 빠르게, 타워는 느리게 해요. 지치면 큰 눈덩이로 타워들을 파묻어요":"Its roar speeds up enemies and slows towers. When worn down it buries towers under a huge snowball",
+ "포효로 몹을 재촉하고 사복검을 길게 휩쓸어 타워들을 멈춰 세워요. 지치면 타워 하나를 휘감아 당기거나 큰 눈덩이로 파묻어요":"Roars to hurry the mobs and sweeps a long whip-sword that stops your towers. When worn down, he coils one tower and drags it in, or buries towers under a huge snowball",
 "들어 올린 눈덩이를 쏘아 부수면 비틀거려요":"Shoot the raised snowball apart and it staggers",
 "화염 방사기 곁에서는 눈덩이가 녹아요":"The snowball melts near a flamethrower",
 "너구리 소리와 알파카 응원이 포효를 반으로 줄여요":"Raccoon drums and alpaca cheers halve the roar",
