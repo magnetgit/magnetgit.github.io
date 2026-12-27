@@ -230,15 +230,39 @@ Actor.prototype.set=function(n){
     s.stand(n,true);model(use).then(function(m){if(m&&s.want===use&&!s.dead)s.build(m);else if(!m)s.stand(n);});
   }else s.stand(n);
 };
-Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)this.mx.stopAllAction();this.b=null;this.mx=null;}};
+Actor.prototype.clear=function(){if(this.b){this.o.remove(this.b);if(this.mx)this.mx.stopAllAction();this.b=null;this.mx=null;}if(this.ft){this.o.remove(this.ft);this.ft.material.dispose();this.ft=null;}};
 /* 모델이 오기 전에는 비워 둠(옛 그림이 먼저 보이지 않게). 모델이 없거나 못 받았을 때만 오린 그림 */
 Actor.prototype.stand=function(n,wait){this.clear();this.b=wait?blank():standee(n,this.h);this.pl=this.b.userData.pl;this.o.add(this.b);};
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
-  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if((q.name==="pouch"||q.name==="ember")&&!s.sk.sock_muzzle)s.sk.sock_muzzle=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);if(/^tw_narw(_lo)?$/.test(m.n||s.n||"")){var hn=b.getObjectByName("horn");if(hn&&(this.lmp=lamp(hn,b)))this.lmp.position.set(.006,.25,.2);}if(/^tw_monk(_lo)?$/.test(m.n||s.n||"")&&!s.sk.sock_muzzle){var tl_=b.getObjectByName("tool");if(tl_){var wh_=new T.Object3D();wh_.name="sock_muzzle";wh_.position.set(-.102,.064,-.019);tl_.add(wh_);s.sk.sock_muzzle=wh_;}}   /* 눈원숭이: 삽날 가운데 물구멍 */   /* 일각고래: 뿔 홈의 호박빛 */this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);
+  this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if((q.name==="pouch"||q.name==="ember")&&!s.sk.sock_muzzle)s.sk.sock_muzzle=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);if(/^tw_narw(_lo)?$/.test(m.n||s.n||"")){var hn=b.getObjectByName("horn");if(hn&&(this.lmp=lamp(hn,b)))this.lmp.position.set(.006,.25,.2);}if(/^tw_monk(_lo)?$/.test(m.n||s.n||"")&&!s.sk.sock_muzzle){var tl_=b.getObjectByName("tool");if(tl_){var wh_=new T.Object3D();wh_.name="sock_muzzle";wh_.position.set(-.102,.064,-.019);tl_.add(wh_);s.sk.sock_muzzle=wh_;}}   /* 눈원숭이: 삽날 가운데 물구멍 */   /* 일각고래: 뿔 홈의 호박빛 */this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);flameTail(this);
   if(this.n==="vh_balloon")ride(this);if(OPR[(m.n||"").replace("_lo","")])board(this,OPR[m.n.replace("_lo","")]);
   var w=this.base||"idle";this.base="";this.loop(w);
 };
+/* 화염 에너지 꼬리: 몸의 뿌리(sock_root0~)와 떨어져 떠 있는 끝(sock_tail0~)을 물결치는 불빛 띠로 이음. 목록의 tail:[[뿌리,끝],…]로도 정함.
+   띠는 모두 한 번에 그리고 모양은 그래픽 칩이 셈. 천천히 흐르고 번쩍임 없음. 뼈가 작아지면(알이 될 때) 띠도 가늘어짐 */
+var FTG=null;
+function flameTail(a){
+  var L=a.m&&a.m.L||{},b=a.b,P=[],i,x,y,f=function(n){return b.getObjectByName(n)||b.getObjectByName(n.replace(/\./g,""));};var bw=function(e){return Math.hypot(e[0],e[1],e[2])||1e-6;};
+  if(L.tail)L.tail.forEach(function(q){x=f(q[0]);y=f(q[1]);if(x&&y)P.push([x,y]);});else for(i=0;i<8;i++){x=b.getObjectByName("sock_root"+i);y=b.getObjectByName("sock_tail"+i);if(x&&y)P.push([x,y]);}
+  if(!P.length)return;P=P.slice(0,8);b.updateMatrixWorld(true);P.forEach(function(q){var z=bw(b.matrixWorld.elements);q[2]=bw(q[0].matrixWorld.elements)/z;q[3]=bw(q[1].matrixWorld.elements)/z;});
+  if(!FTG){var N=MOB||SOFT?12:20,p=[],ix=[],j,k;for(j=0;j<8;j++)for(k=0;k<=N;k++){p.push(j,k/N,-1,j,k/N,1);if(k<N){i=(j*(N+1)+k)*2;ix.push(i,i+1,i+2,i+2,i+1,i+3);}}FTG=new T.BufferGeometry();FTG.setAttribute("position",new T.Float32BufferAttribute(p,3));FTG.setIndex(ix);FTG.userData.n=N*6;}
+  var A=[],B=[];for(i=0;i<8;i++){A.push(new T.Vector4());B.push(new T.Vector4());}
+  var m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{A:{value:A},B:{value:B},K:{value:1},t:{value:0},bk:{value:new T.Vector3()}},
+    vertexShader:"uniform vec4 A[8];uniform vec4 B[8];uniform float K,t;uniform vec3 bk;varying vec3 v;"+
+      "vec3 at(vec3 a,vec3 b,float u,float j){float l=distance(a,b);vec3 c=a+bk*l*.45,d=mix(b,a,.25)+vec3(0.,l*.12,0.);float q=1.-u;vec3 p=q*q*q*a+3.*q*q*u*c+3.*q*u*u*d+u*u*u*b;float s=sin(u*3.1416)*l;"+
+      "return p+s*vec3(sin(u*5.-t*1.5+j*1.7)*.05,sin(u*4.2-t*1.2+j*2.3)*.06,cos(u*4.6-t*1.35+j)*.05);}"+
+      "void main(){int i=int(position.x+.5);vec4 a=A[i],b=B[i];float u=position.y,j=position.x;vec3 p=at(a.xyz,b.xyz,u,j),d=at(a.xyz,b.xyz,u+.03,j)-at(a.xyz,b.xyz,u-.03,j),e=cameraPosition-p;vec3 s=normalize(cross(d,e)+vec3(1e-5));"+
+      "float w=K*min(a.w,b.w)*(.17+.1*sin(u*3.1416)-.05*u)*(1.+.14*sin(u*9.-t*2.1+j*2.));v=vec3(position.z,u,j);gl_Position=projectionMatrix*viewMatrix*vec4(p+s*w*position.z,1.);}",
+    fragmentShader:"uniform float t;varying vec3 v;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}"+
+      "void main(){float x=abs(v.x),f=n(vec2(v.x*2.2+v.z*7.,v.y*7.-t*1.7))*.6+n(vec2(v.x*4.5-v.z*3.,v.y*15.-t*2.6))*.4;float e=1.-x-(f-.35)*.75;float a=smoothstep(.02,.42,e);float c=smoothstep(.48,1.02,e+.1*f);"+
+      "vec3 k=mix(vec3(.72,.06,.012),vec3(1.,.25,.022),smoothstep(.1,.55,e));k=mix(k,vec3(1.,.66,.24),c);a*=smoothstep(0.,.05,v.y)*smoothstep(1.,.94,v.y)*.94;if(a<.01)discard;gl_FragColor=vec4(k,a);\n#include <colorspace_fragment>\n}"});
+  var o=a.ft=new T.Mesh(FTG,m);o.name="flametail";o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=3;
+  o.onBeforeRender=function(){var u=m.uniforms,g=a.o.matrixWorld.elements,k=Math.hypot(g[0],g[1],g[2]);u.t.value=a.t%2000;u.K.value=k*(a.m.h||2)/2.4;u.bk.value.set(-g[8]/k,-g[9]/k,-g[10]/k);
+    for(var i=0;i<8;i++){var q=P[i],r=A[i],w=B[i];if(!q){r.w=w.w=0;continue;}var e=q[0].matrixWorld.elements,f=q[1].matrixWorld.elements,z=b.matrixWorld.elements,zk=bw(z);r.set(e[12],e[13],e[14],Math.min(1,bw(e)/zk/q[2]));w.set(f[12],f[13],f[14],Math.min(1,bw(f)/zk/q[3]));}
+    m.uniformsNeedUpdate=true;};
+  a.o.add(o);
+}
 /* 함정을 다루는 동물: 목록의 stand(가로, 앞뒤, 높이)·yaw 자리에 세우고 함정과 같은 순간에 같은 이름의 동작을 틂 */
 var OPR={tw_fixwall:"tw_fixwall_beav",tw_turn:"tw_turn_ott",tw_flak:"tw_flak_squ",tw_sluice:"tw_sluice_wal",tw_maker:"tw_maker_alp"};
 function board(a,n){
