@@ -57,6 +57,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   {const [a,b]=fuse(doc);if(b<a){await doc.transform(prune({keepAttributes:true,keepLeaves:true,keepSolidTextures:true}));console.log(n,'재질이 같은 조각을 합침',a+' → '+b);}}
   {const k=skirt(doc);if(k)console.log(n,'얼굴 둘레 틈을 가림: 모서리',k);}
   const jf=path.join(src,n+'.json'),J=fs.existsSync(jf)?JSON.parse(fs.readFileSync(jf)):{};
+  if(/_xs$/.test(n)&&!J.hit){const b=path.join(src,n.replace(/_xs$/,'.json'));if(fs.existsSync(b))J.hit=JSON.parse(fs.readFileSync(b)).hit;}   /* _xs 는 json 이 따로 없으니 본 모델의 hit 를 씀 */
   if(/_lo$/.test(n)&&!fs.existsSync(jf)&&L.models[n.slice(0,-3)]){const b=L.models[n.slice(0,-3)];for(const k of ['hit','speed','scale','h','fly','dive','stand','yaw','shots','pitch','throw','missiles','tail'])if(b[k]!=null)J[k]=b[k];}   /* 따로 온 가벼운 판은 본 모델의 값을 씀 */
   const FIT=/^(tw|hr|mb)_/.test(n)&&!/^tw_(log|flame)|_break$/.test(n)?bodyFit(n,doc,J,fs.existsSync(jf),W,await prev(n)):null;if(FIT)console.log('  몸 비율 '+n+': '+FIT);
   const MT=d=>d.getRoot().listMeshes().map(m=>[(m.getExtras().targetNames||[]).join(),Math.max(0,...m.listPrimitives().map(p=>p.listTargets().length))]).filter(x=>x[1]).map(x=>x.join(':')).sort().join('|'),MT0=MT(doc);

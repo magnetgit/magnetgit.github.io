@@ -350,7 +350,7 @@ Actor.prototype.again=function(c,at,sp,fade){if(!this.mx||!this.m.clips[c]||!thi
   n=this.cur===A[k]?c:k;this.ss=null;if(this.go(n,sp,false,fade,at)){this.one=(this.m.clips[c].duration-at)/sp-.12;}};
 /* 긴 동작의 한 토막만: t0 부터 t1 까지 제 빠르기로 */
 Actor.prototype.seg=function(c,t0,t1){if(!this.mx||this.down||!this.m.clips[c]||(this.pri||0)>2&&this.one>0)return;this.ss=null;if(this.go(c,1,false,.18,t0)){this.one=t1-t0-.1;this.pri=2;this.oc=c;}};
-Actor.prototype.fell=function(){if(this.eg>0&&!this.egu){this.down=true;this.egd=1;return;}this.eg=0;this.down=true;this.fall=0;if(this.mx&&this.m.clips.down)this.go("down",1,false,.08);};
+Actor.prototype.fell=function(){if(this.eg>0&&!this.egu){this.down=true;this.egd=1;return;}this.eg=0;this.down=true;this.fall=0;if(this.mx&&this.m.clips.down)this.go("down",1,false,this.torn?.45:.08);};
 Actor.prototype.rise=function(){this.down=false;this.fall=0;this.one=0;if(this.mx){this.base="";this.loop("idle");if(this.egd){this.egd=0;this.eg=EGG;this.egu=0;}else if(this.m.clips.up&&!this.m.clips.egg)this.once("up",null,3);}};
 /* 맞은 쪽으로 몸이 밀렸다가 돌아옴. dx·dz: 밀리는 방향(세계), p: 세기 */
 Actor.prototype.kick=function(dx,dz,p){
@@ -1322,7 +1322,7 @@ function iceMob(q,a,dt){
     /* 갓: 나올 때 펼치고, 찢어지면 처져서 그대로 걸음 */
     if(a.mx){if(!a.opn){a.opn=1;if(q.cp>0)a.once("open",null,3);else a.torn=1;}if(!(q.cp>0)&&!a.torn){a.torn=1;a.once("torn",null,4);}
       /* 찢어진 갓은 뒤로 젖혀져 얼굴이 드러남: 위에서 내려다봐도 구별됨 */
-      if(a.torn){a.tq=Math.min(1,(a.tq||0)+dt*2);if(a.cpB!==a.b){a.cpB=a.b;a.cpK=a.b.getObjectByName("cap");}if(a.cpK)a.cpK.rotateX(-.62*a.tq);}}
+      if(a.torn){a.tq=Math.min(1,(a.tq||0)+dt*2);if(a.cpB!==a.b){a.cpB=a.b;a.cpK=a.b.getObjectByName("cap");}if(a.cpK)a.cpK.rotateX(-.62*a.tq*a.tq*(3-2*a.tq));}}
     if(q.cp>0&&a.cH>0){a.cH-=dt;ring(p.x,p.z,.4,1.3,.35,"#c9b8ff",.6,a.h*a.sc);a.cH=0;}}
 }
 /* 장군 셋: 눈무덤(숨 쉬듯 오르내리는 눈더미), 하프와 무덤을 잇는 얼음빛 실, 연줄 */
@@ -1415,7 +1415,7 @@ function landed(q,a,dt){
   if(gd&&C_.grounded){a.loop("grounded",net?1.5:1);return true;}return false;
 }
 function bury(k,M){var a=M[k];delete M[k];if(corpse.length>18||!a.fellBy){a.dead=1;DYN.remove(a.o);return;}
-  var bn=a.n+"_break";if(has(bn)){var m=MD[bn];if(m&&m.g){a.build(m);a.go("down",1,false,0,.001);a.down=true;}else{model(bn);a.fell();}}else a.fell();a.fallY=a.b.position.y;if(!a.m||a.b.position.y>.3)a.sink=1;corpse.push({a:a,t:0});if(a.sink)a.upd=(function(u){return function(dt){u.call(a,dt);a.b.position.y=Math.max(0,a.b.position.y-dt*4);};})(a.upd);}
+  var bn=a.n+"_break";if(has(bn)){var m=MD[bn];if(m&&m.g){a.build(m);a.go("down",1,false,0,.001);a.down=true;}else{model(bn);a.fell();}}else a.fell();a.fallY=a.b.position.y;if(a.torn&&a.cpK&&a.cpB===a.b)a.upd=(function(u){return function(dt){u.call(a,dt);a.tq=Math.max(0,a.tq-dt*1.6);if(a.tq>0)a.cpK.rotateX(-.62*a.tq*a.tq*(3-2*a.tq));};})(a.upd);   /* 찢어져 젖혀진 갓은 쓰러지는 동안 천천히 down 의 갓으로 이어짐 */if(!a.m||a.b.position.y>.3)a.sink=1;corpse.push({a:a,t:0});if(a.sink)a.upd=(function(u){return function(dt){u.call(a,dt);a.b.position.y=Math.max(0,a.b.position.y-dt*4);};})(a.upd);}
 /* 상한 정도(남은 체력 비율)에 맞춰 dmg1·dmg2 를 한 번 틀고, 그 뒤로는 상한 채 쉬는 동작으로 */
 function worn(a,f){
   var st=f<.34?2:f<.67?1:0;
