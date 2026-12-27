@@ -19,7 +19,7 @@ function say(t){var m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(msgT)
 function html(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;return true;}return false;}
 function on(id,ev,f){$(id).addEventListener(ev,f);}
 function mob(){return innerWidth<800;}
-var HERO={fox:"여우",bear:"곰",rabbit:"토끼",panda:"레서판다",leopard:"표범",husky:"허스키"};
+var HERO={fox:1,bear:1,rabbit:1,panda:1,leopard:1,husky:1};   /* 이름은 names.js */
 function myHero(){var a=store("sd-an");return HERO[a]?a:"fox";}
 
 /* 눈꽃과 산 무기: SD.KEEP 이면 이 기기에 남아 다음 판으로 이어짐(서버에는 아직 남기지 않음) */
@@ -745,9 +745,9 @@ function shopState(t,k){
   return {st:"buy",txt:it.price+"P",it:it};
 }
 function lookPaint(){
-  var t=SHOP.tab,an=t==="an",k=an?sel:SHOP.sel[t],b=$("lkAct"),s=shopState(t,k),L=an?Object.keys(HERO).map(function(q){return [q,HERO[q]];}):CAT[t].list;
+  var t=SHOP.tab,an=t==="an",k=an?sel:SHOP.sel[t],b=$("lkAct"),s=shopState(t,k),L=an?Object.keys(HERO).map(function(q){return [q,SD.NM[q][0],SD.NM[q][2]];}):CAT[t].list;
   Array.prototype.forEach.call($("lkTabs").children,function(x){x.classList.toggle("on",x.dataset.t===t);});
-  html($("lkList"),L.map(function(x){return '<button data-k="'+x[0]+'"'+(k===x[0]?' class="on"':"")+'><i style="background:'+(an?"url(../assets/snowdef/face/"+x[0]+".webp) center/cover,#33417a":t==="lamp"?"radial-gradient(circle at 50% 50%,#fffbe8 0 14%,"+x[2]+" 48%,#1b2550 100%)":t==="pad"?"radial-gradient(circle at 50% 50%,"+x[2]+" 0 56%,"+SV.PADS[x[0]][2][4]+" 58% 68%,#33417a 70%)":"radial-gradient(circle at 30% 62%,"+x[2]+" 0 9%,transparent 11%),radial-gradient(circle at 52% 38%,"+x[2]+" 0 11%,transparent 13%),radial-gradient(circle at 72% 60%,"+x[2]+" 0 7%,transparent 9%),#33417a")+'"></i><span>'+x[1]+'</span><small>'+shopState(t,x[0]).txt+'</small></button>';}).join(""));
+  html($("lkList"),L.map(function(x){return '<button data-k="'+x[0]+'"'+(k===x[0]?' class="on"':"")+'><i style="background:'+(an?"url(../assets/snowdef/face/"+x[0]+".webp) center/cover,#33417a":t==="lamp"?"radial-gradient(circle at 50% 50%,#fffbe8 0 14%,"+x[2]+" 48%,#1b2550 100%)":t==="pad"?"radial-gradient(circle at 50% 50%,"+x[2]+" 0 56%,"+SV.PADS[x[0]][2][4]+" 58% 68%,#33417a 70%)":"radial-gradient(circle at 30% 62%,"+x[2]+" 0 9%,transparent 11%),radial-gradient(circle at 52% 38%,"+x[2]+" 0 11%,transparent 13%),radial-gradient(circle at 72% 60%,"+x[2]+" 0 7%,transparent 9%),#33417a")+'"></i><span>'+x[1]+'</span><small>'+(an?x[2]:shopState(t,x[0]).txt)+'</small></button>';}).join(""));
   $("lkBal").textContent=an?"":NODB?"시험 주소 · 입혀 보기만":!acct?"로그인하면 사고 장착할 수 있어요":SHOP.bal==null?"":"내 포인트 "+SHOP.bal.toLocaleString()+"P";
   var can=!SHOP.busy&&(s.free||acct&&!NODB);
   if(s.st==="eq"){b.textContent=an?"고른 동물":"장착 중";b.disabled=true;}
