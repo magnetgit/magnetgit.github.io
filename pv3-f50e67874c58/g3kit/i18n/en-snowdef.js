@@ -1464,5 +1464,19 @@ G3I18N.add({
  "④ 방어: 직접 움직이기":"④ Defense: take control",
  "⑥ 공격: 직접 움직이기와 기술":"⑥ Attack: control and skills",
  "고른 동물은 <b>수비대장</b>이라 직접 움직일 수 있어요. 바닥을 <b>톡 누르면</b> 그리로 가요. 공격은 저절로 해요. 싸우는 중에도 왼쪽 <b>뽑기</b>로 타워를 더 세우고 합쳐요. 가진 무기도 언제든 바꿔 들어요.":"The animal you picked is your <b>captain</b>, and you control it. <b>Tap</b> the ground to send it there. Attacks are automatic. Even in battle, use <b>Draw</b> on the left to add and merge towers. You can swap weapons any time.",
- "고른 동물은 <b>수비대장</b>이라 직접 움직일 수 있어요. 바닥을 <b>누르면</b> 그리로 가요. 공격은 저절로 해요. 싸우는 중에도 <b>뽑기</b>(<b>R</b>)로 타워를 더 세우고 합쳐요. 숫자 <b>1~5</b>로 가진 무기를 바꿔 들고, <b>스페이스</b>로 잠시 멈춰요.":"The animal you picked is your <b>captain</b>, and you control it. <b>Click</b> the ground to send it there. Attacks are automatic. Even in battle, use <b>Draw</b> (<b>R</b>) to add and merge towers. Keys <b>1~5</b> swap weapons and <b>Space</b> pauses."
+ "고른 동물은 <b>수비대장</b>이라 직접 움직일 수 있어요. 바닥을 <b>누르면</b> 그리로 가요. 공격은 저절로 해요. 싸우는 중에도 <b>뽑기</b>(<b>R</b>)로 타워를 더 세우고 합쳐요. 숫자 <b>1~5</b>로 가진 무기를 바꿔 들고, <b>스페이스</b>로 잠시 멈춰요.":"The animal you picked is your <b>captain</b>, and you control it. <b>Click</b> the ground to send it there. Attacks are automatic. Even in battle, use <b>Draw</b> (<b>R</b>) to add and merge towers. Keys <b>1~5</b> swap weapons and <b>Space</b> pauses.",
+ "그래픽":"Graphics",
+ "화면이 끊기면 낮추고, 더 섬세하게 보고 싶으면 높여요. 고른 값은 이 기기에만 남아요.":"Lower it if the screen stutters, raise it for finer detail. Saved on this device only.",
+ "자동":"Auto",
+ "기기와 빠르기를 보고 알맞게 골라요":"Picks what suits your device and its speed",
+ "상":"High",
+ "가장 섬세한 모습. 컴퓨터에 알맞아요":"Finest look. Good for computers",
+ "중":"Medium",
+ "휴대폰과 태블릿에 알맞아요":"Good for phones and tablets",
+ "하":"Low",
+ "가장 가벼운 모습. 느린 기기에 알맞아요":"Lightest look. Good for slow devices",
+ "지금은 상":"Now: High",
+ "지금은 중":"Now: Medium",
+ "지금은 하":"Now: Low",
+ "화면이 느려서 다음에 열 때는 그래픽을 한 단계 낮출게요":"The screen is slow, so graphics will be one step lower next time"
 });
