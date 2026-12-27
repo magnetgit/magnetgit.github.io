@@ -287,3 +287,5 @@ body.mgload #cv{opacity:0}
 body.mgload #play:not([hidden])::after{content:"고양이와 몹 모델을 받는 중이에요…";position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:10px;background:rgba(20,10,30,.75);color:#ffe7b0;font-size:14px;pointer-events:none;z-index:5}
 /* 대사 창이 떠 있는 동안 채팅 단추가 대사 글자를 가리지 않게 */
 body:has(#vn:not([hidden])) #g3cBtn{display:none}
+/* 태블릿·PC 처럼 넓은 화면: 8~9px 이던 작은 글자를 키움 */
+@media (min-width:800px) and (min-height:600px){.sl em,.sl u,.sl.base em{font-size:11px}.mxO small{font-size:11px}.chip .hp em{font-size:10px}}

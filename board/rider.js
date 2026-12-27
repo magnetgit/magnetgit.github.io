@@ -125,7 +125,7 @@ Rider.prototype.flow=function(st){var F=this.fl;if(!_f)_f={a:new T.Vector3(),b:n
       c.B[i].quaternion.copy(z.i.copy(z.p).invert()).multiply(z.q);z.p.copy(z.q);}});};
 Rider.prototype.hit=function(F,p){var z=_f,g,o,y,D;for(g=0;g<F.o.length;g++){o=F.o[g];z.a.copy(p).sub(o.A);y=Math.max(0,Math.min(1,z.a.dot(o.B)/o.L));z.a.addScaledVector(o.B,-y);D=z.a.length();if(D<o.r&&D>1e-5)p.addScaledVector(z.a,(o.r-D)/D);}};
 function wearOff(me){flowOff(me);(me.wp||[]).forEach(function(a){if(a[0].parent)a[0].geometry=a[1];});(me.wm||[]).forEach(function(q){if(q.parent)q.parent.remove(q);me.tint=me.tint.filter(function(t){return t[0]!==q.material;});q.material.dispose();});me.wp=[];me.wm=null;}
-function wearOn(me,k){var id=me.ch+"-"+k,src=WG[id].m,x=src.userData,b=null;me.sk.traverse(function(q){if(q.isSkinnedMesh&&q.name!=="outline"&&!b&&!q.morphTargetInfluences)b=q;});
+function wearOn(me,k){me._lt=null;var id=me.ch+"-"+k,src=WG[id].m,x=src.userData,b=null;me.sk.traverse(function(q){if(q.isSkinnedMesh&&q.name!=="outline"&&!b&&!q.morphTargetInfluences)b=q;});
   if(!b||!x.bones||x.bones.some(function(n,i){return !b.skeleton.bones[i]||b.skeleton.bones[i].name!==n;}))return;
   var m=new T.SkinnedMesh(src.geometry,chrMat(src.material,me.U,me));m.skeleton=x.ch?flowOn(me,b,x):b.skeleton;m.bindMatrix.copy(b.bindMatrix);m.bindMatrixInverse.copy(b.bindMatrixInverse);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;b.parent.add(m);me.wm=[m];var ol=outline(m,me.U,me);if(ol){b.parent.add(ol);me.wm.push(ol);}
   me.wp=[];var all=[];me.sk.traverse(function(q){all.push(q);});all.forEach(function(q){if(!q.isSkinnedMesh||me.wm.indexOf(q)>=0||q.name==="outline")return;var f=q.morphTargetInfluences,h=f?q.material.name==="fur"&&x.hf:x.hide[q.material.name],g=q.geometry;if(!h||f&&h[0]!==g.index.count/3)return;var c=wearCut(g,h,id+q.material.name+(f?"f":""));all.forEach(function(w){if(w.isSkinnedMesh&&w.geometry===g){me.wp.push([w,g]);w.geometry=c;}});});}
@@ -144,6 +144,8 @@ function outline(c,U,R){if(!TOON.on||(window.G3GPU&&G3GPU.soft))return null;var 
   var o=new T.SkinnedMesh(c.geometry,OLM);o.skeleton=c.skeleton;o.bindMatrix.copy(c.bindMatrix);o.bindMatrixInverse.copy(c.bindMatrixInverse);o.frustumCulled=false;o.name="outline";
   if(c.morphTargetInfluences){o.morphTargetInfluences=c.morphTargetInfluences;o.morphTargetDictionary=c.morphTargetDictionary;}
   return o;}
+/* 가벼운 그림: 멀리 있는 보더는 외곽선(far1)과 그림자(far2, 그림자 네모 밖)를 그리지 않음 */
+function light(v,far1,far2){var k=(far1?1:0)+(far2?2:0);if(v._lt===k)return;v._lt=k;v.root.traverse(function(q){if(q.name==="outline")q.visible=!far1;else if(q.isMesh){if(q.userData.cs==null)q.userData.cs=q.castShadow;q.castShadow=q.userData.cs&&!far2;}});}
 /* 옷·털 재질: 부위 번호(색의 네 번째 칸)로 색과 무늬를 고름 */
 function mat(U){
   var m=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
@@ -979,5 +981,5 @@ Rider.prototype.combo_=function(id,p){var e=p*p*(3-2*p),b=Math.sin(p*Math.PI),PI
     case 9:return [e*2*PI,0,0];case 10:return [0,e*8*PI,.2*b];case 11:return [e*2*PI,0,e*4*PI];case 13:case 14:case 15:return [0,0,0];default:return [Math.min(1,p/.8)*10*PI,0,0];}};
 /* 승리 모션(시상식 단상에서): [이름, 견본 색] */
 var WIN={cheer:["만세","#ffd866"],pump:["주먹 불끈","#ff9d5c"],bow:["멋진 인사","#9ad0ff"],dance:["어깨춤","#ff8fc7"],spin:["빙글 점프","#9be29b"],flip:["뒤로 공중제비","#c9a0ff"]};
-window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,SUIT3:SUIT3,SUIT2:S2,HAT:HAT,HAT3:HAT3,DECK:DECK,WIN:WIN,deckTex:deckTex,ready:function(){return Object.keys(GL).length===6;}};
+window.BDR={init:init,load:load,Rider:Rider,CH:CH,SUIT:SUIT,SUIT3:SUIT3,SUIT2:S2,HAT:HAT,HAT3:HAT3,DECK:DECK,WIN:WIN,deckTex:deckTex,light:light,ready:function(){return Object.keys(GL).length===6;}};
 })();

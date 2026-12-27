@@ -45,3 +45,5 @@ body.playing #g3cBtn{bottom:calc(64px + env(safe-area-inset-bottom))}
 .prBig{font-size:20px;font-weight:800;margin:6px 0}
 .prDots{display:flex;gap:8px;justify-content:center;margin:8px 0}
 .prDots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}.prDots i.ok{background:var(--acc);border-color:var(--acc)}.prDots i.no{background:none;opacity:.6}
+/* 아래 안내 글: 밝은 탁자 다리 위에서도 읽히게 어두운 바탕 */
+#fTurn:not(:empty){background:rgba(8,16,30,.86);border-radius:12px;padding:4px 14px}

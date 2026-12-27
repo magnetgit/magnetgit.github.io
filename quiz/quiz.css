@@ -41,7 +41,7 @@
 .opt.no{border-color:#ff8a7a;background:linear-gradient(160deg,#5a2626,#3e1a1a)}
 .opt.dim{opacity:.55}
 /* 정답 안내 */
-#qInfo{min-height:24px;text-align:center;font-size:14px;line-height:1.55;color:var(--ink);background:rgba(10,14,28,.7);border-radius:12px;padding:8px 12px}
+#qInfo{min-height:24px;text-align:center;font-size:14px;line-height:1.55;color:var(--ink);background:rgba(10,14,28,.95);border-radius:12px;padding:8px 12px}
 #qInfo:empty{background:none;padding:0}
 #qInfo .src{font-size:12px;color:var(--dim);margin-top:2px}
 #qInfo .ansL{color:#5fe08a}

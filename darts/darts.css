@@ -78,3 +78,5 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .pzrow{display:flex;gap:8px;margin:6px 0}.pzrow .btn{flex:1}
 .pzgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pzgrid .btn{display:flex;flex-direction:column;gap:2px;padding:8px 4px;line-height:1.2}.pzgrid .btn small{font-size:11px;color:var(--dim);font-weight:400}.pzgrid .btn.ok{border-color:var(--acc)}
 @media (max-height:520px){#rp{top:92px}#fCr i{min-width:36px;padding:1px 4px}}
+/* 태블릿·넓은 화면: 점수 칸 작은 글자 키움 */
+@media (min-width:800px) and (min-height:600px){.chip .n,.chip .s small{font-size:12px}}
