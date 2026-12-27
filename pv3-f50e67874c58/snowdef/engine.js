@@ -272,15 +272,15 @@ MK.bowl={n:"서리 종 부엉이",of:"owl",boss:1,sc:1.9,hp:950,sp:1.15,d:24,iv:
  tip:["종이 흔들릴 때 쏘면 종이 먼저 떨어져요","수달이 끌어내리면 종을 못 울려요","타워를 넓게 놓거나 화염 방사기를 곁에 둬요"]};
 MK.bgol={n:"걷는 요새",of:"golem",boss:1,sc:1.75,hp:1300,sp:1,d:34,iv:2.6,ht:.85,al:1.6,b:50,c:200,h:4.2,ar:5,big:2,job:"등에서 서리꼬마를 내리고, 땅을 내리쳐 앞쪽 함정을 멈추고 타워를 느리게 해요",ans:["deer","beav"],
  tip:["순록 코코아나 푸른 불로 갑옷을 녹이면 무릎을 꿇어요","비버 포탄이나 굴림대가 여러 번 맞으면 망루가 무너져요","두 팔을 들었을 때 주인공이 세 번 맞히면 멈춰요"]};
-MK.bking={n:"설인 왕",of:"yeti",boss:1,sc:1.4,hp:1650,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:80,c:200,h:4.5,ar:3,big:2,job:"포효해 몹은 빠르게, 타워는 느리게 해요. 지치면 큰 눈덩이로 타워들을 파묻어요",ans:["deer","peng"],
+MK.bking={n:"설인 왕",of:"yeti",boss:1,sc:1.4,hp:1650,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:80,c:200,h:4.5,ar:3,big:2,job:"포효로 몹을 재촉하고 사복검을 길게 휩쓸어 타워들을 멈춰 세워요. 지치면 타워 하나를 휘감아 당기거나 큰 눈덩이로 파묻어요",ans:["deer","peng"],
  tip:["들어 올린 눈덩이를 쏘아 부수면 비틀거려요","화염 방사기 곁에서는 눈덩이가 녹아요","너구리 소리와 알파카 응원이 포효를 반으로 줄여요"]};
 /* 100웨이브의 최종 보스(가칭 마왕). GLON 이 0 이면 나오지 않음: 새 모델과 이름이 정해지면 1 로. 시험은 window.SDGL=1, node 에서 SDGL=1.
    처음(S.gl.ph 1): 산 너머의 두 손이 길을 내리치고(GL.cast 초 예고) GL.rest 초 동안 놓여 있는 손을 때림. 그다음(ph 2): 몸이 북쪽 길로 걸어옴.
    몸은 두 페이즈: 체력 절반(m.p2)에서 무릎 4초(m.kn) → 변신 tf 초(m.tf, 싸움이 통째로 멈춤) → 가면 차례 웃음(beck)·화남(palm 둘)·울음(winter), 공격 뒤 가면을 바꾸는 mask 초가 약점. gv 장갑 네 짝의 체력. 숫자는 봇으로 잰 값(_ops/snowdef/gloom.js) */
 var GLON=typeof window!=="undefined"?window.SDGL?1:0:typeof process!=="undefined"&&process.env.SDGL?1:0;
 var GL={w:100,army:.9,hand:.12,body:1.1,T:90,iv:12,cast:3,rest:5,more:2,r:2.5,stun:4,cross:4,adds:24,addN:5,addT:9,gate:4,tf:5,melt:4,bare:8,cut:2,mask:2,glove:.02,p2iv:7,pr:1.5,pst:3,prest:4};
-/* 설인 왕의 사복검 공격 둘(길게 휩쓸기 whip, 감아 당기기 coil). KWON 이 0 이면 나오지 않음: 사복검을 든 새 모델이 오면 1 로. 시험은 window.SDKW=1, node 에서 SDKW=1 */
-var KWON=typeof window!=="undefined"?window.SDKW?1:0:typeof process!=="undefined"&&process.env.SDKW?1:0,KWP={r:3.5,w:1.047,n:4,zz:2.5,open:2,hook:3,hold:4,near:2,wall:.25};
+/* 설인 왕의 사복검 공격 둘(길게 휩쓸기 whip, 감아 당기기 coil) */
+var KWON=1,KWP={r:3.5,w:1.047,n:4,zz:2.5,open:2,hook:3,hold:4,near:2,wall:.25};
 MK.gloom={n:"마왕",of:"yeti",boss:1,sc:1.75,hp:2000,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:160,c:400,h:5.6,ar:3,big:2,job:"먼저 산 너머에서 두 손으로 길을 내리쳐요. 두 손을 꺾으면 직접 걸어와요",ans:["deer","peng"],
  tip:["길에 놓인 손을 모두 함께 때려요","주인공이 손바닥을 세 번 맞히면 손이 더 오래 머물러요","길 한쪽에만 몰아 세우지 않아요"]};
 MK.ghand={n:"마왕의 손",of:"golem",boss:1,sc:1.35,hp:500,sp:0,d:0,iv:9,ht:.5,al:1,b:0,c:0,h:2.2,ar:2,big:2,job:"길을 내리쳐요",ans:[]};
@@ -1355,7 +1355,7 @@ function bossStep(S,m){
   if(GNP[m.k])return genBoss(S,m,K,L);
   if(m.k==="gloom")gloomAdds(S,m);
   if(m.co)return coilStep(S,m);
-  if(m.k==="bking"&&!m.p2&&m.hp<m.mh*.5){m.p2=1;opened(S,m,2,"half");m.bc=4;return true;}
+  if(m.k==="bking"&&!m.p2&&m.hp<m.mh*.5){m.p2=1;m.ci=1;opened(S,m,2,"half");m.bc=4;return true;}   /* 일어나면 감아 당기기부터: 뒤에 두면 거의 못 보고 끝남 */
   if(c){c.t+=DT;
     if(c.t<c.T)return true;
     m.cs=null;m.bc=q;
@@ -1708,7 +1708,7 @@ function gloomCast(S,m){var near=S.T.filter(function(t){return !TK[t.k].dev&&!(t
   else bossCast(S,m,"beck",1.5,{x:m.x,z:m.z,r:2});return true;}
 /* ───── 설인 왕의 사복검 ───── */
 function foot(t){return !TK[t.k].dev&&!(t.dn>0)&&!sky(t)&&!t.go&&!t.mg&&!t.mb;}
-function whipCast(S,m){var R=KWP.r*C,t=top_(S.T.filter(function(q){return foot(q)&&dist(q,m)<=R;}),function(q){return -dist(q,m);});if(!t)return false;m.f=Math.atan2(t.x-m.x,t.z-m.z);bossCast(S,m,"whip",2,{x:m.x,z:m.z,a:m.f,r:R,w:KWP.w});return true;}
+function whipCast(S,m){var R=KWP.r*C,t=top_(S.T.filter(function(q){return foot(q)&&dist(q,m)<=R;}),function(q){return -dist(q,m);});if(!t)return false;m.f=Math.atan2(t.x-m.x,t.z-m.z);bossCast(S,m,"whip",2.1,{x:m.x,z:m.z,a:m.f,r:R,w:KWP.w});return true;}
 function whipLand(S,m,c){
   var In=function(t){var x=t.x-c.x,z=t.z-c.z,d=Math.hypot(x,z);return d<=c.r&&(d<1||Math.abs(ang(Math.atan2(x,z),c.a))<=c.w);},W=S.T.filter(function(t){return t.hp>0&&!(t.dn>0)&&(isWall(t.k)||t.k==="wal"&&t._s&&t._s.cap)&&In(t);}),n=0;
   E({e:"bland",id:m.id,k:"whip",x:c.x,z:c.z,r:c.r,a:c.a,w:c.w,h:W.length});
