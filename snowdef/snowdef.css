@@ -419,3 +419,10 @@ html[lang=en] .tc small{font-size:9.5px;letter-spacing:-.35px}
 /* 그래픽 고르기 */
 #modal .gfB{grid-template-columns:62px 1fr auto}
 @media (max-width:480px){#modal .gfB{grid-template-columns:62px 1fr}}
+/* 다가오는 적 목록: 길 표시가 두 줄이 되면 줄도 함께 늘어남(아래 몹의 이름을 덮지 않게) */
+.iL>*{flex:none}
+/* 끝난 화면: 조합 등급 글자는 늘 짙은 색으로, 단추는 화면이 낮아도 늘 아래에 보이게 */
+#play p .gt,.eX p .gt{color:#0d1430;margin:0 5px 0 0}.eB>.eA{position:sticky;bottom:-16px;z-index:2;padding:12px 0 16px;background:linear-gradient(#0b113000,#0b1130 22%)}
+@media (orientation:landscape) and (max-height:820px){.eB{padding:0;width:min(720px,100%)}.eN b{font-size:78px}.eN span{font-size:22px}.nw{margin-bottom:8px}.eS{padding:7px 0}.eS b{font-size:23px}.eT,.eV{margin-top:9px}.eX{margin-top:8px;padding:6px 12px}.eF{margin:8px 0 0}}
+@media (orientation:landscape) and (max-height:820px) and (min-width:700px){.eT:not(:has(p)){display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}.eT h4{grid-column:1/-1}}
+@media (max-width:600px) and (orientation:portrait){.eB>.eA{padding-bottom:78px}}
