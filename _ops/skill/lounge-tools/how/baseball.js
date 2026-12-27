@@ -18,12 +18,12 @@ module.exports=async(p,K,shot)=>{
  const mid=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height];},s);
  await start(0);await p.evaluate(()=>{const g=__g3.state().g;g.on=[1,0,0];g.sta[0][0]=5;g.n+=60;BB.botOrder=()=>null;adv(.5);});
  let st=await mid('#hVs .stm'),o1=await mid('[data-o=pk0]'),o2=await mid('[data-o=sub]');
- await shot(3,{dim:.5,holes:[{el:'#hVs .pp',pad:6,round:16},{el:'#ops',pad:7}],labels:[[m?195:st[0]-40,st[1]+(m?52:56),'체력이 줄면 공이 느려지고 몰려요','t'],[m?195:o1[0]-20,o1[1]-(m?96:92),m?'견제로 주자를 묶고\n지친 투수는 바꿔요':'견제로 주자를 묶고, 지친 투수는 바꿔요','c']],...(m?{touch:[[o2[0]+14,o2[1]+26]]}:{cursor:[[o2[0]+20,o2[1]+14,'']]})});
+ await shot(3,{dim:.5,holes:[{el:'#hVs .pp',pad:6,round:16},{el:'#ops',pad:7}],labels:[[m?195:Math.max(215,st[0]-40),m?st[1]+52:(await mid('#tip'))[1]+58,'체력이 줄면 공이 느려지고 몰려요','t'],[m?195:o1[0]-20,o1[1]-(m?96:92),m?'견제로 주자를 묶고\n지친 투수는 바꿔요':'견제로 주자를 묶고, 지친 투수는 바꿔요','c']],...(m?{touch:[[o2[0]+14,o2[1]+26]]}:{cursor:[[o2[0]+20,o2[1]+14,'']]})});
  await p.evaluate(()=>{window.confirm=()=>true;document.getElementById('bQuit').click();});await p.waitForTimeout(300);
  // 4) 볼 배합과 수비 위치: 직구 다음, 병살 수비
  await start(0);await p.evaluate(()=>{const g=__g3.state().g;g.on=[1,0,0];g.seq=['fast'];g.n+=60;BB.botOrder=()=>null;adv(.5);__g3.ops('df');__g3.ops('df');adv(1.2);});
  let kb=await mid('#kinds'),o3=await mid('[data-o=df]');
- await shot(4,{dim:.5,holes:[{el:'#kinds',pad:12},{el:'[data-o=df]',pad:5},{el:'[data-o=ibb]',pad:5},{el:'#tip',pad:5}],labels:[[m?195:640,o3[1]-(m?92:84),m?'읽힘·기습을 보고 공을 고르고\n수비 위치를 정해요':'읽힘·기습을 보고 공을 고르고, 수비 위치를 정해요','c'],[m?195:640,(await mid('#tip'))[1]+(m?56:52),m?'상황에 맞는 야구 상식':'지금 상황에 맞는 야구 상식을 알려 줘요','t']],...(m?{touch:[[o3[0]+14,o3[1]+26]]}:{cursor:[[o3[0]+20,o3[1]+14,'']]})});
+ await shot(4,{dim:.5,holes:[{el:'#kinds',pad:12},{el:'[data-o=df]',pad:5},{el:'[data-o=ibb]',pad:5},{el:'#tip',pad:5}],labels:[[m?195:640,o3[1]-(m?92:84),m?'읽힘·기습을 보고 공을 고르고\n수비 위치를 정해요':'읽힘·기습을 보고 공을 고르고, 수비 위치를 정해요','c'],[m?195:290,(await mid('#tip'))[1]+(m?56:58),m?'상황에 맞는 야구 상식':'지금 상황에 맞는 야구 상식을 알려 줘요','t']],...(m?{touch:[[o3[0]+14,o3[1]+26]]}:{cursor:[[o3[0]+20,o3[1]+14,'']]})});
  await p.evaluate(()=>{window.confirm=()=>true;document.getElementById('bQuit').click();});await p.waitForTimeout(300);
  // 5) 공 따라가기: 공이 절반쯤 왔을 때
  await start(1);await p.evaluate(()=>{let i=0;while(i++<120&&__g3.state().g.ph==='pitch')adv(.05);const L=BV.live();adv(L.arr-TT-.24);const q=L.pit;__g3.cur.x=q.x-.2;__g3.cur.y=Math.max(.3,q.y-.12);BV.draw(1e-4);});
