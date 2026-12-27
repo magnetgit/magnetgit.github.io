@@ -1324,7 +1324,7 @@ G3I18N.add({
  "용심포":"Dragon Heart Cannon",
  "가슴의 포를 열어 가장 붐비는 쪽으로 일직선을 끝까지 꿰뚫어요":"Opens the chest cannon and burns a straight line toward the busiest side",
  "길에 내려앉아 뜨거운 빛기둥을 길을 따라 천천히 밀고 가요":"Lands on the road and pushes a hot beam slowly along it",
- "창으로 한 줄을 꿰뚫고 크게 울부짖어요. 놀란 몹이 뒤로 달아나요":"Pierces a line with its spear, then roars. Scared foes run back",
+ "창을 세 번 빠르게 찔러 한 줄을 꿰뚫고 크게 울부짖어요. 놀란 몹이 뒤로 달아나요":"Three quick spear thrusts pierce a whole line, then a great roar sends startled mobs running back",
  "눈 밑으로 잠수했다가 가장 붐비는 곳에서 솟구쳐 모두를 띄워 올려요":"Dives under the snow and bursts up in the biggest crowd, lifting them all",
  "부엉이가 전설을 노려요":"Owls are after your legend",
  "난쟁이가 큰 전설을 노려요":"A gnome is aiming at your big legend",
