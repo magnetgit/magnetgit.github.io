@@ -162,8 +162,8 @@ function trait(S){var c={},w=SD.nextOff(S.w),t=0;SD.campOf(S.seed,w).B.forEach(f
 function intel(S,tab,open,seen){
   var W=SD.waveOf(S.seed,S.w),by={},h='<div class="iH"><button data-t="mob"'+(tab==="mob"?' class="on"':"")+'>다가오는 적</button><button data-t="camp"'+(tab==="camp"?' class="on"':"")+'>공격할 성채</button></div>';
   if(tab==="mob"){
-    W.sum.forEach(function(x){var b=by[x.k]||(by[x.k]={n:0,e:0,r:{}});b.n+=x.n;b.e+=x.e||0;b.r[x.r]=(b.r[x.r]||0)+x.n;});
-    h+='<div class="iL">'+chC(S)+boss(S)+wx(S)+spotC(S)+SD.mobs.filter(function(k){return by[k];}).map(function(k){var m=SD.MK[k];
+    W.sum.forEach(function(x){var b=by[x.k]||(by[x.k]={n:0,e:0,r:{}});b.n+=x.n;b.e+=x.e||0;var en=SD.EN[x.r];b.r[en]=(b.r[en]||0)+x.n;});
+    h+='<div class="iL">'+(SD.turned(S.seed,S.w)?'<p class="ctr"><b>길이 바뀌었어요</b>이번 웨이브부터 몹이 다른 길로 와요. 바닥의 화살표를 보세요</p>':"")+chC(S)+boss(S)+wx(S)+spotC(S)+SD.mobs.filter(function(k){return by[k];}).map(function(k){var m=SD.MK[k];
       return '<button class="mb'+(open===k?" on":"")+'" data-m="'+k+'"><span class="ar">'+cut(SV.mbn(k))+'</span><span class="tx"><b>'+m.n+(seen[k]?"":' <em>처음</em>')+'</b><span class="rt">'+Object.keys(by[k].r).map(function(r){return '<i class="r'+r+'">'+["가운데","왼쪽","오른쪽","동쪽","서쪽 위","서쪽 아래","북쪽","북동쪽"][r]+' '+by[k].r[r]+'</i>';}).join("")+(by[k].e?'<i class="el">'+ic("crown")+'정예 '+by[k].e+'</i>':"")+'</span></span><strong>×'+by[k].n+'</strong></button>'+
         (open===k?'<div class="mbd"><p>'+m.job+(by[k].e?'. 왕관을 쓴 정예는 체력이 '+SD.ELH+'배이고 돈을 더 줘요':"")+'</p><div class="an"><span>잘 막는 타워</span>'+m.ans.filter(function(a){return SD.isOpen(S,a);}).map(function(a){return '<i>'+art(a,"")+'</i>';}).join("")+'</div></div>':"");}).join("")+'</div>';
   }else{
