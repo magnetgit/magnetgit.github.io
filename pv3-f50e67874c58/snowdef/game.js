@@ -704,9 +704,9 @@ function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(funct
 function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
 function rkn(r){var D=window.G3DECO;return D&&r.user_id?D.nameHTML(r.name,r.user_id):esc(r.name);}
 function syncBest(){if(NODB||!acct)return;rpc("g3sd_my_best",{}).then(function(a){var r=a&&a[0];if(r&&+r.best>(+store("sd-best")||0))store("sd-best",String(+r.best));},function(){});}
-/* 이름 없는 판 기록(_sql/snowdef/g3-48, 아직 서버에 없음): 어느 길이 자주 뚫리는지 모아 몹 지휘관을 만들 때 씀. 서버에 넣은 뒤 LOGON 을 1 로 */
-var LOGON=0;
-function runLog(w){if(!LOGON||!SRV||DBG||!S||w<3||acct&&/^zz/i.test(acct.name||""))return;rpc("g3sd_log",{p:SD.report(S)}).then(null,function(){});}
+/* 이름 없는 판 기록(_sql/snowdef/g3-48): 어느 길이 자주 뚫리는지 모아 난이도를 맞추고 몹 지휘관을 만들 때 씀. 계정·별명·기기는 보내지 않음. 서버가 8,000자까지만 받아 긴 판은 앞 웨이브부터 덜어 냄 */
+var LOGON=1;
+function runLog(w){if(!LOGON||!SRV||DBG||!S||w<3||acct&&/^zz/i.test(acct.name||""))return;var r=SD.report(S);while(r.l.length&&JSON.stringify(r).length>7000)r.l.shift();rpc("g3sd_log",{p:r}).then(null,function(){});}
 function srvSave(w){
   if(!SRV||!acct||!S||w<1)return;var t=S.st,v=S.vs.map(function(q){return q.split("_")[0];}).filter(function(q,i,L){return L.indexOf(q)===i;}).length;   /* 합쳐 본 동물의 가짓수 */
   var a={p_game:"snowdef",p_mode:"a1",p_key:("sd-"+S.seed+"-"+w+"-"+t.kill+"-"+Math.round(S.play)).replace(/[^A-Za-z0-9:-]/g,"").slice(0,60),p_level:"normal",p_bots:1,p_rank:2,p_score:w,
