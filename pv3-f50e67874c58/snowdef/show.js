@@ -26,7 +26,7 @@ window.SDSHOW=function(T,h){
   /* 배후의 윤곽과 펼친 손: 녹타리스 첫 모습의 모델에서 뜬 그림자 그림 두 장 */
   function shade(){
     if(big)return big;var L=new T.TextureLoader();
-    function pl(w,n){var t=L.load("../assets/snowdef/fx/"+n+".webp?v=1"),m;t.colorSpace=T.SRGBColorSpace;m=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,opacity:0}));m.frustumCulled=false;m.visible=false;return m;}
+    function pl(w,n){var t=L.load((window.SDA||"../assets/snowdef/")+"fx/"+n+".webp?v=1"),m;t.colorSpace=T.SRGBColorSpace;m=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,opacity:0}));m.frustumCulled=false;m.visible=false;return m;}
     big={b:pl(78,"shade_body"),h:pl(26,"shade_hand")};G.add(big.b,big.h);big.b.renderOrder=-6;big.h.renderOrder=-5;return big;}
   /* 뼈를 돌려 다음 마디가 (x,y,z) 쪽을 보게. k 0~1 만큼만 */
   function bone(n){return K.o.getObjectByName(n)||K.o.getObjectByName(n.replace(".",""));}

@@ -688,6 +688,16 @@ function chOpen(){
     L.map(function(c){var b=+C[c.k]||0;return '<button class="chB'+(c.k===T.k?" td":"")+'" data-ch="'+c.k+'"><span>'+SU.ic(c.ic)+'</span><b>'+c.n+(c.k===T.k?'<em>오늘의 도전</em>':"")+'</b><small>'+c.job+'</small><i>'+(b>=SD.CHW?"해냄":b?"최고 "+b+"웨이브":"아직 안 해 봄")+'</i></button>';}).join("");
   $("mBtns").innerHTML='<button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
 }
+/* ───── 그래픽 설정: 고르면 이 기기에 적고 화면을 다시 엶(첫 화면에서만 고르므로 하던 판은 저장돼 있음) ───── */
+var GFX={auto:["자동","기기와 빠르기를 보고 알맞게 골라요"],hi:["상","가장 섬세한 모습. 컴퓨터에 알맞아요"],mid:["중","휴대폰과 태블릿에 알맞아요"],lo:["하","가장 가벼운 모습. 느린 기기에 알맞아요"]};
+function gfxOpen(){
+  $("mTitle").textContent="그래픽";
+  $("mBody").innerHTML='<p>화면이 끊기면 낮추고, 더 섬세하게 보고 싶으면 높여요. 고른 값은 이 기기에만 남아요.</p>'+Object.keys(GFX).map(function(k){return '<button class="chB gfB'+(k===SV.gfx?" on":"")+'" data-gfx="'+k+'"><b>'+GFX[k][0]+'</b><small>'+GFX[k][1]+'</small>'+(k==="auto"&&SV.gfx==="auto"?'<i>'+{hi:"지금은 상",mid:"지금은 중",lo:"지금은 하"}[SV.qual]+'</i>':"")+'</button>';}).join("");
+  $("mBtns").innerHTML='<button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
+}
+on("bGfx","click",function(){SND.sfx("click");gfxOpen();});
+on("mBody","click",function(e){var b=e.target.closest&&e.target.closest("[data-gfx]");if(!b)return;var k=b.dataset.gfx;$("modal").hidden=true;if(k===SV.gfx)return;try{localStorage.setItem("sd-gfx",k);if(k==="auto")localStorage.removeItem("sd-gfxA");}catch(x){}location.reload();});
+SV.onslow=function(){say("화면이 느려서 다음에 열 때는 그래픽을 한 단계 낮출게요");};
 on("mBody","click",function(e){var b=e.target.closest&&e.target.closest("[data-ch]");if(!b)return;var k=b.dataset.ch,T=SD.today(Date.now());$("modal").hidden=true;if(k==="@")begin(saved(1));else{store("sd-run-ch",null);begin(null,k,k===T.k?T.seed:0);}});
 /* ───── 서버 기록(_sql/snowdef/g3-45): 한 웨이브 넘게 돌파한 판이 끝나면 한 줄 ───── */
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
@@ -772,7 +782,7 @@ function lookPaint(){
   var t=SHOP.tab,an=t==="an",k=an?sel:SHOP.sel[t],b=$("lkAct"),s=shopState(t,k),L=an?Object.keys(HERO).map(function(q){return [q,SD.NM[q][0],SD.NM[q][2]];}):CAT[t].list;
   Array.prototype.forEach.call($("lkTabs").children,function(x){x.classList.toggle("on",x.dataset.t===t);});
   txt("lkNote",(SHOP.tab==="an"?"고른 동물은 직접 움직일 수 있어요. ":"")+"겉모습만 바뀌고, 내 화면에만 보여요");
-  html($("lkList"),L.map(function(x){return '<button data-k="'+x[0]+'"'+(k===x[0]?' class="on"':"")+'><i style="background:'+(an?"url(../assets/snowdef/face/"+x[0]+".webp) center/cover,#33417a":t==="lamp"?"radial-gradient(circle at 50% 50%,#fffbe8 0 14%,"+x[2]+" 48%,#1b2550 100%)":t==="pad"?"radial-gradient(circle at 50% 50%,"+x[2]+" 0 56%,"+SV.PADS[x[0]][2][4]+" 58% 68%,#33417a 70%)":"radial-gradient(circle at 30% 62%,"+x[2]+" 0 9%,transparent 11%),radial-gradient(circle at 52% 38%,"+x[2]+" 0 11%,transparent 13%),radial-gradient(circle at 72% 60%,"+x[2]+" 0 7%,transparent 9%),#33417a")+'"></i><span>'+x[1]+'</span><small>'+(an?x[2]:shopState(t,x[0]).txt)+'</small></button>';}).join(""));
+  html($("lkList"),L.map(function(x){return '<button data-k="'+x[0]+'"'+(k===x[0]?' class="on"':"")+'><i style="background:'+(an?"url("+(window.SDA||"../assets/snowdef/")+"face/"+x[0]+".webp) center/cover,#33417a":t==="lamp"?"radial-gradient(circle at 50% 50%,#fffbe8 0 14%,"+x[2]+" 48%,#1b2550 100%)":t==="pad"?"radial-gradient(circle at 50% 50%,"+x[2]+" 0 56%,"+SV.PADS[x[0]][2][4]+" 58% 68%,#33417a 70%)":"radial-gradient(circle at 30% 62%,"+x[2]+" 0 9%,transparent 11%),radial-gradient(circle at 52% 38%,"+x[2]+" 0 11%,transparent 13%),radial-gradient(circle at 72% 60%,"+x[2]+" 0 7%,transparent 9%),#33417a")+'"></i><span>'+x[1]+'</span><small>'+(an?x[2]:shopState(t,x[0]).txt)+'</small></button>';}).join(""));
   $("lkBal").textContent=an?"":NODB?"시험 주소 · 입혀 보기만":!acct?"로그인하면 사고 장착할 수 있어요":SHOP.bal==null?"":"내 포인트 "+SHOP.bal.toLocaleString()+"P";
   var can=!SHOP.busy&&(s.free||acct&&!NODB);
   if(s.st==="eq"){b.textContent=an?"고른 동물":"장착 중";b.disabled=true;}
