@@ -1,5 +1,7 @@
 /* 영어 사전: 모든 화면 공용(첫 화면·계정 막대·상점·게임 방법 등). "한국어":"영어" 한 줄에 하나. 쓰는 법은 _handoff/i18n.md */
 G3I18N.add({
+"타워 합치기":"Tower merging",
+"짧은 도전":"Short challenges",
 "요트 다이스":"Yacht Dice",
 "원카드":"One Card",
 "볼링":"Bowling",

@@ -1,5 +1,11 @@
 /* 영어 사전: 모든 화면 공용(첫 화면·계정 막대·상점·게임 방법 등). "한국어":"영어" 한 줄에 하나. 쓰는 법은 _handoff/i18n.md */
 G3I18N.add({
+"타워 합치기":"Tower merging",
+"짧은 도전":"Short challenges",
+"눈고개 수비대":"Snowpass Guard",
+"산장 마을의 동물 수비대장이 되어 눈고개를 지켜요! 겨울 동물 수비대를 자리에 세워 몰려오는 눈보라 몹을 막고, 5웨이브마다 적의 얼음 성채로 쳐들어가요. 목표는 100웨이브.":"Hold the snowy pass as an animal captain! Post your winter animal guard to stop the blizzard mobs, and strike the enemy's Ice Citadel every 5 waves. The goal is wave 100.",
+"포포가 눈길을 다지는 중… {0}%{1}":"Popo is packing down the snow… {0}%{1}",
+"포포가 눈길을 다지는 중… {0}%":"Popo is packing down the snow… {0}%",
 "요트 다이스":"Yacht Dice",
 "원카드":"One Card",
 "볼링":"Bowling",
