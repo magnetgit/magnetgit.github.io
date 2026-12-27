@@ -461,8 +461,11 @@ function pickSk(i){if(S.ph==="def"&&(ui.card||ui.mv)){ui.card=ui.mv=null;defMark
 /* ───── 대장간·확인 ───── */
 function forgeOpen(k,kp){if(!kp)ui.bk={g:ui.bk&&ui.bk.g||0};ui.forge=k||(rdyN()?"rcp":ui.forge)||"rcp";ui.arm=null;$("forge").innerHTML=SU.forge(S,ui.forge,ui.bk);$("forge").hidden=false;document.body.classList.add("sdforge");SV.heroPre(S.h.an);}   /* 무기를 살 수 있는 창을 열 때 나머지 무기도 받아 둠 */
 function forgeClose(){$("forge").hidden=true;document.body.classList.remove("sdforge");dirty=true;}
+on("forge","keydown",function(e){if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.go){e.preventDefault();e.target.click();}});
 on("forge","click",function(e){
-  var b=e.target.closest("[data-a],[data-k],[data-w],[data-b],[data-up],[data-cr],[data-dp],[data-ud],[data-bn],[data-gt],[data-all]"),D,ok,i;if(!b||!S||!host)return;D=b.dataset;
+  var b=e.target.closest("[data-a],[data-k],[data-w],[data-b],[data-up],[data-cr],[data-dp],[data-ud],[data-bn],[data-gt],[data-all],[data-go],[data-jb]"),D,ok,i;if(!b||!S||!host)return;D=b.dataset;
+  if(D.go){var gw=D.go.split("|");ui.bk={j:{g:+gw[0],w:gw[1]},up:ui.bk,y:bkY()};SND.sfx("click");keepScroll();bkY(BK0);return;}   /* 재료를 만드는 법으로, 뒤로는 온 자리로 */
+  if(D.jb){var jy=ui.bk.y;ui.bk=ui.bk.up||{g:0};SND.sfx("click");keepScroll();bkY(jy);return;}
   if(D.gt||D.all){ui.bk={g:+D.gt||0};SND.sfx("click");keepScroll();return;}
   if(D.cr){var u=SD.UN[D.cr]||{k:D.cr,n:SD.TK[D.cr].n};SV.preload([twN(u.k,D.cr)]);if(A({t:"craft",r:D.cr,to:ui.bk&&ui.bk.t||""})){SS.play("sdvar");save();rdT=0;ui.card=ui.mv=ui.tw=null;ui.bk={g:0};forgeClose();say((S.ph==="def"?"합치러 모여요: ":"합쳤어요: ")+u.n);}else SS.play("sdno");return;}
   if(D.dp){ok=0;for(i=0;i<9;i++){var pl=SD.plan(S,D.dp),n=0;pl.use.some(function(q){return (q.at==="T"||q.at==="hd")&&A(q.at==="hd"?{t:"dep",r:D.dp,hand:1}:{t:"dep",r:D.dp,id:q.t.id})&&(n=1);});if(!n)break;ok=1;}SS.play(ok?"sdpick":"sdno");if(ok){if(!S.hd&&ui.card==="@")ui.card=null;ui.tw=null;ui.bk={g:0};save();rdT=0;keepScroll();dirty=true;}return;}
@@ -478,6 +481,8 @@ on("forge","click",function(e){
 /* 되돌리기: 전투를 시작하기 전까지 한 일을 하나씩 */
 function doUndo(){if(!host||!S)return;var n=SU.undoN(S);if(!A({t:"undo"})){SS.play("sdno");return;}SS.play("sdsell");save();ui.card=ui.tw=ui.hov=null;say("되돌렸어요: "+n);if(!$("forge").hidden)keepScroll();dirty=true;}
 on("undo","click",function(e){if(e.target.closest("[data-a]"))doUndo();});
+var BKS=[".fR",".two.bk",".rxs",".fB"],BK0=[0,0,0,0];
+function bkY(y){return BKS.map(function(q,i){var e=$("forge").querySelector(q);if(e&&y)e.scrollTop=y[i];return e?e.scrollTop:0;});}
 function keepScroll(){var l=$("forge").querySelector(".fL"),x=l?l.scrollLeft:0,y=l?l.scrollTop:0;var r=$("forge").querySelector(".rxs"),z=r?r.scrollTop:0;$("forge").innerHTML=SU.forge(S,ui.forge,ui.bk);r=$("forge").querySelector(".rxs");if(r)r.scrollTop=z;l=$("forge").querySelector(".fL");l.scrollLeft=x;l.scrollTop=y;}
 /* 타워 소개: 처음 열릴 때 저절로(이 기기에서 한 번), 그 뒤로는 목록에서 눌러 언제든. 전투 중에는 뜨지 않음 */
 var tiL=[],tiN=0,tiNew=0,DEBUG_NOTINT=/[?&]notint/.test(location.search);
