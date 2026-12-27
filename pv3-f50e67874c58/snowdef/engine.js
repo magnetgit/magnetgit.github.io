@@ -286,13 +286,13 @@ MK.gloom={n:"마왕",of:"yeti",boss:1,sc:1.75,hp:2000,sp:.95,d:60,iv:2.6,ht:1,al
 MK.ghand={n:"마왕의 손",of:"golem",boss:1,sc:1.35,hp:500,sp:0,d:0,iv:9,ht:.5,al:1,b:0,c:0,h:2.2,ar:2,big:2,job:"길을 내리쳐요",ans:[]};
 /* 마왕의 장군 셋(40, 60, 80웨이브). 모델이 온 장군만 GNOK 에 적어 켬. 없는 웨이브는 예전처럼 설인 왕이 옴. 셋 모두 켜 보는 시험은 window.SDGN=1, node 에서 SDGN=1.
    sh 장군의 체력(웨이브 몹 체력 합의 몇 배, 나머지 몹은 그 0.8배), at 나오는 때(마지막 몹이 나오는 때의 몇 배). 숫자는 봇으로 잼(_ops/snowdef/gen.js) */
-var GNON=typeof window!=="undefined"?window.SDGN?1:0:typeof process!=="undefined"&&process.env.SDGN?1:0,GNOK={moth:1};
+var GNON=typeof window!=="undefined"?window.SDGN?1:0:typeof process!=="undefined"&&process.env.SDGN?1:0,GNOK={moth:1,weas:1};
 var GN={40:"moth",60:"weas",80:"beet"},GNP={moth:{sh:.34,at:.3,iv:12,iv2:9,T:3,r:5,n:6,hp:.4,life:22,hard:3,hit:.011,open:4},
  weas:{sh:.32,at:.15,line:.035,iv:12,T:2.5,len:9,w:1,wind:6,fall:10,up:2,cut:2,stop:.55,wait:40},
  beet:{sh:.42,at:.12,wall:3,trap:8,plow:3,flip:.028,open:6,hold:.45,lane:.25,t1:75,t2:110}};
 MK.moth={n:"장군 하나",of:"spirit",boss:1,sc:.98,hp:1400,sp:.95,d:40,iv:2.4,ht:.7,al:1.4,b:90,c:300,h:4.2,ar:2,big:2,job:"몹이 쓰러진 자리에 눈무덤이 남아요. 하프를 켜면 가까운 눈무덤에서 다시 일어나요",ans:["beav","racc"],
  tip:["눈무덤은 넓은 공격이나 불에 닿으면 사라져요","너구리 북소리나 주인공 공격 세 번이 하프를 멈춰요","세게 맞을 때마다 옷에 단 요람이 떨어져 덜 깨워요"]};
-MK.weas={n:"장군 둘",of:"owl",boss:1,sc:2,hp:1400,sp:1.1,d:40,iv:2.2,ht:.5,al:1,b:100,c:300,h:4.6,fly:1,big:2,job:"연을 타고 높이 떠서 바람길을 불어요. 세 길로 걸어오는 얼레꾼이 연줄을 잡고 있어요",ans:["peng","ott","wal"],
+MK.weas={n:"장군 둘",of:"owl",boss:1,sc:.72,hp:1400,sp:1.1,d:40,iv:2.2,ht:.5,al:1,b:100,c:300,h:4.6,fly:1,big:2,job:"연을 타고 높이 떠서 바람길을 불어요. 세 길로 걸어오는 얼레꾼이 연줄을 잡고 있어요",ans:["peng","ott","wal"],
  tip:["얼레꾼을 쓰러뜨리면 줄이 끊겨 연이 낮아져요","줄이 모두 끊기면 땅에 떨어져 10초 동안 약해져요","수달 갈고리는 줄 하나를 바로 끊어요. 한 판에 두 번까지예요"]};
 MK.reel={n:"얼레꾼",of:"imp",hp:100,sp:1.35,d:14,iv:1.5,ht:.36,al:.8,b:20,c:40,h:1.5,job:"연줄을 잡고 걸어와요",ans:["squ","wal"]};
 MK.beet={n:"장군 셋",of:"golem",boss:1,sc:2,hp:1700,sp:.8,d:70,iv:2.8,ht:.85,al:1.6,b:130,c:300,h:4.4,ar:5,big:2,job:"벽을 밀고 지나가고, 지나온 길의 함정을 멈춰요. 쟁기를 박아 쉬던 길을 뚫어요",ans:["deer","log"],
@@ -1833,8 +1833,9 @@ function genBoss(S,m,K,L){
   var P=GNP[m.k],c=m.cs,g=S.gn,i,p,q;if(!g)return false;
   if(m.bc==null)m.bc=m.k==="beet"?99:m.k==="weas"?5:6;
   if(m.k==="weas"){
-    if(m.gr>0){m.hi=0;if(m.gr<900)return m.gr>.1?false:(m.gr=0,rise(S,m),false);}
-    else{m.hi=lines(S);if(!m.hi&&S.t>3){m.cs=null;m.up=m.up||0;m.gsl=0;if(m.up>=P.up){m.gr=999;opened(S,m,P.fall,"fall");}else{m.gr=P.fall;opened(S,m,P.fall-.2,"fall");}E({e:"ground",id:m.id,rest:1});return true;}}}
+    if(m.fal&&!(m.gr>.1)){m.fal=0;m.gr=0;rise(S,m);return false;}   /* 떨어져 있는 동안 기절해 있었어도 꼭 다시 떠오름 */
+    if(m.gr>0){m.hi=0;if(m.gr<900)return false;}
+    else{m.hi=lines(S);if(!m.hi&&S.t>3){m.cs=null;m.up=m.up||0;m.gsl=0;if(m.up>=P.up){m.gr=999;opened(S,m,P.fall,"fall");}else{m.gr=P.fall;m.fal=1;opened(S,m,P.fall-.2,"fall");}E({e:"ground",id:m.id,rest:1});return true;}}}
   if(m.k==="beet"){
     S.T.forEach(function(t){if(TK[t.k].dev&&!isWall(t.k)&&m.ph==="walk"&&dist(t,m)<1.5&&!(t.zz>0))numb(S,t,"slam",P.trap);});
     if(m.psh>0){m.psh-=DT;var w=byId(S.T,m.pt);if(!w||w.hp<=0||w.dn>0)m.psh=0;else{m.f=Math.atan2(w.x-m.x,w.z-m.z);if(m.psh<=0){m.np=(m.np||[]).concat(m.pt);if(isWall(w.k)){later(S,.01,{ty:"g",bid:w.id,mid:"",d:w.mh*(TK[w.k].g?.35:2)});}else drag(S,w,.4,4);E({e:"bland",id:m.id,k:"push",x:w.x,z:w.z,r:1.6});}}if(m.psh>0)return true;}
