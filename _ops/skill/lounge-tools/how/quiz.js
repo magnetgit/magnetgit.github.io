@@ -15,8 +15,9 @@ module.exports=async(p,K,shot)=>{
  await p.evaluate(()=>{const g=__g3.state().g;g.P.forEach((q,j)=>{if(j){q.bk=[0,1,1,2,1,3,1,1][j];q.ba=Date.now()+100*j;}});});
  await p.evaluate(()=>__g3.pick(1));await p.waitForFunction('__g3.state().g.st==="rev"',null,{timeout:16000});await p.waitForTimeout(2300);
  o=await rc('#opts');c=await rc('#crowd');const f=await rc('#qInfo');
- await shot(2,{dim:.45,holes:[hole([o[0],o[1],o[2],f[1]+f[3]-o[1]]),hole(c,0)],labels:[[m?195:o[0]+o[2]/2,m?c[1]+c[3]+44:f[1]+f[3]+90,m?'맞힌 사람은 기뻐하고\n틀린 사람은 아쉬워해요':'보기마다 몇 명이 골랐는지 보여요\n맞힌 사람은 기뻐하고 틀린 사람은 아쉬워해요','c']]});
+ await shot(2,{dim:.45,holes:[hole([o[0],o[1],o[2],f[1]+f[3]-o[1]]),hole(c,0)],labels:[[m?195:o[0]+o[2]/2,m?c[1]+c[3]+44:f[1]+f[3]+90,m?'단상에 각자 고른 답이 나와요\n맞힌 사람은 기뻐해요':'단상마다 각자 고른 답이 나와요\n맞힌 사람은 기뻐하고 틀린 사람은 아쉬워해요','c']]});
  await go("태양계에서 태양에 가장 가까운 행성은?",7,"surv");await p.waitForTimeout(2600);
- c=await rc('#crowd');const s=await rc('#seats'),r=await rc('#bRank').catch(()=>null);
- await shot(3,{dim:.45,holes:[hole([Math.min(c[0],s[0]),c[1],Math.max(c[2],s[2]),s[1]+s[3]-c[1]],2)].concat(r?[hole(r)]:[]),labels:[[m?195:Math.min(c[0],s[0])-30,m?c[1]-84:c[1]+c[3]*.86,m?'사람마다 모습이 달라요\n노란 세모가 나예요\n탈락하면 자리가 어두워져요':'사람마다 모습이 달라요\n노란 세모가 나예요\n탈락하면 자리가 어두워져요',m?'c':'r']]});
+ c=await rc('#crowd');const r=await rc('#bRank').catch(()=>null);
+ const T='사람 밑에 이름과 맞힌 수가 보여요\n노란 세모가 나예요\n탈락하면 어두워져요';
+ await shot(3,{dim:.45,holes:[hole(c,2)].concat(r?[hole(r)]:[]),labels:[[m?195:c[0]-30,m?c[1]-84:c[1]+c[3]*.86,T,m?'c':'r']]});
 };

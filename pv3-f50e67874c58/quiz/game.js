@@ -261,9 +261,9 @@ function paintRoom(){
   $("rInfo").textContent=host?(n<2?"혼자서도 시작할 수 있어요. 봇을 넣거나 친구를 불러 보세요.":""):"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
 }
-/* 화면 크기에 맞춰 좌석 칸 수: 사람 수만큼만 */
+/* 화면 크기에 맞춰 한 줄에 서는 사람 수: 사람 수만큼만 */
 function wide(){return innerWidth>innerHeight*1.15;}   /* 가로 화면: 왼쪽 문제, 오른쪽 참가자(quiz.css 와 같은 기준) */
-function seatCols(n){var w=innerWidth;if(n<=1)return 1;if(wide())return n<=2?n:n<=4?2:n<=9?3:n<=12?4:5;if(n<=4)return n;if(w<520)return n<=6?3:n<=12?4:5;if(n<=6)return 3;if(n<=8)return 4;if(n<=10)return 5;if(n<=12)return 6;return w<900?5:Math.min(7,Math.ceil(n/3));}
+function seatCols(n){var w=innerWidth;if(n<=1)return 1;if(wide())return n<=2?n:n<=4?2:n<=9?3:n<=12?4:5;if(n<=4)return n;if(w<520)return n<=6?3:n<=12?4:5;if(n<=6)return 3;if(n<=8)return 4;return n<=10?5:n<=12?4:5;}
 var castKey="",castNow=false,PH=window.QZP?window.QZP.hash:function(){return 0;};
 var lastQ="",lastSt="",tickSec=-1,othersN=0;
 function paintPlay(){
@@ -308,23 +308,24 @@ function paintPlay(){
     info='<div>'+me2+'정답 <b class="ansL">'+LET[ans]+'</b> '+esc(qq.opts[ans])+' · 맞힌 사람 '+cnt[ans]+'명</div><div class="src">근거: '+esc(qq.src)+'</div>';
   }
   var ie=$("qInfo");if(ie._h!==info){ie._h=info;ie.innerHTML=info;}
-  /* 좌석: 판에 있는 사람 수만큼만 */
-  var rk=over?(g.rk||QZ.ranks(g.P)):null,cols=seatCols(g.P.length),se=$("seats");
-  se.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";se.classList.toggle("many",g.P.length>8);se.classList.toggle("full",g.P.length>12||wide()&&innerHeight<480);
+  /* 단상 이름표: 이름, 맞힌 수, 고른 답(정답이 공개된 뒤에만). 자리는 view.js 가 각자 단상 앞면에 맞춤 */
+  var rk=over?(g.rk||QZ.ranks(g.P)):null,n=g.P.length,cols=seatCols(n),se=$("seats"),cr=$("crowd"),rows=Math.ceil(n/cols);
+  var small=cr.clientWidth/cols<130;
+  $("play").classList.toggle("tight",rows>3);
+  var mh=rows*(wide()&&innerHeight<480?54:rows>3?(innerHeight<720?46:56):74)+"px";if(cr.style.minHeight!==mh)cr.style.minHeight=mh;
   var sh=g.P.map(function(p,i){
     var st="",cl="seat";
-    if(p.out>=0&&!(rev&&p.out===g.i&&!over)){st="탈락 · "+(p.out+1)+"번";cl+=" out";}
-    else if(over) st=rk[i]+"등";
-    else if(rev){st=p.k>=0?LET[p.k]:"—";cl+=p.k===ans?" ok":" no";}
-    else if(ask){st=p.k>=0?"✔ 골랐어요":"생각 중…";if(p.k>=0)cl+=" in";}
-    else st="준비";
+    if(p.out>=0&&!(rev&&p.out===g.i&&!over)){st="<i>"+(small?"탈락":"탈락 · "+(p.out+1)+"번")+"</i>";cl+=" out";}
+    else if(over) st="<i>"+rk[i]+"등</i>";
+    else if(rev){st=p.k>=0?'<u data-k="'+p.k+'">'+LET[p.k]+"</u>":"<i>—</i>";cl+=p.k===ans?" ok":" no";}
+    else if(ask){st="<i>"+(p.k>=0?(small?"✔":"✔ 골랐어요"):small?"…":"생각 중…")+"</i>";if(p.k>=0)cl+=" in";}
     if(i===mine)cl+=" me";
     var pl=plateOf(p);if(pl!=="classic")cl+=" pl-"+pl;
-    return '<div class="'+cl+'" style="--c:'+SEATC[i%SEATC.length]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s"><b>'+p.c+'</b><i>'+st+'</i></span></div>';
+    return '<div class="'+cl+'" style="--c:'+SEATC[i%SEATC.length]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s"><b>'+p.c+'</b>'+st+'</span></div>';
   }).join("");
-  if(se._h!==sh){se._h=sh;se.innerHTML=sh;}
-  /* 무대 위 사람들: 자리 칸과 같은 줄·칸. 정답이 나오기 전 몸짓은 답과 상관없이 정함 */
   FV.seats(g.P.map(function(p){return p.id;}),mine,cols);
+  if(se._h!==sh){se._h=sh;se.innerHTML=sh;FV.tags(se,n,cols,g.P.reduce(function(m,p){return Math.max(m,nameLen(p.name));},0));fitNames(se);}
+  /* 무대 위 사람들: 정답이 나오기 전 몸짓은 답과 상관없이 정함 */
   if(castKey!==G.gid+"|"+g.P.length){castKey=G.gid+"|"+g.P.length;castNow=true;}
   g.P.forEach(function(p,i){
     var a=over?(rk[i]===1&&p.c>0?"win":"clap"):p.out>=0&&!(rev&&p.out===g.i)?"out":rev?(p.k===ans?"good":"bad"):ask?(p.k>=0||(i===mine&&myk>=0)?"picked":"think"):"ready";
@@ -346,6 +347,14 @@ function paintPlay(){
   else if(sheetOpen&&!sheetRev) openSheet(over);
   srvMine();
   timerPaint();
+}
+function nameLen(s){var w=0;String(s||"").split("").forEach(function(c){w+=c>"\u2000"?1:/[A-Z_mw@]/.test(c)?.75:.56;});return w;}
+/* 긴 이름은 글자를 조금 줄여 넣고(최대 2/3), 이름표가 높으면 두 줄로, 그래도 넘치면 … 로 줄임 */
+function fitNames(se){
+  var lh=parseFloat(se.style.getPropertyValue("--lh"))||0,two=lh>=44;
+  var L=Array.prototype.map.call(se.children,function(e){var n=e.firstChild;return [n,n.clientWidth,n.scrollWidth,parseFloat(getComputedStyle(n).fontSize)];});
+  L.forEach(function(r){if(!r[1]||r[2]<=r[1])return;var f=Math.max(9.5,r[3]*Math.max(.66,r[1]/r[2]*.98));
+    if(two&&r[2]*f/r[3]>r[1]){f=Math.min(r[3],Math.max(10.5,lh*.22));r[0].classList.add("two");}r[0].style.fontSize=f.toFixed(1)+"px";});
 }
 function answered(g){var n=0;g.P.forEach(function(p){if(p.out<0&&p.k>=0)n++;});return n;}
 function expectN(g){return alive(g);}
@@ -619,7 +628,7 @@ function lookDemo(){
   var d=$("lkDemo");if(!d) return;
   var pl=SHOP.sel.plate||"classic",nm=acct?clean(acct.name):myName();
   d.innerHTML='<div class="qzdemo" data-qbtn="'+(SHOP.sel.btn||"classic")+'"><div class="opt"><b>A</b><span>보기 단추</span></div><div class="opt ok"><b>B</b><span>정답이면 이렇게</span></div>'+
-    '<div class="seat me'+(pl!=="classic"?" pl-"+pl:"")+'" style="--c:'+SEATC[0]+'"><span class="n">'+esc(nm)+'</span><span class="s"><b>7</b><i>B</i></span></div></div>';
+    '<div class="seat me'+(pl!=="classic"?" pl-"+pl:"")+'" style="--c:'+SEATC[0]+'"><span class="n">'+esc(nm)+'</span><span class="s"><b>7</b><u data-k="1">B</u></span></div></div>';
 }
 function lookPick(k){SHOP.sel[SHOP.tab]=k;SHOP.arm=null;lookNow();lookPaint();}
 function lookAct(){

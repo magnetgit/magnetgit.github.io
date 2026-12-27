@@ -3,7 +3,8 @@
    - 쉬는 화면(대기실·게임 중)에서는 바뀔 때만 다시 그림. 첫 화면만 천천히 돌며 초당 30장 이하.
    - 정답/오답이 나오면 고리 조명 색이 0.6초 동안 부드럽게 바뀜(번쩍임 없음). 움직임 줄이기 설정이면 돌지 않음.
    - 그림자는 쓰지 않음(가벼움).
-   - 판에서는 단상마다 참가자(people.js)가 서 있음. 화면의 #crowd 자리에 딱 맞게 카메라를 잡고, 자리 줄·칸은 아래 이름 칸과 똑같이 맞춤.
+   - 판에서는 단상마다 참가자(people.js)가 서 있음. 화면의 #crowd 자리에 딱 맞게 카메라를 잡고, 단상 앞면이 이름표가 됨.
+     이름·점수·고른 답(game.js 의 #seats 칸)은 frame() 이 각자 단상 앞면 자리에 맞춰 놓음. 3D 를 못 띄워도 같은 자리에 나옴.
      사람이 있는 동안은 초당 30장, 기기가 느리면 저절로 화소와 장수를 줄임. */
 (function(){
 "use strict";
@@ -59,7 +60,7 @@ function build(){
   var bg=new T.ConeGeometry(1.1,7,24,1,true);bg.translate(0,-3.5,0);
   for(var i=0;i<4;i++){var m=new T.Mesh(bg,new T.MeshBasicMaterial({color:new T.Color(d.beam),transparent:true,opacity:.07,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));
     m.position.set(-4.5+i*3,7,-2.5);m.rotation.z=(i-1.5)*.12;scene.add(m);beams.push(m);}
-  podG=new T.CylinderGeometry(.36,.42,.7,20);podTop=new T.CylinderGeometry(.37,.37,.06,20);
+  podG=new T.BoxGeometry(1,1,.4);podG.translate(0,-.5,-.2);podTop=new T.BoxGeometry(1.03,.06,.46);
   scene.background=new T.Color(d.bg);
   mark=new T.Mesh(new T.ConeGeometry(.09,.15,4),new T.MeshBasicMaterial({color:new T.Color(d.acc)}));mark.rotation.x=Math.PI;mark.visible=false;scene.add(mark);
 }
@@ -73,37 +74,60 @@ function layoutPods(){
   var look=QZP&&QZP.ready()?QZP.deal(ids):null;
   for(var i=0;i<seatN;i++){
     var g=new T.Group(),col=new T.Color(SEATC[i%SEATC.length]);
-    var b=new T.Mesh(podG,new T.MeshStandardMaterial({color:0x2a2a38,roughness:.5,metalness:.2}));b.position.y=.35;g.add(b);
-    var t=new T.Mesh(podTop,new T.MeshStandardMaterial({color:0x111111,emissive:col,emissiveIntensity:i===meSeat?1.6:.8}));t.position.y=.73;g.add(t);
-    g.scale.y=.84;scene.add(g);pods.push(g);
+    var b=new T.Mesh(podG,new T.MeshStandardMaterial({color:0x2a2a38,roughness:.5,metalness:.2}));g.add(b);
+    var t=new T.Mesh(podTop,new T.MeshStandardMaterial({color:0x111111,emissive:col,emissiveIntensity:i===meSeat?1.6:.8}));t.position.set(0,.03,-.2);g.add(t);
+    scene.add(g);pods.push(g);
     if(look){var m=QZP.Man(look[i],QZP.hash(ids[i])%97+i);m.o.scale.setScalar(MS);scene.add(m.o);men.push(m);}
   }
   dirty=true;
 }
 var word=true;
 function screenSet(force){var w=!(mode==="play"&&seatN);if(w===word&&!force)return;word=w;screen.material.map.dispose();screen.material.map=screenTex(stageK,w);screen.material.needsUpdate=true;dirty=true;}
-/* 뒷줄이 서는 계단 */
-function stepsFor(rows,wd,rise){
-  while(steps.length<rows-1){var m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.7}));scene.add(m);steps.push(m);}
-  steps.forEach(function(m,i){var on=i<rows-1;m.visible=on;if(!on)return;var h=rise*(i+1);m.scale.set(wd,h,ROWZ);m.position.set(0,h/2,ZF-(i+1)*ROWZ+.1);m.material.color.set(STAGES[stageK].floor).multiplyScalar(1.5-.15*i);});
+/* 뒷줄이 서는 계단: tops[i] = 뒤로 i+1 번째 줄 바닥 높이 */
+function stepsFor(tops,wd){
+  while(steps.length<tops.length){var m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.7}));scene.add(m);steps.push(m);}
+  steps.forEach(function(m,i){var on=i<tops.length;m.visible=on;if(!on)return;var h=Math.max(.05,tops[i]);m.scale.set(wd,h,ROWZ);m.position.set(0,h/2,ZF-(i+1)*ROWZ+.1);m.material.color.set(STAGES[stageK].floor).multiplyScalar(1.5-.15*i);});
 }
-/* #crowd 자리(px)에 사람들이 꽉 차게: 칸 가운데 = 이름 칸 가운데 */
+/* 화면(px) 배치: b = #crowd 자리 [가운데 x, 가운데 y, 폭, 높이]. s = 몸 크기 1 의 px, lh·lw = 이름표 높이·폭.
+   한 줄 = 단상 위로 보이는 몸(UP) + 이름표. 뒷줄 이름표가 앞사람 머리에 가리지 않음 */
+var UP=.82,TOPS=.2,nameW=0;   /* nameW = 가장 긴 이름의 폭(글자 크기 배수): 한 줄에 안 들어가면 이름표를 높여 두 줄 */
+function plan(b,n){
+  var rows=Math.ceil(n/cols),cw=b[2]/cols,rh=b[3]/rows,lh=Math.round(Math.max(26,Math.min(66,rh*.33,cw*.62)));
+  if(nameW*9.6>Math.min(cw-7,lh*3.6)-10&&rh>=82)lh=Math.max(lh,46);
+  var s=Math.max(14,Math.min((b[3]-rows*lh)/(rows*UP+TOPS),cw/.6,360)),pitch=UP*s+lh,all=rows*pitch+TOPS*s;
+  return {rows:rows,cw:cw,s:s,lh:lh,lw:Math.round(Math.min(cw-7,lh*3.6)),pitch:pitch,x0:b[0]-b[2]/2,bot:b[1]+Math.min(b[3],all+(b[3]-all)*.6)/2};
+}
+/* 이름표 놓기(글자 크기는 quiz.css 가 --lh·--lw 로 정함) */
+var tagEl=null,tagK="";
+function tags(p,n){
+  if(!tagEl)return;
+  var k=[p.lh,p.lw,p.x0.toFixed(1),p.bot.toFixed(1),p.pitch.toFixed(1),cols,n].join();if(k===tagK)return;tagK=k;
+  tagEl.style.setProperty("--lh",p.lh+"px");tagEl.style.setProperty("--lw",p.lw+"px");
+  for(var i=0;i<tagEl.children.length&&i<n;i++){var b=p.rows-1-Math.floor(i/cols);
+    tagEl.children[i].style.transform="translate("+(p.x0+(i%cols+.5)*p.cw-p.lw/2).toFixed(1)+"px,"+(p.bot-b*p.pitch-p.lh).toFixed(1)+"px)";}
+}
+function crowdBox(){var el=document.getElementById("crowd"),r=el&&el.getBoundingClientRect();return r&&r.width>=20&&r.height>=20?[r.left+r.width/2,r.top+r.height/2,r.width,r.height]:null;}
+/* #crowd 자리(px)에 사람들이 꽉 차게. 화면 자리를 먼저 정하고 그 자리에 보이도록 3D 위치를 거꾸로 구함 */
 function frame(dt){
-  var el=document.getElementById("crowd"),r=el&&el.getBoundingClientRect();if(!r||r.width<20||r.height<20)return false;
-  var t=[r.left+r.width/2,r.top+r.height/2,r.width,r.height],i,mv=false;
-  if(!box||box[2]!==t[2]||!dt)box=t;else for(i=0;i<4;i++){var d=t[i]-box[i];if(Math.abs(d)>.3){box[i]+=d*Math.min(1,dt*9);mv=true;}else box[i]=t[i];}
-  var n=seatN,rows=Math.ceil(n/cols),rise=rows<3?.76:box[3]/rows<62?.55:.68,hh=1.36+(rows-1)*rise,cw=box[2]/cols,s=Math.min(box[3]/hh,cw/.62,230),fov=22,k=Math.tan(fov*Math.PI/360),dist=H/(2*s*k),dx=cw/s,pit=.13;
+  var t=crowdBox(),i,mv=false;if(!t)return false;
+  if(!box||box[2]!==t[2]||Math.abs(box[3]-t[3])<.3||!dt)box=t;else for(i=0;i<4;i++){var d=t[i]-box[i];if(Math.abs(d)>.3){box[i]+=d*Math.min(1,dt*9);mv=true;}else box[i]=t[i];}
+  var n=seatN,p=plan(box,n),s=p.s,fov=22,k=Math.tan(fov*Math.PI/360),dist=H/(2*s*k),F=dist*s,pit=.13,cp=Math.cos(pit),sp=Math.sin(pit);
   cam.fov=fov;cam.near=.5;cam.far=dist+40;
-  var ty=.36+hh/2,cy=ty+Math.sin(pit)*dist,cz=ZF+Math.cos(pit)*dist;
-  cam.position.set(0,cy,cz);cam.lookAt(0,ty,ZF);
+  var ty=(p.bot-box[1])/s,cy=ty+sp*dist,cz=ZF+.5+cp*dist;
+  cam.position.set(0,cy,cz);cam.lookAt(0,ty,ZF+.5);
   cam.setViewOffset(W,H,W/2-box[0],H/2-box[1],W,H);
+  /* 화면 높이 py 에 보이는, 깊이 z 인 점의 y */
+  function yAt(py,z){var v=(box[1]-py)/F,dz=cz-z;return cy+dz*(v*cp-sp)/(cp+v*sp);}
+  var tops=[],b;
+  for(b=0;b<p.rows;b++){if(b)tops.push(yAt(p.bot-b*p.pitch,ZF-b*ROWZ+.5));}
   for(i=0;i<n;i++){
-    var row=Math.floor(i/cols),c=i%cols,b=rows-1-row,z=ZF-b*ROWZ,y=b*rise,pf=(cz-z)*Math.cos(pit)+(cy-y-.8)*Math.sin(pit),x=(c-(cols-1)/2)*dx*pf/dist;
-    pods[i].position.set(x,y,z+.36);pods[i].scale.x=pods[i].scale.z=Math.min(.8,dx*.82/.84);
-    if(men[i]){men[i].o.position.set(x,y,z-.06);men[i].o.rotation.y=-x*.035;}
-    if(i===meSeat&&n>1){mark.visible=!!men.length;mark.position.set(x,y+1.42+(men[i]?men[i].cur[0]*MS:0),z-.04);}
+    b=p.rows-1-Math.floor(i/cols);var z=ZF-b*ROWZ,zf=z+.5,y1=yAt(p.bot-b*p.pitch-p.lh,zf),y0=yAt(p.bot-b*p.pitch,zf),q=((cz-zf)*cp+(cy-y1)*sp)/dist,x=((i%cols)-(cols-1)/2)*p.cw/s*q;
+    pods[i].position.set(x,y1,zf);pods[i].children[0].scale.set(p.lw/s*q,y1-y0+.12,1);pods[i].children[1].scale.x=p.lw/s*q;
+    if(men[i]){men[i].o.scale.setScalar(MS*q);men[i].o.position.set(x,y1-.6*q,z-.06);men[i].o.rotation.y=-x*.035;}
+    if(i===meSeat&&n>1){mark.visible=!!men.length;mark.position.set(x,y1+(.78+(men[i]?men[i].cur[0]*MS:0))*q,z-.04);}
   }
-  stepsFor(rows,Math.max(cols*dx,2)+1.2,rise);
+  stepsFor(tops,Math.max(cols*p.cw/s,2)+1.2);
+  tags(p,n);
   return mv;
 }
 function size(){
@@ -161,6 +185,8 @@ var FV=window.FV={
     if(L.join("|")===ids.join("|")&&me===meSeat)return;ids=L;seatN=L.length;meSeat=me;layoutPods();},
   /* i번 자리 몸짓: a = 동작 이름, n = 변형, d = 늦게 시작(초), now = 바로 */
   act:function(i,a,n,d,now){var m=men[i];if(m)m.play(a,n,now,d);if(pods[i]){var e=a==="out"?.12:i===meSeat?1.6:.8,q=pods[i].children[1].material;if(q.emissiveIntensity!==e){q.emissiveIntensity=e;dirty=true;}}},
+  /* 이름표 칸들(el 의 자식 = 자리 순서)을 단상 앞면에 놓음. 내용을 새로 그린 뒤마다 부름 */
+  tags:function(el,n,c,w){tagEl=el;nameW=w||0;tagK="";var b=ren&&box&&seatN===n&&cols===c?box:crowdBox();if(!b)return;if(!ren)cols=c;tags(plan(b,n),n);},
   men:function(){return men;},level:function(){return lv;},
   /* idle·ask = 무대 색, good = 초록, bad = 붉은빛. 부드럽게 바뀜 */
   mood:function(m){if(!ringA)return;var d=STAGES[stageK],to=new T.Color(m==="good"?"#3cdc7c":m==="bad"?"#ff6a5a":d.ring);
