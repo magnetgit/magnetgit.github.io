@@ -1,6 +1,6 @@
 /* 눈고개 수비대. 첫 화면·상점·창은 공통 kit.css, 게임 안(#play)은 이 게임만의 화면.
    색: 우리 쪽 등불 호박색 --am, 상대 얼음빛 --ic, 밤하늘 남색 판. 모서리는 얼음을 쪼갠 듯 비스듬히. 번쩍임 없음 */
-@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1228-sd144) format("woff2");font-display:swap}
+@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1228-sd145) format("woff2");font-display:swap}
 :root{--acc:#ffb24a}
 #play{--am:#ffb24a;--am2:#ffd998;--ic:#8ff6ff;--dk:#0d1430;--p1:#1b2550;--p2:#0f1634;--ln:#4a5a98;--tx:#f3f6ff;--dm:#aab6de;--r0:#ffb24a;--r1:#7fe3d0;--r2:#c8a0ff;--t:"SDT",var(--f);
   position:fixed;inset:0;pointer-events:none;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -434,3 +434,8 @@ html[lang=en] .tc small{font-size:9.5px;letter-spacing:-.35px}
 /* 조합 책: 고급·특수 줄의 동물 그림, 누르면 만드는 법으로 가는 재료, 뒤로 */
 .kc{display:flex;gap:2px;font-style:normal}.kc img{width:22px;height:30px;object-fit:cover;object-position:50% 8%;background:#7389d630}.rxM>.go_{cursor:pointer;opacity:.9}.rxM>.go_::after{content:"";width:6px;height:6px;margin-left:1px;border:solid #cfd9ff;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}.rxM>.go_:hover,.rxM>.go_:focus-visible{background:#33448a;opacity:1;outline:0}
 .wr.jp{display:flex;align-items:center;gap:10px}.jp .gt{font-size:11px;margin-right:5px;padding:2px 5px}.jp b{color:#fff}
+/* 잡은 돈: 동전과 금액이 잡은 자리에서 떠오름. 옮기기 단추 */
+.cg.mo{font-size:20px;display:flex;align-items:center;gap:4px;text-shadow:0 1px 0 #14204a,0 0 5px #14204a;transition:opacity .7s .25s,margin 1s}.cg.mo::before{content:"";width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffe9a8,#ffc04a 55%,#d98a1e);box-shadow:0 0 0 1.5px #5a3608}
+#play .by.mv.on,#play .gb.mv_.on{background:#8ff6d4;color:#0d2a2a}#play .by.mv.no{background:#1b2550f2;color:#8f9cd0;box-shadow:inset 0 0 0 1.5px #5c6fb8}
+@media (max-width:480px) and (orientation:portrait){#fBuy{gap:4px;padding-right:58px}#play .by{width:48px}#play .by small{font-size:11px;letter-spacing:-.4px}#fBuy.sl .hdN{display:none}}
+@media (max-width:480px) and (orientation:portrait){body.sddef #hint{bottom:calc(312px + env(safe-area-inset-bottom))}}
