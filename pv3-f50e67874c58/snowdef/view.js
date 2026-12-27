@@ -1054,7 +1054,7 @@ function sync(dt){
   S.M.forEach(function(q){seen[q.id]=1;a=MA[q.id];if(!a){a=MA[q.id]=mk(mbn(q.k),q.x,q.z,cnt[q.k]>8);a.big=SD.MK[q.k].big;if(SD.MK[q.k].boss){a.boss=q.k;a.sc*=SD.MK[q.k].sc*(q.sm?.6:1);a.o.scale.setScalar(a.sc);a.ry=q.f||0;}if(q.el)elite(a);}
     slip(a,q,dt);a.o.position.y=q.fly&&!(q.gr>0)?0:mndY(a.o.position.x,a.o.position.z);if(q.lf){var lf_=Math.min(1,q.lf.t/q.lf.T);a.o.position.x=q.x;a.o.position.z=q.z;a.o.position.y+=q.lf.h*Math.min(1,Math.sin(Math.min(1,lf_*1.15)*Math.PI)*1.25);if(q.lf.gb||q.lf.sp&&q.lf.sp[4])hung(a,q,lf_);a.lfz=1;a.o.rotation.z=Math.sin(TIME*9)*.22;}else if(a.lfz){a.lfz=0;a.hg=null;a.o.rotation.z=0;}face(a,q.f||0,dt);var walk=(q.ph==="walk"&&!q.bk||q.ph==="in")&&!(q.stn>0);
     var C_=a.mx?a.m.clips:{},ch=walk&&q.chg&&C_.charge;
-    if(a.boss&&bossView(q,a,dt,walk)){}else if(!landed(q,a,dt)){var L_=a.m&&a.m.L.speed||{};a.loop(ch?"charge":walk?"move":"idle",walk&&a.m?clamp((SD.mbase(q.k)==="hare"?SD.MK[q.k].sp*(q.st>0?1-q.sl:1):SD.spd(q))/((ch?L_.charge:L_.move)||SD.MK[q.k].sp)/(SD.mbase(q.k)==="hare"?1:a.sc),.3,2.6):1);}
+    if(a.boss&&bossView(q,a,dt,walk)){}else if(!landed(q,a,dt)){var L_=a.m&&a.m.L.speed||{};a.loop(ch?"charge":walk?(a.torn&&C_.move_torn?"move_torn":"move"):"idle",walk&&a.m?clamp((SD.mbase(q.k)==="hare"?SD.MK[q.k].sp*(q.st>0?1-q.sl:1):SD.spd(q))/((ch?L_.charge:L_.move)||SD.MK[q.k].sp)/(SD.mbase(q.k)==="hare"?1:a.sc),.3,2.6):1);}
     /* 대장은 처음 멈춰 선 곳에서 한 번 포효(입김) */
     if(C_.roar&&!a.boss&&!walk&&!a.rd&&!(q.stn>0)&&a.mx){a.rd=1;a.rt=1.6;a.once("roar",null,2);V.onmatk&&V.onmatk(a.n,"roar");}
     if(a.rt>0){a.rt-=dt;if(a.rt<1.25&&a.rt>.35&&Math.random()<dt*26){a.sock("sock_mouth",tmp,.8,1);puff(tmp.x,tmp.y,tmp.z,Math.sin(a.ry)*4+rnd(1.4),rnd(.8),Math.cos(a.ry)*4+rnd(1.4),.35,1.3,.8,"#e4f3ff",.5);}}
@@ -1247,13 +1247,13 @@ function bossLate(q,a,dt){
   if(q.opn>0){if(!BFX.star){BFX.star=new T.Group();var sg=starG(),sm=new T.MeshBasicMaterial({color:"#ffd25e"});for(i=0;i<3;i++){var k=new T.Mesh(sg,sm);k.scale.setScalar(1.35);BFX.star.add(k);}DYN.add(BFX.star);}
     BFX.stT=TIME;BFX.star.visible=true;a.sock("sock_head",tmp,.95,0);BFX.star.position.set(tmp.x,Math.max(tmp.y+.6,a.fly?0:a.h*a.sc*.86),tmp.z);BFX.star.children.forEach(function(k,j){var g=TIME*2.2+j*2.09;k.position.set(Math.cos(g)*.95,Math.sin(g*2)*.08,Math.sin(g)*.95);k.quaternion.copy(cam.quaternion);});}
 }
-/* 설인 왕의 사복검(뼈 w01~w14). 동작의 칼은 크게 그린 몸만큼 길어서 예고한 자리보다 멀리 나감: 벌어진 마디를 좁혀 맞춤.
+/* 설인 왕의 사복검(뼈 w01~w14). 동작의 칼은 크게 그린 몸만큼 길어서 예고한 자리보다 멀리 나감: 벌어진 마디를 .73배로 좁혀 맞춤(몸 배율 1.2 기준).
    감아 당기기는 칼을 겨눈 타워까지 뻗은 뒤 몸통을 휘감게 마디를 다시 놓음 */
 var WP_=[],WQ=null;
 function whipChain(q,a,dt){
   if(a.wO!==a.b){a.wO=a.b;a.wB=[];for(var n=1;n<15;n++){var b=a.b.getObjectByName("w"+(n<10?"0":"")+n);if(b)a.wB.push(b);}}
   var W=a.wB,c=a.cur,i,j;if(W.length<14||!c||!c.getClip)return;var k=c.getClip().name,t=c.time;if(k!=="whip"&&k!=="coil")return;
-  for(i=1;i<14;i++){var y=W[i].position.y;if(y>.115)W[i].position.y=.115+(y-.115)*.45;}
+  for(i=1;i<14;i++){var y=W[i].position.y;if(y>.115)W[i].position.y=.115+(y-.115)*.73;}
   if(k==="whip"){if(t>2&&t<2.7)for(i=7;i<14;i++)if(Math.random()<dt*22){W[i].getWorldPosition(tmp);puff(tmp.x,.2,tmp.z,rnd(1.2),1+Math.random(),rnd(1.2),.34,.6,.7,"#ffffff",.75);}return;}
   var id=q.co?q.co.b:q.cs&&q.cs.k==="coil"?q.cs.b:a.coB;if(id)a.coB=id;var g=TA[id];if(!g||a.coT)return;var u=t<5.8?clamp((t-1.62)/.22,0,1):clamp((6.15-t)/.35,0,1);u=u*u*(3-2*u);if(u<=0)return;
   if(!WQ){WQ={q:new T.Quaternion(),p:new T.Quaternion(),d:new T.Vector3(),e:new T.Vector3(),m:new T.Matrix4(),v:new T.Vector3(),s:new T.Vector3()};for(i=0;i<15;i++)WP_.push(new T.Vector3());}
@@ -1297,15 +1297,33 @@ function iceView(dt){
   if(LW.length)S.M.forEach(function(m){var a=MA[m.id];if(!a||m.hp<=0||m.k==="vole"||m.fly||m.ug>0||SD.MK[m.k].big===2)return;LW.forEach(function(w){var d=Math.hypot(m.x-w[0].x,m.z-w[0].z)/w[3];if(d<1)a.o.position.y+=w[2]*Math.min(1,1.35*(1-d));});});
   S.M.forEach(function(m){var a=MA[m.id];if(!a||m.hp<=0)return;var p=a.o.position;if(m.k==="mush"&&m.cp>0)ivPut(IV.cap,p.x,.14,p.z,0,0,SD.IC.capR*SD.C);if(m.fl)ivPut(IV.spr,p.x,p.y+1.25+(a.m?a.m.lift||0:0),p.z,0,TIME*2,1.5);});
 }
+/* 서리 코알라: 고개를 갸웃하고, 타워 앞에서 뛰어올라 몸통을 껴안음. 떼이면 엉덩방아.
+   동작의 팔은 앞 .3 자리의 통나무를 안는 모양(json cling)이라 그 자리가 타워 가운데에 오게 놓음 */
+function koalaHug(q,a,dt){
+  var p=a.o.position,c=a.mx&&a.m.clips,h,t=TA[q.tp],u=q.tl>0?Math.sin(Math.min(1,(SD.IC.hugT-q.tl)*2.5)*1.57):0;
+  if(!c||!c.cling){a.o.rotation.z=.32*u;return;}
+  if(u&&(h=a.hdK&&a.hdB===a.b?a.hdK:(a.hdB=a.b,a.hdK=a.b.getObjectByName("head"))))h.rotateZ(.42*u);
+  var e=0,y=0,o,H=a.sc,f=q.f;if(t){o=t.o.position;y=Math.max(0,o.y+.56*t.h*(t.sc||1)-.5*H);}
+  if(q.go_&&t){var v=SD.spd(q)*1.5,d=Math.hypot(q.x-o.x,q.z-o.z)-.9,k=.82-d/Math.max(.3,v);if(k>0){hold1(a,"leap",1,k);a.kl=k;}else free1(a);e=clamp((k-.3)/.52,0,1);e=e*e*(3-2*e);}
+  else if(q.hg&&t){if(a.bk_!=="cling"){if(a.bk_)free1(a);a.bk_="cling";a.one=0;a.pri=0;a.go("cling",1,true,.18);a.one=99;a.pri=9;a.ky=y;}e=1;f=q.ha+Math.PI;a.kq=1.2;}
+  else if(a.bk_){if(a.bk_==="cling"&&q.hp>0){a.bk_="";hold1(a,"fall",1,0);a.kf=1.35;}a.kf=(a.kf||0)-dt;if(!(a.kf>0))free1(a);if(a.ky>0&&a.bk_==="fall"){a.kv=(a.kv||0)+dt*9;a.ky=Math.max(0,a.ky-a.kv*dt);p.y+=a.ky;if(!a.ky){a.kv=0;for(var i=0;i<7;i++)puff(p.x+rnd(1),.2,p.z+rnd(1),rnd(1.6),.8,rnd(1.6),.3,.5,.6,"#ffffff",.8);}}}
+  if(e>0){p.x+=(o.x-Math.sin(f)*.3*H-p.x)*e;p.z+=(o.z-Math.cos(f)*.3*H-p.z)*e;p.y+=(y-p.y)*e;}
+  if(a.bl)a.bl.visible=!(e>.5);
+}
 function iceMob(q,a,dt){
   var p=a.o.position,k=q.k,i;
   if(k==="mole"){a.o.visible=!(q.ug>0);if(q.dgt>.4&&q.dgt<1.35&&Math.random()<dt*24)puff(p.x+rnd(.8),.15,p.z+rnd(.8),rnd(2),2+Math.random()*1.4,rnd(2),.24,.1,.6,"#eef3ff",.95,-8);
     if(q.ug>0){a.trD=(a.trD||0)+Math.hypot(p.x-(a.trX==null?p.x:a.trX),p.z-(a.trZ==null?p.z:a.trZ));if(a.trD>.34){a.trD=0;IV.tr.push({x:p.x+rnd(.12),z:p.z+rnd(.12),t:0,a:Math.random()*6,r:.36+Math.random()*.16});if(IV.tr.length>88)IV.tr.shift();}if(Math.random()<dt*10)puff(p.x,.3,p.z,rnd(1),1.3,rnd(1),.18,.1,.45,"#ffffff",.9,-6);}a.trX=p.x;a.trZ=p.z;}
   else if(k==="vole"){var bw=(q.ld>0||q.lk)&&TA[q.lt];a.bo=clamp((a.bo||0)+(bw?dt*3:-dt*3),0,1);if(bw){var bp=bw.o.position;a.bx=bp.x-Math.sin(q.f)*1.6;a.bz=bp.z-Math.cos(q.f)*1.6;}if(a.bo>0){var be=a.bo*a.bo*(3-2*a.bo);p.x+=(a.bx-p.x)*be;p.z+=(a.bz-p.z)*be;}if(q.lk&&!(a.one>.05)&&a.mx)a.once("hold",null,3);}
-  else if(k==="koala"){a.o.rotation.z=q.tl>0?.32*Math.sin(Math.min(1,(SD.IC.hugT-q.tl)*2.5)*1.57):0;if(q.tl>0||q.go_){var t=TA[q.tp];if(t){var o=t.o.position;rib(p.x,a.h*a.sc*.8,p.z,o.x,1.1,o.z,.06,"#9fd0ff",.5,0);}if(Math.random()<dt*4)puff(p.x,a.h*a.sc+.3,p.z,rnd(.3),.8,0,.16,.1,.9,"#a9d6ff",.85);}
+  else if(k==="koala"){koalaHug(q,a,dt);if(q.tl>0||q.go_&&!a.mx){var t=TA[q.tp];if(t){var o=t.o.position;rib(p.x,a.h*a.sc*.8,p.z,o.x,1.1,o.z,.06,"#9fd0ff",.5,0);}if(Math.random()<dt*4)puff(p.x,a.h*a.sc+.3,p.z,rnd(.3),.8,0,.16,.1,.9,"#a9d6ff",.85);}
     if(q.hg&&Math.random()<dt*8)puff(p.x+rnd(1),.4+Math.random(),p.z+rnd(1),0,.4,0,.18,.1,.7,ICE_,.85);}
   else if(k==="clump"){var z=[1,1.34,1.72][q.tier||0];if(!a.z0)a.z0=a.sc;a.zk=(a.zk||1)+(z-(a.zk||1))*Math.min(1,dt*6);a.sc=a.z0*a.zk;a.o.scale.setScalar(a.sc);if(q.ct>0){var c=MA[q.cl];if(c&&Math.random()<dt*16){var g=TIME*9+(q.id<q.cl?0:3.14),x=(p.x+c.o.position.x)/2,zz=(p.z+c.o.position.z)/2;puff(x+Math.cos(g)*.8,.3+Math.random()*.6,zz+Math.sin(g)*.8,-Math.cos(g)*1.2,.3,-Math.sin(g)*1.2,.24,.05,.5,"#ffffff",.95);}}}
-  else if(k==="mush"){if(q.cp>0&&a.cH>0){a.cH-=dt;ring(p.x,p.z,.4,1.3,.35,"#c9b8ff",.6,a.h*a.sc);a.cH=0;}}
+  else if(k==="mush"){
+    /* 갓: 나올 때 펼치고, 찢어지면 처져서 그대로 걸음 */
+    if(a.mx){if(!a.opn){a.opn=1;if(q.cp>0)a.once("open",null,3);else a.torn=1;}if(!(q.cp>0)&&!a.torn){a.torn=1;a.once("torn",null,4);}
+      /* 찢어진 갓은 뒤로 젖혀져 얼굴이 드러남: 위에서 내려다봐도 구별됨 */
+      if(a.torn){a.tq=Math.min(1,(a.tq||0)+dt*2);if(a.cpB!==a.b){a.cpB=a.b;a.cpK=a.b.getObjectByName("cap");}if(a.cpK)a.cpK.rotateX(-.62*a.tq);}}
+    if(q.cp>0&&a.cH>0){a.cH-=dt;ring(p.x,p.z,.4,1.3,.35,"#c9b8ff",.6,a.h*a.sc);a.cH=0;}}
 }
 /* 장군 셋: 눈무덤(숨 쉬듯 오르내리는 눈더미), 하프와 무덤을 잇는 얼음빛 실, 연줄 */
 var GRV={im:null,M:null};

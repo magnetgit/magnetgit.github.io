@@ -272,7 +272,7 @@ MK.bowl={n:"서리 종 부엉이",of:"owl",boss:1,sc:1.9,hp:950,sp:1.15,d:24,iv:
  tip:["종이 흔들릴 때 쏘면 종이 먼저 떨어져요","수달이 끌어내리면 종을 못 울려요","타워를 넓게 놓거나 화염 방사기를 곁에 둬요"]};
 MK.bgol={n:"걷는 요새",of:"golem",boss:1,sc:1.75,hp:1300,sp:1,d:34,iv:2.6,ht:.85,al:1.6,b:50,c:200,h:4.2,ar:5,big:2,job:"등에서 서리꼬마를 내리고, 땅을 내리쳐 앞쪽 함정을 멈추고 타워를 느리게 해요",ans:["deer","beav"],
  tip:["순록 코코아나 푸른 불로 갑옷을 녹이면 무릎을 꿇어요","비버 포탄이나 굴림대가 여러 번 맞으면 망루가 무너져요","두 팔을 들었을 때 주인공이 세 번 맞히면 멈춰요"]};
-MK.bking={n:"설인 왕",of:"yeti",boss:1,sc:1.4,hp:1650,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:80,c:200,h:4.5,ar:3,big:2,job:"포효로 몹을 재촉하고 사복검을 길게 휩쓸어 타워들을 멈춰 세워요. 지치면 타워 하나를 휘감아 당기거나 큰 눈덩이로 파묻어요",ans:["deer","peng"],
+MK.bking={n:"설인 왕",of:"yeti",boss:1,sc:1.2,hp:1650,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:80,c:200,h:4,ar:3,big:2,job:"포효로 몹을 재촉하고 사복검을 길게 휩쓸어 타워들을 멈춰 세워요. 지치면 타워 하나를 휘감아 당기거나 큰 눈덩이로 파묻어요",ans:["deer","peng"],
  tip:["들어 올린 눈덩이를 쏘아 부수면 비틀거려요","화염 방사기 곁에서는 눈덩이가 녹아요","너구리 소리와 알파카 응원이 포효를 반으로 줄여요"]};
 /* 100웨이브의 최종 보스(가칭 마왕). GLON 이 0 이면 나오지 않음: 새 모델과 이름이 정해지면 1 로. 시험은 window.SDGL=1, node 에서 SDGL=1.
    처음(S.gl.ph 1): 산 너머의 두 손이 길을 내리치고(GL.cast 초 예고) GL.rest 초 동안 놓여 있는 손을 때림. 그다음(ph 2): 몸이 북쪽 길로 걸어옴.
@@ -315,10 +315,10 @@ MK.koala={n:"서리 코알라",of:"imp",w:31,n0:3,n1:8,pack:1,hp:109,sp:1.3,d:10
 MK.mush={n:"우산 버섯",of:"spirit",w:42,n0:2,n1:5,pack:1,hp:147,sp:1.2,d:14,iv:2,ht:.6,al:1.2,b:24,c:50,h:1.8,big:1,job:"갓이 화살을 막아요. 갓 안쪽을 때리세요",ans:["wal","log"]};
 MK.clump={n:"뭉치는 눈방울",of:"hare",w:47,n0:12,n1:24,pack:6,hp:30,sp:2.2,d:5,iv:1.2,ht:.28,al:.6,b:5,c:9,h:.7,job:"둘이 만나면 커져요. 작을 때 흩어 놓으세요",ans:["beav","racc"]};
 MK.magpie={n:"태엽 도둑 까치",of:"owl",w:54,n0:2,n1:5,pack:1,hp:67,sp:3,d:8,iv:1.6,ht:.5,al:1,b:16,c:34,h:2.4,fly:1,job:"함정의 태엽을 훔쳐요. 앉은 순간을 노리세요",ans:["peng","ott"]};
-var ICEL=["mole","vole","koala","mush","clump","magpie"],ICE=(function(v){if(v==null)v="mole,vole";return v==="all"?ICEL.slice():ICEL.filter(function(k){return v.split(",").indexOf(k)>=0;});})(typeof window!=="undefined"?window.SDICE:typeof process!=="undefined"&&process.env.SDICE);
+var ICEL=["mole","vole","koala","mush","clump","magpie"],ICE=(function(v){if(v==null)v="mole,vole,koala,mush";return v==="all"?ICEL.slice():ICEL.filter(function(k){return v.split(",").indexOf(k)>=0;});})(typeof window!=="undefined"?window.SDICE:typeof process!=="undefined"&&process.env.SDICE);
 /* 뜻이 있는 짝(57웨이브부터). 41~56 은 하나씩, 81부터는 셋을 섞음 */
 var ICP=[["vole","ram"],["mush","clump"],["mole","magpie"],["koala","owl"],["mush","lgnome"],["mole","vole"]],
- IC={dig:2,digT:1.5,rise:1,len:5,ugs:1.3,ugd:.3,lad:2,ladT:10,reach:3,hugT:1.5,hugL:12,hugN:3,cap:.72,capR:2,capX:.3,far:2.5,mer:1.5,merR:2.2,merH:1.2,sit:2,stN:2,stR:6};
+ IC={fall:1.3,dig:2,digT:1.5,rise:1,len:5,ugs:1.3,ugd:.3,lad:2,ladT:10,reach:3,hugT:1.5,hugL:12,hugN:3,cap:.72,capR:2,capX:.3,far:2.5,mer:1.5,merR:2.2,merH:1.2,sit:2,stN:2,stR:6};
 var VAR=["shimp","share","lgnome","twin"],LAMP=2.5;
 function lit(S,m){return S.M.some(function(q){return q.k==="lgnome"&&q.hp>0&&!(q.lo>=3)&&dist(q,m)<LAMP*C;});}
 /* 방패: 때린 쪽이 앞(양옆 70도 안)에 있으면 참 */
@@ -1741,7 +1741,7 @@ function iceHurt(S,m,d,o){
   if(m.k==="koala"&&o.src==="hero"&&(m.hg||m.tl>0)){m.hh=(m.hh||0)+(o.hh||1);if(m.hh>=2)iceFree(S,m);}
   return d;
 }
-function iceFree(S,m){var t,p;if(m.hg){t=byId(S.T,m.hg);if(t){t.zz=Math.min(t.zz||0,.05);t.hug="";}E({e:"unhug",id:m.id,to:m.hg});m.hg="";}
+function iceFree(S,m){var t,p;if(m.hg){t=byId(S.T,m.hg);if(t){t.zz=Math.min(t.zz||0,.05);t.hug="";}E({e:"unhug",id:m.id,to:m.hg});m.hg="";if(m.hp>0){m.fa_=IC.fall;if(t){m.x=t.x+Math.sin(m.ha)*1.3;m.z=t.z+Math.cos(m.ha)*1.3;}}}
   if(m.k==="koala"){m.tl=0;m.go_=0;m.dn_=1;p=pos(m.r,m.s);m.jx=m.x-(p.x-p.dz*m.o*1.9);m.jz=m.z-(p.z+p.dx*m.o*1.9);}
   if(m.fl){t=byId(S.T,m.tp);if(t){t.zz=.05;t.stl="";}m.fl=0;E({e:"spring",id:m.tp,x:m.x,z:m.z});}}
 function icy(S,m){return S.T.some(function(t){return t.k==="ice"&&dist(t,m)<2.2;})||S.Z.some(function(z){return (z.k==="pool"||z.k==="ice"||z.k==="spring")&&dist(z,m)<(z.r||1)+.6;});}
@@ -1762,6 +1762,7 @@ function iceStep(S,m,K){
     if(m.bk&&!(m.no_>S.t)&&m.ph==="walk"){b=byId(S.T,m.bk);if(b&&isWall(b.k)&&!(b.ldr>0)&&!S.M.some(function(z){return z!==m&&z.k==="vole"&&z.ld>0&&z.lt===b.id;})){m.ld=IC.lad;m.lt=b.id;m.l0=m.hp;E({e:"ladw",id:m.id,to:b.id});return true;}}
     return false;}
   if(m.k==="koala"){
+    if(m.fa_>0){m.fa_-=DT;return true;}   /* 떼이면 엉덩방아를 찧고 일어남 */
     if(m.hg){t=byId(S.T,m.hg);m.ht_=(m.ht_||0)+DT;if(!t||t.hp<=0||t.dn>0||t.go||t.mg||t.mb||m.ht_>IC.hugL){iceFree(S,m);return true;}
       if(UN[t.v]&&UN[t.v].g>3)drag(S,t,.5,.3);else{t.zz=.25;t.zm=IC.hugL;t.zk="ice";}m.x=t.x+Math.sin(m.ha)*.75;m.z=t.z+Math.cos(m.ha)*.75;m.f=m.ha+Math.PI;return true;}
     if(m.go_||m.tl>0){t=byId(S.T,m.tp);if(!t||t.hp<=0||t.dn>0||t.go||t.hug&&t.hug!==m.id){iceFree(S,m);return true;}dx=t.x-m.x;dz=t.z-m.z;d=Math.hypot(dx,dz)||1;m.f=Math.atan2(dx,dz);
@@ -1828,7 +1829,7 @@ function genBoss(S,m,K,L){
 }
 /* 다시 떠오름: 새 얼레꾼 둘과 함께 */
 function rise(S,m){m.up=(m.up||0)+1;m.wt=0;m.hi=2;m.bc=5;var rl=S.gn.rl;for(var i=0;i<2;i++){spawn(S,{k:"reel",r:rl[(m.up+i)%rl.length]});var q=S.M[S.M.length-1],p;q.hp=q.mh=Math.round(hpOf(S.w)*(chOf(S).hp||1)*GNP.weas.line);q.s=RT[q.r].L*.3;p=pos(q.r,q.s);q.x=p.x;q.z=p.z;}E({e:"krise",id:m.id});}
-var SD={report:report,KWON:KWON,KWP:KWP,GN:GN,GNP:GNP,GNON:GNON,GL:GL,GLON:GLON,campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR,ICEL,"reel"),ICE:ICE,ICEL:ICEL,IC:IC,BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
+var SD={report:report,iceFree:iceFree,KWON:KWON,KWP:KWP,GN:GN,GNP:GNP,GNON:GNON,GL:GL,GLON:GLON,campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR,ICEL,"reel"),ICE:ICE,ICEL:ICEL,IC:IC,BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
   newRun:newRun,act:act,step:step,stat:stat,waveOf:waveOf,campOf:campOf,uncovered:uncovered,linked:linked,pathDone:pathDone,pos:pos,cover:cover,cleared:cleared,pack:pack,unpack:unpack,
   take:function(){var e=ev;ev=[];return e;}};
 if(typeof module!=="undefined"&&module.exports)module.exports=SD;else root.SD=SD;
