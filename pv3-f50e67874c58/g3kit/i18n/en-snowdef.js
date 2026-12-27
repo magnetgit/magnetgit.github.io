@@ -238,7 +238,7 @@ G3I18N.add({
 "이 동물로":"Play as this animal",
 "가까이":"Zoom in",
 "멀리":"Zoom out",
-"설산 고갯길의 산장을 지키는 동물 수비대예요. 길가에 타워를 세워 서리 몹을 막고, 막아 낸 타워들을 이끌고 상대 얼음 성채를 부숴요. 방어와 공격을 모두 이겨야 다음 웨이브로 가요. 혼자 하는 게임이에요.":"An animal guard protects a lodge on a snowy mountain pass. Place towers along the road to stop the frost mobs, then lead those towers to destroy the enemy's Ice Citadel. Win both to reach the next wave. A single-player game.",
+"설산 고갯길의 산장을 지키는 동물 수비대예요. 길가에 타워를 세워 서리 몹을 막고, 막아 낸 타워들을 이끌고 상대 얼음 성채를 부숴요. 5웨이브마다 공격이 있고, 100웨이브가 목표예요. 혼자 하는 게임이에요.":"An animal guard protects a lodge on a snowy mountain pass. Place towers along the road to stop the frost mobs, then lead those towers to destroy the enemy's Ice Citadel. An attack comes every 5 waves, and the goal is wave 100. A single-player game.",
 "다른 사람이 관전할 수 있게 하기":"Let others watch",
 "관전할 수 있는 판":"Runs you can watch",
 "웨이브":"Wave",
@@ -1438,5 +1438,14 @@ G3I18N.add({
  "공격하러 갈 때 상대 탑 여럿을 잠깐 멈춰 더 아프게 해요":"In attacks, stops several towers so they take more damage",
  "공격하러 갈 때 상대 탑 하나를 잠깐 멈춰 더 아프게 해요":"In attacks, stops one tower so it takes more damage",
  "공격하러 갈 때 상대 탑의 공격을 느리게 해요":"In attacks, slows enemy tower fire",
- "공격하러 갈 때는 <b>수달 계열</b>이 상대 탑을 잠깐 멈추고 <b>너구리 계열</b>이 느리게 해요. 담요를 든 <b>알파카</b>와 낙타, 땅늘보, 봉황, 지휘자 두루미는 우리 편을 치유해요. 한둘만 섞는 편이 가장 좋아요.":"In attacks, the <b>otter family</b> stops enemy towers for a moment and the <b>raccoon family</b> slows them. The blanket <b>alpaca</b>, camel, ground sloth, phoenix and conductor crane heal your side. Mixing in just one or two works best."
+ "공격하러 갈 때는 <b>수달 계열</b>이 상대 탑을 잠깐 멈추고 <b>너구리 계열</b>이 느리게 해요. 담요를 든 <b>알파카</b>와 낙타, 땅늘보, 봉황, 지휘자 두루미는 우리 편을 치유해요. 한둘만 섞는 편이 가장 좋아요.":"In attacks, the <b>otter family</b> stops enemy towers for a moment and the <b>raccoon family</b> slows them. The blanket <b>alpaca</b>, camel, ground sloth, phoenix and conductor crane heal your side. Mixing in just one or two works best.",
+ "다른 타워와 합치면 특수가 나와요":"Merge with a different tower to get a Special",
+ ". 다른 타워와 합치면 특수가 나와요":". Merge with a different tower to get a Special",
+ "가운데 하나가 돼요. 다른 타워와 합치면 특수가 나와요":": pick one. Merge with a different tower to get a Special",
+ "연줄이 {0}개 남았어요. 얼레꾼을 쓰러뜨려요":"Kite strings left: {0}. Defeat the reelers",
+ "벽이나 바다코끼리에 막힌 몹 + 비버 포탄":"Mobs held at a wall or walrus + beaver shell",
+ "불붙은 몹 + 주인공 공격이나 빙판":"Burning mobs + hero attack or ice sheet",
+ "코코아에 젖은 몹 + 주인공 공격이나 빙판":"Mobs soaked in cocoa + hero attack or ice sheet",
+ "얼거나 그물에 묶인 몹 + 비버, 바다코끼리, 굴림대, 주인공 눈구슬과 글레이브":"Frozen or netted mobs + beaver, walrus, ramp, or the hero's snow orb and glaive",
+ "펭귄이나 요격 터렛에 맞은 나는 몹, 끌려 내려온 몹 + 주인공 새총이나 너구리 소리":"Flyers just hit by a penguin or anti-air turret, or pulled down + hero slingshot or raccoon sound"
 });
