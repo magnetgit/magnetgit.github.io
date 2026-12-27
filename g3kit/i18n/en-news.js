@@ -1,5 +1,9 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"견습 냥법사: 호박 탑 같은 높은 건물이 화면을 가리지 않아요. 앞을 막으면 밑동만 옅게 보여요.":"Apprentice Cat Mage: tall buildings such as the pumpkin tower no longer cover the screen. When one is in the way, only its base stays faintly visible.",
+"골프: 깊은 풀숲에서도 공이 보여요. 태블릿에서 더 부드럽게 움직여요.":"Golf: you can see the ball even in deep rough. It also runs more smoothly on tablets.",
+"털뭉치 보더즈: 태블릿에서 더 부드럽게 달려요. 첫 화면의 검은 배경과 단추를 가리던 안내도 고쳤어요.":"Fluffball Boarders: rides more smoothly on tablets. Also fixed the black background and the notice that covered a button on the first screen.",
+"퀴즈쇼·핀볼·에어하키·한방 야구·볼링·3구4구·포켓볼·다트·컬링: 태블릿에서 겹치거나 작던 글자와 가려지던 단추를 고쳤어요.":"Quiz Show, Pinball, Air Hockey, One-Swing Baseball, Bowling, Carom Billiards, Pool, Darts and Curling: fixed overlapping or small text and hidden buttons on tablets.",
 "눈고개 수비대: 다가오는 적 목록의 글자가 겹치던 것과, 끝난 화면에서 조합 등급 글자가 안 보이거나 단추가 화면 아래로 밀려나던 것을 고쳤어요.":"Snowpass Guard: fixed overlapping text in the incoming enemy list, unreadable recipe grades on the end screen, and end-screen buttons pushed below the screen.",
 "눈고개 수비대: 첫 화면 왼쪽에 보이던 스크롤 막대를 숨겼어요. 아래에 더 있으면 화살표로 알려 드려요.":"Snowpass Guard: hid the scrollbar on the left of the first screen. An arrow shows when there is more below.",
 "눈고개 수비대: 방어 중에 수비대장 무기가 사지지 않던 것을 고쳤어요. 눈꽃이 모자라면 얼마가 모자란지도 보여요.":"Snowpass Guard: fixed captain weapons that could not be bought during defense. It also shows how many snowflakes you still need.",
