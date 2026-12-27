@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1227-ch1";
 var LN=8,SP=2.5,TZ=-50,TY=1.3,RR=.61,EYE=1.62,CZ=-1.2;
 function LX(i){return (i-3.5)*SP;}
 var FACES={classic:{n:"기본 과녁",c:["#f4f1e8","#f4f1e8","#23262b","#23262b","#3f8fd8","#3f8fd8","#e0473c","#e0473c","#f6cf3f","#f6cf3f"],l:"#1a1c20"},
@@ -182,6 +182,7 @@ function extras(root,LM){
   motes=new T.Points(mg,new T.PointsMaterial({size:.07,sizeAttenuation:true,vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));motes.frustumCulled=false;motes.userData.ph=Array.from({length:M},function(){return r()*6.283;});scene.add(motes);
   /* 궁수 */
   for(i=0;i<LN;i++)archers.push(mkArcher(i));
+  loadArcherModel();
 }
 function stepMotes(dt){
   if(!motes)return;var a=motes.geometry.attributes.position,p=a.array,ph=motes.userData.ph,w=S.wind,vx=Math.cos(w.th)*w.sp*.55,vz=-Math.sin(w.th)*w.sp*.55,t=flagU.t.value,cx=LX(camLane),i;
@@ -224,6 +225,7 @@ function ik(a,c,l1,l2,px,py,pz,out){
   out.set(a.x+dx*al+px/pl*h,a.y+dy*al+py/pl*h,a.z+dz*al+pz/pl*h);return out;
 }
 function poseArcher(A){
+  if(A.mix)return;
   if(!q1){q1=new T.Vector3();q2=new T.Vector3();q3=new T.Vector3();q4=new T.Vector3();}
   var c=A.cur,ln=c.lean;
   seg(A.legL,q1.set(0,.93,-.09),q2.set(.02,.5,-.2));seg(A.shinL,q2,q3.set(.03,.07,-.24));
@@ -240,6 +242,7 @@ function stepArchers(dt){
   for(var i=0;i<archers.length;i++){var A=archers[i],L=lanes[i],show=L.on&&i!==own&&!S.lookTab;
     if(A.g.visible!==show){A.g.visible=show;dirty=true;}
     if(!show)continue;
+    if(A.mix){stepModel(A,L,dt);continue;}
     A.t+=dt;
     if(A.st==="loose"&&A.k>=1&&A.t>.38)goPose(A,"idle",.7);
     else if(A.st==="idle"&&A.k>=1&&!L.done&&A.t>A.next)goPose(A,"nock",.55);
@@ -250,7 +253,53 @@ function stepArchers(dt){
     else if(A.st==="aim"){var c2=A.cur,P2=POSE.aim;c2.lh.set(P2.lh[0]+Math.sin(t*1.7+i)*.004,P2.lh[1]+Math.sin(t*2.3+i*2)*.006,P2.lh[2]);poseArcher(A);dirty=true;}
   }
 }
-function archerShot(L){var A=archers[L.i];if(!A)return;A.cur.lh.fromArray(POSE.aim.lh);A.cur.rh.fromArray(POSE.aim.rh);A.cur.d=1;A.cur.tilt=0;goPose(A,"loose",.16);A.t=0;A.next=1.5+Math.random()*1.4;}
+function archerShot(L){var A=archers[L.i];if(!A)return;if(A.mix){A.t=0;A.next=1.5+Math.random()*1.4;playA(A,"loose",A.st==="aim"?0:.08);return;}A.cur.lh.fromArray(POSE.aim.lh);A.cur.rh.fromArray(POSE.aim.rh);A.cur.d=1;A.cur.tilt=0;goPose(A,"loose",.16);A.t=0;A.next=1.5+Math.random()*1.4;}
+/* ── 궁수 모형(양궁 선수): 뼈대가 든 모형과 다섯 동작(서기·메기기·당기기·조준·놓기). 못 불러오면 위의 막대 궁수가 그대로 남는다 ── */
+var ARCLIP={idle:1,nock:0,draw:0,aim:1,loose:0},av1=null,av2=null;
+function loadArcherModel(){
+  if(!A||/[?&]noarcher/.test(location.search))return;
+  var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
+  Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"utils/SkeletonUtils.js")]).then(function(m){
+    new m[0].GLTFLoader().load(A+"archer/archer.glb"+ARV,function(g){try{archers.forEach(function(a){upArcher(a,g,m[1]);});dirty=true;}catch(e){if(window.console)console.warn("archer",e);}},undefined,function(){});
+  },function(){});
+}
+function upArcher(a,g,SU){
+  var o=SU.clone(g.scene),U={value:new T.Color().copy(a.shirt.color)},prop=null,sock=null;
+  o.traverse(function(n){
+    if(n.name==="prop")prop=n;else if(n.name==="sock")sock=n;
+    if(n.isMesh){n.frustumCulled=false;var mt=n.material=n.material.clone();mt.roughness=.82;mt.metalness=0;if(mt.map)mt.map.anisotropy=GP.soft?1:4;
+      if(n.geometry.attributes._jm){mt.onBeforeCompile=function(sh){sh.uniforms.uTint=U;
+        sh.vertexShader="attribute float _jm;varying float vJm;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvJm=_jm;");
+        sh.fragmentShader="uniform vec3 uTint;varying float vJm;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nfloat jw=vJm*(1.-smoothstep(.07,.14,diffuseColor.b/max(diffuseColor.r,.001)));float jl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uTint*min(1.6,jl/.4),jw);diffuseColor.rgb*=1.3;");};
+        mt.customProgramCacheKey=function(){return "arjm";};}}
+  });
+  if(!prop||!sock)return;
+  var mix=new T.AnimationMixer(o),act={};g.animations.forEach(function(c){var x=mix.clipAction(c);if(!ARCLIP[c.name]){x.setLoop(T.LoopOnce,1);x.clampWhenFinished=true;}act[c.name]=x;});
+  if(!act.idle||!act.nock||!act.draw||!act.aim||!act.loose)return;
+  while(a.g.children.length)a.g.remove(a.g.children[0]);
+  o.rotation.y=Math.PI/2;a.g.add(o);if(a.bow){a.bow.position.set(0,0,0);a.bow.rotation.set(0,0,0);prop.add(a.bow);}
+  a.shirt={color:{set:function(c){U.value.set(c);}}};a.sock=sock;a.act=act;a.now=null;a.mix=mix;a.k=1;a.st="";playA(a,"idle",0);mix.update(a.i*.37);strA(a);
+}
+function playA(a,name,fade){
+  var x=a.act[name],p=a.now;if(p===x&&ARCLIP[name])return;
+  x.reset();x.enabled=true;x.setEffectiveWeight(1);x.setEffectiveTimeScale(1);
+  if(p&&p!==x){if(fade>0){x.crossFadeFrom(p,fade,false);}else p.stop();}
+  x.play();a.now=x;a.st=name;a.ts=0;
+}
+function strA(a){
+  if(!a.bow)return;if(!av1){av1=new T.Vector3();}
+  var held=a.st==="draw"||a.st==="aim"||(a.st==="nock"&&a.ts>.48),d=0;
+  if(held){a.g.updateMatrixWorld(true);av1.setFromMatrixPosition(a.sock.matrixWorld);a.bow.worldToLocal(av1);d=Math.max(0,Math.min(1,(av1.z-.16)/.44));}
+  setString(a.bow,d);a.arrow.visible=a.st==="draw"||a.st==="aim"||(a.st==="nock"&&a.ts>.3);a.arrow.position.set(.012,.02,.16+d*.44-.74);
+}
+function stepModel(a,L,dt){
+  a.t+=dt;a.ts+=dt;
+  if(a.st==="loose"){if(a.ts>1.2)playA(a,"idle",.2);}
+  else if(a.st==="idle"){if(!L.done&&a.t>a.next)playA(a,"nock",.14);}
+  else if(a.st==="nock"){if(a.ts>.75)playA(a,"draw",.06);}
+  else if(a.st==="draw"){if(a.ts>.78)playA(a,"aim",.12);}
+  a.mix.update(dt);strA(a);dirty=true;
+}
 /* 첫 화면: 연습하는 궁수 몇 명 */
 var demoNext=2,demoN=[0,0,0,0,0,0,0,0],DEMOL=[3,4,1];
 function stepDemo(dt){

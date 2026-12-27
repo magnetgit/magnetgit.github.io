@@ -27,6 +27,14 @@
 - 규칙 엔진 봇 6,000판: 점수 범위·합계·등수·같은 입력 같은 결과 문제 없음.
 - 같은 브라우저 4창: 방 만들기·들어가기·봇·시작·동시에 쏘기·관전·중간 참가(단추와 주소)·방장 새로고침 복구·끝·한 판 더.
 
+## 옆 사로 궁수 새 모형 (2026-12-27, 미리보기에만)
+- 사용자 지적("활 쏘는 캐릭터가 너무 밤티") → 시안 셋 중 1안(양궁 선수: 벙거지, 가슴 보호대, 팔 보호대, 허리 화살통)을 고름. 동작은 무료 에셋을 먼저 찾으라고 함.
+- `assets/archery/archer/archer.glb`: 뼈 30개(`root hips spine chest neck head`, 팔 `uarm farm hand fng1 fng2 thb1 thb2`, 다리 `thigh shin foot toe`, 활 자리 `prop`, 시위 거는 자리 `sock`), 동작 `idle nock draw aim loose`(30fps). 꼭짓점 속성 `_JM`(1 = 유니폼 근처)으로 자리 색을 입힘(주황 천만 바뀌고 살·보호대·깃은 그대로).
+- `view.js`: `loadArcherModel` → `upArcher`(막대 궁수를 모형으로 바꿈, 활은 `prop` 뼈에 붙임) → `stepModel`·`playA`·`strA`(시위는 `sock` 뼈 위치로 당김). 모형을 못 불러오면 예전 막대 궁수가 그대로 남음. `?noarcher` 로 끌 수 있음. 모형 파일만 바꿀 때는 `ARV` 를 올림.
+- 만든 곳(저장소 밖, 학원 PC): `C:\dev\g3-archery-dev\char\b\`(`build1.py` 모형 다듬기 → `build2.py` 뼈대·무게·동작 → `export.py`, `poses.py`·`jumps.py` 점검), 그림·3D 변환은 `C:\AI-tools\archery\`(`gen.py char|apose`, `t3d.py`, `i2i.py`).
+- 점검: 한순간 튀는 뼈 없음(`jumps.py`, 놓는 순간 손가락 펴짐 제외), 조준 때 손목 꺾임 왼 24도·오른 30도, 손과 시위 사이 0cm.
+- 정식(루트) 반영은 사용자 확인 뒤: `assets/archery/archer/`, `archery/view.js`·`index.html ?v`, `출처.md`, 두 news.json 한 줄과 `en-news.js`.
+
 ## 남은 일 / 확인 못 한 것
 - 실제 서버(Supabase) 방으로 두 기기 이상, 실제 휴대폰 손맛과 발열, 실제 소리 크기 — 사용자 확인 필요.
 - 기록 저장·순위·업적·상점 구매를 zz 시험 계정으로 확인(가입·비밀번호 입력은 사용자가 해야 함).
