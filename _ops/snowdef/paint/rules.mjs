@@ -1,4 +1,5 @@
 // 캐릭터마다 고치는 규칙. col = 그림의 한 점마다, 나머지 = 꼭짓점 모양. 쓰는 법은 art.mjs
+import {hsv,L,mix,hex,tint,gain,sat,st} from './artlib.mjs';
 const H=(o,a,b)=>a<=b?o.h>=a&&o.h<=b:o.h>=a||o.h<=b,box=(o,x0,x1,y0,y1,z0=-9,z1=9)=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1&&o.z>z0&&o.z<z1;
 /* 몹의 수정: 어두운 청록 → 맑은 하늘빛. 면의 방향으로 밝고 어두운 면을 나눔 */
 const ice=(o,deep='#1f8fe0',lite='#d8fbff',k=.8)=>{const q=Math.min(1,Math.max(0,.45+.55*(o.nx*.45+o.ny*.65+o.nz*.5))),f=Math.round(q*4)/4*.7+q*.3,a=hex(deep),b=hex(lite),d=L(o)-.45;mix(o,a.map((v,i)=>Math.min(1,v+(b[i]-v)*f*f+d*.35)),k);};
