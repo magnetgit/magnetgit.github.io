@@ -39,7 +39,7 @@ function load(prog){
 }
 function init(){
   var cv=document.getElementById("cv");
-  ren=new T.WebGLRenderer(GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));
+  ren=new T.WebGLRenderer(Object.assign(GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}),{stencil:true}));
   ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;
   ren.shadowMap.enabled=!SOFT;ren.shadowMap.type=T.PCFSoftShadowMap;GPU.tune(ren,T);
   sc=new T.Scene();sc.background=new T.Color("#93a4d4");sc.fog=new T.Fog("#93a4d4",70,150);
@@ -1960,6 +1960,24 @@ function events(ev){
     }});
 }
 
+/* 고른 타워의 바깥 테두리: 몸 모양을 스텐실에 찍고, 화면에서 같은 굵기로 부풀린 몸을 그 바깥에만 칠함. 깜빡이지 않음. 창이 떠 있을 때만 그림 */
+var OLM=null;
+function olMat(){if(OLM)return OLM;
+  var m=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,colorWrite:false,toneMapped:false,fog:false});m.stencilWrite=true;m.stencilRef=7;m.stencilFunc=T.AlwaysStencilFunc;m.stencilZPass=T.ReplaceStencilOp;
+  function hull(c,w){var h=new T.MeshBasicMaterial({color:c,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide});h.stencilWrite=true;h.stencilRef=7;h.stencilFunc=T.NotEqualStencilFunc;h.stencilZPass=T.ReplaceStencilOp;
+    h.onBeforeCompile=function(s){s.uniforms.olP=OLU;s.vertexShader="uniform vec3 olP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvec3 oN=normal;").replace("#include <project_vertex>","#ifdef USE_SKINNING\nmat4 oS=skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW;oN=(bindMatrixInverse*oS*bindMatrix*vec4(oN,0.)).xyz;\n#endif\n#include <project_vertex>\nvec2 oD=(projectionMatrix*vec4(normalMatrix*oN,0.)).xy*olP.xy;float oL=length(oD);if(oL>1e-6)gl_Position.xy+=oD/oL/olP.xy*olP.z*"+w.toFixed(1)+"*2.*gl_Position.w;");};
+    h.customProgramCacheKey=function(){return "ol"+w;};return h;}
+  return OLM={m:m,h:hull("#ff9a1f",3),on:hull("#ffc861",4.2)};}
+var OLU={value:null};
+function outl(L){
+  if(L){if(!OLU.value)OLU.value=new T.Vector3();OLU.value.set(W,H,1);}
+  var k,a,want={};if(L)L.forEach(function(q){want[q.id]=q.on?2:1;});
+  for(k in TA){a=TA[k];var w=want[k]||0;if(!a||a.olw===w&&(!w||a.olb===a.b))continue;
+    if(a.ols){a.ols.forEach(function(x){x.parent&&x.parent.remove(x);});a.ols=null;}
+    a.olw=w;a.olb=a.b;if(!w||!a.b||!a.mx){if(w)a.olb=null;continue;}
+    var O=olMat(),src=[];a.b.traverse(function(q){if(q.isMesh&&q.visible&&q.geometry&&q.geometry.attributes.normal&&!q.material.transparent)src.push(q);});
+    a.ols=[];src.forEach(function(q){[[O.m,900],[w>1?O.on:O.h,901]].forEach(function(z){var c;if(q.isSkinnedMesh){c=new T.SkinnedMesh(q.geometry,z[0]);c.bind(q.skeleton,q.bindMatrix);c.bindMode=q.bindMode;}else c=new T.Mesh(q.geometry,z[0]);c.renderOrder=z[1];c.frustumCulled=false;c.castShadow=c.receiveShadow=false;c.userData.ol=1;q.add(c);a.ols.push(c);});});}
+}
 /* ───────── 표시(자리·사거리·길) ───────── */
 var mark={spots:null,sel:null,range:null,paths:null,nodes:null,aim:null},markG=[];
 function marks(){
@@ -1974,6 +1992,8 @@ function marks(){
   if(cellM)cellSync(DEF.visible?M.spots:null,pul);
   if(M.me&&S&&S.ph==="def"){var bz=.5+.5*Math.sin(TIME*2.2);mr(S.h.x,S.h.z,1.25+bz*.12,"#ffc45e",.62+bz*.2,.3);}
   if(M.sel!=null){var q=SD.SPOT[M.sel];mr(q.x,q.z,1.4,"#ffffff",1,.32);if(M.sel2!=null){q=SD.SPOT[M.sel2];mr(q.x,q.z,1.4,"#ffffff",1,.32);}}
+  if(S&&S.ph==="def")(S.bq||[]).forEach(function(b){var p=SD.SPOT[b.sp],f=Math.max(0,Math.min(1,b.t/SD.BLDT));mr(p.x,p.z,1.3,"#ffc45e",.85);mr(p.x,p.z,.25+1.05*f,"#fff1cf",.7);if(Math.random()<.12)puff(p.x+rnd(.8),.3,p.z+rnd(.8),0,.7,0,.3,.7,.8,"#ffffff",.5,0);});   /* 짓고 있는 함정: 안쪽 고리가 줄어들면 섬 */
+  outl(M.ol);
   if(M.mg)M.mg.forEach(function(b){var u=(TIME*.45+b.x*.13)%1;mr(b.x,b.z,b.on?1.8:1.55,"#7df0ff",1,.36);mr(b.x,b.z,1.5-u*.25,"#7df0ff",.75*(1-u),.4+u*1.7);});   /* 합칠 수 있는 타워: 고리가 천천히 떠오름 */
   if(M.buf)M.buf.forEach(function(b){mr(b.x,b.z,1.2+pul*.1,"#a6f07a",1,.33);disc(b.x,b.z,1.15,"#a6f07a",.35);if(b.R)mr(b.x,b.z,b.R,"#a6f07a",.7);});   /* 응원을 받는 타워 */
   if(M.range){var R=M.range;disc(R.x,R.z,R.R,R.c||"#ffd27a",.16);mr(R.x,R.z,R.R,R.c||"#ffc24a",.95);if(R.MIN)mr(R.x,R.z,R.MIN,"#ff7a6a",.8);
@@ -2047,7 +2067,7 @@ function clampCam(){var o=mode==="plan"||mode==="off";C.tx=clamp(C.tx,!o&&LS>1?-
 function go(x,z){C.tx=x;C.tz=z+C.td*.06;if(C.td>60)C.td=Math.max(C.min,W/H<.7?70:52);clampCam();}
 /* 화면에 보이는 땅의 네 귀퉁이(작은 지도에 그림) */
 function seen4(){return [[0,H*.12],[W,H*.12],[W,H*.86],[0,H*.86]].map(function(p){return pick(p[0],p[1]);});}
-function pan(dx,dy){var s=2*C.d*Math.tan(cam.fov*D2R/2)/H;C.tx-=dx*s;C.tz-=dy*s/Math.sin(C.pitch);clampCam();C.x=C.tx;C.z=C.tz;}
+function pan(dx,dy,soft){var s=2*C.d*Math.tan(cam.fov*D2R/2)/H;C.tx-=dx*s;C.tz-=dy*s/Math.sin(C.pitch);clampCam();if(!soft){C.x=C.tx;C.z=C.tz;}}
 function zoom(f,cx,cy){var o=C.td;C.td=clamp(C.td*f,mode==="look"?5:C.min,C.max);if(cx!=null&&o!==C.td){var p=pick(cx,cy);if(p){var k=1-C.td/o;C.tx+=(p.x-C.tx)*k;C.tz+=(p.z-C.tz)*k;clampCam();}}}
 /* 큰 폭발에만 아주 약하게(멈춤 창에서 끔, 움직임 줄이기를 켠 기기는 처음부터 꺼짐). 1.5초에 한 번까지 */
 var quk={t:0,a:0,l:-9};function quake(a){if(!ON.shake||TIME-quk.l<1.5&&TIME>=quk.l)return;quk.l=TIME;quk.t=.45;quk.a=a;}
