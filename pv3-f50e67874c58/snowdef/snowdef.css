@@ -280,6 +280,7 @@ body.playing>div[style*="rgb(242, 182, 50)"]{left:150px!important;top:3px!import
 
 /* 기뻐하는 장면: 이름은 얼굴을 가리지 않게 맨 아래에 작게, 나머지 단추는 잠깐 치움 */
 body.sdjoy #ban{top:auto;bottom:max(16px,4%)}body.sdjoy #ban>div{padding:9px 60px 11px}body.sdjoy #ban b{font-size:28px}body.sdjoy #hC,body.sdjoy #hint,body.sdjoy #zm,body.sdjoy #labels{visibility:hidden}
+body.sdcine #hud,body.sdcine #fight,body.sdcine #hint,body.sdcine #labels,body.sdcine #mini,body.sdcine #zm,body.sdcine #undo,body.sdcine #tray,body.sdcine #plan,body.sdcine #intel,body.sdcine #info{visibility:hidden}
 @media (max-height:480px){body.sdjoy #ban{bottom:8px}body.sdjoy #ban>div{padding:5px 50px 6px}body.sdjoy #ban b{font-size:21px}}
 
 @media (max-width:799px) and (orientation:portrait){.tiB{grid-template-columns:1fr;grid-template-rows:minmax(160px,29vh) minmax(0,1fr);height:min(720px,100%)}.tiL canvas{min-height:0;position:absolute;inset:0}.fH h2{white-space:nowrap;font-size:21px!important}.fl.lkd small{font-size:0}.fl.lkd small .ic{font-size:14px}.vc .df{grid-template-columns:auto auto auto!important;gap:2px 5px;font-size:12px}.vc .df span{grid-column:1/-1}.vc .df b{font-size:14px!important;white-space:nowrap}body.sdplace #undo{bottom:326px}.tiK{top:12px;font-size:13px}.ms{gap:5px}.ms img{height:26px;width:26px}.ms em{font-size:11.5px}.rw{margin-top:6px;grid-template-columns:62px 1fr}.tiR{padding:10px 14px 12px;font-size:13px}.tiR h2{font-size:23px}#play .tiR .go{position:sticky;bottom:0}#info .bfn{display:block!important;white-space:nowrap}#tint{padding:8px}}
