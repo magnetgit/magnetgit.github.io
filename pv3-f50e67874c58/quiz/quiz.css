@@ -73,7 +73,7 @@
 #pSide{display:flex;flex-direction:column;gap:8px;flex:0 1 600px;min-width:0;padding-bottom:62px}
 #qSide>*,#pSide>*{width:100%}
 }
-@media (min-aspect-ratio:115/100) and (max-height:480px){#crowd{min-height:96px}#pSide{padding-bottom:50px}}
+@media (min-aspect-ratio:115/100) and (max-height:480px){#crowd{flex:1 1 96px;min-height:96px}#pSide{padding-bottom:54px}}
 @media (min-aspect-ratio:115/100) and (min-height:620px){.opt{min-height:78px;font-size:18px}.opt b{width:44px;height:44px;font-size:20px}.opt .who{left:64px}}
 /* 이름표(상점, 같은 방 모두에게 보임): 자리 윗줄 색과 바탕 */
 .seat.pl-red{background:linear-gradient(160deg,rgba(120,30,30,.92),rgba(60,16,20,.92));border-color:#e86a5c}
