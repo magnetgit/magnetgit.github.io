@@ -64,7 +64,7 @@ function model(n){
   var x=SOFT&&LIST.models[n+"_xs"],f=x||L;   /* 그래픽 가속이 꺼진 컴퓨터는 아주 가벼운 판(_xs)으로 */
   o.n=n;o.p=GLTF.loadAsync(B+"3d/"+n+(x?"_xs":"")+".glb?v="+f.r+"-"+f.kb).then(function(g){
     var root=g.scene,box;root.updateMatrixWorld(true);
-    root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.receiveShadow=false;m.frustumCulled=false;fixMat(m);});
+    root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.userData.art=/^(mb|eb)_/.test(n)?2:/^(tw|hr)_/.test(n)?1:0;m.receiveShadow=ART&&!!m.userData.art&&!SOFT&&!MOB&&!/_lo$/.test(n);m.frustumCulled=false;fixMat(m);});
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
     o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(/^tw_deer_b/.test(n))root.traverse(function(q){if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){if(t.name==="pal")t.userData.brass=1;});});if(DVM[n]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
@@ -166,6 +166,15 @@ function glass(t){
     "float a0=mix("+k.toFixed(3)+",.92,fr)*diffuseColor.a,a1=1.-(1.-a0)*(1.-min(1.,dot(sp,vec3(.3,.5,.2))));outgoingLight=(df*a0+sp)/max(a1,.01)+totalEmissiveRadiance;diffuseColor.a=a1;\n#include <opaque_fragment>");};
 }
 function hasSkin(m){var R=m,y=false;while(R.parent)R=R.parent;R.traverse(function(q){if(q.isMesh&&!Array.isArray(q.material)&&q.material.name==="skin")y=true;});return y;}
+/* 캐릭터(동물·주인공·몹·상대 건물)만 원화처럼 보이게 하는 빛. 지도와 해는 그대로 두고 재질 안에서만 셈.
+   - 채우는 빛(하늘·비친 하늘)이 해와 거의 같은 세기라 몸이 납작하고 어두운 색이 회보라로 떴음: 채우는 빛을 줄이고 아래를 보는 면은 더 어둡게, 보랏빛은 옅게
+   - 색 바꾸기를 영화식(ACES) 대신 색을 지키는 식으로: 빨강이 분홍, 주황이 노랑으로 바래지 않음 */
+var ART=!/[?&]art=0/.test(location.search),
+ LIT="#include <lights_fragment_end>\n"+(SOFT?"reflectedLight.indirectDiffuse*=1.6;":"")+"{float hy=dot(normal,viewMatrix[1].xyz)*.5+.5;reflectedLight.indirectDiffuse*=mix(vec3(.28,.265,.26),vec3(.76,.73,.69),hy);reflectedLight.directDiffuse*=vec3(1.06,1.20,1.62);\n#ifdef STANDARD\nreflectedLight.indirectSpecular*=mix(vec3(1.),vec3(1.04,.99,.90),metalnessFactor);\n#endif\n}",
+ TON="{vec3 q=max(gl_FragColor.rgb,0.)*1.06;q=max(mix(vec3(dot(q,vec3(.25,.6,.15))),q,1.08),0.);float x=min(q.r,min(q.g,q.b)),o=x<.08?x-6.25*x*x:.04;q-=o;float k=max(q.r,max(q.g,q.b));if(k>.72){float d=.28,n=1.-d*d/(k+d-.72);q*=n/k;float g=1.-1./(.15*(k-n)+1.);q=mix(q,vec3(n),g);}gl_FragColor.rgb=q;}";
+/* 몹은 차가운 흰빛으로(따뜻한 색은 우리 편만) */
+var LIT2=LIT.replace("vec3(.28,.265,.26),vec3(.76,.73,.69)","vec3(.32,.36,.40),vec3(.73,.81,.83)").replace("vec3(1.06,1.20,1.62)","vec3(1.02,1.42,2.20)");
+function artLit(s,k){if(ART)s.fragmentShader=s.fragmentShader.replace("#include <lights_fragment_end>",k===2?LIT2:LIT).replace("#include <tonemapping_fragment>",TON);}
 function fixMat(m){
   var a=Array.isArray(m.material)?m.material:[m.material];
   a.forEach(function(t){if(t.userData.sd)return;t.userData.sd=1;share(t);if(GLS.test(t.name)){glass(t);return;}
@@ -178,11 +187,12 @@ function fixMat(m){
     else{if(!t.metalnessMap)t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;if(det||t.metalnessMap||/(^|_)metal/.test(t.name)){t.envMap=ENV;t.envMapIntensity=1;}   /* 금속 그림이 있으면 그 값을 그대로 */
       var bare=t.name==="skin"||t.name==="head"&&hasSkin(m),pal=skin,gold=/_metal$/.test(t.name)&&!det,brs=function(){return t.userData.brass&&!det;};if(pal||gold)t.customProgramCacheKey=function(){return pal?brs()?"palb":"pal":"metal";};   /* 결을 구운 그림은 색이 이미 맞으므로 금색·놋쇠색으로 바꾸지 않음 */
       if(bare){t.envMapIntensity=.45;t.customProgramCacheKey=function(){return "bare";};}   /* 매끈한 맨살과 등딱지: 테두리 빛이 넓게 번져 유리처럼 비쳐 보이던 것을 줄임 */
-      t.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";"+(brs()?BRASS:"")+"diffuseColor.rgb*=mix(1.,.62,smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.);outgoingLight+=pow(1.-nv,"+(bare?"5.":"2.5")+")*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),smoothstep("+(bare?".78,.96":".6,.86")+",1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(skin)palFace(s);};
+      var art=ART&&m.userData.art||0;t.customProgramCacheKey=function(){return "sd"+[art,gold,bare,pal,brs(),skin].map(Number).join("");};   /* 셰이더가 갈리는 것마다 이름을 다르게(같으면 먼저 만든 것을 함께 씀) */
+      t.onBeforeCompile=function(s){if(art)artLit(s,art);s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(gold?GOLD:"")+"float lm=dot(diffuseColor.rgb,vec3(.3,.5,.2)),wl="+(pal?WOOL:"0.")+";"+(brs()?BRASS:"")+"diffuseColor.rgb*=mix(1.,"+(art?art===2?".74":".80":".62")+",smoothstep(.45,.95,lm)*(1.-.5*wl));").replace("#include <opaque_fragment>","float nv=clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.);"+(art?"outgoingLight+=pow(1.-nv,3.)*(vec3(.02)+diffuseColor.rgb*.5)*(1.-metalnessFactor);outgoingLight=mix(outgoingLight,outgoingLight*vec3(.30,.30,.36),":"outgoingLight+=pow(1.-nv,"+(bare?"5.":"2.5")+")*vec3(.3,.34,.46)*(.3+diffuseColor.rgb)*(1.-lm);outgoingLight=mix(outgoingLight,vec3(.018,.03,.11),")+"smoothstep("+(bare?".78,.96":".6,.86")+",1.-nv)*(.25+.6*lm)*(1.-.85*wl));\n#include <opaque_fragment>");if(skin)palFace(s);};
       if(skin)faceAt(m);}
     if(/eye|glow/.test(t.name)&&t.emissive&&t.emissive.getHex()===0&&t.map){t.emissiveMap=t.map;t.emissive.setHex(0x888888);}
   });
-  if(SOFT)m.material=Array.isArray(m.material)?a.map(lam):lam(m.material);
+  if(SOFT)m.material=Array.isArray(m.material)?a.map(function(t){return lam(t,m.userData.art);}):lam(m.material,m.userData.art);
 }
 /* 눈·속눈썹도 무기와 같은 색판(pal)을 씀: 테두리 빛, 하늘 비침, 쇠 느낌이 눈에 걸리면 옆에서 회색으로 바래므로 머리뼈를 따르는 점(aFc=1)만 뺌 */
 function faceAt(m){var g=m.geometry,w=g.attributes.skinWeight,k=g.attributes.skinIndex;if(!m.isSkinnedMesh||!w||g.attributes.aFc)return;
@@ -193,9 +203,9 @@ function palFace(s){
   s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute float aFc;varying float vFc;").replace("#include <begin_vertex>","#include <begin_vertex>\nvFc=aFc;");
   s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying float vFc;").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nfloat fc=vFc*(1.-wl);metalnessFactor*=1.-fc;").replace("#include <lights_fragment_maps>","#include <lights_fragment_maps>\nradiance*=1.-fc;iblIrradiance*=1.-fc;").replace("#include <opaque_fragment>","outgoingLight=mix(outgoingLight,reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+reflectedLight.directSpecular*.3+totalEmissiveRadiance,fc);\n#include <opaque_fragment>");}
 /* 그래픽 가속이 꺼진 컴퓨터: 같은 그림에 셈이 훨씬 적은 재질 */
-function lam(t){if(!SOFT||!t.isMeshStandardMaterial)return t;if(t.userData.lam)return t.userData.lam;
+function lam(t,art){if(!SOFT||!t.isMeshStandardMaterial)return t;if(t.userData.lam)return t.userData.lam;
   var o={name:t.name,map:t.map,color:t.color,emissive:t.emissive,emissiveMap:t.emissiveMap,emissiveIntensity:t.emissiveIntensity,side:t.side,transparent:t.transparent,opacity:t.opacity,alphaTest:t.alphaTest,depthWrite:t.depthWrite,vertexColors:t.vertexColors,flatShading:t.flatShading,toneMapped:t.toneMapped};
-  var l=t.userData.lam=new T.MeshLambertMaterial(o);if(/_metal$/.test(t.name)){l.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+GOLD);};l.customProgramCacheKey=function(){return "gold";};}l.userData={sd:1};return l;}
+  var l=t.userData.lam=new T.MeshLambertMaterial(o);if(/_metal$/.test(t.name)){l.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+GOLD);};l.customProgramCacheKey=function(){return "gold";};}if(art&&ART){var b0=l.onBeforeCompile,k0=/_metal$/.test(t.name)?"gold":"";l.onBeforeCompile=function(s){if(k0)b0(s);artLit(s,art);};l.customProgramCacheKey=function(){return "lart"+art+k0;};}l.userData={sd:1};return l;}
 /* 움직이지 않는 뼈 모델을 지금 자세 그대로 굳힌 한 덩이로(보이지 않게 접힌 면은 버림) */
 function baked(b){b.updateMatrixWorld(true);var inv=b.matrixWorld.clone().invert(),g=new T.Group(),v=new T.Vector3();
   b.traverse(function(q){if(!q.isMesh)return;var G=q.geometry,p=G.attributes.position,u=G.attributes.uv,n=p.count,P=new Float32Array(n*3),I=G.index?G.index.array:null,N=I?I.length:n,K=[],i,x,y,z;if(q.isSkinnedMesh)q.skeleton.update();
