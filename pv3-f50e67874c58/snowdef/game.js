@@ -815,6 +815,11 @@ function sndNext(){SND.setMode(SND.mode()+1);sndLabel();SND.sfx("click");}
 on("bSnd","click",sndNext);on("bSnd0","click",sndNext);
 on("nick","change",function(){store("g3-name",myName());});
 
+/* 로비와 대기실: 스크롤 막대 대신 아래에 더 있음을 알리는 표시 */
+["home","room"].forEach(function(id){var p=document.querySelector("#"+id+" .panel"),b;if(!p)return;b=document.createElement("div");b.className="moreB";b.setAttribute("aria-hidden","true");b.innerHTML='<svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l9 8 9-8"/></svg>';p.appendChild(b);
+  function f(){b.classList.toggle("on",p.scrollHeight-p.clientHeight-p.scrollTop>24);}
+  p.addEventListener("scroll",f,{passive:true});addEventListener("resize",f);if(window.ResizeObserver){var o=new ResizeObserver(f);o.observe(p);[].forEach.call(p.children,function(c){if(c!==b)o.observe(c);});}f();});
+
 /* ───── 시작 ───── */
 $("hCoin").firstChild.innerHTML=SU.ic("coin");$("hCoin").querySelector(".fk").innerHTML=SU.ic("flake");$("hHp").querySelector(".g i").innerHTML=SU.ic("gate");$("hHp").querySelector(".b i").innerHTML=SU.ic("home");
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));$("oPub").checked=store("sd-pub")!=="0";
