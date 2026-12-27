@@ -216,7 +216,7 @@ function standee(n,h){
 }
 
 /* 멀리서도 알아보게 캐릭터만 규칙 크기보다 크게 그림 */
-var BIG=1.5;function bigOf(n){return /^vh_/.test(n)?1.25:BIG*(/^mb_(imp|hare)/.test(n)?1.25:/^tw_orga/.test(n)?.7:/^tw_phnx/.test(n)?.76:/^tw_samj/.test(n)?.72:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
+var BIG=1.5;function bigOf(n){return /^vh_/.test(n)?1.25:BIG*(/^mb_(imp|hare)/.test(n)?1.25:/^tw_orga/.test(n)?.7:/^tw_phnx/.test(n)?.76:/^tw_samj/.test(n)?.72:/^tw_haet/.test(n)?.87:/^tw_porb/.test(n)?.62:/^tw_mdrg/.test(n)?.8:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
 /* ───────── 움직이는 것 하나 ─────────
    3D 모델이면 동작을 섞어 틀고, 오린 그림이면 기울이고 튕겨 흉내만 냄 */
 var HGT={tw_peng:1.75,tw_squ:1.7,tw_beav:1.75,tw_deer:2.2,tw_racc:1.75,tw_wal:1.95,tw_ott:1.85,tw_alp:2.1,eb_spire:4.2,eb_cata:3.4,eb_beacon:3.9,eb_bolt:4.1,eb_nest:3.2,eb_bell:3.6,eb_store:2.4,eb_cage:2.7,eb_altar:3,eb_keg:2.7,eb_wall:3.6,eb_citadel:9,mb_imp:1,mb_hare:.6,mb_golem:2.4,mb_owl:1.4,mb_spirit:1.6,mb_ram:1.3,mb_gnome:1.6,mb_yeti:3.3,vh_balloon:4.25};
@@ -343,7 +343,7 @@ function gust(x,z,r,p,dx,dz){if(!ON.spring)return;function f(a){var g=a&&(a===he
 function lamp(o,b){if(!o||SOFT)return null;b.updateMatrixWorld(true);var m=new T.Sprite(new T.SpriteMaterial({map:softTex(),color:"#ff9d42",transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending})),k=o.getWorldScale(new T.Vector3()).x||1;m.scale.setScalar(.62/k);m.name="lamp";o.add(m);return m;}
 Actor.prototype.upd=function(dt){
   this.t+=dt;if(this.lmp)this.lmp.material.opacity=.6+.12*Math.sin(this.t*2.1);
-  if(this.mx){this.lean(dt);var md=held(this,dt);eyePre(this.ey);if(this.sp)this.sp.pre();this.unflinch();this.mx.update(md);if(/^tw_orga(_lo)?$/.test(this.n))orgLamp(this,dt);if(this.fat!=null)meal(this,dt);if(this.aa)aaPose(this,dt);if(this.ss&&this.ss.a.time>=this.ss.t-1e-4){this.ss.a.timeScale=1;this.ss=null;}this.flinch(dt);sway(this,dt);if(this.an)ancUpd(this,dt);if(this.ey)eyePost(this.ey,this,dt,this.lk&&this.lk.o.position,this.lk?mid(this.lk):0,this.down||this.one>0&&(this.oc==="hit"||this.oc==="cheer"),this.one>0);if(this.one>0&&!this.down){this.one-=md;if(this.one<=0){this.pri=0;var b=this.base;this.base="";this.loop(b||"idle",this.bsp);}}
+  if(this.mx){this.lean(dt);var md=held(this,dt);eyePre(this.ey);if(this.sp)this.sp.pre();this.unflinch();this.mx.update(md);if(/^tw_orga(_lo)?$/.test(this.n))orgLamp(this,dt);else if(/^tw_mdrg/.test(this.n))mecGlow(this,dt);if(this.fat!=null)meal(this,dt);if(this.aa)aaPose(this,dt);if(this.ss&&this.ss.a.time>=this.ss.t-1e-4){this.ss.a.timeScale=1;this.ss=null;}this.flinch(dt);sway(this,dt);if(this.an)ancUpd(this,dt);if(this.ey)eyePost(this.ey,this,dt,this.lk&&this.lk.o.position,this.lk?mid(this.lk):0,this.down||this.one>0&&(this.oc==="hit"||this.oc==="cheer"),this.one>0);if(this.one>0&&!this.down){this.one-=md;if(this.one<=0){this.pri=0;var b=this.base;this.base="";this.loop(b||"idle",this.bsp);}}
     if(this.down&&!this.m.clips.down)this.tip(dt);else if(this.down&&this.m.clips.idle_down&&this.cur&&this.cur.paused&&this.cur.getClip().name==="down")this.go("idle_down",1,true,.25);
   }else if(this.pl){
     var mv=this.base==="move",p=this.pl,k=Math.sin(this.t*(mv?9:2.1));
@@ -886,6 +886,11 @@ function airy(q){var u=SD.UN[q.v];return !!u&&(u.c==="air"||u.c==="asup");}
 /* 용의 비늘 틈: 숨을 들이쉬며 천천히 밝아지고 내뿜으며 식음. 하늘을 도는 고유 기술 때는 잔잔히 켜 둠 */
 var DGK=[[0,0],[.3,0],[.75,.9],[1.15,2.6],[1.4,2.1],[2.9,1.6],[3.4,.5],[3.9,0]];
 /* 오르간의 종이 등: 늘 느리게 숨 쉬다가 건반을 누르면 천천히 밝아졌다 가라앉음 */
+/* 메카 드래곤: 가슴의 빛. 동작의 때(초)마다 정한 밝기를 천천히 따라감 */
+var MEK=[[0,.15],[2.3,.15],[3.3,1],[4.3,2],[6.6,2],[8.2,.5],[9.4,.15]];
+function mecGlow(a,dt){if(a.meB!==a.b){a.meB=a.b;a.meM=null;a.b.traverse(function(o){if(!o.isMesh||Array.isArray(o.material)||!o.material.emissiveMap)return;var m=o.material,c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;o.material=c;a.meM=c;});a.meG=.15;}
+  if(!a.meM)return;var c=a.cur,g=.15,i,t;if(c&&a.one>0&&c.getClip().name==="attack"){t=c.time;for(i=1;i<MEK.length&&MEK[i][0]<t;i++);if(i<MEK.length)g=MEK[i-1][1]+(MEK[i][1]-MEK[i-1][1])*(t-MEK[i-1][0])/(MEK[i][0]-MEK[i-1][0]);}
+  a.meG+=(g-a.meG)*Math.min(1,dt*4);a.meM.emissiveIntensity=a.meG;}
 function orgLamp(a,dt){var og=glowOf(a);if(og){a.orT=(a.orT==null?9:a.orT)+dt;var ot=a.orT,ov=ot<.6?ot/.6:ot<3?1-(ot-.6)/2.4:0;og.emissiveIntensity=og.userData.b0*(.85+.15*Math.sin(TIME*1.1)+.7*ov*ov*(3-2*ov));}}
 /* 쇠먹보: 동작을 섞은 뒤 등 판(pl4~6)과 배의 불을 먹은 수만큼 키움. 새로 먹은 것은 동작에서 등이 덜컥 자라는 때(3.98초)에 붙음 */
 function meal(a,dt){if(a.mlB!==a.b){a.mlB=a.b;a.ml=["pl4","pl5","pl6","fire"].map(function(n){return a.b.getObjectByName(n);});}

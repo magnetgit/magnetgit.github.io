@@ -55,15 +55,15 @@ var UN={
  haet:U("해태 산문 수호자",5,"grd",10,"wal","a",340,{mn:7,ty:"slash",r:6.5,iv:9,wide:3.2,cap:0,care:.03,gnd:1},1),
  hyun:U("현무 소용돌이",5,"pull",10,"ott","a",230,{mn:12,ty:"hook",r:10,iv:14,pl:1,ao:3.4,reel:3,gt:5,sl:.5,sd:3,air:1,gnd:1},1),
  toad:U("금두꺼비 큰 종",5,"sup",10,"racc","",40,{mn:10,ty:"pulse",r:12,iv:20,sl:.4,sd:3,air:1,gnd:1,as:.8,brave:1},1),
- samj:U("삼족오 해 나르는 새",6,"air",12,"beav","b",120,{mn:90,ty:"shell",r:14,iv:30,ao:3.2,min:0,chip:12,brn:4,brm:.2,air:1,gnd:1}),
- mdrg:U("메카 드래곤",6,"air",12,"deer","",120,{mn:50,ty:"shell",r:9,ao:1,iv:12,melt:12,air:1,gnd:1,brn:3,brm:.3}),
- smil:U("검치호랑이 산군",6,"near",12,"wal","b",120,{mn:6,ty:"slash",r:7,iv:6,wide:.5,psm:1.5,chip:4,push:0,gnd:1}),
- narw:U("일각고래 별바다",6,"pull",12,"ott","b",110,{mn:7,ty:"hook",r:9,iv:8,pl:1,ao:2.8,reel:2,gt:5,gst:1,air:1,gnd:1})
+ samj:U("삼족오 해 나르는 새",6,"air",12,"beav","b",900,{mn:90,ty:"shell",r:14,iv:20,ao:3.2,min:0,chip:12,brn:4,brm:.2,air:1,gnd:1}),
+ mdrg:U("메카 드래곤",6,"air",12,"deer","",600,{mn:50,ty:"shell",r:9,ao:1,iv:14,melt:12,air:1,gnd:1,brn:3,brm:.3}),
+ smil:U("검치호랑이 산군",6,"near",12,"wal","b",360,{mn:6,ty:"slash",r:7,iv:6,wide:.5,psm:1.5,chip:4,push:0,gnd:1}),
+ narw:U("일각고래 별바다",6,"pull",12,"ott","b",330,{mn:7,ty:"hook",r:9,iv:8,pl:1,ao:2.8,reel:2,gt:5,gst:1,air:1,gnd:1})
 };
 /* 한 번에 여럿을 맞히는 꼴을 하나 몫으로 바꾸는 배수(전투력 셈과 같이 씀) */
 function many(s){if(s.mn)return s.mn;var a=1+(s.ao||0)*.6;if(s.multi)a*=1+(s.multi-1)*.6;else if(s.two)a*=2;if(s.ty==="slash")a*=1+Math.min(1.8,s.wide)*.55;else if(s.ty==="cone")a*=2;else if(s.ty==="pulse")a*=2;else if(s.ty==="pool")a*=Math.max(1,(s.dur||1)*.5);if(s.ric)a*=1+s.ric*.4;if(s.pierce)a*=1.5;if(s.clus)a*=1+s.clus*1.1;if(s.brn)a*=1+(s.brm||0);return a;}
 /* 3D 모델이 온 유닛의 모델 이름. 호랑이 줄의 윗등급은 제 모델이 올 때까지 특수 호랑이의 모습 */
-var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crnb",mamm:"tw_mamm",tigA:"tw_tiga",orcA:"tw_orca",eagl:"tw_eagl",arch:"tw_arch",wolv:"tw_wolv",porA:"tw_pora",rhin:"tw_rhin",fliz:"tw_fliz",moos:"tw_moos",turt:"tw_turt",slot:"tw_slot",drak:"tw_drak",wyvr:"tw_wyvr",badg:"tw_badg",boaB:"tw_boar",drgn:"tw_drgn",lynx:"tw_lynx",esea:"tw_eseal",pang:"tw_pango",goos:"tw_goose",boaA:"tw_boara",krak:"tw_krak",belA:"tw_bela",belB:"tw_orga",narw:"tw_narw",hyun:"tw_hyun",phnx:"tw_phnx",peac:"tw_peac",hors:"tw_horse",bulg:"tw_bulga",musk:"tw_musk",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_sabr",monk:"tw_monk",samj:"tw_samj"};
+var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crnb",mamm:"tw_mamm",tigA:"tw_tiga",orcA:"tw_orca",eagl:"tw_eagl",arch:"tw_arch",wolv:"tw_wolv",porA:"tw_pora",rhin:"tw_rhin",fliz:"tw_fliz",moos:"tw_moos",turt:"tw_turt",slot:"tw_slot",drak:"tw_drak",wyvr:"tw_wyvr",badg:"tw_badg",boaB:"tw_boar",drgn:"tw_drgn",lynx:"tw_lynx",esea:"tw_eseal",pang:"tw_pango",goos:"tw_goose",boaA:"tw_boara",krak:"tw_krak",belA:"tw_bela",belB:"tw_orga",narw:"tw_narw",hyun:"tw_hyun",phnx:"tw_phnx",peac:"tw_peac",hors:"tw_horse",bulg:"tw_bulga",musk:"tw_musk",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_sabr",monk:"tw_monk",samj:"tw_samj",haet:"tw_haet",mdrg:"tw_mdrg",porB:"tw_porb"};
 var HPG=[0,0,420,900,1900,5200,6000];
 for(var id in UN){var u=UN[id],s=u.s;if(u.g>4&&u.p>1)u.p=Math.round(u.p*1.7);   /* 신화를 세운 판이 더 쉬워지게(시험 봇 완주 14판 가운데 9 → 12) */
   s.d=s.ty==="aura"?0:+(u.p*10*(s.ty==="beam"?1:s.iv)/many(s)).toFixed(2);if(s.ty==="beam"){s.d2=s.d*1.4;s.d*=.6;}
@@ -151,7 +151,7 @@ var SKL={
  drgn:{n:"불비",f:"rain",t:40,d:.22,j:"하늘을 돌며 모든 길에 5초 동안 불비를 내려요"},
  phnx:{n:"되살리는 불꽃",f:"rise",t:40,w:2.8,d:0,j:"쓰러진 우리 편을 모두 일으켜 세워요"},
  mamm:{n:"초대형 눈덩이",f:"mega",t:40,d:8,j:"포 여덟 문을 모아 보스나 가장 센 몹에게 큰 눈덩이 한 발을 쏴요"},
- haet:{n:"산문 세우기",f:"gate",t:40,d:0,j:"몹이 오는 길마다 산문을 세워 5초 동안 막아요"},
+ haet:{n:"산문 세우기",f:"gate",w:1.74,t:40,d:0,j:"몹이 오는 길마다 산문을 세워 5초 동안 막아요"},
  hyun:{n:"큰 물결",f:"tide",t:40,w:2,d:.6,j:"큰 물결로 길 위의 모든 몹을 뒤로 밀어내요. 보스는 조금만 밀려요"},
  toad:{n:"복 주머니",f:"gold",t:40,d:0,j:"10초 동안 쓰러뜨린 몹이 금화를 두 배로 줘요"}
 };
