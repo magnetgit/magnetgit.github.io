@@ -2,7 +2,7 @@
 // 쓰기: H=<h.js> node _ops/snowdef/cuts.mjs [이름 …|all] [--check] [--to 폴더]     이름이 없으면 모델이 바뀐 것만. --check: 옛 그림이 남은 이름만 알려 줌
 import {createRequire} from 'module';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import {execSync} from 'child_process';
 const require=createRequire(process.env.NODE_PATH?process.env.NODE_PATH.split(':')[0]+'/x.js':execSync('npm root -g').toString().trim()+'/x.js');
-const A=path.join(path.dirname(fileURLToPath(import.meta.url)),'../../pv3-f50e67874c58/assets/snowdef'),M=JSON.parse(fs.readFileSync(A+'/3d/list.json')).models,RF=A+'/cut/r.json',R=fs.existsSync(RF)?JSON.parse(fs.readFileSync(RF)):{};
+const A=path.join(path.dirname(fileURLToPath(import.meta.url)),'../../../snowdef-assets/assets/snowdef'),M=JSON.parse(fs.readFileSync(A+'/3d/list.json')).models,RF=A+'/cut/r.json',R=fs.existsSync(RF)?JSON.parse(fs.readFileSync(RF)):{};
 const arg=process.argv.slice(2),ti=arg.indexOf('--to'),TO=ti<0?A+'/cut':arg[ti+1],nm=arg.filter((a,i)=>!a.startsWith('--')&&(ti<0||i!==ti+1));
 /* 아직 임시 모델(dev3.js)인 장치: 이름을 적으면 찍음 */
 const TMP=['aa','ice','net','roll'].flatMap(k=>['tw_'+k,'tw_'+k+'_up']).filter(k=>!M[k]);TMP.forEach(k=>{M[k]={r:'tmp',kb:0};});
