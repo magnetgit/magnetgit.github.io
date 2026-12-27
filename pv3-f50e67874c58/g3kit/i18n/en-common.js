@@ -1746,7 +1746,7 @@ G3I18N.add({
 "달밤 야시장 골목의 도깨비 핀볼 기계! 플리퍼로 쇠구슬을 쳐 올려 멀티볼과 대박을 노려요. 친구가 치는 중에도 난입해 같이 치고, 다 같이 잔치를 열면 점수가 2배.":"A goblin pinball machine in a moonlit night-market alley! Flip the steel ball for multiball and jackpots. Drop into a friend's game any time, and open a party together for double scores.",
 "중간 난입":"Drop in mid-game",
 "눈고개 수비대":"Snowpass Guard",
-"산장 마을 동물 용사가 되어 눈고개를 지켜요! 겨울 동물 수비대를 자리에 세워 몰려오는 눈보라 몹을 막고, 5웨이브마다 적의 얼음 성채로 쳐들어가요. 목표는 100웨이브.":"Hold the snowy pass as an animal hero! Post your winter animal guard to stop the blizzard mobs, and strike the enemy's Ice Citadel every 5 waves. The goal is wave 100.",
+"산장 마을의 동물 수비대장이 되어 눈고개를 지켜요! 겨울 동물 수비대를 자리에 세워 몰려오는 눈보라 몹을 막고, 5웨이브마다 적의 얼음 성채로 쳐들어가요. 목표는 100웨이브.":"Hold the snowy pass as an animal captain! Post your winter animal guard to stop the blizzard mobs, and strike the enemy's Ice Citadel every 5 waves. The goal is wave 100.",
 "포포가 과녁을 세우는 중… {0}%{1}":"Popo is setting up the targets… {0}%{1}",
 "포포가 야구장을 고르는 중… {0}%{1}":"Popo is raking the infield… {0}%{1}",
 "포포가 당구대를 닦는 중… {0}%{1}":"Popo is brushing the table… {0}%{1}",

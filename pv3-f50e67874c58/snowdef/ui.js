@@ -178,7 +178,7 @@ function spawn(S){                                 /* 길마다 나오는 적 �
 }
 /* 주인공 무기: 눈꽃으로 사서 골라 듦 */
 function arms(S){
-  return '<div class="arms"><h3>주인공 무기</h3><p class="nt">눈꽃은 웨이브를 막아 내거나 이길 때, 공격에서 목표물을 부술 때 모여요.'+(SD.KEEP?" 산 무기와 눈꽃은 다음 판에도 남아요.":" 이 판에서만 써요.")+' 방어와 공격 모두 가진 무기끼리 바로 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.sh<w.c;
+  return '<div class="arms"><h3>수비대장 무기</h3><p class="nt">눈꽃은 웨이브를 막아 내거나 이길 때, 공격에서 목표물을 부술 때 모여요.'+(SD.KEEP?" 산 무기와 눈꽃은 다음 판에도 남아요.":" 이 판에서만 써요.")+' 방어와 공격 모두 가진 무기끼리 바로 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.sh<w.c;
     return '<div class="awc'+(on?" on":"")+(own?"":" lk")+'"><span class="wi">'+ic(k)+'</span><div class="wt"><b>'+w.n+'</b><p>'+w.job+'</p><p class="rl">'+w.rl+'</p><div class="ws"><span>피해 <b>'+w.d+'</b></span><span>사거리 <b>'+w.r+'</b></span><span>간격 <b>'+w.iv+'초</b></span></div></div>'+
       (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
 }
@@ -190,7 +190,7 @@ function undo(S){return S.hist.length?'<button class="gb ub" data-a="undo">'+ic(
 /* 강화 화면: 공용 강화, 주인공 무기, 연계 책, 조합표 */
 function forge(S,k,o){
   var lv=SD.supOf(S,"a")+SD.supOf(S,"s")+SD.supOf(S,"r"),mx=SD.SUP.a.c.length+SD.SUP.s.c.length+SD.SUP.r.c.length;
-  var L=[["sup","up","공용 강화",lv+" / "+mx],["hero",S.h.wp,"주인공 무기",S.own.length+" / 5"],["rcp","merge","조합 책",((S.rc||[]).length+(S.tc||[]).length)+" / "+(RCN+SD.TRX.length)],["book","book","연계 책",(S.cb||[]).length+" / "+CBK.length]].map(function(q){
+  var L=[["sup","up","공용 강화",lv+" / "+mx],["hero",S.h.wp,"수비대장 무기",S.own.length+" / 5"],["rcp","merge","조합 책",((S.rc||[]).length+(S.tc||[]).length)+" / "+(RCN+SD.TRX.length)],["book","book","연계 책",(S.cb||[]).length+" / "+CBK.length]].map(function(q){
     return '<button class="fl hw'+(k===q[0]?" on":"")+'" data-k="'+q[0]+'"><span class="ar">'+ic(q[1])+'</span><span><b>'+q[2]+'</b><small>'+q[3]+'</small></span></button>';}).join("");
   return '<div class="fH"><h2>대장간</h2>'+undo(S)+'<div class="cn fk">'+ic("flake")+'<b>'+n(S.sh)+'</b></div><div class="cn">'+ic("coin")+'<b>'+n(S.money)+'</b></div><button class="ib" data-a="close" aria-label="닫기">'+ic("x")+'</button></div><div class="fB"><div class="fL">'+L+'</div><div class="fR">'+(k==="book"?book(S):k==="rcp"?recipe(S,o):k==="hero"?arms(S):sup(S))+'</div></div>';
 }
@@ -252,7 +252,7 @@ function endT(S){return S.T.concat(S.off?S.off.U:[]).filter(function(t){return t
 /* 이번 판을 이끈 셋: 방어 때 준 피해의 몫 */
 function topL(S){var D=S.dl||{},L=Object.keys(D).sort(function(a,b){return D[b]-D[a];}),all=L.reduce(function(s,k){return s+D[k];},0);if(!(all>0))return "";
   return '<div class="eT"><h4>이번 판을 이끈 편</h4>'+L.slice(0,3).map(function(k){var q=k.split(":"),h=k==="hero",v=q[1]||"",f=D[k]/all*100;
-    return '<div class="eR"><span class="ar">'+(h?ic(S.h.wp):art(q[0],v))+'</span><div><b>'+(h?SD.NM[S.h.an]?SD.NM[S.h.an][0]:"주인공":nm(q[0],v))+'</b><i><u style="width:'+Math.max(3,f/(D[L[0]]/all)).toFixed(1)+'%"></u></i></div><em>'+Math.max(1,Math.round(f))+'%</em></div>';}).join("")+'</div>';}
+    return '<div class="eR"><span class="ar">'+(h?ic(S.h.wp):art(q[0],v))+'</span><div><b>'+(h?SD.NM[S.h.an]?SD.NM[S.h.an][0]:"수비대장":nm(q[0],v))+'</b><i><u style="width:'+Math.max(3,f/(D[L[0]]/all)).toFixed(1)+'%"></u></i></div><em>'+Math.max(1,Math.round(f))+'%</em></div>';}).join("")+'</div>';}
 /* 다음에 노릴 것 하나: 거의 다 온 기록, 아니면 아직 만들지 못한 가장 낮은 등급의 조합 */
 function nextL(S,best,w,fin){if(S.ch)return "";
   if(!fin&&best>w&&best-w<=5)return '<div class="eX"><span class="ar">'+ic("flag")+'</span><div><small>다음에 노려 볼 것</small><b>최고 기록까지 '+(best-w)+'웨이브</b></div></div>';
