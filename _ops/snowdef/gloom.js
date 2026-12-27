@@ -1,6 +1,6 @@
 // 100웨이브 최종 보스(손 → 몸) 난이도 재기. 봇이 100웨이브 앞에서 남긴 판(bot.js --save 100)을 이어 그 웨이브만 치름.
 // 쓰기: node _ops/snowdef/gloom.js <판.json,…> [--n 되풀이] [--gl body=.2,army=.6] [--ban ott,peng] [--old(지금의 설인 왕으로)] [-v]
-if(!process.argv.includes('--old'))process.env.SDGL='1';
+if(process.argv.includes('--old'))process.env.SDGL='0';
 const fs=require('fs'),path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
 const AG=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];},N=+AG('--n',1),V=process.argv.includes('-v'),BAN=AG('--ban','').split(',').filter(Boolean),OLD=process.argv.includes('--old');
 AG('--gl','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GL[k]=+v;});

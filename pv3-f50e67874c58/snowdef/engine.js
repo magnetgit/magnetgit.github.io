@@ -274,14 +274,14 @@ MK.bgol={n:"걷는 요새",of:"golem",boss:1,sc:1.75,hp:1300,sp:1,d:34,iv:2.6,ht
  tip:["순록 코코아나 푸른 불로 갑옷을 녹이면 무릎을 꿇어요","비버 포탄이나 굴림대가 여러 번 맞으면 망루가 무너져요","두 팔을 들었을 때 주인공이 세 번 맞히면 멈춰요"]};
 MK.bking={n:"설인 왕",of:"yeti",boss:1,sc:1.2,hp:1650,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:80,c:200,h:4,ar:3,big:2,job:"포효로 몹을 재촉하고 사복검을 길게 휩쓸어 타워들을 멈춰 세워요. 지치면 타워 하나를 휘감아 당기거나 큰 눈덩이로 파묻어요",ans:["deer","peng"],
  tip:["들어 올린 눈덩이를 쏘아 부수면 비틀거려요","화염 방사기 곁에서는 눈덩이가 녹아요","너구리 소리와 알파카 응원이 포효를 반으로 줄여요"]};
-/* 100웨이브의 최종 보스(가칭 마왕). GLON 이 0 이면 나오지 않음: 새 모델과 이름이 정해지면 1 로. 시험은 window.SDGL=1, node 에서 SDGL=1.
+/* 100웨이브의 최종 보스 녹타리스. GLON 이 0 이면 나오지 않고 설인 왕이 옴. 견주는 시험은 window.SDGL=0, node 에서 SDGL=0.
    처음(S.gl.ph 1): 산 너머의 두 손이 길을 내리치고(GL.cast 초 예고) GL.rest 초 동안 놓여 있는 손을 때림. 그다음(ph 2): 몸이 북쪽 길로 걸어옴.
    몸은 두 페이즈: 체력 절반(m.p2)에서 무릎 4초(m.kn) → 변신 tf 초(m.tf, 싸움이 통째로 멈춤) → 가면 차례 웃음(beck)·화남(palm 둘)·울음(winter), 공격 뒤 가면을 바꾸는 mask 초가 약점. gv 장갑 네 짝의 체력. 숫자는 봇으로 잰 값(_ops/snowdef/gloom.js) */
-var GLON=typeof window!=="undefined"?window.SDGL?1:0:typeof process!=="undefined"&&process.env.SDGL?1:0;
-var GL={w:100,army:.9,hand:.12,body:1.1,T:90,iv:12,cast:3,rest:5,more:2,r:2.5,stun:4,cross:4,adds:24,addN:5,addT:9,gate:4,tf:5,melt:4,bare:8,cut:2,mask:2,glove:.02,p2iv:7,pr:1.5,pst:3,prest:4};
+var GLON=typeof window!=="undefined"?window.SDGL===0?0:1:typeof process!=="undefined"&&process.env.SDGL==="0"?0:1;
+var GL={w:100,army:.9,hand:.12,body:2,T:90,iv:12,cast:3,rest:5,more:2,r:2.5,stun:4,cross:4,adds:24,addN:5,addT:9,gate:4,tf:5,melt:4,bare:8,cut:2,mask:2,glove:.02,p2iv:7,pr:1.5,pst:3,prest:4};
 /* 설인 왕의 사복검 공격 둘(길게 휩쓸기 whip, 감아 당기기 coil) */
 var KWON=1,KWP={r:3.5,w:1.047,n:4,zz:2.5,open:2,hook:3,hold:4,near:2,wall:.25};
-MK.gloom={n:"마왕",of:"yeti",boss:1,sc:1.75,hp:2000,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:160,c:400,h:5.6,ar:3,big:2,job:"먼저 산 너머에서 두 손으로 길을 내리쳐요. 두 손을 꺾으면 직접 걸어와요",ans:["deer","peng"],
+MK.gloom={n:"마왕",of:"yeti",boss:1,sc:1.4,hp:2000,sp:.95,d:60,iv:2.6,ht:1,al:1.9,b:160,c:400,h:5.6,ar:3,big:2,job:"먼저 산 너머에서 두 손으로 길을 내리쳐요. 두 손을 꺾으면 직접 걸어와요",ans:["deer","peng"],
  tip:["길에 놓인 손을 모두 함께 때려요","주인공이 손바닥을 세 번 맞히면 손이 더 오래 머물러요","길 한쪽에만 몰아 세우지 않아요"]};
 MK.ghand={n:"마왕의 손",of:"golem",boss:1,sc:1.35,hp:500,sp:0,d:0,iv:9,ht:.5,al:1,b:0,c:0,h:2.2,ar:2,big:2,job:"길을 내리쳐요",ans:[]};
 /* 마왕의 장군 셋(40, 60, 80웨이브). 모델이 온 장군만 GNOK 에 적어 켬. 없는 웨이브는 예전처럼 설인 왕이 옴. 셋 모두 켜 보는 시험은 window.SDGN=1, node 에서 SDGN=1.
