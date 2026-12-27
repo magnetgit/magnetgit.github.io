@@ -57,6 +57,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
   {const [a,b]=fuse(doc);if(b<a){await doc.transform(prune({keepAttributes:true,keepLeaves:true,keepSolidTextures:true}));console.log(n,'재질이 같은 조각을 합침',a+' → '+b);}}
   {const k=skirt(doc);if(k)console.log(n,'얼굴 둘레 틈을 가림: 모서리',k);}
   const jf=path.join(src,n+'.json'),J=fs.existsSync(jf)?JSON.parse(fs.readFileSync(jf)):{};
+  if(/_xs$/.test(n)&&!J.hit){const b=path.join(src,n.replace(/_xs$/,'.json'));if(fs.existsSync(b))J.hit=JSON.parse(fs.readFileSync(b)).hit;}   /* _xs 는 json 이 따로 없으니 본 모델의 hit 를 씀 */
   if(/_lo$/.test(n)&&!fs.existsSync(jf)&&L.models[n.slice(0,-3)]){const b=L.models[n.slice(0,-3)];for(const k of ['hit','speed','scale','h','fly','dive','stand','yaw','shots','pitch','throw','missiles','tail'])if(b[k]!=null)J[k]=b[k];}   /* 따로 온 가벼운 판은 본 모델의 값을 씀 */
   const FIT=/^(tw|hr|mb)_/.test(n)&&!/^tw_(log|flame)|_break$/.test(n)?bodyFit(n,doc,J,fs.existsSync(jf),W,await prev(n)):null;if(FIT)console.log('  몸 비율 '+n+': '+FIT);
   const MT=d=>d.getRoot().listMeshes().map(m=>[(m.getExtras().targetNames||[]).join(),Math.max(0,...m.listPrimitives().map(p=>p.listTargets().length))]).filter(x=>x[1]).map(x=>x.join(':')).sort().join('|'),MT0=MT(doc);
@@ -70,7 +71,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
       p.setAttribute('COLOR_0',doc.createAccessor().setType('VEC4').setArray(a).setBuffer(buf));p.setAttribute('TEXCOORD_0',null);p.setMaterial(mt&&mt.getName()==='glow'?glow:base);}));
     await doc.transform(prune(),join({keepNamed:false}));
   }
-  const t0=tri(),lo=/_lo$/.test(n),big=/^mb_yeti/.test(n),lim=lo?10500:/^vh_/.test(n)?15000:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^(tw|hr)_/.test(n)?35000:20500;
+  const t0=tri(),lo=/_(lo|xs)$/.test(n),big=/^mb_(yeti|bking)/.test(n),lim=lo?10500:/^vh_/.test(n)?15000:/^(eb|ob|pr)_/.test(n)?12000:big?24000:/^(tw|hr)_/.test(n)?35000:20500;
   if(t0>lim)W.push('삼각형 '+Math.round(t0)+' > '+lim);
   const had=R.listExtensionsUsed().some(e=>e.extensionName==='EXT_meshopt_compression');
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}));const TX=await tex(doc,n,lo,W);if(TX)console.log('  그림 '+n+': '+TX);
@@ -106,7 +107,7 @@ for(const f of fs.readdirSync(src).filter(f=>f.endsWith('.glb')).sort()){
 }
 /* 휴대폰·그래픽 가속 꺼짐용 가벼운 판(_lo)이 따로 오지 않은 동물·몹은 원본을 줄여 만든다 */
 const LO=5200;
-for(const f of TMP?[]:fs.readdirSync(src).filter(f=>/^(tw|mb)_[a-z0-9_]+\.glb$/.test(f)&&!/_(lo|break)\.glb$/.test(f)&&!fs.existsSync(path.join(src,f.slice(0,-4)+'_lo.glb')))){
+for(const f of TMP?[]:fs.readdirSync(src).filter(f=>/^(tw|mb)_[a-z0-9_]+\.glb$/.test(f)&&!/_(lo|xs|break)\.glb$/.test(f)&&!fs.existsSync(path.join(src,f.slice(0,-4)+'_lo.glb')))){
   const n=f.slice(0,-4),b=L.models[n];if(!b||b.tri<8000)continue;
   const doc=await io.read(path.join(src,f)),R=doc.getRoot();foldFingers(doc);palUV(doc);
   await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR,PropertyType.TEXTURE]}),weld(),simplify({simplifier:MeshoptSimplifier,ratio:LO/b.tri,error:.02,lockBorder:false}),resample());await tex(doc,n,true,[]);await doc.transform(meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizationVolume:'scene',quantizeNormal:10,quantizeTexcoord:14}));
@@ -124,7 +125,7 @@ console.log('모델',Object.keys(L.models).length,'소리',Object.keys(L.sfx).le
 /* 팔·무기가 몸과 옷을 뚫는지 저절로 잼(pierce 폴더를 이 파일 옆에 함께 복사해 둠, gcc·python3·numpy 필요). --no-pierce 로 건너뜀 */
 const PC=path.join(path.dirname(new URL(import.meta.url).pathname),'pierce/check.py');
 const PN=TMP||process.argv.includes('--no-pierce')?[]:fs.readdirSync(src).filter(f=>/^(tw|hr|mb)_.*\.glb$/.test(f)&&!/_(lo|xs|break)\.glb$/.test(f)).map(f=>f.slice(0,-4)).filter(n=>L.models[n]&&L.models[n].c&&L.models[n].c.attack);
-if(PN.length&&fs.existsSync(PC)){const {spawnSync}=await import('child_process');const r=spawnSync('python3',[PC,out+'/3d',...PN],{stdio:'inherit'});if(r.status)console.log('뚫림 재기는 못 함(gcc, python3, numpy 확인)');}
+if(PN.length&&fs.existsSync(PC)){const {spawnSync}=await import('child_process');const r=spawnSync('python3',[PC,out+'/3d',...PN],{stdio:'inherit',timeout:120000});if(r.status)console.log('뚫림 재기는 못 함(gcc, python3, numpy 확인)');}
 else if(PN.length)console.log('뚫림 재기 건너뜀: pierce 폴더가 없음');
 /* 목록과 소개 카드의 그림을 새 모델로 다시 찍음(바뀐 것만). --no-cuts 로 건너뜀. 올리기 전에 node _ops/snowdef/cuts.mjs --check 로 확인 */
 const CU=path.join(out,'../../../_ops/snowdef/cuts.mjs');

@@ -37,7 +37,7 @@ module.exports=async(p,K,shot)=>{
  await act({t:'go'});const hx=m?-5:-1,hz=m?-7:2.6;await p.evaluate(([x,z])=>{const S=__sd.S();for(let i=0;i<560;i++)SD.step(S);SD.take();S.h.x=S.h.tx=x;S.h.z=S.h.tz=z;},[hx,hz]);await run(16,.05);await p.waitForTimeout(500);await still();
  const h0=await at(hx,hz,1.2),h1=await at(8,-10,.1),w4=await box('#fHero'),b4=await box('#fBuy');
  await shot(4,Object.assign({dim:.45,holes:[circ(h0,m?26:44),circ(h1,m?24:36),{el:'#fHero',pad:4},{el:'#fBuy',pad:4}],arrows:[{pts:[h0,[(h0[0]+h1[0])/2+30,(h0[1]+h1[1])/2+30],h1]}],
-  labels:[[W/2,H*(m?.3:.24),m?'바닥을 누르면 주인공이 가요\n공격은 저절로 해요':'바닥을 누르면 주인공이 그리로 가요\n공격은 저절로 해요','c'],...(m?[]:[[w4[0]+w4[2]+80,w4[1]+w4[3]-24,'무기 바꾸기','b']]),m?[W*.36,b4[1]-24,'싸우면서 뽑고 강화하기','b']:[b4[0]+b4[2]+120,b4[1]+b4[3]/2,'싸우면서 뽑고 강화하기','b']]},m?{touch:[h1]}:{keys:[[480,H-34,'1'],[516,H-34,'~'],[552,H-34,'5']]}));
+  labels:[[W/2,H*(m?.3:.24),m?'누르는 곳으로 가요\n공격은 저절로 해요':'바닥을 누르면 그리로 가요\n공격은 저절로 해요','c'],...(m?[]:[[w4[0]+w4[2]+80,w4[1]+w4[3]-24,'무기 바꾸기','b']]),m?[W*.36,b4[1]-24,'싸우면서 뽑고 강화하기','b']:[b4[0]+b4[2]+120,b4[1]+b4[3]/2,'싸우면서 뽑고 강화하기','b']]},m?{touch:[h1]}:{keys:[[480,H-34,'1'],[516,H-34,'~'],[552,H-34,'5']]}));
  // 5) 공격 준비
  await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<1e5){S.M.forEach(q=>q.hp=Math.min(q.hp,3));S.gate=400;SD.step(S);}SD.take();});for(let i=0;i<14;i++){await run(8,.05);await p.waitForTimeout(300);}
  const pa=await p.evaluate(()=>{const O=__sd.S().off,b=O.B.filter(b=>SD.BK[b.k].obj).slice(0,2).map(b=>b.id);__sd.act({t:'pin',g:0,p:[b[0],8,b[1]].filter(x=>x!=null)});__sd.ui.skn=null;__sd.paint();return O.pin[0].map(i=>{const n=typeof i==='number'?O.N[i]:O.B.find(b=>b.id===i),q=SV.proj(n.x,.6,n.z);return [q.x,q.y];});});await run(6,.05);await still();

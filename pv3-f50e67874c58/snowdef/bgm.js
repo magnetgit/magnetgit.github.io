@@ -44,6 +44,8 @@ D("sdscrape",function(k){[0,.5].forEach(function(d){k.noise(k.t+d,"bandpass",500
 D("sdswing",function(k){[0,.62,1.16,1.62,2.02].forEach(function(d,i){k.tone(k.t+d,"sine",k.hz(i%2?71:69),0,.42,.03+.012*i);});});
 D("sdbell",function(k){[[57,1],[64,.6],[69,.45],[76.3,.3]].forEach(function(n){k.tone(k.t,"sine",k.hz(n[0]),0,2.2,.16*n[1],.004);});k.noise(k.t,"highpass",3200,1800,.7,.7,.05,.02);});
 D("sdcreak",function(k){k.tone(k.t,"sawtooth",58,112,1.5,.05,.3);k.noise(k.t,"bandpass",240,640,2,1.6,.1,.3);});
+/* 모르펠라의 하프: 자장가 여섯 음 */
+[76,72,69,67,69,64].forEach(function(n,i){D("sdharp"+i,function(k){k.tone(k.t,"triangle",k.hz(n),0,1.1,.07);k.tone(k.t+.01,"sine",k.hz(n+12),0,.7,.025);});});
 D("sdinhale",function(k){k.noise(k.t,"bandpass",300,1500,1.2,1.1,.12,.7);});
 D("sdslam",function(k){k.tone(k.t,"sine",96,30,.6,.5);k.noise(k.t,"lowpass",1100,130,.8,.6,.34);});
 D("sdopen",function(k){[81,76,72].forEach(function(m,i){k.tone(k.t+i*.09,"triangle",k.hz(m),0,.3,.08);});});
@@ -55,7 +57,7 @@ D("sdwin",function(k){[[62,0],[66,.13],[69,.26],[74,.42],[78,.42],[81,.42]].forE
 D("sdlose",function(k){[69,65,62,57].forEach(function(m,i){k.tone(k.t+i*.22,"triangle",k.hz(m),0,.5,.1);});});
 /* 겹침 제한 */
 var log=[],num={};
-window.SDSND={files:function(list){var n=[];for(var k in list)for(var i=1;i<=list[k];i++)n.push(k+"_"+i);if(n.length&&S.loadSfx)S.loadSfx("../assets/snowdef/sfx/",n);num=list;},
+window.SDSND={files:function(list){var n=[];for(var k in list)for(var i=1;i<=list[k];i++)n.push(k+"_"+i);if(n.length&&S.loadSfx)S.loadSfx((window.SDA||"../assets/snowdef/")+"sfx/",n);num=list;},
   has:function(n){return !!num[n];},
   play:function(n,gap,ix){var now=performance.now();log=log.filter(function(q){return now-q[1]<420;});var same=log.filter(function(q){return q[0]===n;});if(log.length>=14||same.length>=3||same.length&&now-same[same.length-1][1]<(gap||60))return;log.push([n,now]);S.sfx(num[n]?n+"_"+(ix||1+Math.floor(Math.random()*num[n])):n);}};
 })();

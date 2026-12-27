@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"새 게임 눈고개 수비대가 열렸어요! 겨울 동물 타워를 뽑고 합쳐 눈고갯길을 지키고, 5웨이브마다 얼음 성채로 쳐들어가요. 목표는 100웨이브, 그 뒤는 무한 모드예요. 20웨이브짜리 짧은 도전 여섯 가지도 있어요.":"New game: Snowpass Guard! Draw and merge winter animal towers to hold the snowy pass, and strike the Ice Citadel every 5 waves. Reach wave 100, then keep going in endless mode. There are also six short 20-wave challenges.",
 "포켓볼·3구4구·다트·컬링·에어하키·탁구·바람 양궁·다락방 비행기·한방 야구·도깨비 야시장 핀볼·눈썰매 배달: 새 모습을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 모습이 먼저 보였다가 바뀌지 않고, 처음부터 새 모습으로 시작해요.":"Pocket Billiards, 3/4-Ball, Darts, Curling, Air Hockey, Table Tennis, Archery, Attic Plane, Baseball, Pinball and Sleigh Delivery: while the new look loads, Popo shows the percentage and seconds left. The old look no longer appears first; you start with the new one.",
 "요트 다이스·원카드: 기록과 순위를 더 공정하게 남겨요. 요트는 서버가 주사위를 굴리고, 원카드 대전은 함께한 사람들의 결과가 맞아야 기록돼요.":"Yacht Dice · One Card: records and rankings are now fairer. In Yacht the server rolls the dice, and One Card matches are saved only when the players' results agree.",
 "로그인 아이디가 다른 사람에게 보이지 않아요. 별명은 아이디와 다르게 정해 주세요.":"Your login ID is no longer visible to others. Please choose a nickname different from your ID.",
