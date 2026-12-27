@@ -751,6 +751,7 @@ G3I18N.add({
 "남은 탑 {0}개":"Towers left: {0}",
 "막판까지 버텼어요":"Reached the last stand",
 "산장을 가장 많이 때린 몹: {0}":"Hit the lodge hardest: {0}",
+"몹이 오는 길이 바뀌었어요":"The enemies now take a different road","화살표를 보고 타워와 벽 자리를 살펴보세요":"Follow the arrows on the ground and check where your towers and walls stand","길이 바뀌었어요":"The road has changed","이번 웨이브부터 몹이 다른 길로 와요. 바닥의 화살표를 보세요":"From this wave the enemies take a different road. Look at the arrows on the ground",
 "산장이 조금 고쳐졌어요. 타워는 그 자리에 그대로 있어요.":"The lodge was patched up a little. Your towers stay where they are.",
 "하늘빛 고리의 타워를 누르면 합쳐요":"Tap a tower with a blue ring to merge",
 "뽑은 타워를 아직 세우지 않았어요. 다음 웨이브에 세울 수도 있어요.":"You still hold a drawn tower. You can place it next wave too.",

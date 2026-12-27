@@ -2030,11 +2030,12 @@ function bars(){
 /* ───────── 카메라 ───────── */
 var C={x:0,z:-4,d:56,tx:0,tz:-4,td:56,min:20,max:80,pitch:PIT,tp:PIT};
 function fitLimits(){var a=W/H;C.max=(a<.7?140:a<1.1?100:84)*(LS>2?1.25:LS?1.12:1);C.min=a<.7?26:18;if(mode==="look")view("look");else C.td=clamp(C.td,C.min,C.max);}   /* 상점의 가까운 화면은 창 크기가 바뀌어도 그대로 */
+function wide(d){var a=W/H;return a<1.1?Math.min(C.max,Math.max(d,WIDE/a)):d;}var WIDE=54;   /* 세로로 긴 화면: 양쪽 끝 길과 거기 놓은 방벽까지 한 번에 보이는 거리 */
 function view(k){                                  /* 정해 둔 보기 */
   var a=W/H,p=a<.7;
   if(k==="menu"){C.tx=p?0:-7;C.tz=2;C.td=p?66:46;}
-  else if(k==="def"){C.tx=0;C.tz=p?-9:-9.5;C.td=p?100:66;}
-  else if(k==="place"){C.tx=0;C.tz=p?(H<740?-1.5:-6.5):-4.6;C.td=p?110:70;}
+  else if(k==="def"){C.tx=0;C.tz=p?-9:-9.5;C.td=wide(p?100:66);}
+  else if(k==="place"){C.tx=0;C.tz=p?(H<740?-1.5:-6.5):-4.6;C.td=wide(p?110:70);}
   else if(k==="plan"){C.td=p?126:a<1.1?92:H<481?80:70;C.tx=p||a<1.1?0:176*2*C.td*Math.tan(cam.fov*D2R/2)/H;C.tz=p?7:a<1.1?4:-2.4;}   /* 옆 판(너비 352)이 가리는 만큼 지도를 왼쪽으로 */
   else if(k==="off"){C.tx=0;C.tz=p?1:2.6;C.td=p?104:67;}
   else if(k==="gate"){C.tx=0;C.tz=2;C.td=p?70:46;}
