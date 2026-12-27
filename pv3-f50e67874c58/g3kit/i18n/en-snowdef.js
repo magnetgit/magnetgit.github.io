@@ -1433,5 +1433,10 @@ G3I18N.add({
  "연줄이 ":"Kite strings left: ",
  "개 남았어요. 얼레꾼을 쓰러뜨려요":". Defeat the reelers",
  "뚫릴 수 있는 길":"Road it may open",
- "마왕의 장군":"The demon king's general"
+ "마왕의 장군":"The demon king's general",
+ "공격하러 갈 때 우리 편을 치유해요":"In attacks, heals your side",
+ "공격하러 갈 때 상대 탑 여럿을 잠깐 멈춰 더 아프게 해요":"In attacks, stops several towers so they take more damage",
+ "공격하러 갈 때 상대 탑 하나를 잠깐 멈춰 더 아프게 해요":"In attacks, stops one tower so it takes more damage",
+ "공격하러 갈 때 상대 탑의 공격을 느리게 해요":"In attacks, slows enemy tower fire",
+ "공격하러 갈 때는 <b>수달 계열</b>이 상대 탑을 잠깐 멈추고 <b>너구리 계열</b>이 느리게 해요. 담요를 든 <b>알파카</b>와 낙타, 땅늘보, 봉황, 지휘자 두루미는 우리 편을 치유해요. 한둘만 섞는 편이 가장 좋아요.":"In attacks, the <b>otter family</b> stops enemy towers for a moment and the <b>raccoon family</b> slows them. The blanket <b>alpaca</b>, camel, ground sloth, phoenix and conductor crane heal your side. Mixing in just one or two works best."
 });
