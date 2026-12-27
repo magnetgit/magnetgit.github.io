@@ -1291,7 +1291,7 @@ function mobStep(S){
       if(m.k==="ram"&&!m.chg&&RT[m.r].L-m.s<14){m.chg=1;E({e:"charge",id:m.id});}
       var v=spd(m),bw=m.bw>0;if(bw){v*=1.15;m.bw-=v*DT;m.s=Math.max(0,m.s-v*DT);if(m.s<=0)m.bw=0;}else m.s+=v*DT;if(mbase(m.k)==="gnome")m.g=Math.min(2.2,(m.g||1)+v*DT*.022);
       p=pos(m.r,m.s);var ed=Math.min(1,(RT[m.r].L-m.s)/4),o=m.o*(1+(1-ed)*.9);m.x=p.x-p.dz*o;m.z=p.z+p.dx*o;m.f=Math.atan2(p.dx,p.dz)+(bw?Math.PI:0);if(m.jx||m.jz){var jl=Math.hypot(m.jx,m.jz),jk=Math.max(0,1-3*DT/(jl||1));m.jx*=jk;m.jz*=jk;if(jl<.1)m.jx=m.jz=0;m.x+=m.jx;m.z+=m.jz;}
-      if(RT[m.r].L-m.s<1.3){if(S.gate>0){m.ph="gate";m.cd=.2;}else{m.ph="in";m.it=0;}}
+      if(RT[m.r].L-m.s<1.3){came(S,m);if(S.gate>0){m.ph="gate";m.cd=.2;}else{m.ph="in";m.it=0;}}
     }else if(m.ph==="in"){                         /* 부서진 문을 지나 기지로 */
       var tx=m.o*1.2,tz=BASE.z-2.9,dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz),v2=spd(m)*DT;
       if(d<.3){m.ph="base";m.cd=.2;m.f=0;}else{m.x+=dx/d*Math.min(v2,d);m.z+=dz/d*Math.min(v2,d);m.f=Math.atan2(dx,dz);}
@@ -1515,7 +1515,7 @@ function defStep(S){
 }
 function defWin(S){
   var bonus=435+91*S.w,cr;S.T.slice().forEach(function(t){if(t.mg)mergeEnd(S,t);});S.T.forEach(function(t){if(t.k==="alp"&&(cr=sOf(S,t).crate)){cr=gain(S,cr*2);tr("ab",{x:t.x,z:t.z,n:cr});}});bonus=gain(S,bonus);shard(S,SHD.def+11+2*S.w);if(S.gate>=GATEHP)S.st.cl=(S.st.cl||0)+1;E({e:"defwin",earn:S.earn,bonus:bonus});
-  S.last={earn:S.earn,bonus:bonus,gate:S.gate,base:S.base,sh:S.esh};S.base=Math.min(BASEHP,S.base+BASEHP*.12);
+  waveLog(S);S.last={earn:S.earn,bonus:bonus,gate:S.gate,base:S.base,sh:S.esh};S.base=Math.min(BASEHP,S.base+BASEHP*.12);
   S.P=[];S.Z=[];S.RB=[];S.MN=[];S.T=S.T.filter(function(t){var q;if(t.go){delete t.go;q=seat(t.k,SPOT[t.sp]);t.x=q.x;t.z=q.z;}t.mc=0;return !t.gone;});S.M=[];
   if(offAt(S.w)){toPlan(S);return;}
   S.K=S.T;S.st.best=S.w;S.w++;prepWave(S);
@@ -1632,7 +1632,12 @@ function offWin(S){
   if(S.w===FIN){S.fin=1;E({e:"fin"});}   /* 완주. 화면이 여기서 마칠지 무한 모드로 갈지 물음 */
   S.base=Math.min(BASEHP,S.base+BASEHP*.4);S.w++;prepWave(S);
 }
-function over(S,why){S.ph="over";S.why=why;S.P=[];E({e:"over",why:why});}
+/* 판 기록: 웨이브마다 성문까지 온 몹을 길과 종류로 세어 짧은 글 한 줄로. 아무도 못 온 웨이브는 적지 않음. 싸움에는 영향이 없음 */
+function came(S,m){var a=S.av||(S.av={r:{},k:{}});a.r[m.r]=(a.r[m.r]||0)+1;a.k[m.k]=(a.k[m.k]||0)+1;}
+function waveLog(S){var a=S.av;delete S.av;if(!a)return;function f(o){return Object.keys(o).map(function(k){return k+":"+o[k];}).join(",");}
+  (S.wl=S.wl||[]).push([S.w,Math.round(100*S.gate/GATEHP),Math.round(100*S.base/BASEHP),f(a.r),f(a.k)].join("|"));if(S.wl.length>120)S.wl.shift();}
+function report(S){return {v:1,n:NR,w:cleared(S),y:S.why,s:Math.min(999999,Math.round(S.play||0)),l:(S.wl||[]).slice(),t:(S.K||S.T).slice(0,60).map(function(t){var p=SPOT[t.sp]||t;return (t.v?t.k+"_"+t.v:t.k)+"@"+Math.round(p.x)+","+Math.round(p.z);})};}
+function over(S,why){if(why==="def")waveLog(S);S.ph="over";S.why=why;S.P=[];E({e:"over",why:why});}
 function step(S){if(S.ph==="def"){S.play+=DT;defStep(S);}else if(S.ph==="off"){S.play+=DT;offStep(S);}}
 /* 점수: 모두 이긴 웨이브가 먼저, 같으면 디펜스까지 버틴 것, 그다음 잡은 몹 */
 function cleared(S){return S.w-1;}
@@ -1820,7 +1825,7 @@ function genBoss(S,m,K,L){
 }
 /* 다시 떠오름: 새 얼레꾼 둘과 함께 */
 function rise(S,m){m.up=(m.up||0)+1;m.wt=0;m.hi=2;m.bc=5;var rl=S.gn.rl;for(var i=0;i<2;i++){spawn(S,{k:"reel",r:rl[(m.up+i)%rl.length]});var q=S.M[S.M.length-1],p;q.hp=q.mh=Math.round(hpOf(S.w)*(chOf(S).hp||1)*GNP.weas.line);q.s=RT[q.r].L*.3;p=pos(q.r,q.s);q.x=p.x;q.z=p.z;}E({e:"krise",id:m.id});}
-var SD={KWON:KWON,KWP:KWP,GN:GN,GNP:GNP,GNON:GNON,GL:GL,GLON:GLON,campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR,ICEL,"reel"),ICE:ICE,ICEL:ICEL,IC:IC,BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
+var SD={report:report,KWON:KWON,KWP:KWP,GN:GN,GNP:GNP,GNON:GNON,GL:GL,GLON:GLON,campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR,ICEL,"reel"),ICE:ICE,ICEL:ICEL,IC:IC,BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
   newRun:newRun,act:act,step:step,stat:stat,waveOf:waveOf,campOf:campOf,uncovered:uncovered,linked:linked,pathDone:pathDone,pos:pos,cover:cover,cleared:cleared,pack:pack,unpack:unpack,
   take:function(){var e=ev;ev=[];return e;}};
 if(typeof module!=="undefined"&&module.exports)module.exports=SD;else root.SD=SD;
