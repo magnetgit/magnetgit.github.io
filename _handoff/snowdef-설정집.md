@@ -358,11 +358,19 @@
 - 지옥의 몹은 겨울 몹이 변한 것이 아니라 땅불에서 처음 올라온 이들이에요. 그래서 모습도 이름도 새로 지어요. 이름은 숯, 재, 용암, 연기에서 가져와요.
 - 칼드란, 레나시아, 스카라곤이 이야기의 실마리를 쥐고 있어요. 자세한 설계는 `mobs2/`의 인페르노 설계표를 따라요.
 
+| 웨이브 | 이름 (제안) | 영어 | 한 줄 |
+|---|---|---|---|
+| 120 | **칼리베아** | Chalybea | 몹을 두드려 갑옷을 입히는 네 팔의 대장장이 |
+| 140 | **케르바스** | Kervas | 세 길을 한꺼번에 보는 머리 셋 사냥개 |
+| 160 | **불타는 녹타리스** | Noctaris Ablaze | 얼음 손과 불 손을 번갈아 쓰는 돌아온 마왕 |
+
+지옥의 몹은 종류 이름만 써요: 구멍탄 꼬마, 재벼룩, 화로 게, 그을음 박쥐, 용암 달팽이, 굴뚝 할멈, 가마솥 거인, 풀무꾼. 역할과 모습은 `mobs2/`의 인페르노 설계표와 그림설명이 먼저예요.
+
 ## 이미 쓴 이름
 
 새 이름을 짓기 전에 여기서 찾아보세요.
 
-라이엔(Ryen), 우르센(Ursen), 루넬(Lunel), 카르민(Carmin), 이르비스(Irbis), 토르벤(Torben), 아르벨(Arbel), 릭스(Rix), 캘버(Calver), 세르빈(Cervin), 템펠(Tempel), 가르딘(Gardin), 루트라(Lutra), 코르디아(Cordia), 아이젤(Izel), 듀엘(Duel), 로타크(Rotak), 카스탄(Castan), 아발란(Avalan), 베스퍼(Vesper), 마그렌(Magren), 베이론(Vayron), 바소(Basso), 비브라(Vibra), 파비스(Pavis), 볼란(Volan), 레티아(Retia), 토르크(Torq), 클라리온(Clarion), 헤이븐(Haven), 티렌(Tiren), 티바르(Tivar), 티그로스(Tigros), 티그란(Tigran), 라제크(Razek), 페르곤(Fergon), 아퀼론(Aquilon), 벨로(Velo), 벨로카(Veloka), 벨로체(Veloce), 벨로스(Velos), 드란(Dran), 칼란(Kalan), 칼디온(Kaldion), 칼드란(Kaldran), 알케스(Alkes), 에베른(Ebern), 에베르크(Eberk), 플루비안(Pluvian), 살보른(Salvorn), 그란돌(Grandol), 히스탄(Histan), 히스트란(Hystran), 아르마딘(Armadin), 무스카르(Muskar), 케라톤(Keraton), 테미온(Themion), 오르칸(Orkan), 린시아(Lyncia), 포르투스(Portus), 투르빈(Turbin), 탈라사르(Thalassar), 보레온(Boreon), 아스트렐(Astrel), 라테른(Latern), 라테리온(Laterion), 안세르(Anser), 에오니스(Eonis), 이리디안(Iridian), 레나시아(Renasia), 사하르(Sahar), 벨룬(Bellun), 벨칸토(Belcanto), 도르멘(Dormen), 테르만(Therman), 미다르(Midar), 솔베른(Solvern), 세룰리온(Cerulion), 스밀가르(Smilgar), 서리꼬마(Frost Imp), 눈토끼(Snow Hare), 눈보라 부엉이(Blizzard Owl), 얼음 골렘(Ice Golem), 뿔 산양(Horned Ram), 눈꽃 정령(Snowflake Spirit), 큰발 난쟁이(Bigfoot Gnome), 설인 대장(Yeti Boss), 방패 서리꼬마(Shield Imp), 썰매 눈토끼(Sled Hare), 등불 난쟁이(Lantern Gnome), 쌍둥이 정령(Twin Spirit), 브론토르(Brontor), 스트리고르(Strigor), 글라드론(Gladron), 보르그림(Borgrim), 눈밑 두더지(Snow Mole), 사다리 들쥐 짝(Ladder Voles), 서리 코알라(Frost Koala), 우산 버섯(Parasol Cap), 눈방울(Clumper), 태엽 도둑 까치(Spring Thief), 얼레꾼(Reelhand), 에어론(Aeron), 모르펠라(Morphella), 벤타리스(Ventaris), 스카라곤(Scaragon), 녹타리스(King Noctaris). 새끼 기러기: 알파, 브라보, 찰리, 델타, 에코.
+라이엔(Ryen), 우르센(Ursen), 루넬(Lunel), 카르민(Carmin), 이르비스(Irbis), 토르벤(Torben), 아르벨(Arbel), 릭스(Rix), 캘버(Calver), 세르빈(Cervin), 템펠(Tempel), 가르딘(Gardin), 루트라(Lutra), 코르디아(Cordia), 아이젤(Izel), 듀엘(Duel), 로타크(Rotak), 카스탄(Castan), 아발란(Avalan), 베스퍼(Vesper), 마그렌(Magren), 베이론(Vayron), 바소(Basso), 비브라(Vibra), 파비스(Pavis), 볼란(Volan), 레티아(Retia), 토르크(Torq), 클라리온(Clarion), 헤이븐(Haven), 티렌(Tiren), 티바르(Tivar), 티그로스(Tigros), 티그란(Tigran), 라제크(Razek), 페르곤(Fergon), 아퀼론(Aquilon), 벨로(Velo), 벨로카(Veloka), 벨로체(Veloce), 벨로스(Velos), 드란(Dran), 칼란(Kalan), 칼디온(Kaldion), 칼드란(Kaldran), 알케스(Alkes), 에베른(Ebern), 에베르크(Eberk), 플루비안(Pluvian), 살보른(Salvorn), 그란돌(Grandol), 히스탄(Histan), 히스트란(Hystran), 아르마딘(Armadin), 무스카르(Muskar), 케라톤(Keraton), 테미온(Themion), 오르칸(Orkan), 린시아(Lyncia), 포르투스(Portus), 투르빈(Turbin), 탈라사르(Thalassar), 보레온(Boreon), 아스트렐(Astrel), 라테른(Latern), 라테리온(Laterion), 안세르(Anser), 에오니스(Eonis), 이리디안(Iridian), 레나시아(Renasia), 사하르(Sahar), 벨룬(Bellun), 벨칸토(Belcanto), 도르멘(Dormen), 테르만(Therman), 미다르(Midar), 솔베른(Solvern), 세룰리온(Cerulion), 스밀가르(Smilgar), 서리꼬마(Frost Imp), 눈토끼(Snow Hare), 눈보라 부엉이(Blizzard Owl), 얼음 골렘(Ice Golem), 뿔 산양(Horned Ram), 눈꽃 정령(Snowflake Spirit), 큰발 난쟁이(Bigfoot Gnome), 설인 대장(Yeti Boss), 방패 서리꼬마(Shield Imp), 썰매 눈토끼(Sled Hare), 등불 난쟁이(Lantern Gnome), 쌍둥이 정령(Twin Spirit), 브론토르(Brontor), 스트리고르(Strigor), 글라드론(Gladron), 보르그림(Borgrim), 눈밑 두더지(Snow Mole), 사다리 들쥐 짝(Ladder Voles), 서리 코알라(Frost Koala), 우산 버섯(Parasol Cap), 눈방울(Clumper), 태엽 도둑 까치(Spring Thief), 얼레꾼(Reelhand), 에어론(Aeron), 모르펠라(Morphella), 벤타리스(Ventaris), 스카라곤(Scaragon), 녹타리스(King Noctaris), 칼리베아(Chalybea), 케르바스(Kervas). 지옥의 몹: 구멍탄 꼬마, 재벼룩, 화로 게, 그을음 박쥐, 용암 달팽이, 굴뚝 할멈, 가마솥 거인, 풀무꾼. 새끼 기러기: 알파, 브라보, 찰리, 델타, 에코.
 
 **아껴 둔 이름** (아직 안 쓴 후보): 노바렐, 카엘론, 세라벨, 드라켄, 오르벨, 이졸린, 그라드, 펠리온, 히베리온.
 
@@ -400,6 +408,7 @@
 - 2026-12-27 1판: 세계관, 유닛 79줄(주인공 6, 기본 8, 변종 16, 새 유닛 49), 몹 8, 변종 몹 4, 새 얼음 몹 7(설계 중), 보스 4, 장군 3, 마왕.
 - 2026-12-27 2판: 사용자가 이름이 너무 구수하다고 해서 주인공, 타워, 보스, 장군의 이름을 모두 외국식 고유 이름으로 바꾸고 대사 말투를 맞췄어요. 칭호는 쓰지 않아요.
 - 2026-12-27 3판: 마왕을 녹타리스로 정하고, 주인공의 새 이름은 이 게임에서만 쓰기로 했어요. 세룰리온의 색을 적고 이름표 파일을 만들었어요. 1판의 마왕 이름은 그믐이었어요.
+- 2026-12-27 덧붙임: 인페르노 보스와 몹의 이름을 넣었어요(제안). 대장장이의 첫 이름 이그나라는 월드 오브 워크래프트에 같은 이름의 인물이 있어 칼리베아로 바꿨어요. 이름의 실마리는 옛이야기 속 쇠를 잘 다룬 칼리베스 사람들이에요.
 - 이름 찾아보기: 주인공, 신화, 히든, 전설, 보스와 장군, 마왕의 이름 마흔 개쯤을 웹에서 찾아봤어요. 로웬은 로스트아크의 대륙 이름이라 라이엔으로, 폴라리아는 같은 이름의 게임이 있어 아스트렐로 바꿨어요. 나머지는 같은 이름의 유명한 게임 인물이 눈에 띄지 않았어요. 티그란은 실제로 쓰이는 아르메니아 이름이에요. 고급 변종과 중간 단계의 이름은 찾아보지 않았어요. 상표는 검색 서비스가 응답하지 않아 찾아보지 못했어요.
 
 ### 1판 이름과 2판 이름
