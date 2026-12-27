@@ -56,7 +56,7 @@ var UN={
  hyun:U("현무 소용돌이",5,"pull",10,"ott","a",230,{mn:12,ty:"hook",r:10,iv:14,pl:1,ao:3.4,reel:3,gt:5,sl:.5,sd:3,air:1,gnd:1},1),
  toad:U("금두꺼비 큰 종",5,"sup",10,"racc","",40,{mn:10,ty:"pulse",r:12,iv:20,sl:.4,sd:3,air:1,gnd:1,as:.8,brave:1},1),
  samj:U("삼족오 해 나르는 새",6,"air",12,"beav","b",900,{mn:90,ty:"shell",r:14,iv:20,ao:3.2,min:0,chip:12,brn:4,brm:.2,air:1,gnd:1}),
- mdrg:U("메카 드래곤",6,"air",12,"deer","",600,{mn:50,ty:"shell",r:9,ao:1,iv:14,melt:12,air:1,gnd:1,brn:3,brm:.3}),
+ mdrg:U("세룰리온",6,"air",12,"deer","",600,{mn:50,ty:"shell",r:9,ao:1,iv:14,melt:12,air:1,gnd:1,brn:3,brm:.3}),
  smil:U("검치호랑이 산군",6,"near",12,"wal","b",360,{mn:6,ty:"slash",r:7,iv:6,wide:.5,psm:1.5,chip:4,push:0,gnd:1}),
  narw:U("일각고래 별바다",6,"pull",12,"ott","b",330,{mn:7,ty:"hook",r:9,iv:8,pl:1,ao:2.8,reel:2,gt:5,gst:1,air:1,gnd:1})
 };
@@ -156,12 +156,12 @@ var SKL={
  hyun:{n:"큰 물결",f:"tide",t:40,w:2,d:.6,j:"큰 물결로 길 위의 모든 몹을 뒤로 밀어내요. 보스는 조금만 밀려요"},
  toad:{n:"복 주머니",f:"gold",t:40,w:3.25,d:0,j:"10초 동안 쓰러뜨린 몹이 금화를 두 배로 줘요"}
 };
-/* 메카 용 기사(준비): 두 발로 선 새 모델이 들어오면 KN 을 1 로. 그때까지 게임은 지금 메카 드래곤 그대로이고, 시험은 SDKN=1(node) 이나 window.SDKN 으로 켬 */
-var KN=0;
-if(KN||(typeof window!=="undefined"?window.SDKN:typeof process!=="undefined"&&process.env.SDKN)){
+/* 용 기사 세룰리온: 두 발로 선 새 몸(knt_v1). 전탄 발사와 가슴 레이저 */
+var KN=1;
+if(KN){
   (function(z){z.d=+(z.d*.45).toFixed(1);z.iv=7;z.r=10;z.ao=1;z.brn=2;z.brm=.2;delete z.melt;})(UN.mdrg.s);
-  STY.mdrg={f:"volley",q:3,j:"등과 어깨의 발사대를 모두 열어 미사일 열 발을 한꺼번에 쏴요. 저마다 다른 몹을 쫓아가요"};
-  SKL.mdrg={n:"용심포",f:"lance",t:40,w:1.2,d:3,j:"가슴의 포를 열어 가장 붐비는 쪽으로 일직선을 끝까지 꿰뚫어요"};
+  STY.mdrg={f:"volley",q:3,j:"날개와 팔, 다리의 덮개를 모두 열고 미사일을 한꺼번에 쏟아 내요. 저마다 다른 몹을 쫓아가요"};
+  SKL.mdrg={n:"용심포",f:"lance",t:40,w:1.65,d:3,j:"가슴의 포를 열어 가장 붐비는 쪽으로 일직선을 끝까지 꿰뚫어요"};
 }
 var o={KN:KN,SKL:SKL,GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,STY:STY,FEE:FEE,feeRx:feeRx,many:many};
 if(typeof module!=="undefined"&&module.exports)module.exports=o;else root.SDU=o;

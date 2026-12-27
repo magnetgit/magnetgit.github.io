@@ -1320,7 +1320,7 @@ G3I18N.add({
  "눈 소용돌이를 일으켜 지도 절반의 몹을 한 점으로 빨아들여요":"A snow whirlpool pulls half the map's foes to one point",
  "20초마다 배 속의 종을 울려요. 8초 동안 우리 편의 모든 공격이 한 번 더 나가요":"Rings the bell in its belly every 20 seconds. For 8 seconds every attack repeats once",
  "작은 해가 길 위를 천천히 떠가며 몹과 얼음 갑옷을 녹여요":"A small sun drifts slowly along the road, melting foes and their ice armour",
- "등과 어깨의 발사대를 모두 열어 미사일 열 발을 한꺼번에 쏴요. 저마다 다른 몹을 쫓아가요":"Opens every launcher and fires ten missiles at once, each chasing a different mob",
+ "날개와 팔, 다리의 덮개를 모두 열고 미사일을 한꺼번에 쏟아 내요. 저마다 다른 몹을 쫓아가요":"Opens the hatches on wings, arms and legs and fires every missile at once, each chasing a different mob",
  "용심포":"Dragon Heart Cannon",
  "가슴의 포를 열어 가장 붐비는 쪽으로 일직선을 끝까지 꿰뚫어요":"Opens the chest cannon and burns a straight line toward the busiest side",
  "길에 내려앉아 뜨거운 빛기둥을 길을 따라 천천히 밀고 가요":"Lands on the road and pushes a hot beam slowly along it",

@@ -226,7 +226,7 @@ function standee(n,h){
 }
 
 /* 멀리서도 알아보게 캐릭터만 규칙 크기보다 크게 그림 */
-var BIG=1.5;function bigOf(n){return /^vh_/.test(n)?1.25:BIG*(/^mb_(imp|hare)/.test(n)?1.25:/^tw_orga/.test(n)?.7:/^tw_phnx/.test(n)?.76:/^tw_samj/.test(n)?.72:/^tw_haet/.test(n)?.87:/^tw_porb/.test(n)?.62:/^tw_mdrg/.test(n)?.8:/^tw_toad/.test(n)?.88:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
+var BIG=1.5;function bigOf(n){return /^vh_/.test(n)?1.25:BIG*(/^mb_(imp|hare)/.test(n)?1.25:/^tw_orga/.test(n)?.7:/^tw_phnx/.test(n)?.76:/^tw_samj/.test(n)?.72:/^tw_haet/.test(n)?.87:/^tw_porb/.test(n)?.62:/^tw_mdrg/.test(n)?1:/^tw_toad/.test(n)?.88:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
 /* ───────── 움직이는 것 하나 ─────────
    3D 모델이면 동작을 섞어 틀고, 오린 그림이면 기울이고 튕겨 흉내만 냄 */
 var HGT={tw_peng:1.75,tw_squ:1.7,tw_beav:1.75,tw_deer:2.2,tw_racc:1.75,tw_wal:1.95,tw_ott:1.85,tw_alp:2.1,eb_spire:4.2,eb_cata:3.4,eb_beacon:3.9,eb_bolt:4.1,eb_nest:3.2,eb_bell:3.6,eb_store:2.4,eb_cage:2.7,eb_altar:3,eb_keg:2.7,eb_wall:3.6,eb_citadel:9,mb_imp:1,mb_hare:.6,mb_golem:2.4,mb_owl:1.4,mb_spirit:1.6,mb_ram:1.3,mb_gnome:1.6,mb_yeti:3.3,vh_balloon:4.25};
@@ -942,11 +942,12 @@ function airy(q){var u=SD.UN[q.v];return !!u&&(u.c==="air"||u.c==="asup");}
 /* 용의 비늘 틈: 숨을 들이쉬며 천천히 밝아지고 내뿜으며 식음. 하늘을 도는 고유 기술 때는 잔잔히 켜 둠 */
 var DGK=[[0,0],[.3,0],[.75,.9],[1.15,2.6],[1.4,2.1],[2.9,1.6],[3.4,.5],[3.9,0]];
 /* 오르간의 종이 등: 늘 느리게 숨 쉬다가 건반을 누르면 천천히 밝아졌다 가라앉음 */
-/* 메카 드래곤: 가슴의 빛. 동작의 때(초)마다 정한 밝기를 천천히 따라감 */
-var MEK=[[0,.15],[2.3,.15],[3.3,1],[4.3,2],[6.6,2],[8.2,.5],[9.4,.15]];
-function mecGlow(a,dt){if(a.meB!==a.b){a.meB=a.b;a.meM=null;a.b.traverse(function(o){if(!o.isMesh||Array.isArray(o.material)||!o.material.emissiveMap)return;var m=o.material,c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;o.material=c;a.meM=c;});a.meG=.15;}
-  if(!a.meM)return;var c=a.cur,g=.15,i,t;if(c&&a.one>0&&c.getClip().name==="attack"){t=c.time;for(i=1;i<MEK.length&&MEK[i][0]<t;i++);if(i<MEK.length)g=MEK[i-1][1]+(MEK[i][1]-MEK[i-1][1])*(t-MEK[i-1][0])/(MEK[i][0]-MEK[i-1][0]);}
-  a.meG+=(g-a.meG)*Math.min(1,dt*4);a.meM.emissiveIntensity=a.meG;}
+
+/* 용 기사 가슴 원(재질 core): 레이저 때 1초 넘게 천천히 밝아졌다가 천천히 식음. 깜빡이지 않음 */
+var MEK=[[0,1],[.4,1.1],[1.75,3.2],[3.7,3.2],[5.1,1]];
+function mecGlow(a,dt){if(a.meB!==a.b){a.meB=a.b;a.meM=null;a.b.traverse(function(o){if(!o.isMesh||Array.isArray(o.material)||o.material.name!=="core")return;var m=o.material,c=a.meM||m.clone();if(!a.meM){c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.userData={b0:m.emissiveIntensity};a.meM=c;}o.material=c;});a.meG=1;}
+  if(!a.meM)return;var c=a.cur,g=1,i,t;if(c&&a.one>0&&c.getClip().name==="cast"){t=c.time;for(i=1;i<MEK.length&&MEK[i][0]<t;i++);if(i<MEK.length)g=MEK[i-1][1]+(MEK[i][1]-MEK[i-1][1])*(t-MEK[i-1][0])/(MEK[i][0]-MEK[i-1][0]);}
+  a.meG+=(g-a.meG)*Math.min(1,dt*4);a.meM.emissiveIntensity=a.meM.userData.b0*a.meG;}
 function orgLamp(a,dt){var og=glowOf(a);if(og){a.orT=(a.orT==null?9:a.orT)+dt;var ot=a.orT,ov=ot<.6?ot/.6:ot<3?1-(ot-.6)/2.4:0;og.emissiveIntensity=og.userData.b0*(.85+.15*Math.sin(TIME*1.1)+.7*ov*ov*(3-2*ov));}}
 /* 쇠먹보: 동작을 섞은 뒤 등 판(pl4~6)과 배의 불을 먹은 수만큼 키움. 새로 먹은 것은 동작에서 등이 덜컥 자라는 때(3.98초)에 붙음 */
 function meal(a,dt){if(a.mlB!==a.b){a.mlB=a.b;a.ml=["pl4","pl5","pl6","fire"].map(function(n){return a.b.getObjectByName(n);});}
@@ -1678,7 +1679,7 @@ function events(ev){
       case "shot":if(e.k==="aa")aaShot(a);if((e.k==="skynet"||e.k==="flak")&&a&&a.mx){aaOf(a);a.fT=TIME;if(e.to)a.lt=e.to;if(!a.rl||!(a.one>0)){a.rl=1;a.once("attack",null,2);}}if(shots.length<90)shots.push({id:e.id,to:e.to,k:e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w),fl:Math.max(.05,e.fl),arc:e.arc,hi:e.hi,h2:e.h2,foe:/^e_/.test(e.k)});if(e.k==="pengb")twin(e);if(e.k==="beavb")salvo(a);if(e.k==="penga"&&a){var ps=shots[shots.length-1],pd=Math.hypot(e.x-a.o.position.x,e.z-a.o.position.z)||1,pr=Math.max(pd,SD.stat(S,"peng","a").R);b=who(e.to);if(ps&&b&&!b.b0){ps.y=mid(b);ps.x=a.o.position.x+(e.x-a.o.position.x)/pd*pr;ps.z=a.o.position.z+(e.z-a.o.position.z)/pd*pr;ps.to=null;ps.tg=e.to;ps.fh=pd/pr;ps.fl*=pr/pd;}}break;   /* 저격은 몹을 꿰뚫고 사거리 끝까지 */
       case "sty":if(ST_)ST_.sty(e);break;
       case "egg":if(a&&a.m&&a.m.clips.egg){a.lp=null;a.eg=.001;a.egu=0;a.one=0;a.once("egg",null,5);a.one=EGG+.3;if(ST_)ST_.sty({y:"egg",id:e.id,x:e.x,z:e.z});}break;
-      case "skl":if(a){if(e.v==="phnx"&&ST_)ST_.sty({y:"hug",id:e.id,w:e.w});if(e.v==="toad"&&ST_)ST_.sty({y:"toll",id:e.id});a.skT=1;a.one=0;if(a.m&&a.m.clips.cast)a.once("cast",e.w,3);else a.once(a.m&&a.m.clips.roar?"roar":"cheer",null,3);ring(a.o.position.x,a.o.position.z,2.6,.5,.9,"#ffc65a",.7);}break;
+      case "skl":if(a){if(e.v==="phnx"&&ST_)ST_.sty({y:"hug",id:e.id,w:e.w});if(e.v==="mdrg"&&ST_)ST_.sty({y:"gath",id:e.id,w:e.w,a:e.a});if(e.v==="toad"&&ST_)ST_.sty({y:"toll",id:e.id});a.skT=1;a.one=0;if(a.m&&a.m.clips.cast)a.once("cast",e.w,3);else a.once(a.m&&a.m.clips.roar?"roar":"cheer",null,3);ring(a.o.position.x,a.o.position.z,2.6,.5,.9,"#ffc65a",.7);}break;
       case "echo":if(a){a.sq=1;puff(a.o.position.x,a.h*.7,a.o.position.z,0,.6,0,.7,.7,.4,"#ffd27a",.5);}break;
       case "leap":if(ST_&&a&&!(e.y==="fling"&&a.n==="tw_falc"))ST_.leap(e,a);break;
       case "hop":if(shots.length<90)shots.push({id:"",to:e.to,k:e.k==="wal"?"walb":e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w||0),fl:Math.max(.08,e.fl),arc:e.arc,hop:{x:e.x0,z:e.z0,f:e.from,by:e.by,sk:e.sk}});break;
