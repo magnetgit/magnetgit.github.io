@@ -1,6 +1,6 @@
 /* 눈고개 수비대. 첫 화면·상점·창은 공통 kit.css, 게임 안(#play)은 이 게임만의 화면.
    색: 우리 쪽 등불 호박색 --am, 상대 얼음빛 --ic, 밤하늘 남색 판. 모서리는 얼음을 쪼갠 듯 비스듬히. 번쩍임 없음 */
-@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1227-sd139) format("woff2");font-display:swap}
+@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1227-sd140) format("woff2");font-display:swap}
 :root{--acc:#ffb24a}
 #play{--am:#ffb24a;--am2:#ffd998;--ic:#8ff6ff;--dk:#0d1430;--p1:#1b2550;--p2:#0f1634;--ln:#4a5a98;--tx:#f3f6ff;--dm:#aab6de;--r0:#ffb24a;--r1:#7fe3d0;--r2:#c8a0ff;--t:"SDT",var(--f);
   position:fixed;inset:0;pointer-events:none;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -429,3 +429,5 @@ html[lang=en] .tc small{font-size:9.5px;letter-spacing:-.35px}
 /* 로비·대기실: 스크롤 막대는 숨기고(밀기는 그대로), 아래에 더 있으면 아래쪽을 옅게 덮고 화살표를 보여 줌(game.js 의 more) */
 #home,#home .panel,#room .panel{scrollbar-width:none}#home::-webkit-scrollbar,#home .panel::-webkit-scrollbar,#room .panel::-webkit-scrollbar{display:none}
 .panel>.moreB{position:sticky;bottom:-16px;z-index:3;flex:none;height:58px;margin:-68px -18px -16px;display:grid;place-items:end center;padding-bottom:9px;color:#dfe6ff;background:linear-gradient(#141b2600,#141b26e6 70%);pointer-events:none;opacity:0;transition:opacity .25s}.panel>.moreB.on{opacity:1}.moreB svg{width:22px;height:12px}
+/* 대장간: 무기를 살 눈꽃이 모자랄 때 얼마가 모자란지 */
+.wt p.sho{margin:6px 0 0;font-weight:700;color:#ffb9a0}
