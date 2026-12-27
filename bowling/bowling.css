@@ -48,10 +48,10 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 .wts{display:flex;gap:6px}
 .wts button{appearance:none;flex:1;min-width:0;border:2px solid var(--line);background:rgba(20,16,38,.88);color:inherit;border-radius:12px;padding:6px 2px;min-height:54px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit}
 .wts b{font-family:var(--score-font);font-size:18px;line-height:1.1}.wts small{font-size:11px;color:var(--dim);white-space:nowrap}
-.wts button.on{border-color:var(--acc);background:rgba(242,182,60,.2)}
+.wts button.on{border-color:var(--acc);background:#4a3a18}.wts button.on small{color:#ffe9b8}
 #rW small{white-space:normal;word-break:keep-all;text-align:center;line-height:1.2}
 #pW{position:absolute;left:8px;bottom:calc(96px + env(safe-area-inset-bottom));flex-direction:column;width:68px;pointer-events:auto}
-#pW.off{opacity:.45}
+#pW.off{opacity:.65}
 @media (max-height:520px){#pW{bottom:60px}#pW button{min-height:44px}}
 /* 남은 핀 모니터 */
 #pinMon{position:absolute;left:8px;top:142px;padding:6px 9px 7px;border-radius:8px;background:rgba(10,8,24,.82);border:1px solid rgba(255,255,255,.28);display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}
@@ -77,3 +77,5 @@ body.gwait #cv{visibility:hidden}
 #load.full[hidden]{display:none}#load.full>div{flex-direction:column;text-align:center;gap:14px}#load.full #ldM{width:132px;height:132px}#load.full p{min-width:240px;gap:8px;align-items:stretch}#load.full b{font-size:22px}#load.full #ldT{font-size:15px}#load.full i{height:12px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){#ldM .bob{animation:none}}
 @media (max-width:700px){#load:not(.full){bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* 가로로 넓고 낮은 화면(태블릿): 대기실 '시작'·'나가기'가 늘 보이게 창 아래에 붙임 */
+@media (min-width:700px) and (max-height:900px){#room .panel{padding-bottom:0}#bStart,#bLeave{position:sticky;z-index:2;flex:none}#bStart{bottom:64px;box-shadow:0 0 0 10px #161d27}#bLeave{bottom:0;background:#161d27;margin-bottom:0;box-shadow:0 0 0 10px #161d27;border-color:transparent}}

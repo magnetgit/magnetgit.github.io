@@ -88,3 +88,5 @@ body.replay #ctl,body.replay #pw{visibility:hidden}
 .hballs.pr{flex-wrap:wrap;gap:3px}.hballs.pr .b{width:19px;height:19px;font-size:10px}
 .prGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.prGrid .btn{padding:8px 2px;min-height:52px;font-size:15px;line-height:1.2}.prGrid small{display:block;font-size:11px;font-weight:600;opacity:.75}.prGrid .ok{border-color:var(--acc);color:var(--acc)}
 #ctl .btn,#bSpin{flex:none}
+/* 가로로 넓고 낮은 화면(태블릿): 대기실 '시작'·'나가기'가 늘 보이게 창 아래에 붙임 */
+@media (min-width:700px) and (max-height:900px){#room .panel{padding-bottom:0}#bStart,#bLeave{position:sticky;z-index:2;flex:none}#bStart{bottom:64px;box-shadow:0 0 0 10px #161d27}#bLeave{bottom:0;background:#161d27;margin-bottom:0;box-shadow:0 0 0 10px #161d27;border-color:transparent}}
