@@ -733,7 +733,7 @@ var SZ={arrow:1.7,acorn:1.8,burr:1.5,shell:1.45,fw:1.6,puck:.7,hook:1.7,cocoa:1.
   IMP={arrow:"#ffe2b0",acorn:"#d9a05c",burr:"#b9c96a",ball:"#dff6ff",ice:"#a8f0ff",puck:"#ffffff",hook:"#d8c68e"};
 /* ───── 무기와 몹이 닿는 모습 ─────
    NL 몹을 덮은 그물, TH 갈고리·작살 줄, STK 몸에 박힌 화살, WV 퍼지는 음파, ECH 튀는 메아리. 규칙은 엔진, 여기는 보이기만 */
-var NL=[],TH=[],STK=[],WV=[],ECH=[],netM,wavM,NN=26,WN=22;
+var NL=[],TH=[],STK=[],WV=[],ECH=[],netM,wavM,NN=44,WN=22,bndM,HOLD={},HMK=[],HTX;
 function touchInit(){
   var c=document.createElement("canvas");c.width=1024;c.height=512;var g=c.getContext("2d"),i,j;g.strokeStyle=g.fillStyle="#fff";g.lineWidth=8;g.lineCap="round";
   for(i=-6;i<14;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128+512,512);g.moveTo(i*128,0);g.lineTo(i*128-512,512);g.stroke();}
@@ -742,6 +742,10 @@ function touchInit(){
   var t=new T.CanvasTexture(c);t.anisotropy=4;
   netM=new T.InstancedMesh(new T.SphereGeometry(1,18,9,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:"#b98a3c",alphaMap:t,transparent:true,alphaTest:.1,depthWrite:false,side:T.DoubleSide,roughness:.9,emissive:"#5a3c12"}),NN);
   netM.count=0;netM.frustumCulled=false;netM.castShadow=!SOFT;sc.add(netM);
+  /* 느려진 상대 탑에 감기는 굵은 밧줄 두 가닥 */
+  bndM=new T.InstancedMesh(new T.TorusGeometry(1,.055,6,SOFT?20:36),new T.MeshStandardMaterial({color:"#c8913f",roughness:.85,emissive:"#7a4a12"}),32);bndM.count=0;bndM.frustumCulled=false;sc.add(bndM);
+  HTX=["stop","slow"].map(function(k){var q=document.createElement("canvas");q.width=q.height=96;var d=q.getContext("2d");d.fillStyle="#3a2716";d.beginPath();d.arc(48,48,44,0,7);d.fill();d.lineWidth=5;d.strokeStyle="#ffc65a";d.beginPath();d.arc(48,48,40,0,7);d.stroke();d.fillStyle=d.strokeStyle="#fff1cf";d.lineCap=d.lineJoin="round";
+    if(k==="stop"){d.fillRect(30,28,13,40);d.fillRect(53,28,13,40);}else{d.lineWidth=10;[26,46].forEach(function(y){d.beginPath();d.moveTo(27,y);d.lineTo(48,y+20);d.lineTo(69,y);d.stroke();});}var x=new T.CanvasTexture(q);x.colorSpace=T.SRGBColorSpace;return x;});
   wavM=quadGeo(WN,[["iP",4],["iD",4]]);var cy=new T.CylinderGeometry(1,1,1,SOFT||MOB?64:120,1,true);wavM.g.index=cy.index;wavM.g.setAttribute("position",cy.attributes.position);wavM.g.setAttribute("uv",cy.attributes.uv);
   /* iP = 자리·반지름, iD = 높이·진하기·종류(0 전령, 1 우퍼, 2 함성)·흐름 */
   var m=new T.Mesh(wavM.g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
@@ -800,6 +804,15 @@ function touchUpd(dt){
   NL.forEach(function(e){var o=e.o/.9,b=1-Math.pow(1-Math.min(1,e.t*4),2),j=live[e.id]?1:0,w=e.h*.55*(1.7-.7*b)*(1+j*.06*Math.sin(TIME*13+e.s)),h=e.h*1.12*(.4+.6*b)*(1+j*.09*Math.sin(TIME*17+e.s*2));
     if(!j){w*=1+.25*Math.min(1,o*3);h*=Math.max(.1,1-o*3.2);if(o>.6){w*=1-(o-.6)*2.4;}e.y=Math.max(0,e.y-dt*5);}
     Eu.set(j*.08*Math.sin(TIME*10+e.s),e.s,j*.1*Math.sin(TIME*12.3+e.s));net(e.x,e.y+.04,e.z,Math.max(.01,w),h,Qn.setFromEuler(Eu));});
+  /* 상대 탑: 멈추면 그물이 통째로 덮이고, 느려지면 밧줄이 감김. 머리 위 작은 표시. 모두 서서히 나타났다 사라짐 */
+  var bn=0,hk=0,off_=S.off&&S.ph==="off";
+  (off_?S.off.B:[]).forEach(function(b){var o=bld[b.id],e=HOLD[b.id];if(!o)return;var jm=b.hp>0&&b.stn>0&&b.jr-S.t>SD.JAMR-.1,sl=b.hp>0&&b.ast>0&&b.as>0;if(!e){if(!jm&&!sl)return;e=HOLD[b.id]={j:0,s:0,q:0,r:Math.random()*6};}
+    e.q=sl?.7:Math.max(0,e.q-dt);e.j+=((jm?1:0)-e.j)*Math.min(1,dt*(jm?9:5));e.s+=((e.q>0&&b.hp>0&&!jm?1:0)-e.s)*Math.min(1,dt*4);if(!(b.hp>0))e.j=e.s=0;
+    var R=SD.BK[b.k].rad*1.12,h=o.h*.92,t,i,m;
+    if(e.j>.03){t=e.j;Eu.set(0,e.r,0);net(b.x,.05,b.z,R*(1.5-.4*t),h*(.25+.8*t),Qn.setFromEuler(Eu));}
+    if(e.s>.03)for(i=0;i<2&&bn<32;i++){Eu.set(Math.PI/2+(i?-.16:.2),0,e.r+i*2);Mx.compose(Pv.set(b.x,h*(i?.62:.34)+(1-e.s)*.8,b.z),Qn.setFromEuler(Eu),Sv.setScalar(R*(i?.86:1)*(1.35-.35*e.s)*Math.min(1,e.s*3)));bndM.setMatrixAt(bn++,Mx);}
+    t=Math.max(e.j,e.s);if(t>.05){m=HMK[hk];if(!m){m=HMK[hk]=new T.Sprite(new T.SpriteMaterial({map:HTX[0],transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=60;sc.add(m);}hk++;m.visible=true;m.material.map=HTX[e.j>=e.s?0:1];m.material.opacity=Math.min(1,t*1.2);m.scale.setScalar(1.15);m.position.set(b.x,o.h*.86+1.35,b.z);}});
+  if(!off_)HOLD={};for(;hk<HMK.length;hk++)HMK[hk].visible=false;bndM.count=bn;bndM.visible=bn>0;bndM.instanceMatrix.needsUpdate=true;
   netM.count=n;netM.instanceMatrix.needsUpdate=true;netM.visible=n>0;
   /* 줄: 팽팽하게 당기다가 느슨해지며 풀림 */
   TH=TH.filter(function(h){h.t-=dt;return h.t>0;});
@@ -1745,7 +1758,8 @@ function events(ev){
       case "prize":ring(e.x,e.z,.4,e.k==="keg"?SD.BK.keg.ao*SD.C:3.4,.8,{store:"#ffd27a",cage:"#ffb27a",altar:"#b9a2ff",keg:"#8ff6ff"}[e.k],.8);if(e.k==="keg"){boomKick(e.x,e.z,6);gust(e.x,e.z,10,6);}V.onprize&&V.onprize(e);break;
       case "urise":if(a){burst(a.o.position.x,.5,a.o.position.z,12,"#ffd27a",1.6,.25,.9,1.5,.7);ring(a.o.position.x,a.o.position.z,.3,1.8,.7,"#ffd27a",.8);}break;
       case "nest":if(a){a.wob=1;if(a.mx&&a.m.clips.attack)a.once("attack",null,2);V.onbld&&V.onbld(a.n,"attack");if(fxOn()){FS.nest(a);break;}burst(a.o.position.x,1,a.o.position.z+1.4,8,"#8ff6ff",1.2,.3,.8,1,.6);}break;
-      case "heal":healT=TIME;if(a&&fxOn()){FS.heal(a);break;}if(a)for(var i=0;i<4;i++)puff(a.o.position.x+rnd(.7),.5+Math.random(),a.o.position.z+rnd(.5),0,1,0,.17,0,.8,"#9dffb0",.85);break;
+      case "jam":if(a){a.wob=1;burst(b_x(a),a.h*.55,a.o.position.z,8,"#ffffff",1.8,.26,.7,-2.5,.85);ring(b_x(a),a.o.position.z,.5,2.6,.7,"#ffc65a",.55);}break;
+      case "heal":if(Array.isArray(e.to)){if(a)e.to.forEach(function(id){mend(a,id);});break;}healT=TIME;if(a&&fxOn()){FS.heal(a);break;}if(a)for(var i=0;i<4;i++)puff(a.o.position.x+rnd(.7),.5+Math.random(),a.o.position.z+rnd(.5),0,1,0,.17,0,.8,"#9dffb0",.85);break;
       case "reel":if(a){tether(e.by,e.id,.85);a.dg=.9;if(fxOn())FS.drag(a,who(e.by));for(var ri=0;ri<8;ri++)puff(a.o.position.x+rnd(1.2),.2,a.o.position.z+rnd(1.2),rnd(1),.7,rnd(1),.4,.5,.8,"#ffffff",.65);if(b=who(e.by))a.kick(b.o.position.x-a.o.position.x,b.o.position.z-a.o.position.z,.8);}break;
       case "ground":if(a&&e.gw&&e.gw!=="n")tether(e.by,e.id,e.gw==="s"?.85:1.05);if(a&&e.gw&&(b=who(e.by)))a.kick(b.o.position.x-a.o.position.x,b.o.position.z-a.o.position.z,.6);if(a&&!(fxOn()&&FS.wet(a)))burst(a.o.position.x,1.2,a.o.position.z,8,"#d8c68e",1.4,.2,.6);break;
       case "skill":var sc_={guard:"#ffd27a",rage:"#ff7a3c",crack:"#8ff6ff",sleep:"#ffffff"}[e.k];ring(e.x,e.z,.4,e.r,.8,sc_,.9);burst(e.x,.4,e.z,14,sc_,3,.3,.9,-2);if(heroA&&heroA.d&&heroA.d.cl.cast){heroGo("cast",false,1);heroA.one=.9;}break;
@@ -1842,6 +1856,14 @@ function beamUpd(dt){for(var k in beams){var b=beams[k];b.t-=dt;var a=who(k),q=w
   for(k in TA){a=TA[k];if(a.down||beams[k]||SOFT)continue;pot(a);if(!a.smk||(a.smT=(a.smT||0)-dt)>0)continue;a.smT=MOB?1.1:.5;a.smk.getWorldPosition(tmp);if(fxOn())FX.flip("puff",tmp.x,tmp.y+.1,tmp.z+.05,.24,1.5,{vx:rnd(.08),vy:.36,gs:.2,a:.5,c:"#fffaf2",s:"#cfc3cf"});else puff(tmp.x+rnd(.05),tmp.y+.06,tmp.z+rnd(.05),rnd(.06),.36,0,.13,.17,2,"#fff4e6",.55,0);}
 }
 /* 체력 막대 */
+function b_x(a){return a.o.position.x;}
+/* 치유(공격하러 갈 때): 치유하는 유닛에게서 풀빛과 호박빛 불씨가 줄지어 날아가 닿으면 몸을 감고 오름 */
+function mend(a,id){
+  var q=who(id),n=SOFT?4:MOB?6:9,x=a.o.position.x,z=a.o.position.z,y=mid(a)+.3,i;if(!q||q.down)return;
+  if(q!==a)for(i=0;i<n;i++)(function(i){Q.push([.05+i*.05,function(){var p=q.o.position,l=.55,dx=p.x-x,dz=p.z-z,dy=mid(q)-y;puff(x+rnd(.3),y+rnd(.3),z+rnd(.3),dx/l,dy/l+1.6,dz/l,.42,-.2,l,i%3?"#a4ee86":"#ffd27a",1,-3.2/l);}]);})(i);
+  if(q!==a){var p1=q.o.position,m=SOFT?10:18,hx=function(k){return [x+(p1.x-x)*k,y+(mid(q)-y)*k+Math.sin(k*Math.PI)*1.1,z+(p1.z-z)*k];};for(i=0;i<m;i++)(function(i){Q.push([.05+i/m*.4,function(){var u=hx(i/m),v=hx((i+1)/m);rib(u[0],u[1],u[2],v[0],v[1],v[2],.09,i<m*.35?"#ffd98a":"#a4ee86",.85,.6);}]);})(i);}
+  Q.push([q===a?.1:.55,function(){if(q.dead||q.down)return;var p=q.o.position;if(FX&&fxOn())FX.mark("rune",p.x,p.z,2.3,Math.random()*6,1.6,{a:.85,c:"#f3ffdf",s:"#7fd257"});ring(p.x,p.z,1.7,.6,1,"#8fe06e",.8);for(var k=0;k<n;k++){var g=k/n*6.28;puff(p.x+Math.cos(g)*.65,.2+k*.12+p.y,p.z+Math.sin(g)*.65,-Math.sin(g)*.7,1.15,Math.cos(g)*.7,.34,-.12,1.1,k%3?"#a4ee86":"#ffd27a",.95);}}]);
+}
 /* 온천에 들어가 앉은 몹: 머리에 수건 */
 function sitUpd(){if(S&&S.ph==="def")S.M.forEach(function(m){if(m.sit>0&&m.stn>0){var a=MA[m.id];if(a&&a.o.visible)ST_.put("towel",a.o.position.x,a.o.position.y+a.h*a.sc*.98,a.o.position.z,.7+a.h*.3);}});}
 function bars(){
