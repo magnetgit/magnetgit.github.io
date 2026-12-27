@@ -1,6 +1,6 @@
 /* 눈고개 수비대. 첫 화면·상점·창은 공통 kit.css, 게임 안(#play)은 이 게임만의 화면.
    색: 우리 쪽 등불 호박색 --am, 상대 얼음빛 --ic, 밤하늘 남색 판. 모서리는 얼음을 쪼갠 듯 비스듬히. 번쩍임 없음 */
-@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1227-sd125) format("woff2");font-display:swap}
+@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1227-sd126) format("woff2");font-display:swap}
 :root{--acc:#ffb24a}
 #play{--am:#ffb24a;--am2:#ffd998;--ic:#8ff6ff;--dk:#0d1430;--p1:#1b2550;--p2:#0f1634;--ln:#4a5a98;--tx:#f3f6ff;--dm:#aab6de;--r0:#ffb24a;--r1:#7fe3d0;--r2:#c8a0ff;--t:"SDT",var(--f);
   position:fixed;inset:0;pointer-events:none;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
