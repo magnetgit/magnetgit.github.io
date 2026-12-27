@@ -34,6 +34,7 @@
 - 만든 곳(저장소 밖, 학원 PC): `C:\dev\g3-archery-dev\char\b\`(`build1.py` 모형 다듬기 → `build2.py` 뼈대·무게·동작 → `export.py`, `poses.py`·`jumps.py` 점검), 그림·3D 변환은 `C:\AI-tools\archery\`(`gen.py char|apose`, `t3d.py`, `i2i.py`).
 - 점검: 한순간 튀는 뼈 없음(`jumps.py`, 놓는 순간 손가락 펴짐 제외), 조준 때 손목 꺾임 왼 24도·오른 30도, 손과 시위 사이 0cm.
 - 2차 다듬기(12-28): 얼굴을 큰 갈색 눈·눈썹·웃는 입·볼 홍조로 다시 그림(`facepaint2.py`), 살색을 밝고 따뜻하게·가슴 보호대를 흰색으로(`build1.py tone`), 어깨 무게 고르기, 게임에서 머리 1.1배와 그늘 밝히기(`view.js` 셰이더). 남은 차이: 깃 없는 둥근 티셔츠, 짧은 머리(시안은 단발), 팔 보호대 가장자리가 가까이서 거칢, 당기는 팔 소매가 조금 부풂 — 모두 모형을 다시 뽑아야 고쳐짐.
+- 3차(12-28): 모형을 다시 뽑음(깃 있는 셔츠). 작업 폴더 `g3-archery-dev/char/b3`, 뼈대·동작은 2차와 같음. 등 쪽 바랜 색은 `build1.py`에서 주황으로 다시 칠함(그림을 고친 뒤에는 `im.pack()`을 해야 저장됨). 앞 판 모형은 `char/b/archer.glb`와 앞 커밋에 있음. 남은 차이: 머리가 단발이 아님, 팔 보호대가 회색 띠, 게임 조명에서 주황이 노랗게 보임.
 - 정식(루트) 반영은 사용자 확인 뒤: `assets/archery/archer/`, `archery/view.js`·`index.html ?v`, `출처.md`, 두 news.json 한 줄과 `en-news.js`.
 
 ## 남은 일 / 확인 못 한 것
