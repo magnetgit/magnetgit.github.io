@@ -34,7 +34,7 @@ function terrMat(side){
   var m=new T.MeshStandardMaterial({roughness:.9,side:side});
   m.onBeforeCompile=function(s){Object.assign(s.uniforms,TU);
     s.vertexShader="attribute vec4 aM;attribute float aT;varying vec4 vM;varying vec2 vQ;varying vec3 vW,vN;varying vec3 vT;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvM=aM;vQ=uv;vW=(modelMatrix*vec4(position,1.)).xyz;vN=objectNormal;vT=vec3(cos(aT),0.,sin(aT));");
-    s.fragmentShader="#define NTR "+(GP.soft?2:5)+"\nvarying vec4 vM;varying vec2 vQ;varying vec3 vW,vN;varying vec3 vT;uniform sampler2D tS,tSn,tG,tGn,tI,tR,tRn;uniform vec3 cS,cSh,cP,cR;uniform float rI,rF,rB;vec3 nW;float kI,kR,kD;\n"+PR.NZ+"vec2 lay(float a,float y){float w=n2(vec2(a*.11,y*.13))*3.;return vec2(n2(vec2(a*.13,(y+w)*.62))*.62+n2(vec2(a*.5,(y+w)*1.7))*.38,n2(vec2(a*.42+y*.12,(y+w)*.22)));}\n"+s.fragmentShader
+    s.fragmentShader="#define NTR "+(GP.soft||LOW?2:5)+"\nvarying vec4 vM;varying vec2 vQ;varying vec3 vW,vN;varying vec3 vT;uniform sampler2D tS,tSn,tG,tGn,tI,tR,tRn;uniform vec3 cS,cSh,cP,cR;uniform float rI,rF,rB;vec3 nW;float kI,kR,kD;\n"+PR.NZ+"vec2 lay(float a,float y){float w=n2(vec2(a*.11,y*.13))*3.;return vec2(n2(vec2(a*.13,(y+w)*.62))*.62+n2(vec2(a*.5,(y+w)*1.7))*.38,n2(vec2(a*.42+y*.12,(y+w)*.22)));}\n"+s.fragmentShader
       .replace("#include <map_fragment>",`{
         vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 Tu=normalize(vT-N*dot(vT,N)),Bs=cross(Tu,N);
         float n1=n2(vW.xz*.09+vW.y*.05),n3=n2(vW.xz*.55+vec2(vW.y*.37,-vW.y*.31)),n4=n2(vW.xz*2.7+vW.y);
@@ -48,10 +48,11 @@ function terrMat(side){
         col=mix(col,col*mix(vec3(1.),cSh*1.18,.62),smoothstep(.55,.15,hl)*.42);col=mix(col,min(col*1.05+vec3(.012,.008,0.),vec3(1.)),smoothstep(.55,.9,hl)*.6);
         col=mix(col,col*mix(vec3(1.),cSh*1.1,.75),tr*.42);
         float rp=sin((vQ.y*1.9+vQ.x*.75)+n2(vQ*vec2(.35,.22))*7.)*smoothstep(.25,.7,n2(vQ*.07+21.))*(1.-vM.x)*(1.-kI)*(1.-kR);col*=1.+rp*.022;
-        vec3 ic=texture2D(tI,vQ/9.).rgb*.75+texture2D(tI,vQ/23.+.3).rgb*.35;
+        vec3 ic=cS;
+        if(kI>.003){ic=texture2D(tI,vQ/9.).rgb*.75+texture2D(tI,vQ/23.+.3).rgb*.35;}
         if(rI>0.){float sp=max(smoothstep(.72,.45,N.y),kR);if(sp>0.){float bi=step(.5,abs(N.x)<abs(N.z)?1.:0.);vec2 pi=mix(vW.zy,vW.xy,bi);vec3 iw=texture2D(tI,pi/vec2(13.,17.)).rgb*.7+texture2D(tI,pi/31.+.3).rgb*.4;vec2 il=lay(pi.x*.6,pi.y*.8);float dI=clamp(vM.y-1.,0.,1.);
           iw*=.9+.2*smoothstep(.36,.42,il.x)-.13*smoothstep(.52,.56,il.x);iw=mix(iw,vec3(.86,.96,1.),.5*smoothstep(.70,.73,il.x));iw=mix(iw,iw*vec3(.22,.50,.74),smoothstep(.05,.95,dI));ic=mix(ic,iw,sp);rI_=iw;}}col=mix(col,mix(ic,cS,(.22*n4+.08)*smoothstep(.3,.7,N.y)+.03),kI);
-        vec3 aN=abs(N);float wz=aN.z/(aN.x+aN.z+.001);vec2 p1=vW.zy/7.,p2=vW.xy/7.;vec3 rk=mix(texture2D(tR,p1).rgb,texture2D(tR,p2).rgb,smoothstep(.35,.65,wz));if(rF>0.){float bw=smoothstep(.35,.65,wz);vec2 ly=mix(lay(vW.z,vW.y),lay(vW.x+37.,vW.y),bw);float st=ly.x,cr=ly.y;vec3 rb=mix(texture2D(tR,p1,7.).rgb,texture2D(tR,p2,7.).rgb,smoothstep(.35,.65,wz));float to=.62+.16*smoothstep(.36,.39,st)+.18*smoothstep(.54,.57,st);to*=mix(.86,1.,smoothstep(.02,.10,abs(cr-.5)));rb*=to*(.94+.12*n4);rb*=mix(1.,.6,smoothstep(.5,1.,kD));rk=mix(rk,rb,.9);rk=mix(rk,cS*.97/max(cR,vec3(.2)),smoothstep(.70,.72,st)*(1.-smoothstep(.45,.7,kD)));}
+        vec3 aN=abs(N);float wz=aN.z/(aN.x+aN.z+.001);vec2 p1=vW.zy/7.,p2=vW.xy/7.;vec3 rk=cR;if(kR>.003){rk=mix(texture2D(tR,p1).rgb,texture2D(tR,p2).rgb,smoothstep(.35,.65,wz));if(rF>0.){float bw=smoothstep(.35,.65,wz);vec2 ly=mix(lay(vW.z,vW.y),lay(vW.x+37.,vW.y),bw);float st=ly.x,cr=ly.y;vec3 rb=mix(texture2D(tR,p1,7.).rgb,texture2D(tR,p2,7.).rgb,smoothstep(.35,.65,wz));float to=.62+.16*smoothstep(.36,.39,st)+.18*smoothstep(.54,.57,st);to*=mix(.86,1.,smoothstep(.02,.10,abs(cr-.5)));rb*=to*(.94+.12*n4);rb*=mix(1.,.6,smoothstep(.5,1.,kD));rk=mix(rk,rb,.9);rk=mix(rk,cS*.97/max(cR,vec3(.2)),smoothstep(.70,.72,st)*(1.-smoothstep(.45,.7,kD)));}}
         if(rB>0.&&kR>0.){float a=(wz>.5?vW.x:vW.z)/2.3;a+=.22*sin(a*2.7);float id=floor(a),f=fract(a),h=h2(vec2(id,7.)),fa=smoothstep(.55,.12,fwidth(a)),jy=vW.y/4.6+h*5.,j=fract(jy),h3=h2(vec2(id,floor(jy)));vec3 bb=mix(texture2D(tR,p1,6.).rgb,texture2D(tR,p2,6.).rgb,step(.5,wz));
           float sh=(.78+.5*h)*(.9+.2*h3)*(.72+.42*smoothstep(0.,.45,f)*smoothstep(1.02,.6,f))*mix(.45,1.,smoothstep(0.,.07,min(f,1.-f)))*mix(.66,1.,smoothstep(0.,.03,min(j,1.-j)));vec3 bc=bb*mix(1.,sh,fa)*1.75*vec3(.74,.88,.95)+vec3(.04,.03,.045);bc*=mix(1.,.55,smoothstep(.1,1.,vM.z-1.));
           rk=mix(rk,bc,smoothstep(.75,.5,N.y));}
@@ -121,7 +122,7 @@ function chunk(i){   /* 땅 한 조각 + 그 위의 물건 */
     var ip=PR.impostor(n,ren,LIT),im=new T.InstancedMesh(ip.ge,ip.mt,a.length);ms.forEach(function(m,i){im.setMatrixAt(i,m);});im.computeBoundingSphere();im.visible=false;im.layers.set(1);g.add(im);k.far.push(im);});
   var fm=[];Object.keys(by).forEach(function(n){if(FLAT.test(n)&&PR.part(n))fm=fm.concat(by[n]);});fm=footing(fm);if(fm)g.add(fm);
   var mo=[];M.ob.forEach(function(o){if(o.s>=s0&&o.s<s1&&/^(pine|deadtree|boulder|cairn|basalt|maple|spire|persim|stonelamp|jang)/.test(o.k))mo.push(o);});
-  if(mo.length&&!GP.soft){if(!TU.mg){var q=new T.BufferGeometry(),ps=[],cl=[],ix=[],NA=40,NR=12,ja,jr;for(jr=0;jr<=NR;jr++)for(ja=0;ja<=NA;ja++){var an=ja/NA*6.28318,rr=jr/NR,f=1+.10*Math.sin(an*3+1)+.06*Math.sin(an*5+2),al=1-Math.max(0,Math.min(1,(rr-.40)/.58));al=al*al*(3-2*al);ps.push(Math.sin(an)*rr*f,Math.exp(-rr*rr*3.1)-.045,Math.cos(an)*rr*f);cl.push(1,1,1,al);}
+  if(mo.length&&!GP.soft){if(!TU.mg){var q=new T.BufferGeometry(),ps=[],cl=[],ix=[],NA=LOW?16:40,NR=LOW?5:12,ja,jr;for(jr=0;jr<=NR;jr++)for(ja=0;ja<=NA;ja++){var an=ja/NA*6.28318,rr=jr/NR,f=1+.10*Math.sin(an*3+1)+.06*Math.sin(an*5+2),al=1-Math.max(0,Math.min(1,(rr-.40)/.58));al=al*al*(3-2*al);ps.push(Math.sin(an)*rr*f,Math.exp(-rr*rr*3.1)-.045,Math.cos(an)*rr*f);cl.push(1,1,1,al);}
         for(jr=0;jr<NR;jr++)for(ja=0;ja<NA;ja++){var z0=jr*(NA+1)+ja;ix.push(z0,z0+NA+1,z0+1,z0+1,z0+NA+1,z0+NA+2);}q.setAttribute("position",new T.Float32BufferAttribute(ps,3));q.setAttribute("color",new T.Float32BufferAttribute(cl,4));q.setIndex(ix);q.computeVertexNormals();TU.mg=q;TU.mm=new T.MeshStandardMaterial({color:C(L.snow),roughness:.93,vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6,emissive:C(L.sh),emissiveIntensity:.05});TU.mm.userData.keep=1;}
     TU.mm.color.set(L.snow).multiplyScalar(.97);TU.mm.emissive.set(L.sh);
     var im1=new T.InstancedMesh(TU.mg,TU.mm,mo.length);mo.forEach(function(o,i){var R=MP.rng(Math.round(o.s*7+o.u*3)+9),n=nrm(o.s,o.u),q=new T.Quaternion().setFromUnitVectors(new V3(0,1,0),n).multiply(new T.Quaternion().setFromEuler(new T.Euler(0,R()*6.28,0))),tree=/pine|tree|maple|persim/.test(o.k),w=Math.max(.5,o.r*(tree?1.15:1.18)),p=P(o.s,o.u,o.y);
@@ -522,9 +523,10 @@ function chase(e,o,dt){
 /* ── 매 장 ── */
 var VS=0;
 function cull(s,p){   /* 앞쪽 조각만 보이게, 가까우면 진짜 모양 */
-  var i0=Math.max(0,Math.floor((s-46)/STEP)+1),far=GP.soft?260:FX.q>1?600:430,i1=Math.min(Math.ceil((M.L+STEP)/STEP),Math.floor((s+far)/STEP)+1),i,nr=GP.soft?55:FX.q>1?150:85;if(L.ff<far)i1=Math.min(i1,Math.floor((s+L.ff+20)/STEP)+1);
+  var i0=Math.max(0,Math.floor((s-46)/STEP)+1),far=GP.soft?260:FX.q>1?600:430,i1=Math.min(Math.ceil((M.L+STEP)/STEP),Math.floor((s+far)/STEP)+1),i,nr=GP.soft?55:FX.q>1?150:LOW?60:85,sr=sun.shadow.camera.right+(mode==="demo"?50:12);if(L.ff<far)i1=Math.min(i1,Math.floor((s+L.ff+20)/STEP)+1);
   for(i=i0;i<=i1;i++)if(!CH[i]){chunk(i);if(ready)break;}
-  CH.forEach(function(c,i){if(!c)return;var v=i>=i0&&i<=i1;c.g.visible=v;if(!v)return;var n=c.s0-s<nr;if(c.on!==n){c.on=n;c.near.forEach(function(m){m.visible=n;});c.far.forEach(function(m){m.visible=!n;});}});
+  CH.forEach(function(c,i){if(!c)return;var v=i>=i0&&i<=i1;c.g.visible=v;if(!v)return;if(LOW){var sh=c.s1>s-sr&&c.s0<s+sr;if(c.sh!==sh){c.sh=sh;c.near.forEach(function(m){if(m.material!==TU.mm)m.castShadow=sh;});}}   /* 그림자 네모 밖의 나무는 그림자 계산에서 뺌(보이는 것은 같음) */
+    var n=c.s0-s<nr;if(c.on!==n){c.on=n;c.near.forEach(function(m){m.visible=n;});c.far.forEach(function(m){m.visible=!n;});}});
   dyn.st.forEach(function(m){var d=m.userData.s-s;m.visible=d>-90&&d<Math.min(far,L.ff);});
 }
 function dynStep(e,dt,t,s){
@@ -560,8 +562,8 @@ function draw(dt){
     var keep={};V.rs.forEach(function(e){keep[e.k]=1;e.d=Math.abs(e.R.s-VS);var r=rider(e.k,e),o=place(r,e,dt);marks(r,e,o,dt);r.md=e.R.md;if(e===V.rs[V.cam]){main=[e,o];}
       e._o=o;});
     Object.keys(RD).forEach(function(k){if(!keep[k])drop(k);});
-    if(!main)return;var c=chase(main[0],main[1],dt);s=c.s;p=c.p;
-    V.rs.forEach(function(e){if(e===main[0])return;var r=RD[e.k],d=r.v.root.position.distanceTo(cam.position),near=r.v.root.position.distanceTo(p);r.v.U.ghost.value=d<4.2||near<1.1?.6:0;r.v.root.visible=r.v.root.visible&&e.d<(FX.q>1?260:140);});
+    if(!main)return;if(LOW)BDR.light(RD[main[0].k].v,false,false);var c=chase(main[0],main[1],dt);s=c.s;p=c.p;
+    V.rs.forEach(function(e){if(e===main[0])return;var r=RD[e.k],d=r.v.root.position.distanceTo(cam.position),near=r.v.root.position.distanceTo(p);r.v.U.ghost.value=d<4.2||near<1.1?.6:0;r.v.root.visible=r.v.root.visible&&e.d<(FX.q>1?260:140);if(LOW)BDR.light(r.v,d>13,d>26);});
     VS=s;dynStep(main[0],dt,V.t||0,s);tagStep(V,main[0]);ballStep(V);FX.sp=opt.rm?0:Math.max(0,(main[1].spd-20)/22)+(main[0].R.bon?.6:0);
   }else if(mode==="podium"&&pod){podStep(dt);return;}
   else if(mode==="look"&&lookR){lookStep(dt);return;}
@@ -632,9 +634,13 @@ function podStep(dt){
 function loop(now){
   requestAnimationFrame(loop);if(document.hidden||opt.stop)return;if(!GP.go(now))return;if(mode==="demo"&&GP.soft&&now-last<90)return;
   var dt=Math.min(.1,(now-last)/1000||0);last=now;tm+=dt;draw(dt);
-  if(!GP.soft&&mode==="play"&&ready){fpsN++;fpsT+=dt;if(fpsT>2.5){var f=fpsN/fpsT;if(f<44&&!FX.slower()&&prK>.55){prK=Math.max(.55,prK*.85);size();}fpsN=0;fpsT=0;}}
+  if(!GP.soft&&ready){if(mode!==fpsM){fpsM=mode;fpsN=0;fpsT=-.8;}fpsN+=fpsT>=0?1:0;fpsT+=dt;if(fpsT>2.5){var f=fpsN/fpsT;if(f<44&&!FX.slower()&&prK>.55){prK=Math.max(.55,prK*.85);size();}fpsN=0;fpsT=0;}}
 }
-function size(){W=innerWidth;H=innerHeight;ren.setPixelRatio(GP.ratio(W,H,FX.q>1?1.75:1.6)*prK);ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();FX.size();}
+function size(){W=innerWidth;H=innerHeight;var pr=GP.ratio(W,H,FX.q>1?1.75:1.6);if(LOW&&!GP.soft)pr=Math.max(1,Math.min(pr,Math.sqrt(1.4e6/(W*H))));   /* 태블릿처럼 큰 화면은 그리는 점을 140만 개까지만 */
+  ren.setPixelRatio(pr*prK);ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();FX.size();}
+/* 휴대폰·태블릿인지: 태블릿은 데스크톱 사이트로 열려 PC 처럼 보일 때가 많아, 손가락이 주된 입력이거나 그래픽 칩이 휴대 기기용이면 가벼운 그림을 씀. 마우스가 주인 터치 노트북은 PC */
+function handheld(){return matchMedia("(pointer: coarse)").matches||/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Adreno|Mali|PowerVR|Xclipse|Immortalis|Apple GPU/i.test(GP.renderer||"");}
+var LOW=false,fpsM="";
 var bootOk,boot=new Promise(function(r){bootOk=r;});
 function init(){
   cv=document.getElementById("cv");
@@ -642,7 +648,7 @@ function init(){
   return import("three").then(function(t){T=t;V3=T.Vector3;M4=T.Matrix4;
     ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.toneMapping=T.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;GP.tune(ren,T);
     scene=new T.Scene();cam=new T.PerspectiveCamera(58,1,.3,2600);cam.layers.enable(1);try{opt.rm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
-    var co=matchMedia("(pointer: coarse)").matches,q=GP.soft?0:co?1:3,m=/[?&]q=(\d)/.exec(location.search);if(m)q=Math.min(3,+m[1]);
+    var q=GP.soft?0:handheld()?1:3,m=/[?&]q=(\d)/.exec(location.search);if(m)q=Math.min(3,+m[1]);LOW=q<2;
     PR.init(T);FX.init(T,ren,scene,cam,q);
     sun=new T.DirectionalLight("#fff",3);sunT=new T.Object3D();scene.add(sun,sunT);sun.target=sunT;sun.castShadow=true;var z=q>1?30:22;sun.shadow.camera.left=sun.shadow.camera.bottom=-z;sun.shadow.camera.right=sun.shadow.camera.top=z*1.0;sun.shadow.camera.near=20;sun.shadow.camera.far=260;sun.shadow.mapSize.setScalar(GP.shadow(q>1?2048:1024));sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;sun.layers.enable(1);
     hemi=new T.HemisphereLight("#fff","#fff",1);hemi.layers.enable(1);scene.add(hemi);size();addEventListener("resize",size);

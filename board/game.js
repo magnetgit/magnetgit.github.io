@@ -377,7 +377,7 @@ var votedFor=null,lastMap="",LD={t0:Date.now(),p:.04,on:1,boot:0};
 function ldSet(p,name){LD.p=Math.max(LD.p,Math.min(1,p));if(name)$("ldN").textContent=name;var el=(Date.now()-LD.t0)/1000,left=LD.p>.08&&el>.6?Math.ceil(el/LD.p*(1-LD.p)):0;
   $("ldB").style.width=Math.round(LD.p*100)+"%";$("ldT").textContent="포포가 눈길을 고르는 중… "+Math.round(LD.p*100)+"%"+(left?" · 약 "+left+"초 남음":"");}
 function ldShow(name){LD.t0=Date.now();LD.p=.04;LD.on=1;$("load").hidden=false;ldSet(.04,name);}
-function ldHide(){LD.on=0;$("load").hidden=true;$("load").classList.remove("full");}
+function ldHide(){LD.on=0;document.body.classList.add("bdrdy");$("load").hidden=true;$("load").classList.remove("full");}
 function ldFull(){$("load").classList.toggle("full",!!(LD.on&&G&&G.phase&&G.phase!=="lobby"));}
 function wantMap(id){if(lastMap===id){ldFull();return;}lastMap=id;if(LD.boot)ldShow(cnm(id));else $("ldN").textContent=cnm(id);LD.boot=1;ldFull();var b0=LD.p;
   BDV.open(id,function(p){if(lastMap===id)ldSet(b0+(1-b0)*p*.98);}).then(function(){if(lastMap===id)ldHide();},function(){ldHide();say("맵을 불러오지 못했습니다. 새로고침해 주세요.");});}
