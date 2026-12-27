@@ -2,6 +2,7 @@
 // 쓰기: node _ops/snowdef/gen.js <판.json,…> [--n 되풀이] [--set moth.sh=.2,…] [--ban ott,peng] [--nowall] [--noair] [--old(지금의 설인 왕으로)] [-v]
 const AG=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];},HAS=k=>process.argv.includes(k),OLD=HAS('--old');if(!OLD)process.env.SDGN='1';
 const fs=require('fs'),path=require('path'),SD=require(process.env.EN||path.join(__dirname,'../../pv3-f50e67874c58/snowdef/engine.js'));
+if(OLD)Object.keys(SD.GNOK||{}).forEach(k=>delete SD.GNOK[k]);
 const N=+AG('--n',1),V=HAS('-v'),BAN=AG('--ban','').split(',').filter(Boolean);AG('--set','').split(',').filter(Boolean).forEach(q=>{const [a,v]=q.split('='),[k,f]=a.split('.');SD.GNP[k][f]=+v;});
 const walk=S=>{const L=S.M.filter(m=>m.hp>0&&!m.fly).sort((a,b)=>(SD.RT[a.r].L-a.s)-(SD.RT[b.r].L-b.s)),t=S.M.find(m=>m.cs&&m.hp>0&&!m.fly)||L[0];if(t)SD.act(S,{t:'hero',x:t.x+2.5,z:t.z+1.5});};
 const hsk=S=>{if(SD.hsNo(S))return;const L=S.M.filter(m=>m.hp>0);if(!L.length)return;const r=SD.HS[S.h.wp].r*SD.C;let b=null,bv=0;for(const q of L){const v=L.filter(m=>Math.hypot(m.x-q.x,m.z-q.z)<r).reduce((s,m)=>s+Math.min(m.hp,60*S.hm),0);if(v>bv){bv=v;b=q;}}if(bv>110*S.hm)SD.act(S,{t:'hskill',x:b.x,z:b.z});};
