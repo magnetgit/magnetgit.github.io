@@ -24,7 +24,7 @@ var HERO={fox:1,bear:1,rabbit:1,panda:1,leopard:1,husky:1};   /* 이름은 names
 function myHero(){var a=store("sd-an");return HERO[a]?a:"fox";}
 
 /* 눈꽃과 산 무기: SD.KEEP 이면 이 기기에 남아 다음 판으로 이어짐(서버에는 아직 남기지 않음) */
-function myArms(){var a=SD.KEEP?jget("sd-arms",{}):{},o=(Array.isArray(a.own)?a.own:[]).filter(function(k){return SD.WP[k];});if(o.indexOf("ball")<0)o.unshift("ball");return {an:myHero(),wp:"ball",sh:Math.max(0,Math.floor(+a.sh||0)),own:o,cb:(Array.isArray(a.cb)?a.cb:[]).filter(function(k){return SD.CB[k];}),rc:(Array.isArray(a.rc)?a.rc:[]).filter(function(k){return SD.RCP.some(function(q){return q.r===k;});})};}
+function myArms(){var a=SD.KEEP?jget("sd-arms",{}):{},o=(Array.isArray(a.own)?a.own:[]).filter(function(k){return SD.WP[k];});if(o.indexOf("ball")<0)o.unshift("ball");return {an:myHero(),wp:"ball",sh:Math.max(0,Math.floor(+a.sh||0)),own:o,cb:(Array.isArray(a.cb)?a.cb:[]).filter(function(k){return SD.CB[k];}),rc:(Array.isArray(a.rc)?a.rc:[]).filter(function(k){return SD.RCP.indexOf(k)>=0;}),tc:(Array.isArray(a.tc)?a.tc:[]).filter(function(k){return SD.TRX.some(function(q){return q.r===k;});})};}
 
 /* ───── 들어가기·나가기 ───── */
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
@@ -32,7 +32,7 @@ function saved(ch){return SD.unpack(store(ch?"sd-run-ch":"sd-run")||"");}
 function rk(){return S&&S.ch?"sd-run-ch":"sd-run";}   /* 도전 판은 따로 저장해서, 하던 보통 판이 그대로 남음 */
 /* 맵이 바뀌기 전(71 앞)에 저장된 판: 이어 할 수 없으니 그렇다고 알림. {w} */
 function oldSaved(){return SD.oldRun(store("sd-run")||"");}
-function save(){if(host&&S){if(SD.KEEP)store("sd-arms",JSON.stringify({sh:S.sh,own:S.own,cb:S.cb||[],rc:S.rc||[]}));if(S.ph==="over")store(rk(),null);else store(rk(),SD.pack(S));lastSave=Date.now();}}
+function save(){if(host&&S){if(SD.KEEP)store("sd-arms",JSON.stringify({sh:S.sh,own:S.own,cb:S.cb||[],rc:S.rc||[],tc:S.tc||[]}));if(S.ph==="over")store(rk(),null);else store(rk(),SD.pack(S));lastSave=Date.now();}}
 function reduce(g,from,a){
   if(a.t==="run"){if(from!==g.host)return false;g.run=a.run;g.sp=a.sp;g.ps=a.ps;g.ts=Date.now();g.phase=a.over?"over":"play";return true;}
   return false;                                   /* 앉을 자리는 하나뿐: 들어오는 사람은 모두 관전 */
@@ -53,7 +53,8 @@ function begin(run,ch,seed){
   if(locked()||!ready||room) return;
   stopWatch();
   var b=new Uint32Array(1);try{crypto.getRandomValues(b);}catch(e){b[0]=Math.floor(Math.random()*4294967296);}
-  S=run||SD.newRun(seed||1+b[0]%999999,myArms(),ch);S.h.an=myHero();host=true;
+  S=run||SD.newRun(seed||1+b[0]%999999,myArms(),ch);if(run){var ar=myArms();["rc","tc"].forEach(function(k){S[k]=(S[k]||[]).concat(ar[k].filter(function(q){return (S[k]||[]).indexOf(q)<0;}));});}   /* 저장된 판을 이어도 그사이 알아낸 조합은 남음 */
+  S.h.an=myHero();host=true;
   var pub=$("oPub").checked&&!(NODB&&N.MODE!=="bc");
   var g={v:1,host:me,code:"",pub:pub,solo:!pub,phase:"play",players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],run:SD.pack(S),sp:1,ps:0,ts:Date.now()};
   room=makeRoom();SV.reset();SD.take();resetUI();
