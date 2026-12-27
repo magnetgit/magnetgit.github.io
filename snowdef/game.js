@@ -203,6 +203,7 @@ function phase(){
     else if(from==="def")ban(S.w+"웨이브","",pt,0,pt?3400:2000);
     else if(from==="off"&&S.w===SD.FIN+1&&S.fin)finAsk();
     else if(from==="off"&&landNew())landShow();
+    else if(from==="off"&&SD.turned(S.seed,S.w))ban(S.w+"웨이브","몹이 오는 길이 바뀌었어요","화살표를 보고 타워와 벽 자리를 살펴보세요",0,3600);
     else if(from==="off")ban(S.w+"웨이브","","산장이 조금 고쳐졌어요. 타워는 그 자리에 그대로 있어요.",0,3000);
     else if(from==="")ban(S.w+"웨이브","고갯길을 지킬 타워를 세워요","",0,2000);
     var w0=S.w;setTimeout(function(){if(S&&S.ph==="place"&&S.w===w0&&room)opened();},from===""?500:1000);SND.play("sdcalm");}
@@ -268,7 +269,7 @@ function mini(){
   if(mmK!==key){mmK=key;c.width=Math.round(r*D);c.height=Math.round(h*D);mmB=document.createElement("canvas");mmB.width=c.width;mmB.height=c.height;var g=mmB.getContext("2d");g.scale(D,D);
     SD.LANDS.forEach(function(q,i){if(i>l)return;q=q.rect;g.fillStyle="#dfe8ff2e";g.fillRect(X(q[0]),Y(q[2]),(q[1]-q[0])*k,(q[3]-q[2])*k);});
     g.lineCap=g.lineJoin="round";function road(R,s,w){g.strokeStyle=s;g.lineWidth=w;g.beginPath();SD.RT[R].p.forEach(function(p,i){if(i%3&&i<SD.RT[R].p.length-1)return;g[i?"lineTo":"moveTo"](X(p[0]),Y(p[1]));});g.stroke();}
-    SD.opens(S.w).forEach(function(R){road(R,"#8492c8",3*k+.6);});W.rl.forEach(function(R){road(R,"#8fe6ff",Math.max(1.4,1.1*k));});
+    SD.ways(S.w).forEach(function(R){road(R,"#8492c8",3*k+.6);});W.rl.forEach(function(R){road(R,"#8fe6ff",Math.max(1.4,1.1*k));});
     g.fillStyle="#ffb24a";g.fillRect(X(-3.2),Y(8.2),6.4*k,1.8*k);g.beginPath();g.arc(X(0),Y(15.5),2.6*k,0,7);g.fill();}
   mmV=function(e){var b=c.getBoundingClientRect();SV.go(bx[0]+(e.clientX-b.left)/b.width*(bx[1]-bx[0]),bx[2]+(e.clientY-b.top)/b.height*(bx[3]-bx[2]));};
   var g2=c.getContext("2d");g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,c.width,c.height);g2.drawImage(mmB,0,0);g2.scale(D,D);
@@ -374,8 +375,9 @@ function placeMarks(){                             /* 자리·사거리·길 표
 var spL=[];
 function spawnLabels(){spL.forEach(function(q){q.el.remove();});spL=[];if(S.ph!=="place")return;
   SU.spawn(S).forEach(function(q){var d=document.createElement("div");d.innerHTML=q.h;$("labels").appendChild(d);spL.push({el:d,r:q.r});});}
-function labelsPos(){pinPos();if(!spL.length)return;var W=innerWidth,top=mob()?194:innerHeight<481?104:132,L=[],mr=$("mini").hidden?null:$("mini").getBoundingClientRect(),mb=mr&&mr.width?mr.bottom+20:0;
+function labelsPos(){pinPos();if(!spL.length)return;var W=innerWidth,top=mob()?194:innerHeight<481?104:132,hc=$("hC").getBoundingClientRect(),L=[],mr=$("mini").hidden?null:$("mini").getBoundingClientRect(),mb=mr&&mr.width?mr.bottom+20:0;
   spL.forEach(function(q){var p=SD.RT[q.r].p[Math.min(14,SD.RT[q.r].p.length-1)],s=SV.proj(p[0],1.5,p[1]),w=q.w||(q.w=q.el.firstChild.offsetWidth),h=27;L.push({q:q,x:Math.max(w/2+(mob()||innerHeight<481?6:296),Math.min(W-w/2-(mb&&s.y<mb&&Math.max(top,s.y)>mr.top-44?W-mr.left+6:6),s.x)),y:Math.max(top,s.y),w:w,h:h});});
+  if(hc.width)L.forEach(function(a){if(Math.abs(a.x-(hc.left+hc.right)/2)<(a.w+hc.width)/2+4)a.y=Math.max(a.y,hc.bottom+a.q.el.firstChild.offsetHeight/2+5);});   /* 위쪽 입구의 표가 "배치" 창 밑에 들어가지 않게 */
   L.sort(function(a,b){return a.x-b.x;});
   for(var i=1;i<L.length;i++)for(var j=0;j<i;j++)if(Math.abs(L[i].x-L[j].x)<(L[i].w+L[j].w)/2+4&&Math.abs(L[i].y-L[j].y)<52)L[i].y=L[j].y+54;
   L.forEach(function(a){a.q.el.style.transform="translate("+Math.round(a.x)+"px,"+Math.round(a.y)+"px)";});}
