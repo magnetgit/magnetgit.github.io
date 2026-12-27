@@ -143,7 +143,6 @@ var N={
  /* 탈것 */
  loon:["에어론","Aeron","비버 열기구","Beaver Balloon"]
 };
-if(!SDU.KN)N.mdrg=N.mdrg.slice(0,2).concat("메카 드래곤","Mecha Dragon");   /* 새 몸이 오기 전까지는 지금 모습의 설명 */
 var k,v,z,q,en={};
 for(k in N){v=N[k];en[v[0]]=v[1];en[v[2]]=v[3];z=k.split("_");
   q=z[1]?SD.TK[z[0]][z[1]]:SD.TK[k]||SD.UN[k]||SD.MK[k];if(q){q.n=v[0];q.ds=v[2];}}
