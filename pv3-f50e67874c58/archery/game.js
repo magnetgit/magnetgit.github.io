@@ -42,6 +42,9 @@ function reduce(G,from,a){
       }
       if(G.phase!=="lobby") return false;
       G.players.push({id:from,name:clean(a.name),bot:0,u:uidOk(a.u)}); return true;
+    case "ch":   /* 궁수 캐릭터(0 남자, 1 여자): 겉모습뿐이라 언제든 바꿀 수 있음 */
+      for(i=0;i<G.players.length;i++) if(G.players[i].id===from){ var cv=a.v?1:0; if((G.players[i].ch|0)===cv&&G.players[i].ch!=null) return false; G.players[i].ch=cv; return true; }
+      return false;
     case "leave":
       if(G.phase!=="lobby") return false;
       G.players=G.players.filter(function(p){return p.id!==from;}); return true;
@@ -115,7 +118,7 @@ function tick(G,ctx){
   return ch;
 }
 var BOTK=Q.has("bot")?+Q.get("bot"):1;
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{tot:12,wd:2},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{tot:12,wd:2},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null,ch:myCh}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
@@ -322,9 +325,17 @@ function paint(){
   if(G.phase==="over"&&overFor!==G.gid){overFor=G.gid;srvSave();setTimeout(function(){if(G&&G.phase==="over")openSheet(true);},1500);SND.sfx("fin");SND.play("archery_result");ARWIND(0);var mi=myPi();if(mi>=0&&G.g.P.length>1&&(G.g.rk||[])[mi]===1)SND.sfx("archeer");}
   else if(sheetOpen) openSheet(G.phase==="over");
 }
+/* 궁수 캐릭터: 내 것은 이 기기에 저장하고 방에 알림. 봇과 아직 알리지 않은 사람은 자리 번호로 정함 */
+var myCh=store("g3-ar-ch")==="1"?1:0,chSent=-1,chAt=0;
+function chOf(id,i){var ps=G&&G.players||[];for(var k=0;k<ps.length;k++)if(ps[k].id===id)return ps[k].ch!=null?(ps[k].ch?1:0):i%2;return i%2;}
+function chSend(){
+  if(!room||!G)return;var ps=G.players||[],now=Date.now();
+  for(var k=0;k<ps.length;k++)if(ps[k].id===me){if((ps[k].ch==null||(ps[k].ch|0)!==myCh)&&(chSent!==myCh||now-chAt>3000)){chSent=myCh;chAt=now;room.act({t:"ch",v:myCh});}return;}
+}
 function syncView(instant){
   var g=G.g,mine=myPi(),list=[];
-  g.P.forEach(function(p,i){var lk=lookOf(i);list[LANE[i]]={shots:i===mine?myShots():p.sh,look:i===mine?SHOP.eq.arrow:(lk&&lk.arrow)||"classic",c:SEATC[i],done:!!p.dead};});
+  g.P.forEach(function(p,i){var lk=lookOf(i);list[LANE[i]]={shots:i===mine?myShots():p.sh,look:i===mine?SHOP.eq.arrow:(lk&&lk.arrow)||"classic",c:SEATC[i],done:!!p.dead,ch:chOf(p.id,i)};});
+  chSend();
   for(var k=0;k<8;k++)if(!list[k])list[k]=null;
   AV.sync(list,instant);
 }
@@ -485,6 +496,7 @@ function recOpen(){
 /* ───── 상점: 활·과녁(내 화면에만), 화살(모두에게 보임). 품목은 서버 items(arbow·ararrow·arface, _sql/archery/g3-41) ───── */
 function L2(o){return Object.keys(o).map(function(k){return [k,o[k].n];});}
 var CAT={bow:{kind:"arbow",list:L2(AV.BOWS)},arrow:{kind:"ararrow",list:L2(AV.ARROWS)},face:{kind:"arface",list:L2(AV.FACES)}};
+var CHARS=[["0","남자 선수"],["1","여자 선수"]];
 var ACHN={ar_x10:"업적 ‘한가운데 열 번’",ar_wins_10:"업적 ‘양궁장의 별’"};
 var SLOT={arbow:"bow",ararrow:"arrow",arface:"face"},BASEL={bow:"classic",arrow:"classic",face:"classic"};
 function known(tab,k){return CAT[tab].list.some(function(x){return x[0]===k;});}
@@ -541,6 +553,11 @@ function swatch(t,k){
 }
 function lookPaint(){
   Array.prototype.forEach.call($("lkTabs").children,function(b){b.classList.toggle("on",b.dataset.t===SHOP.tab);});
+  if(SHOP.tab==="char"){
+    $("lkList").innerHTML=CHARS.map(function(it){var on=+it[0]===myCh;return '<button data-k="'+it[0]+'" class="'+(on?"on s-eq":"s-own")+'"><i class="chp chp'+it[0]+'"></i><span>'+it[1]+'</span><small>'+(on?"고른 선수":"무료")+'</small></button>';}).join("");
+    $("lkBal").textContent="";$("lkAct").hidden=true;$("lkNote").textContent="고른 선수는 같은 방 사람들에게 보여요";return;
+  }
+  $("lkNote").textContent="화살은 모두에게 보이고, 활과 과녁은 내 화면에만 보여요";
   var t=SHOP.tab,sel=SHOP.sel[t],b=$("lkAct"),s=shopState(t,sel);
   $("lkList").innerHTML=CAT[t].list.map(function(it){
     var q=shopState(t,it[0]);
@@ -553,8 +570,9 @@ function lookPaint(){
   else if(s.st==="buy"){var short=SHOP.bal!=null&&SHOP.bal<s.it.price;b.textContent=short?"포인트 부족 ("+s.it.price+"P)":SHOP.arm===s.it.id?"한 번 더 누르면 삽니다":"사기 "+s.it.price+"P";b.disabled=!can||short;}
   else{b.textContent=s.st==="rew"?s.txt:"준비 중";b.disabled=true;}
 }
-function lookNow(){AV.setLook(SHOP.sel);AV.lookView(SHOP.tab);}
+function lookNow(){AV.setLook(SHOP.sel);AV.lookView(SHOP.tab);if(SHOP.tab==="char")AV.lookChar(myCh);}
 function lookAct(){
+  if(SHOP.tab==="char")return;
   var t=SHOP.tab,k=SHOP.sel[t],s=k&&shopState(t,k);if(!s||!acct||SHOP.busy)return;
   if(s.st==="buy"){
     if(SHOP.arm!==s.it.id){SHOP.arm=s.it.id;lookPaint();return;}
@@ -620,7 +638,9 @@ on("bLook","click",lookOpen);
 on("lkBack","click",lookClose);
 on("lkAct","click",lookAct);
 $("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();lookNow();}});
-$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.sel[SHOP.tab]=b.dataset.k;SHOP.arm=null;lookNow();lookPaint();}});
+$("lkList").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  if(SHOP.tab==="char"){myCh=b.dataset.k==="1"?1:0;store("g3-ar-ch",String(myCh));SND.sfx("click");chSend();lookNow();lookPaint();return;}
+  SHOP.sel[SHOP.tab]=b.dataset.k;SHOP.arm=null;lookNow();lookPaint();});
 on("mBody","click",function(e){
   var rb=e.target.closest("[data-tab],[data-per]");
   if(rb){if(rb.dataset.tab)recTab=rb.dataset.tab;else recPer=rb.dataset.per;recOpen();return;}

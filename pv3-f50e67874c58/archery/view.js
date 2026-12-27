@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-ch4";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-ch5";
 var LN=8,SP=2.5,TZ=-50,TY=1.3,RR=.61,EYE=1.62,CZ=-1.2;
 function LX(i){return (i-3.5)*SP;}
 var FACES={classic:{n:"기본 과녁",c:["#f4f1e8","#f4f1e8","#23262b","#23262b","#3f8fd8","#3f8fd8","#e0473c","#e0473c","#f6cf3f","#f6cf3f"],l:"#1a1c20"},
@@ -239,7 +239,7 @@ function poseArcher(A){
 function goPose(A,name,dur){A.from={lh:A.cur.lh.clone(),rh:A.cur.rh.clone(),tilt:A.cur.tilt,d:A.cur.d,lean:A.cur.lean};A.to=name;A.k=0;A.dur=dur;A.st=name;}
 function stepArchers(dt){
   if(!archers.length)return;var own=S.mode==="play"&&S.own?S.lane:-1,t=flagU.t.value;
-  for(var i=0;i<archers.length;i++){var A=archers[i],L=lanes[i],show=L.on&&i!==own&&!S.lookTab;
+  for(var i=0;i<archers.length;i++){var A=archers[i],L=lanes[i],show=S.lookTab?S.lookTab==="char"&&i===S.lane:L.on&&i!==own;
     if(A.g.visible!==show){A.g.visible=show;dirty=true;}
     if(!show)continue;
     if(A.mix){stepModel(A,L,dt);continue;}
@@ -255,16 +255,19 @@ function stepArchers(dt){
 }
 function archerShot(L){var A=archers[L.i];if(!A)return;if(A.mix){A.t=0;A.next=1.5+Math.random()*1.4;playA(A,"loose",A.st==="aim"?0:.08);return;}A.cur.lh.fromArray(POSE.aim.lh);A.cur.rh.fromArray(POSE.aim.rh);A.cur.d=1;A.cur.tilt=0;goPose(A,"loose",.16);A.t=0;A.next=1.5+Math.random()*1.4;}
 /* ── 궁수 모형(양궁 선수): 뼈대가 든 모형과 다섯 동작(서기·메기기·당기기·조준·놓기). 못 불러오면 위의 막대 궁수가 그대로 남는다 ── */
-var ARCLIP={idle:1,nock:0,draw:0,aim:1,loose:0},av1=null,av2=null;
+var ARCLIP={idle:1,nock:0,draw:0,aim:1,loose:0},av1=null,av2=null,ARG=[null,null],SUm=null;
+/* 궁수 캐릭터 바꾸기: 0 남자, 1 여자. 모형이 아직 안 왔으면 오는 대로 바뀜 */
+function setChar(a,ch){ch=ch?1:0;if(!a||(a.ch|0)===ch&&a.chOk===ch)return;a.ch=ch;if(ARG[ch]&&SUm){try{upArcher(a,ARG[ch],SUm);}catch(e){}dirty=true;}}
 function loadArcherModel(){
   if(!A||/[?&]noarcher/.test(location.search))return;
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
   Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"utils/SkeletonUtils.js")]).then(function(m){
-    new m[0].GLTFLoader().load(A+"archer/archer.glb"+ARV,function(g){try{archers.forEach(function(a){upArcher(a,g,m[1]);});dirty=true;}catch(e){if(window.console)console.warn("archer",e);}},undefined,function(){});
+    SUm=m[1];archers.forEach(function(a){if(a.ch==null)a.ch=a.i%2;});
+    ["archer","archer_f"].forEach(function(f,k){new m[0].GLTFLoader().load(A+"archer/"+f+".glb"+ARV,function(g){ARG[k]=g;try{archers.forEach(function(a){if((a.ch|0)===k)upArcher(a,g,SUm);});dirty=true;}catch(e){if(window.console)console.warn("archer",e);}},undefined,function(){});});
   },function(){});
 }
 function upArcher(a,g,SU){
-  var o=SU.clone(g.scene),U={value:new T.Color().copy(a.shirt.color)},prop=null,sock=null;
+  var col=a.tintC||(a.tintC=new T.Color().copy(a.shirt.color)),o=SU.clone(g.scene),U={value:col},prop=null,sock=null;
   o.traverse(function(n){
     if(n.name==="prop")prop=n;else if(n.name==="sock")sock=n;else if(n.name==="head")n.scale.setScalar(1.1);
     if(n.isMesh){n.frustumCulled=false;var mt=n.material=n.material.clone();mt.roughness=.82;mt.metalness=0;if(mt.map)mt.map.anisotropy=GP.soft?1:4;
@@ -278,7 +281,7 @@ function upArcher(a,g,SU){
   if(!act.idle||!act.nock||!act.draw||!act.aim||!act.loose)return;
   while(a.g.children.length)a.g.remove(a.g.children[0]);
   o.rotation.y=Math.PI/2;a.g.add(o);if(a.bow){a.bow.position.set(0,0,0);a.bow.rotation.set(0,0,0);prop.add(a.bow);}
-  a.shirt={color:{set:function(c){U.value.set(c);}}};a.sock=sock;a.act=act;a.now=null;a.mix=mix;a.k=1;a.st="";playA(a,"idle",0);mix.update(a.i*.37);strA(a);
+  a.shirt={color:{set:function(c){col.set(c);}}};a.chOk=a.ch|0;a.sock=sock;a.act=act;a.now=null;a.mix=mix;a.k=1;a.st="";playA(a,"idle",0);mix.update(a.i*.37);strA(a);
 }
 function playA(a,name,fade){
   var x=a.act[name],p=a.now;if(p===x&&ARCLIP[name])return;
@@ -393,7 +396,9 @@ function camera(dt){
   var z=S.zoomK,target=S.zoom;z+=(target-z)*Math.min(1,dt*(target>z?7:5));if(Math.abs(target-z)<.002)z=target;if(z!==S.zoomK){S.zoomK=z;dirty=true;}
   var lane=S.lane;camLane+=(lane-camLane)*Math.min(1,dt*6);if(Math.abs(lane-camLane)<.002)camLane=lane;else dirty=true;
   var lx=LX(camLane),e=z*z*(3-2*z);
-  if(S.lookTab&&S.lookTab!=="face"){
+  if(S.lookTab==="char"){
+    var ax=lx+ARX;cam.fov=W<H?40:43;cam.position.set(ax+(W<H?3.3:3.8),1.2,ARZ-.9);cam.lookAt(ax,W<H?.75:.9,ARZ-.25);dirty=true;
+  }else if(S.lookTab&&S.lookTab!=="face"){
     cam.fov=W<H?56:34;cam.position.set(lx-(W<H?.95:1.25),1.55,W<H?-1.15:-.75);cam.lookAt(lx+.1,W<H?1.3:1.42,-2.6);
   }else if(S.mode==="demo"&&!S.lookTab){
     demoT+=dt;var a=Math.sin(demoT*.11)*.5;cam.fov=wideFov();cam.position.set(Math.sin(demoT*.07)*1.3,EYE+.2,CZ+2.5);cam.lookAt(a*4,1.3,TZ);dirty=true;
@@ -473,6 +478,7 @@ var AV=window.AV={frames:0,FACES:FACES,BOWS:BOWS,ARROWS:ARROWS,SEATC:SEATC,LANE_
     for(var i=0;i<LN;i++){var L=lanes[i],d=list[i];
       if(!d){L.done=false;if(L.on){L.on=false;L.flag.material.uniforms.uCol.value.set("#d8d4c8");}continue;}
       if(!L.on||L.c!==d.c){L.on=true;L.c=d.c;L.flag.material.uniforms.uCol.value.set(d.c);if(archers[i])archers[i].shirt.color.set(d.c);}
+      if(archers[i]&&d.ch!=null)setChar(archers[i],d.ch);
       L.done=!!d.done;
       if(d.look&&d.look!==L.look){L.look=ARROWS[d.look]?d.look:"classic";L.arrows=L.arrows.map(function(a){return a?(reskin(a,L.look)||a):a;});}
       var n=d.shots.length;
@@ -492,6 +498,7 @@ var AV=window.AV={frames:0,FACES:FACES,BOWS:BOWS,ARROWS:ARROWS,SEATC:SEATC,LANE_
   setLook:function(o){S.look={bow:BOWS[o.bow]?o.bow:"classic",arrow:ARROWS[o.arrow]?o.arrow:"classic",face:FACES[o.face]?o.face:"classic"};if(ok)lookApply();},
   myArrowLook:function(){return S.look.arrow;},
   /* 상점 화면: tab = bow | arrow | face */
+  lookChar:function(ch){var a=archers[S.lane];if(a){setChar(a,ch);a.shirt.color.set(SEATC[0]);}},
   lookView:function(tab){
     S.lookTab=tab||null;S.mode="demo";S.cb=null;S.zoom=0;
     if(dispBow){var lx=LX(S.lane),on=tab==="bow"||tab==="arrow";dispBow.visible=on;dispArrow.visible=on;

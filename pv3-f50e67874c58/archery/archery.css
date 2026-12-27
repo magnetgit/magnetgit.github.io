@@ -80,3 +80,4 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #mBtns .btn{white-space:nowrap}
 /* 조준할 때 가장자리를 살짝 어둡게(천천히 바뀜) */
 #vig{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 52%,rgba(10,12,20,0) 46%,rgba(10,12,20,.5) 100%)}
+.lkList i.chp{border-radius:12px;background:#f2e6d8 center/cover no-repeat}.lkList i.chp0{background-image:url(../assets/archery/archer/face_m.jpg)}.lkList i.chp1{background-image:url(../assets/archery/archer/face_f.jpg)}
