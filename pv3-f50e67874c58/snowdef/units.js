@@ -63,7 +63,7 @@ var UN={
 /* 한 번에 여럿을 맞히는 꼴을 하나 몫으로 바꾸는 배수(전투력 셈과 같이 씀) */
 function many(s){if(s.mn)return s.mn;var a=1+(s.ao||0)*.6;if(s.multi)a*=1+(s.multi-1)*.6;else if(s.two)a*=2;if(s.ty==="slash")a*=1+Math.min(1.8,s.wide)*.55;else if(s.ty==="cone")a*=2;else if(s.ty==="pulse")a*=2;else if(s.ty==="pool")a*=Math.max(1,(s.dur||1)*.5);if(s.ric)a*=1+s.ric*.4;if(s.pierce)a*=1.5;if(s.clus)a*=1+s.clus*1.1;if(s.brn)a*=1+(s.brm||0);return a;}
 /* 3D 모델이 온 유닛의 모델 이름. 호랑이 줄의 윗등급은 제 모델이 올 때까지 특수 호랑이의 모습 */
-var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crnb",mamm:"tw_mamm",tigA:"tw_tiga",orcA:"tw_orca",eagl:"tw_eagl",arch:"tw_arch",wolv:"tw_wolv",porA:"tw_pora",rhin:"tw_rhin",fliz:"tw_fliz",moos:"tw_moos",turt:"tw_turt",slot:"tw_slot",drak:"tw_drak",wyvr:"tw_wyvr",badg:"tw_badg",boaB:"tw_boar",drgn:"tw_drgn",lynx:"tw_lynx",esea:"tw_eseal",pang:"tw_pango",goos:"tw_goose",boaA:"tw_boara",krak:"tw_krak",belA:"tw_bela",belB:"tw_orga",narw:"tw_narw",hyun:"tw_hyun",phnx:"tw_phnx",peac:"tw_peac",hors:"tw_horse",bulg:"tw_bulga",musk:"tw_musk",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_sabr",monk:"tw_monk",samj:"tw_samj",haet:"tw_haet",mdrg:"tw_mdrg",porB:"tw_porb"};
+var MD={falA:"tw_fala",falB:"tw_falb",falC:"tw_falc",falD:"tw_fald",crnA:"tw_crna",crnB:"tw_crnb",mamm:"tw_mamm",tigA:"tw_tiga",orcA:"tw_orca",eagl:"tw_eagl",arch:"tw_arch",wolv:"tw_wolv",porA:"tw_pora",rhin:"tw_rhin",fliz:"tw_fliz",moos:"tw_moos",turt:"tw_turt",slot:"tw_slot",drak:"tw_drak",wyvr:"tw_wyvr",badg:"tw_badg",boaB:"tw_boar",drgn:"tw_drgn",lynx:"tw_lynx",esea:"tw_eseal",pang:"tw_pango",goos:"tw_goose",boaA:"tw_boara",krak:"tw_krak",belA:"tw_bela",belB:"tw_orga",narw:"tw_narw",hyun:"tw_hyun",phnx:"tw_phnx",peac:"tw_peac",hors:"tw_horse",bulg:"tw_bulga",musk:"tw_musk",cmlA:"tw_cmla",tigB:"tw_tigb",tigC:"tw_tigc",tigD:"tw_tigd",smil:"tw_sabr",monk:"tw_monk",samj:"tw_samj",haet:"tw_haet",mdrg:"tw_mdrg",porB:"tw_porb",toad:"tw_toad"};
 var HPG=[0,0,420,900,1900,5200,6000];
 for(var id in UN){var u=UN[id],s=u.s;if(u.g>4&&u.p>1)u.p=Math.round(u.p*1.7);   /* 신화를 세운 판이 더 쉬워지게(시험 봇 완주 14판 가운데 9 → 12) */
   s.d=s.ty==="aura"?0:+(u.p*10*(s.ty==="beam"?1:s.iv)/many(s)).toFixed(2);if(s.ty==="beam"){s.d2=s.d*1.4;s.d*=.6;}
@@ -153,8 +153,15 @@ var SKL={
  mamm:{n:"초대형 눈덩이",f:"mega",t:40,d:8,j:"포 여덟 문을 모아 보스나 가장 센 몹에게 큰 눈덩이 한 발을 쏴요"},
  haet:{n:"산문 세우기",f:"gate",w:1.74,t:40,d:0,j:"몹이 오는 길마다 산문을 세워 5초 동안 막아요"},
  hyun:{n:"큰 물결",f:"tide",t:40,w:2,d:.6,j:"큰 물결로 길 위의 모든 몹을 뒤로 밀어내요. 보스는 조금만 밀려요"},
- toad:{n:"복 주머니",f:"gold",t:40,d:0,j:"10초 동안 쓰러뜨린 몹이 금화를 두 배로 줘요"}
+ toad:{n:"복 주머니",f:"gold",t:40,w:3.25,d:0,j:"10초 동안 쓰러뜨린 몹이 금화를 두 배로 줘요"}
 };
-var o={SKL:SKL,GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,STY:STY,FEE:FEE,feeRx:feeRx,many:many};
+/* 메카 용 기사(준비): 두 발로 선 새 모델이 들어오면 KN 을 1 로. 그때까지 게임은 지금 메카 드래곤 그대로이고, 시험은 SDKN=1(node) 이나 window.SDKN 으로 켬 */
+var KN=0;
+if(KN||(typeof window!=="undefined"?window.SDKN:typeof process!=="undefined"&&process.env.SDKN)){
+  (function(z){z.d=+(z.d*.45).toFixed(1);z.iv=7;z.r=10;z.ao=1;z.brn=2;z.brm=.2;delete z.melt;})(UN.mdrg.s);
+  STY.mdrg={f:"volley",q:3,j:"등과 어깨의 발사대를 모두 열어 미사일 열 발을 한꺼번에 쏴요. 저마다 다른 몹을 쫓아가요"};
+  SKL.mdrg={n:"용심포",f:"lance",t:40,w:1.2,d:3,j:"가슴의 포를 열어 가장 붐비는 쪽으로 일직선을 끝까지 꿰뚫어요"};
+}
+var o={KN:KN,SKL:SKL,GD:GD,CL:CL,KC:KC,UN:UN,TRU:TRU,RX:RX,HINT:HINT,STY:STY,FEE:FEE,feeRx:feeRx,many:many};
 if(typeof module!=="undefined"&&module.exports)module.exports=o;else root.SDU=o;
 })(typeof window!=="undefined"?window:this);
