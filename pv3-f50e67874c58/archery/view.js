@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv3";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv4";
 var LN=8,SP=2.5,TZ=-50,TY=1.3,RR=.61,EYE=1.62,CZ=-1.2;
 function LX(i){return (i-3.5)*SP;}
 var FACES={classic:{n:"기본 과녁",c:["#f4f1e8","#f4f1e8","#23262b","#23262b","#3f8fd8","#3f8fd8","#e0473c","#e0473c","#f6cf3f","#f6cf3f"],l:"#1a1c20"},
