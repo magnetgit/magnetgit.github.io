@@ -12,4 +12,4 @@ sed -i 's#window.G3PREVIEW="[^"]*"#window.G3PREVIEW=""#' snowdef/index.html
 OLD=$(grep -o 'snowdef.css?v=[^"]*' $P/snowdef/index.html | cut -d= -f2)
 sed -i "s#$OLD#$V-live#g" snowdef/index.html snowdef/snowdef.css
 grep -rl "v=$OLD" $P --include=*.html --include=*.css | xargs sed -i "s#v=$OLD#v=$V#g"
-echo "복사함. 루트 sw.js 의 DIRS 에 snowdef 와 snowdef-assets 를 넣을 것(두 번째부터 빨리 뜸)"
+echo "복사함. 루트 sw.js 의 DIRS 에 snowdef 를 넣을 것(snowdef-assets 는 넣지 않음)"
