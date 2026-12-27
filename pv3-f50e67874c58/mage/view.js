@@ -373,7 +373,8 @@ function elevAt(x,y){
     var sc=T0.sh==="c"?2*T0.r*s/u.w:T0.l*s/u.wx,a=p.a||0,c=Math.cos(a),sn=Math.sin(a),lu=dx*c+dy*sn,lv=-dx*sn+dy*c;
     var h=hgAt(G,lu/sc,-lv/sc)*sc;if(h>best)best=h;}
   return best;}
-/* 카메라 코앞에 온 부분은 거의 안 보이게(높은 탑 꼭대기가 화면을 덮지 않게): x 안쪽은 안 그림, y 밖은 그대로. placeCam 이 카메라 거리에 맞춤 */
+/* 가려서 비켜 줄 때 키 큰 물체(높이 4.5 넘음)는 위쪽을 다 지우고 부딪히는 밑동만 옅게 남김.
+   카메라 코앞에 온 부분은 거의 안 보이게(높은 탑 꼭대기가 화면을 덮지 않게): x 안쪽은 안 그림, y 밖은 그대로. placeCam 이 카메라 거리에 맞춤 */
 var UNR={value:null};
 /* 물체(바닥 x,y 에서 높이 top 까지, 반지름 ex)가 그 거리 안에 들어왔는지 */
 function nearCam(x,y,top,ex){var c=cam.position,dx=x-c.x,dz=-y-c.z,dy=Math.max(0,c.y-top),q=UNR.value.y+ex;return dx*dx+dz*dz+dy*dy<q*q;}
@@ -384,8 +385,8 @@ function mkW(k,G,n){
   var b=G.g.boundingBox;m.userData={w:Math.max(b.max.x-b.min.x,b.max.z-b.min.z),wx:b.max.x-b.min.x,h:b.max.y-b.min.y,n:n};
   /* 고양이를 가리는 것만 옮겨 그리는 반투명 짝(물체마다 투명도 iA) */
   var fm=m.material.clone();fm.transparent=true;
-  fm.onBeforeCompile=function(sh){sh.uniforms.uNr=UNR;sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float iA;varying float vA;").replace("#include <begin_vertex>","#include <begin_vertex>\nvA=iA;");
-    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vA;uniform vec2 uNr;").replace("#include <alphatest_fragment>","diffuseColor.a*=vA*smoothstep(uNr.x,uNr.y,length(vViewPosition));if(diffuseColor.a<.004)discard;\n#include <alphatest_fragment>");};
+  fm.onBeforeCompile=function(sh){sh.uniforms.uNr=UNR;sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float iA;varying float vA;varying float vWY;").replace("#include <begin_vertex>","#include <begin_vertex>\nvA=iA;vWY=(instanceMatrix*vec4(position,1.)).y;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vA;varying float vWY;uniform vec2 uNr;").replace("#include <alphatest_fragment>","diffuseColor.a*=mix(vA+.6*(1.-smoothstep(.06,.3,vA)),vA,smoothstep(.8,1.9,vWY))*smoothstep(uNr.x,uNr.y,length(vViewPosition));if(diffuseColor.a<.004)discard;\n#include <alphatest_fragment>");};
   var f=new T.InstancedMesh(G.g,fm,12);f.geometry=G.g;f.count=0;f.frustumCulled=false;f.userData={n:12,a:new T.InstancedBufferAttribute(new Float32Array(12),1)};
   /* 같은 모양을 쓰므로 iA 는 짝 전용 모양 사본에(꼭짓점 배열은 같이 씀) */
   var fg=new T.BufferGeometry();for(var an in G.g.attributes)fg.setAttribute(an,G.g.attributes[an]);if(G.g.index)fg.setIndex(G.g.index);fg.boundingBox=G.g.boundingBox;
@@ -425,7 +426,7 @@ function wputO(k,x,h,y,ry,s,fp){
   var m=WI[k],f=WF[k];if(!m)return;if(k.charAt(1)==="_"&&ELEV[k.slice(2)]){wput(k,x,h,y,ry,s);return;}var u=m.userData,key=k+"|"+(x*10|0)+"|"+(y*10|0);
   if(!fp)fp={r:u.w*s/2*.8};
   var occ=occBy(x,y,h+u.h*s,fp),a=FDA[key],nr=nearCam(x,y,h+u.h*s,u.w*s*.75);
-  if(occ||nr||a!=null){a=a==null?1:a[0];a+=((occ?(u.h*s>4.5?.13:FADE_A):1)-a)*Math.min(1,fdDt*3.5);
+  if(occ||nr||a!=null){a=a==null?1:a[0];a+=((occ?(u.h*s>4.5?0:FADE_A):1)-a)*Math.min(1,fdDt*3.5);
     if(!occ&&!nr&&a>.985){delete FDA[key];}else{FDA[key]=[a,fdT];
       if(f&&fc[k]<f.userData.n){var j=fc[k]++;tv.set(x,h,-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s,s,s);tm.compose(tv,tq,one);f.setMatrixAt(j,tm);f.userData.a.setX(j,a);return;}}}
   wput(k,x,h,y,ry,s);
