@@ -1,6 +1,6 @@
 /* 눈고개 수비대 · 산 너머의 우두머리를 보여 주는 짧은 장면(보이기만). view.js 가 씀.
    카메라가 천천히 낮아져 하늘과 산이 보이고, 앞산 뒤에 선 우두머리가 손을 뻗어 명령한 뒤 제자리로 돌아옴. 번쩍임 없음.
-   play({k:"boss", h 키, z 자리, T 길이, roar}) 설인 왕   play({k:"reveal", T}) 설인 왕이 주저앉고 뒤에 훨씬 큰 그림자가 드러남(그림자는 임시 윤곽) */
+   play({k:"boss", h 키, z 자리, T 길이, roar}) 설인 왕   play({k:"reveal", T}) 설인 왕이 주저앉고 뒤에 훨씬 큰 그림자가 드러남 */
 (function(){
 "use strict";
 window.SDSHOW=function(T,h){
@@ -23,14 +23,11 @@ window.SDSHOW=function(T,h){
     G.add(ridge(165,31,"#6675be","#93a4d4",.35));near=ridge(92,13,"#4a59a4","#93a4d4",4.62);G.add(near);}
   function king(){
     if(K)return K;K=h.actor("mb_bking");G.add(K.o);return K;}
-  /* 임시 윤곽: 뿔 달린 큰 어깨와 펼친 손. 최종 보스 그림이 오면 이 두 장을 바꿈 */
+  /* 배후의 윤곽과 펼친 손: 녹타리스 첫 모습의 모델에서 뜬 그림자 그림 두 장 */
   function shade(){
-    if(big)return big;function pic(w,H,f){var e=document.createElement("canvas");e.width=w;e.height=H;f(e.getContext("2d"));var t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;return t;}
-    function pl(w,H,t){var m=new T.Mesh(new T.PlaneGeometry(w,H),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,opacity:0}));m.frustumCulled=false;return m;}
-    var body=pic(512,512,function(g){var l=g.createLinearGradient(0,20,0,512);l.addColorStop(0,"#1d2350");l.addColorStop(.6,"#2b3470");l.addColorStop(1,"rgba(80,92,160,0)");g.fillStyle=l;g.beginPath();g.moveTo(20,512);g.quadraticCurveTo(28,300,120,250);g.quadraticCurveTo(190,226,206,190);g.quadraticCurveTo(196,150,204,116);g.quadraticCurveTo(140,110,112,20);g.quadraticCurveTo(170,76,222,78);g.quadraticCurveTo(256,58,290,78);g.quadraticCurveTo(342,76,400,20);g.quadraticCurveTo(372,110,308,116);g.quadraticCurveTo(316,150,306,190);g.quadraticCurveTo(322,226,392,250);g.quadraticCurveTo(484,300,492,512);g.closePath();g.fill();
-      g.fillStyle="#cfe2ff";[[236,132],[276,132]].forEach(function(p,i){g.beginPath();g.ellipse(p[0],p[1],9,3.4,i?-.25:.25,0,7);g.fill();});});
-    var hand=pic(256,256,function(g){g.strokeStyle=g.fillStyle="#1a1f49";g.lineCap="round";g.beginPath();g.ellipse(128,160,42,46,0,0,7);g.fill();[[98,130,70,50,20],[118,120,108,26,21],[140,120,150,30,20],[160,132,190,60,18],[94,172,44,140,20]].forEach(function(f){g.lineWidth=f[4];g.beginPath();g.moveTo(f[0],f[1]);g.lineTo(f[2],f[3]);g.stroke();});g.lineWidth=44;g.beginPath();g.moveTo(130,190);g.lineTo(150,256);g.stroke();});
-    big={b:pl(78,78,body),h:pl(26,26,hand)};G.add(big.b,big.h);big.b.renderOrder=-6;big.h.renderOrder=-5;return big;}
+    if(big)return big;var L=new T.TextureLoader();
+    function pl(w,n){var t=L.load("../assets/snowdef/fx/"+n+".webp?v=1"),m;t.colorSpace=T.SRGBColorSpace;m=new T.Mesh(new T.PlaneGeometry(w,w),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,opacity:0}));m.frustumCulled=false;m.visible=false;return m;}
+    big={b:pl(78,"shade_body"),h:pl(26,"shade_hand")};G.add(big.b,big.h);big.b.renderOrder=-6;big.h.renderOrder=-5;return big;}
   /* 뼈를 돌려 다음 마디가 (x,y,z) 쪽을 보게. k 0~1 만큼만 */
   function bone(n){return K.o.getObjectByName(n)||K.o.getObjectByName(n.replace(".",""));}
   function aim(n,m,x,y,z,k){var u=bone(n),v=bone(m);if(!u||!v||k<=0)return;u.updateWorldMatrix(true,true);a.setFromMatrixPosition(u.matrixWorld);b.setFromMatrixPosition(v.matrixWorld).sub(a).normalize();c.set(x,y,z).normalize();
@@ -40,7 +37,7 @@ window.SDSHOW=function(T,h){
     if(!G)build();if(!h.ready("mb_bking"))return false;var p=cam.aspect,nw=Math.min(1,p/.95);on={o:o,t:0,T:o.T||3,in_:Math.min(1,(o.T||3)*.34),out:Math.min(.8,(o.T||3)*.27)};G.visible=true;king();var r=o.k==="reveal",H=(r?27:o.h||36)*(r?1:.35+.65*nw),z=r?-108:o.z||-120;
     on.H=H;var s=H/K.h;K.o.scale.setScalar(s);K.o.position.set(r?-9*nw:0,r?0:-H*.13,z);K.o.rotation.y=.12;K.ry=.12;
     K.o.traverse(function(m){if(/^(crown|cape)/.test(m.name)&&!m.isBone&&(m.parent.isBone||!/^(crown|cape)/.test(m.parent.name)))m.visible=!/_(crack|torn)/.test(m.name);m.castShadow=false;});K.one=0;K.base="";K.loop("idle",.8);
-    if(r){shade();big.b.position.set(9*nw,20,-158);big.b.scale.setScalar(.5+.5*nw);big.h.position.set(9*nw-17*nw,18,-156);big.h.scale.setScalar(.5+.5*nw);}else if(big){big.b.visible=big.h.visible=false;}
+    shade();if(r){big.b.position.set(9*nw,20,-158);big.b.scale.setScalar(.5+.5*nw);big.h.position.set(9*nw-17*nw,18,-156);big.h.scale.setScalar(.5+.5*nw);}else{big.b.visible=big.h.visible=false;}
     P1.set(0,8,13);b.set(0,r?17:8+H*.2,-100);Q1.setFromRotationMatrix(M.lookAt(P1,b,UP));sky.position.copy(P1);sky.material.uniforms.hy.value=cl((r?.2:(H*.42)/130));sky.material.uniforms.dk.value=0;return true;}
   function stop(){if(!on)return;on=null;G.visible=false;}
   /* 누르면 바로 돌아오기 시작 */
