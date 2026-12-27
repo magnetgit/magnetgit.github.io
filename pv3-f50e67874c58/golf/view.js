@@ -714,7 +714,7 @@ function frame(now){
   try{slopeSync(now);}catch(e){}
   stepCam(dt);
   /* 고급 장면: 물결·나뭇잎·깃발이 천천히 움직임(판과 상점에서만, 초당 30장, 움직임 줄이기면 멈춤) */
-  if(hole&&hole.userData.aaa){AA.tick(calm?0:now,cam,hole,wind,K.WMAX);if(!calm&&!document.hidden&&(GV.showTag||GV.close)&&now-aaT>31){aaT=now;dirty=true;}}
+  if(hole&&hole.userData.aaa){AA.tick(calm?0:now,cam,hole,wind,K.WMAX,balls[vp]&&!balls[vp].hide?balls[vp]:null);if(!calm&&!document.hidden&&(GV.showTag||GV.close)&&now-aaT>31){aaT=now;dirty=true;}}
   if(dirty){
     dirty=false;
     var fd=cam.position.distanceTo(flag.position);flag.scale.setScalar(clamp(fd/70,1,3.4));
@@ -777,7 +777,9 @@ var GV={
       T=m;SK.init(T);soft3d=GV.soft3d=isSoft();ren=new T.WebGLRenderer({canvas:cv,antialias:!soft3d,powerPreference:"high-performance"});ren.outputColorSpace=T.SRGBColorSpace;
       scene=new T.Scene();cam=new T.PerspectiveCamera(58,1,.08,2200);
       LT.hemi=new T.HemisphereLight(0xffffff,0x8aa070,1.75);scene.add(LT.hemi);var dl=LT.sun=new T.DirectionalLight(0xfff3dc,1.9);dl.position.set(-60,90,40);scene.add(dl);
-      lite=soft3d||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<700;
+      lite=soft3d||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<700||
+        /* 태블릿은 데스크톱 사이트로 열려 PC 처럼 보일 때가 많음: 손가락이 주된 입력이거나 휴대 기기용 그래픽 칩이면 가벼운 그림 */
+        navigator.maxTouchPoints>1&&(matchMedia("(pointer: coarse)").matches||/Adreno|Mali|PowerVR|Xclipse|Immortalis|Apple GPU/i.test((window.G3GPU||{}).renderer||""));
       if(AA&&!soft3d){
         /* 그림자는 홀을 지을 때 한 번만 그려 두고 계속 씀(나무·소품은 제자리) */
         ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;

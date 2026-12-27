@@ -404,7 +404,8 @@ function camApply(now,dt){
   cP.copy(camB.position);cA.set(0,0,0);
   if(k>0){var sg=foc.x>0?-1:1;cT.set(foc.x*.92+sg*(rp?.36:.30),foc.y*.92+.10,rp?.98:FOC.d);cP.lerp(cT,k);cT.set(foc.x*.95,foc.y*.95-.012,.05);cA.lerp(cT,k);}
   if(g>0){var s=calm?0:now/1000;cT.set(.30+.34*Math.sin(s*.11),-.03+.04*Math.sin(s*.083),2.40);cP.lerp(cT,g);cT.set(.04*Math.sin(s*.11),-.04,-.4);cA.lerp(cT,g);}
-  cam.aspect=W/H;cam.fov=FOV+(W<H?16:8)*g;cam.position.copy(cP);cam.lookAt(cA);cam.setViewOffset(W,H,0,offY*(1-g),W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  cam.aspect=W/H;/* 가로로 긴 화면에서는 술집 배경 그림 밖(검은 띠)이 보이지 않게 덜 넓게 봄 */
+  var hf=Math.min(FOV+(W<H?16:8),2*Math.atan(.54*H/W)*180/Math.PI);cam.fov=FOV+(hf-FOV)*g;cam.position.copy(cP);cam.lookAt(cA);cam.setViewOffset(W,H,0,offY*(1-g),W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   if(foc.k!==o||homeK!==h||(homeK>0&&!calm)||k>0)dirty=true;
 }
 /* 화면 점 → 과녁 좌표(mm) */

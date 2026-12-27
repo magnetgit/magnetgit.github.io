@@ -17,6 +17,7 @@ css.textContent="#g3perf{position:fixed;left:calc(6px + env(safe-area-inset-left
   "border-radius:6px;padding:1px 6px;letter-spacing:.2px;white-space:nowrap;user-select:none;-webkit-user-select:none}"+
   /* 게임 중 위쪽 줄(#hud)을 표시 높이만큼 살짝 내려 글자가 겹치지 않게 */
   "#hud{padding-top:calc(19px + env(safe-area-inset-top))!important}"+
+  "@media (min-width:800px) and (min-height:600px){#g3perf{font-size:12px}#hud{padding-top:calc(21px + env(safe-area-inset-top))!important}}"+
   "#g3perf b{font-weight:700;transition:color 1.2s}#g3perf .ok{color:#7fd69a}#g3perf .mid{color:#f2c46a}#g3perf .bad{color:#f08a7a}";
 document.head.appendChild(css);
 var el=null,fE=null,pE=null;

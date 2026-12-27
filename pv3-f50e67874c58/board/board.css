@@ -1,6 +1,8 @@
 /* 털뭉치 보더즈: 눈 산 색. 공통 화면(첫 화면·대기실·결과·상점)은 kit.css 그대로, 여기는 게임 중 표시와 고르기 화면 */
 :root{--acc:#5cc8f5}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .6s}
+/* 첫 산을 불러오는 동안: 검은 화면 대신 하늘색 바탕 */
+body{background:linear-gradient(#16294c,#3d6494 70%,#7f9fc0)}body:not(.bdrdy) #cv{opacity:0}
 #play{position:fixed;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #tap{position:absolute;inset:0;z-index:1;pointer-events:auto;touch-action:none}
 #hud{position:absolute;left:0;right:0;top:0;z-index:3;padding:calc(6px + env(safe-area-inset-top)) 8px 4px;background:linear-gradient(#0e1c36cc,#0e1c3600);pointer-events:auto}
@@ -88,7 +90,7 @@ body.playing #g3cBtn{bottom:calc(170px + env(safe-area-inset-bottom));left:8px;r
 /* 손가락 단추가 있는 기기에서만 속도·부스터를 단추 옆으로 옮김(작은 PC 창에서는 제자리) */
 @media (max-height:480px) and (orientation:landscape) and (pointer:coarse){#hB{bottom:calc(140px + env(safe-area-inset-bottom));right:calc(190px + env(safe-area-inset-right))}#cb{left:calc(160px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}#tGr{bottom:calc(132px + env(safe-area-inset-bottom))}}
 /* 상점 · 고르기 화면(아래 서랍, 위는 3D 미리보기) */
-#look,#pickS{position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+#look,#pickS{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
 #look[hidden],#pickS[hidden]{display:none}#look>*,#pickS>*{pointer-events:auto}
 .lkTop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#0e1c36e6,#0e1c3600)}
 .lkTop b{font-size:17px}.lkTop .dim{flex:1;font-size:12px;min-width:0}.lkTop .btn{width:auto}
@@ -126,7 +128,8 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #load i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}#load u{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
 #load.full{inset:0;transform:none;max-width:none;border:0;border-radius:0;background:linear-gradient(#14284ef2,#0c1a34f7);display:flex;align-items:center;justify-content:center;pointer-events:auto}
 #load.full[hidden]{display:none}#load.full>div{flex-direction:column;text-align:center;gap:14px}#load.full #ldM{width:132px;height:132px}#load.full p{min-width:240px;gap:8px;align-items:stretch}#load.full b{font-size:22px}#load.full #ldT{font-size:15px}#load.full i{height:12px;border-radius:6px}
-@media (prefers-reduced-motion:reduce){#ldM .bob{animation:none}}
+@media (min-width:1000px){#load:not(.full){left:calc(16px + env(safe-area-inset-left));transform:none}}   /* 가로로 넓은 화면: 가운데 단추를 가리지 않게 왼쪽 아래로 */
+@media (prefers-reduced-motion:reduce){#ldM .bob{animation:none}#cv{transition:none}}
 .sheet.tk kbd{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.14);font:700 12px system-ui;text-align:center;white-space:nowrap}
 .sheet.tk td{vertical-align:top}.good{color:#ffe08a;font-weight:700}
 @media (max-width:480px){#mBtns #mAgain{flex:1 1 100%}}
