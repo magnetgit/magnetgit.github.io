@@ -1,6 +1,6 @@
 /* 눈고개 수비대. 첫 화면·상점·창은 공통 kit.css, 게임 안(#play)은 이 게임만의 화면.
    색: 우리 쪽 등불 호박색 --am, 상대 얼음빛 --ic, 밤하늘 남색 판. 모서리는 얼음을 쪼갠 듯 비스듬히. 번쩍임 없음 */
-@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1225-sd1) format("woff2");font-display:swap}
+@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1227-sd112) format("woff2");font-display:swap}
 :root{--acc:#ffb24a}
 #play{--am:#ffb24a;--am2:#ffd998;--ic:#8ff6ff;--dk:#0d1430;--p1:#1b2550;--p2:#0f1634;--ln:#4a5a98;--tx:#f3f6ff;--dm:#aab6de;--r0:#ffb24a;--r1:#7fe3d0;--r2:#c8a0ff;--t:"SDT",var(--f);
   position:fixed;inset:0;pointer-events:none;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -399,3 +399,6 @@ html[lang=en] #play .vs.many .go{font-size:14px;letter-spacing:0;padding-left:8p
 #modal .chB:hover{border-color:var(--acc)}#modal .chB:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#modal .chB>span{grid-row:1/3;color:var(--acc);display:grid}#modal .chB svg{width:28px;height:28px}#modal .chB b{font-size:15.5px}#modal .chB small{grid-column:2;font-size:12.5px;line-height:1.45;opacity:.8;word-break:keep-all}#modal .chB i{grid-column:3;grid-row:1/3;font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap;opacity:.85}
 #modal .chB.td,#modal .chB.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}#modal .chB em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--acc-ink,#1a1408);background:var(--acc);border-radius:6px;padding:2px 7px;margin-left:8px;white-space:nowrap}
 @media (max-width:480px){#modal .chB{grid-template-columns:28px 1fr}#modal .chB i{grid-column:2;grid-row:auto}#modal .chB>span{grid-row:1/4;align-self:start}}
+.ds{display:block!important}.vc h4 .ds{font:600 12.5px/1.3 var(--f);color:var(--dm);margin-top:3px}.tc small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:799px) and (orientation:portrait){#play .vs:not(.many):not(.one_) .go{font-size:12.5px;padding:6px 2px;gap:3px;letter-spacing:-.4px}#play .vs:not(.many):not(.one_) .go em{padding-left:6px;margin-left:2px}html[lang=en] #play .vs:not(.many):not(.one_) .go{font-size:11px}html[lang=en] #info .iT{flex-wrap:nowrap}html[lang=en] #info .iT b{flex:none}}
+html[lang=en] .tc small{font-size:9.5px;letter-spacing:-.35px}
