@@ -2029,8 +2029,8 @@ function bars(){
 
 /* ───────── 카메라 ───────── */
 var C={x:0,z:-4,d:56,tx:0,tz:-4,td:56,min:20,max:80,pitch:PIT,tp:PIT};
-function fitLimits(){var a=W/H;C.max=(a<.7?140:a<1.1?100:84)*(LS>2?1.25:LS?1.12:1);C.min=a<.7?26:18;if(mode==="look")view("look");else C.td=clamp(C.td,C.min,C.max);}   /* 상점의 가까운 화면은 창 크기가 바뀌어도 그대로 */
-function wide(d){var a=W/H;return a<1.1?Math.min(C.max,Math.max(d,WIDE/a)):d;}var WIDE=54;   /* 세로로 긴 화면: 양쪽 끝 길과 거기 놓은 방벽까지 한 번에 보이는 거리 */
+function fitLimits(){var a=W/H;C.max=(a<.7?140:a<1.1?115:84)*(LS>2?1.25:LS?1.12:1);C.min=a<.7?26:18;if(mode==="look")view("look");else C.td=clamp(C.td,C.min,C.max);}   /* 상점의 가까운 화면은 창 크기가 바뀌어도 그대로 */
+function wide(d){var a=W/H;return a<1.1?Math.min(C.max,Math.max(d,(W<600?54:WIDE)/a)):d;}var WIDE=79;   /* 세로로 긴 화면: 태블릿은 입구 쪽 끝 칸(x ±20)과 거기 놓은 방벽까지, 휴대폰은 인물이 너무 작아지지 않게 가운데 길까지 한 번에 보이는 거리 */
 function view(k){                                  /* 정해 둔 보기 */
   var a=W/H,p=a<.7;
   if(k==="menu"){C.tx=p?0:-7;C.tz=2;C.td=p?66:46;}
