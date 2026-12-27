@@ -84,3 +84,4 @@ body.wbar #mini{top:158px}
   #foot{padding-top:8px;background:linear-gradient(#0d142000,#0d1420b0)}#fTurn{font-size:14px}}
 @media (min-width:700px) and (max-width:980px){body.playing #ctl:not(.off)~#fTurn,body.playing #ctl:not(.off)~#fTimer{margin-left:345px}}
 @media (min-width:700px) and (max-height:520px){#ctl{left:10px;bottom:10px;width:270px;padding:7px;gap:3px}#fTurn{font-size:12px}}
+@media (min-width:800px) and (min-height:600px){.chip .dots{font-size:12px}}

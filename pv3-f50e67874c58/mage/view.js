@@ -373,6 +373,10 @@ function elevAt(x,y){
     var sc=T0.sh==="c"?2*T0.r*s/u.w:T0.l*s/u.wx,a=p.a||0,c=Math.cos(a),sn=Math.sin(a),lu=dx*c+dy*sn,lv=-dx*sn+dy*c;
     var h=hgAt(G,lu/sc,-lv/sc)*sc;if(h>best)best=h;}
   return best;}
+/* 카메라 코앞에 온 부분은 거의 안 보이게(높은 탑 꼭대기가 화면을 덮지 않게): x 안쪽은 안 그림, y 밖은 그대로. placeCam 이 카메라 거리에 맞춤 */
+var UNR={value:null};
+/* 물체(바닥 x,y 에서 높이 top 까지, 반지름 ex)가 그 거리 안에 들어왔는지 */
+function nearCam(x,y,top,ex){var c=cam.position,dx=x-c.x,dz=-y-c.z,dy=Math.max(0,c.y-top),q=UNR.value.y+ex;return dx*dx+dz*dz+dy*dy<q*q;}
 function mkW(k,G,n){
   var m=new T.InstancedMesh(G.g,new T.MeshStandardMaterial({map:G.map,roughness:.85,
     emissive:k==="lantern"||k==="lanterntower"?new T.Color("#ff9a3a"):new T.Color(0),emissiveMap:k==="lantern"||k==="lanterntower"?G.map:null,emissiveIntensity:k==="lantern"||k==="lanterntower"?.5:0}),n);
@@ -380,8 +384,8 @@ function mkW(k,G,n){
   var b=G.g.boundingBox;m.userData={w:Math.max(b.max.x-b.min.x,b.max.z-b.min.z),wx:b.max.x-b.min.x,h:b.max.y-b.min.y,n:n};
   /* 고양이를 가리는 것만 옮겨 그리는 반투명 짝(물체마다 투명도 iA) */
   var fm=m.material.clone();fm.transparent=true;
-  fm.onBeforeCompile=function(sh){sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float iA;varying float vA;").replace("#include <begin_vertex>","#include <begin_vertex>\nvA=iA;");
-    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vA;").replace("#include <alphatest_fragment>","diffuseColor.a*=vA;\n#include <alphatest_fragment>");};
+  fm.onBeforeCompile=function(sh){sh.uniforms.uNr=UNR;sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float iA;varying float vA;").replace("#include <begin_vertex>","#include <begin_vertex>\nvA=iA;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vA;uniform vec2 uNr;").replace("#include <alphatest_fragment>","diffuseColor.a*=vA*smoothstep(uNr.x,uNr.y,length(vViewPosition));if(diffuseColor.a<.004)discard;\n#include <alphatest_fragment>");};
   var f=new T.InstancedMesh(G.g,fm,12);f.geometry=G.g;f.count=0;f.frustumCulled=false;f.userData={n:12,a:new T.InstancedBufferAttribute(new Float32Array(12),1)};
   /* 같은 모양을 쓰므로 iA 는 짝 전용 모양 사본에(꼭짓점 배열은 같이 씀) */
   var fg=new T.BufferGeometry();for(var an in G.g.attributes)fg.setAttribute(an,G.g.attributes[an]);if(G.g.index)fg.setIndex(G.g.index);fg.boundingBox=G.g.boundingBox;
@@ -405,7 +409,7 @@ function groundOn(t){if(groundTex!==t&&groundTex!==groundTex0&&groundTex)groundT
 var DKM=[["lantern","fence","shroom"],["shroom","tree"],["stone","tree","fence"],["stone","shroom"]];   /* 맵마다 작은 장식 */
 var wc={};
 function wput(k,x,h,y,ry,s){var m=WI[k];if(!m||wc[k]>=m.userData.n)return;tv.set(x,h,-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s,s,s);tm.compose(tv,tq,one);m.setMatrixAt(wc[k]++,tm);}
-/* ── 큰 물체가 고양이를 가리면: 그 물체만 서서히 흐리게(투명도 .3). 카메라는 고양이 남쪽(-y) 위 50° 에서 내려다봄.
+/* ── 큰 물체가 고양이를 가리면: 그 물체만 서서히 흐리게(투명도 .3, 화면을 넓게 덮는 키 큰 탑은 .13). 카메라는 고양이 남쪽(-y) 위 50° 에서 내려다봄.
    고양이 몸 가운데(.6)에서 카메라 쪽으로 가는 줄이 물체 바닥 모양 안·물체 높이 아래를 지나면 가린다고 봄 ── */
 var OCH=[],FDA={},fdT=0,fdDt=0,TAN50=Math.tan(50*Math.PI/180),FADE_A=.3;
 function occBy(x,y,top,fp){
@@ -420,9 +424,9 @@ var fc={};
 function wputO(k,x,h,y,ry,s,fp){
   var m=WI[k],f=WF[k];if(!m)return;if(k.charAt(1)==="_"&&ELEV[k.slice(2)]){wput(k,x,h,y,ry,s);return;}var u=m.userData,key=k+"|"+(x*10|0)+"|"+(y*10|0);
   if(!fp)fp={r:u.w*s/2*.8};
-  var occ=occBy(x,y,h+u.h*s,fp),a=FDA[key];
-  if(occ||a!=null){a=a==null?1:a[0];a+=((occ?FADE_A:1)-a)*Math.min(1,fdDt*3.5);
-    if(!occ&&a>.985){delete FDA[key];}else{FDA[key]=[a,fdT];
+  var occ=occBy(x,y,h+u.h*s,fp),a=FDA[key],nr=nearCam(x,y,h+u.h*s,u.w*s*.75);
+  if(occ||nr||a!=null){a=a==null?1:a[0];a+=((occ?(u.h*s>4.5?.13:FADE_A):1)-a)*Math.min(1,fdDt*3.5);
+    if(!occ&&!nr&&a>.985){delete FDA[key];}else{FDA[key]=[a,fdT];
       if(f&&fc[k]<f.userData.n){var j=fc[k]++;tv.set(x,h,-y);te.set(0,ry||0,0);tq.setFromEuler(te);one.set(s,s,s);tm.compose(tv,tq,one);f.setMatrixAt(j,tm);f.userData.a.setX(j,a);return;}}}
   wput(k,x,h,y,ry,s);
 }
@@ -521,7 +525,7 @@ function fit(){
 }
 function placeCam(x,y){
   var pit=50*Math.PI/180,d=VW.dist;
-  cam.position.set(x,Math.sin(pit)*d,-y+Math.cos(pit)*d);cam.lookAt(x,0,-y);
+  cam.position.set(x,Math.sin(pit)*d,-y+Math.cos(pit)*d);cam.lookAt(x,0,-y);UNR.value.set(d*.3,d*.62);
   inst.ground.position.set(x,0,-y);groundTex.offset.set(x/8,y/8);
   updDecor(x,y,ST?ST.map||0:0);
 }
@@ -637,7 +641,7 @@ var VW=window.MV={
   init:function(c){
     cv=c;
     return import("three").then(function(m){
-      T=m;tm=new T.Matrix4();tq=new T.Quaternion();tv=new T.Vector3();te=new T.Euler();tc=new T.Color();one=new T.Vector3(1,1,1);
+      T=m;tm=new T.Matrix4();tq=new T.Quaternion();tv=new T.Vector3();te=new T.Euler();tc=new T.Color();one=new T.Vector3(1,1,1);UNR.value=new T.Vector2(5,11);
       ren=new T.WebGLRenderer(G3GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));ren.outputColorSpace=T.SRGBColorSpace;G3GPU.tune(ren,T);
       build();layout();window.addEventListener("resize",layout);requestAnimationFrame(frame);loadAssets();
     });
