@@ -216,7 +216,7 @@ function standee(n,h){
 }
 
 /* 멀리서도 알아보게 캐릭터만 규칙 크기보다 크게 그림 */
-var BIG=1.5;function bigOf(n){return /^vh_/.test(n)?1.25:BIG*(/^mb_(imp|hare)/.test(n)?1.25:/^tw_orga/.test(n)?.7:/^tw_phnx/.test(n)?.76:/^tw_samj/.test(n)?.72:/^tw_haet/.test(n)?.87:/^tw_porb/.test(n)?.62:/^tw_mdrg/.test(n)?.8:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
+var BIG=1.5;function bigOf(n){return /^vh_/.test(n)?1.25:BIG*(/^mb_(imp|hare)/.test(n)?1.25:/^tw_orga/.test(n)?.7:/^tw_phnx/.test(n)?.76:/^tw_samj/.test(n)?.72:/^tw_haet/.test(n)?.87:/^tw_porb/.test(n)?.62:/^tw_mdrg/.test(n)?.8:/^tw_toad/.test(n)?.88:1);}   /* 멀리서도 표정이 보이게 규칙 크기보다 크게 그림 */
 /* ───────── 움직이는 것 하나 ─────────
    3D 모델이면 동작을 섞어 틀고, 오린 그림이면 기울이고 튕겨 흉내만 냄 */
 var HGT={tw_peng:1.75,tw_squ:1.7,tw_beav:1.75,tw_deer:2.2,tw_racc:1.75,tw_wal:1.95,tw_ott:1.85,tw_alp:2.1,eb_spire:4.2,eb_cata:3.4,eb_beacon:3.9,eb_bolt:4.1,eb_nest:3.2,eb_bell:3.6,eb_store:2.4,eb_cage:2.7,eb_altar:3,eb_keg:2.7,eb_wall:3.6,eb_citadel:9,mb_imp:1,mb_hare:.6,mb_golem:2.4,mb_owl:1.4,mb_spirit:1.6,mb_ram:1.3,mb_gnome:1.6,mb_yeti:3.3,vh_balloon:4.25};
@@ -1517,7 +1517,7 @@ function events(ev){
       case "shot":if(e.k==="aa")aaShot(a);if((e.k==="skynet"||e.k==="flak")&&a&&a.mx){aaOf(a);a.fT=TIME;if(e.to)a.lt=e.to;if(!a.rl||!(a.one>0)){a.rl=1;a.once("attack",null,2);}}if(shots.length<90)shots.push({id:e.id,to:e.to,k:e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w),fl:Math.max(.05,e.fl),arc:e.arc,hi:e.hi,h2:e.h2,foe:/^e_/.test(e.k)});if(e.k==="pengb")twin(e);if(e.k==="beavb")salvo(a);if(e.k==="penga"&&a){var ps=shots[shots.length-1],pd=Math.hypot(e.x-a.o.position.x,e.z-a.o.position.z)||1,pr=Math.max(pd,SD.stat(S,"peng","a").R);b=who(e.to);if(ps&&b&&!b.b0){ps.y=mid(b);ps.x=a.o.position.x+(e.x-a.o.position.x)/pd*pr;ps.z=a.o.position.z+(e.z-a.o.position.z)/pd*pr;ps.to=null;ps.tg=e.to;ps.fh=pd/pr;ps.fl*=pr/pd;}}break;   /* 저격은 몹을 꿰뚫고 사거리 끝까지 */
       case "sty":if(ST_)ST_.sty(e);break;
       case "egg":if(a&&a.m&&a.m.clips.egg){a.lp=null;a.eg=.001;a.egu=0;a.one=0;a.once("egg",null,5);a.one=EGG+.3;if(ST_)ST_.sty({y:"egg",id:e.id,x:e.x,z:e.z});}break;
-      case "skl":if(a){if(e.v==="phnx"&&ST_)ST_.sty({y:"hug",id:e.id,w:e.w});a.skT=1;a.one=0;if(a.m&&a.m.clips.cast)a.once("cast",e.w,3);else a.once(a.m&&a.m.clips.roar?"roar":"cheer",null,3);ring(a.o.position.x,a.o.position.z,2.6,.5,.9,"#ffc65a",.7);}break;
+      case "skl":if(a){if(e.v==="phnx"&&ST_)ST_.sty({y:"hug",id:e.id,w:e.w});if(e.v==="toad"&&ST_)ST_.sty({y:"toll",id:e.id});a.skT=1;a.one=0;if(a.m&&a.m.clips.cast)a.once("cast",e.w,3);else a.once(a.m&&a.m.clips.roar?"roar":"cheer",null,3);ring(a.o.position.x,a.o.position.z,2.6,.5,.9,"#ffc65a",.7);}break;
       case "echo":if(a){a.sq=1;puff(a.o.position.x,a.h*.7,a.o.position.z,0,.6,0,.7,.7,.4,"#ffd27a",.5);}break;
       case "leap":if(ST_&&a&&!(e.y==="fling"&&a.n==="tw_falc"))ST_.leap(e,a);break;
       case "hop":if(shots.length<90)shots.push({id:"",to:e.to,k:e.k==="wal"?"walb":e.k,kd:KIND[e.k]||"arrow",x:e.x,z:e.z,w:Math.max(.001,e.w||0),fl:Math.max(.08,e.fl),arc:e.arc,hop:{x:e.x0,z:e.z0,f:e.from,by:e.by,sk:e.sk}});break;
