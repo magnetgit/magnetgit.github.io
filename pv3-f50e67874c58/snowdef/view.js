@@ -150,9 +150,21 @@ function share(t){TXK.forEach(function(k){var x=t[k],n=x&&x.name;if(!n||!/^t\/[h
 var SKL=[];
 function skelKeep(u){return {clone:function(g){var o=u.clone(g),L=[];o.traverse(function(q){if(q.isSkinnedMesh&&L.indexOf(q.skeleton)<0)L.push(q.skeleton);});if(L.length)SKL.push({o:o,s:L});return o;}};}
 function skelSweep(){var n=0;SKL=SKL.filter(function(e){var p=e.o;while(p&&p!==sc)p=p.parent;if(p){e.w=0;return true;}e.s.forEach(function(k){if(k.boneTexture){k.dispose();n++;}});return (e.w=(e.w||0)+1)<20;});return n;}
-/* 화면에 없는 캐릭터의 큰 그림을 그래픽 메모리에서 내림(다시 나오면 three 가 저절로 올림). 화면이 바뀔 때 한 번 */
+/* 미리 올리기: 몹이 처음 나오는 순간 셰이더를 만들고 그림을 올리느라 멈칫하지 않게, 준비 시간에 땅속에서 한 마리씩 한 장만 그려 둠(화면과 그림자에 안 보임) */
+var KEEP={},WRMD={},WRM=[],WRMA=null,WRMT=0;
+function preload_(L){
+  var pl=S&&S.ph==="plan",K=pl?/^eb_/:/^(mb|pr|vh)_|^tw_roll_ball/;KEEP={};WRM=[];   /* 공격 준비 때는 지난 몹 대신 성채를 올려 둠. 타워는 세울 때 하나씩 올라감 */
+  L.forEach(function(n){if(!has(n))return;var b=n+"_break",on=K.test(n),f=function(k){model(k);if(on)KEEP[k]=1;};real(n).forEach(f);if(has(b)){real(b).forEach(f);if(on)WRM.push([b,0]);}
+    if(on){WRM.push([n,0]);if(!MOB&&!SOFT&&has(n+"_lo"))WRM.push([n,1]);}});sweep();
+}
+function warmUpd(){
+  if(WRMA){DYN.remove(WRMA.o);WRMA=null;}if(!WRM.length||++WRMT%4||mode==="menu"||mode==="look")return;
+  for(var i=0;i<WRM.length;i++){var w=WRM[i],k=real_(w[0])[w[1]]||w[0],m=MD[k];if(m&&!m.g&&!m.none)continue;WRM.splice(i,1);if(WRMD[k]){i--;continue;}
+    if(m&&m.g){WRMD[k]=1;var a=WRMA=mk(w[0],C.x,C.z,w[1]);if(w[1])a.set(w[0]);a.o.position.y=-40;}return;}
+}
+/* 화면에 없는 캐릭터의 큰 그림을 그래픽 메모리에서 내림(다시 나오면 three 가 저절로 올림). 화면이 바뀔 때 한 번. 이번 웨이브에 나올 것(KEEP)은 둠 */
 function sweep(){if(!ren)return;skelSweep();var U=new Set(),each=function(r,f){r.traverse(function(q){if(q.material)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){TXK.forEach(function(k){if(t[k])f(t[k]);});});});},n=0;each(sc,function(x){U.add(x);});
-  for(var k in MD)if(/^(tw|hr)_/.test(k)&&MD[k].g)each(MD[k].g,function(x){var i=x.image;if(!U.has(x)&&i&&i.width>=512){U.add(x);x.dispose();n++;}});return n;}
+  for(var k in MD)if(/^(tw|hr|mb|eb)_/.test(k)&&!KEEP[k]&&MD[k].g)each(MD[k].g,function(x){var i=x.image;if(!U.has(x)&&i&&i.width>=512){U.add(x);x.dispose();delete WRMD[k];n++;}});return n;}
 /* 고글 렌즈(lens)와 맑은 얼음(crystal): 굴절 없이 반투명 + 비침. 불투명한 것을 다 그린 뒤 그리므로 뒤의 털과 눈이 남고, 깊이를 써서 앞뒤가 섞이지 않음.
    비스듬할수록 진하고 많이 비침. 햇빛 반짝임은 줄여 번쩍이지 않게 */
 var GLS=/(^|_)(lens|crystal)(?![a-z])|^ice(\.\d+)?$/;
@@ -1483,7 +1495,7 @@ function landed(q,a,dt){
   if(gd&&C_.grounded){a.loop("grounded",net?1.5:1);return true;}return false;
 }
 function bury(k,M){var a=M[k];delete M[k];if(corpse.length>18||!a.fellBy){a.dead=1;DYN.remove(a.o);return;}
-  var bn=a.n+"_break";if(has(bn)){var m=MD[bn];if(m&&m.g){a.build(m);a.go("down",1,false,0,.001);a.down=true;}else{model(bn);a.fell();}}else a.fell();if(a.wB){if(a.wG)a.go("down",1,false,.35,1.05);a.upd=(function(u){return function(dt){u.call(a,dt);a.o.position.y-=a.o.position.y*Math.min(1,dt*5);};})(a.upd);}a.fallY=a.b.position.y;if(a.torn&&a.cpK&&a.cpB===a.b)a.upd=(function(u){return function(dt){u.call(a,dt);a.tq=Math.max(0,a.tq-dt*1.6);if(a.tq>0)a.cpK.rotateX(-.62*a.tq*a.tq*(3-2*a.tq));};})(a.upd);   /* 찢어져 젖혀진 갓은 쓰러지는 동안 천천히 down 의 갓으로 이어짐 */if(!a.m||a.b.position.y>.3)a.sink=1;corpse.push({a:a,t:0});if(a.sink)a.upd=(function(u){return function(dt){u.call(a,dt);a.b.position.y=Math.max(0,a.b.position.y-dt*4);};})(a.upd);}
+  var bn=a.n+"_break";if(!SOFT&&(MOB||a.many)&&has(bn+"_lo"))bn+="_lo";if(has(bn)){var m=MD[bn];if(m&&m.g){a.build(m);a.go("down",1,false,0,.001);a.down=true;}else{model(bn);a.fell();}}else a.fell();if(a.wB){if(a.wG)a.go("down",1,false,.35,1.05);a.upd=(function(u){return function(dt){u.call(a,dt);a.o.position.y-=a.o.position.y*Math.min(1,dt*5);};})(a.upd);}a.fallY=a.b.position.y;if(a.torn&&a.cpK&&a.cpB===a.b)a.upd=(function(u){return function(dt){u.call(a,dt);a.tq=Math.max(0,a.tq-dt*1.6);if(a.tq>0)a.cpK.rotateX(-.62*a.tq*a.tq*(3-2*a.tq));};})(a.upd);   /* 찢어져 젖혀진 갓은 쓰러지는 동안 천천히 down 의 갓으로 이어짐 */if(!a.m||a.b.position.y>.3)a.sink=1;corpse.push({a:a,t:0});if(a.sink)a.upd=(function(u){return function(dt){u.call(a,dt);a.b.position.y=Math.max(0,a.b.position.y-dt*4);};})(a.upd);}
 /* 상한 정도(남은 체력 비율)에 맞춰 dmg1·dmg2 를 한 번 틀고, 그 뒤로는 상한 채 쉬는 동작으로 */
 function worn(a,f){
   var st=f<.34?2:f<.67?1:0;
@@ -2004,7 +2016,7 @@ function draw(dt,nr){
   blizz(dt);beamUpd(sd);traitUpd(sd);camUpd(dt);if(SW)SW.upd(dt);marks();shotUpd(sd);fxUpd(Math.max(sd,.0001));bars();
   var g=performance.now()/1000;glows.forEach(function(q){q.m.material.opacity=q.o*(.88+.12*Math.sin(g*.9+q.p));});
   if(nr)return;if(SG)stageDraw(dt);
-  ren.render(sc,cam);
+  warmUpd();ren.render(sc,cam);
 }
 /* 관전·이어하기처럼 상태가 통째로 바뀔 때 */
 function reset(){clearAll();LASTPH="";gateReset();offKey="";}
@@ -2046,7 +2058,7 @@ function stageDraw(dt){
 }
 
 window.SV=Object.assign(V,{show:show,showOn:function(){return !!SW&&SW.on();},showSkip:function(){if(SW)SW.skip();},showOff:function(){if(SW)SW.stop();},go:go,seen4:seen4,mist:mist,landTo:landTo,mbn:mbn,snap:snap,stage:stage,load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
-  hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an){["ball","sling","glaive","blaster","staff"].forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:function(L){L.forEach(function(n){if(has(n)){real(n).forEach(model);if(has(n+"_break"))model(n+"_break");}});},
+  hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,cut:function(n){return B+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an){["ball","sling","glaive","blaster","staff"].forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:preload_,
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */
 Object.defineProperty(V,"heroA",{get:function(){return heroA;}});

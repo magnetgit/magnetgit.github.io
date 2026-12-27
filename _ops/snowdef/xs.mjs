@@ -5,6 +5,8 @@ import {dedup,prune,meshopt,textureCompress,weld} from '@gltf-transform/function
 import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier as S} from 'meshoptimizer';import sharp from 'sharp';import {foldFingers} from './hand.mjs';
 const [out,...only]=process.argv.slice(2);await MeshoptDecoder.ready;await MeshoptEncoder.ready;await S.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+/* LO=6000 처럼 주면 _xs 대신 휴대폰용 가벼운 판(_lo)을 그 면 수로 만듦(각진 모델이라 import.mjs 가 못 줄인 것): 결 그림을 남기고 그림은 512 */
+const LO=+(process.env.LO||0),X=LO?'_lo':'_xs';
 const W=+(process.env.W||3);const LF=out+'/3d/list.json',L=JSON.parse(fs.readFileSync(LF));
 const goal=n=>/^mb_(imp|hare)/.test(n)?1000:/^mb_yeti/.test(n)?2400:/^mb_/.test(n)?1700:/^tw_(log|flame)/.test(n)?0:/^tw_(tigd|mdrg)/.test(n)?6500:/^tw_(sabr|hyun|phnx)/.test(n)?9000:/^tw_(peng|squ_a$|racc$)/.test(n)?3300:/^tw_/.test(n)?2200:/^hr_/.test(n)?5500:/^vh_/.test(n)?2200:n==='eb_citadel'?3600:/^eb_/.test(n)?1800:n==='ob_base'?6400:/^ob_/.test(n)?3600:0;
 const acc=(doc,type,a)=>doc.createAccessor().setType(type).setBuffer(doc.getRoot().listBuffers()[0]).setArray(a);
@@ -32,7 +34,7 @@ function part(v,N){
     if(hit){k++;for(let q=0;q<3;q++)o[i*3+q]+=N[i*3+q]*d;}}
   return [o,k];}
 for(const n of Object.keys(L.models)){
-  const g=goal(n),b=L.models[n];if(!g||/_(lo|xs)$/.test(n)||b.tmp||only.length&&!only.some(o=>o.endsWith('=')?n+'='===o:n.startsWith(o)))continue;
+  const g=LO||goal(n),b=L.models[n];if(!g||/_(lo|xs)$/.test(n)||b.tmp||only.length&&!only.some(o=>o.endsWith('=')?n+'='===o:n.startsWith(o)))continue;
   const doc=await io.read(out+'/3d/'+n+'.glb');foldFingers(doc);await doc.transform(dedup({propertyTypes:[PropertyType.ACCESSOR]}),weld());
   const P=[];for(const m of doc.getRoot().listMeshes())for(const p of m.listPrimitives())P.push(p);
   const all=P.reduce((a,p)=>a+p.getIndices().getCount()/3,0);let t=0;S.useExperimentalFeatures=true;
@@ -45,9 +47,9 @@ for(const n of Object.keys(L.models)){
     if(uv)for(let i=0;i<nV;i++){uv.getElement(i,e);A[i*2]=e[0];A[i*2+1]=e[1];}   /* 그림이 어긋나지 않게 그림 자리도 함께 지킴 */
     const [R]=S.simplifyWithAttributes(I,v,3,A,2,[W,W],null,want,1,['Permissive']);
     if(uv)flat(doc,p,R,v,A);else p.setIndices(acc(doc,'SCALAR',R));t+=R.length/3;}
-  for(const m of doc.getRoot().listMaterials()){if(m.getMetallicRoughnessTexture())m.setMetallicFactor(0);m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);}   /* 결 그림은 아주 가벼운 판에서 뺌 */
-  await doc.transform(prune({keepLeaves:true,keepAttributes:true}),textureCompress({encoder:sharp,targetFormat:'webp',resize:[256,256],quality:82}),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
-  const bin=await io.writeBinary(doc),old=L.models[n+'_xs'];fs.writeFileSync(out+'/3d/'+n+'_xs.glb',bin);
-  L.models[n+'_xs']={...b,tri:Math.round(t),kb:Math.round(bin.length/1024),r:(old&&old.r||0)+1};console.log(n+'_xs',all+' → '+Math.round(t)+'면',L.models[n+'_xs'].kb+'KB');
+  if(!LO)for(const m of doc.getRoot().listMaterials()){if(m.getMetallicRoughnessTexture())m.setMetallicFactor(0);m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);}   /* 결 그림은 아주 가벼운 판에서 뺌 */
+  await doc.transform(prune({keepLeaves:true,keepAttributes:true}),textureCompress({encoder:sharp,targetFormat:'webp',resize:LO?[512,512]:[256,256],quality:82}),meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10}));
+  const bin=await io.writeBinary(doc),old=L.models[n+X];fs.writeFileSync(out+'/3d/'+n+X+'.glb',bin);
+  L.models[n+X]={...b,tri:Math.round(t),kb:Math.round(bin.length/1024),r:(old&&old.r||0)+1};console.log(n+X,all+' → '+Math.round(t)+'면',L.models[n+X].kb+'KB');
 }
 fs.writeFileSync(LF,JSON.stringify(L));
