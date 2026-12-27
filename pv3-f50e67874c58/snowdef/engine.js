@@ -286,7 +286,7 @@ MK.gloom={n:"마왕",of:"yeti",boss:1,sc:1.4,hp:2000,sp:.95,d:60,iv:2.6,ht:1,al:
 MK.ghand={n:"마왕의 손",of:"golem",boss:1,sc:1.35,hp:500,sp:0,d:0,iv:9,ht:.5,al:1,b:0,c:0,h:2.2,ar:2,big:2,job:"길을 내리쳐요",ans:[]};
 /* 마왕의 장군 셋(40, 60, 80웨이브). 모델이 온 장군만 GNOK 에 적어 켬. 없는 웨이브는 예전처럼 설인 왕이 옴. 셋 모두 켜 보는 시험은 window.SDGN=1, node 에서 SDGN=1.
    sh 장군의 체력(웨이브 몹 체력 합의 몇 배, 나머지 몹은 그 0.8배), at 나오는 때(마지막 몹이 나오는 때의 몇 배). 숫자는 봇으로 잼(_ops/snowdef/gen.js) */
-var GNON=typeof window!=="undefined"?window.SDGN?1:0:typeof process!=="undefined"&&process.env.SDGN?1:0,GNOK={moth:1,weas:1};
+var GNON=typeof window!=="undefined"?window.SDGN?1:0:typeof process!=="undefined"&&process.env.SDGN?1:0,GNOK={moth:1,weas:1,beet:1};
 var GN={40:"moth",60:"weas",80:"beet"},GNP={moth:{sh:.34,at:.3,iv:12,iv2:9,T:3,r:5,n:6,hp:.4,life:22,hard:3,hit:.011,open:4},
  weas:{sh:.32,at:.15,line:.035,iv:12,T:2.5,len:9,w:1,wind:6,fall:10,up:2,cut:2,stop:.55,wait:40},
  beet:{sh:.42,at:.12,wall:3,trap:8,plow:3,flip:.028,open:6,hold:.45,lane:.25,t1:75,t2:110}};
@@ -295,7 +295,7 @@ MK.moth={n:"장군 하나",of:"spirit",boss:1,sc:.98,hp:1400,sp:.95,d:40,iv:2.4,
 MK.weas={n:"장군 둘",of:"owl",boss:1,sc:.72,hp:1400,sp:1.1,d:40,iv:2.2,ht:.5,al:1,b:100,c:300,h:4.6,fly:1,big:2,job:"연을 타고 높이 떠서 바람길을 불어요. 세 길로 걸어오는 얼레꾼이 연줄을 잡고 있어요",ans:["peng","ott","wal"],
  tip:["얼레꾼을 쓰러뜨리면 줄이 끊겨 연이 낮아져요","줄이 모두 끊기면 땅에 떨어져 10초 동안 약해져요","수달 갈고리는 줄 하나를 바로 끊어요. 한 판에 두 번까지예요"]};
 MK.reel={n:"얼레꾼",of:"imp",hp:100,sp:1.35,d:14,iv:1.5,ht:.36,al:.8,b:20,c:40,h:1.5,job:"연줄을 잡고 걸어와요",ans:["squ","wal"]};
-MK.beet={n:"장군 셋",of:"golem",boss:1,sc:2,hp:1700,sp:.8,d:70,iv:2.8,ht:.85,al:1.6,b:130,c:300,h:4.4,ar:5,big:2,job:"벽을 밀고 지나가고, 지나온 길의 함정을 멈춰요. 쟁기를 박아 쉬던 길을 뚫어요",ans:["deer","log"],
+MK.beet={n:"장군 셋",of:"golem",boss:1,sc:.64,hp:1700,sp:.8,d:70,iv:2.8,ht:.85,al:1.6,b:130,c:300,h:4.4,ar:5,big:2,job:"벽을 밀고 지나가고, 지나온 길의 함정을 멈춰요. 쟁기를 박아 쉬던 길을 뚫어요",ans:["deer","log"],
  tip:["쟁기를 박은 3초 동안 몰아 때리면 뒤집혀요","벽을 미는 동안 배가 드러나 1.25배로 다쳐요. 벽을 두세 겹 세워요","순록 코코아나 불로 갑옷을 녹여요"]};
 var BOSS=["bram","bowl","bgol","bking"],TRAIT={ice:{n:"두꺼운 얼음",job:"갑옷이 3 더 두꺼워요. 녹이면 약점이 두 배로 길어요"},esc:{n:"부하와 함께",job:"서리꼬마 열이 둘레를 지켜요"},rush:{n:"서두름",job:"특별한 공격을 더 자주 해요"}};
 /* w 웨이브의 보스: {k, lap 몇 바퀴째, x 덧붙는 성질} */
@@ -315,7 +315,7 @@ MK.koala={n:"서리 코알라",of:"imp",w:31,n0:3,n1:8,pack:1,hp:109,sp:1.3,d:10
 MK.mush={n:"우산 버섯",of:"spirit",w:42,n0:2,n1:5,pack:1,hp:147,sp:1.2,d:14,iv:2,ht:.6,al:1.2,b:24,c:50,h:1.8,big:1,job:"갓이 화살을 막아요. 갓 안쪽을 때리세요",ans:["wal","log"]};
 MK.clump={n:"뭉치는 눈방울",of:"hare",w:47,n0:12,n1:24,pack:6,hp:30,sp:2.2,d:5,iv:1.2,ht:.28,al:.6,b:5,c:9,h:.7,job:"둘이 만나면 커져요. 작을 때 흩어 놓으세요",ans:["beav","racc"]};
 MK.magpie={n:"태엽 도둑 까치",of:"owl",w:54,n0:2,n1:5,pack:1,hp:67,sp:3,d:8,iv:1.6,ht:.5,al:1,b:16,c:34,h:2.4,fly:1,job:"함정의 태엽을 훔쳐요. 앉은 순간을 노리세요",ans:["peng","ott"]};
-var ICEL=["mole","vole","koala","mush","clump","magpie"],ICE=(function(v){if(v==null)v="mole,vole,koala,mush";return v==="all"?ICEL.slice():ICEL.filter(function(k){return v.split(",").indexOf(k)>=0;});})(typeof window!=="undefined"?window.SDICE:typeof process!=="undefined"&&process.env.SDICE);
+var ICEL=["mole","vole","koala","mush","clump","magpie"],ICE=(function(v){if(v==null)v="all";return v==="all"?ICEL.slice():ICEL.filter(function(k){return v.split(",").indexOf(k)>=0;});})(typeof window!=="undefined"?window.SDICE:typeof process!=="undefined"&&process.env.SDICE);
 /* 뜻이 있는 짝(57웨이브부터). 41~56 은 하나씩, 81부터는 셋을 섞음 */
 var ICP=[["vole","ram"],["mush","clump"],["mole","magpie"],["koala","owl"],["mush","lgnome"],["mole","vole"]],
  IC={fall:1.3,dig:2,digT:1.5,rise:1,len:5,ugs:1.3,ugd:.3,lad:2,ladT:10,reach:3,hugT:1.5,hugL:12,hugN:3,cap:.72,capR:2,capX:.3,far:2.5,mer:1.5,merR:2.2,merH:1.2,sit:2,stN:2,stR:6};
