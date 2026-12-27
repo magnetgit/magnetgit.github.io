@@ -138,7 +138,7 @@ function intro(S,k,i,all,nw){
 }
 /* 보스 안내: 이름, 하는 일, 막는 법 셋. 두 바퀴째부터는 덧붙는 성질도 */
 function boss(S){var q=SD.bossOf(S.seed,S.w);if(!q)return "";var m=SD.MK[q.k];
-  return '<div class="bsC"><div class="bsT"><span class="ar">'+cut(SV.mbn(q.k))+'</span><span><em>'+(m.ds?"보스 · "+m.ds:"보스")+'</em><b>'+m.n+'</b></span></div><p>'+m.job+'</p>'+(q.x?'<p class="bsX"><b>'+SD.TRAIT[q.x].n+'</b> '+SD.TRAIT[q.x].job+'</p>':"")+'<h4>막는 법</h4><ul>'+m.tip.map(function(t){return "<li>"+t+"</li>";}).join("")+'</ul></div>';}
+  return '<div class="bsC"><div class="bsT"><span class="ar">'+cut(SV.mbn(q.k))+'</span><span><em>'+(m.ds?"보스 · "+m.ds:"보스")+'</em><b>'+m.n+'</b></span></div><p>'+m.job+'</p>'+(q.k==="beet"&&SD.waveOf(S.seed,S.w).xl>=0?'<p class="bsX"><b>뚫릴 수 있는 길</b> '+["가운데","왼쪽","오른쪽","동쪽","서쪽 위","서쪽 아래","북쪽","북동쪽"][SD.waveOf(S.seed,S.w).xl]+'</p>':"")+(q.x?'<p class="bsX"><b>'+SD.TRAIT[q.x].n+'</b> '+SD.TRAIT[q.x].job+'</p>':"")+'<h4>막는 법</h4><ul>'+m.tip.map(function(t){return "<li>"+t+"</li>";}).join("")+'</ul></div>';}
 /* 새 타워가 빛나는 웨이브: 왜 이 타워가 좋은지 한 줄 */
 var SPW={beav:"눈토끼가 떼로 몰려와요. 비버의 포탄은 뭉친 무리를 한 번에 날려요",deer:"골렘의 얼음 갑옷이 유난히 두꺼워요. 순록은 그 갑옷을 녹여요",alp:"정령들이 서로를 크게 치유해요. 알파카 곁에서는 치유가 막혀요",racc:"눈토끼가 평소보다 빨라요. 너구리의 북소리가 발을 붙잡아요",ott:"부엉이 떼가 길을 무시하고 날아와요. 수달은 땅으로 끌어내려요"};
 function spotC(S){var q=SD.SPOTW[S.w];if(!q)return "";
