@@ -271,9 +271,9 @@ function topL(S){var D=S.dl||{},L=Object.keys(D).sort(function(a,b){return D[b]-
 /* 다음에 노릴 것 하나: 거의 다 온 기록, 아니면 아직 만들지 못한 가장 낮은 등급의 조합 */
 function nextL(S,best,w,fin){if(S.ch)return "";
   if(!fin&&best>w&&best-w<=5)return '<div class="eX"><span class="ar">'+ic("flag")+'</span><div><small>다음에 노려 볼 것</small><b>최고 기록까지 '+(best-w)+'웨이브</b></div></div>';
-  var c=S.rc||[],L=SD.RX.filter(function(x){return c.indexOf(x.r)<0&&SD.UN[x.r].g<6;}).map(function(x){var u=SD.UN[x.r],p=SD.plan(S,x.r);return {x:x,u:u,p:p.all?p.n/p.all:1};}).sort(function(a,b){return a.u.g-b.u.g||a.p-b.p;}),q=L[0];if(!q)return "";
+  var c=S.rc||[],L=SD.RX.filter(function(x){return c.indexOf(SD.UN[x.r].key)<0&&SD.UN[x.r].g<6;}).map(function(x){var u=SD.UN[x.r],p=SD.plan(S,x.r);return {x:x,u:u,p:p.all?p.n/p.all:1};}).sort(function(a,b){return a.u.g-b.u.g||a.p-b.p;}),q=L[0];if(!q)return "";
   return '<div class="eX b_'+q.u.g+'"><span class="ar nf">'+art(q.u.k,q.x.r)+'</span><div><small>다음에 노려 볼 조합</small><b>'+nm(q.u.k,q.x.r)+'</b><p>'+q.x.m.map(function(m){return gt(m[1])+mat(m).n+' <b>'+m[0]+'</b>';}).join('<i>+</i>')+'</p></div></div>';}
-function newL(S){var L=(S.nrc||[]).filter(function(r){return SD.UN[r];});return L.length?'<div class="eV"><h4>새로 알아낸 조합 <b>'+L.length+'</b></h4><div class="eU">'+L.slice(0,8).map(function(r){var u=SD.UN[r];return '<span class="b_'+u.g+'">'+art(u.k,r)+gt(u.g)+'</span>';}).join("")+'</div></div>':"";}
+function newL(S){var L=(S.nrc||[]).map(function(r){var z=r.split("_"),u=SD.UN[z[1]];return {k:z[0],v:z[1],g:u?u.g:1};}).sort(function(a,b){return b.g-a.g;});return L.length?'<div class="eV"><h4>새로 알아낸 조합 <b>'+L.length+'</b></h4><div class="eU">'+L.slice(0,8).map(function(q){return '<span class="b_'+q.g+'">'+art(q.k,q.v)+gt(q.g)+'</span>';}).join("")+'</div></div>':"";}
 /* 끝 */
 function end(S,best,isNew,mine){
   var w=SD.cleared(S),off=S.why==="off",fin=S.why==="fin",inf=w>SD.FIN,c=SD.CHM[S.ch],nw=newL(S);
