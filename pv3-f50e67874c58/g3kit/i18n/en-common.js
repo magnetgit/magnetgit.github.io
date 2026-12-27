@@ -742,9 +742,9 @@ G3I18N.add({
 "문제가 먼저 나오고 곧 보기 <b>A·B·C·D</b> 가 나와요. 위 <b>숫자와 노란 막대</b>가 남은 시간이에요. 하나를 <b>톡</b> 누르면 끝, <b>한 번 고르면 못 바꿔요</b>.":"The question appears first, then <b>A·B·C·D</b>. The <b>number and yellow bar</b> on top show the time left. Just <b>tap</b> one. <b>You can't change your answer.</b>",
 "문제가 먼저 나오고 곧 보기 <b>A·B·C·D</b> 가 나와요. 위 <b>숫자와 노란 막대</b>가 남은 시간이에요. 보기를 <b>클릭</b>하거나 키보드 <b>A·B·C·D</b>(또는 <b>1·2·3·4</b>)를 눌러요. <b>한 번 고르면 못 바꿔요</b>.":"The question appears first, then <b>A·B·C·D</b>. The <b>number and yellow bar</b> on top show the time left. <b>Click</b> an answer or press <b>A·B·C·D</b> (or <b>1·2·3·4</b>). <b>You can't change your answer.</b>",
 "② 정답 공개":"② Answer reveal",
-"모두 고르거나 시간이 끝나면 <b>정답</b>이 공개돼요. 보기마다 <b>몇 명이 골랐는지</b>, 누가 골랐는지(자리 색 점), 문제의 <b>근거</b>가 보여요. 고르는 동안에는 남이 고른 답이 안 보여요.":"When everyone has answered or time is up, the <b>answer</b> is shown, along with <b>how many chose</b> each option, who chose it (colored dots) and the <b>source</b>. You can't see others' choices while answering.",
+"모두 고르거나 시간이 끝나면 <b>정답</b>이 공개돼요. 보기마다 <b>몇 명이 골랐는지</b>, 누가 골랐는지(자리 색 점), 문제의 <b>근거</b>가 보여요. 고르는 동안에는 남이 고른 답이 안 보여요. <b>맞힌 사람은 기뻐하고 틀린 사람은 아쉬워해요</b>.":"When everyone has answered or time is up, the <b>answer</b> is shown, along with <b>how many chose</b> each option, who chose it (colored dots) and the <b>source</b>. You can't see others' choices while answering. <b>Those who got it right cheer, and the rest are gutted</b>.",
 "③ 자리와 탈락 모드":"③ Seats and knockout mode",
-"아래 자리는 <b>판에 있는 사람 수만큼</b> 보이고, 숫자는 맞힌 수예요. <b>틀리면 탈락</b> 모드에서는 틀리거나 시간 안에 못 고르면 탈락해요(맞힌 것까지 점수). 위 <b>순위</b> 단추로 지금 순위를, 판이 끝나면 <b>문제 다시 보기</b>로 정답과 근거를 다시 볼 수 있어요.":"The seats below match <b>the number of players</b>, and the numbers are correct answers. In <b>Knockout</b> mode a wrong or missing answer puts you out (your correct ones still count). <b>Ranking</b> on top shows the standings, and <b>Review questions</b> afterwards shows answers and sources again.",
+"무대에는 <b>판에 있는 사람 수만큼</b> 서고, 사람마다 모습이 달라요. <b>노란 세모</b>가 나예요. 이름 칸의 숫자는 맞힌 수예요. <b>틀리면 탈락</b> 모드에서는 틀리거나 시간 안에 못 고르면 탈락해요(맞힌 것까지 점수). 위 <b>순위</b> 단추로 지금 순위를, 판이 끝나면 <b>문제 다시 보기</b>로 정답과 근거를 다시 볼 수 있어요.":"Everyone <b>in the game</b> stands on stage, and no two look alike. The <b>yellow triangle</b> marks you. The numbers on the name cards are correct answers. In <b>Knockout</b> mode a wrong or missing answer puts you out (your correct ones still count). <b>Ranking</b> on top shows the standings, and <b>Review questions</b> afterwards shows answers and sources again.",
 "대기실이나 혼자 하기에서 <b>모드</b>(끝까지 30문제 · 틀리면 탈락)와 문제마다 <b>생각할 시간</b>(10·15·20초)을 골라요. 한 판 30문제는 분야가 고르게 섞이고, 앞쪽은 쉬운 문제, 뒤로 갈수록 어려운 문제예요.":"In the waiting room or solo menu choose the <b>mode</b> (All 30 or Knockout) and <b>thinking time</b> (10, 15 or 20 s). The 30 questions mix all subjects evenly, going from easy to hard.",
 "<b>등수</b>: 맞힌 수가 많은 순, 같으면 <b>맞힌 문제에 걸린 시간을 더한 값</b>이 짧은 순이에요. 점수는 맞힌 수(0~30)예요.":"<b>Ranking</b>: most correct answers, then the <b>shortest total time on correct answers</b>. Your score is the number correct (0–30).",
 "<b>끝까지 30문제</b>: 틀려도 30문제를 모두 풀어요. <b>틀리면 탈락</b>: 틀리거나 못 고르면 그 문제에서 탈락하고, 살아남은 사람이 있는 동안 <b>30번째 문제까지</b> 계속해요. 남은 사람이 모두 같은 문제에서 틀리면 거기서 끝나요.":"<b>All 30</b>: everyone answers all 30 questions. <b>Knockout</b>: a wrong or missing answer puts you out, and it goes on <b>up to question 30</b> while anyone survives. If all remaining players miss the same question, it ends there.",
@@ -1759,6 +1759,7 @@ G3I18N.add({
 "포포가 하키 테이블을 닦는 중… {0}%{1}":"Popo is wiping the hockey table… {0}%{1}",
 "포포가 야시장에 등을 켜는 중… {0}%{1}":"Popo is lighting the night market… {0}%{1}",
 "포포가 비행기를 손보는 중… {0}%{1}":"Popo is tuning up the plane… {0}%{1}",
+"포포가 참가자를 부르는 중… {0}%{1}":"Popo is calling the contestants… {0}%{1}",
 "포포가 탁구대를 펴는 중… {0}%{1}":"Popo is setting up the table… {0}%{1}",
 "포포가 과녁을 세우는 중… {0}%":"Popo is setting up the targets… {0}%",
 "포포가 야구장을 고르는 중… {0}%":"Popo is raking the infield… {0}%",
@@ -1770,6 +1771,7 @@ G3I18N.add({
 "포포가 하키 테이블을 닦는 중… {0}%":"Popo is wiping the hockey table… {0}%",
 "포포가 야시장에 등을 켜는 중… {0}%":"Popo is lighting the night market… {0}%",
 "포포가 비행기를 손보는 중… {0}%":"Popo is tuning up the plane… {0}%",
+"포포가 참가자를 부르는 중… {0}%":"Popo is calling the contestants… {0}%",
 "포포가 탁구대를 펴는 중… {0}%":"Popo is setting up the table… {0}%",
 "· 약 {0}초 남음":"· about {0}s left"
 });

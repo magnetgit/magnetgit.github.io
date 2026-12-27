@@ -236,8 +236,7 @@ function paint(){
   if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,md:G.opts.md==="surv"?"surv":"full",qt:G.opts.qt,st:G.phase==="lobby"?0:1}:null);}
   fetchLooks();seenTrack();seenSend();
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
-  show("play");FV.play();FV.seats(G.g.P.length,myPi());
-  paintPlay();
+  show("play");FV.play();paintPlay();
 }
 function paintRoom(){
   var host=G.host===me,n=G.players.length;
@@ -263,7 +262,9 @@ function paintRoom(){
   $("bStart").hidden=!host;
 }
 /* 화면 크기에 맞춰 좌석 칸 수: 사람 수만큼만 */
-function seatCols(n){var w=innerWidth;if(n<=1)return 1;if(n<=4)return n;if(w<520)return n<=6?3:4;if(n<=6)return 3;if(n<=8)return 4;if(n<=10)return 5;if(n<=12)return 6;return w<900?5:Math.min(7,Math.ceil(n/3));}
+function wide(){return innerWidth>innerHeight*1.15;}   /* 가로 화면: 왼쪽 문제, 오른쪽 참가자(quiz.css 와 같은 기준) */
+function seatCols(n){var w=innerWidth;if(n<=1)return 1;if(wide())return n<=2?n:n<=4?2:n<=9?3:n<=12?4:5;if(n<=4)return n;if(w<520)return n<=6?3:n<=12?4:5;if(n<=6)return 3;if(n<=8)return 4;if(n<=10)return 5;if(n<=12)return 6;return w<900?5:Math.min(7,Math.ceil(n/3));}
+var castKey="",castNow=false,PH=window.QZP?window.QZP.hash:function(){return 0;};
 var lastQ="",lastSt="",tickSec=-1,othersN=0;
 function paintPlay(){
   var g=G.g,mine=myPi(),now=hnow(),qq=QZ.q(g,g.i),key=qkey()+":"+g.st,mp=mine>=0?g.P[mine]:null,ans=qq?qq.ans:-1;
@@ -309,7 +310,7 @@ function paintPlay(){
   var ie=$("qInfo");if(ie._h!==info){ie._h=info;ie.innerHTML=info;}
   /* 좌석: 판에 있는 사람 수만큼만 */
   var rk=over?(g.rk||QZ.ranks(g.P)):null,cols=seatCols(g.P.length),se=$("seats");
-  se.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";se.classList.toggle("many",g.P.length>8);
+  se.style.gridTemplateColumns="repeat("+cols+",minmax(0,1fr))";se.classList.toggle("many",g.P.length>8);se.classList.toggle("full",g.P.length>12||wide()&&innerHeight<480);
   var sh=g.P.map(function(p,i){
     var st="",cl="seat";
     if(p.out>=0&&!(rev&&p.out===g.i&&!over)){st="탈락 · "+(p.out+1)+"번";cl+=" out";}
@@ -322,6 +323,15 @@ function paintPlay(){
     return '<div class="'+cl+'" style="--c:'+SEATC[i%SEATC.length]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s"><b>'+p.c+'</b><i>'+st+'</i></span></div>';
   }).join("");
   if(se._h!==sh){se._h=sh;se.innerHTML=sh;}
+  /* 무대 위 사람들: 자리 칸과 같은 줄·칸. 정답이 나오기 전 몸짓은 답과 상관없이 정함 */
+  FV.seats(g.P.map(function(p){return p.id;}),mine,cols);
+  if(castKey!==G.gid+"|"+g.P.length){castKey=G.gid+"|"+g.P.length;castNow=true;}
+  g.P.forEach(function(p,i){
+    var a=over?(rk[i]===1&&p.c>0?"win":"clap"):p.out>=0&&!(rev&&p.out===g.i)?"out":rev?(p.k===ans?"good":"bad"):ask?(p.k>=0||(i===mine&&myk>=0)?"picked":"think"):"ready";
+    var h=PH(p.id+"|"+G.gid+"|"+(a==="out"||over?"":g.i)+"|"+a),d=a==="picked"?0:(h>>>8)%100/100*(a==="good"||a==="bad"?.35:.7);
+    FV.act(i,a,h%60,d,castNow);
+  });
+  castNow=false;
   /* 소리·무대 빛 */
   if(key!==lastQ){
     var prevSt=lastSt;lastQ=key;lastSt=g.st;

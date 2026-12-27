@@ -10,7 +10,10 @@
 .grow{flex:1}
 /* ── 문제 무대 ── 세로로 쌓고, 넘치면 밀어서 봄 */
 #stage{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto;padding:4px 10px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:center}
-#stage>*{width:min(760px,100%);flex-shrink:0}
+#qSide,#pSide{display:contents}
+#qSide>*,#pSide>*{width:min(760px,100%);flex-shrink:0}
+/* 참가자가 서는 자리(뒤 3D 무대가 이 칸에 맞춰 사람들을 보여 줌): 남는 높이를 다 씀 */
+#crowd{flex:1 0 150px;min-height:150px;pointer-events:none}
 #qcard{background:rgba(12,18,36,.88);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px 14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
 .qtop{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
 .qtop .cat{color:#111;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;white-space:nowrap}
@@ -59,6 +62,19 @@
 .seat.out{opacity:.5}.seat.out .n{text-decoration:line-through}
 .seat.me{box-shadow:0 0 0 2px var(--acc)}.seat.me .n{font-weight:800}
 #seats.many .seat{padding:4px 6px 5px}#seats.many .seat .s b{font-size:15px}
+/* 13명부터: 사람이 보일 자리를 남기려고 이름 칸을 한 줄로 */
+#seats.full{gap:4px}#seats.full .seat{flex-direction:row;align-items:center;gap:4px;padding:2px 6px 3px;border-top-width:3px;border-radius:9px}
+#seats.full .seat .n{flex:1;min-width:0;font-size:11px}#seats.full .seat .s{gap:3px;flex:none}#seats.full .seat .s b{font-size:13px}
+#seats.full .seat .s i{display:none}#seats.full .seat.ok .s i,#seats.full .seat.no .s i{display:inline}#seats.full .seat.in{border-color:#9fd8ff;border-top-color:var(--c)}
+/* 가로 화면: 왼쪽 문제, 오른쪽 참가자(game.js wide() 와 같은 기준) */
+@media (min-aspect-ratio:115/100){
+#stage{flex-direction:row;align-items:stretch;justify-content:center;gap:14px;padding:4px 14px calc(12px + env(safe-area-inset-bottom))}
+#qSide{display:flex;flex-direction:column;gap:10px;flex:0 1 700px;min-width:0}
+#pSide{display:flex;flex-direction:column;gap:8px;flex:0 1 600px;min-width:0;padding-bottom:62px}
+#qSide>*,#pSide>*{width:100%}
+}
+@media (min-aspect-ratio:115/100) and (max-height:480px){#crowd{min-height:96px}#pSide{padding-bottom:50px}}
+@media (min-aspect-ratio:115/100) and (min-height:620px){.opt{min-height:78px;font-size:18px}.opt b{width:44px;height:44px;font-size:20px}.opt .who{left:64px}}
 /* 이름표(상점, 같은 방 모두에게 보임): 자리 윗줄 색과 바탕 */
 .seat.pl-red{background:linear-gradient(160deg,rgba(120,30,30,.92),rgba(60,16,20,.92));border-color:#e86a5c}
 .seat.pl-sky{background:linear-gradient(160deg,rgba(30,80,130,.92),rgba(16,40,72,.92));border-color:#7fc4ff}
