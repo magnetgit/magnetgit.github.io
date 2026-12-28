@@ -168,6 +168,7 @@ G3I18N.add({
 "타워를 고르는 중":"Choosing towers",
 "방어":"Defense",
 "남은 적 {0}":"Enemies left {0}",
+"남은 적 보기":"Show remaining enemy",
 "공격 준비":"Attack plan",
 "길과 조를 정해요":"Set the route and squads",
 "공격":"Attack",
