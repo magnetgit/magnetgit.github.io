@@ -1979,24 +1979,28 @@ function outl(L){
     a.ols=[];src.forEach(function(q){[[O.m,900],[w>1?O.on:O.h,901]].forEach(function(z){var c;if(q.isSkinnedMesh){c=new T.SkinnedMesh(q.geometry,z[0]);c.bind(q.skeleton,q.bindMatrix);c.bindMode=q.bindMode;}else c=new T.Mesh(q.geometry,z[0]);c.renderOrder=z[1];c.frustumCulled=false;c.castShadow=c.receiveShadow=false;c.userData.ol=1;q.add(c);a.ols.push(c);});});}
 }
 /* ───────── 이번 웨이브에 몹이 오는 길 ─────────
-   길마다 띠 하나를 깔고 화살표는 셰이더가 흘려보냄(매 프레임 만드는 것이 없음). 눈길과 색이 비슷해 묻히지 않게 짙은 테두리를 두름.
-   무늬는 성문까지 남은 거리로 맞춰서, 길이 합쳐지는 곳에서도 화살표가 겹치지 않음. 스텐실로 한 번만 칠함 */
-var LN={o:null,k:"",g:{},u:{t:{value:0},a:{value:1}}};
-function laneGeo(r){if(LN.g[r])return LN.g[r];
-  var R=SD.RT[r],n=Math.ceil(R.L/.4),P=new Float32Array((n+1)*6),U=new Float32Array((n+1)*4),E=new Float32Array((n+1)*2),ix=[],w=1.05,y=r>=SD.NR?1.9:.17,i;
-  for(i=0;i<=n;i++){var s=R.L*i/n,p=SD.pos(r,s),e=Math.max(0,Math.min(1,s/3,(R.L-s)/3));P.set([p.x-p.dz*w,y,p.z+p.dx*w,p.x+p.dz*w,y,p.z-p.dx*w],i*6);U.set([-w,R.L-s,w,R.L-s],i*4);E.set([e,e],i*2);if(i<n){var b=i*2;ix.push(b,b+1,b+2,b+2,b+1,b+3);}}
-  var g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("uv",new T.BufferAttribute(U,2));g.setAttribute("ed",new T.BufferAttribute(E,1));g.setIndex(ix);return LN.g[r]=g;}
-function laneMat(fly){var m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:LN.u.t,a:LN.u.a,c:{value:new T.Color(fly?"#e9dcff":"#c9f6ff").convertLinearToSRGB()},k:{value:new T.Color(fly?"#5a3fb8":"#1f3a9a").convertLinearToSRGB()}},
-  vertexShader:"attribute float ed;varying vec2 q;varying float e;void main(){q=uv;e=ed;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader:"uniform float t,a;uniform vec3 c,k;varying vec2 q;varying float e;void main(){float d=mod(q.y+t,3.4)-1.7-abs(q.x)*.85,x=abs(q.x);"+
-    "float w=fwidth(d)+.02,o=(1.-smoothstep(.42,.42+w,abs(d)))*(1.-smoothstep(.86,.98,x)),i=(1.-smoothstep(.2,.2+w,abs(d)))*(1.-smoothstep(.66,.76,x));"+
-    "float A=o*e*a;if(A<.02)discard;gl_FragColor=vec4(mix(k,c,i),A*mix(.72,.96,i));}"});
-  m.stencilWrite=true;m.stencilRef=fly?5:6;m.stencilFunc=T.NotEqualStencilFunc;m.stencilZPass=T.ReplaceStencilOp;return m;}
+   화살표 하나가 네모 한 장이고, 모양을 지킨 채 길을 따라 미끄러짐(모퉁이에서 꺾이지 않음). 눈길에 묻히지 않게 짙은 테두리를 두름.
+   성문까지 남은 거리로 자리를 맞춰서 길이 합쳐지면 화살표도 포개지고, 포개지거나 엇갈리는 곳에서는 앞의 길 것만 남기고 옅어짐 */
+var LN={N:320,g:3.4,o:null};
+function laneInit(){
+  var g=new T.InstancedBufferGeometry(),N=LN.N;g.setAttribute("position",new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);
+  LN.P=new T.InstancedBufferAttribute(new Float32Array(N*4),4).setUsage(T.DynamicDrawUsage);LN.D=new T.InstancedBufferAttribute(new Float32Array(N*3),3).setUsage(T.DynamicDrawUsage);g.setAttribute("iP",LN.P);g.setAttribute("iD",LN.D);
+  var C=function(h){return {value:new T.Color(h).convertLinearToSRGB()};};
+  var m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{c0:C("#c9f6ff"),k0:C("#1f3a9a"),c1:C("#e9dcff"),k1:C("#5a3fb8")},
+    vertexShader:"attribute vec4 iP;attribute vec3 iD;varying vec2 q;varying float a,f;void main(){q=position.xy;a=iP.w;f=iD.z;vec2 s=q*1.05,r=vec2(-iD.y,iD.x);gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+iD.x*s.y+r.x*s.x,iP.y,iP.z+iD.y*s.y+r.y*s.x,1.);}",
+    fragmentShader:"uniform vec3 c0,k0,c1,k1;varying vec2 q;varying float a,f;void main(){float x=abs(q.x)*1.05,d=.42-q.y*1.05-x*.85,w=fwidth(d)+.02,"+
+      "o=(1.-smoothstep(.42,.42+w,abs(d)))*(1.-smoothstep(.86,.98,x)),i=(1.-smoothstep(.2,.2+w,abs(d)))*(1.-smoothstep(.66,.76,x)),A=o*a;if(A<.02)discard;gl_FragColor=vec4(mix(mix(k0,k1,f),mix(c0,c1,f),i),A*mix(.72,.96,i));}"});
+  LN.o=new T.Mesh(g,m);LN.o.frustumCulled=false;LN.o.renderOrder=3;sc.add(LN.o);}
 function lanesUpd(L,def){
-  var k=L?L.join():"";
-  if(k!==LN.k){LN.k=k;if(!LN.o){LN.o=new T.Group();sc.add(LN.o);LN.m=[laneMat(0),laneMat(1)];}
-    LN.o.clear();if(L)L.forEach(function(r){var m=new T.Mesh(laneGeo(r),LN.m[r>=SD.NR?1:0]);m.frustumCulled=false;m.renderOrder=3;LN.o.add(m);});}
-  LN.u.t.value=TIME*.95%3.4;LN.u.a.value=def?.6:1;   /* 싸우는 중에는 몹이 먼저 보이게 옅게 */
+  if(!LN.o)laneInit();
+  var n=0,A=LN.P.array,B=LN.D.array,g=LN.g,ph=TIME*.95%g,al=def?.6:1,i,k;   /* 싸우는 중에는 몹이 먼저 보이게 옅게 */
+  if(L)L.forEach(function(r){var R=SD.RT[r],fly=r>=SD.NR?1:0,n0=n;
+    for(var e=g-ph;e<R.L&&n<LN.N;e+=g){var s=R.L-e,a=Math.min(1,s/3,e/3)*al;if(a<=.02)continue;
+      var p=SD.pos(r,s),b=SD.pos(r,s-.7),c=SD.pos(r,s+.7),dx=c.x-b.x,dz=c.z-b.z,l=Math.hypot(dx,dz)||1,m=9;
+      for(k=0;k<n0;k++)if(B[k*3+2]===fly){var u=A[k*4]-p.x,v=A[k*4+2]-p.z,h=u*u+v*v;if(h<m)m=h;}
+      a*=Math.max(0,Math.min(1,(Math.sqrt(m)-1.1)/.9));if(a<=.02)continue;
+      i=n*4;A[i]=p.x;A[i+1]=fly?1.9:.17;A[i+2]=p.z;A[i+3]=a;i=n*3;B[i]=dx/l;B[i+1]=dz/l;B[i+2]=fly;n++;}});
+  LN.o.visible=n>0;LN.o.geometry.instanceCount=n;if(n)LN.P.needsUpdate=LN.D.needsUpdate=true;
 }
 /* ───────── 표시(자리·사거리·길) ───────── */
 var mark={spots:null,sel:null,range:null,paths:null,nodes:null,aim:null},markG=[];

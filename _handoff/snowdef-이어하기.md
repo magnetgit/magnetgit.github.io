@@ -3,8 +3,8 @@
 먼저 이 파일을 읽는다. 판마다의 자세한 기록은 `snowdef-game.md`(길다. 필요한 낱말만 찾아볼 것).
 
 ## 1. 지금 상태
-- 정식: `snowdef/`, `1228-snow7-live` (PR 573, 12-28 11:25). 미리보기 145~147 과 같은 규칙.
-- 미리보기: `pv3-f50e67874c58/snowdef/`, `1228-sd148` (PR 574). 정식과 다른 것은 길 화살표 그리는 법과 적 칸 자리(`view.js` `lanesUpd`, `game.js` `labelsPos`) 둘뿐. 아직 정식 승인을 받지 않음.
+- 정식: `snowdef/`, `1228-snow8-live` (12-28 정오쯤). 미리보기 148 과 같은 파일. 만드는 법은 프로젝트 파일 `snow-defense/game/src/live8.py`.
+- 미리보기: `pv3-f50e67874c58/snowdef/`, `1228-sd148` (PR 574). 태블릿 시험을 통과했고 정식과 같음. 다음 149 는 인페르노.
 - 모델과 소리는 저장소 `magnetgit/snowdef-assets`(두 판이 함께 씀, 있는 파일을 덮어쓰지 않음). 거기 올리기가 막히면 새 모델은 `pv3-…/assets/snowdef/3d/` 에 두고 `list.json` 에 `own:1`. 주소는 `index.html` 의 `window.SDA` 한 줄.
 - 코드: `engine.js` 규칙(화면 없음, node 에서도 돎) / `units.js` 상위 타워 / `ui.js` 글과 칸 / `game.js` 흐름과 조작 / `view.js` 3D / `fx.js` `fxset.js` 효과 / `sty.js` 공격 모양 / `show.js` 짧은 장면 / `dev3.js` 함정 모델.
 
