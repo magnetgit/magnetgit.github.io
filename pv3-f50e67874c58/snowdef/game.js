@@ -798,8 +798,8 @@ function soloOpen(){
 }
 /* 미리보기에서만: 미리 만들어 둔 101웨이브 판으로 바로 시작. 하던 판과 기록은 건드리지 않음. 하던 시험 판이 있으면 이어 함 */
 function hellTry(w){var t=SD.unpack(store("sd-run-t")||"");function go(s){if(!s)return say("시험 판을 불러오지 못했어요.");s.tst=1;s.hl=1;$("modal").hidden=true;begin(s);}
-  if(!w){$("mTitle").textContent="인페르노부터 해 보기 (시험용)";$("mBody").innerHTML='<p>101웨이브 판으로 시작해요. 뒤쪽 구간도 같은 타워로 시작해서 몹이 훨씬 세니, 배경이 어떻게 바뀌는지 볼 때 골라 보세요.</p>'+(t&&t.tst?'<button class="chB on" data-hw="1"><span>'+SU.ic("play")+'</span><b>이어서 하기</b><small>'+t.w+'웨이브</small></button>':"")+
-    [[101,"녹는 땅"],[108,"불의 강"],[121,"뼈의 들"],[141,"지옥문 앞"]].map(function(q){return '<button class="chB" data-hw="'+q[0]+'"><span>'+SU.ic("flame")+'</span><b>'+q[1]+'</b><small>'+q[0]+'웨이브부터</small></button>';}).join("");$("mBtns").innerHTML='<button class="btn ghost" id="mClose">닫기</button>';return;}
+  if(!w){$("mTitle").textContent="인페르노부터 해 보기 (시험용)";$("mBody").innerHTML='<p>101웨이브 판으로 시작해요. 뒤쪽 구간도 같은 타워로 시작해서 몹이 훨씬 세니, 배경이나 보스 공격을 볼 때 골라 보세요.</p>'+(t&&t.tst?'<button class="chB on" data-hw="1"><span>'+SU.ic("play")+'</span><b>이어서 하기</b><small>'+t.w+'웨이브</small></button>':"")+
+    [[101,"녹는 땅"],[108,"불의 강"],[120,"칼리베아"],[121,"뼈의 들"],[141,"지옥문 앞"]].map(function(q){return '<button class="chB" data-hw="'+q[0]+'"><span>'+SU.ic(q[0]===120?"crown":"gate")+'</span><b>'+q[1]+'</b><small>'+q[0]+'웨이브부터</small></button>';}).join("");$("mBtns").innerHTML='<button class="btn ghost" id="mClose">닫기</button>';return;}
   if(w===1)return go(t);fetch("hell101.json?v=1").then(function(r){return r.json();}).then(function(o){o=typeof o==="string"?JSON.parse(o):o;o.w=w;go(SD.unpack(o));},function(){go(null);});}
 /* 도전 고르기: 20웨이브짜리 짧은 판 여섯 가지. 오늘의 도전은 맨 위, 나머지도 언제든 할 수 있음 */
 function chOpen(){
