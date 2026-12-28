@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-ub2";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-ub3";
 /* 그래픽 설정: ar-gfx = auto(기본)·hi·mid·lo. 상은 섬세한 궁수 모형, 중·하는 가벼운 모형(_lo). 하는 화면도 덜 촘촘하게 그림.
    자동은 그래픽 가속이 꺼졌으면 하, 손가락으로 쓰는 기기(휴대폰·태블릿)는 중, 그 밖은 상. 시험은 ?gfx=lo */
 var QSET=(function(){var q=/[?&]gfx=(\w+)/.exec(location.search);try{q=q?q[1]:localStorage.getItem("ar-gfx");}catch(e){q=null;}return q==="hi"||q==="mid"||q==="lo"?q:"auto";})(),
@@ -325,7 +325,7 @@ function stuckPose(a,L,h,idx){
   var r=AR_rng(L.i*131+idx*17+7),tx=(r()-.5)*.16,ty=(r()-.5)*.16-.05;
   if(h.out){a.position.set(LX(L.i)+h.x,Math.max(.03,TY+h.y),h.z);a.rotation.set(-.12+ty,tx,0);}
   else{a.position.set(LX(L.i)+h.x,TY+h.y,TZ+.02);a.rotation.set(ty,tx,0);}
-  a.scale.set(2.2,2.2,1);
+  a.scale.set(1.3,1.3,1);
 }
 function AR_rng(s){return window.AR.rng(s);}
 /* 맞은 자리: 과녁대(반지름 .66) 밖이면 뒤 통나무 벽·둑까지 날아감 */
