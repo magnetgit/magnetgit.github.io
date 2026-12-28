@@ -76,8 +76,8 @@ function build(){
   simple={shaft:new T.CylinderGeometry(.005,.005,.76,6),vane:new T.BoxGeometry(.045,.045,.09),g:new T.Group()};
   /* 모델이 없을 때의 단순한 장면(받으면 숨김) */
   var gm=new T.Mesh(new T.PlaneGeometry(92,96),new T.MeshBasicMaterial({color:"#55803a"}));gm.rotation.x=-Math.PI/2;gm.position.set(0,0,-34);simple.g.add(gm);
-  var bm=new T.MeshBasicMaterial({color:"#c9a95c"}),bg=new T.CylinderGeometry(.66,.66,.22,32);
-  for(var i=0;i<LN;i++){var b=new T.Mesh(bg,bm);b.rotation.x=Math.PI/2;b.position.set(LX(i),TY,TZ-.11);simple.g.add(b);}
+  var bm=new T.MeshBasicMaterial({color:"#c9a95c"}),bg=new T.CylinderGeometry(.66,.66,.22,32,1,true),br=new T.RingGeometry(RR-.006,.66,48);   /* 앞면은 과녁지와 겹치지 않게 테두리만 */
+  for(var i=0;i<LN;i++){var b=new T.Mesh(bg,bm);b.rotation.x=Math.PI/2;b.position.set(LX(i),TY,TZ-.11);simple.g.add(b);var bf=new T.Mesh(br,bm);bf.position.set(LX(i),TY,TZ);simple.g.add(bf);}
   scene.add(simple.g);
   /* 먼 땅(모델 잔디 밖) */
   var far=new T.Mesh(new T.CircleGeometry(700,40),new T.MeshBasicMaterial({color:"#4e6f3a"}));far.rotation.x=-Math.PI/2;far.position.y=-.05;scene.add(far);
@@ -136,6 +136,7 @@ function rangeReady(g,LM){
     if(!o.isMesh)return;
     var n=o.parent&&o.parent!==g.scene?o.parent.name:o.name,root=n.replace(/_\d+$/,"");
     if(parts[root]){parts[root].push({g:o.geometry,m:o.material.name});return;}
+    if(root==="butts"&&o.material.name==="straw")try{o.geometry=openFront(o);}catch(e){if(window.console)console.warn("butts",e);}
     o.material=conv(o.material,LM[root]);o.matrixAutoUpdate=false;o.updateMatrix();
   });
   ["m_bow","m_arrow"].forEach(function(n){var o=g.scene.getObjectByName(n);if(o&&o.parent)o.parent.remove(o);});
@@ -152,6 +153,28 @@ function rangeReady(g,LM){
   }
   try{extras(g.scene,LM);}catch(e){if(window.console)console.warn('extras',e);}
   dirty=true;finishAssets();
+}
+/* 과녁 짚단의 앞면: 과녁지 바로 8mm 뒤에 있어 깊이 값이 거친 기기에서는 과녁지를 뚫고 검은 줄로 보였음.
+   과녁지에 가려지는 안쪽은 지우고 테두리 고리만 남김(안쪽 가장자리는 3cm 뒤로) */
+function openFront(o){
+  var g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(),at=g.attributes,n=at.position.count,out={},k,i,j,cut=0,RI=RR-.006,v=new T.Vector3(),inv=o.matrixWorld.clone().invert(),w=[];
+  for(k in at)out[k]=[];
+  for(i=0;i<n;i++){v.fromBufferAttribute(at.position,i).applyMatrix4(o.matrixWorld);w.push([v.x,v.y,v.z]);}
+  function put(a,b,t){   /* a 에서 b 로 t 만큼 간 점, t<1 이면 뒤로 물림 */
+    for(var k in at){var A=at[k],s=A.itemSize,q=[];for(var c=0;c<s;c++)q.push(A.getComponent(a,c)*(1-t)+A.getComponent(b,c)*t);
+      if(k==="position"&&t<1){v.set(q[0],q[1],q[2]).applyMatrix4(o.matrixWorld);v.z-=.03;v.applyMatrix4(inv);q=[v.x,v.y,v.z];}
+      Array.prototype.push.apply(out[k],q);}
+  }
+  for(i=0;i<n;i+=3){
+    var front=true,ctr=-1;
+    for(j=0;j<3;j++){var p=w[i+j],lx=LX(Math.max(0,Math.min(LN-1,Math.round(p[0]/SP+3.5))));if(Math.abs(p[2]-TZ)>.004)front=false;if(Math.hypot(p[0]-lx,p[1]-TY)<.02)ctr=j;}
+    if(!front||ctr<0){for(j=0;j<3;j++)put(i+j,i+j,1);continue;}
+    var C=i+ctr,a=i+(ctr+1)%3,b=i+(ctr+2)%3,t=RI/Math.hypot(w[a][0]-w[C][0],w[a][1]-w[C][1]);cut++;
+    put(C,a,t);put(C,a,1);put(C,b,1);put(C,a,t);put(C,b,1);put(C,b,t);
+  }
+  if(!cut)return o.geometry;
+  var r=new T.BufferGeometry();for(k in out)r.setAttribute(k,new T.Float32BufferAttribute(out[k],at[k].itemSize));
+  r.userData.cut=cut;return r;
 }
 var bowParts=null;
 /* ── 활: assets/archery/bow/bow.glb = 고정 조각(body)과 휘는 날개(limbs, 모프 둘). 재질 이름으로 나뉨:
@@ -508,6 +531,7 @@ function camera(dt){
     v2.set(lx,TY+.12,TZ).lerp(CH.tgt,cw);cam.lookAt(v2);dirty=true;
   }
   var off=Math.round((S.pb-S.pt)/2);if(off)cam.setViewOffset(W,H,0,off,W,H);else cam.clearViewOffset();
+  cam.near=S.mode==="play"&&!S.lookTab&&S.zoomK>.6?.5:.08;   /* 확대할 때는 가까운 것이 없으므로 깊이 값을 먼 과녁 쪽에 더 촘촘히 씀 */
   cam.updateProjectionMatrix();
 }
 function frame(now){
