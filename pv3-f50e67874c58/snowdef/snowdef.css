@@ -1,6 +1,6 @@
 /* 눈고개 수비대. 첫 화면·상점·창은 공통 kit.css, 게임 안(#play)은 이 게임만의 화면.
    색: 우리 쪽 등불 호박색 --am, 상대 얼음빛 --ic, 밤하늘 남색 판. 모서리는 얼음을 쪼갠 듯 비스듬히. 번쩍임 없음 */
-@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1228-sd154) format("woff2");font-display:swap}
+@font-face{font-family:"SDT";src:url(../assets/snowdef/font/sdt.woff2?v=1228-sd155) format("woff2");font-display:swap}
 :root{--acc:#ffb24a}
 #play{--am:#ffb24a;--am2:#ffd998;--ic:#8ff6ff;--dk:#0d1430;--p1:#1b2550;--p2:#0f1634;--ln:#4a5a98;--tx:#f3f6ff;--dm:#aab6de;--r0:#ffb24a;--r1:#7fe3d0;--r2:#c8a0ff;--t:"SDT",var(--f);
   position:fixed;inset:0;pointer-events:none;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -490,3 +490,9 @@ body.sdcr #labels>.spw{visibility:hidden}
 
 /* 고르는 단추가 넷일 때 좁은 화면에서 글이 세로로 쪼개지지 않게 두 줄로 */
 @media (max-width:480px){#modal #mBtns{flex-wrap:wrap}#modal #mBtns .btn{flex:1 1 40%}}
+/* 남은 적 화살표: 셋 이하일 때. 천천히 오르내림, 번쩍임 없음 */
+.lfA{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:none;will-change:transform}.lfA[hidden]{display:none}
+.lfA i{position:absolute;left:-17px;top:-34px;width:34px;height:34px;display:block;animation:lfA 1.8s ease-in-out infinite}.lfA svg{width:34px;height:34px;display:block;fill:#ff6076;stroke:#241735;stroke-width:1.8;stroke-linejoin:round;paint-order:stroke}
+.lfA.off{pointer-events:auto;cursor:pointer}.lfA.off i{top:-24px;left:-24px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#1b1430cc;pointer-events:auto}
+@keyframes lfA{50%{transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.lfA i{animation:none}}
+body.sdjoy .lfA{display:none}

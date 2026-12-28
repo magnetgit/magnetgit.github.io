@@ -41,6 +41,8 @@ function init(){
   var cv=document.getElementById("cv");
   ren=new T.WebGLRenderer(Object.assign(GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}),{stencil:true}));
   ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;
+  /* 중: 바닥 전체가 그늘을 물어보므로 한 점에 네 번만 물음(원래 열댓 번). 가장자리는 부드럽게 이어짐 */
+  if(MOB&&!SOFT)T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace("#if defined( SHADOWMAP_TYPE_PCF )","#if defined( SHADOWMAP_TYPE_PCF_SOFT )\nvec2 sT=vec2(1.)/shadowMapSize,sU=shadowCoord.xy*shadowMapSize-.5,sF=fract(sU),sB=(floor(sU)+.5)*sT;shadow=mix(mix(texture2DCompare(shadowMap,sB,shadowCoord.z),texture2DCompare(shadowMap,sB+vec2(sT.x,0.),shadowCoord.z),sF.x),mix(texture2DCompare(shadowMap,sB+vec2(0.,sT.y),shadowCoord.z),texture2DCompare(shadowMap,sB+sT,shadowCoord.z),sF.x),sF.y);\n#elif defined( SHADOWMAP_TYPE_PCF )");
   ren.shadowMap.enabled=!SOFT;ren.shadowMap.type=T.PCFSoftShadowMap;GPU.tune(ren,T);
   sc=new T.Scene();sc.background=new T.Color("#93a4d4");sc.fog=new T.Fog("#93a4d4",70,150);
   cam=new T.PerspectiveCamera(30,1,1,260);
@@ -60,7 +62,7 @@ function init(){
   fxInit();resize();addEventListener("resize",resize);
 }
 var DEF,OFF,DYN,qs=1,ENV=null,hemi=null,HV=null,HEL=false,HK=0,SUNI=2.5,OC="#ff9a3c";   /* HEL 지옥 땅인가, HK 하늘과 빛이 바뀐 정도 0~1, SUNI 해의 세기, OC 상대 공격의 예고 색 */
-function resize(){if(!ren)return;W=innerWidth;H=innerHeight;var px=SFT?9e9:QUAL==="lo"?1.3e6:MOB?2.4e6:9e9;ren.setPixelRatio(Math.min(GPU.ratio(W,H,QUAL==="lo"?1.5:MOB?1.75:2),Math.sqrt(px/Math.max(1,W*H)))*qs);ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fitLimits();}
+function resize(){if(!ren)return;W=innerWidth;H=innerHeight;var px=SFT?9e9:QUAL==="lo"?1.3e6:MOB?2.4e6:9e9;ren.setDrawingBufferSize(W,H,Math.min(GPU.ratio(W,H,QUAL==="lo"?1.5:MOB?1.75:2),Math.sqrt(px/Math.max(1,W*H)))*qs);cam.aspect=W/H;cam.updateProjectionMatrix();fitLimits();}
 
 /* ───────── 모델 불러오기 ───────── */
 var MD={},HDEF={mb_gnome:1.76,mb_owl:1.15};
@@ -74,7 +76,7 @@ function model(n){
   var x=SOFT&&LIST.models[n+"_xs"],f=x||L;   /* 그래픽 가속이 꺼진 컴퓨터는 아주 가벼운 판(_xs)으로 */
   o.n=n;o.p=GLTF.loadAsync((f.own?B1:B)+"3d/"+n+(x?"_xs":"")+".glb?v="+f.r+"-"+f.kb).then(function(g){
     var root=g.scene,box;root.updateMatrixWorld(true);
-    root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.userData.art=/^(mb|eb)_/.test(n)?2:/^(tw|hr)_/.test(n)?1:0;m.receiveShadow=ART&&!!m.userData.art&&!SOFT&&!MOB&&!/_lo$/.test(n);m.frustumCulled=false;fixMat(m);if(SOFT&&/^mb_gloom/.test(n)&&!/eye|ember/.test(m.material.name)&&!m.material.lit_){m.material.lit_=1;m.material.color.multiplyScalar(1.9);}});   /* 아주 가벼운 판의 검은 갑옷이 한 덩어리로 보이지 않게 조금 밝힘 */
+    root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.userData.art=/^(mb|eb)_/.test(n)?2:/^(tw|hr)_/.test(n)?1:0;m.receiveShadow=ART&&!!m.userData.art&&!SOFT&&!MOB&&!/_lo$/.test(n);m.frustumCulled=false;if(m.isSkinnedMesh)m.computeBoundingSphere();fixMat(m);if(SOFT&&/^mb_gloom/.test(n)&&!/eye|ember/.test(m.material.name)&&!m.material.lit_){m.material.lit_=1;m.material.color.multiplyScalar(1.9);}});   /* 아주 가벼운 판의 검은 갑옷이 한 덩어리로 보이지 않게 조금 밝힘 */
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
     o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(/^tw_deer_b/.test(n))root.traverse(function(q){if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){if(t.name==="pal")t.userData.brass=1;});});if(DVM[n.replace(/_lo$/,"")]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
@@ -760,7 +762,7 @@ function fxInit(){
 var KIND={skynet:"net",flak:"shell",peng:"arrow",penga:"ice",pengb:"arrow",squ:"acorn",squa:"acorn",squb:"burr",beav:"shell",beava:"shell",beavb:"fw",loon:"shell",walb:"puck",wal:"puck",clus:"shell",hook:"hook",hooka:"net",hookb:"hook",pool:"cocoa",h_ball:"ball",h_sling:"ball",h_blaster:"shell",h_staff:"ice",e_cata:"rock",e_spire:"ice"};
 var ci=new Map?new Map():null;function colr(c){var o=ci.get(c);if(!o){o=new T.Color(c);o=[o.r,o.g,o.b];/* 셰이더가 직접 쓰므로 sRGB 값으로 */var h=parseInt(c.slice(1),16);o=[(h>>16)/255,(h>>8&255)/255,(h&255)/255];ci.set(c,o);}return o;}
 var ASH={};["#ffffff","#f4f8ff","#eef3ff","#e6f4ff","#dff0ff","#dff4ff","#eef6ff","#cfeaff","#e8f4ff"].forEach(function(c){ASH[c]="#cbc1d1";});   /* 지옥에서는 눈가루 대신 잿가루 */
-function puff(x,y,z,vx,vy,vz,s,gs,life,c,a,gv){if(HEL&&ASH[c])c=ASH[c];if(pk.length>=PN)pk.shift();pk.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,s:s,gs:gs,t:0,l:life,c:colr(c),a:a,g:gv||0});}
+function puff(x,y,z,vx,vy,vz,s,gs,life,c,a,gv){if(HEL&&ASH[c]){if(MOB&&s>.2&&Math.random()<.4)return;c=ASH[c];}if(pk.length>=PN)pk.shift();pk.push({x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,s:s,gs:gs,t:0,l:life,c:colr(c),a:a,g:gv||0});}
 function rnd(a){return (Math.random()-.5)*a;}
 function burst(x,y,z,n,c,sp,s,life,gv,a){for(var i=0;i<n;i++){var an=Math.random()*6.28,e=Math.random();puff(x,y,z,Math.cos(an)*sp*e,Math.random()*sp*.9,Math.sin(an)*sp*e,s*(.6+Math.random()*.7),s*.4,life*(.6+Math.random()*.6),c,a||.9,gv==null?-6:gv);}}
 function ring(x,z,r0,r1,l,c,a,y){var q=rings.filter(function(r){return r.t<=0;})[0];if(!q)return;q.t=q.l=l;q.r0=r0;q.r1=r1;q.a=a||.7;q.m.material.color.set(c);q.m.position.set(x,(y||0)+.12,z);q.m.visible=true;q.m.scale.setScalar(r0);q.m.material.opacity=0;}
@@ -1159,11 +1161,11 @@ function sync(dt){
   /* 오펜스 */
   seen={};if(off&&S.off){if(S.ph==="off")spread(S.off.U,dt);var LN_=S.ph==="plan"?lineUp(S.off.U):null;S.off.U.forEach(function(q,j){var x=q.x,z=q.z,a_=UA[q.id];if(S.ph==="off"&&a_&&a_.ox!=null){x+=a_.ox;z+=a_.oz;}if(LN_){x=LN_[j][0]+(q.g?.5:0);z=LN_[j][1];}
       seen[q.id]=1;a=UA[q.id];var n=tname2(q);if(!a){a=UA[q.id]=mk(n,x,z);a.ry=Math.PI;a.nn=n;if(q.hp<=0){a.fell();a.fall=1;}}if(a.nn!==n){a.nn=n;a.set(n);}if(a.gK!==q.v&&q.k!=="loon"){grade(a,q,n);a.pop=0;}if(a.gB)a.gB.position.y=(a.h||1.8)+(a.m&&a.m.L.fly?a.m.L.fly*a.m.s:0)+.22;
-      if(q.hp>0){if(a.down){a.rise();a.o.position.set(x,0,z);if(a.gB)a.gB.visible=true;if(a.gR)a.gR.visible=true;}if(a.lb){a.o.position.x=a.lb[0];a.o.position.z=a.lb[1];a.lb=null;}lerpTo(a,x,z,dt);var rf=TIME-(a.fT||-9)<.6;face(a,S.ph==="plan"?Math.PI*.9:q.f||0,dt);a.loop(q.mv&&S.ph==="off"?"move":rf&&a.rap?"fire":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp((q.k==="loon"?1.7:q.k==="wal"?2.3:2)*(q.ch?1-SD.BK.beacon.sl:1)*(q.jg?SD.JOG:1)/(a.m.L.speed.move*a.sc),.5,2.9):1);inStep(a);if(a.ey)a.lk=S.ph==="off"?near(a,S.off.B.concat(S.off.G),16):null;if(S.ph==="off"&&!q.mv)early(a,q,S.off.B.concat(S.off.G),dt);}
+      if(q.hp>0){if(a.down){a.rise();a.o.position.set(x,0,z);if(a.gB)a.gB.visible=true;if(a.gR)a.gR.visible=true;}if(a.lb){a.o.position.x=a.lb[0];a.o.position.z=a.lb[1];a.lb=null;}lerpTo(a,x,z,dt);var rf=TIME-(a.fT||-9)<.6;face(a,S.ph==="plan"?Math.PI*.9:q.f||0,dt);if(!(airy(q)&&a.m&&a.m.L.fly))a.loop(q.mv&&S.ph==="off"?"move":rf&&a.rap?"fire":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp((q.k==="loon"?1.7:q.k==="wal"?2.3:2)*(q.ch?1-SD.BK.beacon.sl:1)*(q.jg?SD.JOG:1)/(a.m.L.speed.move*a.sc),.5,2.9):1);inStep(a);if(a.ey)a.lk=S.ph==="off"?near(a,S.off.B.concat(S.off.G),16):null;if(S.ph==="off"&&!q.mv)early(a,q,S.off.B.concat(S.off.G),dt);}
       else if(!a.down)a.fell();
       if(q.hp<=0&&a.gB){a.gB.visible=false;if(a.gR)a.gR.visible=false;}
       /* 쓰러지면 눈이 쌓이며 몸을 살짝 받침: 놓친 무기가 발보다 0.25 아래에 눕게 만들어져 있어 평지에서는 묻힘 */
-      a.mh=q.hp>0||q.k==="loon"?0:Math.min(1,(a.mh||0)+dt*2.2);var mh_=a.mh*a.mh*(3-2*a.mh);if(a.mh>0)mound(a.o.position.x,a.o.position.z,mh_);a.o.position.y=.25*mh_;if(q.k==="loon")loonUpd(a,q,dt);else if(airy(q)){if(a.m&&a.m.L.fly&&!a.down)a.loop("move",1);a.uv=q.v;airUpd(a,{x:a.o.position.x,z:a.o.position.z,sp:j,go:q.mv&&S.ph==="off"?1:0,dn:q.hp>0?0:1},dt);airRing(a,a.o.position.clone());}if(a.lp){if(q.hp<=0){a.lp=null;a.o.visible=true;if(a.bl)a.bl.visible=true;}else{a.lb=[a.o.position.x,a.o.position.z];ST_.pose(a,dt);}}a.upd(dt);});
+      a.mh=q.hp>0||q.k==="loon"?0:Math.min(1,(a.mh||0)+dt*2.2);var mh_=a.mh*a.mh*(3-2*a.mh);if(a.mh>0)mound(a.o.position.x,a.o.position.z,mh_);a.o.position.y=.25*mh_;if(q.k==="loon")loonUpd(a,q,dt);else if(airy(q)){/* 나는 유닛은 늘 날갯짓 하나만: 위에서 서 있는 동작을 먼저 부르면 매 장 날갯짓이 아무 데서나 다시 시작해 파닥거림 */if(a.m&&a.m.L.fly&&!a.down)a.loop("move",1);a.uv=q.v;airUpd(a,{x:a.o.position.x,z:a.o.position.z,sp:j,go:q.mv&&S.ph==="off"?1:0,dn:q.hp>0?0:1},dt);airRing(a,a.o.position.clone());}if(a.lp){if(q.hp<=0){a.lp=null;a.o.visible=true;if(a.bl)a.bl.visible=true;}else{a.lb=[a.o.position.x,a.o.position.z];ST_.pose(a,dt);}}a.upd(dt);});
     S.off.G.forEach(function(q){seen[q.id]=1;a=GA[q.id];if(!a)a=GA[q.id]=mk("mb_"+q.k,q.x,q.z);a.hq=q;lerpTo(a,q.x,q.z,dt);face(a,q.f||0,dt);if(!landed(q,a,dt))a.loop(q.mv?"move":"idle",q.mv&&a.m&&(a.m.L.speed||{}).move?clamp(SD.MK[q.k].sp*(q.st>0?1-q.sl:1)/a.m.L.speed.move/a.sc,.3,2.6):1);a.upd(dt);});
     S.off.B.forEach(function(b){a=bld[b.id];if(!a)return;a.o.rotation.y=a.mx?a.yw:0;if(b.hp<=0){rubble(a);if(a.brk&&a.m.hv)HV.move(a,dt);else if(a.brk){a.mx.update(dt);aimB(a,b,dt);}else rubUpd(a,dt);if(Math.random()<dt*2.2)fireAt(b.x,.4,b.z,SD.BK[b.k].rad*.7,1);return;}
       var f=b.hp/b.mh;if(a.mx){a.upd(dt);aimB(a,b,dt);if(b.k==="beacon"&&S.ph==="off"&&!(b.stn>0)&&(a.bt=(a.bt||0)+dt)>4){a.bt=0;a.once("attack",null,2);V.onbld&&V.onbld(a.n,"attack");if(fxOn()){var bh=(a.m.L.hit||{}).attack;Q.push([(Array.isArray(bh)?bh[0]:bh)||.5,(function(a){return function(){if(!a.dead&&!a.brk)FS.chill(a,SD.BK.beacon.r*SD.C);};})(a)]);}}}else if(a.pl){a.wob=Math.max(0,a.wob-dt*2.5);a.sq=Math.max(0,a.sq-dt*5);a.pl.rotation.z=(f<.34?.07:f<.67?.03:0)*(b.x>0?-1:1)+Math.sin(a.sq*20)*a.sq*.02;a.pl.scale.y=a.h*(1+Math.sin(a.wob*Math.PI)*.05);var g=b.stn>0?.62:1;a.pl.material.color.setRGB(g,g,g*1.05);}
@@ -1745,7 +1747,7 @@ function heroLoad(an,wp){
     return {en:en&&en.from,g:m.g,cl:cl,h:m.h,s:m.s,ey:m.ey,sb:m.sb,full:1,run:4.6/((m.L.speed&&m.L.speed.move||4)*1.5)};});
   if(HG[an])return HG[an];
   return HG[an]=Promise.all([GLTF.loadAsync("../assets/board/chr2/"+an+".glb?v=1"),fetch(B+"hero/"+an+".json"+AV).then(function(r){return r.json();})].concat(["ball","sling","glaive","blaster","staff"].map(function(w){return model("pr_w_"+w);}))).then(function(a){
-    var g=a[0].scene,j=a[1],cl={};g.traverse(function(m){if(m.isMesh){m.castShadow=!SOFT;m.frustumCulled=false;fixMat(m);}});
+    var g=a[0].scene,j=a[1],cl={};g.traverse(function(m){if(m.isMesh){m.castShadow=!SOFT;m.frustumCulled=false;if(m.isSkinnedMesh)m.computeBoundingSphere();fixMat(m);}});
     var P=PAL[an];g.traverse(function(o){if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(P[m.name]!==undefined)m.color.setHex(P[m.name]);});});
     Object.keys(j.clips).forEach(function(n){var c=j.clips[n],t=Float32Array.from(c.i,function(i){return i/(c.n-1)*c.dur;}),tr=[];for(var b in c.q)tr.push(new T.QuaternionKeyframeTrack(b+".quaternion",c.q[b].length===4?[0]:t,c.q[b]));if(c.hips)tr.push(new T.VectorKeyframeTrack("hips.position",t,c.hips));var k=new T.AnimationClip(n,c.dur,tr);k.rel=c.rel;k.face=c.face;cl[n]=k;});
     return {g:g,cl:cl,so:j.socket,h:j.height};
@@ -2037,6 +2039,17 @@ function outl(L){
     var O=olMat(),src=[];a.b.traverse(function(q){if(q.isMesh&&q.visible&&q.geometry&&q.geometry.attributes.normal&&!q.material.transparent)src.push(q);});
     a.ols=[];src.forEach(function(q){[[O.m,900],[w>1?O.on:O.h,901]].forEach(function(z){var c;if(q.isSkinnedMesh){c=new T.SkinnedMesh(q.geometry,z[0]);c.bind(q.skeleton,q.bindMatrix);c.bindMode=q.bindMode;}else c=new T.Mesh(q.geometry,z[0]);c.renderOrder=z[1];c.frustumCulled=false;c.castShadow=c.receiveShadow=false;c.userData.ol=1;q.add(c);a.ols.push(c);});});}
 }
+/* 가려진 몹 비쳐 보이기: 성문 둘레의 몹과 끝까지 남은 몇 마리는 지붕이나 큰 타워에 가려도 몸 모양이 옅은 색으로 보임.
+   몸을 카메라 쪽으로 조금(자기 몸 두께만큼) 당겨 견주므로 제 팔다리나 바로 곁의 것에는 비치지 않고, 스텐실로 한 번만 칠함 */
+var XRM=[];
+function xrMat(i){if(XRM[i])return XRM[i];var m=new T.MeshBasicMaterial({color:"#ff5168",transparent:true,opacity:.72,depthWrite:false,toneMapped:false,fog:false});m.depthFunc=T.GreaterDepth;m.stencilWrite=true;m.stencilRef=9;m.stencilFunc=T.NotEqualStencilFunc;m.stencilZPass=T.ReplaceStencilOp;
+  m.onBeforeCompile=function(s){s.vertexShader=s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvec4 xP=projectionMatrix*(mvPosition+vec4(0.,0.,"+(i?"3.2":"1.3")+",0.));gl_Position.z=xP.z/xP.w*gl_Position.w;");};m.customProgramCacheKey=function(){return "xr"+i;};return XRM[i]=m;}
+function lastFew(){if(!S||S.ph!=="def"||S.Q.length)return null;var L=S.M.filter(function(m){return m.hp>0&&m.k!=="ghand";});return L.length&&L.length<4?L:null;}
+function xray(){var k,a,want={},n=0,L=lastFew();
+  if(S&&S.ph==="def"&&!SC){(L||S.M).forEach(function(m){if(m.hp>0&&!(m.ug>0)&&n<8&&(L||Math.abs(m.x)<6&&m.z>SD.GATE.z-5)){want[m.id]=1;n++;}});}
+  for(k in MA){a=MA[k];if(!a)continue;if(a.xr&&(!want[k]||a.xb!==a.b)){a.xr.forEach(function(x){x.parent&&x.parent.remove(x);});a.xr=null;}
+    if(!want[k]||a.xr||!a.b||a.down)continue;var src=[],M=xrMat(a.h*a.sc>3.4?1:0);a.xb=a.b;a.xr=[];a.b.traverse(function(q){if(q.isMesh&&q.visible&&q.geometry&&!q.material.transparent&&!q.userData.ol&&!q.isInstancedMesh)src.push(q);});
+    src.forEach(function(q){var c;if(q.isSkinnedMesh){c=new T.SkinnedMesh(q.geometry,M);c.bind(q.skeleton,q.bindMatrix);c.bindMode=q.bindMode;c.boundingSphere=q.boundingSphere;}else c=new T.Mesh(q.geometry,M);c.renderOrder=2;c.frustumCulled=false;c.userData.ol=1;q.add(c);a.xr.push(c);});}}
 /* ───────── 이번 웨이브에 몹이 오는 길 ─────────
    화살표 하나가 네모 한 장이고, 모양을 지킨 채 길을 따라 미끄러짐(모퉁이에서 꺾이지 않음). 눈길에 묻히지 않게 짙은 테두리를 두름.
    성문까지 남은 거리로 자리를 맞춰서 길이 합쳐지면 화살표도 포개지고, 포개지거나 엇갈리는 곳에서는 앞의 길 것만 남기고 옅어짐 */
@@ -2191,7 +2204,7 @@ function real_(n){var lo=n+"_lo";if(/^tw_roll(_up)?$/.test(n)&&LIST.models[n])re
 function need(L){var n=0,all=1;L.forEach(function(k){if(has(k))real(k).forEach(function(u){all++;model(u);if(MD[u].g||MD[u].none)n++;});});if(heroA&&heroA.d&&heroA.dk===heroA.an)n++;return {n:n,all:all};}
 function loop(now){
   requestAnimationFrame(loop);if(document.hidden||V.pauseDraw)return;if(!GPU.go(now))return;
-  if(QSET==="auto"||SFT)ease(now-last);
+  if(MOB&&!SFT&&!SOFT)easeM(now-last);else if(QSET==="auto"||SFT)ease(now-last);
   draw(Math.min(.1,(now-last)/1000||.016));last=now;
 }
 /* 자동일 때만: 50장씩 재서 1초에 40장(가속이 꺼진 컴퓨터는 24장)보다 느리면 그리는 크기를 조금씩 낮춤(가장 낮게 64%).
@@ -2203,6 +2216,16 @@ function ease(ms){if(mode==="menu"||mode==="look"||ms>400)return;qt+=ms;if(++qn<
   if(qend)return;
   if(!SFT&&(qk===2&&a>qa*.93||qs<.65&&a>32&&a<35)){qend=1;qs=1;resize();return;}
   if(a>(SFT?42:25)&&qs>.65){if(!qk)qa=a;qk++;qs=Math.max(.64,qs*.86);resize();}}
+/* 중 단계: 40장씩 재서 1초에 45장보다 느리면 그리는 크기를 5%씩 살며시 낮추고(화소 비율 1.1 까지), 넉넉한 때가 이어지면 3%씩 되돌림. 글자와 단추는 따로 그려서 그대로 또렷함.
+   올렸다가 곧 다시 느려지면 다음에 올리기까지 두 배로 기다려 오르내리지 않게 함. 가장 낮춰도 빨라지지 않으면(그림 크기 탓이 아닐 때) 처음 크기로 되돌리고 그만둠 */
+var MR={n:0,t:0,a0:0,ok:0,w:6,up:0,end:0,bad:0,no:0};
+function easeM(ms){if(mode==="menu"||mode==="look"||ms>400||ms<1)return;MR.t+=ms;if(++MR.n<40)return;var a=MR.t/MR.n,b=ren.getPixelRatio()/qs,lo=Math.min(1,Math.max(.7,1.1/b));MR.n=MR.t=0;
+  if(QSET==="auto"){if(a>36&&(MR.end||qs<=lo+.01)){if(++MR.bad===6){try{localStorage.setItem("sd-gfxA","lo");}catch(e){}if(V.onslow)V.onslow();}}else if(a<=36)MR.bad=0;}
+  if(MR.end||lo>=1)return;
+  if(a>22.3){MR.ok=0;if(MR.up){MR.up=0;MR.w=Math.min(60,MR.w*2);}
+    if(qs>lo+.005){if(qs===1)MR.a0=a;qs=Math.max(lo,qs*.95);resize();}
+    else if(MR.a0&&a>MR.a0*.97&&++MR.no>3){MR.end=1;qs=1;resize();}else if(!MR.no)MR.no=1;}
+  else{MR.no=0;if(a<17.6&&qs<1&&++MR.ok>=MR.w){MR.ok=0;MR.up=1;qs=Math.min(1,qs*1.03);resize();}else if(a>=17.6)MR.ok=0;}}
 /* 눈보라: 옆으로 흐르는 눈발과 낮게 지나가는 눈안개. 켜지고 꺼지는 것은 천천히, 번쩍임 없음 */
 var BZ={k:0};
 /* 바람에 길게 늘어난 눈송이(화면에서 오른쪽 아래로 흐름) */
@@ -2226,7 +2249,7 @@ function draw(dt,nr){
   LDT=sd;trUpd(dt);skyUpd(dt);blizz(dt);beamUpd(sd);traitUpd(sd);camUpd(dt);if(SW)SW.upd(dt);marks();shotUpd(sd);fxUpd(Math.max(sd,.0001));bars();
   var g=performance.now()/1000;glows.forEach(function(q){q.m.material.opacity=q.o*(.88+.12*Math.sin(g*.9+q.p));});
   if(nr)return;if(SG)stageDraw(dt);
-  warmUpd();cull();if(MOB&&!SOFT){sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=!(shF=!shF);}   /* 휴대 기기에서는 그림자를 두 장에 한 번만 다시 그림 */
+  xray();warmUpd();cull();if(MOB&&!SOFT){sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=!(shF=!shF);}   /* 휴대 기기에서는 그림자를 두 장에 한 번만 다시 그림 */
   flatUpd();sc.matrixWorldAutoUpdate=false;ren.render(sc,cam);sc.matrixWorldAutoUpdate=true;
 }
 /* 관전·이어하기처럼 상태가 통째로 바뀔 때 */
@@ -2268,7 +2291,7 @@ function stageDraw(dt){
   q.g.drawImage(ren.domElement,0,ren.domElement.height-h,w,h,0,0,q.w,q.h);
 }
 
-window.SV=Object.assign(V,{mob:MOB,gfx:QSET,qual:QUAL,ease:ease,show:show,showOn:function(){return !!SW&&SW.on();},showSkip:function(){if(SW)SW.skip();},showOff:function(){if(SW)SW.stop();},go:go,seen4:seen4,mist:mist,landTo:landTo,mbn:mbn,snap:snap,stage:stage,load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
+window.SV=Object.assign(V,{lastFew:lastFew,headOf:function(id){var a=MA[id];return a?a.o.position.y+a.h*a.sc:1.6;},mob:MOB,gfx:QSET,qual:QUAL,ease:ease,show:show,showOn:function(){return !!SW&&SW.on();},showSkip:function(){if(SW)SW.skip();},showOff:function(){if(SW)SW.stop();},go:go,seen4:seen4,mist:mist,landTo:landTo,mbn:mbn,snap:snap,stage:stage,load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
   hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,ebn:ebn,hellIn:hellIn,hellOn:function(){return !!TR;},hellSkip:function(){if(TR&&TR.t<TR.T-.7)TR.t=TR.T-.7;},cut:function(n){var m=LIST.models[n];return (m&&m.own||!m&&window.SDHN&&SDHN.indexOf(n)>=0?B1:B)+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an,own){(own||["ball","sling","glaive","blaster","staff"]).forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:preload_,
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */

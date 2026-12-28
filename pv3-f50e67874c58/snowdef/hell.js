@@ -75,7 +75,7 @@ window.SDHV=function(T,A){
     L.forEach(function(q,j){var o=new T.Bone(),e=A.merged(q[2]),p=e.attributes.position,n=e.attributes.normal,c=e.attributes.color,i;o.name=q[0];o.position.set(q[1][0],q[1][1],q[1][2]);g.add(o);B.push(o);
       for(i=0;i<p.count;i++){P.push(p.getX(i)+q[1][0],p.getY(i)+q[1][1],p.getZ(i)+q[1][2]);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.getX(i),c.getY(i),c.getZ(i));I.push(j,0,0,0);W.push(1,0,0,0);}});
     var o=new T.BufferGeometry(),m;o.setAttribute("position",new T.Float32BufferAttribute(P,3));o.setAttribute("normal",new T.Float32BufferAttribute(N,3));o.setAttribute("color",new T.Float32BufferAttribute(C,3));o.setAttribute("skinIndex",new T.Uint16BufferAttribute(I,4));o.setAttribute("skinWeight",new T.Float32BufferAttribute(W,4));
-    m=new T.SkinnedMesh(o,A.VC());m.name="skin";m.castShadow=!A.SOFT;m.frustumCulled=false;g.updateMatrixWorld(true);g.add(m);m.bind(new T.Skeleton(B));return g;}
+    m=new T.SkinnedMesh(o,A.VC());m.name="skin";m.castShadow=!A.SOFT;m.frustumCulled=false;g.updateMatrixWorld(true);g.add(m);m.bind(new T.Skeleton(B));m.computeBoundingSphere();return g;}
   function make(n){if(/^mb_/.test(n)){var e=M[n],f=(e.z||1)/A.BIG*(A.BIG>1?1.22:1);return {g:skin(e),s:f,h:e.h*f,clips:{},L:{},lift:e.lift||0,hv:1};}
     var d=M[n],g=new T.Group(),m=new T.Mesh(A.merged(d.b),A.VC()),k,q,bl=/^mb_/.test(n)?A.BIG:1,z=d.z||1;m.castShadow=!A.SOFT;m.frustumCulled=false;m.name="body";g.add(m);
     for(k in d.k){q=new T.Group();q.name=k;q.position.set(d.k[k][0][0],d.k[k][0][1],d.k[k][0][2]);m=new T.Mesh(A.merged(d.k[k][1]),A.VC());m.castShadow=!A.SOFT;m.frustumCulled=false;q.add(m);g.add(q);}
@@ -188,7 +188,7 @@ window.SDHV=function(T,A){
     for(j=0;j<N*2;j++)for(i=0;i<N*2;i++){if(!open(i,j))continue;a=i;while(i+1<N*2&&open(i+1,j))i++;var x0=(a-i-1)*C,x1=(i+1-N)*C,z1=z0+(j-N)*C,k=P.length/3;x0+=x1;P.push(x0,0,z1,x0,0,z1+C,x1,0,z1+C,x1,0,z1);I.push(k,k+1,k+2,k,k+2,k+3);}
     var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);return g;}
   /* 불티: 용암에서 천천히 올라와 사라짐 */
-  var EM=null,EMN=A.SOFT?40:A.MOB?64:240;
+  var EM=null,EMN=A.SOFT?40:A.MOB?44:240;
   function embers(par,time,cam,k){if(!EM){var g=new T.BufferGeometry(),p=new Float32Array(EMN*3),i;for(i=0;i<EMN*3;i++)p[i]=Math.random();g.setAttribute("position",new T.BufferAttribute(p,3));
       EM=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},c:{value:new T.Vector3()},k:{value:0},s:{value:1}},
         vertexShader:"uniform float t,k,s;uniform vec3 c;varying float a;void main(){vec3 q=position;float h=fract(q.y+t*(.035+q.x*.03)),W=c.z*1.5;vec3 p=vec3(q.x*W+sin(t*.6+q.z*40.)*1.3+t*.5,h*13.-.8,q.z*W+cos(t*.45+q.x*30.)*1.1);p.x=mod(p.x-c.x,W)-W*.5+c.x;p.z=mod(p.z-c.y,W)-W*.5+c.y;a=smoothstep(0.,.12,h)*(1.-smoothstep(.45,1.,h))*step(q.y,k*.77);vec4 v=viewMatrix*vec4(p,1.);gl_PointSize=s*(.5+q.x*.9)*(1.-h*.5)/-v.z;gl_Position=projectionMatrix*v;}",
