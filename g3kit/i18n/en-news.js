@@ -171,5 +171,7 @@ G3I18N.add({
 ,
 "볼링: 새 볼링장을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 볼링장이 먼저 보이지 않고, 내 차례 시간은 다 불러온 뒤부터 흘러요(최대 25초). 핀 뒤쪽 쿠션과 핀 집는 장비도 실제처럼 고쳤어요.":"Bowling: while the new alley loads, Popo shows the percent and seconds left. The old alley no longer shows first, and your turn timer starts after loading (up to 25s). The pit cushion and pinsetter behind the pins now look and move like the real thing.",
 "골프: 새 코스를 불러오는 동안에는 내 차례 시간이 흐르지 않아요. 다 불러온 뒤부터 세고, 최대 25초까지만 기다려요. 그동안 다른 사람 화면에는 불러오는 중이라고 보여요.":"Golf: your shot timer no longer runs while the new course is loading. It starts once loading finishes, waiting 25 seconds at most. Other players see that you are loading.",
-"골프: 새 코스를 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 모습이 먼저 보이던 것도 고쳤어요.":"Golf: while the new course loads, Popo now shows the percentage and seconds left. The old look no longer appears first."
+"골프: 새 코스를 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 모습이 먼저 보이던 것도 고쳤어요.":"Golf: while the new course loads, Popo now shows the percentage and seconds left. The old look no longer appears first.",
+"눈고개 수비대: 조합 책에 미리 넣어 둔 재료가 사라지던 것을 고쳤어요. 쓰지 않은 재료는 그대로 남아 있어요.":"Snowpass Guard: ingredients stored in the recipe book no longer disappear. Unused ones stay stored.",
+"눈고개 수비대: 자리가 꽉 차 있어도 미리 넣어 둔 재료를 다시 꺼낼 수 있어요.":"Snowpass Guard: you can take stored ingredients back even when your towers are at the limit."
 });

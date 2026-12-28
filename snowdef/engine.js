@@ -794,7 +794,8 @@ function act(S,a){
       var fr_=on.filter(function(q){return q!==t;}).map(function(q){return {x:q.x,z:q.z};});S.money-=pl.fee;t.k=a.r;t.v="";t.u=0;delete t.kp;delete t.n;t.paid+=pa;t.fr=(t.fr||0)+pl.fee;sit(S,t,at2==null?t.sp:at2);if(S.ph==="def"){t.fr=0;fresh(S,t);}
       if(!S.tc)S.tc=[];u=S.tc.indexOf(a.r)<0;if(u)S.tc.push(a.r);log(S,["snap","merge",i,t.k,""]);E({e:"merge",id:t.id,k:t.k,v:"",x:t.x,z:t.z,from:fr_[0]||null,fr:fr_.length>1?fr_:null,nw:u?1:0,up:0,g:gOf(t)});return true;}
     if(!t){sp=UN[a.r].big?null:freeBy(S,UN[a.r].k,a.r,{x:0,z:-8},"");if(!UN[a.r].big&&(!sp||heads(S)>=capU(S)))return false;}
-    off_.forEach(function(q){pa+=q.t.paid||0;if(q.at==="hd")S.hd=null;else if(q.at==="bn")S.bn.splice(S.bn.indexOf(q.t),1);});if(S.dp&&S.dp.r===a.r)S.dp=null;S.money-=pl.fee;
+    off_.forEach(function(q){pa+=q.t.paid||0;if(q.at==="hd")S.hd=null;else if(q.at==="bn")S.bn.splice(S.bn.indexOf(q.t),1);});if(S.dp&&S.dp.r===a.r){S.dp.L=S.dp.L.filter(function(t){return !off_.some(function(q){return q.t===t;});});if(!S.dp.L.length)S.dp=null;}  /* 안 쓴 재료는 그대로 남음 */
+    S.money-=pl.fee;
     if(!t){t=born(S,UN[a.r].k,a.r,sp?sp.i:MID,0);t.fr=0;if(S.ph==="def")fresh(S,t);}
     join(S,t,on.filter(function(q){return q!==t;}),{r:UN[a.r].key,b:1,pa:pa,fee:pl.fee,rx:a.r,bk:S.ph==="def"?off_.map(function(q){return q.t;}):null},i);return true;
    case "dep":                                       /* 미리 넣기: 조합식 하나의 재료를 맵에서 빼 둠(한도에 안 듦). 다른 식을 고르면 먼저 넣은 것을 되찾아야 함 */
@@ -803,7 +804,7 @@ function act(S,a){
     D.dp={r:a.r,L:D.dp.L.concat(t)};if(plan(D,a.r).n>=have.n)return false;
     i=snap(S,[t.id]);if(a.hand){S.hd=null;if(!t.id)t.id="t"+S.nid++;}else S.T.splice(S.T.indexOf(t),1);S.dp=D.dp;log(S,["snap","dep",i,t.k,t.v||""]);return true;
    case "undep":
-    if(S.ph!=="place"||!S.dp||!(t=S.dp.L[a.i])||heads(S)>=capU(S)||!(sp=freeBy(S,t.k,t.v,t.x!=null?t:{x:0,z:-8},"")))return false;
+    if(S.ph!=="place"||!S.dp||!(t=S.dp.L[a.i])||!(sp=freeBy(S,t.k,t.v,t.x!=null?t:{x:0,z:-8},"")))return false;
     i=snap(S,[]);S.dp.L.splice(a.i,1);if(!S.dp.L.length)S.dp=null;t=Object.assign({cd:.3,f:0,hp:1,mh:1,fr:0},t);t.sp=sp.i;t.x=sp.x;t.z=sp.z;S.T.push(t);log(S,["snap","undep",i,t.k,t.v||""]);return true;
    case "swap":                                      /* 한 마리 바꾸기: 웨이브마다 한 번, 순정 하나를 다른 순정으로 */
     t=byId(S.T,a.id);if(S.ph!=="place"&&S.ph!=="def"||!t||t.v||S.ph==="def"&&mergeNo(S,t)||TK[t.k].dev||!OPEN[a.k]||TK[a.k].dev||a.k===t.k||!isOpen(S,a.k)||S.sw===S.w||S.money<SWAPC)return false;
@@ -876,7 +877,7 @@ function fuse(S,t,by,o,sn){
 /* 방어 중 합치기: 모두 걸어와 만나면 끝. 그사이 하나라도 쓰러지거나 얼면 그만두고 제자리로 */
 function mergeStep(S){S.T.slice().forEach(function(t){var g=t.mg,L;if(!g)return;L=g.by.map(function(i){return byId(S.T,i);});
   if(t.dn>0||t.zz>0||L.some(function(q){return !q||q.dn>0||q.zz>0;})){delete t.mg;L.forEach(function(q){if(q){delete q.mb;q.go=runWay(S,q,seat(q.k,SPOT[q.sp]));}});S.money+=g.o.fee||0;if(g.o.hd&&!S.hd)S.hd=g.o.hd;else if(g.o.hd)S.money+=g.o.hd.paid;
-    if(g.o.bk&&g.o.bk.length)S.dp={r:g.o.rx,L:g.o.bk};if(!t.paid)S.T.splice(S.T.indexOf(t),1);E({e:"mgx",id:t.id,x:t.x,z:t.z});return;}
+    if(g.o.bk&&g.o.bk.length)S.dp={r:g.o.rx,L:g.o.bk.concat(S.dp?S.dp.L:[])};if(!t.paid)S.T.splice(S.T.indexOf(t),1);E({e:"mgx",id:t.id,x:t.x,z:t.z});return;}
   if(g.t>0)g.t-=DT;if(g.t>0||L.some(function(q){return q.go;}))return;mergeEnd(S,t);});}
 function mergeEnd(S,t){var g=t.mg,L=g.by.map(function(i){return byId(S.T,i);}).filter(Boolean);delete t.mg;fuse(S,t,L,g.o,null);var s=sOf(S,t);t.mh=s.hp;t.hp=s.hp;t.cd=.5;t.fx=0;t.foc="";t.pn=0;t.sh=2;}
 /* 공격은 OFFE 웨이브마다, 보스를 막아 낸 뒤 한 번(사용자 2026-12-26). 그 사이에는 방어만 이어짐 */
