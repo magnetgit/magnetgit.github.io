@@ -895,7 +895,7 @@ G3I18N.add({
 "공격 전 배치":"Before the attack",
 "공격 준비로":"Plan attack",
 "바로 시작":"Start now",
-"시간 멈춤":"Hold timer","멈춤":"Pause","이어 하기":"Resume",
+"시간 멈춤":"Hold timer","멈춤":"Pause","함정은 싸우는 중에 옮길 수 없어요":"Traps cannot be moved during battle","이어 하기":"Resume",
 "이어 가기":"Resume",
 "대기 시간 이어 가기":"Resume the timer",
 "대기 시간 멈추기":"Pause the timer",

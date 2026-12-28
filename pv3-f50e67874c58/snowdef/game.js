@@ -174,7 +174,7 @@ SV.onhit=function(n){n=bsn(n);if(!SS.has(n+"_hit"))n=n.replace(/_[ab]$/,"");if(r
 SV.onbld=function(n,a,ix){n+="_"+a;if(room&&SS.has(n))SS.play(n,a==="hit"?230:120,ix);};   /* 상대 건물: 맞음·상함·둥지와 등대가 힘쓸 때 */
 SV.oncoin=function(x,z,b){if(!room||$("play").hidden)return;var p=SV.proj(x,1.6,z);if(!p.ok)return;b=+b||0;
   /* 가까운 곳에서 거의 같이 나온 금액은 하나로 합쳐 보여 줌 */
-  var now=performance.now(),q=coins.find(function(c){return c.b&&now-c.t0<900&&Math.abs(c.x-p.x)<74&&Math.abs(c.y0-p.y)<34;});
+  var now=performance.now(),q=coins.find(function(c){return c.b&&now-c.t0<900&&Math.abs(c.x-p.x)<74*COI&&Math.abs(c.y0-p.y)<34*COI;});
   if(q){q.b+=b;q.d.textContent="+"+q.b;flo(q);return;}
   floatAt(p.x,p.y,"+"+b,"mo",b);};
 var PRZ={store:"보급품!",cage:"구출!",altar:"탑이 약해졌어요",keg:"쾅!"};
@@ -183,14 +183,14 @@ SV.onprize=function(e){if(!room||$("play").hidden)return;var p=SV.proj(e.x,2.4,e
 var cbT={};
 SV.oncombo=function(e){if(!room||$("play").hidden)return;var c=SD.CB[e.k],t=Date.now();if(e.nw){ban(c.n+"!","새 연계를 찾았어요 · 눈꽃 +"+SD.CBS,c.a+" + "+c.b,0,2600);SS.play("sdup");save();return;}
   if(t-(cbT[e.k]||0)<700||t-(cbT._||0)<160)return;cbT[e.k]=cbT._=t;var p=SV.proj(e.x,2.6,e.z);if(!p.ok)return;floatAt(p.x-10,p.y,c.n+"!","cb",0,"c_"+e.k);};
-var coins=[];
+var coins=[],COI=window.matchMedia&&matchMedia("(pointer:coarse)").matches?1.7:1;   /* 손으로 하는 기기는 더 넓게 모아 한 번에 적은 수만 띄움 */
 /* 떠오르는 글자: transform 과 opacity 만 움직여 화면 배치를 다시 재지 않음(한꺼번에 쓰러질 때 끊기지 않게). 겹치면 금액은 아래로, 이름은 위로 비켜섬 */
 var FLT={mo:[950,.26,0,20],bg:[1900,.16,0,24],cb:[1150,.3,0,26]},calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 function flo(c){var f=FLT[c.k],T="translate3d("+Math.round(c.x-12)+"px,",a=T+Math.round(c.y)+"px,0)",z=T+Math.round(c.y-(calm?0:34))+"px,0)";
   if(c.an)c.an.cancel();c.end=performance.now()+f[0];c.an=c.d.animate([{transform:a,opacity:1},{transform:T+Math.round(c.y-(calm?0:34*f[1]))+"px,0)",opacity:1,offset:f[1]},{transform:z,opacity:0}],{duration:f[0],easing:"linear",fill:"forwards"});}
 function floatAt(x,y,t,k,b,cls){k=k||"bg";var now=performance.now(),y0=y,dn=k==="mo",h=FLT[k][3],i,c;
   for(i=0;i<4;i++){var o=coins.find(function(c){return c.end-250>now&&Math.abs(c.x-x)<(dn&&c.k==="mo"?62:96)&&Math.abs(c.y-y)<(h+FLT[c.k][3])/2+1;});if(!o)break;y=dn?o.y+(h+FLT[o.k][3])/2+2:o.y-(h+FLT[o.k][3])/2-2;}
-  c=coins.find(function(c){return c.end<=now;});if(c)coins.splice(coins.indexOf(c),1);else if(coins.length>=14)c=coins.shift();else{c={d:document.createElement("div")};$("labels").appendChild(c.d);}
+  c=coins.find(function(c){return c.end<=now;});if(c)coins.splice(coins.indexOf(c),1);else if(coins.length>=(COI>1?8:14))c=coins.shift();else{c={d:document.createElement("div")};$("labels").appendChild(c.d);}
   c.d.className="cg "+k+(cls?" "+cls:"");c.d.textContent=t;c.x=x;c.y=y;c.y0=y0;c.t0=now;c.b=b||0;c.k=k;coins.push(c);flo(c);}
 
 /* ───── 단계가 바뀔 때 ───── */
@@ -342,7 +342,7 @@ function hint(){
     else if(ui.tw)h=arm(ui.tw)?"빛나는 칸을 누르면 그리로 옮겨요":"";
     else h=S.T.length?"":mob()?"타워를 누르거나 끌어서 빛나는 칸에 놓아요":"타워를 끌어다 빛나는 칸에 놓거나, 누르고 칸을 골라요";
   }else if(ph==="def"&&ui.card)h=putHint();
-  else if(ph==="def"&&ui.mv&&twOf(ui.mv)){var mt=twOf(ui.mv),no=SD.shiftNo(S,mt);h=no==="cd"?Math.ceil(mt.mc)+"초 뒤에 다시 옮길 수 있어요":no==="go"?"달려가는 중이에요":no==="zz"?"멈춰 있어 옮길 수 없어요":no==="dn"?"쓰러져 있어 옮길 수 없어요":no==="mg"?"합치는 중이에요":!arm(ui.mv)?"옮기려면 옮기기를 눌러요. 바닥을 누르면 "+meN("이","가")+" 가요":"빛나는 칸을 누르면 그리로 달려가요. 달리는 동안은 공격하지 못해요";}
+  else if(ph==="def"&&ui.mv&&twOf(ui.mv)){var mt=twOf(ui.mv),no=SD.shiftNo(S,mt);h=no==="cd"?Math.ceil(mt.mc)+"초 뒤에 다시 옮길 수 있어요":no==="go"?"달려가는 중이에요":no==="zz"?"멈춰 있어 옮길 수 없어요":no==="dn"?"쓰러져 있어 옮길 수 없어요":no==="mg"?"합치는 중이에요":no==="no"?"함정은 싸우는 중에 옮길 수 없어요":!arm(ui.mv)?"옮기려면 옮기기를 눌러요. 바닥을 누르면 "+meN("이","가")+" 가요":"빛나는 칸을 누르면 그리로 달려가요. 달리는 동안은 공격하지 못해요";}
   else if(ph==="def"&&ui.sk>=0)h=SD.HS[S.h.wp].job;
   else if(ph==="def"&&meOn()&&S.t<25)h=meN("은","는")+" 직접 움직일 수 있어요. 바닥을 누르면 그리로 가요";
   else if(ph==="def"&&!hsK&&S.t>6&&!SD.hsNo(S)&&S.M.length>2)h="온기가 모였어요. "+SD.HS[S.h.wp].n+" 단추를 누르고 던질 곳을 눌러요";
@@ -383,6 +383,8 @@ function buffed(k,s,q,not){return S.T.filter(function(o){if(o.id===not||SD.TK[o.
 function seatAt(k,sp,t){var p=SD.TK[k]&&SD.TK[k].span&&SD.pair(S,sp,t&&t.id);if(!p)return SD.seat(k,SD.SPOT[sp]);var a=SD.SPOT[p[0]],b=SD.SPOT[p[1]];return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,s2:p[0]===sp?p[1]:p[0]};}
 /* 화살표를 그릴 길: 준비 중에는 이번 웨이브에 몹이 올 길 모두, 방어 중에는 아직 몹이 남은 길만 */
 function lanesOf(L){return L.reduce(function(a,x){var r=x.r+(SD.MK[x.k].fly?SD.NR:0);if(SD.RT[r]&&a.indexOf(r)<0)a.push(r);return a;},[]).sort(function(a,b){return a-b;});}
+/* 세로 화면: 되돌리기와 +− 가 창 바로 위에 서게, 창의 높이가 바뀔 때마다 알려 줌 */
+function infoTop(){var inf=$("info");if(inf.hidden||!mob())return;var ih=Math.round(innerHeight-inf.getBoundingClientRect().top+8);if(inf._h!==ih)document.body.style.setProperty("--ih",(inf._h=ih)+"px");if(!inf._ro&&window.ResizeObserver)(inf._ro=new ResizeObserver(infoTop)).observe(inf);}
 function placeMarks(){                             /* 자리·사거리·길 표시 */
   if(ui.ma&&ui.ma!==selId())ui.ma=null;
   var M=SV.mark,t=ui.tw&&twOf(ui.tw),k0=ui.card||(ui.ghost&&ui.ghost.k)||(t&&t.k),k=ck(k0),W=SD.waveOf(S.seed,S.w),sp=null;
@@ -390,7 +392,7 @@ function placeMarks(){                             /* 자리·사거리·길 표
   if(ui.ghost)sp=ui.ghost.sp;else if(ui.hov!=null&&k)sp=ui.hov;else if(t)sp=t.sp;
   if(sp!=null&&k){var s=seatAt(k,sp,t);M.sel2=s.s2;var q=t&&t.k===k&&!ui.card?SD.sOf(S,t):SD.stat(S,k,cv(k0));M.sel=sp;M.range={x:s.x,z:s.z,R:q.R,MIN:q.MIN,cover:SD.cover(s.x,s.z,q.R,q.MIN,W.rl)};M.buf=buffed(k,s,q,t&&t.id);}
   if(ui.cr){M.sel=M.sel2=M.range=M.buf=M.spots=M.mg=null;}
-  var inf=$("info"),show=k&&host&&S.ph==="place"&&!ui.cr&&!((ui.ghost||am)&&mob());inf.hidden=!show;document.body.classList.toggle("sdinfo",!!show);if(show)html(inf,SU.info(S,k0,t&&!ui.card?t:null,k==="alp"&&M.buf?M.buf.length:-1,ui.mm,am));if(show&&mob()){var ih=innerHeight-inf.getBoundingClientRect().top+8;if(inf._h!==ih)document.body.style.setProperty("--ih",(inf._h=ih)+"px");}if(!show||ui.card)inf._k="";else if(inf._k!==ui.tw){inf._k=ui.tw;seeT(inf);}
+  var inf=$("info"),show=k&&host&&S.ph==="place"&&!ui.cr&&!((ui.ghost||am)&&mob());inf.hidden=!show;document.body.classList.toggle("sdinfo",!!show);if(show)html(inf,SU.info(S,k0,t&&!ui.card?t:null,k==="alp"&&M.buf?M.buf.length:-1,ui.mm,am));if(show&&mob())infoTop();if(!show||ui.card)inf._k="";else if(inf._k!==ui.tw){inf._k=ui.tw;seeT(inf);}
 }
 /* 길 어귀의 "누가 몇 마리" 표 */
 var spL=[];
