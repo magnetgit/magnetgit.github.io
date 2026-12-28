@@ -118,12 +118,14 @@ function frame(dt){
   cam.setViewOffset(W,H,W/2-box[0],H/2-box[1],W,H);
   /* 화면 높이 py 에 보이는, 깊이 z 인 점의 y */
   function yAt(py,z){var v=(box[1]-py)/F,dz=cz-z;return cy+dz*(v*cp-sp)/(cp+v*sp);}
+  /* 양 끝 사람이 팔을 벌려도 손끝이 화면 안에 남게: REACH = 가장 크게 벌렸을 때 몸 가운데에서 손끝까지(몸 크기 1 기준) */
+  var REACH=.41,room=p.cw/2+Math.max(0,Math.min(p.x0,W-p.x0-p.cw*cols))-8,lim=Math.max(.2,QZP?QZP.ARM.up[0]-Math.max(0,REACH-room/s)/1.3:1);
   var tops=[],b;
   for(b=0;b<p.rows;b++){if(b)tops.push(yAt(p.bot-b*p.pitch,ZF-b*ROWZ+.5));}
   for(i=0;i<n;i++){
     b=p.rows-1-Math.floor(i/cols);var z=ZF-b*ROWZ,zf=z+.5,y1=yAt(p.bot-b*p.pitch-p.lh,zf),y0=yAt(p.bot-b*p.pitch,zf),q=((cz-zf)*cp+(cy-y1)*sp)/dist,x=((i%cols)-(cols-1)/2)*p.cw/s*q;
     pods[i].position.set(x,y1,zf);pods[i].children[0].scale.set(p.lw/s*q,y1-y0+.12,1);pods[i].children[1].scale.x=p.lw/s*q;
-    if(men[i]){men[i].o.scale.setScalar(MS*q);men[i].o.position.set(x,y1-.6*q,z-.06);men[i].o.rotation.y=-x*.035;}
+    if(men[i]){men[i].lim=i%cols===0||i%cols===cols-1?lim:1;men[i].o.scale.setScalar(MS*q);men[i].o.position.set(x,y1-.6*q,z-.06);men[i].o.rotation.y=-x*.035;}
     if(i===meSeat&&n>1){mark.visible=!!men.length;mark.position.set(x,y1+(.78+(men[i]?men[i].cur[0]*MS:0))*q,z-.04);}
   }
   stepsFor(tops,Math.max(cols*p.cw/s,2)+1.2);

@@ -228,7 +228,7 @@ function Man(li,seed){
   this.mesh=new T.SkinnedMesh(g.g,mat);this.mesh.frustumCulled=false;this.o.add(this.mesh);
   this.mesh.bind(new T.Skeleton(this.b,inv),new T.Matrix4());
   this.b[BI.Head].scale.setScalar(HS);this.hip0=this.b[0].position.clone();
-  this.cur=pose();this.from=pose();this.tg=pose();this.act="";this.t=0;this.delay=0;this.mix=1;this.sp=.94+.12*((seed*.618)%1);this.next=null;this.bl=1+(seed*1.7)%3;
+  this.lim=1;this.cur=pose();this.from=pose();this.tg=pose();this.act="";this.t=0;this.delay=0;this.mix=1;this.sp=.94+.12*((seed*.618)%1);this.next=null;this.bl=1+(seed*1.7)%3;
   this.play("ready",0,true);
 }
 Man.prototype={
@@ -241,6 +241,7 @@ Man.prototype={
     if(this.act==="think"&&!this.next&&this.t>5.5+this.seed%4)this.go("think",(this.n+1+(this.seed|0)%4)%ACT.think.length);   /* 오래 생각하면 자세를 바꿈 */
     this.t+=dt*this.sp;this.mix=Math.min(1,this.mix+dt/this.mt);
     var a=this.tg,i,f=sm(this.mix);a.fill(0);arm(a,"l","down");arm(a,"r","down");this.fn(a,this.t);
+    a[KI.lx]=Math.min(a[KI.lx],this.lim);a[KI.rx]=Math.min(a[KI.rx],this.lim);   /* 화면 끝에 선 사람은 팔을 덜 벌림(view.js 가 정함) */
     this.bl-=dt;if(this.bl<0){if(this.bl<-.16)this.bl=1.8+((this.seed*7.3+this.t)%1)*3;else a[KI.bk]=1;}
     for(i=0;i<NK;i++)this.cur[i]=this.from[i]+(a[i]-this.from[i])*f;
     this.apply(this.cur);
