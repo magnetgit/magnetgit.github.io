@@ -39,7 +39,7 @@ function load(prog){
 }
 function init(){
   var cv=document.getElementById("cv");
-  ren=new T.WebGLRenderer(GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}));
+  ren=new T.WebGLRenderer(Object.assign(GPU.opts({canvas:cv,antialias:true,powerPreference:"high-performance"}),{stencil:true}));
   ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;
   ren.shadowMap.enabled=!SOFT;ren.shadowMap.type=T.PCFSoftShadowMap;GPU.tune(ren,T);
   sc=new T.Scene();sc.background=new T.Color("#93a4d4");sc.fog=new T.Fog("#93a4d4",70,150);
@@ -1960,6 +1960,44 @@ function events(ev){
     }});
 }
 
+/* 고른 타워의 바깥 테두리: 몸 모양을 스텐실에 찍고, 화면에서 같은 굵기로 부풀린 몸을 그 바깥에만 칠함. 깜빡이지 않음. 창이 떠 있을 때만 그림 */
+var OLM=null;
+function olMat(){if(OLM)return OLM;
+  var m=new T.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,colorWrite:false,toneMapped:false,fog:false});m.stencilWrite=true;m.stencilRef=7;m.stencilFunc=T.AlwaysStencilFunc;m.stencilZPass=T.ReplaceStencilOp;
+  function hull(c,w){var h=new T.MeshBasicMaterial({color:c,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide});h.stencilWrite=true;h.stencilRef=7;h.stencilFunc=T.NotEqualStencilFunc;h.stencilZPass=T.ReplaceStencilOp;
+    h.onBeforeCompile=function(s){s.uniforms.olP=OLU;s.vertexShader="uniform vec3 olP;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvec3 oN=normal;").replace("#include <project_vertex>","#ifdef USE_SKINNING\nmat4 oS=skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW;oN=(bindMatrixInverse*oS*bindMatrix*vec4(oN,0.)).xyz;\n#endif\n#include <project_vertex>\nvec2 oD=(projectionMatrix*vec4(normalMatrix*oN,0.)).xy*olP.xy;float oL=length(oD);if(oL>1e-6)gl_Position.xy+=oD/oL/olP.xy*olP.z*"+w.toFixed(1)+"*2.*gl_Position.w;");};
+    h.customProgramCacheKey=function(){return "ol"+w;};return h;}
+  return OLM={m:m,h:hull("#ff9a1f",3),on:hull("#ffc861",4.2)};}
+var OLU={value:null};
+function outl(L){
+  if(L){if(!OLU.value)OLU.value=new T.Vector3();OLU.value.set(W,H,1);}
+  var k,a,want={};if(L)L.forEach(function(q){want[q.id]=q.on?2:1;});
+  for(k in TA){a=TA[k];var w=want[k]||0;if(!a||a.olw===w&&(!w||a.olb===a.b))continue;
+    if(a.ols){a.ols.forEach(function(x){x.parent&&x.parent.remove(x);});a.ols=null;}
+    a.olw=w;a.olb=a.b;if(!w||!a.b||!a.mx){if(w)a.olb=null;continue;}
+    var O=olMat(),src=[];a.b.traverse(function(q){if(q.isMesh&&q.visible&&q.geometry&&q.geometry.attributes.normal&&!q.material.transparent)src.push(q);});
+    a.ols=[];src.forEach(function(q){[[O.m,900],[w>1?O.on:O.h,901]].forEach(function(z){var c;if(q.isSkinnedMesh){c=new T.SkinnedMesh(q.geometry,z[0]);c.bind(q.skeleton,q.bindMatrix);c.bindMode=q.bindMode;}else c=new T.Mesh(q.geometry,z[0]);c.renderOrder=z[1];c.frustumCulled=false;c.castShadow=c.receiveShadow=false;c.userData.ol=1;q.add(c);a.ols.push(c);});});}
+}
+/* ───────── 이번 웨이브에 몹이 오는 길 ─────────
+   길마다 띠 하나를 깔고 화살표는 셰이더가 흘려보냄(매 프레임 만드는 것이 없음). 눈길과 색이 비슷해 묻히지 않게 짙은 테두리를 두름.
+   무늬는 성문까지 남은 거리로 맞춰서, 길이 합쳐지는 곳에서도 화살표가 겹치지 않음. 스텐실로 한 번만 칠함 */
+var LN={o:null,k:"",g:{},u:{t:{value:0},a:{value:1}}};
+function laneGeo(r){if(LN.g[r])return LN.g[r];
+  var R=SD.RT[r],n=Math.ceil(R.L/.4),P=new Float32Array((n+1)*6),U=new Float32Array((n+1)*4),E=new Float32Array((n+1)*2),ix=[],w=1.05,y=r>=SD.NR?1.9:.17,i;
+  for(i=0;i<=n;i++){var s=R.L*i/n,p=SD.pos(r,s),e=Math.max(0,Math.min(1,s/3,(R.L-s)/3));P.set([p.x-p.dz*w,y,p.z+p.dx*w,p.x+p.dz*w,y,p.z-p.dx*w],i*6);U.set([-w,R.L-s,w,R.L-s],i*4);E.set([e,e],i*2);if(i<n){var b=i*2;ix.push(b,b+1,b+2,b+2,b+1,b+3);}}
+  var g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("uv",new T.BufferAttribute(U,2));g.setAttribute("ed",new T.BufferAttribute(E,1));g.setIndex(ix);return LN.g[r]=g;}
+function laneMat(fly){var m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:LN.u.t,a:LN.u.a,c:{value:new T.Color(fly?"#e9dcff":"#c9f6ff").convertLinearToSRGB()},k:{value:new T.Color(fly?"#5a3fb8":"#1f3a9a").convertLinearToSRGB()}},
+  vertexShader:"attribute float ed;varying vec2 q;varying float e;void main(){q=uv;e=ed;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"uniform float t,a;uniform vec3 c,k;varying vec2 q;varying float e;void main(){float d=mod(q.y+t,3.4)-1.7-abs(q.x)*.85,x=abs(q.x);"+
+    "float w=fwidth(d)+.02,o=(1.-smoothstep(.42,.42+w,abs(d)))*(1.-smoothstep(.86,.98,x)),i=(1.-smoothstep(.2,.2+w,abs(d)))*(1.-smoothstep(.66,.76,x));"+
+    "float A=o*e*a;if(A<.02)discard;gl_FragColor=vec4(mix(k,c,i),A*mix(.72,.96,i));}"});
+  m.stencilWrite=true;m.stencilRef=fly?5:6;m.stencilFunc=T.NotEqualStencilFunc;m.stencilZPass=T.ReplaceStencilOp;return m;}
+function lanesUpd(L,def){
+  var k=L?L.join():"";
+  if(k!==LN.k){LN.k=k;if(!LN.o){LN.o=new T.Group();sc.add(LN.o);LN.m=[laneMat(0),laneMat(1)];}
+    LN.o.clear();if(L)L.forEach(function(r){var m=new T.Mesh(laneGeo(r),LN.m[r>=SD.NR?1:0]);m.frustumCulled=false;m.renderOrder=3;LN.o.add(m);});}
+  LN.u.t.value=TIME*.95%3.4;LN.u.a.value=def?.6:1;   /* 싸우는 중에는 몹이 먼저 보이게 옅게 */
+}
 /* ───────── 표시(자리·사거리·길) ───────── */
 var mark={spots:null,sel:null,range:null,paths:null,nodes:null,aim:null},markG=[];
 function marks(){
@@ -1968,12 +2006,12 @@ function marks(){
   function disc(x,z,r,c,a){var d=discs[di++];if(!d)return;d.visible=true;d.position.set(x,.09,z);d.scale.setScalar(r);d.material.color.set(c);d.material.opacity=a;}
   markG.forEach(function(m){m.visible=false;});
   function mr(x,z,r,c,a,y){var m=markG[ri++];if(!m){m=new T.Mesh(rings[0].m.geometry,new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));m.renderOrder=4;markG.push(m);sc.add(m);}m.visible=true;m.position.set(x,y||.14,z);m.scale.setScalar(r);m.geometry=r>3?rgT:rings[0].m.geometry;m.material.color.set(c);m.material.opacity=a;}
-  if(M.lanes)M.lanes.forEach(function(r){var R=SD.RT[r],fly=r>=SD.NR,c=fly?"#c8f4ff":"#8fdcff",g=3.4,n=Math.floor(R.L/g);   /* 이번 웨이브에 적이 오는 길: 천천히 흐르는 화살표 */
-    for(var i=0;i<n;i++){var s=((i+TIME*.28)%n)*g,p=SD.pos(r,s),al=Math.min(1,s/3,(R.L-s)/3)*(fly?.4:.62),y=fly?1.9:.17,x=p.x,z=p.z,ux=p.dx,uz=p.dz;
-      rib(x-ux*.45-uz*.6,y,z-uz*.45+ux*.6,x+ux*.25,y,z+uz*.25,.26,c,al,0,1);rib(x-ux*.45+uz*.6,y,z-uz*.45-ux*.6,x+ux*.25,y,z+uz*.25,.26,c,al,0,1);}});
+  lanesUpd(M.lanes,S&&S.ph==="def");
   if(cellM)cellSync(DEF.visible?M.spots:null,pul);
   if(M.me&&S&&S.ph==="def"){var bz=.5+.5*Math.sin(TIME*2.2);mr(S.h.x,S.h.z,1.25+bz*.12,"#ffc45e",.62+bz*.2,.3);}
   if(M.sel!=null){var q=SD.SPOT[M.sel];mr(q.x,q.z,1.4,"#ffffff",1,.32);if(M.sel2!=null){q=SD.SPOT[M.sel2];mr(q.x,q.z,1.4,"#ffffff",1,.32);}}
+  if(S&&S.ph==="def")(S.bq||[]).forEach(function(b){var p=SD.SPOT[b.sp],f=Math.max(0,Math.min(1,b.t/SD.BLDT));mr(p.x,p.z,1.3,"#ffc45e",.85);mr(p.x,p.z,.25+1.05*f,"#fff1cf",.7);if(Math.random()<.12)puff(p.x+rnd(.8),.3,p.z+rnd(.8),0,.7,0,.3,.7,.8,"#ffffff",.5,0);});   /* 짓고 있는 함정: 안쪽 고리가 줄어들면 섬 */
+  outl(M.ol);
   if(M.mg)M.mg.forEach(function(b){var u=(TIME*.45+b.x*.13)%1;mr(b.x,b.z,b.on?1.8:1.55,"#7df0ff",1,.36);mr(b.x,b.z,1.5-u*.25,"#7df0ff",.75*(1-u),.4+u*1.7);});   /* 합칠 수 있는 타워: 고리가 천천히 떠오름 */
   if(M.buf)M.buf.forEach(function(b){mr(b.x,b.z,1.2+pul*.1,"#a6f07a",1,.33);disc(b.x,b.z,1.15,"#a6f07a",.35);if(b.R)mr(b.x,b.z,b.R,"#a6f07a",.7);});   /* 응원을 받는 타워 */
   if(M.range){var R=M.range;disc(R.x,R.z,R.R,R.c||"#ffd27a",.16);mr(R.x,R.z,R.R,R.c||"#ffc24a",.95);if(R.MIN)mr(R.x,R.z,R.MIN,"#ff7a6a",.8);
@@ -2047,7 +2085,7 @@ function clampCam(){var o=mode==="plan"||mode==="off";C.tx=clamp(C.tx,!o&&LS>1?-
 function go(x,z){C.tx=x;C.tz=z+C.td*.06;if(C.td>60)C.td=Math.max(C.min,W/H<.7?70:52);clampCam();}
 /* 화면에 보이는 땅의 네 귀퉁이(작은 지도에 그림) */
 function seen4(){return [[0,H*.12],[W,H*.12],[W,H*.86],[0,H*.86]].map(function(p){return pick(p[0],p[1]);});}
-function pan(dx,dy){var s=2*C.d*Math.tan(cam.fov*D2R/2)/H;C.tx-=dx*s;C.tz-=dy*s/Math.sin(C.pitch);clampCam();C.x=C.tx;C.z=C.tz;}
+function pan(dx,dy,soft){var s=2*C.d*Math.tan(cam.fov*D2R/2)/H;C.tx-=dx*s;C.tz-=dy*s/Math.sin(C.pitch);clampCam();if(!soft){C.x=C.tx;C.z=C.tz;}}
 function zoom(f,cx,cy){var o=C.td;C.td=clamp(C.td*f,mode==="look"?5:C.min,C.max);if(cx!=null&&o!==C.td){var p=pick(cx,cy);if(p){var k=1-C.td/o;C.tx+=(p.x-C.tx)*k;C.tz+=(p.z-C.tz)*k;clampCam();}}}
 /* 큰 폭발에만 아주 약하게(멈춤 창에서 끔, 움직임 줄이기를 켠 기기는 처음부터 꺼짐). 1.5초에 한 번까지 */
 var quk={t:0,a:0,l:-9};function quake(a){if(!ON.shake||TIME-quk.l<1.5&&TIME>=quk.l)return;quk.l=TIME;quk.t=.45;quk.a=a;}
