@@ -116,6 +116,9 @@ window.SDHV=function(T,A){
     {bg:"#320810",hs:"#e8aa9c",hg:"#b84632",hi:1.42,sun:"#ffa07c",si:2.3,g:["#3a2830","#291a21","#523439"],rd:["#6e4a48","#1c0c10","#8e7e76","#a69790","#b8aaa2"],sn:0,sm:1.1,gr:1,lv:.95,em:1.3}],ST=0,LVY=-1.35;
   function stageOf(w){return w<108?0:w<121?1:w<141?2:3;}
   function stage(w){var n=stageOf(w),q=STG[n];if(ST!==n||SKY.bg!==q.bg){ST=n;["bg","hs","hg","hi","sun","si"].forEach(function(k){SKY[k]=q[k];});SKY.n=n+1;}return n;}
+  /* 다음 구간의 그림을 미리 만들 때만 잠깐 그 구간인 것처럼 */
+  function as(n,f){var o=ST;ST=n;try{return f();}finally{ST=o;}}
+  function warmUp(){treeG();rockG();if(ST>1){gx("rib",ribG);gx("skull",skullG);gx("bone",boneG);gx("chn",chainG);}if(ST>2){gx("horn",hornG);gx("braz",brazG);gx("gate",gateG);}}
   /* 이어 붙는 돌판 무늬: r 갈라진 틈까지의 거리, g 구름, b 돌판마다 다른 밝기 */
   var TL=null;
   function tile(){if(TL)return TL;var n=A.MOB||A.SOFT?256:512,N=8,R=A.mulb(31),P=[],i,j,x,y,a,b,D=new Uint8Array(n*n*4),V=[];
@@ -124,7 +127,7 @@ window.SDHV=function(T,A){
     for(y=0;y<n;y++)for(x=0;x<n;x++){var u=x/n*N,v=y/n*N,w=vn(x/n*16,y/n*16,16)-.5,cx,cy_,d1=9,d2=9,id=0;u+=w*.45;v+=(vn(x/n*16+5,y/n*16+9,16)-.5)*.45;cx=Math.floor(u);cy_=Math.floor(v);
       for(j=-1;j<2;j++)for(i=-1;i<2;i++){a=cx+i;b=cy_+j;var q=P[((b%N+N)%N)*N+(a%N+N)%N],dx=a+q[0]-u,dy=b+q[1]-v,d=Math.sqrt(dx*dx+dy*dy);if(d<d1){d2=d1;d1=d;id=q[2];}else if(d<d2)d2=d;}
       i=(y*n+x)*4;D[i]=Math.min(255,(d2-d1)*400);D[i+1]=(vn(x/n*4,y/n*4,4)*.6+vn(x/n*8,y/n*8,8)*.4)*255;D[i+2]=id*255;D[i+3]=255;}
-    var t=new T.DataTexture(D,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=A.SOFT?1:4;t.needsUpdate=true;
+    var t=new T.DataTexture(D,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=A.SOFT?1:A.MOB?2:4;t.needsUpdate=true;
     function cv(f){var c=document.createElement("canvas"),g,I,k,o;c.width=c.height=n;g=c.getContext("2d");I=g.createImageData(n,n);for(k=0;k<n*n;k++){o=f(D[k*4]/255,D[k*4+1]/255,D[k*4+2]/255);I.data[k*4]=o[0];I.data[k*4+1]=o[1];I.data[k*4+2]=o[2];I.data[k*4+3]=o[3]*255;}g.putImageData(I,0,0);return c;}
     function ss(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
     return TL={t:t,dark:cv(function(r,g,b){var e=1-ss(.05,.2,r);return e>.02?[24,12,18,e*.72]:b<.5?[20,10,18,(.5-b)*.42]:[196,160,160,(b-.5)*.2];}),
@@ -165,9 +168,14 @@ window.SDHV=function(T,A){
       fragmentShader:"uniform sampler2D m;uniform float t,l,fn,ff;uniform vec3 fc;varying vec2 w;varying float d;void main(){vec3 b=texture2D(m,w*.021+vec2(t*.0032,-t*.0021)).rgb;vec2 o=vec2(b.g,b.b*.0+b.g)*.16;vec3 a=texture2D(m,w*.026+o+vec2(-t*.0040,t*.0052)).rgb;"+
         "float h=smoothstep(.40,.66,b.g*.8+a.g*.2+.05*sin(t*.4+w.x*.08)),s=1.-smoothstep(.0,mix(.13,.75,h),a.r);vec3 c=mix(vec3(.030,.006,.009),vec3(.075,.012,.012),a.b);c=mix(c,vec3(.62,.065,.012),h*.72);c=mix(c,vec3(.88,.17,.022),s*(.5+.4*h));c=mix(c,vec3(1.,.40,.075),s*s*h*.7);"+
         "c*=l;c=mix(c,fc,smoothstep(fn,ff,d)*.85);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}"});
-    SM.uniforms.l.value=STG[ST].lv;var g=new T.Mesh(new T.PlaneGeometry(300,300).rotateX(-H),SM);g.position.set(0,LVY,z||0);g.frustumCulled=false;g.name="sea";grp.add(g);}
+    SM.uniforms.l.value=STG[ST].lv;var g=new T.Mesh(seaGeo(z||0),SM);g.position.y=LVY;g.frustumCulled=false;g.name="sea";g.renderOrder=1;grp.add(g);}
+  /* 땅에 가려지는 곳은 그리지 않음(태블릿에서 화면을 두 번 칠하던 것). 땅이 용암보다 낮아지는 칸만, 줄마다 이어 붙여 네모로 */
+  function seaGeo(z0){var C=5,N=30,P=[],I=[],Y=[],i,j,a,b,n=N*2+1;for(j=0;j<=n;j++)for(i=0;i<=n;i++)Y.push(A.hgt((i-N)*C,z0+(j-N)*C));
+    function open(i,j){var x=(i-N)*C,z=z0+(j-N)*C;for(a=0;a<2;a++)for(b=0;b<2;b++)if(Y[(j+b)*(n+1)+i+a]<LVY+.3)return true;for(a=1;a<5;a++)for(b=1;b<5;b++)if(A.hgt(x+a*C/5,z+b*C/5)<LVY+.3)return true;return false;}
+    for(j=0;j<N*2;j++)for(i=0;i<N*2;i++){if(!open(i,j))continue;a=i;while(i+1<N*2&&open(i+1,j))i++;var x0=(a-i-1)*C,x1=(i+1-N)*C,z1=z0+(j-N)*C,k=P.length/3;x0+=x1;P.push(x0,0,z1,x0,0,z1+C,x1,0,z1+C,x1,0,z1);I.push(k,k+1,k+2,k,k+2,k+3);}
+    var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);return g;}
   /* 불티: 용암에서 천천히 올라와 사라짐 */
-  var EM=null,EMN=A.SOFT?50:A.MOB?110:240;
+  var EM=null,EMN=A.SOFT?40:A.MOB?64:240;
   function embers(par,time,cam,k){if(!EM){var g=new T.BufferGeometry(),p=new Float32Array(EMN*3),i;for(i=0;i<EMN*3;i++)p[i]=Math.random();g.setAttribute("position",new T.BufferAttribute(p,3));
       EM=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},c:{value:new T.Vector3()},k:{value:0},s:{value:1}},
         vertexShader:"uniform float t,k,s;uniform vec3 c;varying float a;void main(){vec3 q=position;float h=fract(q.y+t*(.035+q.x*.03)),W=c.z*1.5;vec3 p=vec3(q.x*W+sin(t*.6+q.z*40.)*1.3+t*.5,h*13.-.8,q.z*W+cos(t*.45+q.x*30.)*1.1);p.x=mod(p.x-c.x,W)-W*.5+c.x;p.z=mod(p.z-c.y,W)-W*.5+c.y;a=smoothstep(0.,.12,h)*(1.-smoothstep(.45,1.,h))*step(q.y,k*.77);vec4 v=viewMatrix*vec4(p,1.);gl_PointSize=s*(.5+q.x*.9)*(1.-h*.5)/-v.z;gl_Position=projectionMatrix*v;}",
@@ -228,7 +236,7 @@ window.SDHV=function(T,A){
     L.m.visible=L.k>.01;L.m.position.set(v.x,.085,v.z);L.m.scale.setScalar(A.CELL*1.12);L.u.t.value=time;L.u.k.value=L.k;L.u.s.value=L.s;L.u.b.value=temper?1:0;
     L.d.visible=L.h>.02;L.d.position.set(v.x,0,v.z);L.d.scale.set(A.CELL*.92*(.5+.5*L.h),.75*L.h+.01,A.CELL*.92*(.5+.5*L.h));L.d.material.emissiveIntensity=.5*L.h;
     if(v.st===2&&Math.random()<dt*7)A.puff(v.x+A.rnd(3),.2,v.z+A.rnd(3),0,.9,0,.12,.03,1,"#ffb06a",.8,0);if(v.st===1&&Math.random()<dt*8*sw)A.puff(v.x+A.rnd(2),.7*sw,v.z+A.rnd(2),A.rnd(.4),1.1,A.rnd(.4),.35,.5,1.2,"#a79bb0",.5);}
-  return {make:make,names:names,move:move,ash:ash,ember:ember,sea:sea,embers:embers,big:big,stage:stage,stageOf:stageOf,seaMat:function(){return SM;},trees:trees,rocks:rocks,edge:edge,U:U,lava:lava,SKY:SKY,ICE:ICE,has:function(n){return !!M[n];}};
+  return {as:as,warmUp:warmUp,make:make,names:names,move:move,ash:ash,ember:ember,sea:sea,embers:embers,big:big,stage:stage,stageOf:stageOf,seaMat:function(){return SM;},trees:trees,rocks:rocks,edge:edge,U:U,lava:lava,SKY:SKY,ICE:ICE,has:function(n){return !!M[n];}};
 };
 window.SDHN=["mb_briq","mb_flea","mb_crab","mb_bat","mb_kett","mb_xbriq","mb_xcrab","mb_xkett","mb_chal","eh_spire","eh_cata","eh_beacon","eh_bolt","eh_nest","eh_bell","eh_wall","eh_citadel","eh_store","eh_cage","eh_altar","eh_keg"];
 })();
