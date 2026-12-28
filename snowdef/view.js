@@ -76,7 +76,7 @@ function model(n){
     root.traverse(function(m){if(!m.isMesh)return;m.castShadow=!SOFT;m.userData.art=/^(mb|eb)_/.test(n)?2:/^(tw|hr)_/.test(n)?1:0;m.receiveShadow=ART&&!!m.userData.art&&!SOFT&&!MOB&&!/_lo$/.test(n);m.frustumCulled=false;fixMat(m);if(SOFT&&/^mb_gloom/.test(n)&&!/eye|ember/.test(m.material.name)&&!m.material.lit_){m.material.lit_=1;m.material.color.multiplyScalar(1.9);}});   /* 아주 가벼운 판의 검은 갑옷이 한 덩어리로 보이지 않게 조금 밝힘 */
     box=new T.Box3().setFromObject(root);var h=L.h||0,s=L.scale||1;
     if(L.tmp)s=({ob_gate:1.32,ob_base:1.55,mb_owl:1.25})[n]||1;
-    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(/^tw_deer_b/.test(n))root.traverse(function(q){if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){if(t.name==="pal")t.userData.brass=1;});});if(DVM[n.replace(/_lo$/,"")]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
+    o.g=root;o.s=s;o.h=h||Math.max(.3,box.max.y*s);o.clips={};g.animations.forEach(function(a){o.clips[a.name]=a;});if(/^tw_peac/.test(n))peacWing(o.clips.attack);o.L=L;o.lift=L.tmp&&n==="mb_owl"?1.5:0;volley(o);if(!x)eyePrep(o);if(NAT&&ON.face&&!x&&!/_lo$/.test(n)&&/^(tw|mb|hr)_/.test(n)&&L.face!=="done")NAT.face(root);o.sb=NAT&&!x&&(MOB?/^(tw|hr)_/:/^(?!.*_lo$)(tw|mb|hr)_/).test(n)?NAT.prep(root,L.cloth||L0&&L0.cloth):null;if(o.sb&&/^hr_fox_(?!ball)/.test(n))o.sb.S.forEach(function(q){if(/^coat/.test(q.n))q.m*=.14;});   /* 여우의 짧은 솜재킷: 밑단 띠와 따로 놀면 틈이 벌어져 조금만 흔들림 */if(o.sb)bakedCloth(o);if(/^tw_deer_b/.test(n))root.traverse(function(q){if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(function(t){if(t.name==="pal")t.userData.brass=1;});});if(DVM[n.replace(/_lo$/,"")]){o.s/=BIG;o.h/=BIG;}   /* 길 위 장치는 실제 크기로 옴 */
     return o;
   }).catch(function(e){console.warn("모델",n,e&&e.message);o.none=1;return null;});
   return o.p;
@@ -953,6 +953,10 @@ function clearAll(){if(ST_)ST_.clear();for(var bk_ in BAGS)DYN.remove(BAGS[bk_].
 /* 바닥 그늘(그림자를 안 쓰는 기기와 오린 그림) */
 var PUD=new WeakSet();   /* 코코아 웅덩이를 이미 그린 자리 */
 var blobM=null,blobG=null;function blob(r){blobG=blobG||new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);blobM=blobM||new T.MeshBasicMaterial({map:softTex(),color:"#2c3468",transparent:true,opacity:.72,depthWrite:false});var m=new T.Mesh(blobG,blobM);m.scale.setScalar(r);m.position.y=.05;m.renderOrder=2;return m;}
+/* 공작: 꼬리가 펴진 동안(동작의 0.55~7.6초) 날개가 꼬리판을 뚫지 않게, 어깨에서 앞으로 22도 옮기고 퍼덕이는 폭을 조금 줄임 */
+function peacWing(c){if(!c)return;var U=new T.Vector3(0,.798,-.603),q=new T.Quaternion(),m=new T.Quaternion(),r=new T.Quaternion();function sm(x,a,b){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);}
+  c.tracks.forEach(function(t){var w=/^w([123])([LR])\.quaternion$/.exec(t.name),i,e,j;if(!w)return;j=0;while(j<t.times.length-1&&t.times[j]<3.55)j++;m.fromArray(t.values,j*4);
+    for(i=0;i<t.times.length;i++){e=sm(t.times[i],.55,1.2)*(1-sm(t.times[i],6.9,7.6));if(!e)continue;q.fromArray(t.values,i*4).slerp(m,.3*e);if(w[1]==="1")q.premultiply(r.setFromAxisAngle(U,(w[2]==="L"?-1:1)*.384*e));q.toArray(t.values,i*4);}});}
 function mk(n,x,z,many){var a=new Actor(n);if(many){a.many=1;}a.o.position.set(x,0,z);a.sc=bigOf(n);a.o.scale.setScalar(a.sc);a.bl=blob(Math.max(.95,a.h*.72));a.o.add(a.bl);DYN.add(a.o);a.sx=x;a.sz=z;return a;}
 /* 장치는 하나씩 강화. 그물 덫의 임시 모델은 몹을 묶은 동안 기둥이 모인 모습으로 바뀜 */
 function tnameT(q){if(!SD.TK[q.k].dev)return tname(q.k,q.v);var n="tw_"+q.k+(q.u?"_up":"");if(q.k==="net"&&TA[q.id]&&TA[q.id].hd>TIME&&!LIST.models[n])n+="_on";return n;}
@@ -1840,7 +1844,7 @@ function traitUpd(dt){genView();if(SD.ICE.length)iceView(dt);if(!S||S.ph!=="def"
 /* ───────── 엔진에서 온 일 ───────── */
 var beams={},Q=[],healT=-9;
 function events(ev){
-  ev.forEach(function(e){var a=e.id&&who(e.id),b;if(e.k==="alp"&&e.e==="atk"||e.e==="pulse"&&e.cheer)e.w=.5;   /* 알파카의 응원은 때리는 것이 없어, 깃대를 들었다 꽂는 모습이 다 보이게 보이는 때만 늦춤(규칙은 그대로) */
+  ev.forEach(function(e){var a=e.id&&who(e.id),b;if(e.k==="alp"&&e.e==="atk"&&!(a&&/^tw_peac/.test(a.n))||e.e==="pulse"&&e.cheer)e.w=.5;   /* 알파카의 응원은 때리는 것이 없어, 깃대를 들었다 꽂는 모습이 다 보이게 보이는 때만 늦춤(규칙은 그대로) */
     switch(e.e){
       case "atk":if(!a||a.n==="tw_crnb"&&a.mx)break;if(a.m&&a.m.L.dive){a.fT=TIME;a.lt=e.to;if(a.uv==="falA"||a.k_==="falA")a.once("attack",.62,2);break;}if(e.k==="loon"){a.once("attack",e.w,1);if(a.rd)a.rd.once("drop",null,1);break;}if(fxOn())FS.atk(e,a);if(e.k==="wal"&&e.v!=="b"&&e.to&&!/^tw_tig/.test(a.n)){var wh=a.m&&a.m.L.hit&&a.m.L.hit.attack,w2=wh&&wh.length>1?(wh[1]-wh[0])/clamp(wh[0]/Math.max(.05,e.w),1,2.5):0;[0].concat(w2?[w2]:[]).forEach(function(wd){Q.push([e.w+wd,function(){var m=who(e.to);if(!m||!who(e.id))return;var x=m.o.position.x,y=mid(m),z=m.o.position.z;m.kick&&m.kick(x-a.o.position.x,z-a.o.position.z,.6);hold(m,.09);hold(a,.09);gust(x,z,4,3.2);if(fxOn()){FS.maul(a,m,e.v);return;}ring(x,z,.2,1.5,.4,"#ffffff",.8);burst(x,y,z,10,e.v==="a"?"#bfe6ff":"#ffe2b0",2.8,.28,.5,-5,.9);}]);});}   /* 망치: 맞는 순간 몸이 밀리고 눈이 튐 */
         a.fT=TIME;a.wT=e.w;a.lt=e.to;if(a.tk==="squ"||e.k==="squ"){var iv=TIME-(a.lT||0);a.lT=TIME;a.rap=a.m&&a.m.shot?clamp(a.m.shot/Math.max(.08,iv),.2,2.5):clamp(.5/Math.max(.1,iv),1,2.5);if(a.m&&a.m.clips.fire){a.wob=1;a.sy=e.w;break;}}
