@@ -404,15 +404,14 @@ function bkOf(k,w){var o={},q;for(q in BK[k])o[q]=BK[k][q];if(hellW(w))for(q in 
 /* ───── 주인공 무기 ───── */
 var WP={
  ball:{n:"룬 눈구슬",r:4.5,iv:1.3,d:22,bx:.5,air:1,gnd:1,ht:.74,job:"가까운 하나를 묵직하게 맞혀요",rl:"펭귄이 모자랄 때, 단단한 몹 하나"},
- sling:{c:40,n:"서리 새총",r:7,iv:.95,d:11,airx:1.5,af:1,bx:.4,air:1,gnd:1,ht:.4,job:"멀리서 나는 몹을 먼저 노리고 50% 더 아프게 맞혀요",rl:"펭귄·수달이 모자랄 때, 나는 몹"},
- glaive:{c:60,n:"제설 글레이브",r:2.2,iv:1.15,d:14,push:.25,air:1,airx:.6,gnd:1,arc:1,bx:.6,ht:.45,job:"가까운 여럿을 쓸며 살짝 밀어내요 (나는 몹은 피해 60%)",rl:"바다코끼리가 모자랄 때, 앞줄 막기"},
- blaster:{c:80,n:"눈보라 블래스터",r:4.5,iv:1.25,d:11,ao:1,air:1,airx:.6,gnd:1,bx:.6,ht:.3,job:"느리지만 터지는 큰 눈덩이 (나는 몹은 피해 60%)",rl:"비버가 모자랄 때, 몰려오는 떼"},
- staff:{c:100,n:"빙정 지팡이",r:5,iv:1.4,d:8,ao:1.4,sl:.35,sd:2.5,air:1,airx:.6,gnd:1,bx:.5,ht:.5,job:"바닥을 얼려 느리게 (나는 몹은 피해 60%)",rl:"순록·너구리가 모자랄 때, 발 묶기"}
+ sling:{c:300,n:"서리 새총",r:7,iv:.95,d:11,airx:1.5,af:1,bx:.4,air:1,gnd:1,ht:.4,job:"멀리서 나는 몹을 먼저 노리고 50% 더 아프게 맞혀요",rl:"펭귄·수달이 모자랄 때, 나는 몹"},
+ glaive:{c:400,n:"제설 글레이브",r:2.2,iv:1.15,d:14,push:.25,air:1,airx:.6,gnd:1,arc:1,bx:.6,ht:.45,job:"가까운 여럿을 쓸며 살짝 밀어내요 (나는 몹은 피해 60%)",rl:"바다코끼리가 모자랄 때, 앞줄 막기"},
+ blaster:{c:500,n:"눈보라 블래스터",r:4.5,iv:1.25,d:11,ao:1,air:1,airx:.6,gnd:1,bx:.6,ht:.3,job:"느리지만 터지는 큰 눈덩이 (나는 몹은 피해 60%)",rl:"비버가 모자랄 때, 몰려오는 떼"},
+ staff:{c:600,n:"빙정 지팡이",r:5,iv:1.4,d:8,ao:1.4,sl:.35,sd:2.5,air:1,airx:.6,gnd:1,bx:.5,ht:.5,job:"바닥을 얼려 느리게 (나는 몹은 피해 60%)",rl:"순록·너구리가 모자랄 때, 발 묶기"}
 };
-/* 눈꽃: 주인공 무기를 사는 재화. 막아 내면 8+웨이브, 이기면 12+웨이브, 목표물마다 4, 설인 대장마다 5.
-   KEEP: 판이 끝나도 눈꽃과 산 무기가 남음(이 기기). false 로 바꾸면 판마다 새로 모음 */
-var KEEP=true,SHD={def:8,off:12,obj:4,boss:5};
-function shard(S,n){S.sh+=n;S.esh=(S.esh||0)+n;}
+/* 수비대장 무기도 타워와 같은 돈으로 삼(사용자 2026-12-28: 눈꽃을 없애고 일반 재화 하나로).
+   KEEP: 산 무기는 판이 끝나도 이 기기에 남음 */
+var KEEP=true;
 /* ───── 오펜스 지원 기술: 온기(mp)를 함께 씀. c 드는 온기, u 한 전투 횟수, w 열리는 웨이브 ───── */
 var MP={max:100,start:60,rg:1.5,bld:12,obj:20,gap:.35};
 var SK=[
@@ -548,7 +547,7 @@ function byId(L,id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];retur
 function newRun(seed,hero,ch){
   var S={v:2,nr:NR,seed:seed|0,r:seed|0,w:1,money:460,ph:"place",sup:{a:0,s:0,r:0},vs:[],gate:GATEHP,base:BASEHP,T:[],M:[],P:[],Z:[],Q:[],t:0,nid:1,
     h:{an:hero&&hero.an||"fox",wp:hero&&hero.wp||"ball",x:0,z:4,tx:0,tz:4,cd:0,f:Math.PI},st:{kill:0,built:0,spent:0,best:0},off:null,play:0,
-    sh:hero&&hero.sh||0,own:hero&&hero.own?hero.own.slice():["ball"],hist:[],cb:hero&&hero.cb?hero.cb.slice():[],rc:hero&&hero.rc?hero.rc.slice():[],tc:hero&&hero.tc?hero.tc.slice():[],dw:0,hd:null,cbn:0,bn:[],dp:null,pt:0,sw:0};
+    own:hero&&hero.own?hero.own.slice():["ball"],hist:[],cb:hero&&hero.cb?hero.cb.slice():[],rc:hero&&hero.rc?hero.rc.slice():[],tc:hero&&hero.tc?hero.tc.slice():[],dw:0,hd:null,cbn:0,bn:[],dp:null,pt:0,sw:0};
   if(S.own.indexOf(S.h.wp)<0)S.h.wp="ball";
   if(CHM[ch]){S.ch=ch;S.money=CHM[ch].m0||S.money;}
   prepWave(S);return S;
@@ -783,7 +782,7 @@ function undo(S){
    case "fix":t=byId(S.T,h[1]);if(t){t.hp=h[2];t.n=h[3];S.money+=h[4];}break;
    case "trait":t=byId(S.T,h[1]);if(t)t.tr[h[2]]="";break;
    case "loon":t=byId(S.off.U,h[1]);if(t){S.off.U.splice(S.off.U.indexOf(t),1);S.money+=h[2];}break;
-   case "arm":S.own.splice(S.own.indexOf(h[1]),1);S.sh+=h[2];S.h.wp=h[3];break;
+   case "arm":S.own.splice(S.own.indexOf(h[1]),1);S.money+=h[2];S.h.wp=h[3];break;
   }
   return h;
 }
@@ -837,7 +836,7 @@ function act(S,a){
    case "go":
     if(S.ph!=="place"||!S.T.some(function(q){return !TK[q.k].dev;}))return false;
     if(S.po){S.T.forEach(function(q){if(q.fr>0){S.st.built++;S.st.spent+=q.fr;}q.fr=0;});toPlan(S);return true;}
-    S.money+=early(S);S.wt=null;S.hw=HW.start;S.hgp=0;var W=waveOf(S.seed,S.w);S.Q=W.Q;S.hm=W.hm;S.dm=W.dm;S.bm=W.bm;S.ph="def";S.t=0;delete S.gl;delete S.gn;delete S.lv;S.h.cl=0;if(W.boss&&W.boss.k==="gloom")gloomOn(S,W);if(W.boss&&GNP[W.boss.k])S.gn={k:W.boss.k,G:[],xl:W.xl,rl:W.rl.slice(),N:W.Q.length,o:0,c:0};S.gx=0;S.cbn=0;S.earn=0;S.ek=0;S.esh=0;S.hist=[];S.T.forEach(function(q){if(q.fr>0){S.st.built++;S.st.spent+=q.fr;}q.fr=0;fresh(S,q);});return true;
+    S.money+=early(S);S.wt=null;S.hw=HW.start;S.hgp=0;var W=waveOf(S.seed,S.w);S.Q=W.Q;S.hm=W.hm;S.dm=W.dm;S.bm=W.bm;S.ph="def";S.t=0;delete S.gl;delete S.gn;delete S.lv;S.h.cl=0;if(W.boss&&W.boss.k==="gloom")gloomOn(S,W);if(W.boss&&GNP[W.boss.k])S.gn={k:W.boss.k,G:[],xl:W.xl,rl:W.rl.slice(),N:W.Q.length,o:0,c:0};S.gx=0;S.cbn=0;S.earn=0;S.ek=0;S.hist=[];S.T.forEach(function(q){if(q.fr>0){S.st.built++;S.st.spent+=q.fr;}q.fr=0;fresh(S,q);});return true;
    case "dup":                                       /* 같은 함정 둘 = 고급. id 가 있으면 놓인 것끼리, 없으면 하나를 새로 사서 */
     t=byId(S.T,a.to||a.id);sp=a.to?byId(S.T,a.id):null;if(S.ph!=="place"&&S.ph!=="def"||!t||!DV[t.k]||t.u||a.to&&(!sp||sp===t||sp.k!==t.k||sp.u)||noMat(S,t)||sp&&noMat(S,sp)||S.ph==="def"&&nearMob(S,t))return false;u=sp?0:TK[t.k].cost;if(S.money<u)return false;
     i=snap(S,[t.id,sp?sp.id:""]);S.money-=u;t.paid+=u||sp.paid;t.fr=(t.fr||0)+(u||sp.fr||0);if(sp)S.T.splice(S.T.indexOf(sp),1);t.u=1;delete t.kp;t.n=TK[t.k].use;if(S.ph==="def"){t.fr=0;fresh(S,t);}log(S,["snap","dup",i,t.k,"u"]);E({e:"dup",id:t.id,from:sp?{x:sp.x,z:sp.z}:null});return true;
@@ -888,8 +887,8 @@ function act(S,a){
    case "reroll":                                    /* 다시 뽑기: 무를 수 없음(새 카드를 이미 봤으므로) */
     t=byId(S.T,a.id);if(S.ph!=="place"&&S.ph!=="def"||!(sp=cards(S,t))||!sp.full||S.money<sp.cost)return false;S.money-=sp.cost;if(!sp.cost)S.rf--;t.rr[sp.i]=(t.rr[sp.i]||0)+1;return true;
    case "arm":                                       /* 주인공 무기 사기: 사면 바로 듦 */
-    if(!/^(place|plan|def)$/.test(S.ph)||!WP[a.k]||S.own.indexOf(a.k)>=0||S.sh<WP[a.k].c)return false;
-    log(S,["arm",a.k,WP[a.k].c,S.h.wp]);S.sh-=WP[a.k].c;S.own.push(a.k);S.h.wp=a.k;if(S.ph==="def"){S.h.cd=Math.max(S.h.cd,.6);S.h.at=0;}return true;
+    if(!/^(place|plan|def)$/.test(S.ph)||!WP[a.k]||S.own.indexOf(a.k)>=0||S.money<WP[a.k].c)return false;
+    log(S,["arm",a.k,WP[a.k].c,S.h.wp]);S.money-=WP[a.k].c;S.own.push(a.k);S.h.wp=a.k;if(S.ph==="def"){S.h.cd=Math.max(S.h.cd,.6);S.h.at=0;}return true;
    case "gskip":S.M.forEach(function(q){if(q.tf>(a.v||1))q.tf=a.v||1;});return true;
    case "hero":
     if(S.ph!=="def"&&S.ph!=="off")return false;var hl=S.ph==="def"?landNo(S.w):0;S.h.tx=Math.max(hl>1?-39:-20,Math.min(hl>0?39:20,+a.x||0));S.h.tz=Math.max(hl>2?-56:-28,Math.min(18,+a.z||0));S.h.cl=0;if(S.ph==="off"){if(S.h.dn)return false;S.h.od=HOLD;}return true;
@@ -910,7 +909,7 @@ function act(S,a){
    case "goOff":
     if(S.ph!=="plan")return false;
     for(i=0;i<2;i++)if(S.off.U.some(function(q){return q.g===i;})&&!pathDone(S.off,i))return false;
-    S.ph="off";S.t=0;S.P=[];S.Z=[];S.off.mp=MP.start;S.off.us=[0,0,0,0];S.off.gp=0;S.off.left=OFFT;S.earn=0;S.esh=0;S.hist=[];
+    S.ph="off";S.t=0;S.P=[];S.Z=[];S.off.mp=MP.start;S.off.us=[0,0,0,0];S.off.gp=0;S.off.left=OFFT;S.earn=0;S.hist=[];
     [0,1].forEach(function(g){var L=S.off.U.filter(function(q){return q.g===g;}).sort(function(p,q){return RK(p.k)-RK(q.k);}),n0=S.off.N[0];
       L.forEach(function(q,j){var s=stat(S,q.k,q.v,q.b,q.tr);q.x=n0.x+(g?3:-3)*(S.off.U.some(function(z){return z.g!==g;})?1:0)+(j%3-1)*1.3;q.z=n0.z+Math.floor(j/3)*1.4;q.hp=q.mh=Math.round(s.hp*(s.veh?S.off.dm:1));q.wi=TK[q.k].fly?0:1;q.pb=0;q.f=Math.PI;fresh(S,q);});});
     heroUp(S);S.h.mh=S.h.hp=HHP*S.off.dm;S.h.x=S.h.tx=4;S.h.z=S.h.tz=20;return true;
@@ -986,9 +985,9 @@ function tally(S,o,d){if(S.ph!=="def"||!(d>0))return;var k="",t;if(o.src==="hero
 function team(S){return S.ph==="off"?S.off.U.filter(function(u){return u.hp>0;}):S.T;}
 function tr(k,o){o.e="tr";o.k=k;E(o);}            /* 특성이 드러나는 순간(보이는 데만 씀) */
 function die(S,m){
-  if(m.sm){m.hp=0;S.gl.gv[m.hi]=0;shard(S,2);E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:0,sm:1});return;}
+  if(m.sm){m.hp=0;S.gl.gv[m.hi]=0;E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:0,sm:1});return;}
   if(m.k==="gloom")S.M.forEach(function(q){if(q.sm&&q.hp>0){q.hp=0;E({e:"glift",id:q.id,x:q.x,z:q.z,sm:1});}});if(m.co)coilFree(S,m);
-  if(m.k==="ghand"){m.hp=0;S.gl.h[m.hi].hp=0;S.gl.br=(S.gl.br||0)+1;S.hw=Math.min(100,(S.hw||0)+20);shard(S,SHD.boss);E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:bounty(S,60)});return;}
+  if(m.k==="ghand"){m.hp=0;S.gl.h[m.hi].hp=0;S.gl.br=(S.gl.br||0)+1;S.hw=Math.min(100,(S.hw||0)+20);E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:bounty(S,60)});return;}
   m.hp=0;var kl=m.lb&&byId(S.ph==="off"?S.off.U:S.T,m.lb);if(kl&&kl._s&&kl._s.frz){if(!(kl.hy>0))tr("s4",{id:kl.id});kl.hy=kl._s.frz;}
   if(m.cn&&!m.guard&&!m.b){var cg=gain(S,m.cn);if(cg)tr("o4",{x:m.x,z:m.z,n:cg});}
   if(m.b){S.st.bld=(S.st.bld||0)+1;m.pz=gain(S,bb(S,m));if(S.off)S.off.mp=Math.min(MP.max,S.off.mp+(must(m)?MP.bld:MP.obj));E({e:"bdie",id:m.id,k:m.k,x:m.x,z:m.z});if(!must(m))prize(S,m);return;}
@@ -997,14 +996,14 @@ function die(S,m){
   if(m.tw){S.st.kill++;E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:bounty(S,3)});return;}
   if(m.k==="twin")for(var ti=0;ti<2;ti++){spawn(S,{k:"twin",r:m.r});var tq=S.M[S.M.length-1],tp;tq.tw=1;tq.hp=tq.mh=Math.round(m.mh*.38);tq.s=Math.max(0,m.s+(ti?-.7:.5));tq.o=ti?.7:-.7;tp=pos(tq.r,tq.s);tq.x=tp.x-tp.dz*tq.o;tq.z=tp.z+tp.dx*tq.o;tq.f=m.f;}
   if(MK[m.k].hl)hellDie(S,m);if(S.gn)genDie(S,m);if(m.k==="koala"||m.k==="magpie")iceFree(S,m);if(m.k==="vole"&&m.lk){var lb_=byId(S.T,m.lt);if(lb_&&lb_.ldr>0){lb_.ldr=0;E({e:"ladx",id:lb_.id,x:lb_.x,z:lb_.z});}}
-  var b=m.rv?0:bounty(S,MK[m.k].b*(S.bm||1)*(m.el?3:1)*(1<<(m.tier||0)));S.st.kill++;if(m.k==="yeti"){S.st.boss=(S.st.boss||0)+1;shard(S,SHD.boss);}
-  if(MK[m.k].boss){S.st.boss=(S.st.boss||0)+1;shard(S,SHD.boss*2);S.rf=(S.rf||0)+1;}
+  var b=m.rv?0:bounty(S,MK[m.k].b*(S.bm||1)*(m.el?3:1)*(1<<(m.tier||0)));S.st.kill++;if(m.k==="yeti"){S.st.boss=(S.st.boss||0)+1;}
+  if(MK[m.k].boss){S.st.boss=(S.st.boss||0)+1;S.rf=(S.rf||0)+1;}
   E({e:"mdie",id:m.id,k:m.k,x:m.x,z:m.z,b:b});
 }
 function bb(S,m){return m.k==="citadel"?60:m.k==="store"?50+9*S.w:14+S.w;}
 /* 목표물을 부순 덕 */
 function prize(S,m){
-  var O=S.off,K=BK[m.k],o={e:"prize",k:m.k,x:m.x,z:m.z,n:m.pz};shard(S,SHD.obj);
+  var O=S.off,K=BK[m.k],o={e:"prize",k:m.k,x:m.x,z:m.z,n:m.pz};
   if(m.k==="cage"){var d=O.U.filter(function(u){return u.hp<=0&&!TK[u.k].veh;})[0],L=O.U.filter(function(u){return u.hp>0;}).sort(function(a,b){return dist(a,m)-dist(b,m);})[0];
     O.U.forEach(function(u){if(u.hp>0)u.hp=Math.min(u.mh,u.hp+u.mh*.3);});if(!S.h.dn)S.h.hp=Math.min(S.h.mh,S.h.hp+S.h.mh*.3);
     if(d&&L){d.hp=d.mh*.6;d.x=m.x;d.z=m.z+.5;d.g=L.g;d.wi=L.wi;d.pb=0;d.cd=.6;o.up=d.id;E({e:"urise",id:d.id});}}
@@ -1026,10 +1025,10 @@ var CB={bash:{n:"벽치기",ic:"wall",a:"벽이나 바다코끼리에 막힌 몹
  snap:{n:"꽁꽁",ic:"flake",a:"코코아에 젖은 몹",b:"수비대장 공격이나 빙판",job:"젖은 몸이 그대로 얼어붙어 움직이지 못해요",w:4},
  crack:{n:"와장창",ic:"crack",a:"얼거나 그물에 묶인 몹",b:"비버, 바다코끼리, 굴림대, 수비대장 눈구슬과 글레이브",job:"얼음이 깨지며 크게 다치고 파편이 둘레로 튀어요",w:4},
  dizzy:{n:"어질어질",ic:"dizzy",a:"펭귄이나 요격 터렛에 맞은 나는 몹, 끌려 내려온 몹",b:"수비대장 새총이나 너구리 소리",job:"어지러워 땅으로 떨어지고, 날아오르지 못한 채 잠깐 멈춰요",w:3}};
-var CBQ=4,CBS=3;                                   /* 되풀이 간격(초), 처음 찾아냈을 때 받는 눈꽃 */
+var CBQ=4,CBS=30;                                  /* 되풀이 간격(초), 처음 찾아냈을 때 받는 돈 */
 function ready(S,m,k,q){if(!m.cq)m.cq={};if(m.cq[k]>S.t-(q||CBQ)&&m.cq[k]<=S.t)return false;m.cq[k]=S.t;return true;}
 function did(S,m,k,o){
-  if(!S.st.cb)S.st.cb={};S.st.cb[k]=(S.st.cb[k]||0)+1;S.cbn=(S.cbn||0)+1;if(S.ph==="def")S.hw=Math.min(100,(S.hw||0)+HW.cb);var nw=0;if(!S.cb)S.cb=[];if(S.cb.indexOf(k)<0){S.cb.push(k);nw=1;shard(S,CBS);}
+  if(!S.st.cb)S.st.cb={};S.st.cb[k]=(S.st.cb[k]||0)+1;S.cbn=(S.cbn||0)+1;if(S.ph==="def")S.hw=Math.min(100,(S.hw||0)+HW.cb);var nw=0;if(!S.cb)S.cb=[];if(S.cb.indexOf(k)<0){S.cb.push(k);nw=1;S.money+=CBS;}
   var e={e:"combo",k:k,id:m.id,x:m.x,z:m.z,nw:nw};for(var i in o)e[i]=o[i];E(e);
 }
 function shardAt(S,m,r,d,o){foes(S).forEach(function(q){if(q===m||q.hp<=0||q.b||dist(q,m)>r)return;hurt(S,q,d,o);});}
@@ -1665,8 +1664,8 @@ function defStep(S){
 }
 function defWin(S){
   bqStep(S,1);
-  var bonus=435+91*S.w,cr;S.T.slice().forEach(function(t){if(t.mg)mergeEnd(S,t);});S.T.forEach(function(t){if(t.k==="alp"&&(cr=sOf(S,t).crate)){cr=gain(S,cr*2);tr("ab",{x:t.x,z:t.z,n:cr});}});bonus=gain(S,bonus);shard(S,SHD.def+11+2*S.w);if(S.gate>=GATEHP)S.st.cl=(S.st.cl||0)+1;E({e:"defwin",earn:S.earn,bonus:bonus});
-  waveLog(S);S.last={earn:S.earn,kill:S.ek||0,bonus:bonus,gate:S.gate,base:S.base,sh:S.esh};S.base=Math.min(BASEHP,S.base+BASEHP*.12);
+  var bonus=435+91*S.w,cr;S.T.slice().forEach(function(t){if(t.mg)mergeEnd(S,t);});S.T.forEach(function(t){if(t.k==="alp"&&(cr=sOf(S,t).crate)){cr=gain(S,cr*2);tr("ab",{x:t.x,z:t.z,n:cr});}});bonus=gain(S,bonus);if(S.gate>=GATEHP)S.st.cl=(S.st.cl||0)+1;E({e:"defwin",earn:S.earn,bonus:bonus});
+  waveLog(S);S.last={earn:S.earn,kill:S.ek||0,bonus:bonus,gate:S.gate,base:S.base};S.base=Math.min(BASEHP,S.base+BASEHP*.12);
   S.P=[];S.Z=[];S.RB=[];S.MN=[];S.T=S.T.filter(function(t){var q;if(t.go){delete t.go;q=seat(t.k,SPOT[t.sp]);t.x=q.x;t.z=q.z;}t.mc=0;return !t.gone;});S.M=[];
   if(offAt(S.w)){toPlan(S);return;}
   S.K=S.T;S.st.best=S.w;S.w++;prepWave(S);
@@ -1804,8 +1803,8 @@ function guardStep(S,O,live){
     else{g.cd-=DT;if(g.cd<=0){g.cd=K.iv;E({e:"matk",id:g.id,w:K.ht});later(S,K.ht,{ty:"u",id:idOf(S,t),d:K.d*O.dm*(1+LSD*(O.ot||0))});}}});
 }
 function offWin(S){
-  var up_=S.off.U.filter(function(u){return u.hp>0;}).length,bonus=300+66*S.w+up_*12;bonus=gain(S,bonus);shard(S,SHD.off*2+2*S.w);
-  S.last={earn:S.earn,bonus:bonus,alive:up_,of:S.off.U.length,sh:S.esh};S.st.best=S.w;E({e:"offwin",earn:S.earn,w:S.w});
+  var up_=S.off.U.filter(function(u){return u.hp>0;}).length,bonus=300+66*S.w+up_*12;bonus=gain(S,bonus);
+  S.last={earn:S.earn,bonus:bonus,alive:up_,of:S.off.U.length};S.st.best=S.w;E({e:"offwin",earn:S.earn,w:S.w});
   if(S.ch&&S.w>=CHW){S.w++;over(S,"fin");return;}
   if(S.w===FIN){S.fin=1;E({e:"fin"});}   /* 완주. 화면이 여기서 마칠지 무한 모드로 갈지 물음 */
   S.base=Math.min(BASEHP,S.base+BASEHP*.4);S.w++;prepWave(S);
@@ -2091,7 +2090,7 @@ function genBoss(S,m,K,L){
 }
 /* 다시 떠오름: 새 얼레꾼 둘과 함께 */
 function rise(S,m){m.up=(m.up||0)+1;m.wt=0;m.hi=2;m.bc=5;var rl=S.gn.rl;for(var i=0;i<2;i++){spawn(S,{k:"reel",r:rl[(m.up+i)%rl.length]});var q=S.M[S.M.length-1],p;q.hp=q.mh=Math.round(hpOf(S.w)*(chOf(S).hp||1)*GNP.weas.line);q.s=RT[q.r].L*.3;p=pos(q.r,q.s);q.x=p.x;q.z=p.z;}E({e:"krise",id:m.id});}
-var SD={picked:picked,refOf:refOf,noMat:noMat,nearMob:nearMob,BLDT:BLDT,KMUL:KMUL,KHP:KHP,toPlan:toPlan,JAM:JAM,JAMR:JAMR,HEAL:HEAL,roleOf:roleOf,report:report,iceFree:iceFree,KWON:KWON,KWP:KWP,GN:GN,GNP:GNP,GNON:GNON,GNOK:GNOK,GL:GL,GLON:GLON,campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,turned:turned,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR,ICEL,"reel",HLL),HELL:HELL,HLL:HLL,HLP:HLP,HB:HB,bkOf:bkOf,hellW:hellW,hellOf:hellOf,lavaOf:lavaOf,onLava:onLava,onStone:onStone,ICE:ICE,ICEL:ICEL,IC:IC,BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,backOk:backOk,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,NE:NE,EN:EN,ways:ways,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,KC:U_.KC,mixes:mixes,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,SHD:SHD,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
+var SD={picked:picked,refOf:refOf,noMat:noMat,nearMob:nearMob,BLDT:BLDT,KMUL:KMUL,KHP:KHP,toPlan:toPlan,JAM:JAM,JAMR:JAMR,HEAL:HEAL,roleOf:roleOf,report:report,iceFree:iceFree,KWON:KWON,KWP:KWP,GN:GN,GNP:GNP,GNON:GNON,GNOK:GNOK,GL:GL,GLON:GLON,campX:campX,wxOf:wxOf,wxNow:wxNow,CHL:CHL,CHM:CHM,CHW:CHW,today:today,STY:STY,SKL:SKL,ZG:ZG,FIN:FIN,NMAX:NMAX,ELH:ELH,HPC:HPC,hpOf:hpOf,opens:opens,lanes:lanes,turned:turned,landNo:landNo,RL:RL,finish:finish,VAR:VAR,HS:HS,HW:HW,hsNo:hsNo,mobs:ORDER.concat(VAR,ICEL,"reel",HLL),HELL:HELL,HLL:HLL,HLP:HLP,HB:HB,bkOf:bkOf,hellW:hellW,hellOf:hellOf,lavaOf:lavaOf,onLava:onLava,onStone:onStone,ICE:ICE,ICEL:ICEL,IC:IC,BOSS:BOSS,TRAIT:TRAIT,bossOf:bossOf,mbase:mbase,GR:GR,SHCD:SHCD,backOk:backOk,RUN:RUN,shiftNo:shiftNo,LSD:LSD,JOG:JOG,CB:CB,CBS:CBS,TR:TR,RRC:RRC,SUP:SUP,supOf:supOf,BUM:BUM,BUD:BUD,cards:cards,pend:pend,cnt:cnt,capU:capU,heads:heads,devs:devs,capD:capD,TRX:TRX,pair:pair,DV2:DV2,TFEE:TFEE,isWall:isWall,LANDS:LANDS,CELL:CELL,NR:NR,NE:NE,EN:EN,ways:ways,openSp:openSp,placeNo:placeNo,GD:U_.GD,CL:CL,UN:UN,RX:U_.RX,HINT:U_.HINT,DR:DR,PITY:PITY,SWAPC:SWAPC,MID:MID,gOf:gOf,qOf:qOf,clsOf:clsOf,KC:U_.KC,mixes:mixes,vt:vt,roadOf:roadOf,trOf:trOf,sums:sums,plan:plan,fits:fits,taken:taken,mergeNo:mergeNo,MGT:MGT,oldRun:oldRun,DT:DT,C:C,OPEN:OPEN,SPOTW:SPOTW,OFFE:OFFE,offAt:offAt,nextOff:nextOff,waitOf:waitOf,early:early,power:power,foePower:foePower,odds:odds,DEB:DEB,deb:deb,isOpen:isOpen,TK:TK,TL:TL,DL:DL,rnOf:rnOf,seat:seat,PACE:PACE,spd:spd,MK:MK,ORDER:ORDER,BK:BK,WP:WP,SK:SK,MP:MP,skNo:skNo,KEEP:KEEP,sOf:sOf,LOONW:LOONW,LOONM:LOONM,loons:loons,OBJR:OBJR,PINS:PINS,must:must,pinAt:pinAt,pinOk:pinOk,route:route,MGD:MGD,RCP:RCP,keyOf:keyOf,DRAW:DRAW,inc:inc,refund:refund,worn:worn,fixCost:fixCost,GATE:GATE,BASE:BASE,GATEHP:GATEHP,BASEHP:BASEHP,RT:RT,RN:RN,SPOT:SPOT,ENG:ENG,OFFT:OFFT,
   newRun:newRun,act:act,step:step,stat:stat,waveOf:waveOf,campOf:campOf,uncovered:uncovered,linked:linked,pathDone:pathDone,pos:pos,cover:cover,cleared:cleared,pack:pack,unpack:unpack,
   take:function(){var e=ev;ev=[];return e;}};
 if(typeof module!=="undefined"&&module.exports)module.exports=SD;else root.SD=SD;
