@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 var T=null,ren=null,K=window.GCOURSE,AS="../assets/golf/aaa/",CDN="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
-var A={ok:false,tex:{},geo:{},prop:{},sky:{},env:{},mat:{}},UT={value:0},UW={value:null},UC={value:null},pm=null,onReady=null;
+var A={ok:false,tex:{},geo:{},prop:{},sky:{},env:{},mat:{}},UT={value:0},UW={value:null},UC={value:null},UB={value:null},pm=null,onReady=null;
 /* 하늘: 해 방향(게임 좌표), 안개 색, 하늘빛 — make_sky.py 가 계산한 값 */
 var SKY={meadow:{sun:[-.5265,.766,.3687],fog:"#cbe1f2",amb:"#98b7e2",top:"#5d8ed5"},coast:{sun:[-.4284,.829,.3594],fog:"#d2ecf6",amb:"#77a6e0",top:"#658cd2"},desert:{sun:[-.623,.6947,.3597],fog:"#f1ddb9",amb:"#88b1d5",top:"#5c98d0"},
   lake:{sun:[-.5481,.7431,.3838],fog:"#d7e7f1",amb:"#b4c6dd",top:"#5e8fcf"},winter:{sun:[-.6634,.5,.5567],fog:"#e9eef2",amb:"#d3dbe4",top:"#7697b9"},autumn:{sun:[-.7647,.5,.4066],fog:"#f6debb",amb:"#9caecc",top:"#4b81c4"},rain:{sun:[-.5265,.766,.3687],fog:"#bfc8d0",amb:"#6e7882",top:"#5e6b77"}};
@@ -18,7 +18,7 @@ function texLoad(k,file,o,fin){
   },undefined,function(){fin(false);});
 }
 function load(three,renderer,cb){
-  T=three;ren=renderer;onReady=cb;UW.value=new T.Vector3(1,0,.2);UC.value=new T.Vector3();
+  T=three;ren=renderer;onReady=cb;UW.value=new T.Vector3(1,0,.2);UC.value=new T.Vector3();UB.value=new T.Vector3(0,-99,0);
   if(/[?&]noaaa/.test(location.search)||!ren.capabilities.isWebGL2) return;
   /* 받는 동안 busy=true, 진행은 p(0~1). 무게: 그림 10장 30, 불러오는 도구 10, 나무·풀 45, 소품 15 */
   var left=1,bad=false,done=0,part={n:0,p:0};API.busy=true;API.p=0;
@@ -164,14 +164,16 @@ function tufts(C,tx,mask,ht,n,S,tall,dens){
   var m=new T.MeshLambertMaterial({map:A.tex.leaf,alphaTest:.35,side:T.DoubleSide});
   m.customProgramCacheKey=function(){return "gtuft";};
   m.onBeforeCompile=function(s){
-    var u=s.uniforms;u.uT=UT;u.uWd=UW;u.uCam=UC;u.uS={value:S};u.uH={value:ht};u.uMk={value:mask};u.uGc={value:tx};u.uRect={value:new T.Vector4(C.x0,C.z0,C.x1-C.x0,C.z1-C.z0)};u.uGrid={value:new T.Vector3(C.nx,C.nz,K.CELL)};u.uTall={value:new T.Vector2(h*tall,dens)};
-    s.vertexShader="attribute vec2 aOff;attribute vec3 aRnd;uniform float uT,uS;uniform vec3 uWd,uCam,uGrid;uniform vec4 uRect;uniform vec2 uTall;uniform sampler2D uH,uMk,uGc;varying vec3 vTint;varying float vHy;\n"+s.vertexShader
+    var u=s.uniforms;u.uT=UT;u.uWd=UW;u.uCam=UC;u.uBall=UB;u.uS={value:S};u.uH={value:ht};u.uMk={value:mask};u.uGc={value:tx};u.uRect={value:new T.Vector4(C.x0,C.z0,C.x1-C.x0,C.z1-C.z0)};u.uGrid={value:new T.Vector3(C.nx,C.nz,K.CELL)};u.uTall={value:new T.Vector2(h*tall,dens)};
+    s.vertexShader="attribute vec2 aOff;attribute vec3 aRnd;uniform float uT,uS;uniform vec3 uWd,uCam,uGrid,uBall;uniform vec4 uRect;uniform vec2 uTall;uniform sampler2D uH,uMk,uGc;varying vec3 vTint;varying float vHy;\n"+s.vertexShader
       .replace("#include <beginnormal_vertex>","vec3 objectNormal=vec3(0.,1.,0.);")
       .replace("#include <uv_vertex>","#include <uv_vertex>\nvMapUv.x+=aRnd.z*.25;")
       .replace("#include <begin_vertex>","vec2 wp=aOff+floor((uCam.xz-aOff)/uS+.5)*uS;vec2 rc=(wp-uRect.xy)/uRect.zw;float inb=step(0.,rc.x)*step(rc.x,1.)*step(0.,rc.y)*step(rc.y,1.);"+
         "float hh=texture2D(uH,((wp-uRect.xy)/uGrid.z+.5)/uGrid.xy).r;vec2 cu=vec2(rc.x,1.-rc.y);vec4 mk=texture2D(uMk,cu);vTint=texture2D(uGc,cu).rgb;"+
         "float rough=step(max(mk.r,max(mk.g,mk.b)),.3)*inb*step(.3,hh)*step(fract(aRnd.y*7.31),uTall.y);float fd=1.-smoothstep(uS*.30,uS*.47,distance(wp,uCam.xz));float sc=aRnd.x*rough*fd;"+
-        "float ca=cos(aRnd.y),sa=sin(aRnd.y);vec3 transformed=vec3(position.x*ca-position.z*sa,position.y*uTall.x*(1.+aRnd.z*.5),position.x*sa+position.z*ca)*sc;"+
+        /* 카메라에서 공을 잇는 줄에 걸리는 풀은 그 줄 아래까지만 낮춤(러프에서 공이 풀에 가려 안 보이지 않게). 보이는 것만 바뀜 */
+        "float low=1.;if(uBall.y>-50.){vec2 bd=uCam.xz-uBall.xz,rl=wp-uBall.xz;float bl=max(length(bd),.01),bt=dot(rl,bd)/bl,sd=abs(rl.x*bd.y-rl.y*bd.x)/bl;float cap=uBall.y+.03+(uCam.y-uBall.y)*max(bt-.35,0.)/bl-hh;float tl=uTall.x*(1.+aRnd.z*.5)*max(sc,.001);low=mix(clamp(cap/tl,.05,1.),1.,max(smoothstep(.5,.85,sd),smoothstep(-.1,-.4,bt)));}"+
+        "float ca=cos(aRnd.y),sa=sin(aRnd.y);vec3 transformed=vec3(position.x*ca-position.z*sa,position.y*uTall.x*(1.+aRnd.z*.5)*low,position.x*sa+position.z*ca)*sc;"+
         "float sw=sin(uT*1.6+wp.x*.31+wp.y*.27)+.5*sin(uT*2.9+wp.x*.9);transformed.xz+=uWd.xy*sw*(.02+.1*uWd.z)*position.y*sc;transformed+=vec3(wp.x,hh-.02,wp.y);vHy=position.y;");
     s.fragmentShader="varying vec3 vTint;varying float vHy;\n"+s.fragmentShader
       .replace("#include <normal_fragment_begin>","float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;")
@@ -280,7 +282,8 @@ function prop(name,kind,tint){
   var me=new T.Mesh(g,m);me.castShadow=true;me.receiveShadow=kind!=="metal";return me;
 }
 /* 매 장면: 시간·바람·카메라 */
-function tick(now,cam,hole,wind,wmax){
+function tick(now,cam,hole,wind,wmax,ball){
+  if(ball)UB.value.set(ball.x,ball.y,ball.z);else UB.value.set(0,-99,0);
   UT.value=(now/1000)%4000;UC.value.copy(cam.position);
   var w=Math.hypot(wind[0]||0,wind[1]||0);if(w>1e-3)UW.value.set(wind[0]/w,wind[1]/w,Math.min(1,w/(wmax||5.5)));else UW.value.z=0;
   var sp=hole&&hole.userData.spin;if(sp){sp.rotation.z=UT.value*(.12+.5*UW.value.z);sp.updateMatrix();sp.updateMatrixWorld(true);}

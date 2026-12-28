@@ -76,3 +76,5 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #mBtns .btn{white-space:nowrap}
 #oBalls button:disabled{opacity:.75;cursor:default}
 #oBalls button.on:disabled{opacity:1}
+/* 위쪽 단추: 뒤에 있는 기계 점수판 글자가 비쳐 겹쳐 보이지 않게 속을 채움 */
+#hud .g3hBtn.hud{background:#33261c}#hud>.bar .btn.ghost{background:#1e1930}

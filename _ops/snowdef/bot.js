@@ -38,7 +38,8 @@ function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
 }
 function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.k].fly;if(f&&!air)return;const r=x.r+(f?SD.NR:0);rs[r]=(rs[r]||0)+x.n*SD.MK[x.k].c;});for(const r in rs)SD.RT[r].p.forEach(p=>{if(Math.hypot(p[0]-s.x,p[1]-s.z)<R)v+=rs[r];});return v*(1+(s.z+30)/90);}
 /* 주인공 옮기기: 0.4초마다 때릴 수 있는 몹 가운데 가장 앞선 것을 골라, 사거리의 70% 안으로 들어감(사람이 길을 눌러 옮기는 만큼만) */
-function walk(S){swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
+/* 지옥: 우리 유닛이 용암 칸에 있으면 수비대장이 먼저 식힘(--nocool 끔) */
+function walk(S){const v=S.lv;if(v&&(v.st===1||v.st===2)&&!process.argv.includes('--nocool')&&S.T.some(t=>!SD.TK[t.k].dev&&v.c.includes(t.sp))){SD.act(S,{t:'cool',on:1});return;}swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
 const MK2={},GDC={},FST={};SD.KC1=k=>({deer:'near',wal:'grd',ott:'pull',alp:'sup',racc:'sup'}[k]||'far');
 const TRN={},CBT={n:0,w:0},MM={},TW={};
