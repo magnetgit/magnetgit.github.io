@@ -305,9 +305,9 @@ function paintPlay(){
   }
   if(rev&&qq){
     var me2=mp&&(mp.out<0||mp.out===g.i)?(mp.k===ans?'<b class="good">맞혔어요!</b> ':mp.out===g.i?'<b class="bad">탈락!</b> ':'<b class="bad">아쉬워요</b> '):"";
-    info='<div>'+me2+'정답 <b class="ansL">'+LET[ans]+'</b> '+esc(qq.opts[ans])+' · 맞힌 사람 '+cnt[ans]+'명</div><div class="src">근거: '+esc(qq.src)+'</div>';
+    info='<div>'+me2+'정답 <b class="ansL">'+LET[ans]+'</b> <span data-noi18n>'+esc(qq.opts[ans])+'</span> · 맞힌 사람 '+cnt[ans]+'명</div><div class="src">근거: '+esc(qq.src)+'</div>';
   }
-  var ie=$("qInfo");if(ie._h!==info){ie._h=info;ie.innerHTML=info;}
+  var ie=$("qInfo");if(ie._h!==info){ie._h=info;ie.innerHTML="<div>"+info+"</div>";infoFit();}
   /* 단상 이름표: 이름, 맞힌 수, 고른 답(정답이 공개된 뒤에만). 자리는 view.js 가 각자 단상 앞면에 맞춤 */
   var rk=over?(g.rk||QZ.ranks(g.P)):null,n=g.P.length,cols=seatCols(n),se=$("seats"),cr=$("crowd"),rows=Math.ceil(n/cols);
   var small=cr.clientWidth/cols<130;
@@ -356,6 +356,8 @@ function fitNames(se){
   L.forEach(function(r){if(!r[1]||r[2]<=r[1])return;var f=Math.max(9.5,r[3]*Math.max(.66,r[1]/r[2]*.98));
     if(two&&r[2]*f/r[3]>r[1]){f=Math.min(r[3],Math.max(10.5,lh*.22));r[0].classList.add("two");}r[0].style.fontSize=f.toFixed(1)+"px";});
 }
+/* 해설 칸은 늘 두 줄 높이(quiz.css min-height). 세 줄이 넘는 긴 해설은 무대 위로 조금 겹쳐 내려와서, 무대가 위아래로 움직이지 않음 */
+function infoFit(){var e=$("qInfo"),m=parseFloat(getComputedStyle(e).minHeight)||0,o=wide()?0:Math.max(0,e.offsetHeight-m),v=o?-o+"px":"";if(e.style.marginBottom!==v)e.style.marginBottom=v;}
 function answered(g){var n=0;g.P.forEach(function(p){if(p.out<0&&p.k>=0)n++;});return n;}
 function expectN(g){return alive(g);}
 function timerPaint(){
@@ -731,7 +733,7 @@ setInterval(function(){
   var w=$("g3watch"),wb=!!(w&&!w.hidden);if(document.body.classList.contains("wbar")!==wb)document.body.classList.toggle("wbar",wb);
   if(sent&&room&&G.phase==="play"&&G.g.st==="ask"&&sent.key===qkey()&&Date.now()-sent.at>1500){var p=G.g.P[myPi()];if(p&&p.k<0){sent.at=Date.now();room.act({t:"ans",gid:G.gid,i:G.g.i,k:sent.k,ms:Math.round(sent.ms)});}}
 },200);
-window.addEventListener("resize",function(){if(G&&G.g&&!$("play").hidden){$("seats")._h="";paintPlay();}});
+window.addEventListener("resize",function(){if(G&&G.g&&!$("play").hidden){$("seats")._h="";paintPlay();infoFit();}});
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
