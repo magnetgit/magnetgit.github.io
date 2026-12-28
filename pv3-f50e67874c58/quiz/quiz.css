@@ -48,6 +48,8 @@
 #qInfo{box-sizing:border-box;min-height:59px;display:flex;flex-direction:column;justify-content:center;position:relative;text-align:center;font-size:14px;line-height:1.55;color:var(--ink);background:rgba(10,14,28,.95);border-radius:12px;padding:8px 12px}
 #qInfo .src{font-size:12px;color:var(--dim);margin-top:2px}
 #qInfo .ansL{color:#5fe08a}
+#qInfo.fit1{font-size:12.5px;line-height:1.28;padding-top:3px;padding-bottom:3px}#qInfo.fit1 .src{font-size:11px;line-height:1.25;margin-top:1px}
+#qInfo.fit2 .src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .good{color:#ffd46b}.bad{color:#ff9f90}
 /* 단상 이름표: 이름, 맞힌 수, 고른 답. 자리와 크기(--lh 높이, --lw 폭)는 view.js 가 단상 앞면에 맞춰 줌. #stage 보다 뒤에 깔림 */
 #seats{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -147,6 +149,8 @@ body.playing #g3cBtn{bottom:calc(16px + env(safe-area-inset-bottom))}
 .qzdemo .opt{min-height:52px;font-size:14px}.qzdemo .seat{grid-column:1/-1;width:180px;height:52px;justify-self:center}
 body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (max-width:520px){.hmL{display:none}.opt{min-height:56px;font-size:15px;gap:8px;padding:8px 10px 10px 8px}.opt b{width:32px;height:32px;font-size:16px}.opt .who{left:48px}#qcard{padding:10px 12px 0}#qTimer{margin:0 -12px}}
-@media (max-width:520px) and (max-height:720px){#play.tight .opt{min-height:48px;padding-top:6px;padding-bottom:8px}#play.tight #opts{gap:6px}#play.tight #qInfo{min-height:47px;padding:4px 10px;line-height:1.4}#play.tight #qText{margin:6px 0 8px}}
-@media (max-width:360px){#opts{grid-template-columns:1fr}}
+/* 휴대폰: 정답 공개 때 나오는 'N명'이 보기 글을 밀어 칸이 커지지 않게 색 점 줄 오른쪽 끝에 둠 */
+@media (max-width:520px),(max-height:480px){.opt em{position:absolute;right:9px;bottom:2px;font-size:10.5px;line-height:11px}.opt .who{right:64px}}
+@media (max-width:520px) and (max-height:720px){#play.tight .opt{min-height:48px;padding-top:4px;padding-bottom:12px}#play.tight #opts{gap:6px}#play.tight #qInfo{min-height:47px;padding:4px 10px;line-height:1.4}#play.tight #qText{margin:6px 0 8px}}
+@media (max-width:330px){#opts{grid-template-columns:1fr}}
 @media (max-height:560px){#qText{font-size:17px;margin:6px 0 8px;min-height:0}.opt{min-height:46px}}
