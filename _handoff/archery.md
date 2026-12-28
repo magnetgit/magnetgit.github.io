@@ -2,6 +2,17 @@
 
 맡은 대화: 프로젝트 스레드 "바람 양궁 만들기"(학원 PC). 같은 때 핀볼은 다른 스레드(노트북)가 만든다.
 
+## 새 활 (2026-12-28 밤, 미리보기 `?v=1228-bow1`, 사용자 확인 전)
+- `assets/archery/bow/bow.glb`(삼각형 3.5만)·`bow_lo.glb`(1만). 내 활과 상점 활은 그래픽 상·중에서 섬세한 판, 옆 사람 활은 상에서만 섬세한 판. 못 받으면 range.glb 안의 옛 활(m_bow)로 그림.
+- 만드는 곳(저장소 밖, 학원 PC): `C:\dev\g3-archery-bowwork\model\build_bow.py` (`-- lo` 는 가벼운 판). 치수는 경기용 활(손잡이 25인치, 전체 68인치).
+- 재질 이름: bowr(틀, 꾸미기 색)·bowl(날개 겉면, 꾸미기 색)·carbon·grip·dark·steel·rubber·accent. 금속에 비치는 하늘은 `view.js` bowMats 에서 만듦(그래픽 하에서는 끔).
+- 날개는 모프 둘(half·full)로 휘고, 당김 d 마다의 휨·시위 닿는 점은 glb 안의 표(tab)에서 읽음. 시위 길이가 늘 같게 계산한 값이라 날개 모양을 바꾸면 스크립트로 표도 다시 만들어야 함.
+- 옆 사람의 활은 다 당기면 아래쪽 시위가 가슴 앞으로 밀림(`setString` 의 u.body). 전에는 가슴을 뚫었음. 위쪽 시위는 아직 모자 챙을 지나감.
+- 화살은 활 왼쪽(x=0)을 지나고 받침에 얹힘(`seatArrow`). 활에 건 화살만 1.12배 길게 그림.
+- 설명서 그림 2·4번을 새 활로 다시 찍음(how.js 의 archery v 는 1228b).
+- 정식 반영 때 함께 옮길 것: `assets/archery/bow/`, `assets/archery/how/`, `archery/view.js`·`game.js`·`index.html`, `g3kit/how.js` 의 archery v, 출처.md.
+- 확인 못 함: 실제 태블릿·휴대폰 속도.
+
 ## 지금 상태
 - 정식 공개(2026-12-25, 사용자 요청): 루트 `archery/`·`assets/archery/` 와 미리보기 `pv3-f50e67874c58/archery/` 두 판이 같은 내용. 루트는 `G3PREVIEW=""`, 자기 파일 `?v=1225-ar2-live`, 공용 파일 `?v=1225-ar3-live`. 고칠 때는 미리보기를 먼저 고치고 루트에 같은 내용으로 맞춘다.
 - 사용자 요청(12-24~25): 여럿이 함께 하고 쏘는 중에도 끼어드는(난입) 양궁, 코드로만 단순하게 만들지 말고 PC 자원(Blender·AI 그림·소리)을 쓸 것, AAA급 수준으로.
