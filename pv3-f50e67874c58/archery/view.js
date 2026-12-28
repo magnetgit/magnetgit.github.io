@@ -328,9 +328,10 @@ function poseArcher(A){
 }
 function goPose(A,name,dur){A.from={lh:A.cur.lh.clone(),rh:A.cur.rh.clone(),tilt:A.cur.tilt,d:A.cur.d,lean:A.cur.lean};A.to=name;A.k=0;A.dur=dur;A.st=name;}
 function stepArchers(dt){
-  if(!archers.length)return;var own=S.mode==="play"&&S.own?S.lane:-1,t=flagU.t.value;
+  if(!archers.length)return;var own=S.mode==="play"&&S.own?S.lane:-1,t=flagU.t.value,
+    near=S.mode==="play"&&!S.lookTab&&S.zoomK>.5;   /* 과녁을 확대해 볼 때는 카메라가 궁수 자리까지 다가가므로, 활이 과녁을 가리지 않게 숨김(동작은 계속 흐름) */
   for(var i=0;i<archers.length;i++){var A=archers[i],L=lanes[i],show=S.lookTab?S.lookTab==="char"&&i===S.lane:L.on&&i!==own;
-    if(A.g.visible!==show){A.g.visible=show;dirty=true;}
+    var vis=show&&!near;if(A.g.visible!==vis){A.g.visible=vis;dirty=true;}
     if(!show)continue;
     if(A.mix){stepModel(A,L,dt);continue;}
     A.t+=dt;
