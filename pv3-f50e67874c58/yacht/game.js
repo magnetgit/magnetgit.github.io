@@ -541,7 +541,7 @@ function siteApply(){
   /* 3D 풍경(g3kit/pano3d.js)이 있는 테마는 판 뒤를 3D 로, 없으면 2D 그림 */
   var done=function(scene){YV.setBackdrop(scene);};
   if(info&&info.scene&&window.YTHEME){
-    import(new URL("../g3kit/pano3d.js?v=1218-p3d",location.href).href).then(function(){
+    import(new URL("../g3kit/pano3d.js?v=1228-net1",location.href).href).then(function(){
       if((SITE.theme||"")!==k)return;var P=window.G3PANO;
       if(P&&P.has(k)){window.YTHEME.apply(k,{noScene:true});if(P.apply(k))return done(true);}
       if(P)P.apply("");done(window.YTHEME.apply(k));
