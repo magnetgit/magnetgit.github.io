@@ -28,11 +28,14 @@ function myArms(){var a=SD.KEEP?jget("sd-arms",{}):{},o=(Array.isArray(a.own)?a.
 
 /* ───── 들어가기·나가기 ───── */
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
-function saved(ch){return SD.unpack(store(ch?"sd-run-ch":"sd-run")||"");}
-function rk(){return S&&S.ch?"sd-run-ch":"sd-run";}   /* 도전 판은 따로 저장해서, 하던 보통 판이 그대로 남음 */
+/* 인페르노 판은 sd-run-h 에 따로: 정식판은 지옥 몹을 모르고 이 기기의 저장을 함께 쓰므로, sd-run 은 들어가기 직전 그대로 둠.
+   같은 판(씨앗이 같음)이거나 보통 판이 없으면 인페르노 판을 이어 하고, 그사이 다른 판을 시작했으면 그 판을 이어 함 */
+function saved(ch){var a=SD.unpack(store(ch?"sd-run-ch":"sd-run")||""),h=ch?null:SD.unpack(store("sd-run-h")||"");return h&&(!a||a.seed===h.seed)?h:a;}
+function rk(){return !S?"sd-run":S.tst?"sd-run-t":S.ch?"sd-run-ch":SD.hellOf(S)?"sd-run-h":"sd-run";}
+function wipeRun(){var k=rk(),a;store(k,null);if(k==="sd-run-h"&&(a=SD.unpack(store("sd-run")||""))&&a.seed===S.seed)store("sd-run",null);}   /* 도전 판은 따로 저장해서, 하던 보통 판이 그대로 남음 */
 /* 맵이 바뀌기 전(71 앞)에 저장된 판: 이어 할 수 없으니 그렇다고 알림. {w} */
 function oldSaved(){return SD.oldRun(store("sd-run")||"");}
-function save(){if(host&&S){if(SD.KEEP)store("sd-arms",JSON.stringify({sh:S.sh,own:S.own,cb:S.cb||[],rc:S.rc||[],tc:S.tc||[]}));if(S.ph==="over")store(rk(),null);else store(rk(),SD.pack(S));lastSave=Date.now();}}
+function save(){if(host&&S){if(SD.KEEP)!S.tst&&store("sd-arms",JSON.stringify({sh:S.sh,own:S.own,cb:S.cb||[],rc:S.rc||[],tc:S.tc||[]}));if(S.ph==="over")wipeRun();else store(rk(),SD.pack(S));lastSave=Date.now();}}
 function reduce(g,from,a){
   if(a.t==="run"){if(from!==g.host)return false;g.run=a.run;g.sp=a.sp;g.ps=a.ps;g.ts=Date.now();g.phase=a.over?"over":"play";return true;}
   return false;                                   /* 앉을 자리는 하나뿐: 들어오는 사람은 모두 관전 */
@@ -102,7 +105,7 @@ function startWatch(){
 /* ───── 판 진행 ───── */
 /* 웨이브 사이 대기 시간: 창을 읽거나 카드를 고르는 동안, 잠시 멈춘 동안에는 줄지 않음. 다 되면 저절로 시작 */
 var hold=false;
-function held(){return hold||gt||joy||!$("tint").hidden||!$("forge").hidden||!$("ask").hidden||!$("mrg").hidden||!!ui.cr||!$("modal").hidden||ui.iopen||document.hidden||!!(window.G3HOW&&G3HOW.isOpen&&G3HOW.isOpen());}
+function held(){return hold||atGate()||gt||joy||!$("tint").hidden||!$("forge").hidden||!$("ask").hidden||!$("mrg").hidden||!!ui.cr||!$("modal").hidden||ui.iopen||SV.hellOn()||document.hidden||!!(window.G3HOW&&G3HOW.isOpen&&G3HOW.isOpen());}
 function waitUp(dt){
   if(!host||S.ph!=="place"||S.wt==null||lastPh!=="place"||held())return;var a=Math.ceil(S.wt);S.wt=Math.max(0,S.wt-dt);
   if(Math.ceil(S.wt)!==a){hudT=0;if(S.wt<5&&S.wt>0)SS.play("sdtick");}
@@ -169,7 +172,7 @@ SV.onmatk=function(n,c){if(!room)return;var f=n+"_"+c;if(!SS.has(f))f=c==="roar"
 SV.onmatk0=SV.onmatk;SV.onmatk=function(n,c){SV.onmatk0(bsn(n),c);};
 function bsn(n){var k=n.replace(/^mb_/,"");return SD.MK[k]&&SD.MK[k].of?"mb_"+SD.MK[k].of:n;}
 /* 보스: 예고, 터짐, 약점이 열림, 타워가 멈춤 */
-SV.onboss=function(k){if(!room||$("play").hidden)return;if(/^note/.test(k)){SS.play("sdharp"+k.charAt(4),60);return;}if(k==="gturn"){if(jget("sd-cine",{}).g2)A({t:"gskip",v:2});}gloomCam(k);if(k==="gtwo"){var cg=jget("sd-cine",{});cg.g2=1;store("sd-cine",JSON.stringify(cg));}if(k==="gcross")ban(SD.MK.gloom.n,"산을 넘어와요","북쪽 길로 걸어와요. 성문 앞을 지켜요",1,3200);var n={gturn:"sdcreak",gtwo:"sdbell",gmelt:"sdopen",whip:"sdcreak",hit_whip:"sdboom",coil:"sdscrape",hit_coil:"sdcreak",hit_tug:"sdcreak",paw:"sdscrape",bell:"sdswing",lift:"sdcreak",breath:"sdinhale",ball:"sdinhale",hit_bell:"sdbell",hit_dash:"sdboom",hit_slam:"sdslam",hit_ball:"sdslam",palm:"sdinhale",hit_palm:"sdslam",glift:"sdcreak",ghold:"sdopen",gcross:"sdslam",cut:"sdcreak",winter:"sdinhale",beck:"sdscrape",step:"sdcreak",hit_cut:"sdslam",hit_winter:"sdscrape",hit_step:"sdboom",hit_harp:"sdbell",wind:"sdinhale",hit_wind:"sdscrape",plow:"sdscrape",hit_plow:"sdslam",push:"sdcreak",hit_push:"sdboom",dig:"sdscrape",digup:"sdboom",ladw:"sdcreak",lad:"sdhit",ladx:"sdbreak",tilt:"sdhook",perch:"sdhook",unhug:"sdbreak",capo:"sdbreak",merge2:"sdhit",steal:"sdopen",spring:"sdpick",kcut:"sdopen",krise:"sdswing",numb_palm:"sdhit",numb_cut:"sdhit",hit_roar:SS.has("mb_yeti_roar")?"mb_yeti_roar":"sdslam",numb_ice:"sdice",numb_snow:"sdhit",numb_stun:"sdzap",numb_slam:"sdhit",clank:"sdgate",lampo:"sdno"}[k]||(/^open/.test(k)?"sdopen":"");if(n)SS.play(n,/^numb/.test(k)?200:300);};
+SV.onboss=function(k){if(!room||$("play").hidden)return;if(/^note/.test(k)){SS.play("sdharp"+k.charAt(4),60);return;}if(k==="gturn"){if(jget("sd-cine",{}).g2)A({t:"gskip",v:2});}gloomCam(k);if(k==="gtwo"){var cg=jget("sd-cine",{});cg.g2=1;store("sd-cine",JSON.stringify(cg));}if(k==="gcross")ban(SD.MK.gloom.n,"산을 넘어와요","북쪽 길로 걸어와요. 성문 앞을 지켜요",1,3200);var n={gturn:"sdcreak",gtwo:"sdbell",gmelt:"sdopen",whip:"sdcreak",hit_whip:"sdboom",coil:"sdscrape",hit_coil:"sdcreak",hit_tug:"sdcreak",paw:"sdscrape",bell:"sdswing",lift:"sdcreak",breath:"sdinhale",ball:"sdinhale",hit_bell:"sdbell",hit_dash:"sdboom",hit_slam:"sdslam",hit_ball:"sdslam",palm:"sdinhale",hit_palm:"sdslam",glift:"sdcreak",ghold:"sdopen",gcross:"sdslam",cut:"sdcreak",winter:"sdinhale",beck:"sdscrape",step:"sdcreak",hit_cut:"sdslam",hit_winter:"sdscrape",hit_step:"sdboom",hit_harp:"sdbell",wind:"sdinhale",hit_wind:"sdscrape",plow:"sdscrape",hit_plow:"sdslam",push:"sdcreak",hit_push:"sdboom",dig:"sdscrape",digup:"sdboom",ladw:"sdcreak",lad:"sdhit",ladx:"sdbreak",tilt:"sdhook",perch:"sdhook",unhug:"sdbreak",capo:"sdbreak",merge2:"sdhit",steal:"sdopen",spring:"sdpick",kcut:"sdopen",krise:"sdswing",numb_palm:"sdhit",numb_cut:"sdhit",hit_roar:SS.has("mb_yeti_roar")?"mb_yeti_roar":"sdslam",numb_ice:"sdice",numb_snow:"sdhit",numb_stun:"sdzap",lava1:"sdcreak",lava2:"sdboom",lava3:"sdsteam",soot:"sdsteam",shat:"sdbreak",spill:"sdsteam",anvil:"sdhit",forge:"sdcreak",hit_forge:"sdopen",numb_slam:"sdhit",clank:"sdgate",lampo:"sdno"}[k]||(/^open/.test(k)?"sdopen":"");if(n)SS.play(n,/^numb/.test(k)?200:300);};
 SV.onhit=function(n){n=bsn(n);if(!SS.has(n+"_hit"))n=n.replace(/_[ab]$/,"");if(room&&SS.has(n+"_hit"))SS.play(n+"_hit",110);};
 SV.onbld=function(n,a,ix){n+="_"+a;if(room&&SS.has(n))SS.play(n,a==="hit"?230:120,ix);};   /* 상대 건물: 맞음·상함·둥지와 등대가 힘쓸 때 */
 SV.oncoin=function(x,z,b){if(!room||$("play").hidden)return;var p=SV.proj(x,1.6,z);if(!p.ok)return;b=+b||0;
@@ -204,24 +207,25 @@ function phase(){
   ui.card=ui.tw=ui.bld=ui.mv=ui.ma=ui.ls=ui.hov=null;ui.iopen=false;document.body.classList.remove("sdintel","sdinfo");ui.sk=-1;ui.pin=-1;ui.skn=false;acc=0;$("info").hidden=true;clearMarks();spawnLabels();pinLabels();
   var B=document.body.classList;B.toggle("sdplace",ph==="place");B.toggle("sdplan",ph==="plan");B.toggle("sddef",ph==="def");B.toggle("sdoff",ph==="off");
   $("hC").classList.toggle("atk",ph==="plan"||ph==="off");
-  var mobs=SD.waveOf(S.seed,S.w).sum.map(function(x){return SV.mbn(x.k);}),tws=S.T.map(function(t){return twN(t.k,t.v)+(t.u?"_up":"");}),ebs=function(){return S.off?S.off.B.map(function(b){return "eb_"+b.k;}).concat(S.off.B.some(function(b){return b.k==="nest";})?["mb_imp","mb_owl"]:[]):[];};
+  var mobs=SD.waveOf(S.seed,S.w).sum.map(function(x){return SV.mbn(x.k);}),tws=S.T.map(function(t){return twN(t.k,t.v)+(t.u?"_up":"");}),ebs=function(){return S.off?S.off.B.map(function(b){return SV.ebn(b.k);}).concat(S.off.B.some(function(b){return b.k==="nest";})?hell()?["mb_briq","mb_bat"]:["mb_imp","mb_owl"]:[]):[];};
   if(CINH[S.w]&&S.w>1&&!S.ch&&cinOn())mobs.push("mb_bking");
   if(S.gl||SD.GLON&&S.w===SD.GL.w)mobs.push("mb_ghand","mb_hare","mb_ram");
-  if(SD.bossOf(S.seed,S.w))mobs.push("mb_imp",{bowl:"pr_bell",bgol:"pr_tower",bking:"pr_snowball"}[SD.bossOf(S.seed,S.w).k]||"tw_roll_ball");
+  if(SD.bossOf(S.seed,S.w)&&!hell())mobs.push("mb_imp",{bowl:"pr_bell",bgol:"pr_tower",bking:"pr_snowball"}[SD.bossOf(S.seed,S.w).k]||"tw_roll_ball");
   SD.waveOf(S.seed,S.w).sum.forEach(function(x){if(GADN[x.k])mobs.push(GADN[x.k]);});
   if(ph==="place"){SV.set("place");gate(SD.TL.filter(function(k){return SD.isOpen(S,k);}).map(function(k){return twN(k);}).concat(tws),"눈길을 다지는 중…");if(gt)gtL=1;else later();
     hold=false;var pn=SD.nextOff(S.w)-S.w,pt=!S.po&&(pn===1||pn===2)?(pn===2?"두 웨이브 뒤에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn,S.ch)):"다음 웨이브에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn,S.ch))):"";
     if(from==="plan")ban("공격 전 배치","타워를 더 뽑고 합쳐요","시간 제한은 없어요",0,2200);
     else if(from==="def")ban(S.w+"웨이브","",pt,0,pt?3400:2000);
-    else if(from==="off"&&S.w===SD.FIN+1&&S.fin)finAsk();
+    else if((from==="off"||from==="")&&atGate())finAsk();
     else if(from==="off"&&landNew())landShow();
     else if(from==="off"&&SD.turned(S.seed,S.w))ban(S.w+"웨이브","몹이 오는 길이 바뀌었어요","화살표를 보고 타워와 벽 자리를 살펴보세요",0,3600);
     else if(from==="off")ban(S.w+"웨이브","","산장이 조금 고쳐졌어요. 타워는 그 자리에 그대로 있어요.",0,3000);
-    else if(from==="")ban(S.w+"웨이브","고갯길을 지킬 타워를 세워요","",0,2000);
+    else if(from==="")ban(S.w+"웨이브",hell()?"인페르노":"고갯길을 지킬 타워를 세워요","",0,2000);
+    if(!atGate())setTimeout(function(){if(S&&room&&S.ph==="place")hellRule();},from===""?900:2200);
     var w0=S.w;setTimeout(function(){if(S&&S.ph==="place"&&S.w===w0&&room)opened();},from===""?500:1000);SND.play("sdcalm");}
-  else if(ph==="def"){SV.set("def");preload();gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;var bq=SD.bossOf(S.seed,S.w),bn=function(){if(!S||S.ph!=="def")return;if(bq)ban("보스 웨이브!",bq.k==="gloom"?"산 너머에서 두 손이 내려와요":SD.GNP[bq.k]?SD.MK[bq.k].n+" · "+(SD.MK[bq.k].ds||"마왕의 장군"):SD.MK[bq.k].n+"의 차례는 맨 마지막이에요",SD.MK[bq.k].tip[0],0,3000);else if(SD.wxNow(S))ban("눈보라!",S.w+"웨이브 방어","하늘 유닛 곁에 따뜻한 유닛을 두세요",1,2600);else ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");},co=cinOn()&&cineOf(S.w);if(!co||!cineSet(co,bn))bn();SND.play("sdwar");}
-  else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),"얼음 성채로 가는 중…");preload();ui.g=0;ui.skn=S.w===SD.LOONW||SD.SK.some(function(s){return s.w===S.w;});ban("공격 준비",S.cbn>0?"이번 방어에서 연계 "+S.cbn+"번":"","이제 얼음 성채를 칠 차례예요",0,2200);SND.play("sdcalm");}
-  else if(ph==="off"){SV.set("off");gate(ebs().concat(tws),"얼음 성채로 가는 중…");ban("공격 시작!","성채와 탑을 모두 부숴요","",1,1700);SS.play("sdhorn");SND.play("sdoff");}
+  else if(ph==="def"){SV.set("def");preload();gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;var bq=SD.bossOf(S.seed,S.w),bn=function(){if(!S||S.ph!=="def")return;if(bq)ban(SD.MK[bq.k].nmd?"정예 웨이브!":"보스 웨이브!",bq.k==="chal"?"칼리베아 · 네 팔의 대장장이":bq.k==="xkett"?"쌍둥이 솥이 서로 다른 길로 와요":bq.k==="gloom"?"산 너머에서 두 손이 내려와요":SD.GNP[bq.k]?SD.MK[bq.k].n+" · "+(SD.MK[bq.k].ds||"마왕의 장군"):SD.MK[bq.k].n+"의 차례는 맨 마지막이에요",SD.MK[bq.k].tip[0],0,3000);else if(SD.wxNow(S)==="ash")ban("재바람!",S.w+"웨이브 방어","하늘 유닛 곁에 벽이나 길을 막는 유닛을 두세요",1,2600);else if(SD.wxNow(S))ban("눈보라!",S.w+"웨이브 방어","하늘 유닛 곁에 따뜻한 유닛을 두세요",1,2600);else ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");},co=cinOn()&&cineOf(S.w);if(!co||!cineSet(co,bn))bn();SND.play("sdwar");}
+  else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),(hell()?"거꾸로 선 성채로 가는 중…":"얼음 성채로 가는 중…"));preload();ui.g=0;ui.skn=S.w===SD.LOONW||SD.SK.some(function(s){return s.w===S.w;});ban("공격 준비",S.cbn>0?"이번 방어에서 연계 "+S.cbn+"번":"",hell()?"이제 거꾸로 선 성채를 칠 차례예요":"이제 얼음 성채를 칠 차례예요",0,2200);SND.play("sdcalm");}
+  else if(ph==="off"){SV.set("off");gate(ebs().concat(tws),(hell()?"거꾸로 선 성채로 가는 중…":"얼음 성채로 가는 중…"));ban("공격 시작!","성채와 탑을 모두 부숴요","",1,1700);SS.play("sdhorn");SND.play("sdoff");}
   else if(ph==="over"){finish();}
   reveal(from);
   if(host){save();push();}
@@ -256,21 +260,29 @@ function reveal(from){if(SD.GLON&&from==="def"&&S.w===20&&!S.ch&&S.ph!=="def"&&S
 /* 이 웨이브 방어를 시작할 때 보여 줄 장면. 설인 왕이 나오는 20웨이브까지만(그 뒤는 새 우두머리 그림이 온 뒤) */
 function cineOf(w){if(S.ch||S.t>.2||!CINH[w])return null;var L=jget("sd-cine",{}),n=!L[w];if(n){L[w]=1;store("sd-cine",JSON.stringify(L));}return {k:"boss",h:CINH[w],z:-126+w*.9,T:n?3:2,roar:w>1};}
 function joyEnd(){joy=null;SV.sceneOff();document.body.classList.remove("sdjoy");phase();SV.look();}
-function joySkip(e){if(cine&&cine.on){if(e.target.closest&&e.target.closest("#hud,#ask,#stopv,#modal,[id^=g3c]"))return;SV.showSkip();eat=e.type==="pointerdown"?1:0;e.preventDefault();e.stopPropagation();return;}if(!joy||e.target.closest&&e.target.closest("#hud,#ask,#stopv,#modal,[id^=g3c]"))return;joy.t=0;eat=e.type==="pointerdown"?1:0;e.preventDefault();e.stopPropagation();}
+function joySkip(e){if(SV.hellOn()){if(e.target.closest&&e.target.closest("#hud,#ask,#stopv,#modal,[id^=g3c]"))return;SV.hellSkip();eat=e.type==="pointerdown"?1:0;e.preventDefault();e.stopPropagation();return;}if(cine&&cine.on){if(e.target.closest&&e.target.closest("#hud,#ask,#stopv,#modal,[id^=g3c]"))return;SV.showSkip();eat=e.type==="pointerdown"?1:0;e.preventDefault();e.stopPropagation();return;}if(!joy||e.target.closest&&e.target.closest("#hud,#ask,#stopv,#modal,[id^=g3c]"))return;joy.t=0;eat=e.type==="pointerdown"?1:0;e.preventDefault();e.stopPropagation();}
 window.addEventListener("pointerdown",function(e){eat=0;joySkip(e);},true);window.addEventListener("keydown",function(e){if(!/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)&&!(e.target.closest&&e.target.closest("input,textarea")))joySkip(e);},true);
 window.addEventListener("click",function(e){if(eat){eat=0;e.preventDefault();e.stopPropagation();}},true);   /* 넘기려고 누른 손가락이 막 올라온 단추를 누르지 않게 */
 var GADN={shimp:"pr_shield",share:"pr_board",lgnome:"pr_lamp_back"};
-function preload(){var W=SD.waveOf(S.seed,S.w),L=SD.TL.map(function(k){return twN(k);});SD.DL.forEach(function(k){if(SD.isOpen(S,k)){L.push("tw_"+k);L.push("tw_"+k+"_up");}});S.T.forEach(function(t){if(SD.TK[t.k].g)L.push("tw_"+t.k);});SD.TRX.forEach(function(x){if(SD.plan(S,x.r).n<2)L.push("tw_"+x.r);});if(S.T.some(function(t){return t.k==="maker";})||SD.plan(S,"maker").n<2){L.push("tw_maker_man_a");L.push("tw_maker_man_b");}W.sum.forEach(function(x){L.push(SV.mbn(x.k));if(GADN[x.k])L.push(GADN[x.k]);if(x.k==="moth")L.push("pr_cradle");});L.push("tw_roll_ball");if(CINH[S.w]&&!S.ch&&cinOn())L.push("mb_bking");if(W.boss){L.push("mb_imp");if(W.boss.k==="bowl")L.push("pr_bell");if(W.boss.k==="bgol")L.push("pr_tower");if(W.boss.k==="bking")L.push("pr_snowball");}if(S.ph==="plan"||SD.nextOff(S.w)-S.w<2)SD.campOf(S.seed,SD.nextOff(S.w)).B.forEach(function(b){L.push("eb_"+b.k);});if(S.w>=SD.LOONW)L.push("vh_balloon","tw_beav");SV.preload(L.filter(function(x,i){return L.indexOf(x)===i;}));}
+function preload(){var W=SD.waveOf(S.seed,S.w),L=SD.TL.map(function(k){return twN(k);});SD.DL.forEach(function(k){if(SD.isOpen(S,k)){L.push("tw_"+k);L.push("tw_"+k+"_up");}});S.T.forEach(function(t){if(SD.TK[t.k].g)L.push("tw_"+t.k);});SD.TRX.forEach(function(x){if(SD.plan(S,x.r).n<2)L.push("tw_"+x.r);});if(S.T.some(function(t){return t.k==="maker";})||SD.plan(S,"maker").n<2){L.push("tw_maker_man_a");L.push("tw_maker_man_b");}W.sum.forEach(function(x){L.push(SV.mbn(x.k));if(GADN[x.k])L.push(GADN[x.k]);if(x.k==="moth")L.push("pr_cradle");});L.push("tw_roll_ball");if(CINH[S.w]&&!S.ch&&cinOn())L.push("mb_bking");if(W.boss&&!hell()){L.push("mb_imp");if(W.boss.k==="bowl")L.push("pr_bell");if(W.boss.k==="bgol")L.push("pr_tower");if(W.boss.k==="bking")L.push("pr_snowball");}if(S.ph==="plan"||SD.nextOff(S.w)-S.w<2)SD.campOf(S.seed,SD.nextOff(S.w)).B.forEach(function(b){L.push(SV.ebn(b.k,SD.nextOff(S.w)));});if(S.w>=SD.LOONW)L.push("vh_balloon","tw_beav");SV.preload(L.filter(function(x,i){return L.indexOf(x)===i;}));}
 /* 새 땅이 열림: 눈안개가 걷히는 새 땅을 잠깐 보여 주고 돌아옴. 화면을 만지면 그 자리에 그대로 둠 */
 var LNM=["","동쪽 숲","서쪽 골짜기","북쪽 고개"];
 function landNew(){var l=SD.landNo(S.w);return l>0&&SD.LANDS[l].w===S.w?l:0;}
 function landShow(){var l=landNew(),q=SD.LANDS[l].rect,c=SV.cam,x,z;SV.landTo(l);SV.mist(l);SV.go((q[0]+q[1])/2,(q[2]+q[3])/2);x=c.tx;z=c.tz;
   ban("새 땅이 열렸어요",LNM[l]+" · 타워 "+SD.capU(S)+"마리까지","새 눈길로도 적이 와요. 이 길은 미끄러워서 두 배로 빨리 지나가요",0,4200);SS.play("sdup");
   setTimeout(function(){if(S&&room&&S.ph==="place"&&c.tx===x&&c.tz===z)SV.view("place");},4300);}
-/* 완주 */
-function finAsk(){ban(SD.FIN+"웨이브 완주!","고개를 끝까지 지켰어요","",0,3000);SS.play("sdwin");if(!host)return;
-  setTimeout(function(){if(!S||!room||S.ph!=="place"||S.w!==SD.FIN+1)return;ask(SD.FIN+"웨이브 완주!","잡은 몹 "+SU.n(S.st.kill)+", 싸운 시간 "+Math.floor(S.play/60)+"분.<br>이대로 무한 모드로 갈 수 있어요. 적이 조금씩 계속 세지고, 어디까지 버티는지가 기록이 돼요.","무한 모드로",function(){ban("무한 모드","어디까지 버틸까요?","",0,2200);},"여기서 마치기");
-    var b=$("ask").querySelector('[data-y="0"]');if(b)b.dataset.y="2";},2600);}
+/* 완주. 더 깊이 가면 눈이 녹고 인페르노(101웨이브부터)가 시작됨. 고를 때까지는 눈밭 그대로이고 다음 웨이브도 시작하지 않음 */
+function hell(){return !!S&&SD.hellOf(S);}
+function atGate(){return !!S&&S.fin&&S.w===SD.FIN+1&&S.ph==="place"&&!S.hl&&hell();}
+function finAsk(now){if(!now){ban(SD.FIN+"웨이브 완주!","고개를 끝까지 지켰어요","",0,3000);SS.play("sdwin");}if(!host)return;
+  setTimeout(function(){if(!room||!atGate())return;ask(SD.FIN+"웨이브 완주!","잡은 몹 "+SU.n(S.st.kill)+", 싸운 시간 "+Math.floor(S.play/60)+"분.<br>그런데 마왕이 쓰러진 자리에서 눈이 녹고 있어요. 마왕의 얼음이 누르고 있던 것이 올라와요. 더 깊이 가면 새 몹과 용암이 기다려요.","더 깊이 가기",hellGo,"산장으로 돌아가기");
+    var b=$("ask").querySelector('[data-y="0"]');if(b)b.dataset.y="2";},now?0:2600);}
+function hellGo(){if(!atGate())return;var s0=S;document.body.classList.add("sdjoy");SS.play("sdcreak");ban("눈이 녹아요","얼음 밑에서 불빛이 올라와요","",0,3600);
+  SV.hellIn(function(){document.body.classList.remove("sdjoy");if(S!==s0||!room)return;SV.view("place");ban("인페르노","마왕의 배후에는 지옥이 있었어요","",0,3000);SND.play("sdcalm");setTimeout(function(){if(S===s0&&room)hellRule();},2200);},cinOn()?8:1.2);
+  S.hl=1;dirty=true;save();push();}
+/* 새 규칙이 처음 나오는 웨이브에 한 번씩: 용암 넘침과 식히기(101), 담금질 터(109) */
+function hellRule(){if(!host||!hell()||S.ph!=="place"||atGate()||SV.hellOn()||!$("modal").hidden||!$("ask").hidden)return;var k=S.w>=SD.HLP.lava.w0?"t":"l",L=jget("sd-hell",{});if(L[k])return;L[k]=1;if(k==="t")L.l=1;store("sd-hell",JSON.stringify(L));
+  $("mTitle").textContent=k==="t"?"새 규칙: 담금질 터":"인페르노의 새 규칙";$("mBody").innerHTML=SU.hrule(k);$("mBtns").innerHTML='<button class="btn pri" id="mClose">알겠어요</button>';$("modal").hidden=false;}
 /* ───── 작은 지도: 땅이 넓어진 뒤부터. 누르거나 끌면 그곳을 봄 ───── */
 var mmT=0,mmB=null,mmK="",mmV=null;
 function miniOn(){var on=S.w>=SD.LANDS[1].w&&(S.ph==="place"||S.ph==="def");if($("mini").hidden===on)$("mini").hidden=!on;document.body.classList.toggle("sdmini",on);if(on)mini();}
@@ -294,7 +306,8 @@ on("mini","pointermove",function(e){if(e.buttons&&mmV){mmV(e);mmT=0;}});
 var endT=0;
 function finish(){
   if(!host){endT=setTimeout(function(){if(S&&S.ph==="over")showEnd(false,0);},1500);return;}
-  store(rk(),null);var w=SD.cleared(S),b,neu,C;
+  wipeRun();var w=SD.cleared(S),b,neu,C;
+  if(S.tst){clearTimeout(endT);endT=setTimeout(function(){if(S&&S.ph==="over")showEnd(false,w);},1900);return;}   /* 미리보기에서 101웨이브부터 해 본 판은 아무 기록도 남기지 않음 */
   if(S.ch){C=jget("sd-ch",{});b=+C[S.ch]||0;neu=w>b;if(neu){C[S.ch]=w;store("sd-ch",JSON.stringify(C));}}   /* 도전 기록은 이 기기에만. 규칙이 달라 순위와 업적에는 넣지 않음 */
   else{b=+store("sd-best")||0;neu=w>b;if(neu)store("sd-best",String(w));}
   var H=jget("sd-hist",[]);H.unshift({t:Date.now(),w:w,k:S.st.kill,s:Math.round(S.play),y:S.why,c:S.ch||undefined});store("sd-hist",JSON.stringify(H.slice(0,20)));
@@ -307,12 +320,13 @@ function showEnd(neu,best){$("end").innerHTML=SU.end(S,best,neu,host);$("end").h
 var hudT=0,seen=jget("sd-seen",{});
 function hud(dt){
   if($("play").hidden)return;
+  if(SV.hellOn()&&host){["tray","plan","fight","info","intel"].forEach(function(k){$(k).hidden=true;});dirty=true;return;}
   if(joy){if(!paused)joy.t-=dt;if(joy.ph!==S.ph||joy.w!==S.w||joy.t<=0)joyEnd();else return;}
   if(lastPh!==S.ph||lastW!==S.w){if(joyOn())return;phase();}
   var ph=S.ph;
   labelsPos();kxPos();
   hudT-=dt;if(hudT>0&&!dirty)return;hudT=.12;
-  txt("wNo",S.w);txt("wOf",S.ch?"/ "+SD.CHW:S.w>SD.FIN?"무한":"/ "+SD.FIN);$("hWave").classList.toggle("inf",S.w>SD.FIN);miniOn();txt("cN",SU.n(S.money));txt("shN",SU.n(S.sh));document.body.classList.toggle("big",S.money>9999||S.sh>9999);
+  txt("wNo",S.w);txt("wOf",S.ch?"/ "+SD.CHW:atGate()?"완주":hell()?"인페르노":S.w>SD.FIN?"무한":"/ "+SD.FIN);$("hWave").classList.toggle("inf",S.w>SD.FIN);miniOn();txt("cN",SU.n(S.money));txt("shN",SU.n(S.sh));document.body.classList.toggle("big",S.money>9999||S.sh>9999);
   wid("gB",S.gate/SD.GATEHP);wid("bB",S.base/SD.BASEHP);txt("gN",S.gate<=0?"부서짐":Math.ceil(S.gate));txt("bN",Math.ceil(S.base));
   var t="",s="",f=0;
   if(ph==="place"){t=S.po?"공격 전 배치":"배치";s=!host?"타워를 고르는 중":S.po?"다 되면 공격을 준비해요":S.wt==null?"준비되면 배치 완료를 눌러요":hold?"대기 시간을 멈췄어요":Math.ceil(S.wt)+"초 뒤에 시작해요";}
@@ -417,7 +431,7 @@ function paintPlan(){
   M.nodes=[];O.N.forEach(function(n,i){if(SD.pinOk(O,i)&&P.indexOf(i)<0)M.nodes.push(i);});
   M.pins=P.map(function(q){var p=SD.pinAt(O,q),b=typeof q==="number"?null:O.B.filter(function(z){return z.id===q;})[0];return {x:p.x,z:p.z,b:!!b,r:b?SD.BK[b.k].rad+.5:0,c:GC[ui.g]};});
   var un=SD.uncovered(O);M.bad=P.length?O.B.filter(function(b){return SD.must(b)&&un.indexOf(b.id)>=0;}).map(function(b){return b.id;}):null;M.info=ui.bld;
-  var b=ui.bld&&O.B.filter(function(q){return q.id===ui.bld;})[0],nw=!b&&ui.skn&&(S.w===SD.LOONW?{loon:1}:SD.SK.filter(function(q){return q.w===S.w;})[0]);$("info").hidden=!b&&!nw;$("info").classList.toggle("nw_",!!nw);document.body.classList.toggle("sdpinfo",!!(b||nw));if(b)html($("info"),SU.bld(b,O.dm));else if(nw)html($("info"),nw.loon?SU.loonNew():SU.skNew(nw));
+  var b=ui.bld&&O.B.filter(function(q){return q.id===ui.bld;})[0],nw=!b&&ui.skn&&(S.w===SD.LOONW?{loon:1}:SD.SK.filter(function(q){return q.w===S.w;})[0]);$("info").hidden=!b&&!nw;$("info").classList.toggle("nw_",!!nw);document.body.classList.toggle("sdpinfo",!!(b||nw));if(b)html($("info"),SU.bld(b,O.dm,S.w));else if(nw)html($("info"),nw.loon?SU.loonNew():SU.skNew(nw));
   $("play").style.setProperty("--ph",$("plan").offsetHeight+"px");pinLabels();
 }
 /* 지도 위 번호와 목표물 이름표 */
@@ -444,13 +458,14 @@ function tapPlan(cx,cy){
 /* 전투 */
 /* 방어 중 단추 줄: 뽑기나 손에 든 것, 공용 강화, 고를 특성. 타워를 고르면 그 타워로 할 수 있는 합치기 */
 function paintBuy(){var B=$("fBuy"),df=S.ph==="def";B.hidden=!df&&S.ph!=="off";if(S.ph==="off"){html(B,'<button class="by" data-y="sup">'+SU.ic("up")+'<small>강화</small></button>');return;}if(!df)return;var t=ui.mv&&twOf(ui.mv),mm=ui.mm,rn=rdyN();ui.mm=1;ui.mo=t&&!ui.card&&mateL(t.k,t).length?1:0;ui.mm=mm;
-  B.classList.toggle("sl",!!t);html(B,SU.buy(S,ui.card)+(ui.ls&&SD.backOk(S,twOf(ui.ls))?'<button class="by mg" data-y="unmv">'+SU.ic("back")+'<small>되돌리기</small></button>':"")+(rn?'<button class="by mg" data-y="rcp">'+SU.ic("book")+'<small>조합식</small><em>'+rn+'</em></button>':""));}
+  B.classList.toggle("sl",!!t);html(B,SU.cool(S)+SU.buy(S,ui.card)+(ui.ls&&SD.backOk(S,twOf(ui.ls))?'<button class="by mg" data-y="unmv">'+SU.ic("back")+'<small>되돌리기</small></button>':"")+(rn?'<button class="by mg" data-y="rcp">'+SU.ic("book")+'<small>조합식</small><em>'+rn+'</em></button>':""));}
 on("fBuy","click",function(e){var b=e.target.closest("[data-y]");if(!b||!host||!S||S.ph!=="def"&&(S.ph!=="off"||b.dataset.y!=="sup"))return;var y=b.dataset.y;hudT=0;
-  if(y==="draw"||y==="hand"){draw(b.dataset.h);defOff();}else if(y==="rcp"){SND.sfx("click");forgeOpen("rcp");}else if(y==="sup"){SND.sfx("click");forgeOpen("sup");}else if(y==="pick"){SND.sfx("click");pickOpen(SU.pend(S)[0]);}else if(y==="shop"){SND.sfx("click");ui.mv=null;ui.card=null;defMarks();shop(true);}else if(y==="unmv"){if(A({t:"unshift",id:ui.ls})){SS.play("sdsell");save();say("원래 자리로 돌아가요");}ui.ls=null;}
+  if(y==="cool"){coolGo(0);}else if(y==="draw"||y==="hand"){draw(b.dataset.h);defOff();}else if(y==="rcp"){SND.sfx("click");forgeOpen("rcp");}else if(y==="sup"){SND.sfx("click");forgeOpen("sup");}else if(y==="pick"){SND.sfx("click");pickOpen(SU.pend(S)[0]);}else if(y==="shop"){SND.sfx("click");ui.mv=null;ui.card=null;defMarks();shop(true);}else if(y==="unmv"){if(A({t:"unshift",id:ui.ls})){SS.play("sdsell");save();say("원래 자리로 돌아가요");}ui.ls=null;}
 });
 /* 보스 줄: 이름, 체력, 지금 하는 일과 막는 법 */
-var BSW={paw:"곧 돌진해요. 길을 막은 벽이나 빙판이 세워요",bell:"종을 울리려 해요. 쏘아서 종을 떨어뜨려요",lift:"땅을 내리치려 해요. 수비대장이 세 번 맞히면 멈춰요",breath:"포효하려 해요. 곧 몹이 빨라져요",ball:"눈덩이를 들었어요. 쏘아서 부숴요",cut:"길을 가로질러 내리치려 해요",winter:"차가운 숨을 모아요. 불 곁의 타워는 괜찮아요",beck:"부하들을 불러 재촉해요",step:"벽을 밟고 넘으려 해요. 지금 피해가 1.5배예요",palm:"장갑 둘이 내려와요. 길에 놓인 장갑을 때리면 함께 아파해요",whip:"사복검을 길게 휘두르려 해요. 벽이나 바다코끼리에 걸려요",coil:"사복검으로 하나를 감아 당기려 해요. 수비대장이 칼을 세 번 맞히면 풀려요",harp:"하프를 켜요. 북소리나 수비대장이 세 번 맞히면 멈춰요",wind:"바람길을 불려 해요. 불 곁의 타워는 괜찮아요",plow:"쟁기를 박았어요. 지금 몰아 때리면 뒤집혀요"};
+var BSW={forge:"몹을 두드려 갑옷을 입히고 있어요. 지금 몰아 때리면 망치를 놓쳐요",paw:"곧 돌진해요. 길을 막은 벽이나 빙판이 세워요",bell:"종을 울리려 해요. 쏘아서 종을 떨어뜨려요",lift:"땅을 내리치려 해요. 수비대장이 세 번 맞히면 멈춰요",breath:"포효하려 해요. 곧 몹이 빨라져요",ball:"눈덩이를 들었어요. 쏘아서 부숴요",cut:"길을 가로질러 내리치려 해요",winter:"차가운 숨을 모아요. 불 곁의 타워는 괜찮아요",beck:"부하들을 불러 재촉해요",step:"벽을 밟고 넘으려 해요. 지금 피해가 1.5배예요",palm:"장갑 둘이 내려와요. 길에 놓인 장갑을 때리면 함께 아파해요",whip:"사복검을 길게 휘두르려 해요. 벽이나 바다코끼리에 걸려요",coil:"사복검으로 하나를 감아 당기려 해요. 수비대장이 칼을 세 번 맞히면 풀려요",harp:"하프를 켜요. 북소리나 수비대장이 세 번 맞히면 멈춰요",wind:"바람길을 불려 해요. 불 곁의 타워는 괜찮아요",plow:"쟁기를 박았어요. 지금 몰아 때리면 뒤집혀요"};
 function bossBar(){var b=null,H=$("hBs"),g=S.ph==="def"&&S.gl;if(S.ph==="def")S.M.forEach(function(m){if(SD.MK[m.k].boss&&!m.sm)b=m;});if(g&&g.ph<2)b={k:"ghand",hp:g.h[0].hp+g.h[1].hp,mh:g.h[0].mh+g.h[1].mh,gt:g.ph>1?"두 손이 물러갔어요. 산을 넘어와요!":g.c?"손을 내리치려 해요":g.on?"손이 길에 놓여 있어요. 지금 때려요":""};if(g&&g.ph<2&&g.on)S.M.forEach(function(m){if(m.id===g.on)b.hp+=m.hp-g.h[g.hd].hp;});
+  if(b&&b.k==="xkett"){var tw={k:b.k,hp:0,mh:0,gt:""},tn=0;S.M.forEach(function(m){if(m.k==="xkett"){tw.hp+=Math.max(0,m.hp);tw.mh=Math.max(tw.mh,m.mh*2);tn++;}});tw.gt=tn>1?"두 솥의 체력을 합친 거예요":"하나 남았어요";b=tw;}   /* 쌍둥이 솥은 둘을 합쳐 한 줄로 */
   if(H.hidden!==!b)H.hidden=!b;$("hC").classList.toggle("bs",!!b);if(!b)return;
   var o=b.opn>0,c=b.cs;txt("hBn",SD.MK[b.k].n);txt("hBt",b.gt!=null?b.gt:b.tf>0?"누르면 넘어가요":b.co?"타워를 감아 당기고 있어요. 수비대장이 세 번 맞혀요":o&&b.nm?"가면을 바꾸고 있어요. 피해가 1.5배로 들어가요":o?"약점이 열렸어요! 피해가 1.5배로 들어가요":c?BSW[c.k]:b.psh>0?"벽을 미는 동안 배가 드러났어요. 피해가 1.25배예요":b.hi>0?"연줄이 "+b.hi+"개 남았어요. 얼레꾼을 쓰러뜨려요":b.dash?"돌진 중이에요!":"");H.className=o?"op":c||b.dash?"ca":"";$("hBb").style.width=Math.max(0,b.hp/b.mh*100).toFixed(1)+"%";}
 var WPK=Object.keys(SD.WP),WPS={ball:"눈구슬",sling:"새총",glaive:"글레이브",blaster:"블래스터",staff:"지팡이"},SKC=SU.SKC;
@@ -522,6 +537,7 @@ var askF=null;
 function ask(t,d,y,f,no,warn){askF=f;$("ask").innerHTML=SU.ask(t,d,y,no,warn);$("ask").hidden=false;var b=$("ask").querySelector('[data-y="1"]');if(b)b.focus({preventScroll:true});}
 on("ask","click",function(e){var b=e.target.closest("[data-y]");if(!b&&e.target!==$("ask"))return;$("ask").hidden=true;SND.sfx("click");var f=askF;askF=null;if(b&&b.dataset.y==="1"&&f)f();else if(b&&b.dataset.y==="2"&&S)SD.finish(S);});
 function goAsk(){
+  if(atGate()){finAsk(1);return;}
   if(!beasts())return;if(S.po){A({t:"go"});return;}
   var W=SD.waveOf(S.seed,S.w),fly=W.sum.some(function(x){return SD.MK[x.k].fly;}),air=S.T.some(function(t){return SD.sOf(S,t).air;}),ln=[];W.sum.forEach(function(x){if(ln.indexOf(x.r)<0&&!SD.MK[x.k].fly)ln.push(x.r);});
   var bare=ln.filter(function(r){return !S.T.some(function(t){var q=SD.sOf(S,t);return q.ty!=="none"&&SD.cover(t.x,t.z,q.R,q.MIN,ln).some(function(c){return c.r===r;});});}),w="";
@@ -710,6 +726,9 @@ on("zm","click",function(e){var b=e.target.closest("[data-z]");if(b)SV.zoom(b.da
 $("tap").addEventListener("touchend",function(e){if(e.cancelable)e.preventDefault();},{passive:false});
 on("tap","wheel",function(e){e.preventDefault();SV.zoom(Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.0014),e.clientX,e.clientY);});
 /* 방어 중: 타워를 누르면 고르기만 하고, "옮기기"를 누른 뒤에만 빈 칸으로 달려감. 빈 땅이나 길을 누르면 언제나 수비대장이 감 */
+/* 용암 식히기: 용암을 누르거나 단추를 누르면 수비대장이 다가가 눈덩이를 던짐. 다른 곳을 누르면 그만두고 움직임 */
+function lvHit(cx,cy){var L=S.lv,p=L&&(L.st===1||L.st===2)&&SV.pick(cx,cy);return !!p&&Math.max(Math.abs(p.x-L.x),Math.abs(p.z-L.z))<=SD.CELL*1.1;}
+function coolGo(on){if(A(on?{t:"cool",on:1}:{t:"cool"})){SND.sfx("click");dirty=true;hudT=0;}}
 function tapDef(cx,cy){
   var t=ui.mv&&twOf(ui.mv),am=t&&arm(ui.mv),h=towerAt(cx,cy,ui.card||am||ui.mm?1:0),q=h&&twOf(h),m,sp;
   if(ui.card){m=mateAt(cx,cy,ui.card,null);if(m){mergeOpen({to:m,hand:inHand(ui.card)?1:0});return true;}sp=nearSpot(cx,cy,ui.card);if(sp!=null){put(ui.card,sp);defMarks();return true;}ui.card=null;defMarks();return false;}
@@ -737,6 +756,7 @@ function tapped(cx,cy){
     ui.hov=ui.ma=null;dirty=true;
   }else if(S.ph==="plan")tapPlan(cx,cy);
   else if(S.ph==="def"&&tapDef(cx,cy))return;
+  else if(S.ph==="def"&&lvHit(cx,cy))coolGo(1);
   else if(S.ph==="def"||S.ph==="off"&&!S.h.dn){var p=SV.pick(cx,cy);if(p&&A({t:"hero",x:p.x,z:p.z}))meMoved();}
 }
 window.addEventListener("keydown",function(e){
@@ -749,7 +769,7 @@ window.addEventListener("keydown",function(e){
   if(!$("ask").hidden||!$("forge").hidden||!$("modal").hidden||ui.cr)return;
   if(ph==="place"){if(/^[0-9]$/.test(k))chooseCard(SD.TL.concat(SD.DL)[(+k+9)%10]);else if(e.code==="KeyR")draw(0);else if(e.code==="KeyT")draw(1);else if(k==="Enter"&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();goAsk();}}
   else if((ph==="def"||ph==="off")&&/^[1-5]$/.test(k)){A({t:"wp",k:WPK.filter(function(q){return S.own.indexOf(q)>=0;})[+k-1]});hudT=0;}
-  else if(ph==="def"&&e.code==="KeyQ")pickSk(0);else if(ph==="def"&&(e.code==="KeyR"||e.code==="KeyT")){draw(e.code==="KeyT"?1:0);defOff();}
+  else if(ph==="def"&&e.code==="KeyC")coolGo(0);else if(ph==="def"&&e.code==="KeyQ")pickSk(0);else if(ph==="def"&&(e.code==="KeyR"||e.code==="KeyT")){draw(e.code==="KeyT"?1:0);defOff();}
   else if(ph==="off"){var i=["KeyQ","KeyW","KeyE","KeyR"].indexOf(e.code);if(i>=0)pickSk(i);}
   if((ph==="def"||ph==="off")&&e.code==="Space"){e.preventDefault();setPause(!paused);}
 });
@@ -768,8 +788,11 @@ function soloOpen(){
   if(locked()||!ready)return;var s=saved();$("mTitle").textContent="혼자 하기";
   var od=!s&&oldSaved();
   $("mBody").innerHTML=od?'<p>격자 땅이 새로 열리면서, '+od.w+'웨이브까지 저장된 예전 판은 이어 할 수 없게 됐어요. 모아 둔 눈꽃과 산 무기는 그대로 있어요.</p><p class="dim">새 판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요.</p>':s?'<p>'+s.w+'웨이브'+({place:" 배치",def:" 방어",plan:" 공격 준비",off:" 공격"}[s.ph]||"")+' 중에 저장된 판이 있어요. 하던 곳에서 그대로 이어집니다.</p><p class="dim">새로 시작하면 저장된 판은 사라져요.</p>':'<p>타워를 세워 산장을 지키고, 막아 낸 타워들로 얼음 성채를 부숴요. 방어나 공격에 한 번이라도 지면 1웨이브부터 다시 시작해요.</p><p class="dim">판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요.</p>';
-  $("mBtns").innerHTML='<button class="btn pri" id="mSolo">'+(s?"이어서 하기":"시작")+'</button>'+(s?'<button class="btn" id="mNew">1웨이브부터 새로</button>':"")+'<button class="btn" id="mCh">도전 고르기</button><button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
+  $("mBtns").innerHTML='<button class="btn pri" id="mSolo">'+(s?"이어서 하기":"시작")+'</button>'+(s?'<button class="btn" id="mNew">1웨이브부터 새로</button>':"")+'<button class="btn" id="mCh">도전 고르기</button>'+(window.G3PREVIEW&&SD.HELL?'<button class="btn" id="mHl">인페르노부터 해 보기 (시험용)</button>':"")+'<button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
 }
+/* 미리보기에서만: 미리 만들어 둔 101웨이브 판으로 바로 시작. 하던 판과 기록은 건드리지 않음. 하던 시험 판이 있으면 이어 함 */
+function hellTry(){var t=SD.unpack(store("sd-run-t")||"");function go(s){if(!s)return say("시험 판을 불러오지 못했어요.");s.tst=1;s.hl=1;$("modal").hidden=true;begin(s);}
+  if(t&&t.tst)return go(t);fetch("hell101.json?v=1").then(function(r){return r.json();}).then(function(o){go(SD.unpack(o));},function(){go(null);});}
 /* 도전 고르기: 20웨이브짜리 짧은 판 여섯 가지. 오늘의 도전은 맨 위, 나머지도 언제든 할 수 있음 */
 function chOpen(){
   if(locked()||!ready)return;var T=SD.today(Date.now()),C=jget("sd-ch",{}),s=saved(1),L=SD.CHL.slice().sort(function(a,b){return (b.k===T.k)-(a.k===T.k);});$("mTitle").textContent="도전";
@@ -833,7 +856,7 @@ function recOpen(){
 }
 on("mBody","click",function(e){var t=e.target.closest("[data-tab]"),p=e.target.closest("[data-per]");if(t){recTab=t.dataset.tab;recOpen();}else if(p){recPer=p.dataset.per;recOpen();}});
 on("bSolo","click",soloOpen);on("bRec","click",recOpen);
-on("mBtns","click",function(e){var i=e.target.id;if(i==="mClose")$("modal").hidden=true;else if(i==="mCh")chOpen();else if(i==="mSolo"){$("modal").hidden=true;begin(saved());}else if(i==="mNew"){$("modal").hidden=true;store("sd-run",null);begin(null);}});
+on("mBtns","click",function(e){var i=e.target.id;if(i==="mClose")$("modal").hidden=true;else if(i==="mCh")chOpen();else if(i==="mHl")hellTry();else if(i==="mSolo"){$("modal").hidden=true;begin(saved());}else if(i==="mNew"){$("modal").hidden=true;store("sd-run",null);store("sd-run-h",null);begin(null);}});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
 on("oPub","change",function(e){store("sd-pub",e.target.checked?"1":"0");});
 on("bQuit","click",function(){if(!host||!S||S.ph==="over"){leave();return;}if(S.ph==="def"||S.ph==="off"){paused=true;hudT=0;}
