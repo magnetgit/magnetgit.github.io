@@ -1,6 +1,6 @@
 /* 눈고개 수비대: 판 진행·입력·화면 연결. 규칙은 engine.js(SD), 3D 는 view.js(SV), 게임 안 화면 조각은 ui.js(SU).
    - 혼자 하는 게임. "관전 허용"이면 공개 방으로 열고 판 상태를 1초마다 보냄. 보는 사람은 받은 상태를 제 기기에서 이어 돌림.
-   - 저장: 이 기기(localStorage sd-run)에 저절로. 전투 중에도 저장되고, 지면 지움.
+   - 저장: 이 기기(localStorage sd-run)에 저절로. 전투 중에도 저장되고, 지면 지움. 로그인하면 계정에도 올려 다른 기기에서 이어 함(cloud.js).
    - 서버 기록(순위·업적·포인트·상점)은 _sql/snowdef/g3-45. 친구 링크와 ?nodb 는 남기지 않음. */
 (function(){
 "use strict";
@@ -33,9 +33,11 @@ function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으�
 function saved(ch){var a=SD.unpack(store(ch?"sd-run-ch":"sd-run")||""),h=ch?null:SD.unpack(store("sd-run-h")||"");return h&&(!a||a.seed===h.seed)?h:a;}
 function rk(){return !S?"sd-run":S.tst?"sd-run-t":S.ch?"sd-run-ch":SD.hellOf(S)?"sd-run-h":"sd-run";}
 function wipeRun(){var k=rk(),a;store(k,null);if(k==="sd-run-h"&&(a=SD.unpack(store("sd-run")||""))&&a.seed===S.seed)store("sd-run",null);}   /* 도전 판은 따로 저장해서, 하던 보통 판이 그대로 남음 */
+/* 계정에 올려 다른 기기에서 이어 하기(cloud.js). 로그인한 뒤에만 CL 이 생김 */
+var CL=null;function slotOf(){return {"sd-run-ch":"ch","sd-run-h":"h"}[rk()]||"run";}
 /* 맵이 바뀌기 전(71 앞)에 저장된 판: 이어 할 수 없으니 그렇다고 알림. {w} */
 function oldSaved(){return SD.oldRun(store("sd-run")||"");}
-function save(){if(host&&S){if(SD.KEEP)!S.tst&&store("sd-arms",JSON.stringify({sh:+jget("sd-arms",{}).sh||0,own:S.own,cb:S.cb||[],rc:S.rc||[],tc:S.tc||[]}));if(S.ph==="over")wipeRun();else store(rk(),SD.pack(S));lastSave=Date.now();}}
+function save(){if(host&&S){if(SD.KEEP)!S.tst&&store("sd-arms",JSON.stringify({sh:+jget("sd-arms",{}).sh||0,own:S.own,cb:S.cb||[],rc:S.rc||[],tc:S.tc||[]}));if(S.ph==="over")wipeRun();else store(rk(),SD.pack(S));lastSave=Date.now();if(CL&&!S.tst)CL.touch(slotOf(),S.w+S.ph);}}
 function reduce(g,from,a){
   if(a.t==="run"){if(from!==g.host)return false;g.run=a.run;g.sp=a.sp;g.ps=a.ps;g.ts=Date.now();g.phase=a.over?"over":"play";return true;}
   return false;                                   /* 앉을 자리는 하나뿐: 들어오는 사람은 모두 관전 */
@@ -72,7 +74,7 @@ function joinRoom(code){
   stopWatch();host=false;N.wantWatch=1;room=makeRoom();room.join(code);location.hash=code;window.G3CHAT.setRoom(room);say("관전하러 들어가는 중…");
 }
 function leave(){
-  if(host)save();
+  if(host){save();if(CL)CL.flush();}
   if(room){room.leave();room=null;}
   window.G3CHAT.setRoom(null);G=null;S=null;host=false;lastPh="";paused=false;
   if(location.hash) history.replaceState(null,"",location.pathname+location.search);
@@ -838,6 +840,24 @@ window.addEventListener("keydown",function(e){
 document.addEventListener("visibilitychange",function(){if(document.hidden){save();if(host&&S&&(S.ph==="def"||S.ph==="off"))setPause(true);pts={};tapS=null;if(dg)ghostEnd(false);}});
 window.addEventListener("pagehide",save);
 
+/* ───── 다른 기기에서 하던 판 ───── */
+var DEVN={pc:"컴퓨터",tablet:"태블릿",phone:"휴대폰"},PHN={place:"배치",def:"방어",plan:"공격 준비",off:"공격"};
+function cloudOn(){
+  if(!SRV||DBG||!acct||!window.SDCLOUD)return;CL=window.SDCLOUD;
+  CL.init({uid:acct.uid,rpc:rpc,ok:function(d){return !!SD.unpack(d);},playing:function(){return host&&S&&!S.tst&&S.ph!=="over"&&room?slotOf():null;},
+    leave:function(two){say(two?"다른 기기에서도 이 판을 이어 했어요. 어느 쪽을 이어 할지 골라 주세요.":"다른 기기에서 이어 한 판을 가져왔어요.");leave();},
+    best:function(L){var a=SD.unpack(L[0]||""),h=SD.HELL?SD.unpack(L[1]||""):null;return h&&(!a||a.seed===h.seed)?h:a;},
+    changed:function(ch,p){if(room)return;paintHome();if(p&&$("home").hidden===false&&($("modal").hidden||$("mSolo")))twoOpen(p);else if(ch&&!$("modal").hidden&&$("mSolo"))soloOpen();}});
+}
+function twoOpen(p){
+  function b(k,t,s,x){return '<button class="chB" data-two="'+k+'"><span>'+SU.ic(k==="a"?"home":"play")+'</span><b>'+t+(s.ch&&SD.CHM[s.ch]?'<em>'+SD.CHM[s.ch].n+'</em>':"")+'</b><small>'+s.w+"웨이브 "+(PHN[s.ph]||"")+'</small>'+(x?'<i>'+x+'</i>':"")+'</button>';}
+  var d=new Date(p.at),q=d.getMonth()+1+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
+  $("mTitle").textContent="어느 판을 이어 할까요?";
+  $("mBody").innerHTML='<p>이 기기와 다른 기기에 서로 다른 판이 있어요. 고른 판만 남고, 고르지 않은 판은 사라져요.</p>'+b("a","이 기기의 판",p.a)+b("b","다른 기기의 판",p.b,(DEVN[p.k]?DEVN[p.k]+" ":"")+q);
+  $("mBtns").innerHTML='<button class="btn ghost" id="mClose">나중에 고르기</button>';$("modal").hidden=false;
+}
+on("mBody","click",function(e){var b=e.target.closest&&e.target.closest("[data-two]");if(!b||!CL)return;SND.sfx("click");$("modal").hidden=true;CL.choose(b.dataset.two==="a");soloOpen();});
+
 /* ───── 첫 화면 ───── */
 function show(id){["home","play","look"].forEach(function(k){$(k).hidden=k!==id;});var B=document.body.classList;B.toggle("playing",id==="play");B.toggle("looking",id==="look");if(id!=="play")B.remove("sdplace","sdplan","sddef","sdoff","sdforge","sdinfo");}
 /* k 를 놓을 수 있는 가장 가까운 칸 */
@@ -849,7 +869,7 @@ function paintHome(){var s=saved();$("bSolo").textContent=s?"이어서 하기 ("
 function soloOpen(){
   if(locked()||!ready)return;var s=saved();$("mTitle").textContent="혼자 하기";
   var od=!s&&oldSaved();
-  $("mBody").innerHTML=od?'<p>격자 땅이 새로 열리면서, '+od.w+'웨이브까지 저장된 예전 판은 이어 할 수 없게 됐어요. 산 무기는 그대로 있어요.</p><p class="dim">새 판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요.</p>':s?'<p>'+s.w+'웨이브'+({place:" 배치",def:" 방어",plan:" 공격 준비",off:" 공격"}[s.ph]||"")+' 중에 저장된 판이 있어요. 하던 곳에서 그대로 이어집니다.</p><p class="dim">새로 시작하면 저장된 판은 사라져요.</p>':'<p>타워를 세워 산장을 지키고, 막아 낸 타워들로 얼음 성채를 부숴요. 방어나 공격에 한 번이라도 지면 1웨이브부터 다시 시작해요.</p><p class="dim">판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요.</p>';
+  $("mBody").innerHTML=od?'<p>격자 땅이 새로 열리면서, '+od.w+'웨이브까지 저장된 예전 판은 이어 할 수 없게 됐어요. 산 무기는 그대로 있어요.</p><p class="dim">새 판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요.</p>':s?'<p>'+s.w+'웨이브'+({place:" 배치",def:" 방어",plan:" 공격 준비",off:" 공격"}[s.ph]||"")+' 중에 저장된 판이 있어요. 하던 곳에서 그대로 이어집니다.</p><p class="dim">새로 시작하면 저장된 판은 사라져요.</p>':'<p>타워를 세워 산장을 지키고, 막아 낸 타워들로 얼음 성채를 부숴요. 방어나 공격에 한 번이라도 지면 1웨이브부터 다시 시작해요.</p><p class="dim">판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요.'+(SRV&&!acct?" 로그인하면 다른 기기에서도 이어 할 수 있어요.":"")+'</p>';
   $("mBtns").innerHTML='<button class="btn pri" id="mSolo">'+(s?"이어서 하기":"시작")+'</button>'+(s?'<button class="btn" id="mNew">1웨이브부터 새로</button>':"")+'<button class="btn" id="mCh">도전 고르기</button>'+(window.G3PREVIEW&&SD.HELL?'<button class="btn" id="mHl">인페르노부터 해 보기 (시험용)</button>':"")+'<button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
 }
 /* 미리보기에서만: 미리 만들어 둔 101웨이브 판으로 바로 시작. 하던 판과 기록은 건드리지 않음. 하던 시험 판이 있으면 이어 함 */
@@ -919,7 +939,7 @@ function recOpen(){
   },fail);
 }
 on("mBody","click",function(e){var t=e.target.closest("[data-tab]"),p=e.target.closest("[data-per]");if(t){recTab=t.dataset.tab;recOpen();}else if(p){recPer=p.dataset.per;recOpen();}});
-on("bSolo","click",soloOpen);on("bRec","click",recOpen);
+on("bSolo","click",function(){if(!CL)return soloOpen();$("bSolo").disabled=true;CL.wait(3000).then(function(){$("bSolo").disabled=false;var p=CL.pick();if(room||locked()||!ready)return;if(p)twoOpen(p);else soloOpen();});});on("bRec","click",recOpen);
 on("mBtns","click",function(e){var i=e.target.id;if(i==="mClose")$("modal").hidden=true;else if(i==="mCh")chOpen();else if(i==="mHl")hellTry();else if(i==="mSolo"){$("modal").hidden=true;begin(saved());}else if(i==="mNew"){$("modal").hidden=true;store("sd-run",null);store("sd-run-h",null);begin(null);}});
 on("rooms","click",function(e){var b=e.target.closest("[data-code]");if(b)joinRoom(b.dataset.code);});
 on("oPub","change",function(e){store("sd-pub",e.target.checked?"1":"0");});
@@ -1001,7 +1021,7 @@ on("nick","change",function(){store("g3-name",myName());});
 $("hCoin").firstChild.innerHTML=SU.ic("coin");$("hHp").querySelector(".g i").innerHTML=SU.ic("gate");$("hHp").querySelector(".b i").innerHTML=SU.ic("home");
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));$("oPub").checked=store("sd-pub")!=="0";
 window.G3CHAT.init({cid:me,name:myName,say:say});
-N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";syncBest();if(ready)myLookLoad();});
+N.account().then(function(a){if(!a)return;acct=a;$("nick").value=clean(a.name);$("nick").disabled=true;$("nick").title="로그인한 계정의 별명입니다";syncBest();cloudOn();if(ready)myLookLoad();});
 sndLabel();show("home");paintHome();
 (window.G3LOAD?G3LOAD.wait(SV.load()):SV.load()).then(function(){
   ready=true;SV.setLook(SHOP.eq);myLookLoad();SV.frame(frame);menuScene();var L=SV.list();SS.files(L&&L.sfx||{});SND.play("sdcalm");

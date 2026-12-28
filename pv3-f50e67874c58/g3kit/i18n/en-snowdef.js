@@ -1706,5 +1706,18 @@ G3I18N.add({
  " · 시간 멈춤":" · Time paused",
  "{0} · 시간 멈춤":"{0} · Time paused",
  "{0}천":"{0}k",
- "되돌리기<small>조합 되돌리기</small>":"Undo<small>Undo combine</small>"
+ "되돌리기<small>조합 되돌리기</small>":"Undo<small>Undo combine</small>",
+ "어느 판을 이어 할까요?":"Which run do you want to continue?",
+ "이 기기와 다른 기기에 서로 다른 판이 있어요. 고른 판만 남고, 고르지 않은 판은 사라져요.":"This device and another device have different runs. Only the one you pick is kept; the other is deleted.",
+ "{0}웨이브 배치":"Wave {0}, placement",
+ "{0}웨이브 공격 준비":"Wave {0}, attack plan",
+ "이 기기의 판":"Run on this device",
+ "다른 기기의 판":"Run on the other device",
+ "나중에 고르기":"Decide later",
+ "컴퓨터 {0}":"Computer {0}",
+ "태블릿 {0}":"Tablet {0}",
+ "휴대폰 {0}":"Phone {0}",
+ "다른 기기에서 이어 한 판을 가져왔어요.":"Loaded the run you continued on another device.",
+ "다른 기기에서도 이 판을 이어 했어요. 어느 쪽을 이어 할지 골라 주세요.":"This run was also continued on another device. Pick which one to keep.",
+ "판은 저절로 저장돼서 언제든 나갔다가 이어 할 수 있어요. 로그인하면 다른 기기에서도 이어 할 수 있어요.":"Your run saves by itself, so you can leave and continue any time. Log in to continue on other devices too."
 });
