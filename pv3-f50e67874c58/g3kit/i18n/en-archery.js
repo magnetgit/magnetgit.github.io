@@ -87,5 +87,18 @@ G3I18N.add({
 "화살":"Arrow",
 "기본 과녁":"Default target",
 "숲속":"Forest",
-"불꽃":"Flame"
+"불꽃":"Flame",
+"그래픽":"Graphics",
+"화면이 끊기면 낮추고, 더 섬세하게 보고 싶으면 높여요. 고른 값은 이 기기에만 남아요.":"Lower it if the screen stutters, raise it for finer detail. Saved on this device only.",
+"자동":"Auto",
+"기기를 보고 알맞게 골라요":"Picks what suits your device",
+"상":"High",
+"가장 섬세한 모습. 컴퓨터에 알맞아요":"Finest look. Good for computers",
+"중":"Medium",
+"휴대폰과 태블릿에 알맞아요":"Good for phones and tablets",
+"하":"Low",
+"가장 가벼운 모습. 느린 기기에 알맞아요":"Lightest look. Good for slow devices",
+"지금은 상":"Now: High",
+"지금은 중":"Now: Medium",
+"지금은 하":"Now: Low"
 });

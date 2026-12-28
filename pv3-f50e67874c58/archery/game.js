@@ -635,6 +635,15 @@ on("hChips","click",function(e){
   watchSeat=(s===watchSeat||(s===mine&&my&&my.st!=="done"))?-1:s;paintChips();
 });
 on("bLook","click",lookOpen);
+/* 그래픽 설정(상·중·하). 고른 값은 이 기기에만 남고, 바꾸면 화면을 다시 불러옴 */
+var GFX={auto:["자동","기기를 보고 알맞게 골라요"],hi:["상","가장 섬세한 모습. 컴퓨터에 알맞아요"],mid:["중","휴대폰과 태블릿에 알맞아요"],lo:["하","가장 가벼운 모습. 느린 기기에 알맞아요"]};
+function gfxOpen(){
+  $("mTitle").textContent="그래픽";
+  $("mBody").innerHTML='<p>'+"화면이 끊기면 낮추고, 더 섬세하게 보고 싶으면 높여요. 고른 값은 이 기기에만 남아요."+'</p><div class="gfL">'+Object.keys(GFX).map(function(k){return '<button class="gfB'+(k===AV.gfx?" on":"")+'" data-gfx="'+k+'"><b>'+GFX[k][0]+'</b><small>'+GFX[k][1]+'</small>'+(k==="auto"&&AV.gfx==="auto"?'<i>'+{hi:"지금은 상",mid:"지금은 중",lo:"지금은 하"}[AV.qual]+'</i>':"")+'</button>';}).join("")+'</div>';
+  $("mBtns").innerHTML='<button class="btn ghost" id="mClose">'+"닫기"+'</button>';$("modal").hidden=false;
+}
+on("bGfx","click",function(){SND.sfx("click");gfxOpen();});
+on("mBody","click",function(e){var b=e.target.closest&&e.target.closest("[data-gfx]");if(!b)return;var k=b.dataset.gfx;$("modal").hidden=true;if(k===AV.gfx)return;try{localStorage.setItem("ar-gfx",k);}catch(x){}location.reload();});
 on("lkBack","click",lookClose);
 on("lkAct","click",lookAct);
 $("lkTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b){SHOP.tab=b.dataset.t;SHOP.arm=null;lookPaint();lookNow();}});

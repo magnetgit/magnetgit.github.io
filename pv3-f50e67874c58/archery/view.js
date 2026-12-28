@@ -5,7 +5,12 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv5";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv6";
+/* 그래픽 설정: ar-gfx = auto(기본)·hi·mid·lo. 상은 섬세한 궁수 모형, 중·하는 가벼운 모형(_lo). 하는 화면도 덜 촘촘하게 그림.
+   자동은 그래픽 가속이 꺼졌으면 하, 손가락으로 쓰는 기기(휴대폰·태블릿)는 중, 그 밖은 상. 시험은 ?gfx=lo */
+var QSET=(function(){var q=/[?&]gfx=(\w+)/.exec(location.search);try{q=q?q[1]:localStorage.getItem("ar-gfx");}catch(e){q=null;}return q==="hi"||q==="mid"||q==="lo"?q:"auto";})(),
+  DEVM=(function(){try{return matchMedia("(pointer:coarse)").matches||Math.min(screen.width,screen.height)<700;}catch(e){return false;}})(),
+  QUAL=QSET!=="auto"?QSET:GP.soft?"lo":DEVM?"mid":"hi",QLO=QUAL==="hi"?"":"_lo",QPR=QUAL==="hi"?2:QUAL==="mid"?1.5:1,QAN=GP.soft||QUAL==="lo"?1:4;
 var LN=8,SP=2.5,TZ=-50,TY=1.3,RR=.61,EYE=1.62,CZ=-1.2;
 function LX(i){return (i-3.5)*SP;}
 var FACES={classic:{n:"기본 과녁",c:["#f4f1e8","#f4f1e8","#23262b","#23262b","#3f8fd8","#3f8fd8","#e0473c","#e0473c","#f6cf3f","#f6cf3f"],l:"#1a1c20"},
@@ -263,18 +268,18 @@ function loadArcherModel(){
   var base="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/";
   Promise.all([import(base+"loaders/GLTFLoader.js"),import(base+"utils/SkeletonUtils.js")]).then(function(m){
     SUm=m[1];archers.forEach(function(a){if(a.ch==null)a.ch=a.i%2;});
-    ["archer","archer_f"].forEach(function(f,k){new m[0].GLTFLoader().load(A+"archer/"+f+".glb"+ARV,function(g){ARG[k]=g;try{archers.forEach(function(a){if((a.ch|0)===k)upArcher(a,g,SUm);});dirty=true;}catch(e){if(window.console)console.warn("archer",e);}},undefined,function(){});});
+    ["archer","archer_f"].forEach(function(f,k){new m[0].GLTFLoader().load(A+"archer/"+f+QLO+".glb"+ARV,function(g){ARG[k]=g;try{archers.forEach(function(a){if((a.ch|0)===k)upArcher(a,g,SUm);});dirty=true;}catch(e){if(window.console)console.warn("archer",e);}},undefined,function(){});});
   },function(){});
 }
 function upArcher(a,g,SU){
   var col=a.tintC||(a.tintC=new T.Color().copy(a.shirt.color)),o=SU.clone(g.scene),U={value:col},prop=null,sock=null;
   o.traverse(function(n){
     if(n.name==="prop")prop=n;else if(n.name==="sock")sock=n;else if(n.name==="head")n.scale.setScalar(1.1);
-    if(n.isMesh){n.frustumCulled=false;var mt=n.material=n.material.clone();mt.roughness=.82;mt.metalness=0;if(mt.map)mt.map.anisotropy=GP.soft?1:4;
+    if(n.isMesh){n.frustumCulled=false;var mt=n.material=n.material.clone();mt.roughness=.82;mt.metalness=0;if(mt.map)mt.map.anisotropy=QAN;
       if(n.geometry.attributes._jm){mt.onBeforeCompile=function(sh){sh.uniforms.uTint=U;
         sh.vertexShader="attribute float _jm;varying float vJm;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvJm=_jm;");
-        sh.fragmentShader="uniform vec3 uTint;varying float vJm;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nfloat jk=clamp(diffuseColor.r-diffuseColor.b,0.,1.)*smoothstep(.55,.95,vJm)*smoothstep(.58,.46,diffuseColor.b/max(diffuseColor.r,.001));diffuseColor.rgb=max(diffuseColor.rgb-jk*vec3(1.105,.347,.105),0.)+uTint*min(.85,jk);diffuseColor.rgb*=1.12;").replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.3;");};
-        mt.customProgramCacheKey=function(){return "arjm4";};}}
+        sh.fragmentShader="uniform vec3 uTint;varying float vJm;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nfloat jk=clamp(diffuseColor.r-diffuseColor.b,0.,1.)*smoothstep(.55,.95,vJm)*smoothstep(.58,.46,diffuseColor.b/max(diffuseColor.r,.001));diffuseColor.rgb=max(diffuseColor.rgb-jk*vec3(1.105,.347,.105),0.)+uTint*min(.85,jk);diffuseColor.rgb*=1.12;").replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.3;").replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\n#ifdef USE_COLOR_ALPHA\nif(vColor.a<.99)roughnessFactor=vColor.a;\n#endif");};
+        mt.customProgramCacheKey=function(){return "arjm6";};}}
   });
   if(!prop||!sock)return;
   var mix=new T.AnimationMixer(o),act={};g.animations.forEach(function(c){var x=mix.clipAction(c);if(!ARCLIP[c.name]){x.setLoop(T.LoopOnce,1);x.clampWhenFinished=true;}act[c.name]=x;});
@@ -445,7 +450,7 @@ function frame(now){
 }
 function layout(){
   W=Math.max(2,window.innerWidth);H=Math.max(2,window.innerHeight);
-  ren.setPixelRatio(GP.ratio(W,H));ren.setSize(W,H,false);cam.aspect=W/H;dirty=true;
+  ren.setPixelRatio(GP.ratio(W,H,QPR));ren.setSize(W,H,false);cam.aspect=W/H;dirty=true;
 }
 function lookApply(){
   var k=S.look;lanes.forEach(function(L){L.face.material.map=faceOf(k.face);});
@@ -455,7 +460,7 @@ function lookApply(){
   dirty=true;
 }
 
-var AV=window.AV={frames:0,FACES:FACES,BOWS:BOWS,ARROWS:ARROWS,SEATC:SEATC,LANE_ORDER:[3,4,2,5,1,6,0,7],
+var AV=window.AV={frames:0,gfx:QSET,qual:QUAL,FACES:FACES,BOWS:BOWS,ARROWS:ARROWS,SEATC:SEATC,LANE_ORDER:[3,4,2,5,1,6,0,7],
   ready:function(){return ok;},
   whenAssets:function(f){if(assetsDone)f();else assetCb.push(f);},
   init:function(c){
