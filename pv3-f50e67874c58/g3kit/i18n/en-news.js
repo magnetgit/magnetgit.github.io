@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"눈고개 수비대: 로그인하고 하던 판을 다른 기기에서도 이어 할 수 있어요. 전부터 하던 판은 그 기기에서 게임을 한 번 열면 계정에 저장돼요.":"Snowpass Guard: when you are logged in, you can continue your run on another device. Runs you already had are saved to your account once you open the game on that device.",
 "털뭉치 보더즈: 휴대폰에서 산을 고를 때 난이도 단추가 카드 밖으로 나가던 것을 고쳤어요.":"Fluffball Boarders: fixed difficulty buttons sticking out of the mountain cards on phones.",
 "견습 냥법사: 호박 탑 같은 높은 건물이 화면을 가리지 않아요. 앞을 막으면 밑동만 옅게 보여요.":"Apprentice Cat Mage: tall buildings such as the pumpkin tower no longer cover the screen. When one is in the way, only its base stays faintly visible.",
 "골프: 깊은 풀숲에서도 공이 보여요. 태블릿에서 더 부드럽게 움직여요.":"Golf: you can see the ball even in deep rough. It also runs more smoothly on tablets.",
