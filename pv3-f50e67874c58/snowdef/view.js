@@ -479,11 +479,14 @@ function hgt(x,z,path){                            /* 노는 곳은 평평하고
   if(HEL)return hellY(x,z);
   var e=outBy(x,z),k=Math.min(1,e/14);return k*k*(7+Math.sin(x*.31+z*.17)*2.2+Math.cos(z*.27-x*.12)*2)*(z>20?.35:1);
 }
-var CRK=[];function groundMesh(K){
-  var N=Math.round((SOFT?40:72)*(HEL&&!SOFT?1.35:1)*GS/100),g=new T.PlaneGeometry(GS,GS,N,N);g.rotateX(-Math.PI/2);g.translate(0,0,GZ);var p=g.attributes.position;
-  for(var i=0;i<p.count;i++)p.setY(i,hgt(p.getX(i),p.getZ(i)));g.computeVertexNormals();
-  var t=new T.CanvasTexture(K.c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=SOFT?1:8;t.flipY=true;
-  var m=new T.Mesh(g,new T.MeshLambertMaterial({map:t}));if(K.cr){m.material.emissive.set("#ffffff");m.material.emissiveMap=K.cr;m.material.emissiveIntensity=.6;CRK.push(m);}m.receiveShadow=true;return m;
+/* 중과 하에서는 틈의 불빛을 땅 그림에 바로 칠해 그림을 한 장만 읽음(숨 쉬듯 밝아지는 것은 상에서만). 지옥 땅의 모양은 구간이 바뀌어도 같아 다시 씀 */
+var CRK=[],HGEO=null,FENG=null;function groundTex(K){if(K.cr&&(MOB||SOFT)){var g=K.g;g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.66;g.drawImage(K.cr.image,0,0,K.n,K.n);g.restore();K.cr.dispose();K.cr=null;}
+  var t=K.t=new T.CanvasTexture(K.c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=SOFT?1:HEL&&MOB?4:8;t.flipY=true;}
+function groundMesh(K){
+  var N=Math.round((SOFT?40:72)*(HEL&&!SOFT?1.35:1)*GS/100),old=HEL&&!HLO&&HGEO&&HGEO.ls===LS,g=old?HGEO.g:new T.PlaneGeometry(GS,GS,N,N);if(!old){g.rotateX(-Math.PI/2);g.translate(0,0,GZ);var p=g.attributes.position;
+  for(var i=0;i<p.count;i++)p.setY(i,hgt(p.getX(i),p.getZ(i)));g.computeVertexNormals();if(HEL&&!HLO){if(HGEO)HGEO.g.dispose();HGEO={ls:LS,g:g};}}
+  if(!K.t)groundTex(K);
+  var m=new T.Mesh(g,new T.MeshLambertMaterial({map:K.t}));if(K.cr){m.material.emissive.set("#ffffff");m.material.emissiveMap=K.cr;m.material.emissiveIntensity=.6;CRK.push(m);}m.receiveShadow=true;return m;
 }
 /* 격자 칸에 서 있는 나무와 바위: 그 칸에 타워를 놓으면 눈가루를 날리며 치워지고, 비면 다시 보임. DECO[칸] = [[그림, 번호, 행렬]…] */
 var DECO={},decoOn={},M0=null;
@@ -510,7 +513,9 @@ function pines(grp,L){
   var h=m.h/m.s,a=new T.CylinderGeometry(h*.035,h*.045,h*.2,4),c=function(r,k){return new T.ConeGeometry(h*r,h*k,6,1,true);},g=merged([[a,"#4a3a44",at(0,h*.1,0)],[c(.27,.42),"#1f4a56",at(0,h*.36,0)],[c(.21,.36),"#2b5c66",at(0,h*.58,0,0,.5)],[c(.14,.3),"#dfe9ff",at(0,h*.84,0)]]),im=new T.InstancedMesh(g,VC(),L.length),M=new T.Matrix4();
   L.forEach(function(p,i){im.setMatrixAt(i,M.copy(at(p[0],hgt(p[0],p[1])-.05,p[1],0,p[3]||0,0,(p[2]||1)*m.s)));if(p[5]!=null)(DECO[p[5]]=DECO[p[5]]||[]).push([im,i,M.clone()]);});im.frustumCulled=false;grp.add(im);}
 var vcMat=null;function VC(){return vcMat||(vcMat=lam(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0,flatShading:true})));}
-function nearRoad(x,z,m){for(var r=0;r<SD.NR;r++){if(SD.RL[r]>LS)continue;var P=SD.RT[r].p;for(var i=0;i<P.length;i+=3)if(Math.hypot(P[i][0]-x,P[i][1]-z)<m)return true;}return false;}
+/* 길의 점을 5m 칸에 나눠 담아 가까운 칸만 봄(m 은 5 까지) */
+var NRB=null;function nearRoad(x,z,m){var r,i,j,a,L;if(!NRB||NRB.ls!==LS){NRB={ls:LS};for(r=0;r<SD.NR;r++){if(SD.RL[r]>LS)continue;var P=SD.RT[r].p;for(i=0;i<P.length;i+=3){a=Math.floor(P[i][0]/5)*1000+Math.floor(P[i][1]/5);(NRB[a]=NRB[a]||[]).push(P[i]);}}}
+  for(i=-1;i<2;i++)for(j=-1;j<2;j++){L=NRB[(Math.floor(x/5)+i)*1000+Math.floor(z/5)+j];if(L)for(r=0;r<L.length;r++)if(Math.hypot(L[r][0]-x,L[r][1]-z)<m)return true;}return false;}
 
 /* 장치 임시 모델: 통나무 벽, 화염 방사기 */
 function devModels(){
@@ -559,16 +564,26 @@ function grid(K){var g=K.g,n=K.n,s=n/GS,h=SD.CELL/2-.1;
   var x=px(0)*n,y=pz(-14)*n,a=g.createRadialGradient(x,y,s*.4,x,y,s*2.9);a.addColorStop(0,K.hell?"rgba(150,118,122,.5)":"rgba(150,166,214,.6)");a.addColorStop(.8,K.hell?"rgba(130,98,104,.36)":"rgba(138,156,210,.42)");a.addColorStop(1,K.hell?"rgba(130,98,104,0)":"rgba(138,156,210,0)");g.fillStyle=a;g.beginPath();g.arc(x,y,s*2.9,0,7);g.fill();}
 var padG,gateA,gateT=0,baseA,glows=[];
 /* 땅을 다시 지을 때: 앞서 지은 것 치우기. 모델에서 온 도형과 재질(MD)은 함께 쓰므로 남기고, 여기서 만든 그림만 지움 */
-function wipeDef(){var D=DEF;DECO={};decoOn={};padK=cellK="";shutG=[];glows=[];LGL=[];D.children.slice().forEach(function(o){D.remove(o);o.traverse(function(q){if(q.isInstancedMesh)q.dispose();else if(q.name==="sea")q.geometry.dispose();else if(q.isMesh&&q.material&&q.material.map&&q.material.map.isCanvasTexture&&o===q){if(q.material.emissiveMap)q.material.emissiveMap.dispose();q.material.map.dispose();q.geometry.dispose();}});});CRK=[];}
+function wipeDef(){var D=DEF;DECO={};decoOn={};padK=cellK="";shutG=[];glows=[];LGL=[];D.children.slice().forEach(function(o){D.remove(o);o.traverse(function(q){if(q.isInstancedMesh)q.dispose();else if(q.name==="sea")q.geometry.dispose();else if(q.isMesh&&q.material&&q.material.map&&q.material.map.isCanvasTexture&&o===q){if(q.material.emissiveMap)q.material.emissiveMap.dispose();q.material.map.dispose();if(!HGEO||q.geometry!==HGEO.g)q.geometry.dispose();}});});CRK=[];}
 function helOn(){return !!(HV&&S&&SD.hellOf(S)&&(S.hl||S.w>SD.FIN+1));}
 var HST=0;function hst(){return helOn()?HV.stageOf(S.w):0;}
 function landTo(l){var h=helOn();if(l===LS&&h===HEL&&(!h||HST===hst())&&gateA||TR)return false;LS=l;HEL=h;if(gateA)wipeDef();buildDef();return true;}
+/* 땅 그림은 다섯 걸음으로 나눠 그림. 지옥에서 다음 웨이브에 구간이 바뀌면 준비하는 동안 한 걸음씩 미리 그려 두어(prepUpd) 바뀌는 순간 멈칫하지 않음 */
+function openWays(){return LS?SD.ways(SD.LANDS[LS].w):SD.ways(20);}
+var PREP=null,KSTEP=[
+  function(K,OP){Object.assign(K,snowCanvas(77));grid(K);},
+  function(K,OP){roads(K,OP.map(function(r){return [SD.RT[r].p,3];}).concat([[[[0,8],[0,13.4]],3.6,1]]));OP.forEach(function(r){steps(K,SD.RT[r].p);});if(HEL)K.snow(px,pz,1);},
+  function(K,OP){if(HEL)K.cr=HV.ember(K,{X:px,Z:pz,gz:GZ,cell:SD.CELL,home:1,spots:SD.SPOT.filter(function(p){return !p.road&&p.ld<=LS;}),roads:OP.map(function(r){return [SD.RT[r].p,3];})});},
+  function(K){warm(K);groundTex(K);},
+  function(K){if(HEL){HV.warmUp();ren.initTexture(K.t);if(K.cr)ren.initTexture(K.cr);}}];
+function prepUpd(dt){if(!HEL||TR||S.ph!=="place")return;var n=HV.stageOf(S.w+1);if(n===HST||SD.landNo(S.w+1)!==LS)return;if(!PREP||PREP.st!==n||PREP.ls!==LS)PREP={st:n,ls:LS,K:{step:0},t:1.2};
+  var K=PREP.K;if(K.step>=KSTEP.length||(PREP.t-=dt)>0)return;PREP.t=.4;GS=LS?126:100;GZ=LS?-13:0;try{HV.as(n,function(){KSTEP[K.step](K,openWays());});}finally{GS=100;GZ=0;}K.step++;}
 function buildDef(){
   GS=LS?126:100;GZ=LS?-13:0;
   HLO=null;HRS=[];if(HEL){HV.stage(S.w);HST=hst();SD.RT.forEach(function(q,r){if(r<SD.NR&&SD.RL[r]<=LS)q.p.forEach(function(p,i){if(i%2===0)HRS.push([p[0],p[1],2.6]);});});HRS=HRS.filter(function(p){return outBy(p[0],p[1])>-3;});}
-  var K=snowCanvas(77),r,OP=SD.ways(SD.LANDS[LS].w);if(!LS)OP=SD.ways(20);grid(K);roads(K,OP.map(function(r){return [SD.RT[r].p,3];}).concat([[[[0,8],[0,13.4]],3.6,1]]));OP.forEach(function(r){steps(K,SD.RT[r].p);});
-  if(HEL){K.snow(px,pz,1);K.cr=HV.ember(K,{X:px,Z:pz,gz:GZ,cell:SD.CELL,home:1,spots:SD.SPOT.filter(function(p){return !p.road&&p.ld<=LS;}),roads:OP.map(function(r){return [SD.RT[r].p,3];})});HV.sea(DEF,-13);}
-  warm(K);DEF.add(groundMesh(K));GS=100;GZ=0;   /* 상대 진영 땅은 늘 100m */
+  var r,OP=openWays(),K=HEL&&PREP&&PREP.st===HST&&PREP.ls===LS?PREP.K:{};for(r=K.step||0;r<KSTEP.length;r++)KSTEP[r](K,OP);PREP=null;
+  if(HEL)HV.sea(DEF,-13);
+  DEF.add(groundMesh(K));GS=100;GZ=0;   /* 상대 진영 땅은 늘 100m */
   /* 나무: 길과 자리를 피해서 */
   var R=mulb(4242),L=[],i,x,z,t=0,w=new T.Color();
   var tz=LS>2?-73:-47;while(L.length<(SOFT?110:230)*(LS>2?1.3:LS?1.15:1)&&t++<5000){x=(R()-.5)*(LS?112:92);z=tz+R()*(31-tz);var inn=outBy(x,z)<=0;
@@ -585,7 +600,7 @@ function buildDef(){
   var lq=SOFT?5:7,log=new T.CylinderGeometry(.17,.2,1,lq,1,SOFT),tip=new T.ConeGeometry(.2,.35,lq,1,SOFT),cap=new T.SphereGeometry(.2,lq,SOFT?3:5);
   for(x=-21;x<=21;x+=.46){if(Math.abs(x)<2.15)continue;var hh=1.55+R()*.28,zz=9+Math.sin(x*.35)*.18;rk.push([log,R()<.5?"#8a5a3c":"#9b6846",at(x,hh/2,zz,0,0,0,[1,hh,1])],[tip,"#a9764f",at(x,hh+.16,zz)],[cap,HEL?"#c3b9c8":"#f7faff",at(x,hh+.2,zz,0,0,0,[.85,.42,.85])]);}
   [[-1,1.05],[1,1.05]].forEach(function(q){for(var a=0;a<2;a++)rk.push([new T.CylinderGeometry(.09,.09,19,6),"#75492f",at(q[0]*11.6,.65+a*.6,9.2+Math.sin(11.6*.35)*.1,0,0,Math.PI/2)]);});
-  var st=new T.Mesh(merged(rk),VC());st.castShadow=!SOFT;st.receiveShadow=true;DEF.add(st);
+  var fk=LS+(HEL?"h":"")+(rkM?"":"r");if(!FENG||FENG.k!==fk){if(FENG)FENG.g.dispose();FENG={k:fk,g:merged(rk)};}var st=new T.Mesh(FENG.g,VC());st.castShadow=!SOFT;st.receiveShadow=true;DEF.add(st);
   /* 타워 자리 받침 */
   padG=padMesh();DEF.add(padG);cellM=cellMesh();DEF.add(cellM);
   gateA=still("ob_gate",0,9);DEF.add(gateA.o);baseA=still("ob_base",0,15.5);DEF.add(baseA.o);
@@ -600,7 +615,7 @@ function buildDef(){
 /* 용암 위의 큰 물건과 옅은 불빛, 길가 화로. 길을 가리지 않게 앞쪽(z 가 큰 곳)에는 세우지 않음 */
 function hellBig(grp,R,z0,z1,X,gate){var L=[],B=[],i,x,z,t=0;while(L.length<(SOFT?14:30)&&t++<900){x=(R()-.5)*2*X;z=z0+R()*(z1-z0);if(hellY(x,z)>-2.2||z>2&&Math.abs(x)<30||gate.some(function(q){return Math.hypot(q[0]-x,q[1]-z)<8;})||L.some(function(q){return Math.hypot(q[0]-x,q[1]-z)<6;}))continue;L.push([x,z]);}
   for(i=0;i<HRS.length;i+=23){var q=HRS[i];B.push([q[0]+(i%2?2.5:-2.5),q[1]+1.2,.9,0]);}B=B.filter(function(p){return !HRS.some(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])<Math.min(q[2],3.4)-.3;});});if(!HLO) B=B.filter(function(p){return outBy(p[0],p[1])>0;});
-  HV.big(grp,L,B,gate);if(HV.stageOf(S.w)>2)gate.forEach(function(q){glow(q[0],3,q[1],8*q[2]*1.5,"#c8241c",grp,.32);});L.forEach(function(p,i){if(i%(MOB?3:2)===0)glow(p[0]+2,-.6,p[1]+2,15,"#ff4a1c",grp,.17);});}
+  HV.big(grp,L,B,gate);if(HV.stageOf(S.w)>2)gate.forEach(function(q){glow(q[0],3,q[1],8*q[2]*1.5,"#c8241c",grp,.32);});if(!MOB&&!SOFT)L.forEach(function(p,i){if(i%2===0)glow(p[0]+2,-.6,p[1]+2,15,"#ff4a1c",grp,.17);});}
 /* 새 땅을 덮고 있던 눈안개: 땅이 열리면 가장자리부터 천천히 걷힘 */
 var MIST=[];
 function mist(l){var q=SD.LANDS[l].rect,i,j,nx=Math.round((q[1]-q[0])/6),nz=Math.round((q[3]-q[2])/6);for(i=0;i<=nx;i++)for(j=0;j<=nz;j++){var x=q[0]+(q[1]-q[0])*i/nx,z=q[2]+(q[3]-q[2])*j/nz,m=new T.Sprite(new T.SpriteMaterial({map:softTex(),color:"#dfe7ff",transparent:true,opacity:.62,depthWrite:false,depthTest:false,fog:false}));
@@ -1103,7 +1118,7 @@ function sync(dt){
   if(DEF.visible===off){DEF.visible=!off;OFF.visible=off;clearAll();}
   if(TIME-(V.skT||0)>4||TIME<(V.skT||0)){V.skT=TIME;skelSweep();}
   if(LASTPH!==S.ph){if(S.ph==="place"){for(k in MA)drop(MA,k);corpse.forEach(function(c){DYN.remove(c.a.o);});corpse=[];unwreck();GF=[];gateReset();}LASTPH=S.ph;}
-  if(!off&&landTo(SD.landNo(S.w)))gateReset();mistUpd(dt);
+  if(!off&&landTo(SD.landNo(S.w)))gateReset();mistUpd(dt);if(!off)prepUpd(dt);
   if(off)buildOff(S);else for(i=1;i<3;i++)if(shutG[i])shutG[i].visible=SD.rnOf(S.w)<=i;
   /* 몹. 목록의 speed.move 는 모델 크기에서의 걷는 속도라 크게 그린 만큼(a.sc) 나눠야 딛는 발이 미끄러지지 않음(토끼는 뛰어다녀 그대로) */
   seen={};var cnt={};S.M.forEach(function(q){cnt[q.k]=(cnt[q.k]||0)+1;});
@@ -2038,8 +2053,8 @@ function lanesUpd(L,def){
 var mark={spots:null,sel:null,range:null,paths:null,nodes:null,aim:null},markG=[];
 /* 용암이 넘칠 네 칸: 준비할 때부터 테두리로 보여 줌. 부풀고 덮고 굳는 모습은 hell.js */
 function lavaMark(){var L=null,a=1;if(helOn()&&!TR){if(S.ph==="place"){L=SD.lavaOf(S.seed,S.w);}else if(S.ph==="def"&&S.lv&&S.lv.st<3){L=S.lv;a=S.lv.st?1:.7;}}
-  if(HV)HV.lava(helOn()&&S.ph==="def"?S.lv:null,LDT,TIME,S&&S.w>=SD.HLP.lava.w0);if(!L)return;var h=SD.CELL,x=L.x,z=L.z,c="#ff8a4a",n=5,i,u=h*2/n;   /* 끊긴 선 네 변 */
-  for(i=0;i<n;i++){var p=-h+i*u+u*.18,q=p+u*.64;rib(x+p,.16,z-h,x+q,.16,z-h,.17,c,.85*a,0,1);rib(x+p,.16,z+h,x+q,.16,z+h,.17,c,.85*a,0,1);rib(x-h,.16,z+p,x-h,.16,z+q,.17,c,.85*a,0,1);rib(x+h,.16,z+p,x+h,.16,z+q,.17,c,.85*a,0,1);}}
+  if(HV)HV.lava(helOn()&&S.ph==="def"?S.lv:null,LDT,TIME,S&&S.w>=SD.HLP.lava.w0);if(!L)return;var h=SD.CELL,x=L.x,z=L.z,n=5,i,j,u=h*2/n;   /* 끊긴 선 네 변. 붉은 땅에서도 보이게 상아색에 검은 테 */
+  [["#14070a",.36,.75,.07,.13],["#fff0d2",.19,.95,0,.17]].forEach(function(k){for(i=0;i<n;i++){var p=-h+i*u+u*.18-k[3],q=p+u*.64+k[3]*2;for(j=-1;j<2;j+=2){rib(x+p,k[4],z+h*j,x+q,k[4],z+h*j,k[1],k[0],k[2]*a,0,1);rib(x+h*j,k[4],z+p,x+h*j,k[4],z+q,k[1],k[0],k[2]*a,0,1);}}});}
 var LDT=.016,FALL=null,TR=null;
 /* ───── 눈이 녹고 지옥 땅이 드러나는 장면 ───── 마왕이 쓰러진 자리에서 원이 퍼져 나감. 끝나면 cb */
 function hellIn(cb,T_){

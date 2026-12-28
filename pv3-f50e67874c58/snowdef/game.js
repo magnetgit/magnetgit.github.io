@@ -420,6 +420,9 @@ function labelsPos(){pinPos();if(!spL.length)return;var W=innerWidth,top=mob()?1
   if(hc.width)L.forEach(function(a){if(Math.abs(a.x-(hc.left+hc.right)/2)<(a.w+hc.width)/2+4)a.y=Math.max(a.y,hc.bottom+a.q.el.firstChild.offsetHeight/2+5);});   /* 위쪽 입구의 표가 "배치" 창 밑에 들어가지 않게 */
   var cb=$("g3cBtn"),cr=cb&&cb.getBoundingClientRect();   /* 채팅 단추 밑에 들어가지 않게 */
   if(cr&&cr.width)L.forEach(function(a){var hh=a.q.el.firstChild.offsetHeight/2;if(a.x-a.w/2<cr.right+4&&a.x+a.w/2>cr.left-4&&a.y-hh<cr.bottom+4&&a.y+hh>cr.top-4)a.y=cr.bottom+hh+5;});
+  /* 용암이 올라올 네 칸의 점선을 덮지 않게 위나 아래로 비킴 */
+  var lo=SD.hellOf(S)&&SD.lavaOf(S.seed,S.w);if(lo){var X=[],Y=[],c=SD.CELL+.3;[-c,c].forEach(function(a){[-c,c].forEach(function(b){var s=SV.proj(lo.x+a,.2,lo.z+b);X.push(s.x);Y.push(s.y);});});var lx=Math.min.apply(0,X),rx=Math.max.apply(0,X),ty=Math.min.apply(0,Y),by=Math.max.apply(0,Y);
+    L.forEach(function(a){var hh=a.q.el.firstChild.offsetHeight/2;if(a.x-a.w/2<rx&&a.x+a.w/2>lx&&a.y-hh<by&&a.y+hh>ty)a.y=ty-hh-4>=Math.max(top,hc.width?hc.bottom+hh+5:0)&&a.y<(ty+by)/2?ty-hh-4:by+hh+4;});}
   L.sort(function(a,b){return a.x-b.x;});
   for(var i=1;i<L.length;i++)for(var j=0;j<i;j++)if(Math.abs(L[i].x-L[j].x)<(L[i].w+L[j].w)/2+4&&Math.abs(L[i].y-L[j].y)<52)L[i].y=L[j].y+54;
   L.forEach(function(a){a.q.el.style.transform="translate("+Math.round(a.x)+"px,"+Math.round(a.y)+"px)";});}
