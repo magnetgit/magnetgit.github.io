@@ -266,7 +266,10 @@ function joySkip(e){if(SV.hellOn()){if(e.target.closest&&e.target.closest("#hud,
 window.addEventListener("pointerdown",function(e){eat=0;joySkip(e);},true);window.addEventListener("keydown",function(e){if(!/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)&&!(e.target.closest&&e.target.closest("input,textarea")))joySkip(e);},true);
 window.addEventListener("click",function(e){if(eat){eat=0;e.preventDefault();e.stopPropagation();}},true);   /* 넘기려고 누른 손가락이 막 올라온 단추를 누르지 않게 */
 var GADN={shimp:"pr_shield",share:"pr_board",lgnome:"pr_lamp_back"};
-function preload(){var W=SD.waveOf(S.seed,S.w),L=SD.TL.map(function(k){return twN(k);});SD.DL.forEach(function(k){if(SD.isOpen(S,k)){L.push("tw_"+k);L.push("tw_"+k+"_up");}});S.T.forEach(function(t){if(SD.TK[t.k].g)L.push("tw_"+t.k);});SD.TRX.forEach(function(x){if(SD.plan(S,x.r).n<2)L.push("tw_"+x.r);});if(S.T.some(function(t){return t.k==="maker";})||SD.plan(S,"maker").n<2){L.push("tw_maker_man_a");L.push("tw_maker_man_b");}W.sum.forEach(function(x){L.push(SV.mbn(x.k));if(GADN[x.k])L.push(GADN[x.k]);if(x.k==="moth")L.push("pr_cradle");});L.push("tw_roll_ball");if(CINH[S.w]&&!S.ch&&cinOn())L.push("mb_bking");if(W.boss&&!hell()){L.push("mb_imp");if(W.boss.k==="bowl")L.push("pr_bell");if(W.boss.k==="bgol")L.push("pr_tower");if(W.boss.k==="bking")L.push("pr_snowball");}if(S.ph==="plan"||SD.nextOff(S.w)-S.w<2)SD.campOf(S.seed,SD.nextOff(S.w)).B.forEach(function(b){L.push(SV.ebn(b.k,SD.nextOff(S.w)));});if(S.w>=SD.LOONW)L.push("vh_balloon","tw_beav");SV.preload(L.filter(function(x,i){return L.indexOf(x)===i;}));}
+/* 조합 책의 그림을 판이 시작된 뒤 조용히 몇 장씩 받아 둠: 책을 처음 열 때 빈 칸이 보이지 않게(모두 합쳐 1MB 안팎) */
+var PIC=null;
+function picPre(){if(PIC||navigator.connection&&navigator.connection.saveData)return;PIC=[];setTimeout(function(){var L=SU.pics(),n=0;function nx(){if(n>=L.length)return;var i=new Image();i.fetchPriority="low";i.onload=i.onerror=function(){setTimeout(nx,30);};i.src=L[n++];PIC.push(i);}nx();nx();nx();},2500);}
+function preload(){picPre();var W=SD.waveOf(S.seed,S.w),L=SD.TL.map(function(k){return twN(k);});SD.DL.forEach(function(k){if(SD.isOpen(S,k)){L.push("tw_"+k);L.push("tw_"+k+"_up");}});S.T.forEach(function(t){if(SD.TK[t.k].g)L.push("tw_"+t.k);});SD.TRX.forEach(function(x){if(SD.plan(S,x.r).n<2)L.push("tw_"+x.r);});if(S.T.some(function(t){return t.k==="maker";})||SD.plan(S,"maker").n<2){L.push("tw_maker_man_a");L.push("tw_maker_man_b");}W.sum.forEach(function(x){L.push(SV.mbn(x.k));if(GADN[x.k])L.push(GADN[x.k]);if(x.k==="moth")L.push("pr_cradle");});L.push("tw_roll_ball");if(CINH[S.w]&&!S.ch&&cinOn())L.push("mb_bking");if(W.boss&&!hell()){L.push("mb_imp");if(W.boss.k==="bowl")L.push("pr_bell");if(W.boss.k==="bgol")L.push("pr_tower");if(W.boss.k==="bking")L.push("pr_snowball");}if(S.ph==="plan"||SD.nextOff(S.w)-S.w<2)SD.campOf(S.seed,SD.nextOff(S.w)).B.forEach(function(b){L.push(SV.ebn(b.k,SD.nextOff(S.w)));});if(S.w>=SD.LOONW)L.push("vh_balloon","tw_beav");SV.preload(L.filter(function(x,i){return L.indexOf(x)===i;}));}
 /* 새 땅이 열림: 눈안개가 걷히는 새 땅을 잠깐 보여 주고 돌아옴. 화면을 만지면 그 자리에 그대로 둠 */
 var LNM=["","동쪽 숲","서쪽 골짜기","북쪽 고개"];
 function landNew(){var l=SD.landNo(S.w);return l>0&&SD.LANDS[l].w===S.w?l:0;}
@@ -542,7 +545,11 @@ function doUndo(){if(!host||!S)return;if(S.ph==="def"){if(A({t:"unmake"})){SS.pl
 on("goal","click",function(e){if(e.target.closest("[data-tgt]")&&S&&S.tgt)mkOpen(S.tgt);});
 on("undo","click",function(e){if(e.target.closest("[data-a]"))doUndo();});
 var BKS=[".fR",".two.bk",".rxs",".fB"],BK0=[0,0,0,0];
-function bkY(y){return BKS.map(function(q,i){var e=$("forge").querySelector(q);if(e&&y)e.scrollTop=y[i];return e?e.scrollTop:0;});}
+/* 보이지 않는 줄은 높이를 어림하므로(content-visibility) 맨 위에 보이던 줄 r 과 그 자리 o 도 함께 외워 맞춤 */
+function bkY(y){var F=$("forge"),R=BKS.map(function(q,i){var e=F.querySelector(q);if(e&&y)e.scrollTop=y[i];return e?e.scrollTop:0;}),L=F.querySelectorAll(".rx"),b=F.querySelector(".fR"),i,t,e;
+  if(!b||!L.length)return R;e=BKS.map(function(q){return F.querySelector(q);}).filter(function(q){return q&&q.scrollHeight>q.clientHeight+2&&/auto|scroll/.test(getComputedStyle(q).overflowY)&&q.contains(L[0]);}).pop()||b;t=e.getBoundingClientRect().top;
+  if(y){if(y.r!=null&&L[y.r]){for(i=Math.max(0,y.r-8);i<Math.min(L.length,y.r+14);i++)L[i].style.contentVisibility="visible";e.scrollTop+=L[y.r].getBoundingClientRect().top-t-y.o;}return R;}
+  for(i=0;i<L.length;i++){var c=L[i].getBoundingClientRect();if(c.bottom>t){if(e.scrollTop>0){R.r=i;R.o=c.top-t;}break;}}return R;}
 function keepScroll(){var l=$("forge").querySelector(".fL"),x=l?l.scrollLeft:0,y=l?l.scrollTop:0;var r=$("forge").querySelector(".rxs"),z=r?r.scrollTop:0;$("forge").innerHTML=SU.forge(S,ui.forge,ui.bk);r=$("forge").querySelector(".rxs");if(r)r.scrollTop=z;l=$("forge").querySelector(".fL");l.scrollLeft=x;l.scrollTop=y;}
 /* 타워 소개: 처음 열릴 때 저절로(이 기기에서 한 번), 그 뒤로는 목록에서 눌러 언제든. 전투 중에는 뜨지 않음 */
 var tiL=[],tiN=0,tiNew=0,DEBUG_NOTINT=/[?&]notint/.test(location.search);
@@ -628,7 +635,7 @@ function seeT(el){var t=twOf(ui.cr?ui.cr.t:selId());if(!t||!mob()||el.hidden)ret
 /* ───── 한 번에 조합하기: ui.mk (ui.js 의 mk 를 볼 것) ───── */
 function crOn(){return ui.cr||ui.mk;}
 function mkOpen(r,me,from,pk){if(!host||S.ph!=="place"&&S.ph!=="def")return;var x=SU.plOf(S,r,pk,me);if(!x)return;ui.card=ui.ma=ui.hov=ui.cr=null;ui.sk=-1;SV.mark.aim=null;ui.mm=0;ui.mk={r:r,me:me||null,pk:pk||{},s:null,put:0,from:from||""};SND.sfx("click");SV.preload([twN(x.k,x.u?"up":x.v)]);dirty=true;hudT=0;defOff();kxUp();}
-function mkClose(all){var c=ui.mk;ui.mk=null;ui.hov=null;if(all)ui.tw=ui.mv=null;defOff();dirty=true;kxUp();if(!all&&c&&c.from==="book")forgeOpen("rcp",1);}
+function mkClose(all){var c=ui.mk;ui.mk=null;ui.hov=null;if(all)ui.tw=ui.mv=null;defOff();dirty=true;kxUp();if(!all&&c&&c.from==="book"){forgeOpen("rcp",1);if(ui.bk&&ui.bk.y)bkY(ui.bk.y);}}
 function mkX(){var c=ui.mk;return c&&SU.plOf(S,c.r,c.pk,c.me);}
 /* 칸 j 에 넣을 것을 정함. "$" 사기 */
 function mkSet(j,v){var c=ui.mk,x=mkX(),s=x.S[j];if(!s)return;x.S.forEach(function(q,i){if(i!==j&&q.e&&q.e.id===v)delete c.pk[i];if(i!==j&&c.pk[i]===v)delete c.pk[i];});if(s.e&&s.e.id===c.me&&v!==c.me)c.me=null;c.pk[j]=v;c.s=null;SS.play("sdpick");kxUp();}
