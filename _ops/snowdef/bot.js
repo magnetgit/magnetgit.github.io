@@ -23,6 +23,9 @@ const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+pro
 /* 무기 바꿔 들기: 나는 몹이 앞서면 새총, 뭉쳐 오면 블래스터, 성문 앞에 붙으면 글레이브, 나머지는 눈구슬 */
 function swap(S){if(!MIX)return;const L=(S.ph==='def'?S.M:S.off.G.concat(S.off.B)).filter(m=>m.hp>0);let k='ball';if(S.ph==='def'){const fl=L.filter(m=>m.fly&&!(m.gr>0)).length,A=L.filter(m=>!m.fly);let c=0;A.forEach(a=>{const n=A.filter(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.2).length;if(n>c)c=n;});if(fl&&fl*3>=A.length)k='sling';else if(c>=4)k='glaive';else if(c>=3)k='blaster';}SD.act(S,{t:'wp',k});}
 const LOON=+AG('--loon',2);   /* --loon n: 열기구를 n 대까지 부름(0: 안 부름) */
+/* --buy glaive@2,sling@4: 맨손(눈구슬)으로 시작해 그 웨이브부터 돈이 되는 대로 무기를 삼. --prc 1.5: 무기 값을 그만큼 곱함. --wp mix 와 함께 써서 산 것끼리 바꿔 듦 */
+const BUY=AG('--buy','').split(',').filter(Boolean).map(q=>q.split('@')),BUYN={};for(const k in SD.WP)if(SD.WP[k].c)SD.WP[k].c=Math.round(SD.WP[k].c*+AG('--prc',1));
+process.on('exit',()=>BUY.length&&console.log('무기 산 웨이브',Object.keys(BUYN).map(k=>k+' '+(BUYN[k].reduce((a,b)=>a+b,0)/BUYN[k].length).toFixed(1)+' ('+BUYN[k].length+')').join(', ')));
 const TRT=AG('--tr','').split(',').filter(Boolean);
 AG('--gr','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GR[k]=+v;});AG('--hpc','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.HPC[k]=+v;});AG('--mg','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.MGD[k]=+v;});   /* 세기 바꿔 보기 */
 let WPK='ball';const SKN={},OFFS=[];
@@ -63,12 +66,13 @@ function mythIn(S){const IDS=Object.keys(SD.UN).filter(k=>SD.UN[k].g===5),id=IDS
 const OSV=AG('--osave',''),OFO=process.argv.includes('--offonly'),OH=+AG('--oh',1),OD=+AG('--od',1),ALV=[0,0,0];
 function oscale(S){if(process.argv.includes('--cx')){const m=Math.pow(.8,Math.max(0,S.w-20)/80);S.off.dm*=SD.campX(S.w);S.off.B.forEach(b=>{b.hp*=m;b.mh*=m;});}const f=Math.max(0,Math.min(1,(S.w-20)/80)),h=Math.pow(OH,f)*+AG('--oh0',1),d=Math.pow(OD,f)*+AG('--od0',1);S.off.B.forEach(b=>{b.hp*=h;b.mh*=h;});S.off.dm*=d;}
 function run(seed){
-  const S=FROM?SD.unpack(JSON.parse(require('fs').readFileSync(FROM[RI++]))):SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
+  const S=FROM?SD.unpack(JSON.parse(require('fs').readFileSync(FROM[RI++]))):SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:BUY.length?['ball']:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
   if(OFO)oscale(S);
   while(S.ph!=='over'&&S.w<+AG('--upto',30)+1&&(!OFO||S.ph==='plan'||S.ph==='off')){
     if(S.ph==='place'){
       if(MYW&&S.w>=MYW&&!S._my)S._my=mythIn(S);const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
       (MM[S.w]=MM[S.w]||[]).push(S.money);
+      for(const [k,w0] of BUY)if(S.own.indexOf(k)<0){if(S.w>=+w0&&SD.act(S,{t:'arm',k}))(BUYN[k]=BUYN[k]||[]).push(S.w);else break;}
       /* 놓은 타워는 남으므로 웨이브마다 하는 일: 장치 고치기 → 자리 옮기기 → 공용 강화·카드 → 새 타워와 합치기.
          --mrg never 합치지 않음 | cap 마릿수가 차면(기본) | asap 둘이 되면 바로. --nosup 공용 강화를 안 함 */
       const DRW=!process.argv.includes('--nodraw'),MRG=AG('--mrg','cap'),AL=+AG('--alp',-1);if(AL>=0)delete w.alp;

@@ -199,11 +199,11 @@ function spawn(S){                                 /* 길마다 나오는 적 �
   var W=SD.waveOf(S.seed,S.w),r={};var E={};W.sum.forEach(function(x){(r[x.r]=r[x.r]||{})[x.k]=(r[x.r][x.k]||0)+x.n;if(x.e)E[x.r+x.k]=1;});
   return Object.keys(r).map(function(q){return {r:+q,h:'<div class="sp">'+Object.keys(r[q]).map(function(k){return '<span'+(E[q+k]?' class="el"':'')+'>'+cut(SV.mbn(k))+'<b>'+r[q][k]+'</b></span>';}).join("")+'</div>'};});
 }
-/* 주인공 무기: 눈꽃으로 사서 골라 듦 */
+/* 주인공 무기: 타워와 같은 돈으로 사서 골라 듦 */
 function arms(S){
-  return '<div class="arms"><h3>수비대장 무기</h3><p class="nt">눈꽃은 웨이브를 막아 내거나 이길 때, 공격에서 목표물을 부술 때 모여요.'+(SD.KEEP?" 산 무기와 눈꽃은 다음 판에도 남아요.":" 이 판에서만 써요.")+' 방어 중에도 살 수 있고, 가진 무기끼리는 언제든 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.sh<w.c;
-    return '<div class="awc'+(on?" on":"")+(own?"":" lk")+'"><span class="wi">'+ic(k)+'</span><div class="wt"><b>'+w.n+'</b><p>'+w.job+'</p><p class="rl">'+w.rl+'</p><div class="ws"><span>피해 <b>'+w.d+'</b></span><span>사거리 <b>'+w.r+'</b></span><span>간격 <b>'+w.iv+'초</b></span></div>'+(no?'<p class="sho">눈꽃이 '+(w.c-S.sh)+' 모자라요</p>':"")+'</div>'+
-      (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("flake")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
+  return '<div class="arms"><h3>수비대장 무기</h3><p class="nt">타워를 사는 돈으로 무기도 사요. 산 무기는 다음 판에도 남아요. 방어 중에도 살 수 있고, 가진 무기끼리는 언제든 바꿔 들 수 있어요.</p><div class="aw">'+Object.keys(SD.WP).map(function(k){var w=SD.WP[k],own=S.own.indexOf(k)>=0,on=S.h.wp===k,no=!own&&S.money<w.c;
+    return '<div class="awc'+(on?" on":"")+(own?"":" lk")+'"><span class="wi">'+ic(k)+'</span><div class="wt"><b>'+w.n+'</b><p>'+w.job+'</p><p class="rl">'+w.rl+'</p><div class="ws"><span>피해 <b>'+w.d+'</b></span><span>사거리 <b>'+w.r+'</b></span><span>간격 <b>'+w.iv+'초</b></span></div>'+(no?'<p class="sho">돈이 '+n(w.c-S.money)+' 모자라요</p>':"")+'</div>'+
+      (on?'<span class="wo">'+ic("check")+'들고 있음</span>':own?'<button class="gb" data-w="'+k+'">들기</button>':'<button class="go" data-b="'+k+'"'+(no?" disabled":"")+'><span>사기</span><em>'+ic("coin")+w.c+'</em></button>')+'</div>';}).join("")+'</div></div>';
 }
 function trN(c){for(var k in SD.TR)if(SD.TR[k][c])return SD.TR[k][c].n;var q=SD.trOf("peng","eagl")[c];return q?q.n:"";}
 /* 되돌릴 것의 이름 */
@@ -215,7 +215,7 @@ function forge(S,k,o){
   var lv=SD.supOf(S,"a")+SD.supOf(S,"s")+SD.supOf(S,"r"),mx=SD.SUP.a.c.length+SD.SUP.s.c.length+SD.SUP.r.c.length;
   var L=[["sup","up","공용 강화",lv+" / "+mx],["hero",S.h.wp,"수비대장 무기",S.own.length+" / 5"],["rcp","merge","조합 책",((S.rc||[]).length+(S.tc||[]).length)+" / "+(RCN+SD.TRX.length)],["book","book","연계 책",(S.cb||[]).length+" / "+CBK.length]].map(function(q){
     return '<button class="fl hw'+(k===q[0]?" on":"")+'" data-k="'+q[0]+'"><span class="ar">'+ic(q[1])+'</span><span><b>'+q[2]+'</b><small>'+q[3]+'</small></span></button>';}).join("");
-  return '<div class="fH"><h2>대장간</h2>'+undo(S)+'<div class="cn fk">'+ic("flake")+'<b>'+n(S.sh)+'</b></div><div class="cn">'+ic("coin")+'<b>'+n(S.money)+'</b></div><button class="ib" data-a="close" aria-label="닫기">'+ic("x")+'</button></div><div class="fB"><div class="fL">'+L+'</div><div class="fR">'+(k==="book"?book(S):k==="rcp"?recipe(S,o):k==="hero"?arms(S):sup(S))+'</div></div>';
+  return '<div class="fH"><h2>대장간</h2>'+undo(S)+'<div class="cn">'+ic("coin")+'<b>'+n(S.money)+'</b></div><button class="ib" data-a="close" aria-label="닫기">'+ic("x")+'</button></div><div class="fB"><div class="fL">'+L+'</div><div class="fR">'+(k==="book"?book(S):k==="rcp"?recipe(S,o):k==="hero"?arms(S):sup(S))+'</div></div>';
 }
 function sup(S){
   function p(k,l){return Math.round(SD.SUP[k].x*l*100);}
@@ -235,7 +235,7 @@ function buy(S,on){var h=S.hd,c=SD.heads(S),m=SD.capU(S),p=pend(S).length;
 /* 연계 책: 아직 못 찾은 것은 앞의 반만 보여 줌 */
 var CBK=Object.keys(SD.CB),CBW={bash:["log","wal","beav"],steam:["flame","ice"],snap:["deer","ice"],crack:["net","roll","beav","wal"],dizzy:["peng","aa","ott","racc"]};
 function book(S){var c=S.cb||[];
-  return '<div class="two bk"><h3>연계 책</h3><p class="wr tq">'+ic("aim")+'앞선 공격이 남긴 상태를 다른 공격이 터뜨려요. 처음 찾아내면 눈꽃 '+SD.CBS+'개를 받아요</p><div class="cbs">'+CBK.map(function(k){var q=SD.CB[k],on=c.indexOf(k)>=0;
+  return '<div class="two bk"><h3>연계 책</h3><p class="wr tq">'+ic("aim")+'앞선 공격이 남긴 상태를 다른 공격이 터뜨려요. 처음 찾아내면 돈 '+SD.CBS+'을 받아요</p><div class="cbs">'+CBK.map(function(k){var q=SD.CB[k],on=c.indexOf(k)>=0;
     return '<div class="cbR c_'+k+(on?"":" nf")+'"><span class="tkI">'+ic(on?q.ic:"lock")+'</span><div><b>'+(on?q.n:"아직 못 찾음")+'</b><p>'+q.a+' <i>+</i> '+(on?q.b:"???")+'</p>'+(on?'<small>'+q.job+'</small>':S.w<q.w?'<small>'+q.w+'웨이브쯤부터 만들 수 있어요</small>':"")+'</div><span class="cbA">'+CBW[k].slice(0,on?4:1).map(function(t){return art(t,"");}).join("")+'</span></div>';}).join("")+'</div></div>';}
 /* 공격 준비: 들를 곳 줄(sel = 고른 칸) */
 function pins(S,g,sel){
@@ -288,7 +288,6 @@ function end(S,best,isNew,mine){
   return '<div class="eB">'+(c?'<p class="eC">'+ic(c.ic)+'도전 · '+c.n+'</p>':"")+'<small>'+(fin?c?"도전을 해냈어요":"고개를 끝까지 지켰어요":off?"공격대가 모두 쓰러졌어요":"산장을 지키지 못했어요")+'</small>'+(fin?"":whyL(S,off))+'<div class="eN"><b>'+w+'</b><span>'+(fin?"웨이브 완주":inf?"웨이브 돌파 · 무한 모드":"웨이브 돌파")+'</span></div>'+(isNew?'<p class="nw">'+ic("flag")+'새 최고 기록</p>':'<p class="nw o">내 최고 '+best+'웨이브</p>')+
     '<div class="eS"><div><b>'+n(S.st.kill)+'</b><span>잡은 몹</span></div><div><b>'+n(S.st.built)+'</b><span>세운 타워</span></div><div><b>'+Math.floor(S.play/60)+'<i>분</i></b><span>싸운 시간</span></div></div>'+
     topL(S)+(nw||'<div class="eU">'+endT(S)+'</div>')+nextL(S,best,w,fin)+
-    '<p class="eF">'+ic("flake")+'모은 눈꽃 <b>'+n(S.sh)+'</b>'+(SD.KEEP?" · 다음 판에도 남아요":"")+'</p>'+
     '<div class="eA">'+(mine?'<button class="go" data-a="again">'+ic("play")+'<span>한 판 더</span></button><button class="gb" data-a="chl">'+(c?"다른 도전":"도전 고르기")+'</button>':"")+'<button class="gb" data-a="leave">나가기</button></div></div>';
 }
 function ask(t,d,y,no,warn){return '<div class="pl aB'+(warn?" wn":"")+'"><h3>'+t+'</h3><div class="aD">'+d+'</div><div class="aA"><button class="gb" data-y="0">'+(no||"아직이요")+'</button><button class="go" data-y="1"><span>'+y+'</span></button></div></div>';}
