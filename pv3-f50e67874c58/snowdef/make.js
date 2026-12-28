@@ -50,8 +50,9 @@ function init(E){
     ord.forEach(function(j){var s=L[j];if(s.e||bad)return;var p=part(S,s.m,{L:pk&&pk[j]==="$"?[]:X.L,U:U,P:X.P},kinds(s));if(!p){s.no=1;bad=true;return;}s.p=p;U=p.U;c+=p.c;});
     if(bad&&sub)return null;
     o.r=r;o.S=L;o.c=c;o.U=U;o.bad=bad;return o;}
+  /* PR: 빈손 값을 외워 두는 곳. 판이 그대로인 동안 여러 조합을 셀 때 함께 씀(조합 책) */
   /* 화면과 act("make") 가 부르는 것. use 쓰는 타워들, buy [{r,k,v,u,n,c}] 살 것(만들어 쓰는 것은 그 밑의 산 것), part 가진 칸 수, gold 모두 드는 골드 */
-  function plan(S,r,pk,me){var o=node(S,r,{L:pool(S),U:"",P:{}},pk,0,me),use=[],B={};if(!o)return null;
+  function plan(S,r,pk,me,PR){var o=node(S,r,{L:pool(S),U:"",P:PR||{}},pk,0,me),use=[],B={};if(!o)return null;
     function walk(n,j){n.S.forEach(function(s,i){var q=j==null?i:j;if(s.e)use.push({t:s.e.t,at:s.e.at,id:s.e.id,m:s.i,j:q});else if(s.p){if(s.p.leaf||s.p.buy1){var b=B[s.p.r]||(B[s.p.r]={r:s.p.r,k:s.p.k,v:s.p.v,u:s.p.u,g:s.p.g,n:0,c:0});b.n++;b.c+=s.p.c;}else walk(s.p,q);}});}
     walk(o,null);
     var x={r:r,k:o.k,v:o.v,u:o.u||0,g:o.g,dev:o.dev?1:0,kn:known(S,r),big:!!(UN[o.v]&&UN[o.v].big),fee:o.fee,gold:o.c,S:o.S,use:use,buy:Object.keys(B).map(function(k){return B[k];}),all:o.S.length,have:o.S.filter(function(s){return s.e;}).length,bad:o.bad,taken:E.taken(S,UN[o.v]?o.v:o.dev&&!o.u?o.k:"-")};

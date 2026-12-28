@@ -2087,6 +2087,15 @@ function olMat(){if(OLM)return OLM;
     h.customProgramCacheKey=function(){return "ol"+w;};return h;}
   return OLM={m:m,h:hull("#ff9a1f",3),on:hull("#ffc861",4.2)};}
 var OLU={value:null};
+/* 테두리 셰이더를 미리 만들어 둠: 조합 창을 처음 여는 순간에 만들면 태블릿에서 0.2초쯤 멈칫함 */
+var olK={},olT=0,olB=null;
+function olWarm(){
+  if(++olT%6||mode==="menu"||mode==="look")return;var k,a,o,id;
+  for(k in TA){a=TA[k];if(!a.b||!a.mx||a.olq===a.b)continue;o=null;a.b.traverse(function(q){if(o||!q.isMesh||!q.visible||!q.geometry||!q.geometry.attributes.normal||q.userData.ol||q.material.transparent)return;var m=q.geometry.morphAttributes,n=(m.position||m.normal||[]).length;if(!olK[id=(q.isSkinnedMesh?"s":"m")+n])o=q;});if(!o){a.olq=a.b;continue;}break;}   /* 뼈가 있는지, 표정이 몇 개인지마다 셰이더가 다름. 한 번에 하나씩 */
+  if(!o)return;olK[id]=1;if(!OLU.value)OLU.value=new T.Vector3(W,H,1);var M=olMat(),g=new T.Group();[M.m,M.h,M.on].forEach(function(m){var c;if(o.isSkinnedMesh){c=new T.SkinnedMesh(o.geometry,m);c.bind(o.skeleton,o.bindMatrix);}else c=new T.Mesh(o.geometry,m);g.add(c);});
+  if(!olB){olB=new T.MeshBasicMaterial({transparent:true,toneMapped:false});g.add(new T.Mesh(new T.PlaneGeometry(1,1),olB));}   /* 사거리 표시가 쓰는 것 */
+  ren.compile(g,cam,sc);
+}
 function outl(L){
   if(L){if(!OLU.value)OLU.value=new T.Vector3();OLU.value.set(W,H,1);}
   var k,a,want={};if(L)L.forEach(function(q){want[q.id]=q.on?2:1;});
@@ -2308,7 +2317,7 @@ function draw(dt,nr){
   LDT=sd;trUpd(dt);skyUpd(dt);blizz(dt);beamUpd(sd);traitUpd(sd);camUpd(dt);if(SW)SW.upd(dt);marks();shotUpd(sd);fxUpd(Math.max(sd,.0001));bars();
   var g=performance.now()/1000;glows.forEach(function(q){q.m.material.opacity=q.o*(.88+.12*Math.sin(g*.9+q.p));});
   if(nr)return;if(SG)stageDraw(dt);
-  xray();warmUpd();crowdStep();cull();if(MOB&&!SOFT){sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=!(shF=!shF);}   /* 휴대 기기에서는 그림자를 두 장에 한 번만 다시 그림 */
+  xray();warmUpd();olWarm();crowdStep();cull();if(MOB&&!SOFT){sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=!(shF=!shF);}   /* 휴대 기기에서는 그림자를 두 장에 한 번만 다시 그림 */
   flatUpd();sc.matrixWorldAutoUpdate=false;ren.render(sc,cam);sc.matrixWorldAutoUpdate=true;
 }
 /* 관전·이어하기처럼 상태가 통째로 바뀔 때 */
@@ -2351,7 +2360,7 @@ function stageDraw(dt){
 }
 
 window.SV=Object.assign(V,{crowdN:function(){var n=0,b=0;for(var k in TA){if(TA[k].lite)n++;if(/_xs$/.test(TA[k].want))b++;}return n+'/'+b;},lastFew:lastFew,headOf:function(id){var a=MA[id];return a?a.o.position.y+a.h*a.sc:1.6;},mob:MOB,gfx:QSET,qual:QUAL,ease:ease,show:show,showOn:function(){return !!SW&&SW.on();},showSkip:function(){if(SW)SW.skip();},showOff:function(){if(SW)SW.stop();},go:go,seen4:seen4,mist:mist,landTo:landTo,mbn:mbn,snap:snap,stage:stage,load:load,fixMat:fixMat,dbg:function(){return {ren:ren,sc:sc,cam:cam,fx:FX,who:who,model:model,LIST:LIST,TA:TA,MA:MA,DEF:DEF,DYN:DYN};},set:function(m){mode=m;view(m);sweep();},sweep:sweep,frame:function(f){frameCb=f;},mark:mark,sceneOn:sceneOn,sceneOff:sceneOff,pan:pan,zoom:zoom,pick:pick,proj:proj,view:view,reset:reset,model:model,has:has,
-  hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,ebn:ebn,hellIn:hellIn,hellOn:function(){return !!TR;},hellSkip:function(){if(TR&&TR.t<TR.T-.7)TR.t=TR.T-.7;},cut:function(n){var m=LIST.models[n];return (m&&m.own||!m&&window.SDHN&&SDHN.indexOf(n)>=0?B1:B)+"cut/"+n+".webp"+AV;},need:need,heroPre:function(an,own){(own||["ball","sling","glaive","blaster","staff"]).forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:preload_,
+  hero:function(an,wp){heroBuild(an,wp);},LAMPS:LAMPS,PADS:PADS,TRAILS:TRAILS,setLook:setLook,lookTab:lookTab,list:function(){return LIST;},draw:draw,cam:C,ebn:ebn,hellIn:hellIn,hellOn:function(){return !!TR;},hellSkip:function(){if(TR&&TR.t<TR.T-.7)TR.t=TR.T-.7;},cut:function(n,s){var m=LIST.models[n],o=m&&m.own||!m&&window.SDHN&&SDHN.indexOf(n)>=0;return (o||s?B1:B)+"cut/"+(s&&!o?"s/":"")+n+".webp"+AV;},need:need,heroPre:function(an,own){(own||["ball","sling","glaive","blaster","staff"]).forEach(function(w){if(has(hrN(an,w)))model(hrN(an,w));});},preload:preload_,
   look:function(ph){C.x=C.tx;C.z=C.tz;C.d=C.td;},stat:function(){return {calls:ren.info.render.calls,tris:ren.info.render.triangles,geo:ren.info.memory.geometries,tex:ren.info.memory.textures,pk:pk.length};}});
 /* 주인공도 who() 로 찾을 수 있게 소켓 함수를 붙임 */
 Object.defineProperty(V,"heroA",{get:function(){return heroA;}});
