@@ -5,6 +5,8 @@ G3I18N.add({
 "골프: 깊은 풀숲에서도 공이 보여요. 태블릿에서 더 부드럽게 움직여요.":"Golf: you can see the ball even in deep rough. It also runs more smoothly on tablets.",
 "털뭉치 보더즈: 태블릿에서 더 부드럽게 달려요. 첫 화면의 검은 배경과 단추를 가리던 안내도 고쳤어요.":"Fluffball Boarders: rides more smoothly on tablets. Also fixed the black background and the notice that covered a button on the first screen.",
 "퀴즈쇼·핀볼·에어하키·한방 야구·볼링·3구4구·포켓볼·다트·컬링: 태블릿에서 겹치거나 작던 글자와 가려지던 단추를 고쳤어요.":"Quiz Show, Pinball, Air Hockey, One-Swing Baseball, Bowling, Carom Billiards, Pool, Darts and Curling: fixed overlapping or small text and hidden buttons on tablets.",
+"눈고개 수비대: 안세르, 도르멘, 사하르의 동작이 너무 빨리 지나가던 것을 고쳤어요.":"Snowpass Guard: Anser, Dormen and Sahar no longer rush through their moves.",
+"눈고개 수비대: 레나시아가 지도를 도는 동안 날갯짓이 끊기지 않고 부드럽게 이어져요.":"Snowpass Guard: Renasia's wingbeats now flow smoothly while circling the map.",
 "눈고개 수비대: 이리디안의 꼬리가 바닥이 아니라 엉덩이에서 펴져요. 펴는 동작도 제 빠르기로 보여요.":"Snowpass Guard: Iridian's tail now fans out from its back instead of the ground, and opens at its natural speed.",
 "눈고개 수비대: 적이 3마리 이하로 남으면 어디 있는지 화살표로 알려 줘요. 지붕에 가린 적도 비쳐 보여요.":"Snowpass Guard: when 3 or fewer enemies are left, arrows show where they are. Enemies hidden by roofs show through.",
 "눈고개 수비대: 공격할 때 나는 유닛의 날개가 파닥거리던 것을 고쳤어요.":"Snowpass Guard: fixed flying units' wings jittering during attacks.",
