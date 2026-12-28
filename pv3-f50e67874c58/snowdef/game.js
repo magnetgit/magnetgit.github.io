@@ -401,6 +401,8 @@ function spawnLabels(){spL.forEach(function(q){q.el.remove();});spL=[];if(S.ph!=
 function labelsPos(){pinPos();if(!spL.length)return;var W=innerWidth,top=mob()?194:innerHeight<481?104:132,hc=$("hC").getBoundingClientRect(),L=[],mr=$("mini").hidden?null:$("mini").getBoundingClientRect(),mb=mr&&mr.width?mr.bottom+20:0;
   spL.forEach(function(q){var p=SD.RT[q.r].p[Math.min(14,SD.RT[q.r].p.length-1)],s=SV.proj(p[0],1.5,p[1]),w=q.w||(q.w=q.el.firstChild.offsetWidth),h=27;L.push({q:q,x:Math.max(w/2+(mob()||innerHeight<481?6:296),Math.min(W-w/2-(mb&&s.y<mb&&Math.max(top,s.y)>mr.top-44?W-mr.left+6:6),s.x)),y:Math.max(top,s.y),w:w,h:h});});
   if(hc.width)L.forEach(function(a){if(Math.abs(a.x-(hc.left+hc.right)/2)<(a.w+hc.width)/2+4)a.y=Math.max(a.y,hc.bottom+a.q.el.firstChild.offsetHeight/2+5);});   /* 위쪽 입구의 표가 "배치" 창 밑에 들어가지 않게 */
+  var cb=$("g3cBtn"),cr=cb&&cb.getBoundingClientRect();   /* 채팅 단추 밑에 들어가지 않게 */
+  if(cr&&cr.width)L.forEach(function(a){var hh=a.q.el.firstChild.offsetHeight/2;if(a.x-a.w/2<cr.right+4&&a.x+a.w/2>cr.left-4&&a.y-hh<cr.bottom+4&&a.y+hh>cr.top-4)a.y=cr.bottom+hh+5;});
   L.sort(function(a,b){return a.x-b.x;});
   for(var i=1;i<L.length;i++)for(var j=0;j<i;j++)if(Math.abs(L[i].x-L[j].x)<(L[i].w+L[j].w)/2+4&&Math.abs(L[i].y-L[j].y)<52)L[i].y=L[j].y+54;
   L.forEach(function(a){a.q.el.style.transform="translate("+Math.round(a.x)+"px,"+Math.round(a.y)+"px)";});}
