@@ -68,7 +68,7 @@
 #zm{position:absolute;right:calc(12px + env(safe-area-inset-right));top:50%;display:flex;flex-direction:column;gap:5px}#play #zm .ib{width:42px;height:42px;font-size:24px;font-weight:700}body.sdplace #zm,body.sdplan #zm{top:auto;bottom:218px;flex-direction:row}
 /* 되돌리기 */
 #undo{position:absolute;right:calc(112px + env(safe-area-inset-right));bottom:218px;pointer-events:auto}body.sdplan #undo{right:auto;left:112px;bottom:14px}body.sdplan #zm{right:auto!important;left:12px;bottom:14px!important}body.sdplan #info{right:auto;left:12px}#play .ub{min-height:42px;padding:4px 16px 4px 12px;font-size:14px;text-align:left;background:#26326af2}.ub small{display:block;font-size:11px;font-weight:600;color:var(--am2);line-height:1.2;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}.ub .ic{font-size:18px}.fH .ub{flex:none}
-#hCoin .fk{color:#9fe8ff;margin-left:6px}#shN{min-width:0!important}.cn.fk{color:#9fe8ff}
+
 /* 고른 것 설명 */
 #info{position:absolute;right:calc(12px + env(safe-area-inset-right));top:128px;width:262px;padding:14px 16px;font-size:13px;line-height:1.5}
 .iT{display:flex;gap:11px;align-items:center}.iT .ar{width:58px;height:66px;display:grid;place-items:end center;background:linear-gradient(#ffb24a33,#ffb24a08);overflow:hidden;flex:none}.iT .ar img{max-height:66px;max-width:58px}.iT b{font:400 18px/1.2 var(--t);display:block}.iT small{color:var(--dm);font-size:12px}
@@ -376,7 +376,7 @@ body.sdend #mini,body.sdforge #mini,body.sdjoy #mini,body.sdtint #mini{display:n
 .gT{display:flex;gap:6px;margin:0 0 9px;flex-wrap:wrap;flex:none}#play .gT button{border:0;background:#ffffff14;color:var(--g,#fff);font:800 14px var(--f);padding:8px 13px;min-height:36px;cursor:pointer}#play .gT .on{background:var(--g,#fff);color:#0d1430}
 .rxs{overflow-y:auto;display:flex;flex-direction:column;gap:7px;min-height:0;flex:1}.rx{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:8px 12px 8px 9px;background:linear-gradient(90deg,#26356e,#1a2450);box-shadow:inset 3px 0 0 var(--b);flex:none}.rx.ok{background:linear-gradient(90deg,#5e4522,#2b2440)}.rx>.ar{width:64px;height:70px;overflow:hidden;display:grid;place-items:start center;background:linear-gradient(#7389d680,#7389d620)}.rx>.ar img{height:98px}.rx>.ar.nf img{filter:brightness(.12) contrast(.8);opacity:.8}
 .rxT>b{display:flex;align-items:center;flex-wrap:wrap;font:400 17px/1.2 var(--t)}.rxT>b small{font:600 12px var(--f);color:var(--dm)}.rxM{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rxM>span{display:flex;align-items:center;gap:6px;background:#0d143080;padding:3px 9px 3px 4px;opacity:.72}.rxM>.y{opacity:1;box-shadow:inset 0 0 0 1.5px #8ff6d4}.rxM .ar{width:30px;height:34px;overflow:hidden;display:grid;place-items:start center;font-style:normal}.rxM .ar img{height:46px}.rxM em{font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}.rxM .gt{font-size:10px;margin:0 4px 0 0;padding:2px 4px}.rxM em b{color:#8ff6d4;margin-left:5px}.rxM>:not(.y) em b{color:#ffc4b0}.cl_{display:grid;place-items:center;width:28px;height:32px;font-size:20px;font-style:normal;font-weight:800;color:#cfd9ff}
-.hnt{margin:6px 0 0;font-size:13.5px;color:#c9f3ec}.dpL{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap}.dpL button{display:flex;align-items:center;border:0;background:#8ff6d433;color:#fff;padding:2px 7px 2px 2px;height:38px;overflow:hidden;cursor:pointer}.dpL img{height:44px;margin-top:8px}.dpL small{font-size:12px;color:var(--dm)}
+.hnt{margin:6px 0 0;font-size:13.5px;color:#c9f3ec}
 .rxB{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:96px;text-align:right}#play .rxB .go{min-height:40px;padding:6px 12px;font-size:15px}#play .rxB .gb{min-height:36px;padding:5px 10px;font-size:13px}.rxB small{font-size:12.5px;color:var(--dm)}
 .bnL{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 9px;padding:7px 11px;background:#ffc94a22;flex:none}#play .bnL .gb{display:flex;align-items:center;gap:6px;overflow:hidden;height:44px}.bnL img{height:52px;margin-top:10px}.bnL em{font-style:normal;color:var(--am2)}
 .rdy{font-style:normal;font-weight:800;font-size:12px;background:#8ff6d4;color:#06302a;padding:1px 7px;margin-left:5px}.eU span{position:relative}.eU .gt{position:absolute;left:0;bottom:0;margin:0}#play .by.mg.on{background:#8ff6d4;color:#06302a}
@@ -429,7 +429,7 @@ html[lang=en] .tc small{font-size:9.5px;letter-spacing:-.35px}
 /* 로비·대기실: 스크롤 막대는 숨기고(밀기는 그대로), 아래에 더 있으면 아래쪽을 옅게 덮고 화살표를 보여 줌(game.js 의 more) */
 #home,#home .panel,#room .panel{scrollbar-width:none}#home::-webkit-scrollbar,#home .panel::-webkit-scrollbar,#room .panel::-webkit-scrollbar{display:none}
 .panel>.moreB{position:sticky;bottom:-16px;z-index:3;flex:none;height:58px;margin:-68px -18px -16px;display:grid;place-items:end center;padding-bottom:9px;color:#dfe6ff;background:linear-gradient(#141b2600,#141b26e6 70%);pointer-events:none;opacity:0;transition:opacity .25s}.panel>.moreB.on{opacity:1}.moreB svg{width:22px;height:12px}
-/* 대장간: 무기를 살 눈꽃이 모자랄 때 얼마가 모자란지 */
+/* 대장간: 무기를 살 돈이 모자랄 때 얼마가 모자란지 */
 .wt p.sho{margin:6px 0 0;font-weight:700;color:#ffb9a0}
 /* 조합 책: 고급·특수 줄의 동물 그림, 누르면 만드는 법으로 가는 재료, 뒤로 */
 .kc{display:flex;gap:2px;font-style:normal}.kc img{width:22px;height:30px;object-fit:cover;object-position:50% 8%;background:#7389d630}.rxM>.go_{cursor:pointer;opacity:.9}.rxM>.go_::after{content:"";width:6px;height:6px;margin-left:1px;border:solid #cfd9ff;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}.rxM>.go_:hover,.rxM>.go_:focus-visible{background:#33448a;opacity:1;outline:0}
@@ -494,3 +494,6 @@ body.sdcr #labels>.spw{visibility:hidden}
 .lfA.off{pointer-events:auto;cursor:pointer}.lfA.off i{top:-24px;left:-24px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#1b1430cc;pointer-events:auto}
 @keyframes lfA{50%{transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.lfA i{animation:none}}
 body.sdjoy .lfA{display:none}
+/* 합치기 창에서 다른 조합 보기 */
+.mxr{flex:none;margin:0 0 10px}.vs+.mxr{margin:10px 0 0}.mgB:has(.mxr) .vs{flex:none}.mxr .kxr{display:flex;overflow-x:auto;max-height:none}.mxr .kxb{flex:0 0 76px}
+@media (max-height:480px) and (orientation:landscape){.vs~.mxr,.mxr{order:9;margin:8px 0 0}.mxr .kxb .ar{height:32px}.mxr .kxb .ar img{height:46px}}
