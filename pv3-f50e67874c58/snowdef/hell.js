@@ -109,6 +109,12 @@ window.SDHV=function(T,A){
     if(/briq/.test(n)&&Math.random()<dt*(n==="mb_briq"?.9:4))A.puff(a.o.position.x+A.rnd(.3),a.h*a.sc,a.o.position.z+A.rnd(.3),A.rnd(.15),.8,0,n==="mb_briq"?.16:.34,.3,1.2,"#8d8298",.4);
     if(n==="mb_chal"){var c=q&&q.cs,B=bit(a,"bmL"),D=bit(a,"bmR"),f;if(c&&c.k==="forge"){f=c.t*2.2;W1=Math.max(0,Math.sin(f*Math.PI));W2=Math.max(0,Math.sin((f+1)*Math.PI));l.rotation.x=mix(l.rotation.x,.35-1.5*W1,Math.min(1,dt*14));r.rotation.x=mix(r.rotation.x,.35-1.5*W2,Math.min(1,dt*14));B.rotation.x=D.rotation.x=.12;
           k=Math.floor(f);if(a.fgk!==k){a.fgk=k;A.burst(c.x,1.35,c.z,5,"#ffd9a0",2.2,.12,.4,-6);A.sound("anvil");}}
+        else if(c&&(c.k==="pour"||c.k==="smash")){a.fk=c.k;a.fkt=0;f=Math.min(1,c.t/c.T);f=f*f*(3-2*f);k=Math.min(1,dt*9);   /* 쇳물: 아래 두 팔이 배의 용광로에서 떠 뒤로 젖힘. 망치: 위 두 팔을 머리 위로 */
+          if(c.k==="pour"){B.rotation.x=D.rotation.x=mix(B.rotation.x,.55-2.5*f,k);l.rotation.x=mix(l.rotation.x,.1,k);r.rotation.x=mix(r.rotation.x,.1,k);b.rotation.x=.16-.34*f;if(Math.random()<dt*14)A.puff(a.o.position.x+Math.sin(a.ry)*1.1+A.rnd(.7),1.2+f*2.2,a.o.position.z+Math.cos(a.ry)*1.1+A.rnd(.7),0,.7,0,.24,.12,.7,"#ffa050",.7,-1);}
+          else{l.rotation.x=mix(l.rotation.x,-2.5*f,k);r.rotation.x=mix(r.rotation.x,-2.5*f,k);B.rotation.x=D.rotation.x=.2;b.rotation.x=-.26*f;}}
+        else if(a.fk&&(a.fkt+=dt)<.5){f=Math.min(1,a.fkt/.13);k=a.fkt>.3?(a.fkt-.3)/.2:0;   /* 내뿌리고 내려친 뒤 제자리로 */
+          if(a.fk==="pour"){B.rotation.x=D.rotation.x=mix(mix(-1.95,.5,f),0,k);b.rotation.x=mix(-.18,.3*(1-k),f);}
+          else{l.rotation.x=r.rotation.x=mix(mix(-2.5,.62,f),-.25,k);b.rotation.x=mix(-.26,.42*(1-k),f);}}
         else if(q&&q.opn>0){l.rotation.x=mix(l.rotation.x,.9,Math.min(1,dt*6));r.rotation.x=mix(r.rotation.x,.8,Math.min(1,dt*6));b.rotation.x=.28+Math.sin(a.t*3)*.03;}
         else{l.rotation.x=mix(l.rotation.x,-.25+s*.12-at_*1.5,Math.min(1,dt*10));r.rotation.x=mix(r.rotation.x,-.25-s*.12-at_*1.5,Math.min(1,dt*10));B.rotation.x=-s*.2;D.rotation.x=s*.2;}}
     b.position.y=y;}
