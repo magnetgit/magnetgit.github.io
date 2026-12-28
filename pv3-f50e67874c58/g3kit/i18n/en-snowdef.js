@@ -1673,6 +1673,6 @@ G3I18N.add({
  "뿔 달린 문이 열려 있어요":"The horned gates stand open",
  "녹는 땅":"Melting Ground",
  "돌길을 고르는 중…":"Clearing the stone road…",
- "101웨이브 판으로 시작해요. 뒤쪽 구간도 같은 타워로 시작해서 몹이 훨씬 세니, 배경이 어떻게 바뀌는지 볼 때 골라 보세요.":"Starts from a wave 101 run. Later parts use the same towers against much stronger enemies, so pick them to see how the scenery changes.",
+ "101웨이브 판으로 시작해요. 뒤쪽 구간도 같은 타워로 시작해서 몹이 훨씬 세니, 배경이나 보스 공격을 볼 때 골라 보세요.":"Starts from a wave 101 run. Later parts use the same towers against much stronger enemies, so pick them to see the scenery or the boss attacks.",
  "<b>이어서 하기</b><small>{0}웨이브</small>":"<b>Continue</b><small>Wave {0}</small>"
 });
