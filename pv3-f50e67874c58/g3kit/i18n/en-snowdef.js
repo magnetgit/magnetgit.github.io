@@ -1659,5 +1659,15 @@ G3I18N.add({
  "하늘 유닛의 사거리가 1칸 줄어요. 벽이나 길을 막는 유닛이 3칸 안에 있으면 줄지 않아요":"Air units lose 1 cell of range, unless a wall or a blocker is within 3 cells",
  "<b>용암 넘침</b> 웨이브마다 점선으로 표시한 네 칸에 용암이 올라와요. 덮인 동안 그 칸의 유닛은 공격을 쉬어요. 다치지는 않아요.":"<b>Lava surge</b> Each wave, lava rises on the four dotted cells. Units there stop attacking while it covers them. They take no damage.",
  "<b>식히기</b> 용암을 누르거나 식히기 단추를 누르면 수비대장이 눈덩이를 던져요. 다섯 번이면 굳고, 부풀 때 식히면 아예 넘치지 않아요.":"<b>Cool</b> Tap the lava or the Cool button and your captain throws snowballs. Five hits harden it. Cool it while it swells and it never spills.",
- "<b>재바람</b> 재바람이 부는 웨이브에는 하늘 유닛의 사거리가 1칸 줄어요. 벽이나 길을 막는 유닛이 3칸 안에 있으면 괜찮아요.":"<b>Ash wind</b> In ash wind waves, air units lose 1 cell of range. A wall or a blocker within 3 cells protects them."
+ "<b>재바람</b> 재바람이 부는 웨이브에는 하늘 유닛의 사거리가 1칸 줄어요. 벽이나 길을 막는 유닛이 3칸 안에 있으면 괜찮아요.":"<b>Ash wind</b> In ash wind waves, air units lose 1 cell of range. A wall or a blocker within 3 cells protects them.",
+ "불의 강":"River of Fire",
+ "땅이 갈라지고 용암이 차올라요":"The ground splits and lava rises",
+ "뼈의 들":"Field of Bones",
+ "길가에 거인의 뼈와 사슬이 드러나요":"Giant bones and chains appear along the road",
+ "지옥문 앞":"Before Hell's Gate",
+ "뿔 달린 문이 열려 있어요":"The horned gates stand open",
+ "녹는 땅":"Melting Ground",
+ "돌길을 고르는 중…":"Clearing the stone road…",
+ "101웨이브 판으로 시작해요. 뒤쪽 구간도 같은 타워로 시작해서 몹이 훨씬 세니, 배경이 어떻게 바뀌는지 볼 때 골라 보세요.":"Starts from a wave 101 run. Later parts use the same towers against much stronger enemies, so pick them to see how the scenery changes.",
+ "<b>이어서 하기</b><small>{0}웨이브</small>":"<b>Continue</b><small>Wave {0}</small>"
 });
