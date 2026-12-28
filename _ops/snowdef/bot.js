@@ -28,6 +28,8 @@ const BUY=AG('--buy','').split(',').filter(Boolean).map(q=>q.split('@')),BUYN={}
 process.on('exit',()=>BUY.length&&console.log('무기 산 웨이브',Object.keys(BUYN).map(k=>k+' '+(BUYN[k].reduce((a,b)=>a+b,0)/BUYN[k].length).toFixed(1)+' ('+BUYN[k].length+')').join(', ')));
 const TRT=AG('--tr','').split(',').filter(Boolean);
 AG('--gr','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GR[k]=+v;});AG('--hpc','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.HPC[k]=+v;});AG('--mg','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.MGD[k]=+v;});   /* 세기 바꿔 보기 */
+/* --cap 20,25,30,35: 땅마다 봇이 이만큼 차면 합치기 시작(게임에는 한도가 없음). --cap 999: 돈이 남을 때만 합침 */
+const CAPB=AG('--cap','20,25,30,35').split(',').map(Number),capB=S=>Math.min(SD.capU(S)||999,CAPB[Math.min(CAPB.length-1,SD.landNo(S.w))]);
 let WPK='ball';const SKN={},OFFS=[];
 AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
@@ -104,13 +106,13 @@ function run(seed){
       else{const sv=saving(),keep=()=>sv?S.money*.0+(S.earn||0)*0:0;while(guard++<160){if(LV>0&&guard%2===0&&!sv)buyUp();card();if(craft())continue;
         if(LV>0&&S.w>=22){const B=beasts(),g3=B.filter(t=>SD.gOf(t)===3),lo=B.filter(t=>SD.gOf(t)<4).sort((a,b)=>SD.qOf(a)-SD.qOf(b));if(S.money>=2800&&g3.length>3){const t=g3[Math.floor(Math.random()*g3.length)],x=lo.find(q=>q!==t),q=x&&SD.sums(S,t,x).filter(q=>!q.up).sort((a,b)=>like(b)-like(a))[0];if(q&&SD.act(S,{t:'merge',id:x.id,to:t.id,r:q.r})){settle(t.id);continue;}}
           /* 전설 값을 모으는 중: 한도가 차고 고대가 넉넉하면 새로 뽑지 않음 */
-          if(g3.length>=B.length*.35&&SD.heads(S)>=SD.capU(S.w)-1&&S.money<2800&&B.filter(t=>SD.gOf(t)>=4).length<12)break;}
+          if(g3.length>=B.length*.35&&SD.heads(S)>=capB(S)-1&&S.money<2800&&B.filter(t=>SD.gOf(t)>=4).length<12)break;}
         if(sv&&guard>6)break;
         if(LV>0&&S.w>8&&S.money>1500&&room())continue;
-        if(!S.hd){if(S.money<SD.DRAW)break;if(SD.heads(S)>=SD.capU(S.w)&&!room())break;const g=LV>0&&S.money>(S.w<15?700:400)&&S.w>5?1:0;let bk=null,bv=0;if(LV>0&&!g&&guard%3===1&&S.w<12)for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.1);if(v>bv){bv=v;bk=k;}}
+        if(!S.hd){if(S.money<SD.DRAW)break;if(SD.heads(S)>=capB(S)&&!room())break;const g=LV>0&&S.money>(S.w<15?700:400)&&S.w>5?1:0;let bk=null,bv=0;if(LV>0&&!g&&guard%3===1&&S.w<12)for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.1);if(v>bv){bv=v;bk=k;}}
           if(bk){const q=spot(bk);if(q.sp<0||!SD.act(S,{t:'place',k:bk,sp:q.sp}))w[bk]=0;else have[bk]=(have[bk]||0)+1;continue;}
           if(!SD.act(S,{t:'draw',h:g})&&!SD.act(S,{t:'draw'}))break;}
-        const k=S.hd.k;if(SD.heads(S)>=SD.capU(S.w)&&!room())break;
+        const k=S.hd.k;if(SD.heads(S)>=capB(S)&&!room())break;
         const q=spot(k,null,S.hd.v);if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;continue;}break;}
         if(LV>0&&!sv)for(let i=0;i<5;i++)buyUp();card();}
       {const G=GDC[S.w]=GDC[S.w]||{n:0,g:[0,0,0,0,0,0,0]};G.n++;beasts().forEach(t=>G.g[SD.gOf(t)]++);beasts().forEach(t=>FST[SD.gOf(t)]=FST[SD.gOf(t)]||{});beasts().forEach(t=>{const f=FST[SD.gOf(t)];if(!f[seed])f[seed]=S.w;});}
