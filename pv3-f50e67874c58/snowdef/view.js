@@ -473,7 +473,7 @@ function steps(K,P){var g=K.g,n=K.n,s=n/GS,R=K.R;for(var i=0;i<P.length;i+=2){fo
 var HLO=null,HRS=[],HRB={};
 function hellY(x,z){var o=outBy(x,z),d=99,i,q;if(!HLO&&o<=.9)return 0;if(HRB.k!==HRS){HRB={k:HRS};HRS.forEach(function(p){for(var a=-1;a<2;a++)for(var b=-1;b<2;b++){var c=(Math.floor(p[0]/9)+a)+"_"+(Math.floor(p[1]/9)+b);(HRB[c]=HRB[c]||[]).push(p);}});}
   var L=HRB[Math.floor(x/9)+"_"+Math.floor(z/9)]||[];for(i=0;i<L.length;i++){q=L[i];d=Math.min(d,Math.hypot(q[0]-x,q[1]-z)-q[2]);if(d<=0)return 0;}
-  d=HLO?(o>0?d:d-2.4):Math.min(d,o-.9);d+=Math.sin(x*.83+z*.41)*.55+Math.sin(z*1.07-x*.37)*.45;if(d<=0)return 0;
+  d=HLO?(o>0?d:d-2.4):Math.min(d,o-.9);d-=1+Math.sin(x*.83+z*.41)*.55+Math.sin(z*1.07-x*.37)*.45+(1+Math.sin(x*.27-z*.39+.7))*.8;if(d<=0)return 0;
   var k=Math.min(1,d/2),b=Math.sin(x*.29+1.3)*Math.cos(z*.23-.6)+.35*Math.sin(x*.71-z*.53);k=k*k*(3-2*k);return -2.7*k+(b>.62?Math.min(1,(b-.62)*4)*2.9*k:0);}
 function hgt(x,z,path){                            /* 노는 곳은 평평하고 바깥은 언덕 */
   if(HEL)return hellY(x,z);
