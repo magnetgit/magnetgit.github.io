@@ -356,8 +356,11 @@ function fitNames(se){
   L.forEach(function(r){if(!r[1]||r[2]<=r[1])return;var f=Math.max(9.5,r[3]*Math.max(.66,r[1]/r[2]*.98));
     if(two&&r[2]*f/r[3]>r[1]){f=Math.min(r[3],Math.max(10.5,lh*.22));r[0].classList.add("two");}r[0].style.fontSize=f.toFixed(1)+"px";});
 }
-/* 해설 칸은 늘 두 줄 높이(quiz.css min-height). 세 줄이 넘는 긴 해설은 무대 위로 조금 겹쳐 내려와서, 무대가 위아래로 움직이지 않음 */
-function infoFit(){var e=$("qInfo"),m=parseFloat(getComputedStyle(e).minHeight)||0,o=wide()?0:Math.max(0,e.offsetHeight-m),v=o?-o+"px":"";if(e.style.marginBottom!==v)e.style.marginBottom=v;}
+/* 해설 칸은 늘 같은 높이(quiz.css min-height): 긴 해설은 글자를 줄이고(fit1), 그래도 넘치면 근거를 한 줄로 줄임(fit2, 전체 근거는 '문제 다시 보기'에 있음).
+   무대가 위아래로 움직이거나 해설이 사람을 가리지 않음 */
+function infoFit(){var e=$("qInfo"),m=parseFloat(getComputedStyle(e).minHeight)||0,k=0;e.className="";
+  while(k<2&&e.offsetHeight>m+1){k++;e.className=k===1?"fit1":"fit1 fit2";}
+}
 function answered(g){var n=0;g.P.forEach(function(p){if(p.out<0&&p.k>=0)n++;});return n;}
 function expectN(g){return alive(g);}
 function timerPaint(){
