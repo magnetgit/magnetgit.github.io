@@ -23,8 +23,13 @@ const N=+process.argv[2]||20,LV=process.argv[3]==null?1:+process.argv[3],S0=+pro
 /* 무기 바꿔 들기: 나는 몹이 앞서면 새총, 뭉쳐 오면 블래스터, 성문 앞에 붙으면 글레이브, 나머지는 눈구슬 */
 function swap(S){if(!MIX)return;const L=(S.ph==='def'?S.M:S.off.G.concat(S.off.B)).filter(m=>m.hp>0);let k='ball';if(S.ph==='def'){const fl=L.filter(m=>m.fly&&!(m.gr>0)).length,A=L.filter(m=>!m.fly);let c=0;A.forEach(a=>{const n=A.filter(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.2).length;if(n>c)c=n;});if(fl&&fl*3>=A.length)k='sling';else if(c>=4)k='glaive';else if(c>=3)k='blaster';}SD.act(S,{t:'wp',k});}
 const LOON=+AG('--loon',2);   /* --loon n: 열기구를 n 대까지 부름(0: 안 부름) */
+/* --buy glaive@2,sling@4: 맨손(눈구슬)으로 시작해 그 웨이브부터 돈이 되는 대로 무기를 삼. --prc 1.5: 무기 값을 그만큼 곱함. --wp mix 와 함께 써서 산 것끼리 바꿔 듦 */
+const BUY=AG('--buy','').split(',').filter(Boolean).map(q=>q.split('@')),BUYN={};for(const k in SD.WP)if(SD.WP[k].c)SD.WP[k].c=Math.round(SD.WP[k].c*+AG('--prc',1));
+process.on('exit',()=>BUY.length&&console.log('무기 산 웨이브',Object.keys(BUYN).map(k=>k+' '+(BUYN[k].reduce((a,b)=>a+b,0)/BUYN[k].length).toFixed(1)+' ('+BUYN[k].length+')').join(', ')));
 const TRT=AG('--tr','').split(',').filter(Boolean);
 AG('--gr','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.GR[k]=+v;});AG('--hpc','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.HPC[k]=+v;});AG('--mg','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');SD.MGD[k]=+v;});   /* 세기 바꿔 보기 */
+/* --cap 20,25,30,35: 땅마다 봇이 이만큼 차면 합치기 시작(게임에는 한도가 없음). --cap 999: 돈이 남을 때만 합침 */
+const CAPB=AG('--cap','20,25,30,35').split(',').map(Number),capB=S=>Math.min(SD.capU(S)||999,CAPB[Math.min(CAPB.length-1,SD.landNo(S.w))]);
 let WPK='ball';const SKN={},OFFS=[];
 AG('--set','').split(',').filter(Boolean).forEach(q=>{const [k,v]=q.split('='),[w,f]=k.split('.');SD.WP[w][f]=+v;});   /* 수치 바꿔 보기: --set glaive.r=2.2,glaive.d=16 */
 function pick(S,W){ // 이번 웨이브 몹에 맞춰 살 타워 순서
@@ -42,6 +47,7 @@ function score(s,W,R,air){let v=0;const rs={};W.sum.forEach(x=>{const f=SD.MK[x.
 function walk(S){const v=S.lv;if(v&&(v.st===1||v.st===2)&&!process.argv.includes('--nocool')&&S.T.some(t=>!SD.TK[t.k].dev&&v.c.includes(t.sp))){SD.act(S,{t:'cool',on:1});return;}swap(S);const W=SD.WP[S.h.wp],L=S.M.filter(m=>m.hp>0&&(W.air||!(m.fly&&!(m.gr>0))));if(!L.length)return;const pr=m=>SD.RT[m.r].L-m.s,R=W.r*2*.7;const m=L.reduce((a,b)=>pr(b)<pr(a)?b:a);
   const dx=S.h.x-m.x,dz=S.h.z-m.z,d=Math.hypot(dx,dz)||1;if(d<=R)return;SD.act(S,{t:'hero',x:m.x+dx/d*R,z:m.z+dz/d*R});}
 const MK2={},GDC={},FST={};SD.KC1=k=>({deer:'near',wal:'grd',ott:'pull',alp:'sup',racc:'sup'}[k]||'far');
+const MKN={n:{},gold:0};process.on('exit',()=>process.argv.includes('--mk')&&console.log('한 번에 조합',JSON.stringify(MKN)));
 const TRN={},CBT={n:0,w:0},MM={},TW={};
 /* 공격 때 2초 넘게 아무도 때리지 않는 시간을 모은 것(웨이브별 평균 초), 막판까지 간 횟수와 이긴 횟수 */
 const QT={},offHp=S=>S.off?S.off.B.concat(S.off.G).reduce((a,b)=>a+Math.max(0,b.hp),0):0;
@@ -63,12 +69,13 @@ function mythIn(S){const IDS=Object.keys(SD.UN).filter(k=>SD.UN[k].g===5),id=IDS
 const OSV=AG('--osave',''),OFO=process.argv.includes('--offonly'),OH=+AG('--oh',1),OD=+AG('--od',1),ALV=[0,0,0];
 function oscale(S){if(process.argv.includes('--cx')){const m=Math.pow(.8,Math.max(0,S.w-20)/80);S.off.dm*=SD.campX(S.w);S.off.B.forEach(b=>{b.hp*=m;b.mh*=m;});}const f=Math.max(0,Math.min(1,(S.w-20)/80)),h=Math.pow(OH,f)*+AG('--oh0',1),d=Math.pow(OD,f)*+AG('--od0',1);S.off.B.forEach(b=>{b.hp*=h;b.mh*=h;});S.off.dm*=d;}
 function run(seed){
-  const S=FROM?SD.unpack(JSON.parse(require('fs').readFileSync(FROM[RI++]))):SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
+  const S=FROM?SD.unpack(JSON.parse(require('fs').readFileSync(FROM[RI++]))):SD.newRun(seed,{an:'fox',wp:MIX?'ball':WPK,own:BUY.length?['ball']:Object.keys(SD.WP)},AG('--ch',''));let n=0,log=[];
   if(OFO)oscale(S);
   while(S.ph!=='over'&&S.w<+AG('--upto',30)+1&&(!OFO||S.ph==='plan'||S.ph==='off')){
     if(S.ph==='place'){
       if(MYW&&S.w>=MYW&&!S._my)S._my=mythIn(S);const W=SD.waveOf(S.seed,S.w),w=pick(S,W),need=Math.min(12,3+S.w*.75);let have={},guard=0;
       (MM[S.w]=MM[S.w]||[]).push(S.money);
+      for(const [k,w0] of BUY)if(S.own.indexOf(k)<0){if(S.w>=+w0&&SD.act(S,{t:'arm',k}))(BUYN[k]=BUYN[k]||[]).push(S.w);else break;}
       /* 놓은 타워는 남으므로 웨이브마다 하는 일: 장치 고치기 → 자리 옮기기 → 공용 강화·카드 → 새 타워와 합치기.
          --mrg never 합치지 않음 | cap 마릿수가 차면(기본) | asap 둘이 되면 바로. --nosup 공용 강화를 안 함 */
       const DRW=!process.argv.includes('--nodraw'),MRG=AG('--mrg','cap'),AL=+AG('--alp',-1);if(AL>=0)delete w.alp;
@@ -85,6 +92,12 @@ function run(seed){
       const like0=q=>{const [k,v]=q.r.split('_'),u=SD.UN[v];if(q.up)return .9;const c=u?u.c:SD.KC1(k);const n=Math.max(8,SD.heads(S));return ({air:1.2,far:1.1,near:.9,grd:hv2('grd')*8>n?.1:.8,pull:hv2('pull')*7>n?.1:.7,sup:hv2('sup')*7>n?.1:.9,asup:hv2('asup')*9>n?.1:.9}[c]||1)*(LV===0?1:.8+Math.random()*.4)*(u||k!=='alp'?1:.3);};
       const settle=id=>{const t=S.T.find(t=>t.id===id);if(!t||t.sp<0||LV===0)return;const q=spot(t.k,id);if(q.sp>=0&&q.sp!==t.sp&&q.v>q.cur*1.15)SD.act(S,{t:'move',id,sp:q.sp});};
       const craft=()=>{if(!RXU)return false;const L=SD.RX.map(q=>SD.plan(S,q.r)).filter(q=>q.ok).sort((a,b)=>SD.UN[b.r].g-SD.UN[a.r].g||SD.UN[b.r].p-SD.UN[a.r].p);for(const q of L){const u=SD.UN[q.r],lost=q.use.reduce((a,x)=>a+(SD.UN[x.t.v]?SD.UN[x.t.v].p:x.t.v?2.4:1),0);if(u.g<5&&u.p<lost*.8||(u.c==='sup'||u.c==='asup')&&hv2(u.c)>4&&u.g<5||LV>0&&u.g<5&&!u.s.air&&u.s.d>0&&airP()<.35)continue;if(SD.act(S,{t:'craft',r:q.r})){MK2[SD.UN[q.r].g]=(MK2[SD.UN[q.r].g]||0)+1;const t=S.T.find(t=>t.v===q.r);if(t)settle(t.id);return true;}}return false;};
+      /* --mk: "한 번에 조합하기"(make.js)를 쓰는 사람. 드는 돈에 견줘 가장 세지는 것을 골라, 한두 웨이브 안에 모을 수 있으면 돈을 아껴 만듦. --mkw n: n 웨이브부터. MKN 만든 수와 든 돈 */
+      const MKU=process.argv.includes('--mk')&&S.w>=+AG('--mkw',4),PW=(v,k)=>{const u=SD.UN[v];return u?/sup/.test(u.c)?[0,0,4,10,22,90,200][u.g]:u.p*(u.c==='grd'?.6:1):v?2.4:1;};
+      const mkGo=()=>{if(!MKU)return 0;let b=null,bv=0;const air=airP(),inc=600+100*S.w;for(const q of SD.RX.map(q=>q.r).concat(Object.keys(SD.UN).filter(v=>SD.UN[v].g===2))){const x=SD.mk.plan(S,q);if(!x||x.why&&x.why!=='gold'||x.gold>S.money+inc*1.5)continue;const u=SD.UN[q],lost=x.use.reduce((a,z)=>a+(SD.TK[z.t.k].dev?0:PW(z.t.v)*(1+(z.t.b||0)*.4)),0);
+          const v=(PW(q)-lost)*like0({r:u.key})/(x.gold+60)*(air<.45?(u.s.air?1.6:.7):1);if(v>bv){bv=v;b=x;}}
+        if(!b)return 0;if(!b.ok)return 2;const u=SD.UN[b.r],C=SD.cellsOf(S,b),st=SD.stat(S,u.k,b.r);let bs=null,sv=-1;for(const i of C){const v=i===SD.MID?1:score(SD.SPOT[i],W,Math.max(st.R,3),st.air);if(v>sv){sv=v;bs=i;}}
+        if(!SD.act(S,{t:'make',r:b.r,sp:bs}))return 0;MKN.n[u.g]=(MKN.n[u.g]||0)+1;MKN.gold+=b.gold;MK2[u.g]=(MK2[u.g]||0)+1;return 1;};
       const room=()=>{if(MRG==='never')return false;const B=beasts().sort((a,b)=>SD.qOf(a)-SD.qOf(b)||(a.b||0)-(b.b||0)).slice(0,14);let best=null,bv=-1;for(const t of B)for(const a of B){if(a===t)continue;for(const q of SD.sums(S,t,a)){if(q.fee>S.money||q.up&&SD.gOf(t)<4&&LV>0&&Math.random()<.7)continue;const v=like(q)/(1+q.fee/400)/(SD.qOf(t)+SD.qOf(a))*(q.up?.5:1);if(v>bv){bv=v;best={t:'merge',id:a.id,to:t.id,r:q.r,up:q.up};}}}
         if(!best){const L=S.T.concat().filter(t=>SD.gOf(t)>=4);for(const t of L)for(const a of beasts()){if(a===t||SD.gOf(a)<3||SD.gOf(a)>=4)continue;const q=SD.sums(S,t,a)[0];if(q){best={t:'merge',id:a.id,to:t.id,r:q.r,up:q.up};break;}}}
         if(best&&SD.act(S,best)){settle(best.to);return true;}return false;};
@@ -97,16 +110,16 @@ function run(seed){
           const H=hv(),up=H.find(t=>!t.u&&SD.TK[t.k].cost&&SD.TK[t.k].cost<=bud&&(S.w>3));if(up&&(H.length>=Math.min(cap,2+S.w/3)||Math.random()<.3)){bud-=SD.TK[up.k].cost;SD.act(S,{t:'dup',id:up.id});continue;}
           if(H.length>=cap||H.length>=2+S.w/3)break;const k=fly&&SD.isOpen(S,'aa')&&!H.some(t=>/^(aa|skynet|flak)$/.test(t.k))?'aa':D[Math.floor(Math.random()*D.length)];if(SD.TK[k].cost>bud)break;const q=spot(k);if(q.sp<0||!SD.act(S,{t:'place',k,sp:q.sp}))break;bud-=SD.TK[k].cost;}}
       if(SOLO){if(!S.T.length)SD.act(S,{t:'place',k:'squ',sp:spot('squ').sp});}
-      else{const sv=saving(),keep=()=>sv?S.money*.0+(S.earn||0)*0:0;while(guard++<160){if(LV>0&&guard%2===0&&!sv)buyUp();card();if(craft())continue;
+      else{const sv=saving(),keep=()=>sv?S.money*.0+(S.earn||0)*0:0;while(guard++<160){if(LV>0&&guard%2===0&&!sv)buyUp();card();const mg_=mkGo();if(mg_===1)continue;if(mg_===2)break;if(!MKU&&craft())continue;
         if(LV>0&&S.w>=22){const B=beasts(),g3=B.filter(t=>SD.gOf(t)===3),lo=B.filter(t=>SD.gOf(t)<4).sort((a,b)=>SD.qOf(a)-SD.qOf(b));if(S.money>=2800&&g3.length>3){const t=g3[Math.floor(Math.random()*g3.length)],x=lo.find(q=>q!==t),q=x&&SD.sums(S,t,x).filter(q=>!q.up).sort((a,b)=>like(b)-like(a))[0];if(q&&SD.act(S,{t:'merge',id:x.id,to:t.id,r:q.r})){settle(t.id);continue;}}
           /* 전설 값을 모으는 중: 한도가 차고 고대가 넉넉하면 새로 뽑지 않음 */
-          if(g3.length>=B.length*.35&&SD.heads(S)>=SD.capU(S.w)-1&&S.money<2800&&B.filter(t=>SD.gOf(t)>=4).length<12)break;}
+          if(g3.length>=B.length*.35&&SD.heads(S)>=capB(S)-1&&S.money<2800&&B.filter(t=>SD.gOf(t)>=4).length<12)break;}
         if(sv&&guard>6)break;
         if(LV>0&&S.w>8&&S.money>1500&&room())continue;
-        if(!S.hd){if(S.money<SD.DRAW)break;if(SD.heads(S)>=SD.capU(S.w)&&!room())break;const g=LV>0&&S.money>(S.w<15?700:400)&&S.w>5?1:0;let bk=null,bv=0;if(LV>0&&!g&&guard%3===1&&S.w<12)for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.1);if(v>bv){bv=v;bk=k;}}
+        if(!S.hd){if(S.money<SD.DRAW)break;if(SD.heads(S)>=capB(S)&&!room())break;const g=LV>0&&S.money>(S.w<15?700:400)&&S.w>5?1:0;let bk=null,bv=0;if(LV>0&&!g&&guard%3===1&&S.w<12)for(const k in w){if(SD.TK[k].cost>S.money)continue;const v=w[k]/(1+(have[k]||0)*1.1);if(v>bv){bv=v;bk=k;}}
           if(bk){const q=spot(bk);if(q.sp<0||!SD.act(S,{t:'place',k:bk,sp:q.sp}))w[bk]=0;else have[bk]=(have[bk]||0)+1;continue;}
           if(!SD.act(S,{t:'draw',h:g})&&!SD.act(S,{t:'draw'}))break;}
-        const k=S.hd.k;if(SD.heads(S)>=SD.capU(S.w)&&!room())break;
+        const k=S.hd.k;if(SD.heads(S)>=capB(S)&&!room())break;
         const q=spot(k,null,S.hd.v);if(q.sp>=0&&SD.act(S,{t:'place',k,sp:q.sp,hand:1})){have[k]=(have[k]||0)+1;continue;}break;}
         if(LV>0&&!sv)for(let i=0;i<5;i++)buyUp();card();}
       {const G=GDC[S.w]=GDC[S.w]||{n:0,g:[0,0,0,0,0,0,0]};G.n++;beasts().forEach(t=>G.g[SD.gOf(t)]++);beasts().forEach(t=>FST[SD.gOf(t)]=FST[SD.gOf(t)]||{});beasts().forEach(t=>{const f=FST[SD.gOf(t)];if(!f[seed])f[seed]=S.w;});}

@@ -15,7 +15,7 @@ module.exports=async(p,K,shot)=>{
  const box=q=>p.evaluate(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x,r.y,r.width,r.height];},q);
  const circ=(c,r)=>({r:[(c[0]-r)/W,(c[1]-r)/H,2*r/W,2*r/H],round:r,pad:0});
  const act=a=>p.evaluate(a=>{__sd.act(a);__sd.paint();},a);
- await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=5;S.wt=30;S.money=1500;S.sh=75;S.own=['ball','sling'];__sd.begin(S);});
+ await p.evaluate(()=>{SV.pauseDraw=true;const S=SD.newRun(5,{an:'fox',wp:'ball'});S.w=5;S.wt=30;S.money=1500;S.own=['ball','sling'];__sd.begin(S);});
  const cell=(k,x,z)=>p.evaluate(a=>__sd.cell(a[0],a[1],a[2]),[k,x,z]);   /* 격자에서 가장 가까운 칸 */
  for(const [k,x,z] of [['peng',6.7,-4.7],['squ',-1.3,-7.3],['deer',9.3,-12.7],['wal',4,-10],['log',-4,-7.3]])await act({t:'place',k,sp:await cell(k,x,z)});
  for(let i=0;i<40;i++){await run(2,.05);await p.waitForTimeout(500);if(i>2&&await p.evaluate(()=>!G3LOAD.busy()))break;}await p.waitForTimeout(900);
@@ -29,15 +29,17 @@ module.exports=async(p,K,shot)=>{
  await p.evaluate(()=>{__sd.ui.card=__sd.ui.hov=null;__sd.ui.iopen=true;__sd.ui.open='ram';__sd.paint();});await p.waitForTimeout(400);await still();
  const b2=await box('#intel');
  await shot(2,{dim:.5,holes:[{el:'#intel',pad:4},...(m?[{el:'#iBtn',pad:4}]:[])],labels:m?[[W/2,b2[1]+b2[3]+112,'몹을 누르면 잘 막는 타워가 나와요','c']]:[[b2[0]+b2[2]+240,H*.34,'어떤 몹이 몇 마리,\n어느 길로 오는지','c'],[b2[0]+b2[2]+240,H*.5,'몹을 누르면\n잘 막는 타워가 나와요','c']]});
- // 3) 합치기: 다른 둘을 겹쳐 특수로
- await p.evaluate(()=>{__sd.ui.iopen=false;__sd.ui.open=null;__sd.paint();const T=__sd.S().T,q=k=>T.find(t=>t.k===k).id;__sd.merge({to:q('deer'),id:q('squ')});});await p.waitForTimeout(3000);await still();
- await shot(3,{dim:.35,holes:[{el:'#mrg .mix',pad:4},{el:'#mrg .vs',pad:4}],labels:[[W/2,m?H*.09:H-46,m?'무엇이 될지 골라요':'타워 둘을 겹치고 무엇이 될지 골라요','c']]});
- await p.click('#mrg [data-r]');
+ // 3) 타워를 눌러 조합하기: 재료 칸 하나를 채운 모습
+ await p.evaluate(()=>{const S=__sd.S();__sd.ui.iopen=false;__sd.ui.open=null;const D=S.T.find(t=>t.k==='deer');S.rc=(S.rc||[]).concat(SU.combos(S,D).map(e=>e.r));__sd.ui.tw=D.id;__sd.paint();});await run(4,.1);await p.waitForTimeout(400);
+ await p.evaluate(()=>{const e=document.querySelector('#info [data-ce^="low"].ok')||document.querySelector('#info [data-ce].ok');e.click();});await run(6,.1);await p.waitForTimeout(1500);await still();
+ const k3=await box('#kx'),ol=await p.evaluate(()=>(SV.mark.ol||[]).map(o=>{const t=__sd.S().T.find(t=>t.id===o.id),q=SV.proj(t.x,.7,t.z);return [q.x,q.y];}));
+ await shot(3,{dim:.42,holes:[{el:'#kx',pad:4},...ol.map(q=>circ(q,m?28:46))],labels:[[W/2,H*(m?.16:.16),m?'주황색 테두리 타워를 눌러\n재료 칸을 채워요':'주황색 테두리 타워를 눌러 재료 칸을 채워요','c']]},m?{touch:[ol[ol.length-1]]}:{});
+ await p.evaluate(()=>{const x=document.querySelector('#kx [data-ka="x"]');x&&x.click();__sd.ui.tw=null;__sd.paint();});
  // 4) 방어
  await act({t:'go'});const hx=m?-5:-1,hz=m?-7:2.6;await p.evaluate(([x,z])=>{const S=__sd.S();for(let i=0;i<560;i++)SD.step(S);SD.take();S.h.x=S.h.tx=x;S.h.z=S.h.tz=z;},[hx,hz]);await run(16,.05);await p.waitForTimeout(500);await still();
- const h0=await at(hx,hz,1.2),h1=await at(8,-10,.1),w4=await box('#fHero'),b4=await box('#fBuy');
- await shot(4,Object.assign({dim:.45,holes:[circ(h0,m?26:44),circ(h1,m?24:36),{el:'#fHero',pad:4},{el:'#fBuy',pad:4}],arrows:[{pts:[h0,[(h0[0]+h1[0])/2+30,(h0[1]+h1[1])/2+30],h1]}],
-  labels:[[W/2,H*(m?.3:.24),m?'누르는 곳으로 가요\n공격은 저절로 해요':'바닥을 누르면 그리로 가요\n공격은 저절로 해요','c'],...(m?[]:[[w4[0]+w4[2]+80,w4[1]+w4[3]-24,'무기 바꾸기','b']]),m?[W*.36,b4[1]-24,'싸우면서 뽑고 강화하기','b']:[b4[0]+b4[2]+120,b4[1]+b4[3]/2,'싸우면서 뽑고 강화하기','b']]},m?{touch:[h1]}:{keys:[[480,H-34,'1'],[516,H-34,'~'],[552,H-34,'5']]}));
+ const h0=await at(hx,hz,1.2),h1=await at(8,-10,.1),w4=await box('#fHero'),b4=await box('#fBuy'),z4=await box('#bPause');
+ await shot(4,Object.assign({dim:.45,holes:[circ(h0,m?26:44),circ(h1,m?24:36),{el:'#fHero',pad:4},{el:'#fBuy',pad:4},{el:'#bPause',pad:4}],arrows:[{pts:[h0,[(h0[0]+h1[0])/2+30,(h0[1]+h1[1])/2+30],h1]}],
+  labels:[[W/2,H*(m?.3:.24),m?'누르는 곳으로 가요\n공격은 저절로 해요':'바닥을 누르면 그리로 가요\n공격은 저절로 해요','c'],...(m?[[z4[0]-50,z4[1]+z4[3]/2,'멈춤','b']]:[]),...(m?[]:[[w4[0]+w4[2]+80,w4[1]+w4[3]-24,'무기 바꾸기','b']]),m?[W*.36,b4[1]-24,'싸우면서 뽑고 사고 강화하기','b']:[b4[0]+b4[2]+120,b4[1]+b4[3]/2,'싸우면서 뽑고 사고 강화하기','b']]},m?{touch:[h1]}:{keys:[[480,H-34,'1'],[516,H-34,'~'],[552,H-34,'5']]}));
  // 5) 공격 준비
  await p.evaluate(()=>{const S=__sd.S();let i=0;while(S.ph==='def'&&i++<1e5){S.M.forEach(q=>q.hp=Math.min(q.hp,3));S.gate=400;SD.step(S);}SD.take();});for(let i=0;i<14;i++){await run(8,.05);await p.waitForTimeout(300);}
  const pa=await p.evaluate(()=>{const O=__sd.S().off,b=O.B.filter(b=>SD.BK[b.k].obj).slice(0,2).map(b=>b.id);__sd.act({t:'pin',g:0,p:[b[0],8,b[1]].filter(x=>x!=null)});__sd.ui.skn=null;__sd.paint();return O.pin[0].map(i=>{const n=typeof i==='number'?O.N[i]:O.B.find(b=>b.id===i),q=SV.proj(n.x,.6,n.z);return [q.x,q.y];});});await run(6,.05);await still();
