@@ -70,7 +70,14 @@ window.SDHV=function(T,A){
   M.eh_keg=(function(){var P=[];P.push([sp,CR,at(0,.9,0,0,0,0,[.9,.9,.9])],[cy,CH,at(0,1.75,0,0,0,0,[.42,.3,.42])],[cy,IV,at(0,1.98,0,0,0,0,[.34,.16,.34])],[sp,PU,at(-1,.5,.4,0,0,0,.5)],[cy,CH,at(-1,.98,.4,0,0,0,[.24,.18,.24])]);P.push([cy,BR,at(0,.9,0,0,0,0,[.92,.12,.92])]);return {h:2.3,b:P};})();
 
   /* 모델 표에 올리기: 몸 한 덩이 + 따로 움직이는 조각들 */
-  function make(n){var d=M[n],g=new T.Group(),m=new T.Mesh(A.merged(d.b),A.VC()),k,q,bl=/^mb_/.test(n)?A.BIG:1,z=d.z||1;m.castShadow=!A.SOFT;m.frustumCulled=false;m.name="body";g.add(m);
+  /* 몹은 조각마다 따로 그리지 않고, 조각을 뼈 하나씩에 묶은 한 몸으로 만듦(한 마리에 한 번만 그림). 뼈 이름은 조각 이름 그대로라 move 는 같음 */
+  function skin(d){var g=new T.Group(),L=[["body",[0,0,0],d.b]],B=[],P=[],N=[],C=[],I=[],W=[],k;for(k in d.k)L.push([k,d.k[k][0],d.k[k][1]]);
+    L.forEach(function(q,j){var o=new T.Bone(),e=A.merged(q[2]),p=e.attributes.position,n=e.attributes.normal,c=e.attributes.color,i;o.name=q[0];o.position.set(q[1][0],q[1][1],q[1][2]);g.add(o);B.push(o);
+      for(i=0;i<p.count;i++){P.push(p.getX(i)+q[1][0],p.getY(i)+q[1][1],p.getZ(i)+q[1][2]);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.getX(i),c.getY(i),c.getZ(i));I.push(j,0,0,0);W.push(1,0,0,0);}});
+    var o=new T.BufferGeometry(),m;o.setAttribute("position",new T.Float32BufferAttribute(P,3));o.setAttribute("normal",new T.Float32BufferAttribute(N,3));o.setAttribute("color",new T.Float32BufferAttribute(C,3));o.setAttribute("skinIndex",new T.Uint16BufferAttribute(I,4));o.setAttribute("skinWeight",new T.Float32BufferAttribute(W,4));
+    m=new T.SkinnedMesh(o,A.VC());m.name="skin";m.castShadow=!A.SOFT;m.frustumCulled=false;g.updateMatrixWorld(true);g.add(m);m.bind(new T.Skeleton(B));return g;}
+  function make(n){if(/^mb_/.test(n)){var e=M[n],f=(e.z||1)/A.BIG*(A.BIG>1?1.22:1);return {g:skin(e),s:f,h:e.h*f,clips:{},L:{},lift:e.lift||0,hv:1};}
+    var d=M[n],g=new T.Group(),m=new T.Mesh(A.merged(d.b),A.VC()),k,q,bl=/^mb_/.test(n)?A.BIG:1,z=d.z||1;m.castShadow=!A.SOFT;m.frustumCulled=false;m.name="body";g.add(m);
     for(k in d.k){q=new T.Group();q.name=k;q.position.set(d.k[k][0][0],d.k[k][0][1],d.k[k][0][2]);m=new T.Mesh(A.merged(d.k[k][1]),A.VC());m.castShadow=!A.SOFT;m.frustumCulled=false;q.add(m);g.add(q);}
     return {g:g,s:z/bl*(bl>1?1.22:1),h:d.h*z/bl*(bl>1?1.22:1),clips:{},L:{},lift:d.lift||0,hv:1};}
   function names(){return Object.keys(M);}
@@ -199,7 +206,7 @@ window.SDHV=function(T,A){
     P.push([bx,OB,at(0,8.1,0,0,0,0,[8.6,1.3,1.7])],[bx,OB2,at(0,8.9,0,0,0,0,[6.4,.5,1.3])]);for(i=-3;i<4;i++)P.push([co,BO,at(i*.95,7.05,.3,Math.PI,0,0,[.24,1.3-Math.abs(i)*.12,.24])]);P.push([sl,BO,at(0,8.5,.9,0,0,0,[.95,.9,.7])],[sl,"#1c1014",at(-.36,8.6,1.5,0,0,0,[.24,.28,.2])],[sl,"#1c1014",at(.36,8.6,1.5,0,0,0,[.24,.28,.2])]);return lowEnd(P);}
   var GX={};function gx(n,f){return GX[n]||(GX[n]=f());}
   var FM=null;function fireM(){return FM||(FM=(function(){var m=A.VC().clone();m.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*smoothstep(.45,.95,vColor.r-vColor.b)*1.1;");};m.customProgramCacheKey=function(){return "hlF";};return m;})());}
-  function inst(grp,g,L,deco){L=L.filter(function(p){return p[6]||A.hgt(p[0],p[1])>-.35;});if(!L.length)return;var im=new T.InstancedMesh(g,fireM(),L.length);L.forEach(function(p,i){var m=at(p[0],p[6]?p[6]-1:A.hgt(p[0],p[1])-.05,p[1],0,p[3]||0,0,p[2]||1);im.setMatrixAt(i,m);if(p[5]!=null&&deco)(deco[p[5]]=deco[p[5]]||[]).push([im,i,m]);});im.castShadow=!A.SOFT;im.frustumCulled=false;grp.add(im);}
+  function inst(grp,g,L,deco){L=L.filter(function(p){return p[6]||A.hgt(p[0],p[1])>-.35;});if(!L.length)return;var im=new T.InstancedMesh(g,fireM(),L.length);L.forEach(function(p,i){var m=at(p[0],p[6]?p[6]-1:A.hgt(p[0],p[1])-.05,p[1],0,p[3]||0,0,p[2]||1);im.setMatrixAt(i,m);if(p[5]!=null&&deco)(deco[p[5]]=deco[p[5]]||[]).push([im,i,m]);});im.castShadow=!A.SOFT&&!(A.MOB&&L[0][6]);im.frustumCulled=false;grp.add(im);}
   function trees(grp,L,deco){var W=[[],[],[]],B=[],N=[];L.forEach(function(p,i){var q=p.slice();if(ST>1&&i%5===1){q[2]=p[2]*.34;B.push(q);}else if(ST>2&&i%5<4&&i%5>1){q[2]=p[2]*.42;N.push(q);}else W[i%3].push(p);});W.forEach(function(l,i){inst(grp,treeG()[i],l,deco);});inst(grp,ST>1&&gx("rib",ribG),B,deco);inst(grp,ST>2&&gx("horn",hornG),N,deco);}
   function rocks(grp,L,deco){var W=[[],[],[],[]];L.forEach(function(p,i){W[ST>1?(i%5<2?1:i%5<3?2:ST>2&&p[5]!=null?3:0):0].push(p);});if(ST>2)inst(grp,gx("braz",brazG),W[3].map(function(p){p=p.slice();p[2]=.95;return p;}),deco);inst(grp,rockG(),W[0],deco);inst(grp,gx("skull",skullG),W[1].map(function(p){p=p.slice();p[3]=(p[3]%1.6)-.8;p[2]*=1.6;return p;}),deco);inst(grp,gx("bone",boneG),W[2].map(function(p){p=p.slice();p[2]*=1.5;return p;}),deco);}
   /* 땅 끝과 용암 위의 큰 물건. L=[[x,z]…] 용암 자리, B 화로 자리 */
