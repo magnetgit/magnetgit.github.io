@@ -1978,6 +1978,26 @@ function outl(L){
     var O=olMat(),src=[];a.b.traverse(function(q){if(q.isMesh&&q.visible&&q.geometry&&q.geometry.attributes.normal&&!q.material.transparent)src.push(q);});
     a.ols=[];src.forEach(function(q){[[O.m,900],[w>1?O.on:O.h,901]].forEach(function(z){var c;if(q.isSkinnedMesh){c=new T.SkinnedMesh(q.geometry,z[0]);c.bind(q.skeleton,q.bindMatrix);c.bindMode=q.bindMode;}else c=new T.Mesh(q.geometry,z[0]);c.renderOrder=z[1];c.frustumCulled=false;c.castShadow=c.receiveShadow=false;c.userData.ol=1;q.add(c);a.ols.push(c);});});}
 }
+/* ───────── 이번 웨이브에 몹이 오는 길 ─────────
+   길마다 띠 하나를 깔고 화살표는 셰이더가 흘려보냄(매 프레임 만드는 것이 없음). 눈길과 색이 비슷해 묻히지 않게 짙은 테두리를 두름.
+   무늬는 성문까지 남은 거리로 맞춰서, 길이 합쳐지는 곳에서도 화살표가 겹치지 않음. 스텐실로 한 번만 칠함 */
+var LN={o:null,k:"",g:{},u:{t:{value:0},a:{value:1}}};
+function laneGeo(r){if(LN.g[r])return LN.g[r];
+  var R=SD.RT[r],n=Math.ceil(R.L/.4),P=new Float32Array((n+1)*6),U=new Float32Array((n+1)*4),E=new Float32Array((n+1)*2),ix=[],w=1.05,y=r>=SD.NR?1.9:.17,i;
+  for(i=0;i<=n;i++){var s=R.L*i/n,p=SD.pos(r,s),e=Math.max(0,Math.min(1,s/3,(R.L-s)/3));P.set([p.x-p.dz*w,y,p.z+p.dx*w,p.x+p.dz*w,y,p.z-p.dx*w],i*6);U.set([-w,R.L-s,w,R.L-s],i*4);E.set([e,e],i*2);if(i<n){var b=i*2;ix.push(b,b+1,b+2,b+2,b+1,b+3);}}
+  var g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("uv",new T.BufferAttribute(U,2));g.setAttribute("ed",new T.BufferAttribute(E,1));g.setIndex(ix);return LN.g[r]=g;}
+function laneMat(fly){var m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:LN.u.t,a:LN.u.a,c:{value:new T.Color(fly?"#e9dcff":"#c9f6ff").convertLinearToSRGB()},k:{value:new T.Color(fly?"#5a3fb8":"#1f3a9a").convertLinearToSRGB()}},
+  vertexShader:"attribute float ed;varying vec2 q;varying float e;void main(){q=uv;e=ed;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:"uniform float t,a;uniform vec3 c,k;varying vec2 q;varying float e;void main(){float d=mod(q.y+t,3.4)-1.7-abs(q.x)*.85,x=abs(q.x);"+
+    "float w=fwidth(d)+.02,o=(1.-smoothstep(.42,.42+w,abs(d)))*(1.-smoothstep(.86,.98,x)),i=(1.-smoothstep(.2,.2+w,abs(d)))*(1.-smoothstep(.66,.76,x));"+
+    "float A=o*e*a;if(A<.02)discard;gl_FragColor=vec4(mix(k,c,i),A*mix(.72,.96,i));}"});
+  m.stencilWrite=true;m.stencilRef=fly?5:6;m.stencilFunc=T.NotEqualStencilFunc;m.stencilZPass=T.ReplaceStencilOp;return m;}
+function lanesUpd(L,def){
+  var k=L?L.join():"";
+  if(k!==LN.k){LN.k=k;if(!LN.o){LN.o=new T.Group();sc.add(LN.o);LN.m=[laneMat(0),laneMat(1)];}
+    LN.o.clear();if(L)L.forEach(function(r){var m=new T.Mesh(laneGeo(r),LN.m[r>=SD.NR?1:0]);m.frustumCulled=false;m.renderOrder=3;LN.o.add(m);});}
+  LN.u.t.value=TIME*.95%3.4;LN.u.a.value=def?.6:1;   /* 싸우는 중에는 몹이 먼저 보이게 옅게 */
+}
 /* ───────── 표시(자리·사거리·길) ───────── */
 var mark={spots:null,sel:null,range:null,paths:null,nodes:null,aim:null},markG=[];
 function marks(){
@@ -1986,9 +2006,7 @@ function marks(){
   function disc(x,z,r,c,a){var d=discs[di++];if(!d)return;d.visible=true;d.position.set(x,.09,z);d.scale.setScalar(r);d.material.color.set(c);d.material.opacity=a;}
   markG.forEach(function(m){m.visible=false;});
   function mr(x,z,r,c,a,y){var m=markG[ri++];if(!m){m=new T.Mesh(rings[0].m.geometry,new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));m.renderOrder=4;markG.push(m);sc.add(m);}m.visible=true;m.position.set(x,y||.14,z);m.scale.setScalar(r);m.geometry=r>3?rgT:rings[0].m.geometry;m.material.color.set(c);m.material.opacity=a;}
-  if(M.lanes)M.lanes.forEach(function(r){var R=SD.RT[r],fly=r>=SD.NR,c=fly?"#c8f4ff":"#8fdcff",g=3.4,n=Math.floor(R.L/g);   /* 이번 웨이브에 적이 오는 길: 천천히 흐르는 화살표 */
-    for(var i=0;i<n;i++){var s=((i+TIME*.28)%n)*g,p=SD.pos(r,s),al=Math.min(1,s/3,(R.L-s)/3)*(fly?.4:.62),y=fly?1.9:.17,x=p.x,z=p.z,ux=p.dx,uz=p.dz;
-      rib(x-ux*.45-uz*.6,y,z-uz*.45+ux*.6,x+ux*.25,y,z+uz*.25,.26,c,al,0,1);rib(x-ux*.45+uz*.6,y,z-uz*.45-ux*.6,x+ux*.25,y,z+uz*.25,.26,c,al,0,1);}});
+  lanesUpd(M.lanes,S&&S.ph==="def");
   if(cellM)cellSync(DEF.visible?M.spots:null,pul);
   if(M.me&&S&&S.ph==="def"){var bz=.5+.5*Math.sin(TIME*2.2);mr(S.h.x,S.h.z,1.25+bz*.12,"#ffc45e",.62+bz*.2,.3);}
   if(M.sel!=null){var q=SD.SPOT[M.sel];mr(q.x,q.z,1.4,"#ffffff",1,.32);if(M.sel2!=null){q=SD.SPOT[M.sel2];mr(q.x,q.z,1.4,"#ffffff",1,.32);}}
