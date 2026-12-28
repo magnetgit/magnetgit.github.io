@@ -2126,8 +2126,8 @@ var SD={picked:picked,refOf:refOf,noMat:noMat,nearMob:nearMob,BLDT:BLDT,KMUL:KMU
   newRun:newRun,act:act,step:step,stat:stat,waveOf:waveOf,campOf:campOf,uncovered:uncovered,linked:linked,pathDone:pathDone,pos:pos,cover:cover,cleared:cleared,pack:pack,unpack:unpack,
   take:function(){var e=ev;ev=[];return e;}};
 /* 한 번에 조합하기(make.js): 놓을 수 있는 칸은 재료가 빠진 뒤의 맵에서 셈 */
-function cellsOf(S,x){var use=x.use.filter(function(q){return q.at==="T";}).map(function(q){return q.t;}),D=Object.assign({},S,{T:S.T.filter(function(q){return use.indexOf(q)<0;})}),L=[];if(x.big)return [MID];
-  SPOT.forEach(function(q){if(placeNo(D,x.k,q.i,"",x.v)||S.ph==="def"&&x.dev&&nearMob(S,q))return;if(x.dev&&TK[x.k].span){var p=pair(D,q.i,"");if(!p||p[0]!==q.i||S.ph==="def"&&nearMob(S,SPOT[p[1]]))return;}L.push(q.i);});return L;}
+function cellsOf(S,x,one){var use=x.use.filter(function(q){return q.at==="T";}).map(function(q){return q.t;}),D=Object.assign({},S,{T:S.T.filter(function(q){return use.indexOf(q)<0;})}),L=[];if(x.big)return [MID];
+  SPOT.some(function(q){if(placeNo(D,x.k,q.i,"",x.v)||S.ph==="def"&&x.dev&&nearMob(S,q))return;if(x.dev&&TK[x.k].span){var p=pair(D,q.i,"");if(!p||p[0]!==q.i||S.ph==="def"&&nearMob(S,SPOT[p[1]]))return;}L.push(q.i);return one;});return L;}   /* one: 한 칸이라도 있는지만 볼 때 */
 var MK_=(typeof module!=="undefined"&&module.exports?require("./make.js"):root.SDK).init({TK:TK,UN:UN,CL:CL,RXO:RXO,FEE:U_.FEE,feeRx:U_.feeRx,tfee:tfee,mixes:mixes,fits:fits,taken:taken,noMat:noMat,isOpen:isOpen,TL:TL,DL:DL,cellsOf:cellsOf});
 SD.mk=MK_;SD.cellsOf=cellsOf;SD.homeOf=homeOf;SD.unNo=unNo;SD.UNT=UNT;
 if(typeof module!=="undefined"&&module.exports)module.exports=SD;else root.SD=SD;
