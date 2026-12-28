@@ -238,6 +238,7 @@ function fixMat(m){
     if(t.name==="pal"&&t.map&&!(t.map.image&&t.map.image.width>256)){t.map.wrapS=t.map.wrapT=T.ClampToEdgeWrapping;t.map.minFilter=t.map.magFilter=T.NearestFilter;t.map.generateMipmaps=false;t.map.needsUpdate=true;}   /* 작은 색판: 가장자리 칸이 반대쪽 색과 섞여 얼룩지지 않게 */
     if(t.name==="eye_glow"&&t.emissive&&t.emissive.b>t.emissive.r){t.color.setRGB(0,0,0);t.emissive.setRGB(0,.62,1);t.emissiveIntensity=1;t.toneMapped=false;t.envMapIntensity=0;return;}   /* 눈빛은 하얗게 날아가지 않게 색 그대로 */
     if(t.emissiveMap)t.emissiveIntensity=Math.min(t.emissiveIntensity,.9);
+    if(/^cali_/.test(t.name)){var cg_=/glow/.test(t.name);if(!cg_)t.color.multiplyScalar(/hair/.test(t.name)?1.2:SOFT?2:1.5);if(!SOFT)t.metalness=Math.min(t.metalness,.6);t.emissiveIntensity=cg_?1.25:1;}   /* 칼리베아: 붉은 지옥 빛 아래에서 쇠와 살이 한 덩어리로 검게 뭉치지 않게 밝힘 */
     if(SOFT){t.metalness=0;}
     else{if(!t.metalnessMap)t.metalness=Math.min(t.metalness==null?0:t.metalness,.55);t.envMapIntensity=.75;if(det||t.metalnessMap||/(^|_)metal/.test(t.name)){t.envMap=ENV;t.envMapIntensity=1;}   /* 금속 그림이 있으면 그 값을 그대로 */
       var bare=t.name==="skin"||t.name==="head"&&hasSkin(m),pal=skin,gold=/_metal$/.test(t.name)&&!det,brs=function(){return t.userData.brass&&!det;};if(pal||gold)t.customProgramCacheKey=function(){return pal?brs()?"palb":"pal":"metal";};   /* 결을 구운 그림은 색이 이미 맞으므로 금색·놋쇠색으로 바꾸지 않음 */
@@ -324,7 +325,7 @@ function cull(){if(!frM){frM=new T.Matrix4();frF=new T.Frustum();frS=new T.Spher
   [MA,TA,UA,GA].forEach(function(m){for(var k in m){var a=m[k],p;if(!a||!a.b||!a.mx&&!(a.m&&a.m.hv)||!a.o)continue;p=a.o.position;var h=a.h*Math.max(1,a.o.scale.x);frS.center.set(p.x,p.y+h*.5,p.z);frS.radius=h*1.4+3;a.off=!frF.intersectsSphere(frS);a.b.visible=!a.off;}});}
 Actor.prototype.build=function(m){
   this.clear();this.pl=null;this.m=m;var b=this.b=SKU.clone(m.g);b.scale.multiplyScalar(m.s);b.position.y=m.lift;this.o.add(b);this.h=m.h+m.lift;
-  oneSkel(b);this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if((q.name==="pouch"||q.name==="ember")&&!s.sk.sock_muzzle)s.sk.sock_muzzle=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);if(/^tw_narw(_lo)?$/.test(m.n||s.n||"")){var hn=b.getObjectByName("horn");if(hn&&(this.lmp=lamp(hn,b)))this.lmp.position.set(.006,.25,.2);}if(/^tw_monk(_lo)?$/.test(m.n||s.n||"")&&!s.sk.sock_muzzle){var tl_=b.getObjectByName("tool");if(tl_){var wh_=new T.Object3D();wh_.name="sock_muzzle";wh_.position.set(-.102,.064,-.019);tl_.add(wh_);s.sk.sock_muzzle=wh_;}}   /* 눈원숭이: 삽날 가운데 물구멍 */   /* 일각고래: 뿔 홈의 호박빛 */this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);flameTail(this);
+  oneSkel(b);this.mx=new T.AnimationMixer(b);this.ac={};this.sk={};var s=this;b.traverse(function(q){if(/^sock_/.test(q.name))s.sk[q.name]=q;if(q.name==="ball")s.ball=q;if((q.name==="pouch"||q.name==="ember")&&!s.sk.sock_muzzle)s.sk.sock_muzzle=q;if(q.name==="turn")s.turn=q;if(q.name==="sock_muzzle_l")s.sk.sock_muzzle2=q;if(/^w_/.test(q.name)||q.name==="handL")s.sk[q.name]=q;if(q.name==="prop"&&/^tw_cml/.test(m.n||s.n||""))s.sk.sock_muzzle=q;});if(/^mb_chal/.test(m.n||"")){s.sk.sock_muzzle=s.sk.sock_ladle;s.sk.sock_head=b.getObjectByName("head");s.sk.anvil=b.getObjectByName("anvil");}gunParts(this.sk);this.lmp=lamp(this.sk.w_light_2,b);if(/^tw_narw(_lo)?$/.test(m.n||s.n||"")){var hn=b.getObjectByName("horn");if(hn&&(this.lmp=lamp(hn,b)))this.lmp.position.set(.006,.25,.2);}if(/^tw_monk(_lo)?$/.test(m.n||s.n||"")&&!s.sk.sock_muzzle){var tl_=b.getObjectByName("tool");if(tl_){var wh_=new T.Object3D();wh_.name="sock_muzzle";wh_.position.set(-.102,.064,-.019);tl_.add(wh_);s.sk.sock_muzzle=wh_;}}   /* 눈원숭이: 삽날 가운데 물구멍 */   /* 일각고래: 뿔 홈의 호박빛 */this.ey=eyeRig(m,b);this.sp=NAT&&NAT.rig(m.sb,b);flameTail(this);
   if(this.n==="vh_balloon")ride(this);if(OPR[(m.n||"").replace("_lo","")])board(this,OPR[m.n.replace("_lo","")]);
   this.skp=false;if(this.lite||MOB&&this.tk)this.crowd();
   var w=this.base||"idle";this.base="";this.loop(w);
@@ -1192,7 +1193,7 @@ function sync(dt){
   /* 몹. 목록의 speed.move 는 모델 크기에서의 걷는 속도라 크게 그린 만큼(a.sc) 나눠야 딛는 발이 미끄러지지 않음(토끼는 뛰어다녀 그대로) */
   seen={};var cnt={};S.M.forEach(function(q){cnt[q.k]=(cnt[q.k]||0)+1;});
   S.M.forEach(function(q){seen[q.id]=1;a=MA[q.id];if(a)a.hq=q;if(!a){a=MA[q.id]=mk(mbn(q.k),q.x,q.z,cnt[q.k]>8);a.big=SD.MK[q.k].big;if(SD.MK[q.k].boss){a.boss=q.k;a.sc*=(SD.MK[q.k].sc||1)*(q.sm?.6:1);a.o.scale.setScalar(a.sc);a.ry=q.f||0;}if(q.el)elite(a);}
-    slip(a,q,dt);a.o.position.y=q.fly&&!(q.gr>0)?0:mndY(a.o.position.x,a.o.position.z);if(q.lf){var lf_=Math.min(1,q.lf.t/q.lf.T);a.o.position.x=q.x;a.o.position.z=q.z;a.o.position.y+=q.lf.h*Math.min(1,Math.sin(Math.min(1,lf_*1.15)*Math.PI)*1.25);if(q.lf.gb||q.lf.sp&&q.lf.sp[4])hung(a,q,lf_);a.lfz=1;a.o.rotation.z=Math.sin(TIME*9)*.22;}else if(a.lfz){a.lfz=0;a.hg=null;a.o.rotation.z=0;}face(a,q.f||0,dt);var walk=(q.ph==="walk"&&!q.bk||q.ph==="in")&&!(q.stn>0);
+    slip(a,q,dt);if(q.hd_&&ANV&&ANV.id===q.id&&TIME-ANV.t<.2){a.o.position.set(ANV.x,ANV.y,ANV.z);a.onA=1;}else a.onA=0;if(a.onA||a.anS<1){a.anS=a.anS==null?1:a.anS;a.anS+=((a.onA?Math.min(1,1/(a.h*a.sc)):1)-a.anS)*Math.min(1,dt*7);if(!a.onA&&a.anS>.985)a.anS=1;a.o.scale.setScalar(a.sc*a.anS);}if(!a.onA)a.o.position.y=q.fly&&!(q.gr>0)?0:mndY(a.o.position.x,a.o.position.z);if(q.lf){var lf_=Math.min(1,q.lf.t/q.lf.T);a.o.position.x=q.x;a.o.position.z=q.z;a.o.position.y+=q.lf.h*Math.min(1,Math.sin(Math.min(1,lf_*1.15)*Math.PI)*1.25);if(q.lf.gb||q.lf.sp&&q.lf.sp[4])hung(a,q,lf_);a.lfz=1;a.o.rotation.z=Math.sin(TIME*9)*.22;}else if(a.lfz){a.lfz=0;a.hg=null;a.o.rotation.z=0;}face(a,q.f||0,dt);var walk=(q.ph==="walk"&&!q.bk||q.ph==="in")&&!(q.stn>0);
     var C_=a.mx?a.m.clips:{},ch=walk&&q.chg&&C_.charge;
     if(a.boss&&!(a.m&&a.m.hv)&&bossView(q,a,dt,walk)){}else if(!landed(q,a,dt)){var L_=a.m&&a.m.L.speed||{};a.loop(ch?"charge":walk?(a.torn&&C_.move_torn?"move_torn":"move"):"idle",walk&&a.m?clamp((SD.mbase(q.k)==="hare"?SD.MK[q.k].sp*(q.st>0?1-q.sl:1):SD.spd(q))/((ch?L_.charge:L_.move)||SD.MK[q.k].sp)/(SD.mbase(q.k)==="hare"?1:a.sc),.3,2.6):1);}
     /* 대장은 처음 멈춰 선 곳에서 한 번 포효(입김) */
@@ -1291,9 +1292,23 @@ function mbn(k){var n="mb_"+k;return has(n)?n:"mb_"+SD.mbase(k);}
 function hold1(a,c,sp,at){if(a.bk_===c)return;a.bk_=c;a.one=0;a.pri=0;a.go(c,sp||1,false,.14,at||0);a.one=99;a.pri=9;a.oc=c;}
 function free1(a){if(!a.bk_)return;a.bk_="";a.one=.01;a.pri=0;}
 /* 참이면 이 보스의 동작은 여기서 정함 */
+/* 칼리베아: 동작의 때가 규칙과 같음(쇳물 1.6초에 국자를 떠남, 망치 1.3초에 모루를 침, 벼리기 4초에 세 번, 놓치기 4초).
+   모루는 몸에 달려 있어 벼리는 몹을 그 위에 올림. 내려친 뒤에는 잠깐 마무리 동작을 보인 다음 걸음 */
+var ANV=null,ANT=[1,2.1,3.2];
+function anvAt(a,v){var f=a.ry;return v.set(a.o.position.x+Math.sin(f)*.52*a.k_,.99*a.k_,a.o.position.z+Math.cos(f)*.52*a.k_);}
+function chalView(q,a,dt){
+  var s=q.cs,i,n;a.k_=a.o.scale.x*a.m.s;
+  if(q.opn>0){hold1(a,"drop",a.m.clips.drop.duration/Math.max(.5,a.op0||q.opn));return true;}
+  if(s&&/^(forge|pour|smash)$/.test(s.k)){hold1(a,s.k,1,s.t);a.chT=0;anvAt(a,tmp2);
+    if(s.k==="forge"){ANV={id:s.to,x:tmp2.x,y:tmp2.y,z:tmp2.z,t:TIME};for(n=0,i=0;i<3;i++)if(s.t>=ANT[i])n=i+1;if(n>(a.fgk||0)){burst(tmp2.x,tmp2.y+.15,tmp2.z,n>2?12:7,"#ffd9a0",2.6,.13,.45,-6);V.onboss&&V.onboss("anvil");}a.fgk=n;}
+    else if(s.k==="pour"&&s.t>.5&&Math.random()<dt*16){a.sock("sock_ladle",tmp,.7,1);puff(tmp.x+rnd(.3),tmp.y+.1,tmp.z+rnd(.3),0,.7,0,.22,.12,.7,"#ffa050",.65,-1);}
+    return true;}
+  a.fgk=0;if(a.bk_&&/^(pour|smash)$/.test(a.bk_)&&(a.chT+=dt)<(a.bk_==="pour"?.85:.45))return true;
+  if(a.bk_)free1(a);return false;
+}
 function bossView(q,a,dt,walk){
   if(q.k==="gloom"||q.k==="ghand")return gloomView(q,a,dt);if(q.co)coilPull(q);if(SD.GNP[q.k]){if(q.k==="weas"&&a.mx&&a.m.clips.crash)return weasView(q,a,dt,walk);if(q.k==="weas"){var al_=q.gr>0?0:1.6+1.35*(q.hi||0);a.alt=(a.alt==null?al_:a.alt)+(al_-(a.alt==null?al_:a.alt))*Math.min(1,dt*(q.gr>0?4:1.6));a.o.position.y+=a.alt+(q.gr>0?0:Math.sin(TIME*1.7)*.18);}if(!a.mx)return gloomView(q,a,dt);if(q.k==="beet"&&a.m.clips.flipped)return beetView(q,a,dt);}
-  if(!a.mx)return false;var c=a.m.clips,s=q.cs,o=q.opn>0;
+  if(!a.mx)return false;var c=a.m.clips,s=q.cs,o=q.opn>0;if(q.k==="chal"&&c.forge)return chalView(q,a,dt);
   if(q.dash){free1(a);a.loop(c.charge?"charge":"move",c.charge?clamp(9.5/(((a.m.L.speed||{}).charge||4.5)*a.sc),.6,1.6):1.5);if(fxOn())FS.rush(a,dt);if(Math.random()<dt*30)puff(q.x+rnd(1.2),.2,q.z+rnd(1.2),rnd(1.4),1,rnd(1.4),.45,.8,.8,"#ffffff",.7);return true;}
   /* 감았던 칼은 풀린 뒤 되감는 동작(5.8초부터)을 마저 함 */
   if(q.k==="bking"&&c.coil&&!q.co&&a.coW){a.coW=0;if(q.rs>0&&!s&&!o){a.bk_="";hold1(a,"coil",clamp(1.2/q.rs,.7,1.6),5.8);a.coR=1;}}if(q.co)a.coW=1;if(a.coR){if(q.rs>0&&!s&&!o)return true;a.coR=0;}
@@ -2039,7 +2054,7 @@ function events(ev){
         if(e.k==="roar"){if(a){a.rt=1.6;a.one=0;a.bk_="";a.once("roar",null,3);}ring(e.x,e.z,1,e.r,1.1,"#dff0ff",.55,.1);gust(e.x,e.z,e.r*.8,5);break;}
         if(e.k==="forge"){burst(e.x,1,e.z,16,"#ffd9a0",2.4,.16,.6,-6);break;}
         if(e.k==="pour"){shots.push({id:e.id,k:"e_pour",kd:"cocoa",x:e.x,z:e.z,w:.001,fl:e.fl,arc:1,foe:1});break;}
-        if(e.k==="smash"){ring(e.x,e.z,.5,e.r,.7,"#ffb06a",.6);burst(e.x,.3,e.z,18,"#8d7f86",3.6,.4,.9,-7,.9);burst(e.x,.5,e.z,12,"#ffb870",3,.14,.7,-5,.9);boomKick(e.x,e.z,e.r);if(fxOn())FX.mark("crack",e.x,e.z,e.r*1.5,Math.random()*6.28,3,{c:"#ffb070",s:"#3a2028",a:.75});break;}
+        if(e.k==="smash"){if(a&&a.m&&a.m.clips&&a.m.clips.smash){anvAt(a,tmp2);var ax_=tmp2.x,az_=tmp2.z;burst(ax_,tmp2.y,az_,12,"#ffd9a0",2.8,.14,.5,-6);[.3,.6,.85].forEach(function(f,i){Q.push([.05+i*.05,function(){burst(ax_+(e.x-ax_)*f,.2,az_+(e.z-az_)*f,6,"#8d7f86",2,.32,.6,-6,.85);}]);});}ring(e.x,e.z,.5,e.r,.7,"#ffb06a",.6);burst(e.x,.3,e.z,18,"#8d7f86",3.6,.4,.9,-7,.9);burst(e.x,.5,e.z,12,"#ffb870",3,.14,.7,-5,.9);boomKick(e.x,e.z,e.r);if(fxOn())FX.mark("crack",e.x,e.z,e.r*1.5,Math.random()*6.28,3,{c:"#ffb070",s:"#3a2028",a:.75});break;}
         ring(e.x,e.z,.5,e.r,.6,"#ffffff",.8);burst(e.x,.3,e.z,26,"#ffffff",4.4,.42,.9,-6,.95);boomKick(e.x,e.z,e.r);if(fxOn())FX.mark("crack",e.x,e.z,e.r*1.5,Math.random()*6.28,2.6,{c:"#f2fcff",s:"#7a8fc0",a:.7});break;
       case "numb":V.onboss&&V.onboss("numb_"+e.k);break;
       case "grave":burst(e.x,.25,e.z,e.off?10:5,"#ffffff",e.off?2.4:1.2,.3,.6,-4,.85);break;
