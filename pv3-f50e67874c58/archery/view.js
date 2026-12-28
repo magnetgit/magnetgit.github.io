@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv10";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv12";
 /* 그래픽 설정: ar-gfx = auto(기본)·hi·mid·lo. 상은 섬세한 궁수 모형, 중·하는 가벼운 모형(_lo). 하는 화면도 덜 촘촘하게 그림.
    자동은 그래픽 가속이 꺼졌으면 하, 손가락으로 쓰는 기기(휴대폰·태블릿)는 중, 그 밖은 상. 시험은 ?gfx=lo */
 var QSET=(function(){var q=/[?&]gfx=(\w+)/.exec(location.search);try{q=q?q[1]:localStorage.getItem("ar-gfx");}catch(e){q=null;}return q==="hi"||q==="mid"||q==="lo"?q:"auto";})(),
@@ -480,7 +480,7 @@ var AV=window.AV={frames:0,gfx:QSET,qual:QUAL,FACES:FACES,BOWS:BOWS,ARROWS:ARROW
   reset:function(){lanes.forEach(function(L){L.arrows.forEach(function(a){if(a)L.g.remove(a);});L.arrows=[];L.known=0;L.base=0;L.on=false;L.done=false;L.flag.material.uniforms.uCol.value.set("#d8d4c8");});flights.forEach(function(f){f.L.g.remove(f.a);});flights=[];wobs=[];CH.on=0;CH.w=0;CH.f=null;},
   /* 사로 상태 맞추기. list[lane]={shots:[[xmm,ymm,s]],look:"화살 꾸미기",c:"#색"} 또는 null. instant 면 날아가는 모습 없이 바로 꽂음 */
   sync:function(list,instant){
-    for(var i=0;i<LN;i++){var L=lanes[i],d=list[i];
+    for(var i=0;i<LN;i++){var L=lanes[i],d=list[i];if(!L)continue;   /* 장면이 다 서기 전에 불리면 건너뜀 */
       if(!d){L.done=false;if(L.on){L.on=false;L.flag.material.uniforms.uCol.value.set("#d8d4c8");}continue;}
       if(!L.on||L.c!==d.c){L.on=true;L.c=d.c;L.flag.material.uniforms.uCol.value.set(d.c);if(archers[i])archers[i].shirt.color.set(d.c);}
       if(archers[i]&&d.ch!=null)setChar(archers[i],d.ch);
