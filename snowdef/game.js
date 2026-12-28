@@ -310,7 +310,7 @@ function hud(dt){
   if(joy){if(!paused)joy.t-=dt;if(joy.ph!==S.ph||joy.w!==S.w||joy.t<=0)joyEnd();else return;}
   if(lastPh!==S.ph||lastW!==S.w){if(joyOn())return;phase();}
   var ph=S.ph;
-  labelsPos();kxPos();
+  labelsPos();kxPos();leftPos();
   hudT-=dt;if(hudT>0&&!dirty)return;hudT=.12;
   txt("wNo",S.w);txt("wOf",S.ch?"/ "+SD.CHW:S.w>SD.FIN?"무한":"/ "+SD.FIN);$("hWave").classList.toggle("inf",S.w>SD.FIN);miniOn();txt("cN",SU.n(S.money));txt("shN",SU.n(S.sh));document.body.classList.toggle("big",S.money>9999||S.sh>9999);
   wid("gB",S.gate/SD.GATEHP);wid("bB",S.base/SD.BASEHP);txt("gN",S.gate<=0?"부서짐":Math.ceil(S.gate));txt("bN",Math.ceil(S.base));
@@ -398,6 +398,15 @@ function placeMarks(){                             /* 자리·사거리·길 표
 var spL=[];
 function spawnLabels(){spL.forEach(function(q){q.el.remove();});spL=[];if(S.ph!=="place")return;
   SU.spawn(S).forEach(function(q){var d=document.createElement("div");d.className="spw";d.innerHTML=q.h;$("labels").appendChild(d);spL.push({el:d,r:q.r});});}
+/* 적이 셋 이하로 남으면 그 위에 화살표. 화면 밖이거나 위아래 단추에 가려진 자리면 가장자리에서 그쪽을 가리키고, 누르면 그리로 화면이 옮겨 감 */
+var lfA=[],lfB=null;
+function leftPos(){var L=$("play").hidden||!S?null:SV.lastFew(),i,q,m,s,W=innerWidth,H=innerHeight;if(!L){if(lfB){lfB=null;lfA.forEach(function(e){e.hidden=true;});}return;}
+  if(!lfB||Date.now()-lfB.t>500){var tp=$("hC").getBoundingClientRect(),bt=H;["fBuy","fHero","fSk","hint"].forEach(function(k){var e=$(k),r=e&&!e.hidden&&(k!=="hint"||e.textContent&&getComputedStyle(e).opacity>.1)&&e.getBoundingClientRect();if(r&&r.height&&r.height<H*.6&&r.width>W*.12)bt=Math.min(bt,r.top);});lfB={t:Date.now(),y0:Math.max(tp.bottom,90)+26,y1:Math.max(H*.5,bt-24)};}
+  for(i=0;i<3;i++){m=L[i];q=lfA[i];if(!m){if(q)q.hidden=true;continue;}
+    if(!q){q=lfA[i]=document.createElement("button");q.className="lfA";q.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 10.5h5V3h7v7.5h5z"/></svg></i>';q.setAttribute("aria-label","남은 적 보기");q.addEventListener("click",function(){var c=SV.cam,z=this._m;if(z){c.tx=z.x;c.tz=z.z;}});$("labels").parentNode.insertBefore(q,$("labels").nextSibling);}
+    q._m=m;s=SV.proj(m.x,SV.headOf(m.id)+.7,m.z);var g=SV.proj(m.x,.6,m.z),x=Math.max(26,Math.min(W-26,s.x)),y=Math.max(lfB.y0,Math.min(lfB.y1,s.y)),off=!s.ok||g.x<8||g.x>W-8||g.y>lfB.y1+14||g.y<lfB.y0-14,a=0,j;
+    if(off){x=Math.max(30,Math.min(W-88,x));for(j=0;j<i;j++)if(lfA[j]._x!=null&&Math.abs(lfA[j]._x-x)<46&&Math.abs(lfA[j]._y-y)<46)x=lfA[j]._x+(x>W/2?-50:50);a=Math.atan2(g.y-y,g.x-x)-Math.PI/2;}q._x=off?x:null;q._y=y;
+    q.hidden=false;q.classList.toggle("off",off);q.style.transform="translate("+Math.round(x)+"px,"+Math.round(y)+"px) rotate("+a.toFixed(2)+"rad)";}}
 function labelsPos(){pinPos();if(!spL.length)return;var W=innerWidth,top=mob()?194:innerHeight<481?104:132,hc=$("hC").getBoundingClientRect(),L=[],mr=$("mini").hidden?null:$("mini").getBoundingClientRect(),mb=mr&&mr.width?mr.bottom+20:0;
   spL.forEach(function(q){var p=SD.RT[q.r].p[Math.min(14,SD.RT[q.r].p.length-1)],s=SV.proj(p[0],1.5,p[1]),w=q.w||(q.w=q.el.firstChild.offsetWidth),h=27;L.push({q:q,x:Math.max(w/2+(mob()||innerHeight<481?6:296),Math.min(W-w/2-(mb&&s.y<mb&&Math.max(top,s.y)>mr.top-44?W-mr.left+6:6),s.x)),y:Math.max(top,s.y),w:w,h:h});});
   if(hc.width)L.forEach(function(a){if(Math.abs(a.x-(hc.left+hc.right)/2)<(a.w+hc.width)/2+4)a.y=Math.max(a.y,hc.bottom+a.q.el.firstChild.offsetHeight/2+5);});   /* 위쪽 입구의 표가 "배치" 창 밑에 들어가지 않게 */

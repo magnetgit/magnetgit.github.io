@@ -5,6 +5,8 @@ G3I18N.add({
 "골프: 깊은 풀숲에서도 공이 보여요. 태블릿에서 더 부드럽게 움직여요.":"Golf: you can see the ball even in deep rough. It also runs more smoothly on tablets.",
 "털뭉치 보더즈: 태블릿에서 더 부드럽게 달려요. 첫 화면의 검은 배경과 단추를 가리던 안내도 고쳤어요.":"Fluffball Boarders: rides more smoothly on tablets. Also fixed the black background and the notice that covered a button on the first screen.",
 "퀴즈쇼·핀볼·에어하키·한방 야구·볼링·3구4구·포켓볼·다트·컬링: 태블릿에서 겹치거나 작던 글자와 가려지던 단추를 고쳤어요.":"Quiz Show, Pinball, Air Hockey, One-Swing Baseball, Bowling, Carom Billiards, Pool, Darts and Curling: fixed overlapping or small text and hidden buttons on tablets.",
+"눈고개 수비대: 적이 3마리 이하로 남으면 어디 있는지 화살표로 알려 줘요. 지붕에 가린 적도 비쳐 보여요.":"Snowpass Guard: when 3 or fewer enemies are left, arrows show where they are. Enemies hidden by roofs show through.",
+"눈고개 수비대: 공격할 때 나는 유닛의 날개가 파닥거리던 것을 고쳤어요.":"Snowpass Guard: fixed flying units' wings jittering during attacks.",
 "눈고개 수비대: 설인 왕의 포효처럼 타워의 공격을 느리게 하는 보스 공격이 듣지 않던 것을 고쳤어요.":"Snowpass Guard: fixed boss attacks that should slow your towers, such as the Yeti King's roar, which had no effect.",
 "눈고개 수비대: 몹이 오는 길 화살표가 모퉁이와 갈림길에서도 반듯하게 보여요. 휴대폰에서 채팅 단추가 적 정보를 가리지 않아요.":"Snowpass Guard: route arrows now look straight at corners and forks too. On phones the chat button no longer covers the enemy info.",
 "눈고개 수비대: 타워를 누르면 만들 수 있는 상위 타워가 나오고, 주황색 테두리가 둘린 타워를 재료로 골라 조합해요. 돈만 있으면 방어 중에도 사고, 강화하고, 조합할 수 있어요.":"Snowpass Guard: tap a tower to see the upper towers it can become, then pick the ones with an orange outline as ingredients. With enough coins you can also buy, upgrade and combine during defense.",
