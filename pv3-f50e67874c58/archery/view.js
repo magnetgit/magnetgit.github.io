@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 var T=null,ren,scene,cam,cv,W=2,H=2,ok=false,GP=window.G3GPU||{soft:false,ratio:function(){return Math.min(window.devicePixelRatio||1,2);},opts:function(o){return o;},tune:function(){},go:function(){return true;}};
-var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv7";
+var A=/[?&]noassets/.test(location.search)?null:"../assets/archery/",RV="?v=1225-ar1",ARV="?v=1228-mv8";
 /* 그래픽 설정: ar-gfx = auto(기본)·hi·mid·lo. 상은 섬세한 궁수 모형, 중·하는 가벼운 모형(_lo). 하는 화면도 덜 촘촘하게 그림.
    자동은 그래픽 가속이 꺼졌으면 하, 손가락으로 쓰는 기기(휴대폰·태블릿)는 중, 그 밖은 상. 시험은 ?gfx=lo */
 var QSET=(function(){var q=/[?&]gfx=(\w+)/.exec(location.search);try{q=q?q[1]:localStorage.getItem("ar-gfx");}catch(e){q=null;}return q==="hi"||q==="mid"||q==="lo"?q:"auto";})(),
