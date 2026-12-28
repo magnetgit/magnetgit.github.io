@@ -142,6 +142,9 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 
 /* 코스 난이도 고르기 · 잠긴 코스 */
 .mpC .lvR{display:flex;gap:4px;margin:3px 0}.lvB{appearance:none;flex:1;border:1px solid var(--line);background:#0c1830;color:inherit;font:inherit;font-size:11px;font-weight:700;border-radius:8px;padding:5px 2px;cursor:pointer;white-space:nowrap}.lvB.on{background:var(--acc);border-color:var(--acc);color:#06121f}.lvB.lock{opacity:.55}.mpC.lock .mpI{filter:grayscale(.8) brightness(.6)}#pkOk:disabled{opacity:.45;cursor:not-allowed}
+/* 좁은 화면: 자물쇠와 글자를 두 줄로 나눠 난이도 단추가 카드 밖으로 나가지 않게 */
+@media (max-width:900px){.mpC .lvB{flex:1 1 auto;white-space:normal;word-break:keep-all;line-height:1.25;padding:5px 1px}}
+@media (max-height:480px) and (orientation:landscape){.mpC .lvR{gap:3px}.mpC .lvB{flex:1 1 0;font-size:10px;padding:4px 0}}
 /* 시상식 동안 달리기용 표시는 숨김 */
 #play.pod #tags,#play.pod #hud2,#play.pod #pad,#play.pod #cd,#play.pod #bSnow{display:none!important}
   /* 조합 기술 단추: 공중에서만 */
