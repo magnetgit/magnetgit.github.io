@@ -5,6 +5,7 @@ G3I18N.add({
 "골프: 깊은 풀숲에서도 공이 보여요. 태블릿에서 더 부드럽게 움직여요.":"Golf: you can see the ball even in deep rough. It also runs more smoothly on tablets.",
 "털뭉치 보더즈: 태블릿에서 더 부드럽게 달려요. 첫 화면의 검은 배경과 단추를 가리던 안내도 고쳤어요.":"Fluffball Boarders: rides more smoothly on tablets. Also fixed the black background and the notice that covered a button on the first screen.",
 "퀴즈쇼·핀볼·에어하키·한방 야구·볼링·3구4구·포켓볼·다트·컬링: 태블릿에서 겹치거나 작던 글자와 가려지던 단추를 고쳤어요.":"Quiz Show, Pinball, Air Hockey, One-Swing Baseball, Bowling, Carom Billiards, Pool, Darts and Curling: fixed overlapping or small text and hidden buttons on tablets.",
+"눈고개 수비대: 몹이 오는 길 화살표가 모퉁이와 갈림길에서도 반듯하게 보여요. 휴대폰에서 채팅 단추가 적 정보를 가리지 않아요.":"Snowpass Guard: route arrows now look straight at corners and forks too. On phones the chat button no longer covers the enemy info.",
 "눈고개 수비대: 타워를 누르면 만들 수 있는 상위 타워가 나오고, 주황색 테두리가 둘린 타워를 재료로 골라 조합해요. 돈만 있으면 방어 중에도 사고, 강화하고, 조합할 수 있어요.":"Snowpass Guard: tap a tower to see the upper towers it can become, then pick the ones with an orange outline as ingredients. With enough coins you can also buy, upgrade and combine during defense.",
 "눈고개 수비대: 몹을 잡을 때마다 들어오는 돈이 늘었어요. 타워 옮기기는 돈이 들지 않고, 실수로 옮겨지지 않게 단추로 해요.":"Snowpass Guard: enemies now drop more coins. Moving a tower is free and uses a button, so towers no longer move by accident.",
 "눈고개 수비대: 몹이 오는 길 화살표가 더 또렷해졌고 방어 중에도 보여요. 멈춤 단추는 오른쪽 위로 옮기고 크게 했어요.":"Snowpass Guard: the arrows showing the enemy route are clearer and stay on during defense. The Pause button is now bigger and sits at the top right.",
