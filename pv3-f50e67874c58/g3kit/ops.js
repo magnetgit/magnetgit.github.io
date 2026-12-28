@@ -221,7 +221,10 @@ window.addEventListener("webglcontextlost",function(e){
   /* 브라우저가 그래픽을 6초 안에 돌려주지 않으면 화면이 까만 채로 멈추므로 새로고침을 안내 */
   if(t&&!t._g3lost){t._g3lost=1;setTimeout(function(){if(t._g3lost)glBar();},6000);}
 },true);
-window.addEventListener("webglcontextrestored",function(e){var t=e&&e.target;if(t)t._g3lost=0;var b=document.getElementById("g3glBar");if(b)b.remove();},true);
+window.addEventListener("webglcontextrestored",function(e){var t=e&&e.target;if(t)t._g3lost=0;var b=document.getElementById("g3glBar");if(b)b.remove();
+  /* 움직임이 없을 때는 안 그리는 게임(십자말풀이 등)은 돌아와도 빈 화면으로 남음 → 크기가 바뀐 것처럼 알려 다시 그리게 함 */
+  setTimeout(function(){try{window.dispatchEvent(new Event("resize"));}catch(x){}},60);
+},true);
 function glBar(){
   if(document.getElementById("g3glBar"))return;errPut("WebGL context not restored","webglcontextlost no-restore","");
   var d=document.createElement("div");d.id="g3glBar";d.setAttribute("role","alert");
