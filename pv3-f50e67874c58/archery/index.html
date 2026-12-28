@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../g3kit/chat.css?v=1218-inv">
 <link rel="stylesheet" href="../g3kit/deco.css?v=1221-nyang">
 <link rel="stylesheet" href="../g3kit/acct.css?v=1218-mob">
-<link rel="stylesheet" href="archery.css?v=1225-ar2">
+<link rel="stylesheet" href="archery.css?v=1228-ub2">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -28,6 +28,7 @@
       <button id="bSnd0" class="btn sm ghost"></button>
       <button id="bRec" class="btn sm ghost">순위 · 전적 · 업적</button>
       <button id="bLook" class="btn sm ghost">상점</button>
+      <button id="bGfx" class="btn sm ghost">그래픽</button>
     </div>
     <label class="fld"><span>별명</span><input id="nick" maxlength="10" autocomplete="off"></label>
     <button id="bSolo" class="btn pri">혼자 하기</button>
@@ -80,9 +81,9 @@
 <section id="look" hidden>
   <div class="lkTop"><b>상점</b><span class="dim" id="lkBal"></span><button id="lkBack" class="btn sm">돌아가기</button></div>
   <div class="lkSheet">
-    <div id="lkTabs" class="lkTabs"><button data-t="bow">활</button><button data-t="arrow">화살</button><button data-t="face">과녁</button></div>
+    <div id="lkTabs" class="lkTabs"><button data-t="bow">활</button><button data-t="arrow">화살</button><button data-t="face">과녁</button><button data-t="char">선수</button></div>
     <div id="lkList" class="lkList"></div>
-    <div class="lkFoot"><span class="dim" style="flex:1">화살은 모두에게 보이고, 활과 과녁은 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
+    <div class="lkFoot"><span class="dim" id="lkNote" style="flex:1">화살은 모두에게 보이고, 활과 과녁은 내 화면에만 보여요</span><button id="lkAct" class="btn sm pri" hidden></button></div>
   </div>
 </section>
 <div id="modal" hidden><div class="panel wide"><h1 id="mTitle"></h1><div id="mBody"></div><div id="mBtns"></div></div></div>
@@ -100,8 +101,8 @@
 <script src="../g3kit/deco.js?v=1221-mgt"></script>
 <script src="../g3kit/chat.js?v=1218-inv"></script>
 <script src="../g3kit/gpu.js?v=1225-sd2"></script>
-<script src="view.js?v=1226-ld"></script>
-<script src="game.js?v=1226-ld"></script>
+<script src="view.js?v=1228-ub2"></script>
+<script src="game.js?v=1228-ub2"></script>
 <script src="../g3kit/acct.js?v=1225-sd2"></script>
 <script>/* 공통 계정 줄(로그인·퀘스트·마이페이지·순위) */(function(){var m=document.getElementById("acctBar")||document.getElementById("bSnd0");if(!window.G3ACCT||!m)return;G3ACCT.init({game:"archery",mount:m,nick:function(){var n=document.getElementById("nick");return n?n.value:"";},say:function(t){var e=document.getElementById("msg");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true;},2800);}});})();</script>
 <script src="../g3kit/how.js?v=1228-sd160"></script>
