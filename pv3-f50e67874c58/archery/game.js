@@ -679,9 +679,10 @@ on("tap","pointerdown",function(e){
   if(drawStart()){my.pid=e.pointerId;lastXY=[e.clientX,e.clientY];try{$("tap").setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}
 });
 on("tap","pointermove",function(e){if(!my||my.st!=="draw"||e.pointerId!==my.pid||!lastXY)return;aimMove(e.clientX-lastXY[0],e.clientY-lastXY[1]);lastXY=[e.clientX,e.clientY];});
+var lastPT="";window.addEventListener("pointerdown",function(e){lastPT=e.pointerType||"";},true);
 function upP(e){if(my&&my.st==="draw"&&e.pointerId===my.pid){if(e.type==="pointercancel")drawCancel();else release();}}
 window.addEventListener("pointerup",upP);window.addEventListener("pointercancel",upP);
-on("tap","contextmenu",function(e){e.preventDefault();drawCancel();});
+on("tap","contextmenu",function(e){e.preventDefault();if(lastPT&&lastPT!=="mouse")return;/* 터치로 길게 눌러 생긴 메뉴는 취소로 치지 않음 */drawCancel();});
 window.addEventListener("blur",function(){drawCancel(true);});
 var KEY={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d",a:"l",d:"r",w:"u",s:"d",A:"l",D:"r",W:"u",S:"d"};
 window.addEventListener("keydown",function(e){
