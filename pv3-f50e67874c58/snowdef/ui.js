@@ -108,7 +108,7 @@ var LHN={air:"원거리 동물끼리 합쳐 보세요",asup:"원거리 동물과
 /* 줄 오른쪽: 드는 돈이 적힌 단추. 누르면 미리 보기 */
 function mkB(S,z){var x=z.x;return '<div class="rxB">'+(S.ph!=="place"&&S.ph!=="def"?'<small>공격이 끝나면 합칠 수 있어요</small>':/^(tk|hid|shut)$/.test(x.why)?'<small>'+mkNo(S,x)+'</small>':'<button class="go'+(x.ok?"":" lo_")+'" data-cr="'+x.r+'"><span>조합하기</span><em>'+ic("coin")+n(x.gold)+'</em></button>'+(x.ok?"":'<small>'+mkNo(S,x)+'</small>'))+'</div>';}
 function lowRow(S,q,rc,z){
-  var kn=q.g===1||rc.indexOf(q.key)>=0,A=S.T.concat(S.hd||[]).filter(function(t){return !SD.TK[t.k].dev&&!t.mg&&!t.mb;}),h=q.m.map(function(){return 0;}),ok=false,x,y,i,j;
+  var N={},x,kn=q.g===1||rc.indexOf(q.key)>=0,A=S.T.concat(S.hd||[]).filter(function(t){return !SD.TK[t.k].dev&&!t.mg&&!t.mb&&(N[x=t.k+"_"+(t.v||"")]=(N[x]||0)+1)<3;}),h=q.m.map(function(){return 0;}),ok=false,y,i,j;   /* 같은 타워는 둘까지만 봄: 타워 90마리면 짝이 4천 가지 */
   if(q.g===1){h[0]=Math.min(2,A.filter(function(t){return SD.fits(t,q.m[0]);}).length);ok=h[0]>1;}
   else{for(i=0;i<A.length&&!ok;i++)for(j=0;j<A.length&&!ok;j++)if(i!==j&&SD.sums(S,A[i],A[j]).some(function(r){return r.r===q.key&&!r.up;}))ok=true;
     if(ok)h=[1,1];else{x=A.filter(function(t){return SD.fits(t,q.m[0]);})[0];y=A.filter(function(t){return SD.fits(t,q.m[1])&&(!x||t.k!==x.k);})[0];h=[x?1:0,y?1:0];}}

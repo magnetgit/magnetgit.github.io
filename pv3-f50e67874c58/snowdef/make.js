@@ -57,7 +57,7 @@ function init(E){
     var x={r:r,k:o.k,v:o.v,u:o.u||0,g:o.g,dev:o.dev?1:0,kn:known(S,r),big:!!(UN[o.v]&&UN[o.v].big),fee:o.fee,gold:o.c,S:o.S,use:use,buy:Object.keys(B).map(function(k){return B[k];}),all:o.S.length,have:o.S.filter(function(s){return s.e;}).length,bad:o.bad,taken:E.taken(S,UN[o.v]?o.v:o.dev&&!o.u?o.k:"-")};
     /* 까닭: hid 숨은 조합(재료가 모두 있어야만), shut 아직 열리지 않은 재료, tk 이미 있음, sp 자리 없음, gold 골드 모자람 */
     x.why=x.taken?"tk":!x.kn&&!(x.g===6&&x.have===x.all)?"hid":x.bad?"shut":"";
-    if(!x.why&&!E.cellsOf(S,x).length)x.why="sp";if(!x.why&&S.money<x.gold)x.why="gold";x.ok=!x.why;return x;}
+    if(!x.why&&!E.cellsOf(S,x,1).length)x.why="sp";if(!x.why&&S.money<x.gold)x.why="gold";x.ok=!x.why;return x;}
   /* 칸 j 에 바꿔 넣을 수 있는 가진 것들 */
   function swaps(S,x,j){var s=x.S[j];return pool(S).filter(function(e){return E.fits(e.t,s.m)&&!x.S.some(function(q,i){return i!==j&&q.e&&(q.e.id===e.id&&q.pk||/~$/.test(s.m[2])&&q.i===s.i&&q.e.t.k===e.t.k);});});}
   return {plan:plan,split:split,rkey:rkey,known:known,swaps:swaps,recipe:recipe};
