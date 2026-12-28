@@ -212,7 +212,7 @@ function phase(){
   if(S.gl||SD.GLON&&S.w===SD.GL.w)mobs.push("mb_ghand","mb_hare","mb_ram");
   if(SD.bossOf(S.seed,S.w)&&!hell())mobs.push("mb_imp",{bowl:"pr_bell",bgol:"pr_tower",bking:"pr_snowball"}[SD.bossOf(S.seed,S.w).k]||"tw_roll_ball");
   SD.waveOf(S.seed,S.w).sum.forEach(function(x){if(GADN[x.k])mobs.push(GADN[x.k]);});
-  if(ph==="place"){SV.set("place");gate(SD.TL.filter(function(k){return SD.isOpen(S,k);}).map(function(k){return twN(k);}).concat(tws),"눈길을 다지는 중…");if(gt)gtL=1;else later();
+  if(ph==="place"){SV.set("place");gate(SD.TL.filter(function(k){return SD.isOpen(S,k);}).map(function(k){return twN(k);}).concat(tws),hell()?"돌길을 고르는 중…":"눈길을 다지는 중…");if(gt)gtL=1;else later();
     hold=false;var pn=SD.nextOff(S.w)-S.w,pt=!S.po&&(pn===1||pn===2)?(pn===2?"두 웨이브 뒤에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn,S.ch)):"다음 웨이브에 공격이 있어요. 우리 전투력 "+SU.n(SD.power(S))+", 상대 "+SU.n(SD.foePower(S.seed,S.w+pn,S.ch))):"";
     if(from==="plan")ban("공격 전 배치","타워를 더 뽑고 합쳐요","시간 제한은 없어요",0,2200);
     else if(from==="def")ban(S.w+"웨이브","",pt,0,pt?3400:2000);
@@ -221,7 +221,7 @@ function phase(){
     else if(from==="off"&&SD.turned(S.seed,S.w))ban(S.w+"웨이브","몹이 오는 길이 바뀌었어요","화살표를 보고 타워와 벽 자리를 살펴보세요",0,3600);
     else if(from==="off")ban(S.w+"웨이브","","산장이 조금 고쳐졌어요. 타워는 그 자리에 그대로 있어요.",0,3000);
     else if(from==="")ban(S.w+"웨이브",hell()?"인페르노":"고갯길을 지킬 타워를 세워요","",0,2000);
-    if(!atGate())setTimeout(function(){if(S&&room&&S.ph==="place")hellRule();},from===""?900:2200);
+    if(!atGate())setTimeout(function(){if(S&&room&&S.ph==="place"){hellDeep();hellRule();}},from===""?900:2200);
     var w0=S.w;setTimeout(function(){if(S&&S.ph==="place"&&S.w===w0&&room)opened();},from===""?500:1000);SND.play("sdcalm");}
   else if(ph==="def"){SV.set("def");preload();gate(mobs.concat(tws),"적이 오는 길을 살피는 중…");SV.mark.dest=1;var bq=SD.bossOf(S.seed,S.w),bn=function(){if(!S||S.ph!=="def")return;if(bq)ban(SD.MK[bq.k].nmd?"정예 웨이브!":"보스 웨이브!",bq.k==="chal"?"칼리베아 · 네 팔의 대장장이":bq.k==="xkett"?"쌍둥이 솥이 서로 다른 길로 와요":bq.k==="gloom"?"산 너머에서 두 손이 내려와요":SD.GNP[bq.k]?SD.MK[bq.k].n+" · "+(SD.MK[bq.k].ds||"마왕의 장군"):SD.MK[bq.k].n+"의 차례는 맨 마지막이에요",SD.MK[bq.k].tip[0],0,3000);else if(SD.wxNow(S)==="ash")ban("재바람!",S.w+"웨이브 방어","하늘 유닛 곁에 벽이나 길을 막는 유닛을 두세요",1,2600);else if(SD.wxNow(S))ban("눈보라!",S.w+"웨이브 방어","하늘 유닛 곁에 따뜻한 유닛을 두세요",1,2600);else ban("적이 와요!",S.w+"웨이브 방어","",1,1700);SS.play("sdhorn");},co=cinOn()&&cineOf(S.w);if(!co||!cineSet(co,bn))bn();SND.play("sdwar");}
   else if(ph==="plan"){SV.set("plan");gate(ebs().concat(tws),(hell()?"거꾸로 선 성채로 가는 중…":"얼음 성채로 가는 중…"));preload();ui.g=0;ui.skn=S.w===SD.LOONW||SD.SK.some(function(s){return s.w===S.w;});ban("공격 준비",S.cbn>0?"이번 방어에서 연계 "+S.cbn+"번":"",hell()?"이제 거꾸로 선 성채를 칠 차례예요":"이제 얼음 성채를 칠 차례예요",0,2200);SND.play("sdcalm");}
@@ -281,6 +281,9 @@ function hellGo(){if(!atGate())return;var s0=S;document.body.classList.add("sdjo
   SV.hellIn(function(){document.body.classList.remove("sdjoy");if(S!==s0||!room)return;SV.view("place");ban("인페르노","마왕의 배후에는 지옥이 있었어요","",0,3000);SND.play("sdcalm");setTimeout(function(){if(S===s0&&room)hellRule();},2200);},cinOn()?8:1.2);
   S.hl=1;dirty=true;save();push();}
 /* 새 규칙이 처음 나오는 웨이브에 한 번씩: 용암 넘침과 식히기(101), 담금질 터(109) */
+/* 지옥이 한 단계 깊어지는 웨이브(hell.js 의 STG 와 같은 때)에 짧게 알림 */
+var DEEP={108:["불의 강","땅이 갈라지고 용암이 차올라요"],121:["뼈의 들","길가에 거인의 뼈와 사슬이 드러나요"],141:["지옥문 앞","뿔 달린 문이 열려 있어요"]};
+function hellDeep(){var d=hell()&&DEEP[S.w];if(d&&$("modal").hidden)ban(d[0],d[1],"",0,2600);}
 function hellRule(){if(!host||!hell()||S.ph!=="place"||atGate()||SV.hellOn()||!$("modal").hidden||!$("ask").hidden)return;var k=S.w>=SD.HLP.lava.w0?"t":"l",L=jget("sd-hell",{});if(L[k])return;L[k]=1;if(k==="t")L.l=1;store("sd-hell",JSON.stringify(L));
   $("mTitle").textContent=k==="t"?"새 규칙: 담금질 터":"인페르노의 새 규칙";$("mBody").innerHTML=SU.hrule(k);$("mBtns").innerHTML='<button class="btn pri" id="mClose">알겠어요</button>';$("modal").hidden=false;}
 /* ───── 작은 지도: 땅이 넓어진 뒤부터. 누르거나 끌면 그곳을 봄 ───── */
@@ -791,8 +794,10 @@ function soloOpen(){
   $("mBtns").innerHTML='<button class="btn pri" id="mSolo">'+(s?"이어서 하기":"시작")+'</button>'+(s?'<button class="btn" id="mNew">1웨이브부터 새로</button>':"")+'<button class="btn" id="mCh">도전 고르기</button>'+(window.G3PREVIEW&&SD.HELL?'<button class="btn" id="mHl">인페르노부터 해 보기 (시험용)</button>':"")+'<button class="btn ghost" id="mClose">닫기</button>';$("modal").hidden=false;
 }
 /* 미리보기에서만: 미리 만들어 둔 101웨이브 판으로 바로 시작. 하던 판과 기록은 건드리지 않음. 하던 시험 판이 있으면 이어 함 */
-function hellTry(){var t=SD.unpack(store("sd-run-t")||"");function go(s){if(!s)return say("시험 판을 불러오지 못했어요.");s.tst=1;s.hl=1;$("modal").hidden=true;begin(s);}
-  if(t&&t.tst)return go(t);fetch("hell101.json?v=1").then(function(r){return r.json();}).then(function(o){go(SD.unpack(o));},function(){go(null);});}
+function hellTry(w){var t=SD.unpack(store("sd-run-t")||"");function go(s){if(!s)return say("시험 판을 불러오지 못했어요.");s.tst=1;s.hl=1;$("modal").hidden=true;begin(s);}
+  if(!w){$("mTitle").textContent="인페르노부터 해 보기 (시험용)";$("mBody").innerHTML='<p>101웨이브 판으로 시작해요. 뒤쪽 구간도 같은 타워로 시작해서 몹이 훨씬 세니, 배경이 어떻게 바뀌는지 볼 때 골라 보세요.</p>'+(t&&t.tst?'<button class="chB on" data-hw="1"><span>'+SU.ic("play")+'</span><b>이어서 하기</b><small>'+t.w+'웨이브</small></button>':"")+
+    [[101,"녹는 땅"],[108,"불의 강"],[121,"뼈의 들"],[141,"지옥문 앞"]].map(function(q){return '<button class="chB" data-hw="'+q[0]+'"><span>'+SU.ic("flame")+'</span><b>'+q[1]+'</b><small>'+q[0]+'웨이브부터</small></button>';}).join("");$("mBtns").innerHTML='<button class="btn ghost" id="mClose">닫기</button>';return;}
+  if(w===1)return go(t);fetch("hell101.json?v=1").then(function(r){return r.json();}).then(function(o){o=typeof o==="string"?JSON.parse(o):o;o.w=w;go(SD.unpack(o));},function(){go(null);});}
 /* 도전 고르기: 20웨이브짜리 짧은 판 여섯 가지. 오늘의 도전은 맨 위, 나머지도 언제든 할 수 있음 */
 function chOpen(){
   if(locked()||!ready)return;var T=SD.today(Date.now()),C=jget("sd-ch",{}),s=saved(1),L=SD.CHL.slice().sort(function(a,b){return (b.k===T.k)-(a.k===T.k);});$("mTitle").textContent="도전";
@@ -811,7 +816,7 @@ function gfxOpen(){
 on("bGfx","click",function(){SND.sfx("click");gfxOpen();});
 on("mBody","click",function(e){var b=e.target.closest&&e.target.closest("[data-gfx]");if(!b)return;var k=b.dataset.gfx;$("modal").hidden=true;if(k===SV.gfx)return;try{localStorage.setItem("sd-gfx",k);if(k==="auto")localStorage.removeItem("sd-gfxA");}catch(x){}location.reload();});
 SV.onslow=function(){say("화면이 느려서 다음에 열 때는 그래픽을 한 단계 낮출게요");};
-on("mBody","click",function(e){var b=e.target.closest&&e.target.closest("[data-ch]");if(!b)return;var k=b.dataset.ch,T=SD.today(Date.now());$("modal").hidden=true;if(k==="@")begin(saved(1));else{store("sd-run-ch",null);begin(null,k,k===T.k?T.seed:0);}});
+on("mBody","click",function(e){var h=e.target.closest&&e.target.closest("[data-hw]");if(h)return hellTry(+h.dataset.hw);var b=e.target.closest&&e.target.closest("[data-ch]");if(!b)return;var k=b.dataset.ch,T=SD.today(Date.now());$("modal").hidden=true;if(k==="@")begin(saved(1));else{store("sd-run-ch",null);begin(null,k,k===T.k?T.seed:0);}});
 /* ───── 서버 기록(_sql/snowdef/g3-45): 한 웨이브 넘게 돌파한 판이 끝나면 한 줄 ───── */
 function rpc(n,a){return N.sb().then(function(c){return c.rpc(n,a);}).then(function(r){if(r.error)throw r.error;return r.data;});}
 function dprep(a){return window.G3DECO&&window.G3DECO.prep&&Array.isArray(a)?window.G3DECO.prep(a.map(function(r){return r.user_id;})).then(function(){return a;}):a;}
