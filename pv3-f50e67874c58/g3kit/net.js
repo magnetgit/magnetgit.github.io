@@ -25,9 +25,27 @@ function newCode(){var s="";for(var i=0;i<5;i++)s+=CODE_CH[Math.floor(Math.rando
 var sbP=null;
 function sb(){
   if(!sbP) sbP=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm").then(function(m){
-    return m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"yd-auth"}});
-  });
+    return m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"yd-auth"},realtime:{heartbeatIntervalMs:10000}});   /* 끊긴 것을 10~20초 안에 알아챔(기본값은 30~60초) */
+  }).then(function(c){probeInit(c);return c;});
   return sbP;
+}
+/* 화면으로 돌아왔을 때 소켓이 살아 있는지 바로 묻기. 자는 동안 죽은 소켓은 붙어 있는 것처럼 보여서, 다음 심박까지 아무것도 오가지 않음.
+   2초 안에 답이 없으면 소켓을 새로 엽니다(채널마다 CHANNEL_ERROR 가 가서 openRT 가 다시 붙임) */
+function probeInit(c){
+  var rt=c&&c.realtime,last=0,hidAt=0,busy=0;
+  if(!rt||!rt.stateChangeCallbacks||!rt._triggerChanError) return;
+  rt.stateChangeCallbacks.message.push(function(){last=Date.now();});
+  function probe(){
+    if(busy||!rt.channels.length) return;
+    var t=Date.now();busy=1;
+    try{if(rt.isConnected())rt.push({topic:"phoenix",event:"heartbeat",payload:{},ref:rt._makeRef()});}catch(e){}
+    setTimeout(function(){
+      busy=0;if(last>=t||document.hidden) return;
+      try{rt._triggerChanError();rt.disconnect();rt.connect();}catch(e){}
+    },2000);
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)hidAt=Date.now();else if(Date.now()-hidAt>3000)probe();});
+  window.addEventListener("online",probe);
 }
 /* 로그인한 계정 읽기. 손님이면 null. {uid,name,level} */
 var accP=null;
@@ -169,6 +187,8 @@ function Room(o){
   var self=this; this.o=o; this.G=null; this.present={}; this.solo=false; this.tr=null; this.lob=null;
   this.hostGone=0; this.helloN=0; this.closed=false; this.code=null;
   this.iv=setInterval(function(){self._tick();},300);
+  var hid=0;this._vis=function(){if(document.hidden)hid=Date.now();else if(Date.now()-hid>3000){self.hostGone=0;self._resync();}};
+  document.addEventListener("visibilitychange",this._vis);
   if(window.G3NET) window.G3NET.cur=this;   /* 지금 있는 방(친구 목록의 접속 상태·난입하기가 읽음) */
 }
 Room.prototype.isHost=function(){return !!this.G&&this.G.host===this.o.cid;};
@@ -181,7 +201,12 @@ Room.prototype._open=function(code){
     onDown:function(on,sec){
       if(self.closed)return;self.down=on;netBar(on&&sec>=3&&!!self.G);
     },
-    onReady:function(){self.ready=true;if(self.G&&self.isHost())self._publish();else self._hello();},
+    onReady:function(){
+      var again=self.ready;self.ready=true;self.down=false;
+      if(self.G&&again)self._resync();
+      else if(self.G&&self.isHost())self._publish();
+      else self._hello();
+    },
     onFail:function(w){
       /* 방에서 튕겨 나가는 경우라 오류 기록에 남김(허락한 사람만 보내짐). 다른 앱에 가 있었는지(hidden)·인터넷이 끊겼는지(offline)도 붙여 원인을 가림 */
       try{if(window.G3OPS&&window.G3OPS.err)window.G3OPS.err("Room connection failed: "+w+(self.G&&self.G.phase?" ("+self.G.phase+")":""),"net "+o.game+(document.hidden?" hidden":"")+(navigator.onLine===false?" offline":""));}catch(e){}
@@ -211,11 +236,37 @@ Room.prototype._hello=function(){
   this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0,w:this.watchOnly?1:0});
   setTimeout(function(){self._hello();},1200);
 };
+/* 어느 판이 새것인지. hv = 방장이 바뀐 횟수. v 만 보면 끊긴 동안 혼자 앞서 간 옛 방장의 판이 새 방장의 판을 덮을 수 있음 */
+function newer(a,b){
+  var x=a.hv||0,y=b.hv||0;
+  return x!==y?x>y:a.v>b.v||(a.v===b.v&&a.host<b.host);
+}
+Room.prototype._others=function(){var me=this.o.cid,G=this.G;return !!(G&&G.players&&G.players.some(function(p){return p&&!p.bot&&p.id!==me;}));};
+/* 끊겼다 돌아온 뒤: 내 판이 아직 새것인지 먼저 물어봄. 그동안(답이 오거나 3초) 방장 일은 멈추고 들어온 행동은 모아 둠.
+   손님도 죽은 소켓으로 보낸 행동이 사라지지 않게 모았다가 보냄 */
+Room.prototype._resync=function(){
+  var self=this;
+  if(this.closed||this.solo||!this.G||!this.tr||!this.ready) return;
+  if(this.isHost()&&!this._others()){this._publish();return;}
+  this.holdQ=this.holdQ||[];clearTimeout(this.holdT);this.holdT=setTimeout(function(){self._unhold();},3000);
+  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:0,w:this._inG()?0:1});
+};
+Room.prototype._unhold=function(){
+  var q=this.holdQ,me=this.o.cid,self=this;if(!q||this.closed) return;
+  clearTimeout(this.holdT);if(this.down) return;   /* 연결이 끊긴 것으로 밝혀짐: 모아 둔 채 다시 붙을 때(_resync)까지 기다림 */
+  this.holdQ=null;
+  if(this.isHost()){q.forEach(function(x){self._msg(x);});this._publish();}
+  else q.forEach(function(x){if(x.from===me&&x.t==="act")self.act(x.a);});   /* 손님이면(방장이 바뀐 경우 포함) 내 행동만 방장에게 보냄 */
+};
 Room.prototype._msg=function(p){
   if(!p||this.closed) return;
+  if(this.holdQ&&(p.t==="act"||p.t==="hello")){if(this.holdQ.length<40)this.holdQ.push(p);return;}
   if(p.t==="G"&&p.G){
     var g=p.G;
-    if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
+    if(!this.G||newer(g,this.G)){this.G=g;this.hostGone=0;this._emit();}
+    /* 돌아온 옛 방장이 옛 판을 뿌리면 지금 판을 바로 알려 줌 */
+    else if(this.isHost()&&!this.holdQ&&g.host!==this.o.cid&&Date.now()-(this.lastPub||0)>500) this._publish();
+    if(this.holdQ) this._unhold();
   }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
   else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
   else if(p.t==="hello"){ if(this.isHost()){ if(p.w===1){this._publish();return;} if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); }
@@ -229,7 +280,8 @@ Room.prototype._apply=function(from,a){
 };
 Room.prototype.act=function(a){
   if(!this.G) return;
-  if(this.isHost()) this._apply(this.o.cid,a);
+  if(this.holdQ) this._msg({t:"act",from:this.o.cid,a:a});
+  else if(this.isHost()) this._apply(this.o.cid,a);
   else if(this.tr) this.tr.send({t:"act",from:this.o.cid,a:a});
 };
 /* 방 사람 모두에게 그대로 보내기(채팅 등, 판에 넣지 않는 것) */
@@ -257,9 +309,11 @@ Room.prototype._watchBar=function(){
 };
 Room.prototype._tick=function(){
   if(this.closed||!this.G) return;
-  var now=Date.now(),G=this.G,me=this.o.cid;
+  var now=Date.now(),G=this.G,me=this.o.cid,gap=now-(this.tickAt||now);this.tickAt=now;
+  if(gap>5000) this.hostGone=0;   /* 기기가 자다 깸: 방장이 없어진 시간으로 세지 않음 */
+  if(this.holdQ) return;
   /* 내 연결이 끊긴 동안은 멈춤: 방장이면 혼자 판을 돌려 다른 사람과 어긋나지 않게, 아니면 방장이 나간 것으로 잘못 보지 않게 */
-  if(this.down&&!this.solo&&G.players&&G.players.some(function(p){return p&&!p.bot&&p.id!==me;})){this.hostGone=0;return;}
+  if(this.down&&!this.solo&&this._others()){this.hostGone=0;return;}
   if(this.isHost()){
     if(this.o.tick&&this.o.tick(G,{present:this.present,now:now,solo:this.solo})){G.v++;this._publish();}
     else if(!this.solo&&now-(this.lastPub||0)>8000) this._publish();   /* 놓친 사람을 위한 다시 보내기 */
@@ -270,11 +324,11 @@ Room.prototype._tick=function(){
     if(now-this.hostGone<7000) return;
     var next=null;
     for(var i=0;i<G.players.length;i++){var p=G.players[i];if(!p.bot&&this.present[p.id]){next=p.id;break;}}
-    if(next===me){G.host=me;G.v++;this.hostGone=0;this._publish();}
+    if(next===me){G.host=me;G.hv=(G.hv||0)+1;G.v++;this.hostGone=0;this._publish();}
   }
 };
 Room.prototype.leave=function(){
-  if(this.closed) return; this.closed=true; clearInterval(this.iv); netBar(false);
+  if(this.closed) return; this.closed=true; clearInterval(this.iv); clearTimeout(this.holdT); document.removeEventListener("visibilitychange",this._vis); netBar(false);
   var wb=document.getElementById("g3watch");if(wb)wb.hidden=true;
   if(window.G3NET&&window.G3NET.cur===this) window.G3NET.cur=null;
   if(this.tr){ if(this.G&&!this.isHost()) this.tr.send({t:"act",from:this.o.cid,a:{t:"leave"}}); var tr=this.tr; setTimeout(function(){tr.close();},80); }
