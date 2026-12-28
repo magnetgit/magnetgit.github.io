@@ -24,7 +24,7 @@ function loadYT(cb){
   document.head.appendChild(s);
 }
 /* 3D 풍경(pano3d.js): 그 테마의 3D 장면이 있으면 2D 그림 대신. 불러오지 못하면(오래된 기기 등) 2D 그림 그대로 */
-var PANO=me.replace(/loungeth\.js.*$/,"pano3d.js?v=1218-p3d-live");
+var PANO=me.replace(/loungeth\.js.*$/,"pano3d.js?v=1229-net2-live");
 function loadPano(){if(!S.pano)S.pano=import(PANO).then(function(){return window.G3PANO;},function(){return null;});return S.pano;}
 function css(o){var a=[];for(var k in VAR)if(o[k])a.push(VAR[k]+":"+o[k]);return a.join(";");}
 function colors(c){
