@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"퀴즈쇼: 참가자들이 무대에 서서 고민하고, 맞히면 기뻐하고 틀리면 아쉬워해요. 이름과 점수, 고른 답은 각자 단상에서 볼 수 있어요.":"Quiz Show: contestants now stand on stage, thinking hard, cheering when right and sighing when wrong. Each podium shows the name, score and chosen answer.",
 "온라인 방: 연결이 잠깐 끊기거나 다른 앱에 갔다 와도 바로 쫓겨나지 않고 하던 판으로 돌아와요.":"Online rooms: a short disconnect or a visit to another app no longer drops you from the room. You return to your game.",
 "십자말풀이: 그래픽이 끊겼다 돌아온 뒤 빈 화면으로 남던 것을 고쳤어요.":"Crossword: fixed the board staying blank after the graphics were interrupted.",
 "눈고개 수비대: 조합 책의 그림이 바로 보여요. 조합 창에서 뒤로 가면 보던 줄로 돌아와요.":"Snowpass Guard: pictures in the recipe book show right away. Going back returns you to the row you were looking at.",
