@@ -1,4 +1,5 @@
--- g3-50: 퀴즈쇼 버저 모드 기록(순위·업적·포인트) · 2026-12-29 · 아직 실행 안 함(사용자 승인 뒤 실행)
+-- 실행됨 2026-12-29 18:00 KST (사용자 승인)
+-- g3-50: 퀴즈쇼 버저 모드 기록(순위·업적·포인트) · 2026-12-29
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 더하는 것
 --   · 버저 모드 판을 기존 퀴즈쇼 기록 표에 남김. 모드 글자 'b10-15' 꼴(b + 문제 수 10·20·30, 다 읽은 뒤 초 10·15·20)
@@ -114,6 +115,7 @@ commit;
 --   select count(*), sum(points) from public.achievements where id like 'qz\_bz%';                                   -- 7 · 180
 --   select proname, prosrc ~ 'b10|_g3q_bz_bad|bzpt|<> ''b''' from pg_proc where pronamespace = 'public'::regnamespace and proname in ('g3q_open','g3q_report','g3_practice_add','g3q_claim','g3q_best_board');  -- 모두 true
 --   select has_function_privilege('anon', 'public.g3q_buzz_board(text)', 'execute'), has_function_privilege('anon', 'public._g3q_bz_bad(text,jsonb)', 'execute');  -- true, false
+-- 실행 뒤 md5(pg_get_functiondef): g3_practice_add 41e5c41cd8525d7e49cbdcfcff81a310 · g3q_open 2f50fc27d88eddba291f45a246cb80b6 · g3q_report 215d8b1591a50a49b6097ce078131f04 · g3q_claim dbf5b40ec64e7ee682fae377f27f4375 · g3q_best_board 99abbb7de993784b85a6686652fe7f7f
 -- 되돌리기: g3q_open·g3q_report·g3q_claim·g3q_best_board 는 g3-17-quiz.sql 의 정의로 다시 만들고, g3_practice_add 는 위 replace 를 거꾸로.
 --   drop function public.g3q_buzz_board(text); drop function public._g3q_bz_bad(text, jsonb); delete from public.achievements where id like 'qz\_bz%';
 --   버저 기록만 지우려면: delete from public.g3_results where game = 'quiz' and mode like 'b%'; (g3_practice 도 같음)
