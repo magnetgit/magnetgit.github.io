@@ -7,3 +7,4 @@
 - 규격: 900×480 webp, `assets/<게임>/home-card.webp`(로그라이크는 `assets/raid/home-card-rogue.webp`). 카드 칸 비율이 화면마다 달라 가장자리 10%는 잘릴 수 있으니 중요한 것은 가운데에 둔다.
 - 끼우기: `python3 _ops/cards/apply.py <index.html> <assets 앞 경로> <?v 태그>`. 카드 안 태그는 `<div class="art"><img class="pic" src="assets/<게임>/home-card.webp?v=…" …></div>`.
 - 새 게임은 `scenes.py` 에 장면을 하나 더하거나, 실제 게임 화면을 900×480 으로 찍어 같은 이름으로 넣는다.
+- `archery/` 바람 양궁 카드. 게임 속 선수·활 모형이 바뀌면 다시 뽑는다: `export CARD_TMP=/tmp/archery-card; mkdir -p $CARD_TMP/three`, 거기서 `npm pack three@0.160.0` 을 `three/` 에 풀고 → `node _ops/cards/archery/dump.js`(3초) → `python3 _ops/cards/archery/render.py out.png`(1분쯤, 1800×960) → 900×480 webp 로 줄여 두 판 `assets/archery/home-card.webp` 에 넣고 `?v` 를 올린다. 구도와 빛은 `view.json`.
