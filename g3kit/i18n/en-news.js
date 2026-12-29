@@ -186,6 +186,7 @@ G3I18N.add({
 "골프: 새 코스를 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 모습이 먼저 보이던 것도 고쳤어요.":"Golf: while the new course loads, Popo now shows the percentage and seconds left. The old look no longer appears first.",
 "눈고개 수비대: 조합 책에 미리 넣어 둔 재료가 사라지던 것을 고쳤어요. 쓰지 않은 재료는 그대로 남아 있어요.":"Snowpass Guard: ingredients stored in the recipe book no longer disappear. Unused ones stay stored.",
 "눈고개 수비대: 자리가 꽉 차 있어도 미리 넣어 둔 재료를 다시 꺼낼 수 있어요.":"Snowpass Guard: you can take stored ingredients back even when your towers are at the limit.",
+"퀴즈쇼: 버저 모드도 순위·업적·포인트에 남아요. 기록 화면에 버저 점수 순위가 생기고 업적 7개가 늘었어요.":"Quiz Show: buzzer mode now counts toward rankings, achievements and points. The records screen has a buzzer score ranking, and there are 7 new achievements.",
 "퀴즈쇼: 버저 모드가 생겼어요. 문제를 읽어 주는 동안 먼저 버튼을 누르고 답을 글자로 써요. 동시에 누르면 가위바위보로 정하고, 틀릴 때마다 힌트가 나와요. 아직 순위·업적·포인트에는 남지 않아요.":"Quiz Show: new buzzer mode. Buzz first while the question is read aloud and type the answer. Ties are settled by rock-paper-scissors, and each miss reveals a hint. It does not count toward rankings, achievements or points yet.",
 "퀴즈쇼: 방에서 손님 화면의 남은 시간이 방장과 다르게 보이던 것을 고쳤어요.":"Quiz Show: fixed the remaining time shown to guests in a room being different from the host's."
 });
