@@ -517,17 +517,25 @@ function bzResend(){
   if(bzAn&&g.st==="ans"&&g.tn===bzAn.tn&&n-bzAn.at>700){bzAn.at=n;bzSendA();}
   if(bzRp&&g.st==="rps"&&g.rn===bzRp.rn&&g.rp.k[s]===undefined&&n-bzRp.at>600){bzRp.at=n;room.act({t:"rp",gid:G.gid,i:g.i,rn:g.rn,k:bzRp.k});}
 }
-/* 자판이 올라와 보이는 높이가 낮으면(가로) 문제·남은 시간·답 칸만 보이는 자리에 모음. 자판은 화면을 밀어 올릴 뿐이라 innerHeight 는 그대로인 기기가 많음 */
+/* 자판이 올라와 문제나 답 칸이 가려지면 실제로 보이는 자리(visualViewport)에 문제·남은 시간·힌트·답 칸을 모음.
+   자판이 화면을 밀어 올리는 기기(innerHeight 그대로)와 화면을 줄이는 기기(innerHeight 도 줄어듦) 둘 다 보이는 높이만 보고 정함 */
 var kbMax={};
 function bzKb(){
-  var v=window.visualViewport,p=$("play"),w=innerWidth,h,on;if(!v) return;
-  if(v.scale<1.05) kbMax[w]=Math.max(kbMax[w]||0,innerHeight,v.height);
-  h=v.height;on=isBz(G)&&!p.hidden&&document.activeElement===$("bzIn")&&v.scale<1.05&&h<400&&h<(kbMax[w]||0)-90;
-  p.classList.toggle("kb",!!on);
-  if(on){p.style.setProperty("--vt",Math.round(v.offsetTop)+"px");p.style.setProperty("--vh",Math.floor(h)+"px");}
+  var v=window.visualViewport,p=$("play"),w=innerWidth,h=v?v.height:innerHeight,t=v?v.offsetTop:0,on,b=document.body.classList;
+  if(v&&v.scale>=1.05) return;
+  kbMax[w]=Math.max(kbMax[w]||0,innerHeight,h);
+  on=isBz(G)&&!p.hidden&&document.activeElement===$("bzIn")&&(touch()||h<kbMax[w]-90);
+  if(on&&h>=400){   /* 넉넉하면 보통 화면 그대로 두고, 가려질 때만 */
+    p.classList.remove("kb");b.remove("qzkb");
+    on=$("qcard").getBoundingClientRect().top<t||$("bzForm").getBoundingClientRect().bottom>t+h;
+  }
+  p.classList.toggle("kb",on);p.classList.toggle("k2",on&&h<290);p.classList.toggle("k3",on&&h<175);b.toggle("qzkb",on);
+  if(on){p.style.setProperty("--vt",Math.round(t)+"px");p.style.setProperty("--vh",Math.floor(h)+"px");}
 }
-if(window.visualViewport){visualViewport.addEventListener("resize",bzKb);visualViewport.addEventListener("scroll",bzKb);
-  $("bzIn").addEventListener("focus",bzKb);$("bzIn").addEventListener("blur",function(){setTimeout(bzKb,0);});}
+(function(){
+  var v=window.visualViewport;if(v){v.addEventListener("resize",bzKb);v.addEventListener("scroll",bzKb);}
+  window.addEventListener("resize",bzKb);$("bzIn").addEventListener("focus",bzKb);$("bzIn").addEventListener("blur",function(){setTimeout(bzKb,0);});
+})();
 var RPE=["✌️","✊","✋"],RPN=["가위","바위","보"];
 function dots(n){return "●●●".slice(0,n)+"○○○".slice(0,BK.TRY-n);}
 function set(id,h){var e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;}}
