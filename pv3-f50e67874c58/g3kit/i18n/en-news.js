@@ -192,5 +192,7 @@ G3I18N.add({
 "볼링(시험판): 새 볼링장을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 볼링장이 먼저 보이지 않고, 내 차례 시간은 다 불러온 뒤부터 흘러요(최대 25초). 핀 뒤쪽 쿠션과 핀 집는 장비도 실제처럼 고쳤어요.":"Bowling (preview): while the new alley loads, Popo shows the percent and seconds left. The old alley no longer shows first, and your turn timer starts after loading (up to 25s). The pit cushion and pinsetter behind the pins now look and move like the real thing.",
 "볼링: 새 볼링장을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 볼링장이 먼저 보이지 않고, 내 차례 시간은 다 불러온 뒤부터 흘러요(최대 25초). 핀 뒤쪽 쿠션과 핀 집는 장비도 실제처럼 고쳤어요.":"Bowling: while the new alley loads, Popo shows the percent and seconds left. The old alley no longer shows first, and your turn timer starts after loading (up to 25s). The pit cushion and pinsetter behind the pins now look and move like the real thing.",
 "눈고개 수비대: 조합 책에 미리 넣어 둔 재료가 사라지던 것을 고쳤어요. 쓰지 않은 재료는 그대로 남아 있어요.":"Snowpass Guard: ingredients stored in the recipe book no longer disappear. Unused ones stay stored.",
-"눈고개 수비대: 자리가 꽉 차 있어도 미리 넣어 둔 재료를 다시 꺼낼 수 있어요.":"Snowpass Guard: you can take stored ingredients back even when your towers are at the limit."
+"눈고개 수비대: 자리가 꽉 차 있어도 미리 넣어 둔 재료를 다시 꺼낼 수 있어요.":"Snowpass Guard: you can take stored ingredients back even when your towers are at the limit.",
+"퀴즈쇼: 버저 모드가 생겼어요. 문제를 읽어 주는 동안 먼저 버튼을 누르고 답을 글자로 써요. 동시에 누르면 가위바위보로 정하고, 틀릴 때마다 힌트가 나와요. 아직 순위·업적·포인트에는 남지 않아요.":"Quiz Show: new buzzer mode. Buzz first while the question is read aloud and type the answer. Ties are settled by rock-paper-scissors, and each miss reveals a hint. It does not count toward rankings, achievements or points yet.",
+"퀴즈쇼: 방에서 손님 화면의 남은 시간이 방장과 다르게 보이던 것을 고쳤어요.":"Quiz Show: fixed the remaining time shown to guests in a room being different from the host's."
 });
