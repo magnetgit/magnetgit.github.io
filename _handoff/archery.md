@@ -13,6 +13,10 @@
 - 정식 반영 때 함께 옮길 것: `assets/archery/bow/`, `assets/archery/how/`, `archery/view.js`·`game.js`·`index.html`, `g3kit/how.js` 의 archery v, 출처.md.
 - 확인 못 함: 실제 태블릿·휴대폰 속도.
 
+## 첫 화면 카드 그림 (2026-12-29, 스레드 "양궁 홈 카드 그림 바꾸기")
+- 막대 궁수가 나오던 카드를 새 남녀 선수·새 활 그림으로 바꿈(`?v=1229-arcard`, 정식 `-live`). 다시 뽑는 법: `_ops/cards/README.md` 의 archery.
+- 과녁은 그림에서만 앞으로 당겨 놓음(게임은 50m 그대로). HOW TO PLAY 그림은 이미 새 활이고 선수가 안 나와서 그대로 둠. 링크 미리보기(og.png)에는 양궁이 없음.
+
 ## 지금 상태
 - 정식 공개(2026-12-25, 사용자 요청): 루트 `archery/`·`assets/archery/` 와 미리보기 `pv3-f50e67874c58/archery/` 두 판이 같은 내용. 루트는 `G3PREVIEW=""`, 자기 파일 `?v=1225-ar2-live`, 공용 파일 `?v=1225-ar3-live`. 고칠 때는 미리보기를 먼저 고치고 루트에 같은 내용으로 맞춘다.
 - 사용자 요청(12-24~25): 여럿이 함께 하고 쏘는 중에도 끼어드는(난입) 양궁, 코드로만 단순하게 만들지 말고 PC 자원(Blender·AI 그림·소리)을 쓸 것, AAA급 수준으로.

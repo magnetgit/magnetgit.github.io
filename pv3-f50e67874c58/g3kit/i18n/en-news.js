@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"첫 화면의 양궁 카드 그림을 새 선수와 새 활 모습으로 바꿨어요.":"The archery card on the home screen now shows the new archers and the new bow.",
 "퀴즈쇼: 첫 화면 카드를 버저를 누르는 참가자 그림으로 바꾸고 버저 모드 소개를 더했어요.":"Quiz Show: the home card now shows a contestant hitting the buzzer and introduces buzzer mode.",
 "퀴즈쇼: 참가자들이 무대에 서서 고민하고, 맞히면 기뻐하고 틀리면 아쉬워해요. 이름과 점수, 고른 답은 각자 단상에서 볼 수 있어요.":"Quiz Show: contestants now stand on stage, thinking hard, cheering when right and sighing when wrong. Each podium shows the name, score and chosen answer.",
 "온라인 방: 연결이 잠깐 끊기거나 다른 앱에 갔다 와도 바로 쫓겨나지 않고 하던 판으로 돌아와요.":"Online rooms: a short disconnect or a visit to another app no longer drops you from the room. You return to your game.",
