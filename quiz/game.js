@@ -606,12 +606,20 @@ function bzBub(g,over){
   bzPlace();
 }
 var ENL=!!(window.G3I18N&&window.G3I18N.lang==="en");
+/* O 는 답을 둘러싸고 X 는 얇게 가로질러, 긴 답도 읽히게 말풍선 크기에 맞춰 그림 */
+function bzMark(e,side){
+  var v=e.querySelector("svg"),p=v.children,f=parseFloat(e.style.getPropertyValue("--fs"))||20,W=e.offsetWidth+f*1.1,H=e.offsetHeight+(side?f*.35:f*.9),t=Math.max(3,f*.2),a=W/2-t,b=H/2-t;
+  v.setAttribute("viewBox","0 0 "+W+" "+H);v.style.width=W+"px";v.style.height=H+"px";
+  p[0].setAttribute("d","M"+W/2+" "+t+"a"+a+" "+b+" 0 1 1 -.1 0");
+  p[1].setAttribute("d","M"+t*2+" "+t+"L"+(W-t*2)+" "+(H-t));p[2].setAttribute("d","M"+(W-t*2)+" "+t+"L"+t*2+" "+(H-t));
+  for(var i=0;i<3;i++)p[i].style.strokeWidth=t;
+}
 function bzPlace(){
   var e=$("bub");if(!e||!e._k||!isBz(G)||!G.g.cur) return;
   var h=FV.head(G.g.cur.s);if(!h) return;
   /* 둘째 줄부터는 머리 위에 두면 윗사람 이름표를 덮으므로, 윗줄 이름표와 내 이름표 사이에서 사람 옆에 둠 */
   var side=h.r>0,gap=h.base-h.top,x,y,w;
-  if(!bzBubW){e.style.setProperty("--fs",Math.round(side?Math.max(12,Math.min(30,(gap-6)/2.02)):Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;}
+  if(!bzBubW){e.style.setProperty("--fs",Math.round(side?Math.max(12,Math.min(30,(gap-6)/2.02)):Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;bzMark(e,side);}
   w=bzBubW;
   if(side){
     var half=Math.min(h.cw*.3,h.s*.2),left=h.x+half+w+8>innerWidth&&h.x-Math.max(8,$("crowd").getBoundingClientRect().left)>innerWidth-h.x;
