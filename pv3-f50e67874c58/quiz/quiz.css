@@ -202,3 +202,14 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 @media (prefers-reduced-motion:reduce){#bub path{animation-duration:.01s!important;animation-delay:0s!important}#bub.wri p{animation:none}}
 @media (max-height:720px){#bz{height:164px;gap:4px;padding-top:6px}#bz #bzHint{height:32px}#bzHint i{width:30px;height:30px;font-size:18px}#bzBtn{min-height:76px;border-radius:20px;box-shadow:0 6px 0 #8d1f18}#bzBtn:disabled{box-shadow:0 6px 0 #2c222b}#bzBtn b{font-size:26px}#bzRps button{min-height:82px}#bzRps i,#bzVs i{font-size:32px}#bzIn{height:54px}}
 @media (max-height:480px){#bz{height:134px;gap:3px;padding-top:4px}#bz #bzHint{height:26px}#bzHint i{width:25px;height:25px;font-size:15px}#bz #bzTry{min-height:19px;font-size:13px}#bzBtn{min-height:62px}#bzBtn small{font-size:11px}#bzRps button{min-height:66px;font-size:13px}#bzRps i,#bzVs i{font-size:25px}#bzIn{height:48px}#play.buzz #qSide{gap:6px}#play.buzz #qcard{padding-top:5px}#play.buzz #qText{margin:2px 0 5px}#play.buzz #qInfo{min-height:44px;padding:3px 10px;font-size:13px;line-height:1.3}}
+/* 가로에서 자판이 떴을 때: 보이는 높이(--vh) 안에 문제·시간·힌트·답 칸을 모음. 뒤 화면은 가림 */
+#play.kb #stage{position:static;z-index:auto}
+#play.kb::before{content:"";position:fixed;inset:0;z-index:40;background:#0a0e1c}
+#play.kb #qSide{position:fixed;z-index:41;top:var(--vt);left:0;right:0;height:var(--vh);max-width:none;box-sizing:border-box;padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;overflow:auto;pointer-events:auto}
+#play.kb #qSide>*{width:min(900px,100%)}
+#play.kb #qSide>#qInfo,#play.kb #bub{display:none}
+#play.kb #qcard{padding:5px 12px 0;border-radius:12px;position:relative}
+#play.kb #qText{font-size:clamp(16px,calc(var(--vh) / 14),21px);line-height:1.35;margin:2px 0 5px;min-height:2.7em}
+#play.kb #bz{height:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 18px;padding:5px 12px 6px;border-radius:12px}
+#play.kb #bzForm{width:min(620px,100%)}#play.kb #bzIn,#play.kb #bzForm .btn{height:46px;min-height:0}
+@media (max-height:480px){#play.kb .qtop{position:absolute;right:12px;top:4px}#play.kb .qtop>:not(#qSec){display:none}#play.kb #qText{padding-right:38px}}
