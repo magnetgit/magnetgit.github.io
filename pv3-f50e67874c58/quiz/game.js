@@ -7,17 +7,21 @@
      살아남은 사람이 있는 동안 30번째 문제까지 계속하고, 남은 사람이 모두 같은 문제에서 틀리면 거기서 끝납니다.
    - 등수: 맞힌 수가 많은 순, 같으면 맞힌 문제에 걸린 시간 합이 짧은 순. 점수 = 맞힌 수(0~30).
    - 판이 시작된 뒤에는 들어올 수 없습니다(중간 참가 없음). 공개 방은 구경(관전)할 수 있고, 판이 끝나 대기실로 돌아가면 같이 할 수 있어요.
+   - 모드 buzz(버저): 문제를 읽어 주며 한 글자씩 보여 주고, 버튼을 누른 순서대로 답을 글자로 씀. 규칙은 buzz.js, 목소리는 voice.js.
+     한 판 10·20·30문제, 맞힌 사람만 점수(힌트가 열릴수록 적어짐). 서버 기록(순위·업적)은 아직 남기지 않음(서버 함수가 이 모드를 모름).
    - 최대 20명(봇 포함). 자리(좌석)는 판에 있는 사람 수만큼만 보입니다. */
 (function(){
 "use strict";
 var QZ=window.QZ,N=window.G3NET,Q=N.Q,me=N.cid(),FV=window.FV,SND=window.G3SND,VS=window.QZSND;
 var BOTN=["봇 초롱","봇 다람","봇 모루","봇 여울","봇 바람","봇 소금","봇 노을","봇 가람","봇 미르","봇 보리","봇 새벽","봇 하늬","봇 이슬","봇 누리","봇 들꽃","봇 별찌","봇 솔빛","봇 구름","봇 단비"];
-var LVN={1:"쉬움",2:"보통",3:"어려움"},QTS=[10,15,20],MDN={full:"끝까지 30문제",surv:"틀리면 탈락"},MDS={full:"끝까지",surv:"탈락 모드"};
+var LVN={1:"쉬움",2:"보통",3:"어려움"},QTS=[10,15,20],MDN={full:"끝까지 30문제",surv:"틀리면 탈락",buzz:"버저"},MDS={full:"끝까지",surv:"탈락 모드",buzz:"버저 모드"};
 var NODB=Q.has("nodb"),MAXP=20,NQ=QZ.NQ,PRE=2500,REV=5500,LET=QZ.LET;
+var BZ=window.QZBZ,BK=BZ.K,VO=window.QZV,NQS=BK.NQS;
+function mdOf(m){return MDN.hasOwnProperty(m)?m:"full";}
 var SEATC=FV.SEATC;
 var acct=null,room=null,G=null,watch=null,overFor=null,sheetOpen=false,msgT=0,toastT=0;
-var solo={n:+store("qz-bn")||3,lv:+store("qz-lv")||2,qt:+store("qz-qt")||15,md:store("qz-md")==="surv"?"surv":"full"};
-if([0,1,3,5,7].indexOf(solo.n)<0)solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(QTS.indexOf(solo.qt)<0)solo.qt=15;
+var solo={n:+store("qz-bn")||3,lv:+store("qz-lv")||2,qt:+store("qz-qt")||15,md:mdOf(store("qz-md")),nq:+store("qz-nq")||20};
+if([0,1,3,5,7].indexOf(solo.n)<0)solo.n=3;if(!LVN[solo.lv])solo.lv=2;if(QTS.indexOf(solo.qt)<0)solo.qt=15;if(NQS.indexOf(solo.nq)<0)solo.nq=20;
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function uidOf(id){var u=null;if(G&&G.players)G.players.forEach(function(p){if(p.id===id)u=p.u||null;});if(id===me&&acct)u=acct.uid;return u;}
@@ -61,7 +65,8 @@ function reduce0(G,from,a){
     case "opts":
       if(!host||G.phase!=="lobby") return false;
       if(QTS.indexOf(a.qt)>=0) G.opts.qt=a.qt;
-      if(a.md==="full"||a.md==="surv") G.opts.md=a.md;
+      if(MDN.hasOwnProperty(a.md)) G.opts.md=a.md;
+      if(NQS.indexOf(a.nq)>=0) G.opts.nq=a.nq;
       if(typeof a.pub==="boolean") G.pub=a.pub;
       return true;
     case "bot+":
@@ -75,12 +80,13 @@ function reduce0(G,from,a){
       for(i=0;i<G.players.length;i++) if(G.players[i].bot&&G.players[i].id===a.id) G.players[i].bot=a.lv===1?1:a.lv===3?3:2;
       return true;
     case "start":
-      if(!host||G.phase!=="lobby"||G.players.length<1||!okList(a.qs,QZ.size(),NQ)||!okList(a.pm,24,NQ)) return false;
+      if(!host||G.phase!=="lobby"||G.players.length<1||!okList(a.qs,QZ.size(),qn(G.opts))||!okList(a.pm,24,qn(G.opts))) return false;
       if(acct)G.players.forEach(function(p){if(p.id===me&&!p.u)p.u=acct.uid;});
       G.gid=String(Math.floor(now/100));
-      G.g={md:G.opts.md==="surv"?"surv":"full",qt:(QTS.indexOf(G.opts.qt)>=0?G.opts.qt:15)*1000,qs:a.qs.slice(),pm:a.pm.slice(),i:0,st:"pre",t:now,dl:now+PRE,t0:now,
+      G.g={md:mdOf(G.opts.md),qt:(QTS.indexOf(G.opts.qt)>=0?G.opts.qt:15)*1000,qs:a.qs.slice(),pm:a.pm.slice(),i:0,st:"pre",t:now,dl:now+PRE,t0:now,
         n:G.players.length,P:G.players.map(newP),rk:null,over:0};
-      G.srv=a.srv?1:0;G.phase="play";absent={};
+      if(isBz(G)) BZ.init(G.g,now,Math.random);
+      G.srv=a.srv&&!isBz(G)?1:0;G.phase="play";absent={};
       return true;
     case "ans":                                    /* 답 고르기: 한 번만, 지금 문제에, 살아 있을 때 */
       if(G.phase!=="play"||!g||a.gid!==G.gid||a.i!==g.i||g.st!=="ask") return false;
@@ -90,6 +96,10 @@ function reduce0(G,from,a){
       p.k=a.k;p.ms=Math.round(Math.max(Math.max(100,el-3000),Math.min(g.qt,el+300,+a.ms||el)));delete absent[from];
       if(allIn(G,null)) reveal(G,now);
       return true;
+    case "bz":case "wa":case "rp":                  /* 버저 모드: 누르기 · 답 쓰기 · 가위바위보 */
+      if(G.phase!=="play"||!isBz(G)||a.gid!==G.gid||a.i!==g.i) return false;
+      i=seatOf(G,from);if(i<0||g.P[i].bot) return false;delete absent[from];
+      return a.t==="bz"?BZ.press(g,i,a,now,humans(g)):a.t==="wa"?BZ.say(g,i,a,now):BZ.rps(g,i,a);
     case "sn":                                     /* 본 문제 번호: 방장만 따로 들고 있고 판에는 넣지 않음 */
       if(G.players.some(function(p){return p.id===from;})) seenTake(from,a.s);
       return false;
@@ -101,6 +111,9 @@ function reduce0(G,from,a){
   }
   return false;
 }
+function rkOf(g){return g.md==="buzz"?BZ.ranks(g.P):QZ.ranks(g.P);}
+function isBz(G){return !!(G&&G.g&&G.g.md==="buzz");}
+function qn(o){return o.md==="buzz"?(NQS.indexOf(o.nq)>=0?o.nq:20):NQ;}   /* 한 판 문제 수 */
 /* 모두 골랐나: 살아 있는 사람 가운데 봇과 자리에 있는 사람이 다 골랐으면 */
 function allIn(G,ctx){
   var g=G.g;
@@ -137,6 +150,11 @@ function tick(G,ctx){
   for(i=0;i<g.P.length;i++){p=g.P[i];if(p.bot)continue;
     if(ctx.solo||ctx.present[p.id]) delete absent[p.id]; else if(!absent[p.id]) absent[p.id]=now;
   }
+  if(isBz(G)){
+    ch=BZ.tick(g,now,Math.random,function(s){var q=g.P[s];return !!(q.bot||ctx.solo||ctx.present[q.id]||now-(absent[q.id]||now)<2500);},humans(g));
+    if(g.fin&&!g.over){g.over=1;g.stop=now;g.rk=BZ.ranks(g.P);G.phase="over";}
+    return ch;
+  }
   if(g.st==="pre"){if(now>=g.dl){toAsk(G,now);ch=true;}return ch;}
   if(g.st==="ask"){
     for(i=0;i<g.P.length;i++){p=g.P[i];if(p.bot&&p.out<0&&p.k<0&&p.bk>=0&&now>=p.ba){p.k=p.bk;p.ms=Math.min(g.qt,p.ba-g.t);ch=true;}}
@@ -150,13 +168,15 @@ function tick(G,ctx){
   }
   return ch;
 }
-function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{qt:15,md:"full"},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
+function newRoomState(){return {v:1,host:me,code:"",pub:true,phase:"lobby",opts:{qt:15,md:"full",nq:20},players:[{id:me,name:myName(),bot:0,u:acct?acct.uid:null}],g:null,bn:0};}
 
 /* ───── 들어가기·나가기 ───── */
 function makeRoom(){
   store("g3-name",myName());
-  return new N.Room({game:"quiz",cid:me,name:myName(),uid:function(){return acct?acct.uid:null;},reduce:reduce,tick:tick,
-    onState:function(g){if(G!==g&&g&&g.hn)skew=g.hn-Date.now();G=g;paint();},
+  return new N.Room({game:"quiz",cid:me,name:myName(),uid:function(){return acct?acct.uid:null;},reduce:reduce,
+    /* hn = 보낸 때의 방장 시계. 방장이 시간에 따라 바꿔 보낼 때도 늘 새로 적어야 손님 화면의 남은 시간이 맞음 */
+    tick:function(G,ctx){G.hn=ctx.now;return tick(G,ctx);},
+    onState:function(g,rm){if(rm&&rm.isHost())skew=0;else if(G!==g&&g&&g.hn)skew=g.hn-Date.now();G=g;bzClock();paint();},
     onChat:function(p){window.G3CHAT.onRoomMsg(p);},
     onError:function(m){say(m);leave();}});
 }
@@ -166,7 +186,7 @@ function stopWatch(){if(watch){watch.close();watch=null;}}
 function locked(){if(window.G3PVLOCK){say("미리보기는 관리자 계정으로 로그인해야 열립니다.");return true;}return false;}
 function startSolo(){
   if(locked()) return;
-  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;s.opts.qt=solo.qt;s.opts.md=solo.md;
+  stopWatch();room=makeRoom();var s=newRoomState();s.pub=false;s.solo=true;s.opts.qt=solo.qt;s.opts.md=solo.md;s.opts.nq=solo.nq;
   for(var i=0;i<solo.n;i++){s.bn++;s.players.push({id:"bot"+s.bn,name:BOTN[i],bot:solo.lv});}
   room.solo_(s);window.G3CHAT.setRoom(null);hostStart();
 }
@@ -199,7 +219,7 @@ function joinRoom(code){
 function leave(){
   if(room){room.leave();room=null;}
   window.G3CHAT.setRoom(null);
-  G=null;overFor=null;sheetOpen=false;unhold();$("modal").hidden=true;
+  G=null;overFor=null;sheetOpen=false;unhold();VO.stop();VS.duck(false);$("modal").hidden=true;
   if(location.hash) history.replaceState(null,"",location.pathname+location.search);
   FV.demo();myLook();
   paint();startWatch();
@@ -209,7 +229,7 @@ function startWatch(){
   watch=N.watchRooms("quiz",me,function(list){
     var el=$("rooms");
     if(!list.length){el.innerHTML='<p class="dim">지금 열려 있는 방이 없습니다.</p>';return;}
-    el.innerHTML=list.slice(0,12).map(function(r){var n=+r.n||0,c=esc(r.code),lbl='<span>'+esc(r.name)+'의 방 · '+(r.md==="surv"?"탈락 모드":"끝까지")+' · '+(QTS.indexOf(+r.qt)>=0?+r.qt:15)+'초</span><span>'+n+'/'+MAXP+' ';
+    el.innerHTML=list.slice(0,12).map(function(r){var n=+r.n||0,c=esc(r.code),lbl='<span>'+esc(r.name)+'의 방 · '+MDS[mdOf(r.md)]+' · '+(QTS.indexOf(+r.qt)>=0?+r.qt:15)+'초</span><span>'+n+'/'+MAXP+' ';
       if(!r.st&&n<MAXP) return '<div class="rmRow"><button class="btn sm" data-code="'+c+'">'+lbl+'들어가기</span></button><button class="btn sm ghost rmW" data-code="'+c+'" data-w="1">관전</button></div>';
       return '<button class="btn sm" data-code="'+c+'" data-w="1">'+lbl+(r.st?"게임 중 · ":"")+'관전</span></button>';}).join("");
   });
@@ -233,11 +253,12 @@ function show(id){["home","room","play","look"].forEach(function(k){$(k).hidden=
 function paint(){
   if(!G){if($("look").hidden)show("home");return;}
   settleJoin();
-  if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,md:G.opts.md==="surv"?"surv":"full",qt:G.opts.qt,st:G.phase==="lobby"?0:1}:null);}
+  if(room&&room.isHost()&&!G.solo){var hp=G.players.filter(function(p){return p.id===G.host;})[0]||G.players[0]||{};room.advertise(G.pub&&G.phase!=="over"?{code:G.code,name:hp.name||"",n:G.players.length,md:mdOf(G.opts.md),qt:G.opts.qt,st:G.phase==="lobby"?0:1}:null);}
   fetchLooks();seenTrack();seenSend();
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
   show("play");FV.play();paintPlay();
 }
+var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤).";
 function paintRoom(){
   var host=G.host===me,n=G.players.length;
   $("rCode").textContent=G.solo?"혼자":G.code;
@@ -252,11 +273,13 @@ function paintRoom(){
   }).join("");
   $("rHost").hidden=!host;
   $("bBot").disabled=n>=MAXP;
-  var md=G.opts.md==="surv"?"surv":"full";
+  var md=mdOf(G.opts.md),bz=md==="buzz";
+  $("oNqB").hidden=!bz;$("oQtH").textContent=bz?QTH:"문제마다 생각할 시간";
+  Array.prototype.forEach.call($("oNq").children,function(b){b.classList.toggle("on",+b.dataset.v===qn(G.opts));});
   Array.prototype.forEach.call($("oMd").children,function(b){b.classList.toggle("on",b.dataset.v===md);});
   Array.prototype.forEach.call($("oQt").children,function(b){b.classList.toggle("on",+b.dataset.v===G.opts.qt);});
   $("oPubL").hidden=!!G.solo;$("oPub").checked=!!G.pub;
-  $("oDesc").textContent=(md==="surv"?"틀리면 탈락: 틀리거나 시간 안에 못 고르면 그 문제에서 탈락해요(맞힌 것까지 점수). 살아남은 사람이 있으면 30번째 문제까지 계속하고, 남은 사람이 모두 같은 문제에서 틀리면 거기서 끝나요.":"끝까지 30문제: 틀려도 30문제를 모두 풀어요.")+
+  $("oDesc").textContent=bz?BZD+" 다 읽은 뒤 "+G.opts.qt+"초 동안 아무도 안 누르면 다음 문제로 넘어가요. 시작한 뒤에는 들어올 수 없고 구경만 돼요(최대 20명).":(md==="surv"?"틀리면 탈락: 틀리거나 시간 안에 못 고르면 그 문제에서 탈락해요(맞힌 것까지 점수). 살아남은 사람이 있으면 30번째 문제까지 계속하고, 남은 사람이 모두 같은 문제에서 틀리면 거기서 끝나요.":"끝까지 30문제: 틀려도 30문제를 모두 풀어요.")+
     " 문제마다 "+G.opts.qt+"초 안에 A·B·C·D 가운데 하나를 골라요(한 번 고르면 못 바꿔요). 정답 공개 때 모두가 고른 답과 근거가 보여요. 많이 맞힌 순, 같으면 맞힌 문제에 걸린 시간이 짧은 순. 시작한 뒤에는 들어올 수 없고 구경만 돼요(최대 20명).";
   $("rInfo").textContent=host?(n<2?"혼자서도 시작할 수 있어요. 봇을 넣거나 친구를 불러 보세요.":""):"방장이 시작하기를 기다리는 중입니다.";
   $("bStart").hidden=!host;
@@ -267,17 +290,18 @@ function seatCols(n){var w=innerWidth;if(n<=1)return 1;if(wide())return n<=2?n:n
 var castKey="",castNow=false,PH=window.QZP?window.QZP.hash:function(){return 0;};
 var lastQ="",lastSt="",tickSec=-1,othersN=0;
 function paintPlay(){
-  var g=G.g,mine=myPi(),now=hnow(),qq=QZ.q(g,g.i),key=qkey()+":"+g.st,mp=mine>=0?g.P[mine]:null,ans=qq?qq.ans:-1;
+  var g=G.g,bz=isBz(G),mine=myPi(),now=hnow(),qq=QZ.q(g,g.i),key=qkey()+":"+g.st,mp=mine>=0?g.P[mine]:null,ans=qq?qq.ans:-1;
   var surv=g.md==="surv",al=alive(g),over=G.phase==="over",rev=g.st==="rev"||over,ask=g.st==="ask"&&!over;
   if(sent&&sent.key!==qkey())sent=null;
   if(mp&&mp.k>=0&&sent&&sent.key===qkey())sent=null;
-  $("hMode").innerHTML='퀴즈쇼 · '+MDS[g.md]+'<span class="hmL"> · '+g.qt/1000+'초</span> · '+(over?"끝":(g.i+1)+"/"+NQ)+(surv?' <span class="hmL">· 생존 '+al+'명</span>':"")+(mine<0?' <span class="dim">(구경 중)</span>':"");
+  $("hMode").innerHTML='퀴즈쇼 · '+MDS[g.md]+'<span class="hmL"> · '+g.qt/1000+'초</span> · '+(over?"끝":(g.i+1)+"/"+g.qs.length)+(surv?' <span class="hmL">· 생존 '+al+'명</span>':"")+(mine<0?' <span class="dim">(구경 중)</span>':"");
   /* 문제 카드 */
   if(qq){
     var cat=$("qCat");cat.textContent=qq.cn;cat.style.background=qq.cc;
     $("qNum").textContent=(g.i+1)+"번째 문제";$("qLv").textContent="★★★".slice(0,qq.d)+"☆☆☆".slice(0,3-qq.d);$("qLv").title=["","쉬움","보통","어려움"][qq.d];
-    var qt=$("qText");if(qt._q!==qq.id){qt._q=qq.id;qt.textContent=qq.text;}
+    var qt=$("qText"),qk=(bz?"b":"")+qq.id;if(bz)bzText();else if(qt._q!==qk){qt._q=qk;qt.textContent=qq.text;}
   }
+  $("play").classList.toggle("buzz",bz);$("bz").hidden=!bz;$("opts").hidden=bz;$("bub").hidden=!bz;if(bz)bzBox(g,mine,mp,over);
   $("qcard").className=g.st+(over?" over":"");
   /* 보기 */
   var cnt=[0,0,0,0],who=[[],[],[],[]];
@@ -303,13 +327,14 @@ function paintPlay(){
     else if(myk>=0) info="<b>"+LET[myk]+"</b>를 골랐어요 · 다른 사람을 기다리는 중 ("+answered(g)+"/"+expectN(g)+")";
     else info="A·B·C·D 가운데 하나를 고르세요";
   }
-  if(rev&&qq){
+  if(bz) info=bzInfo(g,mine,mp,qq,over);
+  else if(rev&&qq){
     var me2=mp&&(mp.out<0||mp.out===g.i)?(mp.k===ans?'<b class="good">맞혔어요!</b> ':mp.out===g.i?'<b class="bad">탈락!</b> ':'<b class="bad">아쉬워요</b> '):"";
     info='<div>'+me2+'정답 <b class="ansL">'+LET[ans]+'</b> <span data-noi18n>'+esc(qq.opts[ans])+'</span> · 맞힌 사람 '+cnt[ans]+'명</div><div class="src">근거: '+esc(qq.src)+'</div>';
   }
   var ie=$("qInfo");if(ie._h!==info){ie._h=info;ie.innerHTML="<div>"+info+"</div>";infoFit();}
   /* 단상 이름표: 이름, 맞힌 수, 고른 답(정답이 공개된 뒤에만). 자리는 view.js 가 각자 단상 앞면에 맞춤 */
-  var rk=over?(g.rk||QZ.ranks(g.P)):null,n=g.P.length,cols=seatCols(n),se=$("seats"),cr=$("crowd"),rows=Math.ceil(n/cols);
+  var rk=over?(g.rk||rkOf(g)):null,n=g.P.length,cols=seatCols(n),se=$("seats"),cr=$("crowd"),rows=Math.ceil(n/cols);
   var small=cr.clientWidth/cols<130;
   $("play").classList.toggle("tight",rows>3);
   var mh=rows*(wide()&&innerHeight<480?54:rows>3?(innerHeight<720?46:56):74)+"px";if(cr.style.minHeight!==mh)cr.style.minHeight=mh;
@@ -319,22 +344,24 @@ function paintPlay(){
     else if(over) st="<i>"+rk[i]+"등</i>";
     else if(rev){st=p.k>=0?'<u data-k="'+p.k+'">'+LET[p.k]+"</u>":"<i>—</i>";cl+=p.k===ans?" ok":" no";}
     else if(ask){st="<i>"+(p.k>=0?(small?"✔":"✔ 골랐어요"):small?"…":"생각 중…")+"</i>";if(p.k>=0)cl+=" in";}
+    if(bz){var bs=bzSeat(g,p,i,small,over,rk);st=bs[0];cl="seat"+bs[1];}
     if(i===mine)cl+=" me";
     var pl=plateOf(p);if(pl!=="classic")cl+=" pl-"+pl;
-    return '<div class="'+cl+'" style="--c:'+SEATC[i%SEATC.length]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s"><b>'+p.c+'</b>'+st+'</span></div>';
+    return '<div class="'+cl+'" style="--c:'+SEATC[i%SEATC.length]+'"><span class="n">'+dnm(p.name,p.id)+'</span><span class="s"><b>'+(bz?p.pt:p.c)+'</b>'+st+'</span></div>';
   }).join("");
   FV.seats(g.P.map(function(p){return p.id;}),mine,cols);
   if(se._h!==sh){se._h=sh;se.innerHTML=sh;FV.tags(se,n,cols,g.P.reduce(function(m,p){return Math.max(m,nameLen(p.name));},0));fitNames(se);}
   /* 무대 위 사람들: 정답이 나오기 전 몸짓은 답과 상관없이 정함 */
   if(castKey!==G.gid+"|"+g.P.length){castKey=G.gid+"|"+g.P.length;castNow=true;}
   g.P.forEach(function(p,i){
-    var a=over?(rk[i]===1&&p.c>0?"win":"clap"):p.out>=0&&!(rev&&p.out===g.i)?"out":rev?(p.k===ans?"good":"bad"):ask?(p.k>=0||(i===mine&&myk>=0)?"picked":"think"):"ready";
-    var h=PH(p.id+"|"+G.gid+"|"+(a==="out"||over?"":g.i)+"|"+a),d=a==="picked"?0:(h>>>8)%100/100*(a==="good"||a==="bad"?.35:.7);
+    var a=over?(rk[i]===1&&p.c>0?"win":"clap"):p.out>=0&&!(rev&&p.out===g.i)?"out":bz?bzAct(g,p,i):rev?(p.k===ans?"good":"bad"):ask?(p.k>=0||(i===mine&&myk>=0)?"picked":"think"):"ready";
+    var h=PH(p.id+"|"+G.gid+"|"+(a==="out"||over?"":g.i+(bz?"."+p.n:""))+"|"+a),d=a==="picked"?0:(h>>>8)%100/100*(a==="good"||a==="bad"?.35:.7);
     FV.act(i,a,h%60,d,castNow);
   });
   castNow=false;
   /* 소리·무대 빛 */
-  if(key!==lastQ){
+  if(bz){bzBub(g,over);bzSound(g,mine,over);}
+  else if(key!==lastQ){
     var prevSt=lastSt;lastQ=key;lastSt=g.st;
     if(g.st==="ask"&&!over){SND.sfx("qzq");FV.mood("ask");tickSec=-1;othersN=answered(g);}
     else if(g.st==="pre"&&!over) FV.mood("idle");
@@ -365,6 +392,7 @@ function answered(g){var n=0;g.P.forEach(function(p){if(p.out<0&&p.k>=0)n++;});r
 function expectN(g){return alive(g);}
 function timerPaint(){
   if(!G||!G.g) return;
+  if(isBz(G)){bzTimer();return;}
   var g=G.g,now=hnow(),el=$("qTimer").firstChild,s=$("qSec"),over=G.phase==="over";
   if(g.st==="ask"&&!over){
     var left=Math.max(0,g.dl-now),f=left/g.qt,sc=Math.ceil(left/1000);
@@ -378,18 +406,23 @@ function timerPaint(){
 }
 function toast(t,cls){var el=$("toast");el.textContent=t;el.className="on "+(cls||"");clearTimeout(toastT);toastT=setTimeout(function(){el.className="";},1300);}
 function sheetHTML(){
-  var g=G.g,mine=myPi(),rk=g.rk||QZ.ranks(g.P),ord=g.P.map(function(p,i){return i;}).sort(function(a,b){return rk[a]-rk[b]||a-b;}),surv=g.md==="surv";
-  return '<div class="sheetwrap qzsheet"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>맞힌 수</th><th title="맞힌 문제에 걸린 시간을 더한 것">걸린 시간</th>'+(surv?'<th>결과</th>':'')+'</tr></thead><tbody>'+ord.map(function(i){
+  var g=G.g,bz=isBz(G),mine=myPi(),rk=g.rk||rkOf(g),ord=g.P.map(function(p,i){return i;}).sort(function(a,b){return rk[a]-rk[b]||a-b;}),surv=g.md==="surv";
+  return '<div class="sheetwrap qzsheet"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>'+(bz?"점수":"맞힌 수")+'</th>'+(bz?'<th>맞힌 수</th>':"")+'<th title="'+(bz?"맞힌 문제에서 버튼을 누르기까지 걸린 시간을 더한 것":"맞힌 문제에 걸린 시간을 더한 것")+'">걸린 시간</th>'+(surv?'<th>결과</th>':'')+'</tr></thead><tbody>'+ord.map(function(i){
     var p=g.P[i];
-    return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%SEATC.length]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="big">'+p.c+'</td><td class="num">'+sec1(p.t)+'초</td>'+(surv?'<td>'+(p.out>=0?(p.out+1)+"번에서 탈락":G.phase==="over"?"끝까지 생존":"살아 있음")+'</td>':'')+'</tr>';
-  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">많이 맞힌 순, 같으면 맞힌 문제에 걸린 시간을 더한 값이 짧은 순이에요. 점수는 맞힌 수예요.</p>';
+    return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%SEATC.length]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="big">'+(bz?p.pt:p.c)+'</td>'+(bz?'<td class="num">'+p.c+'</td>':"")+'<td class="num">'+sec1(p.t)+'초</td>'+(surv?'<td>'+(p.out>=0?(p.out+1)+"번에서 탈락":G.phase==="over"?"끝까지 생존":"살아 있음")+'</td>':'')+'</tr>';
+  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">'+(bz?"점수가 높은 순, 같으면 버튼을 더 빨리 누른 순이에요. 버저 모드는 아직 순위와 업적에 남지 않아요.":"많이 맞힌 순, 같으면 맞힌 문제에 걸린 시간을 더한 값이 짧은 순이에요. 점수는 맞힌 수예요.")+'</p>';
 }
 /* 문제 다시 보기: 나온 문제, 정답, 내가 고른 답, 근거 */
 var sheetRev=false;
 function reviewHTML(){
-  var g=G.g,mine=myPi(),mp=mine>=0?g.P[mine]:null,last=G.phase==="over"?(g.md==="surv"?maxAsked(g):NQ-1):g.st==="rev"?g.i:g.i-1,h="";
-  for(var i=0;i<=last&&i<NQ;i++){
+  var g=G.g,mine=myPi(),mp=mine>=0?g.P[mine]:null,last=G.phase==="over"?(g.md==="surv"?maxAsked(g):g.qs.length-1):g.st==="rev"?g.i:g.i-1,h="";
+  for(var i=0;i<=last&&i<g.qs.length;i++){
     var qq=QZ.q(g,i);if(!qq)continue;
+    if(isBz(G)){
+      var w=g.log[i],b=mp?mp.A.charAt(i):"";
+      h+='<li><div class="rq">'+(b==="o"?'<b class="good">○</b>':b==="x"?'<b class="bad">✕</b>':"")+'<span class="cat" style="background:'+qq.cc+'">'+qq.cn+'</span> '+(i+1)+'. <span data-noi18n>'+esc(qq.text)+'</span></div><div class="ra">정답 <span data-noi18n>'+esc(qq.opts[qq.ans])+'</span> <span class="dim">· '+(w>=0?'맞힌 사람 '+nk(g,w):'아무도 못 맞힘')+'</span></div><div class="src">근거: '+esc(qq.src)+'</div></li>';
+      continue;
+    }
     var a=mp?mp.A.charAt(i):"",mk=a>="0"&&a<="3"?+a:-1,res=!mp||a===""||a==="."?"":mk===qq.ans?'<b class="good">○</b>':'<b class="bad">✕</b>';
     h+='<li><div class="rq">'+res+'<span class="cat" style="background:'+qq.cc+'">'+qq.cn+'</span> '+(i+1)+'. '+esc(qq.text)+'</div><div class="ra">정답 '+LET[qq.ans]+' '+esc(qq.opts[qq.ans])+(mk>=0&&mk!==qq.ans?' <span class="dim">· 내 답 '+LET[mk]+' '+esc(qq.opts[mk])+'</span>':mp&&a==="-"?' <span class="dim">· 못 고름</span>':"")+'</div><div class="src">근거: '+esc(qq.src)+'</div></li>';
   }
@@ -398,7 +431,7 @@ function reviewHTML(){
 function maxAsked(g){var m=0;g.P.forEach(function(p){m=Math.max(m,p.A.length-1);});return m;}
 function openSheet(final){
   sheetOpen=true;
-  var g=G.g,rk=g.rk||QZ.ranks(g.P),w=g.P.filter(function(p,i){return rk[i]===1;}).map(function(p){return p.name;});
+  var g=G.g,rk=g.rk||rkOf(g),w=g.P.filter(function(p,i){return rk[i]===1;}).map(function(p){return p.name;});
   $("mTitle").textContent=final?"결과 · 1등 "+w.join(", "):"지금 순위";
   $("mBody").innerHTML='<div class="seg" id="shTabs"><button data-sh="0"'+(sheetRev?"":' class="on"')+'>순위</button><button data-sh="1"'+(sheetRev?' class="on"':"")+'>문제 다시 보기</button></div><div class="shBox">'+(sheetRev?reviewHTML():sheetHTML())+'</div>';
   var b="";
@@ -408,6 +441,208 @@ function openSheet(final){
   }else b='<button class="btn" id="mClose">닫기</button>';
   $("mBtns").innerHTML=b;$("modal").hidden=false;
 }
+
+/* ───── 버저 모드 화면 ─────
+   시간은 단계(문제·단계·이어 읽기 번호·순서 번호)가 바뀐 것을 이 화면이 받은 때부터 잽니다(bzAt). 그래서 기기 시계가 달라도, 인터넷이 느려도
+   "내 화면에 글자가 나온 때부터 누르기까지"가 그대로 견주어집니다. */
+var bzK="",bzAt=0,bzSeg=0,bzSgK="",bzShown=0,bzPr=null,bzAn=null,bzRp=null,bzLast="",bzBubW=0,bzQ="",bzTk=-1,bzNq=0;
+function pnow(){return performance.now();}
+function bzStage(g){return qkey()+":"+g.st+":"+g.sg+":"+g.tn+":"+g.rn;}
+function bzClock(){
+  if(!isBz(G)) return;
+  var g=G.g,k=bzStage(g),h=room&&room.isHost()?Date.now():G.hn||g.t,late=Math.max(0,h-g.t);
+  if(k!==bzK){bzK=k;bzAt=pnow()-late;}
+  if(g.st==="read"){k=qkey()+":"+g.sg;if(k!==bzSgK){bzSgK=k;bzSeg=pnow()-late;}}
+}
+function bzEl(){return pnow()-bzAt;}
+function bzLeft(){return Math.max(0,G.g.dl-G.g.t-bzEl());}
+function nm(g,s){return g.P[s]?g.P[s].name:"";}
+function nk(g,s){var p=g.P[s]||{},n=nm(g,s);return '<span class="nk">'+esc(p.bot&&window.G3I18N?G3I18N.t(n):n)+'</span>';}
+/* 지금 읽기 시계와 보여 줄 글자 수 */
+function bzRead(g){return g.st==="read"?Math.min(g.lim,g.sb+bzEl()):g.el;}
+function bzText(){
+  var g=G.g,t=BZ.text(g),e=$("qText"),k="b"+qkey(),n=t.length;
+  if(e._q!==k){e._q=k;bzShown=0;e.innerHTML='<span></span><span class="un" aria-hidden="true"></span>';e._n=-1;}
+  if(g.st==="pre") n=0;else if(g.st!=="rev"&&G.phase!=="over") n=Math.min(t.length,Math.floor(bzRead(g)/BK.CH)+(g.st==="read"?1:0));
+  bzShown=Math.max(bzShown,n);if(e._n===bzShown) return;e._n=bzShown;
+  e.firstChild.textContent=t.slice(0,bzShown);e.lastChild.textContent=t.slice(bzShown);   /* 뒤 글자는 자리만 차지(줄이 흔들리지 않게) */
+}
+function bzAll(g){return bzRead(g)>=BZ.readMs(g);}
+/* 내가 지금 무엇을 할 수 있나 */
+function bzMine(g,s){
+  if(s<0||G.phase!=="play") return "no";
+  var p=g.P[s];
+  if(g.cur&&g.cur.s===s) return g.st==="ans"?"ans":"said";
+  if(g.st==="rps"&&g.rp.who.indexOf(s)>=0) return "rps";
+  if(BZ.inq(g,s)||bzPr&&bzPr.k===qkey()+":"+g.sg) return "wait";
+  if(p.n>=BK.TRY) return "used";
+  return ["read","col","rps","rpr","ans","say","wr"].indexOf(g.st)>=0?"can":"off";
+}
+function bzPress(){
+  if(!room||!isBz(G)) return;var g=G.g,s=myPi();if(bzMine(g,s)!=="can") return;
+  if(g.st==="read"&&bzLeft()<=0) return;
+  bzPr={k:qkey()+":"+g.sg,e:Math.round(pnow()-bzSeg),sg:g.sg,at:Date.now()};
+  SND.sfx("qzbuzz");VO.stop();bzSendP();if(G)paintPlay();
+}
+function bzSendP(){room.act({t:"bz",gid:G.gid,i:G.g.i,sg:bzPr.sg,e:bzPr.e});}
+function bzSendA(){room.act({t:"wa",gid:G.gid,i:G.g.i,tn:bzAn.tn,s:bzAn.s});}
+function bzSubmit(){
+  var g=G&&G.g;if(!room||!isBz(G)||bzMine(g,myPi())!=="ans"||bzAn&&bzAn.tn===g.tn) return;
+  var t=BZ.clean($("bzIn").value);if(!t) return;
+  bzAn={tn:g.tn,s:t,at:Date.now()};$("bzIn").blur();bzSendA();paintPlay();
+}
+function bzThrow(k){
+  var g=G&&G.g;if(!room||!isBz(G)||bzMine(g,myPi())!=="rps"||bzRp&&bzRp.rn===g.rn) return;
+  bzRp={rn:g.rn,k:k,at:Date.now()};SND.sfx("qzclick");room.act({t:"rp",gid:G.gid,i:g.i,rn:g.rn,k:k});paintPlay();
+}
+function bzKey(e){
+  if(e.repeat) return;
+  var m=bzMine(G.g,myPi());
+  if(m==="can"&&(e.key===" "||e.key==="Enter")){if(e.target.closest&&e.target.closest("button")&&e.target.id!=="bzBtn")return;e.preventDefault();bzPress();setTimeout(bzFocus,0);}
+  else if(m==="rps"&&"123".indexOf(e.key)>=0&&e.key.length===1){e.preventDefault();bzThrow(+e.key-1);}
+}
+/* 누른 손짓 안에서 글 칸을 잡아야 휴대폰 자판이 함께 올라옴. 앞사람이 있으면 말풍선을 볼 수 있게 내 차례에 올림 */
+function bzFocus(){
+  if(!isBz(G)) return;var g=G.g,s=myPi(),m=bzMine(g,s);
+  if(m==="ans"||m==="wait"&&(g.st==="read"||g.st==="col")) $("bzIn").focus({preventScroll:true});
+}
+/* 아직 방장에게 안 닿은 것 다시 보내기 */
+function bzResend(){
+  if(!room||!isBz(G)||G.phase!=="play") return;
+  var g=G.g,s=myPi(),n=Date.now();if(s<0) return;
+  if(bzPr){
+    if(bzPr.k.indexOf(qkey()+":")!==0||BZ.inq(g,s)||g.cur&&g.cur.s===s||g.sg>bzPr.sg+1||g.P[s].n>=BK.TRY){bzPr=null;paintPlay();}
+    else if(n-bzPr.at>500){bzPr.at=n;bzSendP();}
+  }
+  if(bzAn&&g.st==="ans"&&g.tn===bzAn.tn&&n-bzAn.at>700){bzAn.at=n;bzSendA();}
+  if(bzRp&&g.st==="rps"&&g.rn===bzRp.rn&&g.rp.k[s]===undefined&&n-bzRp.at>600){bzRp.at=n;room.act({t:"rp",gid:G.gid,i:g.i,rn:g.rn,k:bzRp.k});}
+}
+var RPE=["✌️","✊","✋"],RPN=["가위","바위","보"];
+function dots(n){return "●●●".slice(0,n)+"○○○".slice(0,BK.TRY-n);}
+function set(id,h){var e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;}}
+function bzBox(g,mine,mp,over){
+  if(bzQ!==qkey()){bzQ=qkey();$("bzIn").value="";}
+  if(bzPr&&(BZ.inq(g,mine)||g.cur&&g.cur.s===mine))bzPr=null;
+  var m=bzMine(g,mine),left=mp?BK.TRY-mp.n:0,vs=g.st==="rps"||g.st==="rpr",sub="",show=m==="ans"||m==="wait"&&g.st!=="rpr"?"form":m==="rps"?"rps":vs?"vs":"btn";
+  if(over||g.st==="rev"||mine<0&&!vs) show=over||mine<0?"none":"btn";
+  var el=$("bz");if(el.className!=="v-"+show)el.className="v-"+show;
+  set("bzTry",over?"":(mp?'<span>남은 기회 <b class="dt">'+dots(left)+'</b> <b data-noi18n>'+left+(ENL?"":"번")+'</b></span>':"")+'<span>지금 맞히면 <b class="pt">'+BZ.points(g)+'점</b></span>');
+  var hi=over?null:BZ.hint(g);set("bzHint",over?"":hi?hi.map(function(c){return '<i'+(c?' class="c"':"")+'>'+c+'</i>';}).join(""):'<small>틀리면 힌트가 나와요</small>');
+  var b=$("bzBtn");b.disabled=m!=="can";
+  if(m==="can") sub=g.cur?"누르면 다음 순서로 줄을 서요":touch()?"":"스페이스";
+  else if(m==="used") sub="이 문제 기회를 다 썼어요";
+  else if(m==="said"||m==="wait") sub=" ";
+  else sub=g.st==="pre"?"곧 문제가 나와요":" ";
+  if($("bzSub")._h!==sub){$("bzSub")._h=sub;$("bzSub").textContent=sub;}
+  if(show==="form"){
+    var turn=m==="ans"&&!(bzAn&&bzAn.tn===g.tn),i=$("bzIn"),ph=turn?"답을 쓰세요":m==="ans"?"보냈어요":"내 순서를 기다려요";
+    if(i.placeholder!==ph)i.placeholder=ph;$("bzOk").disabled=!turn;$("bzForm").classList.toggle("turn",turn);
+  }
+  if(show==="rps"){var my=bzRp&&bzRp.rn===g.rn?bzRp.k:-1;Array.prototype.forEach.call($("bzRps").children,function(x,k){x.disabled=my>=0;x.classList.toggle("on",my===k);});}
+  if(show==="vs") set("bzVs",g.rp.who.map(function(s){var k=g.rp.k[s],w=g.st==="rpr"&&g.rp.w.length===1&&g.rp.w[0]===s;
+    return '<div'+(w?' class="w"':"")+'><i>'+(g.st==="rpr"?(k===undefined?"…":RPE[k]):k===undefined?"❔":"✔")+'</i>'+nk(g,s)+'</div>';}).join(""));
+}
+function touch(){return matchMedia("(pointer:coarse)").matches;}
+function bzInfo(g,mine,mp,qq,over){
+  if(over) return "판이 끝났습니다";
+  var q=g.q.filter(function(x){return !g.cur||x.s!==g.cur.s;}).map(function(x){return nk(g,x.s);}),nx=q.length?'<div class="src">'+(ENL?'Next: ':'다음 순서: ')+q.join(", ")+'</div>':"",c=g.cur?g.cur.s:-1;
+  switch(g.st){
+    case "pre": return VO.has()===false&&g.i===0?"이 기기에는 한국어 목소리가 없어 글자로만 나와요":"곧 문제가 나와요. 잘 듣고 알면 바로 누르세요";
+    case "read": return mine<0?"구경 중":mp.n>=BK.TRY?"기회를 다 썼어요. 다른 사람을 기다려요":bzAll(g)?"다 읽었어요. 시간 안에 누르세요":"정답을 알면 바로 누르세요";
+    case "col": return "누가 먼저 눌렀는지 보는 중…";
+    case "rps": return "동시에 눌렀어요! 가위바위보로 정해요";
+    case "rpr": return g.rp.w.length===1?nk(g,g.rp.w[0])+'<span>님이 먼저 답해요</span>':"비겼어요. 한 번 더!";
+    case "ans": return (c===mine?"<b>내 차례예요!</b> 답을 쓰고 답하기를 누르세요":nk(g,c)+'<span>님이 답을 쓰는 중이에요</span>')+nx;
+    case "say": return nk(g,c)+'<span>님이 답했어요</span>'+nx;
+    case "wr": return nk(g,c)+'<span class="bad">'+(g.to?"님의 시간이 다 됐어요":"님이 틀렸어요")+'</span> <span>'+(g.hn===1?"힌트: 글자 수가 나왔어요":g.hz?"":"힌트: 초성이 하나 나왔어요")+'</span>'+nx;
+    case "rev": var w=g.log[g.i];return '<div>정답 <b class="ansL">'+esc(qq.opts[qq.ans])+'</b> · '+(w>=0?'<span>맞힌 사람</span> '+nk(g,w)+' <b class="pt">+'+BZ.points(g)+'점</b>':"아무도 못 맞혔어요")+'</div><div class="src">근거: '+esc(qq.src)+'</div>';
+  }
+  return "";
+}
+/* 단상 이름표: 남은 기회(문제마다 새로), 순서 */
+function bzSeat(g,p,i,small,over,rk){
+  if(over) return ["<i>"+rk[i]+"등</i>",""];
+  var at=-1;g.q.forEach(function(x,j){if(x.s===i)at=j;});
+  if(g.st==="rev") return [g.log[g.i]===i?"<i>정답!</i>":"",g.log[g.i]===i?" ok":""];
+  var d='<i class="dt">'+(small?(at>=0?"":"●")+"<s>×"+(BK.TRY-p.n)+"</s>":dots(BK.TRY-p.n))+'</i>';
+  if(g.st==="pre") return [d,""];
+  if(g.cur&&g.cur.s===i) return [d,g.st==="wr"?" no":" turn"];
+  if(at>=0&&(g.st==="col"||g.st==="rps"||g.st==="rpr")) return [d," in"];
+  return [d+(at>=0?'<i class="od">'+(at+1)+'</i>':""),at>=0?" in":p.n>=BK.TRY?" out0":""];
+}
+function bzAct(g,p,i){
+  if(g.st==="pre") return "ready";
+  if(g.st==="rev"){var w=g.log[g.i];return w===i?"good":p.n?"bad":w>=0?"clap":"ready";}
+  if(g.cur&&g.cur.s===i) return g.st==="wr"?"bad":"picked";
+  return BZ.inq(g,i)?"picked":"think";
+}
+/* 말풍선: 답하는 사람 머리 위. 쓰는 동안 …, 답하면 그 답, 틀리면 빨간 X, 맞으면 초록 동그라미 */
+function bzBub(g,over){
+  var e=$("bub"),on=!over&&g.cur&&(g.st==="ans"||g.st==="say"||g.st==="wr"||g.st==="rev"&&g.log[g.i]===g.cur.s),k=on?bzStage(g):"";
+  if(!on){if(e._k!==""){e._k="";e.className="";}return;}
+  if(e._k!==k){e._k=k;
+    e.firstChild.textContent=g.st==="ans"?"…":g.say||(ENL?"Time's up":"시간 초과");
+    e.className="on "+(g.st==="ans"?"wri":g.st==="say"?"say":g.st==="wr"?"x":"o");bzBubW=0;
+  }
+  bzPlace();
+}
+var ENL=!!(window.G3I18N&&window.G3I18N.lang==="en");
+function bzPlace(){
+  var e=$("bub");if(!e||!e._k||!isBz(G)||!G.g.cur) return;
+  var h=FV.head(G.g.cur.s);if(!h) return;
+  if(!bzBubW){e.style.setProperty("--fs",Math.round(Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;}
+  var w=bzBubW,x=Math.max(8,Math.min(innerWidth-w-8,h.x-w/2)),y=Math.max(52,h.y-e.offsetHeight-4);
+  e.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)";e.style.setProperty("--tx",Math.max(16,Math.min(w-16,h.x-x)).toFixed(1)+"px");
+}
+FV.onMove=bzPlace;
+if(ENL)$("bzBtn").firstElementChild.textContent="Buzz!";   /* "정답!"은 맞혔다는 말로도 쓰여 사전으로 못 바꿈 */
+function bzSound(g,mine,over){
+  var k=over?"over":bzStage(g);
+  if(k===bzLast){if(g.q.length>bzNq&&!g.q.some(function(x){return x.s===mine;}))SND.sfx("qzother");bzNq=g.q.length;return;}
+  var first=bzLast.indexOf(qkey()+":")!==0;bzLast=k;bzNq=g.q.length;bzTk=-1;
+  VS.duck(!over&&(g.st==="read"||g.st==="say"||g.st==="wr"));
+  if(over){VO.stop();return;}
+  if(g.st!=="ans"&&g.st!=="rps"&&document.activeElement===$("bzIn")&&!(bzMine(g,mine)==="wait"))$("bzIn").blur();
+  switch(g.st){
+    case "pre": VO.stop();FV.mood("idle");break;
+    case "read":
+      FV.mood("ask");var t=BZ.text(g),at=Math.floor(bzRead(g)/BK.CH);
+      if(at<t.length){var a=at;if(a>0)while(a>0&&t[a-1]!==" ")a--;VO.read(t.slice(a),(t.length-at)*BK.CH);}   /* 끊긴 낱말부터 이어 읽음 */
+      break;
+    case "col": VO.stop();if(!g.q.some(function(x){return x.s===mine;})||first)SND.sfx("qzbuzz");break;
+    case "rps": SND.sfx("qzq");break;
+    case "rpr": SND.sfx("qzpick");break;
+    case "ans": VO.stop();if(g.cur.s===mine){SND.sfx("qzq");$("bzIn").focus({preventScroll:true});}break;
+    case "say": SND.sfx("qzclick");VO.answer(g.say);break;
+    case "wr": SND.sfx("qzx");FV.mood("bad");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="wr")VO.judge(false);},330);if(g.cur.s===mine)$("bzIn").value="";break;
+    case "rev":
+      if(g.log[g.i]>=0){SND.sfx("qzo");FV.mood("good");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="rev")VO.judge(true);},430);}else{FV.mood("idle");SND.sfx("qzbad");}
+      break;
+  }
+}
+function bzTimer(){
+  var g=G.g,el=$("qTimer").firstChild,s=$("qSec"),over=G.phase==="over",f=0,sc="",low=false,l;
+  if(!over){
+    l=bzLeft();
+    if(g.st==="read"){f=1;if(bzAll(g)){f=l/Math.max(1,g.lim-BZ.readMs(g));sc=Math.ceil(l/1000);low=l<3500;}}
+    else if(g.st==="ans"||g.st==="rps"){f=l/(g.dl-g.t);sc=Math.ceil(l/1000);low=l<3500;}
+    else if(g.st==="pre") f=1;
+  }
+  el.style.transform="scaleX("+Math.max(0,Math.min(1,f)).toFixed(3)+")";$("qTimer").classList.toggle("low",low);
+  if(s.textContent!==String(sc))s.textContent=String(sc);
+  if(low&&g.st==="ans"&&sc<=3&&sc>=1&&sc!==bzTk&&g.cur.s===myPi()){bzTk=sc;SND.sfx("qztick");}
+}
+/* 글자가 한 자씩 나오게, 시간이 다 된 뒤 안내 글이 바뀌게 */
+var bzDone="";
+setInterval(function(){
+  if(!isBz(G)||$("play").hidden||G.phase!=="play") return;
+  bzTimer();var g=G.g;
+  if(g.st==="read"){bzText();var d=bzStage(g)+bzAll(g);if(d!==bzDone){bzDone=d;paintPlay();}}
+  bzResend();
+},50);
+$("bzBtn").addEventListener("pointerdown",function(e){if(e.button)return;bzPress();});
+$("bz").addEventListener("click",function(e){var r=e.target.closest("[data-r]");if(r){bzThrow(+r.dataset.r);return;}if(e.detail===0&&e.target.closest("#bzBtn"))bzPress();if(!e.target.closest("#bzOk"))bzFocus();});
+$("bzForm").addEventListener("submit",function(e){e.preventDefault();bzSubmit();});
 
 /* ───── 본 문제 덜 내기 ─────
    문제마다 바뀌지 않는 6글자 번호(QZ.id)로, 내가 본 문제를 이 기기(qz-seen2)와 로그인한 계정(g3q_seen)에 남깁니다.
@@ -460,7 +695,7 @@ function seenCount(){
 }
 function hostStart(){
   var rm=room;if(!rm||!G) return;
-  var p=QZ.pick(rnd,seenCount());
+  var bz=G.opts.md==="buzz",p=bz?BZ.pick(rnd,seenCount(),qn(G.opts)):QZ.pick(rnd,seenCount());
   rm.act({t:"start",qs:p.qs,pm:p.pm,srv:SRV&&!G.solo&&users()>=2?1:0});
 }
 
@@ -474,7 +709,7 @@ function scid(){return scidOf(me);}
 function users(){var n=0;G.players.forEach(function(p){if(!p.bot&&p.u)n++;});return n;}
 function humans(g){var n=0;for(var i=0;i<g.P.length;i++)if(!g.P[i].bot)n++;return n;}
 function resOf(g){
-  var rk=g.rk||QZ.ranks(g.P),o={};
+  var rk=g.rk||rkOf(g),o={};
   g.P.forEach(function(p,i){if(p.bot)return;var k=scidOf(p.id);if(k.length<8)return;o[k]={r:rk[i],c:p.c,t:Math.min(9999,Math.round(p.t/100)),o:p.out>=0?p.out+1:0};});
   return o;
 }
@@ -499,10 +734,10 @@ function srvClose(s,n){
 }
 function srvAfterGame(){srvPractice();}
 function srvPractice(){
-  if(!SRV||!acct||!G||!G.g||pracFor===G.gid) return;
+  if(!SRV||!acct||!G||!G.g||isBz(G)||pracFor===G.gid) return;
   var g=G.g,mine=myPi();if(mine<0||humans(g)!==1||g.P.length<2||g.P.length>8) return;
   pracFor=G.gid;
-  var lv=3,p=g.P[mine],rk=g.rk||QZ.ranks(g.P);
+  var lv=3,p=g.P[mine],rk=g.rk||rkOf(g);
   g.P.forEach(function(q){if(q.bot)lv=Math.min(lv,q.bot);});
   rpc("g3_practice_add",{p_game:"quiz",p_mode:(g.md==="surv"?"s":"f")+"-"+g.qt/1000,p_key:"solo-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
     p_bots:g.P.length-1,p_rank:rk[mine],p_score:p.c,p_stat:{c:p.c,t:Math.min(9999,Math.round(p.t/100)),o:p.out>=0?p.out+1:0}}).then(function(){srvAfter(true);},function(){});
@@ -664,17 +899,19 @@ function sndLabel(){var t=SND.label();$("bSnd").textContent=t;$("bSnd0").textCon
 /* ───── 버튼 ───── */
 function on(id,ev,f){$(id).addEventListener(ev,f);}
 function paintSolo(){
-  [["sN","n"],["sLv","lv"],["sQt","qt"]].forEach(function(a){var s=$(a[0]);if(s)Array.prototype.forEach.call(s.children,function(b){b.classList.toggle("on",+b.dataset.v===solo[a[1]]);});});
+  [["sN","n"],["sLv","lv"],["sQt","qt"],["sNq","nq"]].forEach(function(a){var s=$(a[0]);if(s)Array.prototype.forEach.call(s.children,function(b){b.classList.toggle("on",+b.dataset.v===solo[a[1]]);});});
   var m=$("sMd");if(!m) return;
   Array.prototype.forEach.call(m.children,function(b){b.classList.toggle("on",b.dataset.v===solo.md);});
-  $("sMdD").textContent=solo.md==="surv"?"틀리거나 시간 안에 못 고르면 탈락해요. 살아남은 사람이 있는 동안 30번째 문제까지 계속해요.":"틀려도 30문제를 끝까지 풀어요. 많이 맞힌 사람이 1등이에요.";
+  var bz=solo.md==="buzz";$("sNqB").hidden=!bz;$("sQtH").textContent=bz?QTH:"문제마다 생각할 시간";
+  $("sMdD").textContent=bz?BZD:solo.md==="surv"?"틀리거나 시간 안에 못 고르면 탈락해요. 살아남은 사람이 있는 동안 30번째 문제까지 계속해요.":"틀려도 30문제를 끝까지 풀어요. 많이 맞힌 사람이 1등이에요.";
 }
 on("bSolo","click",function(){
   if(locked()) return;
   sheetOpen=false;$("mTitle").textContent="혼자 하기";
-  $("mBody").innerHTML='<p class="dim">봇과 겨뤄요. 봇 없이 혼자 30문제를 풀어 볼 수도 있어요(봇이 없으면 기록은 안 남아요).</p>'+
-    '<h2>모드</h2><div class="seg" id="sMd"><button data-v="full">끝까지 30문제</button><button data-v="surv">틀리면 탈락</button></div><p class="dim" id="sMdD"></p>'+
-    '<h2>문제마다 생각할 시간</h2><div class="seg" id="sQt">'+QTS.map(function(n){return '<button data-v="'+n+'">'+n+'초</button>';}).join("")+'</div>'+
+  $("mBody").innerHTML='<p class="dim">봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요(봇이 없으면 기록은 안 남아요).</p>'+
+    '<h2>모드</h2><div class="seg" id="sMd"><button data-v="full">끝까지 30문제</button><button data-v="surv">틀리면 탈락</button><button data-v="buzz">버저</button></div><p class="dim" id="sMdD"></p>'+
+    '<div id="sNqB"><h2>문제 수</h2><div class="seg" id="sNq">'+NQS.map(function(n){return '<button data-v="'+n+'">'+n+'문제</button>';}).join("")+'</div></div>'+
+    '<h2 id="sQtH">문제마다 생각할 시간</h2><div class="seg" id="sQt">'+QTS.map(function(n){return '<button data-v="'+n+'">'+n+'초</button>';}).join("")+'</div>'+
     '<h2>봇 수</h2><div class="seg" id="sN">'+[0,1,3,5,7].map(function(n){return '<button data-v="'+n+'">'+(n?n+"명":"혼자")+'</button>';}).join("")+'</div>'+
     '<h2>봇 수준</h2><div class="seg" id="sLv">'+[1,2,3].map(function(l){return '<button data-v="'+l+'">'+LVN[l]+'</button>';}).join("")+'</div>';
   paintSolo();
@@ -690,12 +927,14 @@ on("opts","click",function(e){var b=e.target.closest(".opt");if(b&&!b.disabled)p
 window.addEventListener("keydown",function(e){
   if($("play").hidden||e.target.closest&&e.target.closest("input,textarea,select"))return;
   var k="abcd".indexOf(String(e.key).toLowerCase());if(k<0)k="1234".indexOf(e.key);
+  if(isBz(G)){bzKey(e);return;}
   if(k>=0&&canPick()){e.preventDefault();pick(k);}
 });
 on("bBot","click",function(){room.act({t:"bot+"});});
 on("rPlayers","click",function(e){var b=e.target.closest("[data-del]");if(b)room.act({t:"bot-",id:b.dataset.del});});
 on("rPlayers","change",function(e){var s=e.target.closest("[data-bot]");if(s)room.act({t:"botlv",id:s.dataset.bot,lv:+s.value});});
 on("oMd","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",md:b.dataset.v});});
+on("oNq","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",nq:+b.dataset.v});});
 on("oQt","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",qt:+b.dataset.v});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
 on("bCopy","click",function(){
@@ -714,9 +953,9 @@ on("mBody","click",function(e){
   var sh=e.target.closest("[data-sh]");
   if(sh){sheetRev=sh.dataset.sh==="1";openSheet(G&&G.phase==="over");return;}
   var md=e.target.closest("#sMd [data-v]");
-  if(md){solo.md=md.dataset.v==="surv"?"surv":"full";store("qz-md",solo.md);paintSolo();return;}
-  var s=e.target.closest("#sN [data-v],#sLv [data-v],#sQt [data-v]");
-  if(s){var k=s.parentNode.id==="sN"?"n":s.parentNode.id==="sLv"?"lv":"qt";solo[k]=+s.dataset.v;store("qz-"+(k==="n"?"bn":k),String(solo[k]));paintSolo();}
+  if(md){solo.md=mdOf(md.dataset.v);store("qz-md",solo.md);paintSolo();return;}
+  var s=e.target.closest("#sN [data-v],#sLv [data-v],#sQt [data-v],#sNq [data-v]");
+  if(s){var k=s.parentNode.id==="sN"?"n":s.parentNode.id==="sLv"?"lv":s.parentNode.id==="sNq"?"nq":"qt";solo[k]=+s.dataset.v;store("qz-"+(k==="n"?"bn":k),String(solo[k]));paintSolo();}
 });
 on("bSheet","click",function(){if(G&&G.g){sheetRev=false;openSheet(G.phase==="over");}});
 on("mBtns","click",function(e){
@@ -736,7 +975,7 @@ setInterval(function(){
   var w=$("g3watch"),wb=!!(w&&!w.hidden);if(document.body.classList.contains("wbar")!==wb)document.body.classList.toggle("wbar",wb);
   if(sent&&room&&G.phase==="play"&&G.g.st==="ask"&&sent.key===qkey()&&Date.now()-sent.at>1500){var p=G.g.P[myPi()];if(p&&p.k<0){sent.at=Date.now();room.act({t:"ans",gid:G.gid,i:G.g.i,k:sent.k,ms:Math.round(sent.ms)});}}
 },200);
-window.addEventListener("resize",function(){if(G&&G.g&&!$("play").hidden){$("seats")._h="";paintPlay();infoFit();}});
+window.addEventListener("resize",function(){if(G&&G.g&&!$("play").hidden){bzBubW=0;$("seats")._h="";paintPlay();infoFit();}});
 
 /* ───── 시작 ───── */
 $("nick").value=clean(Q.get("name")||store("g3-name")||("손님"+Math.floor(100+Math.random()*900)));
