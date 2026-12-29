@@ -609,8 +609,15 @@ var ENL=!!(window.G3I18N&&window.G3I18N.lang==="en");
 function bzPlace(){
   var e=$("bub");if(!e||!e._k||!isBz(G)||!G.g.cur) return;
   var h=FV.head(G.g.cur.s);if(!h) return;
-  if(!bzBubW){e.style.setProperty("--fs",Math.round(Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;}
-  var w=bzBubW,x=Math.max(8,Math.min(innerWidth-w-8,h.x-w/2)),y=Math.max(52,h.y-e.offsetHeight-4);
+  /* 둘째 줄부터는 머리 위에 두면 윗사람 이름표를 덮으므로, 윗줄 이름표와 내 이름표 사이에서 사람 옆에 둠 */
+  var side=h.r>0,gap=h.base-h.top,x,y,w;
+  if(!bzBubW){e.style.setProperty("--fs",Math.round(side?Math.max(12,Math.min(30,(gap-6)/2.02)):Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;}
+  w=bzBubW;
+  if(side){
+    var half=Math.min(h.cw*.3,h.s*.2),left=h.x+half+w+8>innerWidth&&h.x-Math.max(8,$("crowd").getBoundingClientRect().left)>innerWidth-h.x;
+    x=left?h.x-half-w:h.x+half;x=Math.max(8,Math.min(innerWidth-w-8,x));y=h.top+(gap-e.offsetHeight)/2;
+    e.classList.toggle("sr",!left);e.classList.toggle("sl",left);
+  }else{x=Math.max(8,Math.min(innerWidth-w-8,h.x-w/2));y=Math.max(52,h.y-e.offsetHeight-4);e.classList.remove("sr","sl");}
   e.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)";e.style.setProperty("--tx",Math.max(16,Math.min(w-16,h.x-x)).toFixed(1)+"px");
 }
 FV.onMove=bzPlace;

@@ -192,6 +192,7 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #bub p{margin:0;min-width:2.6em;padding:.38em .75em;border-radius:.8em;background:#fff;color:#161b2e;font-size:var(--fs);font-weight:900;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #bub::after{content:"";position:absolute;left:var(--tx);bottom:-.55em;margin-left:-.5em;font-size:calc(var(--fs)*.9);border:.5em solid transparent;border-bottom:0;border-top:.6em solid #fff}
 #bub svg{position:absolute;left:50%;top:50%;height:170%;aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible;display:none}
+#bub.sr::after,#bub.sl::after{bottom:auto;top:50%;margin:-.4em 0 0;border:.4em solid transparent;left:-.65em;border-left:0;border-right:.7em solid #fff}#bub.sl::after{left:auto;right:-.65em;border-right:0;border-left:.7em solid #fff}#bub.sr svg,#bub.sl svg{height:125%}
 #bub.x svg,#bub.o svg{display:block}
 #bub path{fill:none;stroke-width:13;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.88;display:none}
 #bub.x .mx{display:block;stroke:#e8322b;animation:bzdraw .2s ease-out forwards}#bub.x .mx+.mx{animation-delay:.17s}

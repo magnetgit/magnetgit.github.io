@@ -191,7 +191,7 @@ var FV=window.FV={
   /* 이름표 칸들(el 의 자식 = 자리 순서)을 단상 앞면에 놓음. 내용을 새로 그린 뒤마다 부름 */
   tags:function(el,n,c,w){tagEl=el;nameW=w||0;tagK="";var b=ren&&box&&seatN===n&&cols===c?box:crowdBox();if(!b)return;if(!ren)cols=c;tags(plan(b,n),n);},
   /* i번 자리 사람의 머리 위 자리(화면 px)와 몸 크기: 말풍선을 놓을 때 씀. onMove = 자리가 바뀌면 부름 */
-  head:function(i){var p=lastP;if(!p||i<0)return null;var b=p.rows-1-Math.floor(i/cols);return {x:p.x0+(i%cols+.5)*p.cw,y:p.bot-b*p.pitch-p.lh-UP*p.s,s:p.s};},onMove:null,
+  head:function(i){var p=lastP;if(!p||i<0)return null;var r=Math.floor(i/cols),b=p.rows-1-r;return {r:r,cw:p.cw,top:p.bot-(b+1)*p.pitch,base:p.bot-b*p.pitch-p.lh,x:p.x0+(i%cols+.5)*p.cw,y:p.bot-b*p.pitch-p.lh-UP*p.s,s:p.s};},onMove:null,
   men:function(){return men;},level:function(){return lv;},
   /* idle·ask = 무대 색, good = 초록, bad = 붉은빛. 부드럽게 바뀜 */
   mood:function(m){if(!ringA)return;var d=STAGES[stageK],to=new T.Color(m==="good"?"#3cdc7c":m==="bad"?"#ff6a5a":d.ring);
