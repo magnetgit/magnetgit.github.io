@@ -98,9 +98,10 @@ function plan(b,n){
   return {rows:rows,cw:cw,s:s,lh:lh,lw:Math.round(Math.min(cw-7,lh*3.6)),pitch:pitch,x0:b[0]-b[2]/2,bot:b[1]+Math.min(b[3],all+(b[3]-all)*.6)/2};
 }
 /* 이름표 놓기(글자 크기는 quiz.css 가 --lh·--lw 로 정함) */
-var tagEl=null,tagK="";
+var tagEl=null,tagK="",lastP=null;
 function tags(p,n){
   if(!tagEl)return;
+  lastP=p;if(FV.onMove&&n)FV.onMove();
   var k=[p.lh,p.lw,p.x0.toFixed(1),p.bot.toFixed(1),p.pitch.toFixed(1),cols,n].join();if(k===tagK)return;tagK=k;
   tagEl.style.setProperty("--lh",p.lh+"px");tagEl.style.setProperty("--lw",p.lw+"px");
   for(var i=0;i<tagEl.children.length&&i<n;i++){var b=p.rows-1-Math.floor(i/cols);
@@ -189,6 +190,8 @@ var FV=window.FV={
   act:function(i,a,n,d,now){var m=men[i];if(m)m.play(a,n,now,d);if(pods[i]){var e=a==="out"?.12:i===meSeat?1.6:.8,q=pods[i].children[1].material;if(q.emissiveIntensity!==e){q.emissiveIntensity=e;dirty=true;}}},
   /* 이름표 칸들(el 의 자식 = 자리 순서)을 단상 앞면에 놓음. 내용을 새로 그린 뒤마다 부름 */
   tags:function(el,n,c,w){tagEl=el;nameW=w||0;tagK="";var b=ren&&box&&seatN===n&&cols===c?box:crowdBox();if(!b)return;if(!ren)cols=c;tags(plan(b,n),n);},
+  /* i번 자리 사람의 머리 위 자리(화면 px)와 몸 크기: 말풍선을 놓을 때 씀. onMove = 자리가 바뀌면 부름 */
+  head:function(i){var p=lastP;if(!p||i<0)return null;var r=Math.floor(i/cols),b=p.rows-1-r;return {r:r,cw:p.cw,top:p.bot-(b+1)*p.pitch,base:p.bot-b*p.pitch-p.lh,x:p.x0+(i%cols+.5)*p.cw,y:p.bot-b*p.pitch-p.lh-UP*p.s,s:p.s};},onMove:null,
   men:function(){return men;},level:function(){return lv;},
   /* idle·ask = 무대 색, good = 초록, bad = 붉은빛. 부드럽게 바뀜 */
   mood:function(m){if(!ringA)return;var d=STAGES[stageK],to=new T.Color(m==="good"?"#3cdc7c":m==="bad"?"#ff6a5a":d.ring);

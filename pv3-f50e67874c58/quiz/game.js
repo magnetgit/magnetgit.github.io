@@ -258,7 +258,7 @@ function paint(){
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
   show("play");FV.play();paintPlay();
 }
-var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤).";
+var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤). 버저 모드는 아직 순위·업적·포인트에 남지 않아요.";
 function paintRoom(){
   var host=G.host===me,n=G.players.length;
   $("rCode").textContent=G.solo?"혼자":G.code;
@@ -606,11 +606,26 @@ function bzBub(g,over){
   bzPlace();
 }
 var ENL=!!(window.G3I18N&&window.G3I18N.lang==="en");
+/* O 는 답을 둘러싸고 X 는 얇게 가로질러, 긴 답도 읽히게 말풍선 크기에 맞춰 그림 */
+function bzMark(e,side){
+  var v=e.querySelector("svg"),p=v.children,f=parseFloat(e.style.getPropertyValue("--fs"))||20,W=e.offsetWidth+f*1.1,H=e.offsetHeight+(side?f*.35:f*.9),t=Math.max(3,f*.2),a=W/2-t,b=H/2-t;
+  v.setAttribute("viewBox","0 0 "+W+" "+H);v.style.width=W+"px";v.style.height=H+"px";
+  p[0].setAttribute("d","M"+W/2+" "+t+"a"+a+" "+b+" 0 1 1 -.1 0");
+  p[1].setAttribute("d","M"+t*2+" "+t+"L"+(W-t*2)+" "+(H-t));p[2].setAttribute("d","M"+(W-t*2)+" "+t+"L"+t*2+" "+(H-t));
+  for(var i=0;i<3;i++)p[i].style.strokeWidth=t;
+}
 function bzPlace(){
   var e=$("bub");if(!e||!e._k||!isBz(G)||!G.g.cur) return;
   var h=FV.head(G.g.cur.s);if(!h) return;
-  if(!bzBubW){e.style.setProperty("--fs",Math.round(Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;}
-  var w=bzBubW,x=Math.max(8,Math.min(innerWidth-w-8,h.x-w/2)),y=Math.max(52,h.y-e.offsetHeight-4);
+  /* 둘째 줄부터는 머리 위에 두면 윗사람 이름표를 덮으므로, 윗줄 이름표와 내 이름표 사이에서 사람 옆에 둠 */
+  var side=h.r>0,gap=h.base-h.top,x,y,w;
+  if(!bzBubW){e.style.setProperty("--fs",Math.round(side?Math.max(12,Math.min(30,(gap-6)/2.02)):Math.max(17,Math.min(34,h.s*.17)))+"px");bzBubW=e.offsetWidth;bzMark(e,side);}
+  w=bzBubW;
+  if(side){
+    var half=Math.min(h.cw*.3,h.s*.2),left=h.x+half+w+8>innerWidth&&h.x-Math.max(8,$("crowd").getBoundingClientRect().left)>innerWidth-h.x;
+    x=left?h.x-half-w:h.x+half;x=Math.max(8,Math.min(innerWidth-w-8,x));y=h.top+(gap-e.offsetHeight)/2;
+    e.classList.toggle("sr",!left);e.classList.toggle("sl",left);
+  }else{x=Math.max(8,Math.min(innerWidth-w-8,h.x-w/2));y=Math.max(52,h.y-e.offsetHeight-4);e.classList.remove("sr","sl");}
   e.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)";e.style.setProperty("--tx",Math.max(16,Math.min(w-16,h.x-x)).toFixed(1)+"px");
 }
 FV.onMove=bzPlace;
@@ -922,12 +937,13 @@ function paintSolo(){
   var m=$("sMd");if(!m) return;
   Array.prototype.forEach.call(m.children,function(b){b.classList.toggle("on",b.dataset.v===solo.md);});
   var bz=solo.md==="buzz";$("sNqB").hidden=!bz;$("sQtH").textContent=bz?QTH:"문제마다 생각할 시간";
+  $("sTop").textContent=bz?"봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요.":"봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요(봇이 없으면 기록은 안 남아요).";
   $("sMdD").textContent=bz?BZD:solo.md==="surv"?"틀리거나 시간 안에 못 고르면 탈락해요. 살아남은 사람이 있는 동안 30번째 문제까지 계속해요.":"틀려도 30문제를 끝까지 풀어요. 많이 맞힌 사람이 1등이에요.";
 }
 on("bSolo","click",function(){
   if(locked()) return;
   sheetOpen=false;$("mTitle").textContent="혼자 하기";
-  $("mBody").innerHTML='<p class="dim">봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요(봇이 없으면 기록은 안 남아요).</p>'+
+  $("mBody").innerHTML='<p class="dim" id="sTop"></p>'+
     '<h2>모드</h2><div class="seg" id="sMd"><button data-v="full">끝까지 30문제</button><button data-v="surv">틀리면 탈락</button><button data-v="buzz">버저</button></div><p class="dim" id="sMdD"></p>'+
     '<div id="sNqB"><h2>문제 수</h2><div class="seg" id="sNq">'+NQS.map(function(n){return '<button data-v="'+n+'">'+n+'문제</button>';}).join("")+'</div></div>'+
     '<h2 id="sQtH">문제마다 생각할 시간</h2><div class="seg" id="sQt">'+QTS.map(function(n){return '<button data-v="'+n+'">'+n+'초</button>';}).join("")+'</div>'+
