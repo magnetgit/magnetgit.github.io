@@ -1,11 +1,25 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
 "퀴즈쇼: 참가자들이 무대에 서서 고민하고, 맞히면 기뻐하고 틀리면 아쉬워해요. 이름과 점수, 고른 답은 각자 단상에서 볼 수 있어요.":"Quiz Show: contestants now stand on stage, thinking hard, cheering when right and sighing when wrong. Each podium shows the name, score and chosen answer.",
+"온라인 방: 연결이 잠깐 끊기거나 다른 앱에 갔다 와도 바로 쫓겨나지 않고 하던 판으로 돌아와요.":"Online rooms: a short disconnect or a visit to another app no longer drops you from the room. You return to your game.",
+"십자말풀이: 그래픽이 끊겼다 돌아온 뒤 빈 화면으로 남던 것을 고쳤어요.":"Crossword: fixed the board staying blank after the graphics were interrupted.",
+"눈고개 수비대: 조합 책의 그림이 바로 보여요. 조합 창에서 뒤로 가면 보던 줄로 돌아와요.":"Snowpass Guard: pictures in the recipe book show right away. Going back returns you to the row you were looking at.",
+"눈고개 수비대: 세로 화면에서 목표로 정한 조합이 안내 글을 가리지 않아요.":"Snowpass Guard: in portrait, your pinned recipe no longer covers the guide text.",
+"눈고개 수비대: 로그인하고 하던 판을 다른 기기에서도 이어 할 수 있어요. 전부터 하던 판은 그 기기에서 게임을 한 번 열면 계정에 저장돼요.":"Snowpass Guard: when you are logged in, you can continue your run on another device. Runs you already had are saved to your account once you open the game on that device.",
 "털뭉치 보더즈: 휴대폰에서 산을 고를 때 난이도 단추가 카드 밖으로 나가던 것을 고쳤어요.":"Fluffball Boarders: fixed difficulty buttons sticking out of the mountain cards on phones.",
 "견습 냥법사: 호박 탑 같은 높은 건물이 화면을 가리지 않아요. 앞을 막으면 밑동만 옅게 보여요.":"Apprentice Cat Mage: tall buildings such as the pumpkin tower no longer cover the screen. When one is in the way, only its base stays faintly visible.",
 "골프: 깊은 풀숲에서도 공이 보여요. 태블릿에서 더 부드럽게 움직여요.":"Golf: you can see the ball even in deep rough. It also runs more smoothly on tablets.",
 "털뭉치 보더즈: 태블릿에서 더 부드럽게 달려요. 첫 화면의 검은 배경과 단추를 가리던 안내도 고쳤어요.":"Fluffball Boarders: rides more smoothly on tablets. Also fixed the black background and the notice that covered a button on the first screen.",
 "퀴즈쇼·핀볼·에어하키·한방 야구·볼링·3구4구·포켓볼·다트·컬링: 태블릿에서 겹치거나 작던 글자와 가려지던 단추를 고쳤어요.":"Quiz Show, Pinball, Air Hockey, One-Swing Baseball, Bowling, Carom Billiards, Pool, Darts and Curling: fixed overlapping or small text and hidden buttons on tablets.",
+"눈고개 수비대: 조합하기를 누르면 맵에 있는 타워를 재료로 쓰고, 없는 재료는 돈으로 채워요. 놓을 칸만 고르면 돼요. 방어 중에도 되고, 합친 뒤 10초 안에는 되돌릴 수 있어요.":"Snowpass Guard: Combine now uses the towers on the map and pays for missing ingredients. Just pick a cell. It works during defense too, and you can undo within 10 seconds.",
+"눈고개 수비대: 타워 수 제한이 없어졌어요. 빈 칸과 돈만 있으면 몇 마리든 세울 수 있어요. 방어 중에도 타워를 끌어다 합칠 수 있어요.":"Snowpass Guard: the tower limit is gone. Place as many as you have cells and coins for. You can also drag towers together during defense.",
+"눈고개 수비대: 눈꽃이 없어지고 수비대장 무기도 타워를 사는 돈으로 사요. 이미 산 무기는 그대로 남아요.":"Snowpass Guard: snowflakes are gone, and captain weapons now cost the same coins as towers. Weapons you already bought stay.",
+"눈고개 수비대: 안세르, 도르멘, 사하르의 동작이 너무 빨리 지나가던 것을 고쳤어요.":"Snowpass Guard: Anser, Dormen and Sahar no longer rush through their moves.",
+"눈고개 수비대: 레나시아가 지도를 도는 동안 날갯짓이 끊기지 않고 부드럽게 이어져요.":"Snowpass Guard: Renasia's wingbeats now flow smoothly while circling the map.",
+"눈고개 수비대: 이리디안의 꼬리가 바닥이 아니라 엉덩이에서 펴져요. 펴는 동작도 제 빠르기로 보여요.":"Snowpass Guard: Iridian's tail now fans out from its back instead of the ground, and opens at its natural speed.",
+"눈고개 수비대: 적이 3마리 이하로 남으면 어디 있는지 화살표로 알려 줘요. 지붕에 가린 적도 비쳐 보여요.":"Snowpass Guard: when 3 or fewer enemies are left, arrows show where they are. Enemies hidden by roofs show through.",
+"눈고개 수비대: 공격할 때 나는 유닛의 날개가 파닥거리던 것을 고쳤어요.":"Snowpass Guard: fixed flying units' wings jittering during attacks.",
+"눈고개 수비대: 설인 왕의 포효처럼 타워의 공격을 느리게 하는 보스 공격이 듣지 않던 것을 고쳤어요.":"Snowpass Guard: fixed boss attacks that should slow your towers, such as the Yeti King's roar, which had no effect.",
 "눈고개 수비대: 몹이 오는 길 화살표가 모퉁이와 갈림길에서도 반듯하게 보여요. 휴대폰에서 채팅 단추가 적 정보를 가리지 않아요.":"Snowpass Guard: route arrows now look straight at corners and forks too. On phones the chat button no longer covers the enemy info.",
 "눈고개 수비대: 타워를 누르면 만들 수 있는 상위 타워가 나오고, 주황색 테두리가 둘린 타워를 재료로 골라 조합해요. 돈만 있으면 방어 중에도 사고, 강화하고, 조합할 수 있어요.":"Snowpass Guard: tap a tower to see the upper towers it can become, then pick the ones with an orange outline as ingredients. With enough coins you can also buy, upgrade and combine during defense.",
 "눈고개 수비대: 몹을 잡을 때마다 들어오는 돈이 늘었어요. 타워 옮기기는 돈이 들지 않고, 실수로 옮겨지지 않게 단추로 해요.":"Snowpass Guard: enemies now drop more coins. Moving a tower is free and uses a button, so towers no longer move by accident.",
@@ -176,5 +190,7 @@ G3I18N.add({
 "새 게임 '바람 양궁'이 열렸어요! 노을 지는 숲속 양궁장에서 깃발과 바람 화살표를 읽어 50m 과녁 한가운데를 노려요. 1~8명이 같은 바람을 동시에 쏘고, 쏘는 중인 방에도 끼어들어 첫 화살부터 쏠 수 있어요. 봇 3단계, 순위, 업적 12개, 활·화살·과녁 꾸미기가 있어요.":"New game Wind Archery is open! In a forest range at sunset, read the flags and the wind arrow and aim for the centre of a 50 m target. 1 to 8 players shoot in the same wind at the same time, and you can drop into a room mid-game and start from the first arrow. Three bot levels, rankings, 12 achievements, and bow, arrow and target skins."
 ,
 "볼링(시험판): 새 볼링장을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 볼링장이 먼저 보이지 않고, 내 차례 시간은 다 불러온 뒤부터 흘러요(최대 25초). 핀 뒤쪽 쿠션과 핀 집는 장비도 실제처럼 고쳤어요.":"Bowling (preview): while the new alley loads, Popo shows the percent and seconds left. The old alley no longer shows first, and your turn timer starts after loading (up to 25s). The pit cushion and pinsetter behind the pins now look and move like the real thing.",
-"볼링: 새 볼링장을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 볼링장이 먼저 보이지 않고, 내 차례 시간은 다 불러온 뒤부터 흘러요(최대 25초). 핀 뒤쪽 쿠션과 핀 집는 장비도 실제처럼 고쳤어요.":"Bowling: while the new alley loads, Popo shows the percent and seconds left. The old alley no longer shows first, and your turn timer starts after loading (up to 25s). The pit cushion and pinsetter behind the pins now look and move like the real thing."
+"볼링: 새 볼링장을 불러오는 동안 포포가 몇 퍼센트인지, 몇 초 남았는지 알려 줘요. 예전 볼링장이 먼저 보이지 않고, 내 차례 시간은 다 불러온 뒤부터 흘러요(최대 25초). 핀 뒤쪽 쿠션과 핀 집는 장비도 실제처럼 고쳤어요.":"Bowling: while the new alley loads, Popo shows the percent and seconds left. The old alley no longer shows first, and your turn timer starts after loading (up to 25s). The pit cushion and pinsetter behind the pins now look and move like the real thing.",
+"눈고개 수비대: 조합 책에 미리 넣어 둔 재료가 사라지던 것을 고쳤어요. 쓰지 않은 재료는 그대로 남아 있어요.":"Snowpass Guard: ingredients stored in the recipe book no longer disappear. Unused ones stay stored.",
+"눈고개 수비대: 자리가 꽉 차 있어도 미리 넣어 둔 재료를 다시 꺼낼 수 있어요.":"Snowpass Guard: you can take stored ingredients back even when your towers are at the limit."
 });

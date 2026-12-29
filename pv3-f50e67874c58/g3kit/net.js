@@ -25,9 +25,27 @@ function newCode(){var s="";for(var i=0;i<5;i++)s+=CODE_CH[Math.floor(Math.rando
 var sbP=null;
 function sb(){
   if(!sbP) sbP=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm").then(function(m){
-    return m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"yd-auth"}});
-  });
+    return m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"yd-auth"},realtime:{heartbeatIntervalMs:10000}});   /* 끊긴 것을 10~20초 안에 알아챔(기본값은 30~60초) */
+  }).then(function(c){probeInit(c);return c;});
   return sbP;
+}
+/* 화면으로 돌아왔을 때 소켓이 살아 있는지 바로 묻기. 자는 동안 죽은 소켓은 붙어 있는 것처럼 보여서, 다음 심박까지 아무것도 오가지 않음.
+   2초 안에 답이 없으면 소켓을 새로 엽니다(채널마다 CHANNEL_ERROR 가 가서 openRT 가 다시 붙임) */
+function probeInit(c){
+  var rt=c&&c.realtime,last=0,hidAt=0,busy=0;
+  if(!rt||!rt.stateChangeCallbacks||!rt._triggerChanError) return;
+  rt.stateChangeCallbacks.message.push(function(){last=Date.now();});
+  function probe(){
+    if(busy||!rt.channels.length) return;
+    var t=Date.now();busy=1;
+    try{if(rt.isConnected())rt.push({topic:"phoenix",event:"heartbeat",payload:{},ref:rt._makeRef()});}catch(e){}
+    setTimeout(function(){
+      busy=0;if(last>=t||document.hidden) return;
+      try{rt._triggerChanError();rt.disconnect();rt.connect();}catch(e){}
+    },2000);
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)hidAt=Date.now();else if(Date.now()-hidAt>3000)probe();});
+  window.addEventListener("online",probe);
 }
 /* 로그인한 계정 읽기. 손님이면 null. {uid,name,level} */
 var accP=null;
@@ -49,10 +67,13 @@ function account(){
 /* 연결 하나. h: {onMsg(p), onPresence({cid:meta}), onReady(), onFail(why)}
    - 내 정보 알리기(track)는 2.5초에 한 번까지만 보냅니다. 방 옵션을 빠르게 여러 번 바꾸면 서버가
      "Client presence rate limit exceeded"로 연결을 닫아 방이 목록에서 사라졌기 때문입니다(마지막 정보만 보냄).
-   - 서버가 연결을 닫거나(CLOSED) 오류가 이어지면 채널을 새로 만들어 다시 붙습니다(3초→6초→…최대 30초 간격). */
-var TRACK_GAP=2500;
+   - 서버가 연결을 닫거나(CLOSED) 오류가 이어지면 채널을 새로 만들어 다시 붙습니다(3초→6초→…최대 30초 간격).
+   - 못 붙은 시간이 FAIL_NEW(처음 들어갈 때 12초)·FAIL_KEEP(한 번 붙었던 연결 45초)을 넘으면 onFail. 화면이 가려진 동안(다른 앱·탭,
+     휴대폰 잠금)은 세지 않습니다. 돌아오자마자 끊김으로 쳐서 방에서 쫓겨나던 문제(12-28 오류 기록) 때문입니다.
+   - 끊긴 동안 h.onDown(true, 초), 다시 붙으면 h.onDown(false) */
+var TRACK_GAP=2500,FAIL_NEW=12000,FAIL_KEEP=45000;
 function openRT(chan,me,meta,h,track){
-  var ch=null,client=null,closed=false,cur=meta,failT=0,subOK=false,rejT=0,rejN=0,gen=0;
+  var ch=null,client=null,closed=false,cur=meta,failT=0,subOK=false,rejT=0,rejN=0,gen=0,ever=false,downMs=0,downAt=0,failed=false;
   var lastTrack=0,trackT=0,sentMeta=null;
   function sendTrack(){
     clearTimeout(trackT);trackT=0;
@@ -63,9 +84,27 @@ function openRT(chan,me,meta,h,track){
     lastTrack=Date.now();sentMeta=cur;
     try{ch.track(cur);}catch(e){}
   }
-  function rejoin(){
+  /* 못 붙은 시간 세기: 1초마다, 화면이 보일 때만 */
+  function downStart(s){
+    if(failT) return; downMs=0;downAt=Date.now();failed=false;if(h.onDown)h.onDown(true,0);
+    failT=setInterval(function(){
+      if(closed||subOK){downStop();return;}
+      var n=Date.now(),gap=n-downAt;downAt=n;
+      if(!document.hidden) downMs+=Math.min(gap,2000);   /* 멈춰 있다 깨어난 긴 시간은 세지 않음 */
+      if(h.onDown&&!failed) h.onDown(true,downMs/1000);
+      if(!failed&&downMs>=(ever?FAIL_KEEP:FAIL_NEW)){failed=true;if(h.onDown)h.onDown(false);if(h.onFail)h.onFail(s);}   /* 한 번 알린 뒤에는 다시 붙을 때까지 또 알리지 않음 */
+    },1000);
+  }
+  function downStop(){clearInterval(failT);failT=0;downMs=0;if(h.onDown)h.onDown(false);}
+  /* 화면으로 돌아오거나 인터넷이 돌아오면 기다리지 않고 바로 다시 붙기 */
+  function wake(){
+    if(closed||subOK||!rejT||document.hidden) return;
+    clearTimeout(rejT);rejT=0;rejN=0;rejoin(true);
+  }
+  document.addEventListener("visibilitychange",wake);window.addEventListener("online",wake);
+  function rejoin(now){
     if(closed||rejT) return;
-    var d=Math.min(30000,3000*Math.pow(2,rejN++));
+    var d=now===true?200:Math.min(ever?12000:30000,3000*Math.pow(2,rejN++));
     rejT=setTimeout(function(){
       rejT=0; if(closed||subOK) return;
       var old=ch; ch=null;
@@ -86,14 +125,14 @@ function openRT(chan,me,meta,h,track){
       for(var k in st) if(st[k]&&st[k][0]) out[k]=st[k][0];
       h.onPresence(out);
     });
-    /* 연결이 잠깐 실패해도 다시 붙습니다. 12초 안에 못 붙을 때만 실패로 알립니다 */
+    /* 연결이 잠깐 실패해도 다시 붙습니다. 정한 시간 안에 못 붙을 때만 실패로 알립니다 */
     ch.subscribe(function(s){
       if(closed||my!==gen) return;
       if(window.G3NET&&G3NET.log) G3NET.log.push(chan.slice(-12)+" "+s);
-      if(s==="SUBSCRIBED"){subOK=true;rejN=0;clearTimeout(rejT);rejT=0;clearTimeout(failT);failT=0;sendTrack();if(h.onReady)h.onReady();}
+      if(s==="SUBSCRIBED"){subOK=true;ever=true;rejN=0;clearTimeout(rejT);rejT=0;downStop();sendTrack();if(h.onReady)h.onReady();}
       else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){
         subOK=false;
-        if(!failT) failT=setTimeout(function(){if(!closed&&!subOK&&h.onFail)h.onFail(s);},12000);   /* 한 번 알린 뒤에는 다시 붙을 때까지 또 알리지 않음 */
+        downStart(s);
         rejoin();
       }
     });
@@ -104,7 +143,7 @@ function openRT(chan,me,meta,h,track){
   return {
     send:function(p){if(ch)ch.send({type:"broadcast",event:"m",payload:p});},
     setMeta:function(m){cur=m;sendTrack();},
-    close:function(){closed=true;clearTimeout(failT);clearTimeout(rejT);clearTimeout(trackT);try{if(ch){if(track&&subOK)ch.untrack();if(client)client.removeChannel(ch);else ch.unsubscribe();}}catch(e){}}
+    close:function(){closed=true;clearInterval(failT);clearTimeout(rejT);clearTimeout(trackT);document.removeEventListener("visibilitychange",wake);window.removeEventListener("online",wake);try{if(ch){if(track&&subOK)ch.untrack();if(client)client.removeChannel(ch);else ch.unsubscribe();}}catch(e){}}
   };
 }
 function openBC(chan,me,meta,h,track){
@@ -134,11 +173,22 @@ function openBC(chan,me,meta,h,track){
 function open(chan,me,meta,h,track){return (MODE==="bc"?openBC:openRT)(chan,me,meta,h,track!==false);}
 function chanName(game,what){return "g3-"+NS+"-"+game+"-"+what;}
 
+/* 다시 잇는 중 알림(위쪽 작은 띠. 누르는 것이 아니라 아래 단추를 막지 않음) */
+function netBar(on){
+  var el=document.getElementById("g3netbar");
+  if(!on){if(el)el.remove();return;}
+  if(el) return;
+  el=document.createElement("div");el.id="g3netbar";el.setAttribute("role","status");
+  el.style.cssText="position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147482001;max-width:92vw;white-space:nowrap;padding:7px 14px;border-radius:999px;background:rgba(20,26,24,.92);color:#f3efe6;font:600 13px/1.3 'IBM Plex Sans KR',system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none";
+  el.textContent="연결이 끊겨 다시 잇고 있어요…";document.body.appendChild(el);
+}
 /* 방. o: {game, cid, name, reduce(G,from,act)→false 면 무시, tick(G,ctx)→true 면 바뀜, onState(G,room), onError(msg), onPeers(present)} */
 function Room(o){
   var self=this; this.o=o; this.G=null; this.present={}; this.solo=false; this.tr=null; this.lob=null;
   this.hostGone=0; this.helloN=0; this.closed=false; this.code=null;
   this.iv=setInterval(function(){self._tick();},300);
+  var hid=0;this._vis=function(){if(document.hidden)hid=Date.now();else if(Date.now()-hid>3000){self.hostGone=0;self._resync();}};
+  document.addEventListener("visibilitychange",this._vis);
   if(window.G3NET) window.G3NET.cur=this;   /* 지금 있는 방(친구 목록의 접속 상태·난입하기가 읽음) */
 }
 Room.prototype.isHost=function(){return !!this.G&&this.G.host===this.o.cid;};
@@ -148,7 +198,15 @@ Room.prototype._open=function(code){
   this.tr=open(chanName(o.game,code),o.cid,this._meta(),{
     onMsg:function(p){self._msg(p);},
     onPresence:function(st){self.present=st;if(o.onPeers)o.onPeers(st);},
-    onReady:function(){self.ready=true;if(self.G&&self.isHost())self._publish();else self._hello();},
+    onDown:function(on,sec){
+      if(self.closed)return;self.down=on;netBar(on&&sec>=3&&!!self.G);
+    },
+    onReady:function(){
+      var again=self.ready;self.ready=true;self.down=false;
+      if(self.G&&again)self._resync();
+      else if(self.G&&self.isHost())self._publish();
+      else self._hello();
+    },
     onFail:function(w){
       /* 방에서 튕겨 나가는 경우라 오류 기록에 남김(허락한 사람만 보내짐). 다른 앱에 가 있었는지(hidden)·인터넷이 끊겼는지(offline)도 붙여 원인을 가림 */
       try{if(window.G3OPS&&window.G3OPS.err)window.G3OPS.err("Room connection failed: "+w+(self.G&&self.G.phase?" ("+self.G.phase+")":""),"net "+o.game+(document.hidden?" hidden":"")+(navigator.onLine===false?" offline":""));}catch(e){}
@@ -178,11 +236,37 @@ Room.prototype._hello=function(){
   this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:this.o.late?1:0,w:this.watchOnly?1:0});
   setTimeout(function(){self._hello();},1200);
 };
+/* 어느 판이 새것인지. hv = 방장이 바뀐 횟수. v 만 보면 끊긴 동안 혼자 앞서 간 옛 방장의 판이 새 방장의 판을 덮을 수 있음 */
+function newer(a,b){
+  var x=a.hv||0,y=b.hv||0;
+  return x!==y?x>y:a.v>b.v||(a.v===b.v&&a.host<b.host);
+}
+Room.prototype._others=function(){var me=this.o.cid,G=this.G;return !!(G&&G.players&&G.players.some(function(p){return p&&!p.bot&&p.id!==me;}));};
+/* 끊겼다 돌아온 뒤: 내 판이 아직 새것인지 먼저 물어봄. 그동안(답이 오거나 3초) 방장 일은 멈추고 들어온 행동은 모아 둠.
+   손님도 죽은 소켓으로 보낸 행동이 사라지지 않게 모았다가 보냄 */
+Room.prototype._resync=function(){
+  var self=this;
+  if(this.closed||this.solo||!this.G||!this.tr||!this.ready) return;
+  if(this.isHost()&&!this._others()){this._publish();return;}
+  this.holdQ=this.holdQ||[];clearTimeout(this.holdT);this.holdT=setTimeout(function(){self._unhold();},3000);
+  this.tr.send({t:"hello",from:this.o.cid,name:this.o.name,u:this.o.uid?this.o.uid():null,late:0,w:this._inG()?0:1});
+};
+Room.prototype._unhold=function(){
+  var q=this.holdQ,me=this.o.cid,self=this;if(!q||this.closed) return;
+  clearTimeout(this.holdT);if(this.down) return;   /* 연결이 끊긴 것으로 밝혀짐: 모아 둔 채 다시 붙을 때(_resync)까지 기다림 */
+  this.holdQ=null;
+  if(this.isHost()){q.forEach(function(x){self._msg(x);});this._publish();}
+  else q.forEach(function(x){if(x.from===me&&x.t==="act")self.act(x.a);});   /* 손님이면(방장이 바뀐 경우 포함) 내 행동만 방장에게 보냄 */
+};
 Room.prototype._msg=function(p){
   if(!p||this.closed) return;
+  if(this.holdQ&&(p.t==="act"||p.t==="hello")){if(this.holdQ.length<40)this.holdQ.push(p);return;}
   if(p.t==="G"&&p.G){
     var g=p.G;
-    if(!this.G||g.v>this.G.v||(g.v===this.G.v&&g.host<this.G.host)){this.G=g;this.hostGone=0;this._emit();}
+    if(!this.G||newer(g,this.G)){this.G=g;this.hostGone=0;this._emit();}
+    /* 돌아온 옛 방장이 옛 판을 뿌리면 지금 판을 바로 알려 줌 */
+    else if(this.isHost()&&!this.holdQ&&g.host!==this.o.cid&&Date.now()-(this.lastPub||0)>500) this._publish();
+    if(this.holdQ) this._unhold();
   }else if(p.t==="act"){ if(this.isHost()) this._apply(p.from,p.a); }
   else if(p.t==="chat"){ if(this.o.onChat) this.o.onChat(p); }
   else if(p.t==="hello"){ if(this.isHost()){ if(p.w===1){this._publish();return;} if(this.o.reduce(this.G,p.from,{t:"hello",name:p.name,u:p.u,late:p.late===1})!==false) this.G.v++; this._publish(); }
@@ -196,7 +280,8 @@ Room.prototype._apply=function(from,a){
 };
 Room.prototype.act=function(a){
   if(!this.G) return;
-  if(this.isHost()) this._apply(this.o.cid,a);
+  if(this.holdQ) this._msg({t:"act",from:this.o.cid,a:a});
+  else if(this.isHost()) this._apply(this.o.cid,a);
   else if(this.tr) this.tr.send({t:"act",from:this.o.cid,a:a});
 };
 /* 방 사람 모두에게 그대로 보내기(채팅 등, 판에 넣지 않는 것) */
@@ -224,7 +309,11 @@ Room.prototype._watchBar=function(){
 };
 Room.prototype._tick=function(){
   if(this.closed||!this.G) return;
-  var now=Date.now(),G=this.G,me=this.o.cid;
+  var now=Date.now(),G=this.G,me=this.o.cid,gap=now-(this.tickAt||now);this.tickAt=now;
+  if(gap>5000) this.hostGone=0;   /* 기기가 자다 깸: 방장이 없어진 시간으로 세지 않음 */
+  if(this.holdQ) return;
+  /* 내 연결이 끊긴 동안은 멈춤: 방장이면 혼자 판을 돌려 다른 사람과 어긋나지 않게, 아니면 방장이 나간 것으로 잘못 보지 않게 */
+  if(this.down&&!this.solo&&this._others()){this.hostGone=0;return;}
   if(this.isHost()){
     if(this.o.tick&&this.o.tick(G,{present:this.present,now:now,solo:this.solo})){G.v++;this._publish();}
     else if(!this.solo&&now-(this.lastPub||0)>8000) this._publish();   /* 놓친 사람을 위한 다시 보내기 */
@@ -235,11 +324,11 @@ Room.prototype._tick=function(){
     if(now-this.hostGone<7000) return;
     var next=null;
     for(var i=0;i<G.players.length;i++){var p=G.players[i];if(!p.bot&&this.present[p.id]){next=p.id;break;}}
-    if(next===me){G.host=me;G.v++;this.hostGone=0;this._publish();}
+    if(next===me){G.host=me;G.hv=(G.hv||0)+1;G.v++;this.hostGone=0;this._publish();}
   }
 };
 Room.prototype.leave=function(){
-  if(this.closed) return; this.closed=true; clearInterval(this.iv);
+  if(this.closed) return; this.closed=true; clearInterval(this.iv); clearTimeout(this.holdT); document.removeEventListener("visibilitychange",this._vis); netBar(false);
   var wb=document.getElementById("g3watch");if(wb)wb.hidden=true;
   if(window.G3NET&&window.G3NET.cur===this) window.G3NET.cur=null;
   if(this.tr){ if(this.G&&!this.isHost()) this.tr.send({t:"act",from:this.o.cid,a:{t:"leave"}}); var tr=this.tr; setTimeout(function(){tr.close();},80); }

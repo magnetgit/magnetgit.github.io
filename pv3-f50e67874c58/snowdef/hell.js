@@ -70,7 +70,14 @@ window.SDHV=function(T,A){
   M.eh_keg=(function(){var P=[];P.push([sp,CR,at(0,.9,0,0,0,0,[.9,.9,.9])],[cy,CH,at(0,1.75,0,0,0,0,[.42,.3,.42])],[cy,IV,at(0,1.98,0,0,0,0,[.34,.16,.34])],[sp,PU,at(-1,.5,.4,0,0,0,.5)],[cy,CH,at(-1,.98,.4,0,0,0,[.24,.18,.24])]);P.push([cy,BR,at(0,.9,0,0,0,0,[.92,.12,.92])]);return {h:2.3,b:P};})();
 
   /* 모델 표에 올리기: 몸 한 덩이 + 따로 움직이는 조각들 */
-  function make(n){var d=M[n],g=new T.Group(),m=new T.Mesh(A.merged(d.b),A.VC()),k,q,bl=/^mb_/.test(n)?A.BIG:1,z=d.z||1;m.castShadow=!A.SOFT;m.frustumCulled=false;m.name="body";g.add(m);
+  /* 몹은 조각마다 따로 그리지 않고, 조각을 뼈 하나씩에 묶은 한 몸으로 만듦(한 마리에 한 번만 그림). 뼈 이름은 조각 이름 그대로라 move 는 같음 */
+  function skin(d){var g=new T.Group(),L=[["body",[0,0,0],d.b]],B=[],P=[],N=[],C=[],I=[],W=[],k;for(k in d.k)L.push([k,d.k[k][0],d.k[k][1]]);
+    L.forEach(function(q,j){var o=new T.Bone(),e=A.merged(q[2]),p=e.attributes.position,n=e.attributes.normal,c=e.attributes.color,i;o.name=q[0];o.position.set(q[1][0],q[1][1],q[1][2]);g.add(o);B.push(o);
+      for(i=0;i<p.count;i++){P.push(p.getX(i)+q[1][0],p.getY(i)+q[1][1],p.getZ(i)+q[1][2]);N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.getX(i),c.getY(i),c.getZ(i));I.push(j,0,0,0);W.push(1,0,0,0);}});
+    var o=new T.BufferGeometry(),m;o.setAttribute("position",new T.Float32BufferAttribute(P,3));o.setAttribute("normal",new T.Float32BufferAttribute(N,3));o.setAttribute("color",new T.Float32BufferAttribute(C,3));o.setAttribute("skinIndex",new T.Uint16BufferAttribute(I,4));o.setAttribute("skinWeight",new T.Float32BufferAttribute(W,4));
+    m=new T.SkinnedMesh(o,A.VC());m.name="skin";m.castShadow=!A.SOFT;m.frustumCulled=false;g.updateMatrixWorld(true);g.add(m);m.bind(new T.Skeleton(B));m.computeBoundingSphere();return g;}
+  function make(n){if(/^mb_/.test(n)){var e=M[n],f=(e.z||1)/A.BIG*(A.BIG>1?1.22:1);return {g:skin(e),s:f,h:e.h*f,clips:{},L:{},lift:e.lift||0,hv:1};}
+    var d=M[n],g=new T.Group(),m=new T.Mesh(A.merged(d.b),A.VC()),k,q,bl=/^mb_/.test(n)?A.BIG:1,z=d.z||1;m.castShadow=!A.SOFT;m.frustumCulled=false;m.name="body";g.add(m);
     for(k in d.k){q=new T.Group();q.name=k;q.position.set(d.k[k][0][0],d.k[k][0][1],d.k[k][0][2]);m=new T.Mesh(A.merged(d.k[k][1]),A.VC());m.castShadow=!A.SOFT;m.frustumCulled=false;q.add(m);g.add(q);}
     return {g:g,s:z/bl*(bl>1?1.22:1),h:d.h*z/bl*(bl>1?1.22:1),clips:{},L:{},lift:d.lift||0,hv:1};}
   function names(){return Object.keys(M);}
@@ -102,6 +109,12 @@ window.SDHV=function(T,A){
     if(/briq/.test(n)&&Math.random()<dt*(n==="mb_briq"?.9:4))A.puff(a.o.position.x+A.rnd(.3),a.h*a.sc,a.o.position.z+A.rnd(.3),A.rnd(.15),.8,0,n==="mb_briq"?.16:.34,.3,1.2,"#8d8298",.4);
     if(n==="mb_chal"){var c=q&&q.cs,B=bit(a,"bmL"),D=bit(a,"bmR"),f;if(c&&c.k==="forge"){f=c.t*2.2;W1=Math.max(0,Math.sin(f*Math.PI));W2=Math.max(0,Math.sin((f+1)*Math.PI));l.rotation.x=mix(l.rotation.x,.35-1.5*W1,Math.min(1,dt*14));r.rotation.x=mix(r.rotation.x,.35-1.5*W2,Math.min(1,dt*14));B.rotation.x=D.rotation.x=.12;
           k=Math.floor(f);if(a.fgk!==k){a.fgk=k;A.burst(c.x,1.35,c.z,5,"#ffd9a0",2.2,.12,.4,-6);A.sound("anvil");}}
+        else if(c&&(c.k==="pour"||c.k==="smash")){a.fk=c.k;a.fkt=0;f=Math.min(1,c.t/c.T);f=f*f*(3-2*f);k=Math.min(1,dt*9);   /* 쇳물: 아래 두 팔이 배의 용광로에서 떠 뒤로 젖힘. 망치: 위 두 팔을 머리 위로 */
+          if(c.k==="pour"){B.rotation.x=D.rotation.x=mix(B.rotation.x,.55-2.5*f,k);l.rotation.x=mix(l.rotation.x,.1,k);r.rotation.x=mix(r.rotation.x,.1,k);b.rotation.x=.16-.34*f;if(Math.random()<dt*14)A.puff(a.o.position.x+Math.sin(a.ry)*1.1+A.rnd(.7),1.2+f*2.2,a.o.position.z+Math.cos(a.ry)*1.1+A.rnd(.7),0,.7,0,.24,.12,.7,"#ffa050",.7,-1);}
+          else{l.rotation.x=mix(l.rotation.x,-2.5*f,k);r.rotation.x=mix(r.rotation.x,-2.5*f,k);B.rotation.x=D.rotation.x=.2;b.rotation.x=-.26*f;}}
+        else if(a.fk&&(a.fkt+=dt)<.5){f=Math.min(1,a.fkt/.13);k=a.fkt>.3?(a.fkt-.3)/.2:0;   /* 내뿌리고 내려친 뒤 제자리로 */
+          if(a.fk==="pour"){B.rotation.x=D.rotation.x=mix(mix(-1.95,.5,f),0,k);b.rotation.x=mix(-.18,.3*(1-k),f);}
+          else{l.rotation.x=r.rotation.x=mix(mix(-2.5,.62,f),-.25,k);b.rotation.x=mix(-.26,.42*(1-k),f);}}
         else if(q&&q.opn>0){l.rotation.x=mix(l.rotation.x,.9,Math.min(1,dt*6));r.rotation.x=mix(r.rotation.x,.8,Math.min(1,dt*6));b.rotation.x=.28+Math.sin(a.t*3)*.03;}
         else{l.rotation.x=mix(l.rotation.x,-.25+s*.12-at_*1.5,Math.min(1,dt*10));r.rotation.x=mix(r.rotation.x,-.25-s*.12-at_*1.5,Math.min(1,dt*10));B.rotation.x=-s*.2;D.rotation.x=s*.2;}}
     b.position.y=y;}
@@ -175,7 +188,7 @@ window.SDHV=function(T,A){
     for(j=0;j<N*2;j++)for(i=0;i<N*2;i++){if(!open(i,j))continue;a=i;while(i+1<N*2&&open(i+1,j))i++;var x0=(a-i-1)*C,x1=(i+1-N)*C,z1=z0+(j-N)*C,k=P.length/3;x0+=x1;P.push(x0,0,z1,x0,0,z1+C,x1,0,z1+C,x1,0,z1);I.push(k,k+1,k+2,k,k+2,k+3);}
     var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);return g;}
   /* 불티: 용암에서 천천히 올라와 사라짐 */
-  var EM=null,EMN=A.SOFT?40:A.MOB?64:240;
+  var EM=null,EMN=A.SOFT?40:A.MOB?44:240;
   function embers(par,time,cam,k){if(!EM){var g=new T.BufferGeometry(),p=new Float32Array(EMN*3),i;for(i=0;i<EMN*3;i++)p[i]=Math.random();g.setAttribute("position",new T.BufferAttribute(p,3));
       EM=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0},c:{value:new T.Vector3()},k:{value:0},s:{value:1}},
         vertexShader:"uniform float t,k,s;uniform vec3 c;varying float a;void main(){vec3 q=position;float h=fract(q.y+t*(.035+q.x*.03)),W=c.z*1.5;vec3 p=vec3(q.x*W+sin(t*.6+q.z*40.)*1.3+t*.5,h*13.-.8,q.z*W+cos(t*.45+q.x*30.)*1.1);p.x=mod(p.x-c.x,W)-W*.5+c.x;p.z=mod(p.z-c.y,W)-W*.5+c.y;a=smoothstep(0.,.12,h)*(1.-smoothstep(.45,1.,h))*step(q.y,k*.77);vec4 v=viewMatrix*vec4(p,1.);gl_PointSize=s*(.5+q.x*.9)*(1.-h*.5)/-v.z;gl_Position=projectionMatrix*v;}",
@@ -199,7 +212,7 @@ window.SDHV=function(T,A){
     P.push([bx,OB,at(0,8.1,0,0,0,0,[8.6,1.3,1.7])],[bx,OB2,at(0,8.9,0,0,0,0,[6.4,.5,1.3])]);for(i=-3;i<4;i++)P.push([co,BO,at(i*.95,7.05,.3,Math.PI,0,0,[.24,1.3-Math.abs(i)*.12,.24])]);P.push([sl,BO,at(0,8.5,.9,0,0,0,[.95,.9,.7])],[sl,"#1c1014",at(-.36,8.6,1.5,0,0,0,[.24,.28,.2])],[sl,"#1c1014",at(.36,8.6,1.5,0,0,0,[.24,.28,.2])]);return lowEnd(P);}
   var GX={};function gx(n,f){return GX[n]||(GX[n]=f());}
   var FM=null;function fireM(){return FM||(FM=(function(){var m=A.VC().clone();m.onBeforeCompile=function(s){s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*smoothstep(.45,.95,vColor.r-vColor.b)*1.1;");};m.customProgramCacheKey=function(){return "hlF";};return m;})());}
-  function inst(grp,g,L,deco){L=L.filter(function(p){return p[6]||A.hgt(p[0],p[1])>-.35;});if(!L.length)return;var im=new T.InstancedMesh(g,fireM(),L.length);L.forEach(function(p,i){var m=at(p[0],p[6]?p[6]-1:A.hgt(p[0],p[1])-.05,p[1],0,p[3]||0,0,p[2]||1);im.setMatrixAt(i,m);if(p[5]!=null&&deco)(deco[p[5]]=deco[p[5]]||[]).push([im,i,m]);});im.castShadow=!A.SOFT;im.frustumCulled=false;grp.add(im);}
+  function inst(grp,g,L,deco){L=L.filter(function(p){return p[6]||A.hgt(p[0],p[1])>-.35;});if(!L.length)return;var im=new T.InstancedMesh(g,fireM(),L.length);L.forEach(function(p,i){var m=at(p[0],p[6]?p[6]-1:A.hgt(p[0],p[1])-.05,p[1],0,p[3]||0,0,p[2]||1);im.setMatrixAt(i,m);if(p[5]!=null&&deco)(deco[p[5]]=deco[p[5]]||[]).push([im,i,m]);});im.castShadow=!A.SOFT&&!(A.MOB&&L[0][6]);im.frustumCulled=false;grp.add(im);}
   function trees(grp,L,deco){var W=[[],[],[]],B=[],N=[];L.forEach(function(p,i){var q=p.slice();if(ST>1&&i%5===1){q[2]=p[2]*.34;B.push(q);}else if(ST>2&&i%5<4&&i%5>1){q[2]=p[2]*.42;N.push(q);}else W[i%3].push(p);});W.forEach(function(l,i){inst(grp,treeG()[i],l,deco);});inst(grp,ST>1&&gx("rib",ribG),B,deco);inst(grp,ST>2&&gx("horn",hornG),N,deco);}
   function rocks(grp,L,deco){var W=[[],[],[],[]];L.forEach(function(p,i){W[ST>1?(i%5<2?1:i%5<3?2:ST>2&&p[5]!=null?3:0):0].push(p);});if(ST>2)inst(grp,gx("braz",brazG),W[3].map(function(p){p=p.slice();p[2]=.95;return p;}),deco);inst(grp,rockG(),W[0],deco);inst(grp,gx("skull",skullG),W[1].map(function(p){p=p.slice();p[3]=(p[3]%1.6)-.8;p[2]*=1.6;return p;}),deco);inst(grp,gx("bone",boneG),W[2].map(function(p){p=p.slice();p[2]*=1.5;return p;}),deco);}
   /* 땅 끝과 용암 위의 큰 물건. L=[[x,z]…] 용암 자리, B 화로 자리 */

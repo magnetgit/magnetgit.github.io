@@ -99,7 +99,9 @@ var FV=window.FV={
   init:function(c){cv=c;return import("three").then(function(m){
     T=m;ren=new T.WebGLRenderer(GP.opts({canvas:cv,antialias:true,powerPreference:"low-power"}));GP.tune(ren,T);ren.outputColorSpace=T.SRGBColorSpace;
     ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;
-    build();size();addEventListener("resize",size);requestAnimationFrame(loop);});},
+    build();size();addEventListener("resize",size);
+    cv.addEventListener("webglcontextrestored",function(){ren.shadowMap.needsUpdate=true;dirty=true;});   /* 그래픽이 끊겼다 돌아오면 그림자까지 다시 그림 */
+    requestAnimationFrame(loop);});},
   ready:function(){return !!ren;},
   demo:function(){if(mode!=="demo"){mode="demo";dirty=true;}},
   play:function(){if(mode!=="play"){mode="play";dirty=true;}},

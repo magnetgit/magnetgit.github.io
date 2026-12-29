@@ -909,6 +909,7 @@ G3I18N.add({
 "· 새 칭호는 상점에서 달 수 있어요":"· equip your new title in the shop",
 "연결 도구를 받지 못했습니다. 인터넷을 확인해 주세요.":"Couldn't load the connection tool. Check your internet.",
 "방 연결이 끊겼습니다.":"The room connection was lost.",
+"연결이 끊겨 다시 잇고 있어요…":"Connection lost. Reconnecting…",
 "방을 찾지 못했습니다. 코드를 확인해 주세요.":"Room not found. Check the code.",
 "관전 중":"Watching",
 "공통":"General",
