@@ -60,7 +60,7 @@ var INS={
   kick:function(o,t){tn(o,t,"sine",120,46,.15,.32);}
 };
 var run=null;
-function bgmOut(out){bg=out.context.createGain();bg.gain.value=fbuf?BASEF:BASEM;bg.connect(out);return bg;}
+function bgmOut(out){bg=out.context.createGain();bg.gain.value=(fbuf?BASEF:BASEM)*(low?.3:1);bg.connect(out);return bg;}
 function startFile(r){var s=r.ac.createBufferSource();s.buffer=fbuf;s.loop=true;s.connect(r.g);s.start(r.ac.currentTime+.05);r.src=s;}
 function startMel(r){
   var E=song(),beat=60/bpm;r.i=0;r.t0=r.ac.currentTime+.12;
@@ -88,7 +88,13 @@ S.tracks.quiz={vol:.5,gen:{
   },
   stop:stopRun
 }};
-window.QZSND={
+/* 버저 모드에서 문제를 읽는 동안 배경음을 작게(부드럽게) */
+var low=false;
+function duck(on){on=!!on;if(on===low)return;low=on;if(bg)try{bg.gain.setTargetAtTime((fbuf?BASEF:BASEM)*(low?.3:1),bg.context.currentTime,.25);}catch(e){}}
+def("qzbuzz",function(o,t){tn(o,t,"triangle",hz(76),0,.3,.2);tn(o,t+.02,"sine",hz(83),0,.42,.13);nz(o,t,"highpass",3500,.7,.03,.06);});            /* 버저: 띵 */
+def("qzx",function(o,t){[0,.17].forEach(function(d){tn(o,t+d,"square",hz(59),0,.12,.07);tn(o,t+d,"triangle",hz(59),0,.13,.16);});});                    /* 틀림: 삐빅 */
+def("qzo",function(o,t){[79,84].forEach(function(m,i){tn(o,t+i*.13,"triangle",hz(m),0,.5,.17);tn(o,t+i*.13,"sine",hz(m+12),0,.4,.05);});tn(o,t+.3,"sine",hz(88),0,.7,.09);});   /* 맞음: 딩동 */
+window.QZSND={duck:duck,
   get:function(k){return (S.vol?S.vol(k):100)/100;},
   set:function(k,v){if(S.setVol)S.setVol(k,Math.round((+v||0)*100));},
   playing:function(){return !!run;},
