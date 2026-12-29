@@ -391,21 +391,50 @@ def mines():
     three((0, 0, 0), 6, .8); cam((.35, -4.9, 4.7), (-.1, .15, .15), 38, (0, 0, .3), 6)
 
 
+def person(d, loc, scale=1, rot=0):
+    """quiz-people.mjs 로 뽑은 참가자 한 사람(점마다 색)"""
+    import bmesh
+    me = bpy.data.meshes.new('p'); me.from_pydata(d['p'], [], [d['i'][i:i + 3] for i in range(0, len(d['i']), 3)])
+    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    for l in me.loops: ca.data[l.index].color = [x / 255 for x in d['c'][l.vertex_index]] + [1]
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00012); bm.to_mesh(me); bm.free()
+    me.shade_smooth(); me.set_sharp_from_angle(angle=R(50))
+    m = mat('#ffffff', .55, sheen=.15); nt = m.node_tree; v = nt.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'Col'; nt.links.new(v.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
+    o = bpy.data.objects.new('p', me); bpy.context.collection.objects.link(o); put(o, m, loc, (0, 0, rot), False); o.scale = (scale,) * 3; return o
+
+
 @scene
 def quiz():
-    world('#4a3a9a', '#0c0a24', .45); fl = mat('#1a1546', .12, coat=.8); plane(60, 60, fl)
-    cyl(4.6, .3, mat('#2b2170', .2, coat=.7), (0, 1.0, .0), bev=.05); bpy.ops.mesh.primitive_torus_add(major_radius=4.6, minor_radius=.045, major_segments=160); put(bpy.context.object, mat('#59c8ff', emit=5), (0, 1.0, .16))
-    box((6.6, .3, 2.75), mat('#0f1236', .3), (0, 3.1, 2.25), bev=.12); box((6.3, .06, 2.45), mat('#28309a', .3, emit=.5), (0, 2.94, 2.25), bev=.08)
-    for z, w in ((2.95, 0),): pass
-    text('?', 2.0, mat('#ffcf3a', .25, coat=.8, emit=.25), (0, 2.45, 2.3), (90, 0, 0), .16, .04)
-    for x, z, s in ((-2.3, 2.75, .5), (2.35, 2.9, .42), (1.9, 1.7, .33)): text('?', s * 1.7, mat('#7f8cff', .4, emit=.6), (x, 2.88, z), (90, 0, 0), .01)
+    """버저를 누르는 참가자. 먼저 quiz-people.mjs 를 돌려 CARD_QUIZ 에 결과 파일을 알려 준다."""
+    import json
+    P = json.load(open(os.environ.get('CARD_QUIZ', '/tmp/w/people.json')))
+    world('#5a4ab0', '#120f30', .55); plane(60, 60, mat('#1a1546', .12, coat=.8), (0, 0, -.02))
+    cyl(3.6, .1, mat('#2b2170', .2, coat=.7), (0, 1.0, .0), bev=.03); bpy.ops.mesh.primitive_torus_add(major_radius=3.6, minor_radius=.03, major_segments=160); put(bpy.context.object, mat('#59c8ff', emit=4), (0, 1.0, .05))
+    # 뒤 화면: 읽어 주는 만큼만 나온 문제
+    sy = 2.3; box((5.3, .2, 2.0), mat('#0f1236', .3), (0, sy, 1.9), bev=.08); box((5.1, .05, 1.8), mat('#28309a', .3, emit=.5), (0, sy - .1, 1.9), bev=.06)
+    w = mat('#ffffff', .4, emit=.75); text('세계에서', .33, w, (-1.22, sy - .16, 2.3), (90, 0, 0), .008, .003); t = text('가장 높은', .33, w, (-1.2, sy - .16, 1.92), (90, 0, 0), .008, .003)
+    bpy.context.view_layer.update(); box((.045, .03, .34), mat('#ffcf3a', .3, emit=1), (-1.2 + t.dimensions.x / 2 + .09, sy - .16, 1.92), bev=.01)
+    # 단상 셋과 사람
+    for k, x, y, s, c in (('left', -1.22, .42, .92, '#2fa58e'), ('mid', 0, 0, 1.0, '#ffcf3a'), ('right', 1.22, .42, .92, '#e8604c')):
+        top = 1.0 * s; wd = .98 * s
+        box((wd, .5, top - .04), mat('#2c2a63', .3, coat=.5), (x, y - .42, (top - .04) / 2), bev=.05); box((wd + .06, .58, .06), mat(c, .3, coat=.6, emit=.25), (x, y - .42, top - .01), bev=.025)
+        person(P[k], (x, y, 0), s)
+    # 버저: 은색 받침 + 큰 빨간 단추
+    bx, by, bz = 0, -.42, 1.02; hx, hy, hz = P['mid']['hand']
+    bx, by = hx, hy + .06; bz = .99
+    cyl(.235, .06, mat('#d9deea', .22, 1), (bx, by, bz + .03), bev=.015); cyl(.2, .03, mat('#20222e', .4), (bx, by, bz + .07), bev=.01)
+    ball(.185, mat('#e8202a', .16, coat=1, emit=.35), (bx, by, bz + .07), scale=(1, 1, .5))
+    # 말풍선과 초록 동그라미
+    bb = mat('#ffffff', .35, emit=.35); ux, uz = .43, 2.02; c = [(sx * .1 + .13 * math.cos(R(a)), sz * .07 + .13 * math.sin(R(a))) for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for a in range(a0, a0 + 91, 9)]; n = len(c)
+    me = bpy.data.meshes.new('b'); me.from_pydata([(x, y, z) for y in (-.035, .035) for x, z in c], [], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
+    o = bpy.data.objects.new('b', me); bpy.context.collection.objects.link(o); put(o, bb, (ux, -.1, uz), smooth=False); v = o.modifiers.new('b', 'BEVEL'); v.width = .015; v.segments = 3; v.limit_method = 'ANGLE'
+    o = cyl(.08, .2, bb, (ux - .15, -.1, uz - .21), (0, 218, 0), bev=0, r2=0, seg=24); o.scale = (1, .34, 1)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.118, minor_radius=.033, major_segments=96, minor_segments=24); put(bpy.context.object, mat('#18b45c', .3, coat=.6, emit=.3), (ux, -.15, uz), (90, 0, 0))
+    # 보기 고르기도 있다는 표시: 작은 A B C D
     for i, (ch, c) in enumerate((('A', '#e8483c'), ('B', '#2f7ff0'), ('C', '#25ad62'), ('D', '#f2a41c'))):
-        x = (i - 1.5) * 1.27; h = .32 if i == 1 else 0; m = mat(c, .22, coat=.8); group([box((1.1, .8, 1.0 + h), m, (0, 0, (1.0 + h) / 2), bev=.14), text(ch, .82, mat('#ffffff', .35, emit=.35), (0, -.42, .52 + h / 2), (90, 0, 0), .035, .012)], (x, -.55 + abs(i - 1.5) * -.16, .15), (0, 0, (i - 1.5) * 7), 1)
-    ck = mat('#ffffff', .3, emit=.6); bx = -.66; zz = 1.68; rod((bx - .2, -.6, zz + .12), (bx - .05, -.6, zz - .04), .06, ck); rod((bx - .05, -.6, zz - .04), (bx + .26, -.6, zz + .32), .06, ck); ball(.06, ck, (bx - .05, -.6, zz - .04))
-    random.seed(3)
-    for i in range(40): c = random.choice(('#ffcf3a', '#ff6f91', '#59c8ff', '#7be495')); box((.09, .012, .13), mat(c, .5), (random.uniform(-4.2, 4.2), random.uniform(-.2, 2.6), random.uniform(1.7, 4.2)), [random.uniform(0, 360) for _ in 'abc'], bev=0)
-    for s in (-1, 1): light((s * 4, -3, 6), (s * 1, 0, 1), 900, .4, ('#ffd9f2', '#d9ecff')[s > 0], 50); light((s * 5, 4, 5), (0, 1, .5), 240, 1, ('#ff7ac0', '#62c6ff')[s > 0])
-    light((0, -5, 3.4), (0, 0, 1), 200, 3, '#fff4e6'); cam((0, -6.3, 2.35), (0, .6, 1.62), 41, (0, -.7, 1), 8)
+        x = (-1.08, -.7, .7, 1.08)[i]; group([box((.32, .26, .32), mat(c, .22, coat=.8), (0, 0, .16), bev=.05), text(ch, .25, mat('#ffffff', .35, emit=.35), (0, -.135, .165), (90, 0, 0), .012, .004)], (x, -.95, .74), (0, 0, x * -8), 1)
+    for s in (-1, 1): light((s * 3, -3, 5), (0, 0, 1.3), 420, .5, ('#ffe2f2', '#e2f0ff')[s > 0], 50); light((s * 3, 2, 3.2), (0, .2, 1.4), 130, .8, ('#ff8ac8', '#6accff')[s > 0])
+    light((0, -4.5, 2.6), (0, 0, 1.4), 130, 2, '#fff4e6'); cam((0, -5.2, 1.95), (0, 0, 1.46), 27.5, (0, -.2, 1.5), 9)
 
 
 @scene
