@@ -86,7 +86,7 @@ function reduce0(G,from,a){
       G.g={md:mdOf(G.opts.md),qt:(QTS.indexOf(G.opts.qt)>=0?G.opts.qt:15)*1000,qs:a.qs.slice(),pm:a.pm.slice(),i:0,st:"pre",t:now,dl:now+PRE,t0:now,
         n:G.players.length,P:G.players.map(newP),rk:null,over:0};
       if(isBz(G)) BZ.init(G.g,now,Math.random);
-      G.srv=a.srv&&!isBz(G)?1:0;G.phase="play";absent={};
+      G.srv=a.srv?1:0;G.phase="play";absent={};
       return true;
     case "ans":                                    /* 답 고르기: 한 번만, 지금 문제에, 살아 있을 때 */
       if(G.phase!=="play"||!g||a.gid!==G.gid||a.i!==g.i||g.st!=="ask") return false;
@@ -258,7 +258,7 @@ function paint(){
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
   show("play");FV.play();paintPlay();
 }
-var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤). 버저 모드는 아직 순위·업적·포인트에 남지 않아요.";
+var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤).";
 function paintRoom(){
   var host=G.host===me,n=G.players.length;
   $("rCode").textContent=G.solo?"혼자":G.code;
@@ -410,7 +410,7 @@ function sheetHTML(){
   return '<div class="sheetwrap qzsheet"><table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>'+(bz?"점수":"맞힌 수")+'</th>'+(bz?'<th>맞힌 수</th>':"")+'<th title="'+(bz?"맞힌 문제에서 버튼을 누르기까지 걸린 시간을 더한 것":"맞힌 문제에 걸린 시간을 더한 것")+'">걸린 시간</th>'+(surv?'<th>결과</th>':'')+'</tr></thead><tbody>'+ord.map(function(i){
     var p=g.P[i];
     return '<tr'+(i===mine?' class="me"':'')+'><td class="num">'+rk[i]+'</td><td class="nm"><span style="color:'+SEATC[i%SEATC.length]+'">●</span> '+dnm(p.name,p.id,1)+(p.bot?' <small class="dim">봇</small>':"")+'</td><td class="big">'+(bz?p.pt:p.c)+'</td>'+(bz?'<td class="num">'+p.c+'</td>':"")+'<td class="num">'+sec1(p.t)+'초</td>'+(surv?'<td>'+(p.out>=0?(p.out+1)+"번에서 탈락":G.phase==="over"?"끝까지 생존":"살아 있음")+'</td>':'')+'</tr>';
-  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">'+(bz?"점수가 높은 순, 같으면 버튼을 더 빨리 누른 순이에요. 버저 모드는 아직 순위와 업적에 남지 않아요.":"많이 맞힌 순, 같으면 맞힌 문제에 걸린 시간을 더한 값이 짧은 순이에요. 점수는 맞힌 수예요.")+'</p>';
+  }).join("")+'</tbody></table></div><p class="dim" style="margin-top:6px">'+(bz?"점수가 높은 순, 같으면 버튼을 더 빨리 누른 순이에요.":"많이 맞힌 순, 같으면 맞힌 문제에 걸린 시간을 더한 값이 짧은 순이에요. 점수는 맞힌 수예요.")+'</p>';
 }
 /* 문제 다시 보기: 나온 문제, 정답, 내가 고른 답, 근거 */
 var sheetRev=false;
@@ -742,9 +742,12 @@ function scidOf(id){return String(id).toLowerCase().replace(/[^a-z0-9]/g,"").sli
 function scid(){return scidOf(me);}
 function users(){var n=0;G.players.forEach(function(p){if(!p.bot&&p.u)n++;});return n;}
 function humans(g){var n=0;for(var i=0;i<g.P.length;i++)if(!g.P[i].bot)n++;return n;}
+/* 기록에 남는 모드 글자: 끝까지 f, 탈락 s, 버저 b10·b20·b30(문제 수) */
+function recMd(g){return isBz(G)?"b"+g.qs.length:g.md==="surv"?"s":"f";}
+function statOf(p){var o={c:p.c,t:Math.min(9999,Math.round(p.t/100)),o:p.out>=0?p.out+1:0};if(isBz(G))o.p=p.pt;return o;}
 function resOf(g){
   var rk=g.rk||rkOf(g),o={};
-  g.P.forEach(function(p,i){if(p.bot)return;var k=scidOf(p.id);if(k.length<8)return;o[k]={r:rk[i],c:p.c,t:Math.min(9999,Math.round(p.t/100)),o:p.out>=0?p.out+1:0};});
+  g.P.forEach(function(p,i){if(p.bot)return;var k=scidOf(p.id);if(k.length<8)return;o[k]=Object.assign({r:rk[i]},statOf(p));});
   return o;
 }
 function srvMine(){
@@ -752,7 +755,7 @@ function srvMine(){
   var gid=G.gid,g=G.g;
   if(!sv||sv.gid!==gid){
     var s=sv={gid:gid,key:G.code+":"+gid,secret:null,rep:false,closing:false};
-    s.p=(scid().length<8?Promise.reject():rpc("g3q_open",{p_key:s.key,p_cid:scid(),p_md:g.md==="surv"?"s":"f",p_qt:g.qt/1000,p_n:g.P.length})).then(function(d){if(!d||!d.secret)throw new Error("open");s.secret=d.secret;});
+    s.p=(scid().length<8?Promise.reject():rpc("g3q_open",{p_key:s.key,p_cid:scid(),p_md:recMd(g),p_qt:g.qt/1000,p_n:g.P.length})).then(function(d){if(!d||!d.secret)throw new Error("open");s.secret=d.secret;});
     s.p.then(null,function(){s.bad=true;});
   }
   var s2=sv;if(s2.bad||s2.rep||G.phase!=="over") return;
@@ -768,13 +771,13 @@ function srvClose(s,n){
 }
 function srvAfterGame(){srvPractice();}
 function srvPractice(){
-  if(!SRV||!acct||!G||!G.g||isBz(G)||pracFor===G.gid) return;
+  if(!SRV||!acct||!G||!G.g||pracFor===G.gid) return;
   var g=G.g,mine=myPi();if(mine<0||humans(g)!==1||g.P.length<2||g.P.length>8) return;
   pracFor=G.gid;
   var lv=3,p=g.P[mine],rk=g.rk||rkOf(g);
   g.P.forEach(function(q){if(q.bot)lv=Math.min(lv,q.bot);});
-  rpc("g3_practice_add",{p_game:"quiz",p_mode:(g.md==="surv"?"s":"f")+"-"+g.qt/1000,p_key:"solo-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
-    p_bots:g.P.length-1,p_rank:rk[mine],p_score:p.c,p_stat:{c:p.c,t:Math.min(9999,Math.round(p.t/100)),o:p.out>=0?p.out+1:0}}).then(function(){srvAfter(true);},function(){});
+  rpc("g3_practice_add",{p_game:"quiz",p_mode:recMd(g)+"-"+g.qt/1000,p_key:"solo-"+G.gid,p_level:lv===1?"easy":lv===3?"hard":"normal",
+    p_bots:g.P.length-1,p_rank:rk[mine],p_score:p.c,p_stat:statOf(p)}).then(function(){srvAfter(true);},function(){});
 }
 function srvAfter(saved){
   if(!acct||!saved) return;
@@ -789,8 +792,8 @@ var recTab="rank",recPer="week";
 var PERN={day:"오늘",week:"이번 주",month:"이번 달",all:"전체"};
 function recOpen(){
   sheetOpen=false;$("mTitle").textContent="퀴즈쇼 기록";
-  $("mBody").innerHTML='<div class="seg" id="recTabs">'+[["rank","순위"],["best","많이 맞힌 순"],["hist","내 전적"],["ach","업적"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
-    '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="rank"||recTab==="best"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
+  $("mBody").innerHTML='<div class="seg" id="recTabs" style="word-break:keep-all">'+[["rank","순위"],["best","많이 맞힌 순"],["buzz","버저 점수"],["hist","내 전적"],["ach","업적"]].map(function(t){return '<button data-tab="'+t[0]+'"'+(recTab===t[0]?' class="on"':'')+'>'+t[1]+'</button>';}).join("")+'</div>'+
+    '<div class="seg" id="recPer" style="margin-top:6px"'+(recTab==="rank"||recTab==="best"||recTab==="buzz"?"":" hidden")+'>'+Object.keys(PERN).map(function(k){return '<button data-per="'+k+'"'+(recPer===k?' class="on"':'')+'>'+PERN[k]+'</button>';}).join("")+'</div><div id="recBox" class="sheetwrap" style="margin-top:8px;min-height:120px"><p class="dim">불러오는 중…</p></div>';
   $("mBtns").innerHTML='<button class="btn" id="mClose">닫기</button>';$("modal").hidden=false;
   var tab=recTab,per=recPer,box=$("recBox");
   function put(h){if(recTab===tab&&recPer===per&&$("recBox")===box)box.innerHTML=h;}
@@ -806,12 +809,16 @@ function recOpen(){
     if(!a||!a.length) return none("아직 기록이 없습니다. 사람끼리 한 판이나 봇전(봇 1명 이상)이 들어갑니다.");
     put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>가장 많이 맞힘</th><th>평균</th><th>판 수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.best+'/30</td><td class="num">'+r.avg+'</td><td class="num">'+r.games+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
+  else if(tab==="buzz") rpc("g3q_buzz_board",{p_period:per}).then(dprep).then(function(a){
+    if(!a||!a.length) return none("아직 기록이 없습니다. 버저 모드로 사람끼리 한 판이나 봇전(봇 1명 이상)이 들어갑니다.");
+    put('<table class="sheet"><thead><tr><th>등수</th><th>이름</th><th>최고 점수</th><th>평균</th><th>판 수</th></tr></thead><tbody>'+a.map(function(r,i){return '<tr'+(acct&&r.user_id===acct.uid?' class="me"':'')+'><td class="num">'+(i+1)+'</td><td class="nm">'+rkn(r)+'</td><td class="big">'+r.best+'</td><td class="num">'+r.avg+'</td><td class="num">'+r.games+'</td></tr>';}).join("")+'</tbody></table>');
+  },fail);
   else if(tab==="hist") rpc("g3_my_history",{p_game:"quiz",p_limit:30}).then(function(a){
     if(!a||!a.length) return none("아직 전적이 없습니다.");
     var BL={"bot:easy":"봇전 쉬움","bot:normal":"봇전 보통","bot:hard":"봇전 어려움",match:"대전"};
-    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>모드</th><th>등수</th><th>맞힌 수</th></tr></thead><tbody>'+a.map(function(r){
+    put('<table class="sheet"><thead><tr><th>날짜</th><th>종류</th><th>모드</th><th>등수</th><th>맞힌 수</th><th>점수</th></tr></thead><tbody>'+a.map(function(r){
       var d=new Date(r.at),st=r.stat||{},m=String(r.mode||"");
-      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+(BL[r.kind]||"")+'</td><td>'+(m.charAt(0)==="s"?"탈락":"끝까지")+'</td><td class="num">'+(+r.rank)+"/"+(+r.players)+'</td><td class="num">'+(+st.c||+r.score||0)+'</td></tr>';}).join("")+'</tbody></table>');
+      return '<tr><td class="num">'+(d.getMonth()+1)+"/"+d.getDate()+'</td><td>'+(BL[r.kind]||"")+'</td><td>'+({s:"탈락",b:"버저"}[m.charAt(0)]||"끝까지")+'</td><td class="num">'+(+r.rank)+"/"+(+r.players)+'</td><td class="num">'+(+st.c||+r.score||0)+'</td><td class="num">'+(m.charAt(0)==="b"?+st.p||0:"-")+'</td></tr>';}).join("")+'</tbody></table>');
   },fail);
   else N.sb().then(function(c){
     return Promise.all([c.from("achievements").select("id,name,descr,hidden,points,sort").eq("game","quiz").order("sort"),
@@ -937,7 +944,7 @@ function paintSolo(){
   var m=$("sMd");if(!m) return;
   Array.prototype.forEach.call(m.children,function(b){b.classList.toggle("on",b.dataset.v===solo.md);});
   var bz=solo.md==="buzz";$("sNqB").hidden=!bz;$("sQtH").textContent=bz?QTH:"문제마다 생각할 시간";
-  $("sTop").textContent=bz?"봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요.":"봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요(봇이 없으면 기록은 안 남아요).";
+  $("sTop").textContent="봇과 겨뤄요. 봇 없이 혼자 풀어 볼 수도 있어요(봇이 없으면 기록은 안 남아요).";
   $("sMdD").textContent=bz?BZD:solo.md==="surv"?"틀리거나 시간 안에 못 고르면 탈락해요. 살아남은 사람이 있는 동안 30번째 문제까지 계속해요.":"틀려도 30문제를 끝까지 풀어요. 많이 맞힌 사람이 1등이에요.";
 }
 on("bSolo","click",function(){
