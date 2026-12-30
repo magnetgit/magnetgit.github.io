@@ -36,5 +36,6 @@ if(OK){try{S.getVoices();}catch(e){}addEventListener("pointerdown",unlock,true);
   addEventListener("pagehide",stop);document.addEventListener("visibilitychange",function(){if(document.hidden)stop();});}
 window.QZV={has:has,stop:stop,read:read,
   answer:function(t){speak(t,{rate:1.1,pitch:1.15});},
+  trap:function(){if(EN)speak("It was a trap!",{lang:"en",rate:1.05});else speak("함정이었습니다!",{rate:1.1});},
   judge:function(ok){if(EN)speak(ok?"Correct!":"No!",{lang:"en",rate:1.05});else speak(ok?"정답!":"아닙니다!",{rate:1.1});}};
 })();
