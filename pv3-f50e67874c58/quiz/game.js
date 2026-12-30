@@ -258,7 +258,7 @@ function paint(){
   if(G.phase==="lobby"){show("room");paintRoom();$("modal").hidden=true;overFor=null;sheetOpen=false;FV.demo();return;}
   show("play");FV.play();paintPlay();
 }
-var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤).";
+var QTH="다 읽은 뒤 누를 시간",BZD="버저: 문제를 읽어 주며 한 글자씩 나와요. 알면 바로 버튼을 누르고, 누른 순서대로 답을 글자로 써요. 띄어쓰기와 표기까지 정답과 똑같아야 맞아요. 틀리면 다음 순서로 넘어가고, 기회는 문제마다 각자 3번이에요. 누가 틀릴 때마다 힌트(글자 수, 그다음 초성 하나씩)가 나오고 점수가 100점에서 20점씩 줄어요(적어도 20점). 동시에 누르면 가위바위보로 정해요. 가끔 함정 문제도 있어요. 앞부분만 듣고 누르면 틀릴 수 있어요. 외국 사람 이름은 흔히 부르는 성만 써요(뉴턴, 베토벤).";
 function paintRoom(){
   var host=G.host===me,n=G.players.length;
   $("rCode").textContent=G.solo?"혼자":G.code;
@@ -301,7 +301,7 @@ function paintPlay(){
     $("qNum").textContent=(g.i+1)+"번째 문제";$("qLv").textContent="★★★".slice(0,qq.d)+"☆☆☆".slice(0,3-qq.d);$("qLv").title=["","쉬움","보통","어려움"][qq.d];
     var qt=$("qText"),qk=(bz?"b":"")+qq.id;if(bz)bzText();else if(qt._q!==qk){qt._q=qk;qt.textContent=qq.text;}
   }
-  $("play").classList.toggle("buzz",bz);$("bz").hidden=!bz;$("opts").hidden=bz;$("bub").hidden=!bz;if(bz)bzBox(g,mine,mp,over);
+  $("play").classList.toggle("buzz",bz);$("bz").hidden=!bz;$("opts").hidden=bz;$("bub").hidden=!bz;if(bz){bzHigh();bzBox(g,mine,mp,over);}
   $("qcard").className=g.st+(over?" over":"");
   /* 보기 */
   var cnt=[0,0,0,0],who=[[],[],[],[]];
@@ -458,6 +458,15 @@ function bzEl(){return pnow()-bzAt;}
 function bzLeft(){return Math.max(0,G.g.dl-G.g.t-bzEl());}
 function nm(g,s){return g.P[s]?g.P[s].name:"";}
 function nk(g,s){var p=g.P[s]||{},n=nm(g,s);return '<span class="nk">'+esc(p.bot&&window.G3I18N?G3I18N.t(n):n)+'</span>';}
+/* 문제 칸 높이를 모든 문제에 똑같이: 가장 긴 문제들이 이 폭에서 차지하는 높이로 정함. 칸 크기로 뒤에 글이 더 있는지(함정인지) 미리 알 수 없게 */
+var bzHk="",bzLong=null;
+function bzHigh(){
+  var e=$("qText"),w=e.clientWidth,k=w+"|"+innerHeight+"|"+$("play").classList.contains("tight");if(!w||k===bzHk||$("play").classList.contains("kb")) return;bzHk=k;
+  if(!bzLong)bzLong=BZ.long(12);
+  var d=document.createElement("div"),h=0,cs=getComputedStyle(e);d.style.cssText="position:absolute;visibility:hidden;left:0;top:0;width:"+w+"px;word-break:keep-all;overflow-wrap:anywhere";d.setAttribute("data-noi18n","");
+  d.style.fontSize=cs.fontSize;d.style.fontWeight=cs.fontWeight;d.style.lineHeight=cs.lineHeight;d.style.fontFamily=cs.fontFamily;document.body.appendChild(d);
+  bzLong.forEach(function(t){d.textContent=t;h=Math.max(h,d.offsetHeight);});d.remove();$("play").style.setProperty("--qh",h+"px");
+}
 /* 지금 읽기 시계와 보여 줄 글자 수 */
 function bzRead(g){return g.st==="read"?Math.min(g.lim,g.sb+bzEl()):g.el;}
 function bzText(){
@@ -573,7 +582,7 @@ function bzInfo(g,mine,mp,qq,over){
     case "rpr": return g.rp.w.length===1?nk(g,g.rp.w[0])+'<span>님이 먼저 답해요</span>':"비겼어요. 한 번 더!";
     case "ans": return (c===mine?"<b>내 차례예요!</b> 답을 쓰고 답하기를 누르세요":nk(g,c)+'<span>님이 답을 쓰는 중이에요</span>')+nx;
     case "say": return nk(g,c)+'<span>님이 답했어요</span>'+nx;
-    case "wr": return nk(g,c)+'<span class="bad">'+(g.to?"님의 시간이 다 됐어요":"님이 틀렸어요")+'</span> <span>'+(g.hn===1?"힌트: 글자 수가 나왔어요":g.hz?"":"힌트: 초성이 하나 나왔어요")+'</span>'+nx;
+    case "wr": return nk(g,c)+'<span class="bad">'+(g.to?"님의 시간이 다 됐어요":BZ.trapped(g)?"님이 함정에 걸렸어요":"님이 틀렸어요")+'</span> <span>'+(g.hn===1?"힌트: 글자 수가 나왔어요":g.hz?"":"힌트: 초성이 하나 나왔어요")+'</span>'+nx;
     case "rev": var w=g.log[g.i];return '<div>정답 <b class="ansL">'+esc(qq.opts[qq.ans])+'</b> · '+(w>=0?'<span>맞힌 사람</span> '+nk(g,w)+' <b class="pt">+'+BZ.points(g)+'점</b>':"아무도 못 맞혔어요")+'</div><div class="src">근거: '+esc(qq.src)+'</div>';
   }
   return "";
@@ -602,6 +611,8 @@ function bzBub(g,over){
   if(e._k!==k){e._k=k;
     e.firstChild.textContent=g.st==="ans"?"…":g.say||(ENL?"Time's up":"시간 초과");
     e.className="on "+(g.st==="ans"?"wri":g.st==="say"?"say":g.st==="wr"?"x":"o");bzBubW=0;
+    /* 함정에 걸리면 X 를 보인 뒤 같은 말풍선이 "함정이었습니다!"로 바뀜 */
+    if(g.st==="wr"&&BZ.trapped(g))setTimeout(function(){if(e._k!==k)return;e.firstChild.textContent=ENL?"It was a trap!":"함정이었습니다!";e.className="on trap";bzBubW=0;bzPlace();},900);
   }
   bzPlace();
 }
@@ -648,7 +659,7 @@ function bzSound(g,mine,over){
     case "rpr": SND.sfx("qzpick");break;
     case "ans": VO.stop();if(g.cur.s===mine){SND.sfx("qzq");$("bzIn").focus({preventScroll:true});}break;
     case "say": SND.sfx("qzclick");VO.answer(g.say);break;
-    case "wr": SND.sfx("qzx");FV.mood("bad");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="wr")VO.judge(false);},330);if(g.cur.s===mine)$("bzIn").value="";break;
+    case "wr": SND.sfx("qzx");FV.mood("bad");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="wr"){if(BZ.trapped(G.g))VO.trap();else VO.judge(false);}},BZ.trapped(g)?900:330);if(g.cur.s===mine)$("bzIn").value="";break;
     case "rev":
       if(g.log[g.i]>=0){SND.sfx("qzo");FV.mood("good");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="rev")VO.judge(true);},430);}else{FV.mood("idle");SND.sfx("qzbad");}
       break;
