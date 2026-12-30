@@ -144,7 +144,6 @@ G3I18N.add({
 "님이 답했어요":" answered",
 "님의 시간이 다 됐어요":" ran out of time",
 "님이 틀렸어요":" was wrong",
-"님이 함정에 걸렸어요":" fell into the trap",
 "힌트: 글자 수가 나왔어요":"Hint: number of letters",
 "힌트: 초성이 하나 나왔어요":"Hint: one more first consonant",
 "맞힌 사람":"Got it:",

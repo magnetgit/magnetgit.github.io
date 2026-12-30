@@ -7,6 +7,7 @@
    - 힌트: 한 문제에서 누구든 틀릴 때마다(시간 안에 못 쓴 것도) 모두에게 하나씩. 처음은 글자 수, 다음부터 초성을 앞에서부터 하나씩.
    - 점수: 힌트가 열릴수록 줄어듦(K.PT·PTD·PTM). 등수는 점수가 높은 순, 같으면 맞힌 문제에서 더 빨리 누른 순.
    - 답은 띄어쓰기와 표기까지 정답과 똑같아야 맞음(앞뒤 빈칸만 뗌). 그래서 답이 하나로 정해지고 띄어쓰기가 없는 한글 답 문제만 씀(LIST, QZ.hid 번호를 붙여 쓴 것).
+   - 함정 문제(trap.js): 앞부분의 답을 쓰면 보통 오답과 똑같이 틀림(함정이었다고 알려 주지 않음, 사용자 결정). 그 뒤 나머지를 이어 읽음.
    이 파일은 node 에서도 돌아가게 window 만 씁니다(시험용). */
 (function(){
 "use strict";
@@ -17,15 +18,38 @@ var LIST="cx1gu4sfumoouf38tmoexie99630p62pf1ai02nc7mev9akcr7crlh6xv8opca6wniy03j
 var pool=null;
 function ids(){if(!pool){pool=[];for(var i=0;i<LIST.length;i+=6){var x=QZ.idx(LIST.substr(i,6));if(x>=0)pool.push(x);}}return pool;}
 function rint(r,n){return Math.floor(r()*n)%n;}
-/* n문제 고르기: 분야를 돌아가며, 앞은 쉽게 뒤는 어렵게, 본 사람이 적은 문제부터 */
+/* 함정 문제(trap.js): b[8].a = 앞부분의 답 */
+function trap(q){var b=W.QZB[q],t=b&&b[8];return t&&t.a?t:null;}
+var traps=null;
+/* 버저 모드에 나올 수 있는 문제 가운데 긴 것 n개(화면이 문제 칸 높이를 정할 때 씀) */
+function long(n){var B=W.QZB,L=ids().map(function(q){return B[q][2];});B.forEach(function(b){if(b[8])L.push(b[2]);});return L.sort(function(a,b){return b.length-a.length;}).slice(0,n);}
+function shuf(a,r){for(var i=a.length-1;i>0;i--){var j=rint(r,i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+/* n문제 고르기: 분야를 돌아가며, 앞은 쉽게 뒤는 어렵게, 본 사람이 적은 문제부터.
+   함정은 다섯 문제에 하나쯤(n/5, 판마다 하나 많거나 적음, 적어도 하나). 그만큼은 함정의 앞부분과 글이 똑같은 보통 문제("이탈리아의 수도는?")를 넣어,
+   앞부분만 듣고는 함정인지 알 수 없게 함. 한 판에 앞뒤가 겹치는 문제는 안 나옴. */
 function pick(r,seen,n){
   var B=W.QZB,L=ids(),used={},out=[],cats=[],i;seen=seen||{};
-  while(cats.length<n){var c=QZ.CAT.map(function(x,j){return j;});for(i=c.length-1;i>0;i--){var j=rint(r,i+1),t=c[i];c[i]=c[j];c[j]=t;}
+  if(!traps){traps=[];B.forEach(function(b,q){if(b[8]&&b[8].a)traps.push(q);});}
+  while(cats.length<n){var c=shuf(QZ.CAT.map(function(x,j){return j;}),r);
     if(cats.length&&c[0]===cats[cats.length-1])c.push(c.shift());cats=cats.concat(c);}
+  function diff(i){return i<n*.35?1:i<n*.8?2:3;}
+  function best(A,i,ok,sq){
+    var m=1e9,G=[];A.forEach(function(q){if(!ok(q))return;var s=(seen[QZ.id(sq(q))]||0)*10+Math.abs(B[q][1]-diff(i));if(s<m){m=s;G=[q];}else if(s===m)G.push(q);});
+    return G.length?G[rint(r,G.length)]:-1;
+  }
+  function me(q){return q;}
+  if(traps.length){
+    var pos=[];for(i=0;i<n;i++)pos.push(i);shuf(pos,r);
+    var T=Math.max(1,Math.round(n/5)+rint(r,3)-1);
+    for(i=0;i<T*2&&i<n;i++){
+      var p=pos[i],tw=i>=T,x=best(traps,p,function(q){var t=B[q][8];return B[q][0]===cats[p]&&!used[t.f]&&!used[t.k];},tw?function(q){return B[q][8].f;}:me);
+      if(x<0) continue;
+      var t=B[x][8];used[t.f]=1;if(!tw&&t.k>=0)used[t.k]=1;out[p]=tw?t.f:x;
+    }
+  }
   for(i=0;i<n;i++){
-    var d=i<n*.35?1:i<n*.8?2:3,best=1e9,G=[];
-    L.forEach(function(q){if(used[q]||B[q][0]!==cats[i])return;var s=(seen[QZ.id(q)]||0)*10+Math.abs(B[q][1]-d);if(s<best){best=s;G=[q];}else if(s===best)G.push(q);});
-    var q=G[rint(r,G.length)];used[q]=1;out.push(q);
+    if(out[i]>=0) continue;
+    var q=best(L,i,function(q){return !used[q]&&B[q][0]===cats[i];},me);used[q]=1;out[i]=q;
   }
   return {qs:out,pm:out.map(function(){return 0;})};
 }
@@ -44,10 +68,16 @@ function ranks(P){return QZ.ranks(P.map(function(p){return {c:p.pt,t:p.t};}));}
 /* 읽기 시계로 다 읽는 데 걸리는 시간 */
 function readMs(g){return text(g).length*K.CH;}
 
+/* 봇이 함정에 걸리는 때: 앞부분만 있는 문제로 여기고 누를 때를 정했더니, 앞부분의 답이 나오기 전이었던 경우(보통 문제와 누르는 때가 같아 티가 안 남) */
 /* 봇: 아는지, 언제 누를지(읽기 시계) */
 var KNOW={1:.3,2:.5,3:.7},DADJ={1:.12,2:0,3:-.12};
 function botPlan(g,p,r){
-  var b=W.QZB[g.qs[g.i]],L=readMs(g),lv=p.bot;p.kn=r()<KNOW[lv]+DADJ[b[1]]?1:0;
+  var tr=trap(g.qs[g.i]);p.tr=0;
+  if(tr){botWhen(g,p,r,tr.n*K.CH);if(p.kn&&p.bq>=0&&p.bq<=tr.n*K.CH){p.tr=1;return;}}
+  botWhen(g,p,r,readMs(g));
+}
+function botWhen(g,p,r,L){
+  var b=W.QZB[g.qs[g.i]],lv=p.bot;p.kn=r()<KNOW[lv]+DADJ[b[1]]?1:0;
   if(!p.kn&&r()<.45){p.bq=-1;return;}
   var f=lv===3?.6+r()*.4:lv===2?.75+r()*.25:.9+r()*.1;
   p.bq=Math.round(L*f+(f>.97?300:0)+r()*(lv===3?1800:lv===2?3200:4500));if(!p.kn)p.bq+=1500;
@@ -118,11 +148,11 @@ function say(g,s,a,now){
 function wrong(g,now,r){
   var p=g.P[g.cur.s];g.st="wr";g.t=now;g.dl=now+K.WR;if(g.say&&g.wr.indexOf(g.say)<0)g.wr.push(g.say);
   g.hz=g.hn>answer(g).length?1:0;if(!g.hz)g.hn++;      /* hz = 더 열 힌트가 없음 */
-  if(p.bot){p.bq=-1;if(p.n<K.TRY&&r()<.4){p.kn=r()<.2+.12*g.hn?1:0;p.bq=Math.max(g.el,readMs(g))+Math.round(1500+r()*3500);}}
+  if(p.bot){p.bq=-1;p.tr=0;if(p.n<K.TRY&&r()<.4){p.kn=r()<.2+.12*g.hn?1:0;p.bq=Math.max(g.el,readMs(g))+Math.round(1500+r()*3500);}}
 }
 function botAnswer(g,p,r){
-  var b=W.QZB[g.qs[g.i]];if(p.kn) return b[3];
-  var o=[b[4],b[5],b[6]].filter(function(x){return g.wr.indexOf(x)<0;});return o.length?clean(o[rint(r,o.length)]):b[3];
+  var b=W.QZB[g.qs[g.i]],t=trap(g.qs[g.i]);if(t&&p.tr&&g.wr.indexOf(t.a)<0) return t.a;if(p.kn&&!p.tr) return b[3];
+  var o=[b[4],b[5],b[6]].filter(function(x){return g.wr.indexOf(x)<0&&!(t&&x===t.a);});return o.length?clean(o[rint(r,o.length)]):b[3];
 }
 /* 방장이 0.3초마다. here(i) = 자리에 있나(봇은 늘 참). 돌려주는 값: 바뀌었나. 끝나면 g.fin=1 */
 function tick(g,now,r,here,humans){
@@ -163,5 +193,5 @@ function tick(g,now,r,here,humans){
   }
   return false;
 }
-W.QZBZ={K:K,ids:ids,pick:pick,answer:answer,text:text,clean:clean,points:points,hint:hint,ranks:ranks,readMs:readMs,init:init,press:press,rps:throwRps,say:say,tick:tick,judge:judge,inq:inq};
+W.QZBZ={K:K,trap:trap,long:long,ids:ids,pick:pick,answer:answer,text:text,clean:clean,points:points,hint:hint,ranks:ranks,readMs:readMs,init:init,press:press,rps:throwRps,say:say,tick:tick,judge:judge,inq:inq};
 })();

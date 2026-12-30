@@ -220,3 +220,7 @@ body.looking #g3cBtn,body.looking #g3cFloat{display:none}
 #play.k3 #bz{flex-wrap:nowrap;align-items:center;gap:8px;padding:2px 8px}#play.k3 #bz #bzTry,#play.k3 #bzHint small{display:none}#play.k3 #bz #bzHint{gap:3px}#play.k3 #bzHint i{width:21px;height:24px;font-size:14px;border-width:1px}
 #play.k3 #bzForm{flex:1;width:auto;min-width:0}#play.k3 #bzIn,#play.k3 #bzForm .btn{height:40px}
 body.qzkb #g3chat,body.qzkb #g3cFloat,body.qzkb #g3perf{visibility:hidden!important}
+/* 버저 모드: 문제 칸은 글 길이와 상관없이 같은 높이, 글은 위부터(높이는 game.js bzHigh). 자판이 떠 있을 때는 나온 글만큼만. 칸 크기로 뒤에 글이 더 있는지(함정인지) 미리 알 수 없게 함 */
+#play.buzz:not(.kb) #qText{min-height:var(--qh,4.35em)}
+#play.kb.buzz #qText .un{display:none}
+@media (max-width:520px) and (max-height:720px){#play.tight.buzz:not(.kb) #qText{font-size:16px;line-height:1.35}}

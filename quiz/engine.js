@@ -1,5 +1,5 @@
 /* 퀴즈쇼 규칙: 문제 30개 고르기, 보기 섞기, 맞힘 판정, 등수, 봇.
-   문제는 bank.js(window.QZB) 한 줄 = [분야, 난이도 1~3, 문제, 정답, 오답, 오답, 오답, 근거].
+   문제는 bank.js(window.QZB) 한 줄 = [분야, 난이도 1~3, 문제, 정답, 오답, 오답, 오답, 근거]. 9번째 칸이 있는 줄(trap.js)은 버저 모드에만 나옴.
    - 한 판 30문제. 분야 11개가 고르게(분야마다 2문제 + 무작위 분야 8문제) 나오고, 앞쪽은 쉬운 문제, 뒤로 갈수록 어려운 문제.
    - 보기 4개(A·B·C·D)의 순서는 문제마다 섞음(24가지 중 하나).
    - 등수: 맞힌 수가 많은 순, 같으면 맞힌 문제에 걸린 시간을 더한 값이 짧은 순. 둘 다 같으면 같은 등수.
@@ -23,7 +23,7 @@ function ids(){var B=bank();if(!IDS||IDS.length!==B.length){IDS=B.map(function(b
    칸마다 본 사람이 가장 적은 문제를 고르고(같으면 맞는 난이도 먼저, 그다음 무작위), 모두 본 분야에서만 본 문제가 다시 나옴. */
 function pick(r,seen){
   var B=bank(),I=ids(),by={},used={},i,j;seen=seen||{};
-  for(i=0;i<B.length;i++){var k=B[i][0]*3+(B[i][1]-1);(by[k]=by[k]||[]).push(i);}
+  for(i=0;i<B.length;i++){if(B[i][8])continue;var k=B[i][0]*3+(B[i][1]-1);(by[k]=by[k]||[]).push(i);}
   var cats=[];for(i=0;i<CAT.length;i++)cats.push(i,i);
   var extra=shuf(CAT.map(function(c,i){return i;}),r).slice(0,NQ-cats.length);cats=shuf(cats.concat(extra),r);
   var out=[];
@@ -38,7 +38,7 @@ function pick(r,seen){
         });
       }
       if(L.length)q=L[rint(r,L.length)];
-      if(q<0){var all=[];for(j=0;j<B.length;j++)if(!used[j])all.push(j);q=all[rint(r,all.length)];}
+      if(q<0){var all=[];for(j=0;j<B.length;j++)if(!used[j]&&!B[j][8])all.push(j);q=all[rint(r,all.length)];}
       used[q]=1;band.push(q);
     }
     /* 같은 분야가 잇달아 나오지 않게 한 번 고르게 놓음 */
