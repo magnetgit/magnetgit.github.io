@@ -582,7 +582,7 @@ function bzInfo(g,mine,mp,qq,over){
     case "rpr": return g.rp.w.length===1?nk(g,g.rp.w[0])+'<span>님이 먼저 답해요</span>':"비겼어요. 한 번 더!";
     case "ans": return (c===mine?"<b>내 차례예요!</b> 답을 쓰고 답하기를 누르세요":nk(g,c)+'<span>님이 답을 쓰는 중이에요</span>')+nx;
     case "say": return nk(g,c)+'<span>님이 답했어요</span>'+nx;
-    case "wr": return nk(g,c)+'<span class="bad">'+(g.to?"님의 시간이 다 됐어요":BZ.trapped(g)?"님이 함정에 걸렸어요":"님이 틀렸어요")+'</span> <span>'+(g.hn===1?"힌트: 글자 수가 나왔어요":g.hz?"":"힌트: 초성이 하나 나왔어요")+'</span>'+nx;
+    case "wr": return nk(g,c)+'<span class="bad">'+(g.to?"님의 시간이 다 됐어요":"님이 틀렸어요")+'</span> <span>'+(g.hn===1?"힌트: 글자 수가 나왔어요":g.hz?"":"힌트: 초성이 하나 나왔어요")+'</span>'+nx;
     case "rev": var w=g.log[g.i];return '<div>정답 <b class="ansL">'+esc(qq.opts[qq.ans])+'</b> · '+(w>=0?'<span>맞힌 사람</span> '+nk(g,w)+' <b class="pt">+'+BZ.points(g)+'점</b>':"아무도 못 맞혔어요")+'</div><div class="src">근거: '+esc(qq.src)+'</div>';
   }
   return "";
@@ -611,8 +611,6 @@ function bzBub(g,over){
   if(e._k!==k){e._k=k;
     e.firstChild.textContent=g.st==="ans"?"…":g.say||(ENL?"Time's up":"시간 초과");
     e.className="on "+(g.st==="ans"?"wri":g.st==="say"?"say":g.st==="wr"?"x":"o");bzBubW=0;
-    /* 함정에 걸리면 X 를 보인 뒤 같은 말풍선이 "함정이었습니다!"로 바뀜 */
-    if(g.st==="wr"&&BZ.trapped(g))setTimeout(function(){if(e._k!==k)return;e.firstChild.textContent=ENL?"It was a trap!":"함정이었습니다!";e.className="on trap";bzBubW=0;bzPlace();},900);
   }
   bzPlace();
 }
@@ -659,7 +657,7 @@ function bzSound(g,mine,over){
     case "rpr": SND.sfx("qzpick");break;
     case "ans": VO.stop();if(g.cur.s===mine){SND.sfx("qzq");$("bzIn").focus({preventScroll:true});}break;
     case "say": SND.sfx("qzclick");VO.answer(g.say);break;
-    case "wr": SND.sfx("qzx");FV.mood("bad");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="wr"){if(BZ.trapped(G.g))VO.trap();else VO.judge(false);}},BZ.trapped(g)?900:330);if(g.cur.s===mine)$("bzIn").value="";break;
+    case "wr": SND.sfx("qzx");FV.mood("bad");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="wr")VO.judge(false);},330);if(g.cur.s===mine)$("bzIn").value="";break;
     case "rev":
       if(g.log[g.i]>=0){SND.sfx("qzo");FV.mood("good");setTimeout(function(){if(G&&isBz(G)&&G.g.st==="rev")VO.judge(true);},430);}else{FV.mood("idle");SND.sfx("qzbad");}
       break;
