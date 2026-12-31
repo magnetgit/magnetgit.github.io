@@ -289,3 +289,8 @@ body.mgload #play:not([hidden])::after{content:"고양이와 몹 모델을 받�
 body:has(#vn:not([hidden])) #g3cBtn{display:none}
 /* 태블릿·PC 처럼 넓은 화면: 8~9px 이던 작은 글자를 키움 */
 @media (min-width:800px) and (min-height:600px){.sl em,.sl u,.sl.base em{font-size:11px}.mxO small{font-size:11px}.chip .hp em{font-size:10px}}
+/* 바꾸기: 내놓을 마법 고르기 */
+#cards.swap #cList{width:min(860px,100%)}
+#cards.swap #cList [data-back]{flex:0 0 74px;justify-content:center}
+@media (max-width:520px){#cards.swap #cList{flex-wrap:wrap}#cards.swap #cList button{flex:1 1 30%}#cards.swap #cList [data-back]{flex:1 1 30%}}
+.dx .ing u{text-decoration:none;font-size:.86em}
