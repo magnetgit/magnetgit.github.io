@@ -99,17 +99,17 @@ function mapCards(sel,attr){
 }
 function tierTag(t){var T=K.TIER[t];return '<span class="tier t'+t+'" style="--tc:'+T.c+'">'+T.n+'</span>';}
 function elTag(a){return a.map(function(e){return K.EL[e].ic;}).join("");}
-function dexHTML(W){
+function dexHTML(W,h){
   var n=K.RC.filter(function(_,i){return known(i);}).length,vis=K.RC.filter(function(r,i){return !r.hid||known(i);}).length;
   var head='<p class="dim">조합 도감 '+n+'/'+vis+(mode==="guest"?" · 로그인하면 찾은 조합이 남아요":mode==="local"?" · 미리보기라 이 기기에만 남아요":"")+'</p>';
   var hidN=K.RC.filter(function(r,i){return r.hid&&!known(i);}).length;
   W=W||null;var byT={};
   K.RC.forEach(function(r,i){var o=K.SP[r.o],k=known(i);if(r.hid&&!k)return;
-    var can=W&&W[r.a]&&W[r.b],ing=function(x){var q=K.SP[x];return elTag(q.el)+" "+esc(q.n)+(W&&W[x]?' <i class="cn">✔</i>':'');};
-    (byT[o.tier]=byT[o.tier]||[]).push('<div class="dx'+(k?"":" q")+(can?" can":"")+'" style="--tc:'+K.TIER[o.tier].c+'" data-tip="'+esc(k?o.n+" · "+K.TIER[o.tier].n+"|"+o.d+(o.rd?"|"+o.rd:""):"❔ ??? · "+K.TIER[o.tier].n+"|처음 만드는 조합이라 아직 몰라요")+'"><b>'+(k?elTag(o.el)+" "+esc(o.n):"❔ ???")+'</b><span class="ing">'+ing(r.a)+' + '+ing(r.b)+'</span>'+(can?'<span class="cn">지금 가진 재료로 만들 수 있어요 (Lv'+3+' 이상)</span>':'')+'<small>'+(k?esc(o.d):(o.tier>=3?"재료를 Lv3 까지 키워 섞어 보세요":"두 재료를 Lv3 까지 키워 보세요"))+'</small></div>');});
+    var can=W&&W[r.a]>=K.mixLv(h||{cat:0},r.a)&&W[r.b]>=K.mixLv(h||{cat:0},r.b),ing=function(x){var q=K.SP[x];return elTag(q.el)+" "+esc(q.n)+' <u class="dim">Lv'+K.mixLv(h||{cat:0},x)+'</u>'+(W&&W[x]?' <i class="cn">✔</i>':'');};
+    (byT[o.tier]=byT[o.tier]||[]).push('<div class="dx'+(k?"":" q")+(can?" can":"")+'" style="--tc:'+K.TIER[o.tier].c+'" data-tip="'+esc(k?o.n+" · "+K.TIER[o.tier].n+"|"+o.d+(o.rd?"|"+o.rd:""):"❔ ??? · "+K.TIER[o.tier].n+"|처음 만드는 조합이라 아직 몰라요")+'"><b>'+(k?elTag(o.el)+" "+esc(o.n):"❔ ???")+'</b><span class="ing">'+ing(r.a)+' + '+ing(r.b)+'</span>'+(can?'<span class="cn">지금 가진 재료로 만들 수 있어요</span>':'')+'<small>'+(k?esc(o.d):"두 재료를 적힌 레벨까지 키워 섞어 보세요")+'</small></div>');});
   var rows=Object.keys(byT).sort(function(x,y){return x-y;}).map(function(t){return '<h3 class="dxT" style="--tc:'+K.TIER[t].c+'">'+K.TIER[t].n+'</h3><div class="dxs">'+byT[t].join("")+'</div>';}).join("");
   var base='<h2>일반 마법 15종</h2><div class="dxb">'+Object.keys(K.SP).filter(function(k){return K.SP[k].tier===0&&!K.SP[k].base;}).map(function(k){var s=K.SP[k];return '<span title="'+esc(s.d)+'">'+elTag(s.el)+" "+esc(s.n)+'</span>';}).join("")+'</div>';
-  return head+rows+(hidN?'<p class="dim">아직 찾지 못한 숨은 조합이 '+hidN+'개 있어요. 높은 등급 마법끼리 섞어 보세요.</p>':"")+base+'<p class="dim">같은 속성 둘 → 고급 · 다른 속성 둘 → 희귀 · 고급 + 같은 속성 하나 → 영웅 · 영웅 둘 → 전설 · 그 위로 신화·고대·천상·태초·초월까지. 조합하면 재료 마법은 사라지고 한 칸만 차지해요. 마법 칸 수는 고양이마다 정해져 있어요. 재료가 Lv3(슈크림은 Lv2) 이상이면 레벨 업 카드에 조합 카드가 나와요.</p>';
+  return head+rows+(hidN?'<p class="dim">아직 찾지 못한 숨은 조합이 '+hidN+'개 있어요. 높은 등급 마법끼리 섞어 보세요.</p>':"")+base+'<p class="dim">같은 속성 둘 → 고급 · 다른 속성 둘 → 희귀 · 고급 + 같은 속성 하나 → 영웅 · 영웅 둘 → 전설 · 그 위로 신화·고대·천상·태초·초월까지. 조합하면 재료 마법은 사라지고 한 칸만 차지해요. 마법 칸 수는 고양이마다 정해져 있어요. 재료에 필요한 레벨은 일반 Lv3, 고급 Lv2, 희귀부터 Lv1 이에요(슈크림은 1 낮아요). 조합하면 새 마법 카드를 한 번 더 골라요. 칸이 꽉 차도 새 마법 카드를 고르면 가진 마법 하나와 바꿀 수 있어요.</p>';
 }
 function profHTML(){
   var r=rank(),need=K.rankNeed(r+1);
