@@ -540,8 +540,17 @@ function hurt(R,e,d,s,kx,ky){
     if(F.boss){R.ev.push({k:"boss"});R.bossDown=true;}
   }
 }
+/* 바닥 사탕이 가득 차면 견습생에게서 가장 먼 사탕을 그 곁 사탕에 합쳐 자리를 비움(값은 그대로).
+   새 사탕을 합치면 두고 온 먼 사탕에 값이 붙어, 눈앞에서 쓰러뜨려도 사탕이 안 나옴 */
+function packXP(R){
+  var X=R.X,L=alive(R),f=0,fd=-1,n=-1,nd=1e18,i;if(!L.length)L=R.H;
+  for(i=0;i<X.length;i++){var g=X[i],m=1e18;for(var j=0;j<L.length;j++){var dx=L[j].x-g.x,dy=L[j].y-g.y,d=dx*dx+dy*dy;if(d<m)m=d;}if(m>fd){fd=m;f=i;}}
+  var a=X[f];
+  for(i=0;i<X.length;i++){if(i===f)continue;var ex=X[i].x-a.x,ey=X[i].y-a.y,e=ex*ex+ey*ey;if(e<nd){nd=e;n=i;}}
+  X[n].v+=a.v;X.splice(f,1);
+}
 function dropXP(R,x,y,v){
-  if(R.X.length>=MAXX){var b=R.X[0],bd=1e9;R.X.forEach(function(g){var d=(g.x-x)*(g.x-x)+(g.y-y)*(g.y-y);if(d<bd){bd=d;b=g;}});b.v+=v;return;}
+  if(R.X.length>=MAXX)packXP(R);
   if(terrWet(R.map,x,y)){var o={x:x,y:y};terrPush(R.map,o,.3);x=o.x;y=o.y;}   /* 물에 떨어진 사탕은 물가로 */
   R.X.push({x:x,y:y,v:v,m:0,c:Math.floor(Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1*5)});   /* c: 사탕 색(떨어질 때 정해 끝까지 그대로) */
 }
