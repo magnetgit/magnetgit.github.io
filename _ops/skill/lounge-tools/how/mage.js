@@ -16,8 +16,8 @@ const OUT=process.env.OUT||require('path').join(__dirname,'../shots/how/mage');f
   const H0=kind==='m'?780:760;
   const hl=b=>`<div style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border:3px solid #ffcf5a;border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)"></div>`;
   await p.goto('http://localhost:8765/pv3-f50e67874c58/mage/?nodb&nohow&noperf&debug&net=bc&cid=zzhow'+kind);await p.waitForTimeout(2500);
-  await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);
-  await p.evaluate(()=>{const R=__g3.L().R,S=SV;while(R.t<70){R.H.forEach((h,s)=>{S.botMove(R,h);while(h.offer)S.pick(R,s,h.offer.find(x=>x[0]=='w')||h.offer[0]);});R.ev=[];S.step(R,1/30);}R.H[0].hp=R.H[0].mhp;R.H[0].offer=null;R.H[0].pend=0;});
+  await p.addStyleTag({content:'#tip{display:none!important}'});await p.click('#bSolo');await p.click('#mSolo');await p.waitForTimeout(500);
+  await p.evaluate(()=>{const R=__g3.L().R,S=SV;while(R.t<70){R.H.forEach((h,s)=>{S.botMove(R,h);while(h.offer)S.botPick(R,s);});R.ev=[];S.step(R,1/30);}R.H[0].hp=R.H[0].mhp;R.H[0].offer=null;R.H[0].pend=0;});
   await p.waitForTimeout(2200);await skip();
   // 1: move (레벨 업 카드가 떠 있으면 하나 골라 닫고, 사탕 줄을 비워 찍는 동안 새 카드가 안 뜨게)
   for(let i=0;i<6;i++){if(!await p.$('#cards:not([hidden])'))break;await p.click('#cList button');await p.waitForTimeout(300);}
@@ -49,7 +49,7 @@ const OUT=process.env.OUT||require('path').join(__dirname,'../shots/how/mage');f
   await p.evaluate(()=>{const R=__g3.L().R,h=R.H[0],K_=window.SV;const r=K_.RC.find(x=>!x.hid);const W={};W[r.a]=3;W[r.b]=3;h.W=W;h.offer=null;h.pend=0;});
   await skip();await p.waitForTimeout(900);
   const sb=await box('#bMix',4),hb=await box('#hSp',6);
-  await note((hb?hl(hb):'')+`<div style="position:absolute;left:${sb.x}px;top:${sb.y}px;width:${sb.w}px;height:${sb.h}px;border:3px solid #ffcf5a;border-radius:12px"></div>`+tag(16,(hb?hb.y:H-120)-96,kind==='m'?'아래 칸이 내 마법 · 재료 둘이 Lv3 이 되면 ⚗️ 단추가 빛나요':'아래 칸이 내 마법 · 재료 둘이 Lv3 이 되면 ⚗️ 단추(C)가 빛나요',320));
+  await note((hb?hl(hb):'')+`<div style="position:absolute;left:${sb.x}px;top:${sb.y}px;width:${sb.w}px;height:${sb.h}px;border:3px solid #ffcf5a;border-radius:12px"></div>`+tag(16,(hb?hb.y:H-120)-96,kind==='m'?'아래 칸이 내 마법 · 재료 둘이 필요한 레벨이 되면 ⚗️ 단추가 빛나요':'아래 칸이 내 마법 · 재료 둘이 필요한 레벨이 되면 ⚗️ 단추(C)가 빛나요',320));
   await p.waitForTimeout(200);await skip();await p.screenshot({path:`${OUT}/${kind}-3.png`});await note('');
   await p.evaluate(()=>document.getElementById('bMix').click());await p.waitForTimeout(600);
   const mb=await box('#mixB',6);
@@ -59,7 +59,7 @@ const OUT=process.env.OUT||require('path').join(__dirname,'../shots/how/mage');f
   // 5: co-op
   await p.click('#bQuit');await p.waitForTimeout(800);
   await p.click('#bMake');await p.waitForTimeout(1000);await p.click('#bBot');await p.waitForTimeout(400);await p.click('#bStart');await p.waitForTimeout(600);
-  await p.evaluate(()=>{const R=__g3.L().R,S=SV;while(R.t<50){R.H.forEach((h,s)=>{S.botMove(R,h);while(h.offer)S.pick(R,s,h.offer[0]);});R.ev=[];S.step(R,1/30);}
+  await p.evaluate(()=>{const R=__g3.L().R,S=SV;while(R.t<50){R.H.forEach((h,s)=>{S.botMove(R,h);while(h.offer)S.botPick(R,s);});R.ev=[];S.step(R,1/30);}
     setInterval(()=>{const a=R.H[0],b=R.H[1];b.x=a.x+1.3;b.y=a.y+.4;b.down=true;b.hp=0;b.rev=1.6;a.offer=null;a.pend=0;a.hp=a.mhp;R.xp=0;},30);});
   await p.waitForTimeout(2300);
   const pos=await p.evaluate(()=>{const R=__g3.L().R;return MV.screen(R.H[1].x,R.H[1].y,0);});

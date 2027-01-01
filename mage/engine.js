@@ -5,7 +5,7 @@
    정한 시간(5분·10분)을 버티면 이깁니다. 같이 하기에서는 쓰러진 동료 곁에 3초 서 있으면 다시 일으킵니다.
    ── 마법 ──
    속성 5개(불·얼음·바람·별·숲) × 기본 마법 3개 = 일반 15종. 마법 칸은 4개, 도구 칸은 4개.
-   조합: 재료 마법이 모두 Lv3(슈크림은 Lv2) 이상이면 레벨 업 카드에 '조합' 카드가 나오고, 고르면 재료가 합쳐져 한 칸으로 줄어듭니다.
+   조합: 재료 마법이 필요한 레벨(일반 Lv3 · 고급 Lv2 · 희귀부터 Lv1, 슈크림은 1 낮음) 이상이면 레벨 업 카드에 '조합' 카드가 나오고, 고르면 재료가 합쳐져 한 칸으로 줄어듭니다.
      같은 속성 둘 → 희귀, 다른 속성 둘 → 영웅, 희귀 + 같은 속성 남은 하나 → 전설, 전설 둘 → 신화.
    같은 속성 마법을 2개 이상 가지면 그 속성 마법 피해 +15%(속성 보너스).
    같이 하기에서는 방장 기기만 이 계산을 돌리고, 각 견습생의 위치는 그 사람 기기가 정해 보냅니다. */
@@ -153,7 +153,9 @@ var RC=[
  {a:"N_prism",b:"L_ice",o:"N_rainbow"},{a:"N_hole",b:"L_wind",o:"N_horizon"},{a:"N_breath",b:"h_fi",o:"N_frostfire"},{a:"N_tower",b:"L_fire",o:"N_lighthouse"},
  {a:"N_tide",b:"L_leaf",o:"N_tsunami"},{a:"N_clock",b:"lx1",o:"N_cage"},{a:"N_spiral",b:"L_star",o:"N_galaxy"},
  {a:"N_horizon",b:"N_rainbow",o:"N_singular"},{a:"N_lighthouse",b:"N_tsunami",o:"N_fortress"},
- {a:"N_singular",b:"S7_halo",o:"Hn_eclipse",hid:1},{a:"N_mine",b:"L_star",o:"Hn_jack",hid:1},{a:"N_bounce",b:"h_ls",o:"Hn_moon",hid:1}
+ {a:"N_singular",b:"S7_halo",o:"Hn_eclipse",hid:1},{a:"N_mine",b:"L_star",o:"Hn_jack",hid:1},{a:"N_bounce",b:"h_ls",o:"Hn_moon",hid:1},
+ /* 태초로 가는 지름길(2027-01-01): 천상 둘을 다 만들지 않아도 됨. 도감 번호가 밀리지 않게 맨 끝에 더함 */
+ {a:"S7_mist",b:"L_star",o:"S8_origin"},{a:"S7_halo",b:"L_leaf",o:"S8_origin"}
 ];
 var MAXLV=[5,5,5,5,4,3,3,3,2,1];
 var PASS={
@@ -174,7 +176,7 @@ var CATS=[
  {n:"라떼",af:3,slots:4,br:"샴",el:"star",w:"sc",role:"range",un:3,tr:"별 보는 눈",td:"레벨 업 카드를 4장 보고 골라요",cards:4,look:{fur:"#f3e6cf",point:"#6b4a35",eye:"#5aa8ff",mono:true}},
  {n:"찹쌀",af:4,slots:5,br:"스코티시폴드",el:"leaf",w:"lp",role:"tank",un:4,tr:"잠꾸러기 고수",td:"초당 체력 +0.6, 사탕 줍는 거리 +30%",regen:.6,pick:.3,look:{fur:"#e9e4dc",str:"#b9b0a6",eye:"#f0a030",fold:true}},
  {n:"밤송이",af:5,slots:3,br:"메인쿤",el:"leaf",w:"lv",role:"tank",un:6,tr:"다정한 거인",td:"최대 체력 +50, 이동 −8%, 받는 피해 −10%",hp:50,spd:-.08,arm:.9,look:{fur:"#8a5a34",str:"#5a3a22",belly:"#e8d2b0",eye:"#d9b23a",big:true,tuft:true}},
- {n:"슈크림",af:6,slots:5,br:"페르시안",el:"wind",w:"wp",role:"heal",un:8,tr:"우아한 전략가",td:"조합 재료가 Lv2 만 돼도 조합할 수 있어요",combo:2,look:{fur:"#fbf8f4",eye:"#d9813a",long:true,flat:true}},
+ {n:"슈크림",af:6,slots:5,br:"페르시안",el:"wind",w:"wp",role:"heal",un:8,tr:"우아한 전략가",td:"조합 재료 레벨이 1 낮아도 조합할 수 있어요",combo:2,look:{fur:"#fbf8f4",eye:"#d9813a",long:true,flat:true}},
  {n:"그믐",af:7,slots:4,br:"검은 고양이",el:"fire",w:"fr",role:"range",un:10,tr:"아홉 목숨",td:"한 판에 한 번, 쓰러질 때 체력 50%로 버텨요. 모든 마법 피해 +10%",nine:1,dmg:.1,look:{fur:"#16131c",eye:"#ffd23a"}}
 ];
 /* 잘 맞는 마법: 고양이 속성과 같은 속성 마법은 피해 +15% 에 고양이마다 추가 옵션이 붙어요 */
@@ -1054,40 +1056,69 @@ function moveShots(R,dt){
 
 /* ── 레벨 업 카드 ──
    조합 카드(c:레시피 번호)가 가능하면 맨 앞에 하나 넣습니다. 그다음 새 마법·마법 올리기·도구 */
-function comboLv(h){return cat(h).combo||3;}
+/* 재료가 되려면 필요한 레벨: 재료 등급마다 다름(높은 등급일수록 낮음). 슈크림은 1 낮음 */
+var MIXLV=[3,2,1,1,1,1,1,1,1,1],LEARN=[1,2,3,3,3];
+function mixLv(h,k){return Math.max(1,Math.min(MIXLV[SP[k].tier],MAXLV[SP[k].tier])-(cat(h).combo?1:0));}
+/* 새로 배우는 마법의 시작 레벨: 라운드가 뒤로 갈수록 높음 */
+function learnLv(R){return LEARN[Math.max(0,Math.min(4,Math.floor(R.t/(R.end/5))))];}
+/* 조합하면 새 마법 카드를 한 번 더 고름(라운드 마법과 같은 카드) */
+function bonusPick(h){h.spq=(h.spq||0)+1;h.pend++;}
 /* 언제든 조합(레벨 업을 기다리지 않음). 재료 둘이 사라지고 상위 마법 하나 */
 function combine(R,s,ri){
   var h=R.H[s],r=RC[ri];if(!h||!r||h.down||h.gone)return false;if(combos(h).indexOf("c:"+ri)<0)return false;
   delete h.W[r.a];delete h.W[r.b];h.W[r.o]=1;h.made.push(+ri);R.ev.push({k:"combo",s:s,r:+ri,o:r.o,hid:r.hid?1:0});
-  if(h.offer)h.offer=offer(R,h);
+  bonusPick(h);h.offer=offer(R,h);
   return true;
 }
 /* 재료는 둘 다 있는데 레벨이 모자란 조합: [번호, 모자란 재료 키들] */
 function nearCombos(h){
-  var need=comboLv(h),out=[];
-  RC.forEach(function(r,i){if(!h.W[r.a]||!h.W[r.b])return;var na=Math.min(need,MAXLV[SP[r.a].tier]),nb=Math.min(need,MAXLV[SP[r.b].tier]);
-    if(h.W[r.a]<na||h.W[r.b]<nb)out.push([i,need]);});
+  var out=[];
+  RC.forEach(function(r,i){if(!h.W[r.a]||!h.W[r.b])return;var na=mixLv(h,r.a),nb=mixLv(h,r.b);
+    if(h.W[r.a]<na||h.W[r.b]<nb)out.push([i,na,nb]);});
   return out;
 }
 function combos(h){
-  var need=comboLv(h),out=[];
+  var out=[];
   RC.forEach(function(r,i){
-    var la=h.W[r.a]||0,lb=h.W[r.b]||0,ta=SP[r.a].tier,tb=SP[r.b].tier;
-    var na=Math.min(need,MAXLV[ta]),nb=Math.min(need,MAXLV[tb]);
-    if(la>=na&&lb>=nb)out.push("c:"+i);
+    if((h.W[r.a]||0)>=mixLv(h,r.a)&&(h.W[r.b]||0)>=mixLv(h,r.b))out.push("c:"+i);
   });
   return out;
 }
+/* 길잡이 카드: 가진 마법 가운데 등급이 가장 높은 것의 다음 조합에 아직 모자란 재료(일반·역할 마법).
+   이미 만든 중간 재료는 건너뜀. 숨은 조합은 다른 길이 없을 때만 */
+function isFull(h){return Object.keys(h.W).length>=(cat(h).slots||MAXW);}
+function canLearn(k,h){return !h.W[k]&&!SP[k].base&&!SP[k].hid&&(SP[k].tier===0||!!SP[k].role&&SP[k].tier===1);}
+var SWAPP=.85,MADE={};RC.forEach(function(r){(MADE[r.o]=MADE[r.o]||[]).push(r);});
+function lack(k,h,out,d){
+  if(h.W[k]||d>12)return;
+  if(!MADE[k]){if(canLearn(k,h)&&out.indexOf(k)<0)out.push(k);return;}
+  var r=MADE[k][0];lack(r.a,h,out,d+1);lack(r.b,h,out,d+1);
+}
+function guide(h){
+  var top=-1,out=[];Object.keys(h.W).forEach(function(k){top=Math.max(top,SP[k].tier);});
+  for(var hid=0;hid<2&&!out.length;hid++)RC.forEach(function(r){if(!hid===!!r.hid)return;
+    [[r.a,r.b],[r.b,r.a]].forEach(function(p){if(h.W[p[0]]&&SP[p[0]].tier===top)lack(p[1],h,out,0);});});
+  return out;
+}
+/* 새 마법 카드 한 장: 열에 여덟아홉은 길잡이, 나머지는 아무 새 마법. 칸이 꽉 찼으면 '바꾸기' 카드가 됨 */
+function newCard(R,h){
+  var g=guide(h),a=g.length&&rnd(R)<SWAPP?g:Object.keys(SP).filter(function(k){return canLearn(k,h);});
+  return a.length?"w:"+a[Math.floor(rnd(R)*a.length)]:"";
+}
+/* 이 카드를 고르면 마법 하나를 내놓아야 하는가 */
+function needDrop(id,h){return !!h&&id.slice(0,2)==="w:"&&!h.W[id.slice(2)]&&isFull(h);}
 /* 라운드 마법 고르기: 칸이 남으면 새 마법 위주, 칸이 다 찼으면 가진 마법 올리기·조합 */
 function spellOffer(R,h,ncard){
   var nw=Object.keys(h.W).length,MW=cat(h).slots||MAXW,nu=[],upg=[],out=[],cb=combos(h);
   if(nw<MW)Object.keys(SP).forEach(function(k){if((SP[k].role?!SP[k].hid&&SP[k].tier===1:SP[k].tier===0&&!SP[k].base)&&!h.W[k])nu.push("w:"+k);});
   Object.keys(h.W).forEach(function(k){if(h.W[k]<MAXLV[SP[k].tier])upg.push("w:"+k);});
   if(cb.length)out.push(cb[Math.floor(rnd(R)*cb.length)]);
+  var sw=newCard(R,h);if(sw&&out.length<ncard){out.push(sw);nu=nu.filter(function(x){return x!==sw;});}
   var src=nu.length?nu:upg;
   while(out.length<ncard&&src.length)out.push(src.splice(Math.floor(rnd(R)*src.length),1)[0]);
   while(out.length<ncard&&upg.length){var u=upg.splice(Math.floor(rnd(R)*upg.length),1)[0];if(out.indexOf(u)<0)out.push(u);}
-  if(out.length&&out.length<ncard)out.push("x:gold");
+  for(var z=0;z<40&&out.length&&out.length<ncard-1;z++){var sw2=newCard(R,h);if(!sw2)break;if(out.indexOf(sw2)<0)out.push(sw2);}
+  if(out.length&&out.length<ncard)out.push("x:heal");
   return out;
 }
 function offer(R,h){
@@ -1098,32 +1129,36 @@ function offer(R,h){
   Object.keys(PASS).forEach(function(k){var l=h.Ps[k]||0;if(l?l<PASS[k].max:np<MAXPS)pool.push("p:"+k);});
   var out=[],cb=combos(h);
   if(cb.length)out.push(cb[Math.floor(rnd(R)*cb.length)]);
+  var sw=isFull(h)||rnd(R)<.5?newCard(R,h):"";if(sw&&out.length<ncard){out.push(sw);pool=pool.filter(function(x){return x!==sw;});}
   /* 가진 마법 올리기를 조금 더 자주 */
   while(out.length<ncard&&pool.length){
     var i=Math.floor(rnd(R)*pool.length);
     if(pool[i].slice(0,2)==="w:"&&!h.W[pool[i].slice(2)]&&rnd(R)<.35&&pool.some(function(x){return x.slice(0,2)==="w:"&&h.W[x.slice(2)];}))continue;
     out.push(pool.splice(i,1)[0]);
   }
+  /* 올릴 것이 없으면 새 마법(바꾸기) 카드로 채우고, 바꾸기 싫을 때를 위해 한 장만 호박 파이 */
+  for(var z=0;z<40&&out.length<ncard-1;z++){var sw2=newCard(R,h);if(!sw2)break;if(out.indexOf(sw2)<0)out.push(sw2);}
   while(out.length<ncard)out.push(out.indexOf("x:heal")<0?"x:heal":"x:gold");
   return out;
 }
-function pick(R,s,id){
+function pick(R,s,id,drop){
   var h=R.H[s];if(!h||!h.offer||h.offer.indexOf(id)<0)return false;
   var p=id.split(":");
-  if(p[0]==="w")h.W[p[1]]=(h.W[p[1]]||0)+1;
+  if(needDrop(id,h)){if(typeof drop!=="string"||!Object.prototype.hasOwnProperty.call(h.W,drop))return false;delete h.W[drop];R.ev.push({k:"swap",s:s,a:drop,b:p[1]});}
+  if(p[0]==="w")h.W[p[1]]=h.W[p[1]]?h.W[p[1]]+1:learnLv(R);
   else if(p[0]==="c"){var r=RC[+p[1]];if(!r||!h.W[r.a]||!h.W[r.b])return false;delete h.W[r.a];delete h.W[r.b];h.W[r.o]=1;h.made.push(+p[1]);R.ev.push({k:"combo",s:s,r:+p[1],o:r.o,hid:r.hid?1:0});}
   else if(p[0]==="p"){h.Ps[p[1]]=(h.Ps[p[1]]||0)+1;if(p[1]==="vigor"){h.mhp+=20;h.hp+=20;}}
   else if(p[1]==="heal")h.hp=Math.min(h.mhp,h.hp+h.mhp*.3);
   else if(p[1]==="gold")h.bonus=(h.bonus||0)+25;
   if(h.spq>0)h.spq--;
-  h.pend--;h.offer=h.pend>0?offer(R,h):null;
+  h.pend--;if(p[0]==="c")bonusPick(h);h.offer=h.pend>0?offer(R,h):null;
   return true;
 }
-function cardInfo(id,h){
+function cardInfo(id,h,nl){
   var p=id.split(":");
   var cc=h?cat(h):null;
   if(p[0]==="c"){var r=RC[+p[1]],o=SP[r.o];return {kind:"c",aff:cc&&isAff(cc,r.o)?AFF[cc.af].n:"",fit:cc&&roleFit(cc,r.o),hid:!!r.hid,n:o.n,d:SP[r.a].n+" + "+SP[r.b].n+" → "+o.d,tier:o.tier,key:r.o,el:o.el,lv:1,isNew:true};}
-  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",aff:cc&&isAff(cc,p[1])?AFF[cc.af].n:"",fit:cc&&roleFit(cc,p[1]),n:S.n,d:cur?lvNote(p[1],cur+1)||S.d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur+1,max:MAXLV[S.tier],isNew:!cur};}
+  if(p[0]==="w"){var S=SP[p[1]],cur=h?h.W[p[1]]||0:0;return {kind:"w",aff:cc&&isAff(cc,p[1])?AFF[cc.af].n:"",fit:cc&&roleFit(cc,p[1]),n:S.n,d:cur?lvNote(p[1],cur+1)||S.d:S.d,tier:S.tier,key:p[1],el:S.el,lv:cur?cur+1:nl||1,max:MAXLV[S.tier],isNew:!cur};}
   if(p[0]==="p"){var P=PASS[p[1]],c2=h?h.Ps[p[1]]||0:0;return {kind:"p",n:P.n,d:P.d,key:p[1],lv:c2+1,max:P.max,isNew:!c2};}
   return p[1]==="heal"?{kind:"x",key:"heal",n:"호박 파이",d:"체력 30% 회복",lv:0}:{kind:"x",key:"gold",n:"사탕 주머니",d:"점수 +25",lv:0};
 }
@@ -1151,7 +1186,8 @@ function botMove(R,h){
 /* 봇의 카드 고르기: 조합 > 가진 마법 올리기 > 새 마법 > 나머지 */
 function botPick(R,s){
   var h=R.H[s];if(!h||!h.offer)return;
-  var o=h.offer,c=o.filter(function(x){return x[0]==="c";})[0]||o.filter(function(x){return x[0]==="w"&&h.W[x.slice(2)];})[0]||o.filter(function(x){return x[0]==="w";})[0]||o[0];
+  /* 봇은 바꾸기 카드를 고르지 않음 */
+  var o=h.offer.filter(function(x){return !needDrop(x,h);}),c=o.filter(function(x){return x[0]==="c";})[0]||o.filter(function(x){return x[0]==="w"&&h.W[x.slice(2)];})[0]||o.filter(function(x){return x[0]==="w";})[0]||o[0];
   pick(R,s,c);
 }
 function score(R,s){var h=R.H[s];return Math.round(h.kills+Math.min(R.t,R.end)/2+R.tlv*10+(R.win?200:0)+(R.bossDown?300:0)+(h.bonus||0)+h.made.length*20);}
@@ -1169,6 +1205,6 @@ function auras(R){var o=[];R.H.forEach(function(h,s){if(h.down||h.gone)return;Ob
 function spellColor(k){var S=SP[k];return S?EL[S.el[0]].c:"#ffffff";}
 window.SV={lvNote:lvNote,lvSteps:lvSteps,LVG:LVG,deckH:deckH,terrBusy:terrBusy,places:places,placeSpots:placeSpots,landmark:landmark,MAPHALF:MAPHALF,clampMap:clampMap,wallPush:wallPush,RELIC:RELIC,PLACEK:PLACEK,MAXW:MAXW,ROLE:ROLE,EL:EL,TIER:TIER,SP:SP,RC:RC,MAXLV:MAXLV,PASS:PASS,FOE:FOE,MAPS:MAPS,CATS:CATS,DIFF:DIFF,HERO_R:HERO_R,
   WEAP:SP,  /* 예전 이름 */
-  newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,nearCombos:nearCombos,comboLv:comboLv,botMove:botMove,score:score,ranking:ranking,
+  newRun:newRun,step:step,pick:pick,botPick:botPick,offer:offer,cardInfo:cardInfo,combos:combos,combine:combine,needDrop:needDrop,mixLv:mixLv,learnLv:learnLv,nearCombos:nearCombos,botMove:botMove,score:score,ranking:ranking,
   stat:stat,need:need,props:props,solid:solid,sepFrom:sepFrom,vortexHero:vortexHero,terrain:terrain,terrAll:function(m){return terrain0(m).L;},terrSpd:terrSpd,terrWet:terrWet,TRK:TRK,TRN:TRN,PCH:PCH,FFM:FFM,orbs:orbs,auras:auras,AFF:AFF,isAff:isAff,roleFit:roleFit,spellOpt:spellOpt,spellColor:spellColor,elCount:elCount,rankOf:rankOf,rankNeed:rankNeed};
 })();

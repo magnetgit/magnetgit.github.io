@@ -300,7 +300,7 @@ function rtMsg(p){
   if(p.k==="p"){if(hh.down) return;var x=+p.x,y=+p.y;if(!isFinite(x+y)) return;
     /* 한 번에 너무 멀리 가면 거름(빠른 걸음의 2배까지) */
     var d=Math.hypot(x-hh.x,y-hh.y);if(d<K.stat(hh,"spd")*1.2+1.5){hh.x=x;hh.y=y;K.solid(L.R.map,hh,K.HERO_R);}hh.fx=+p.fx||hh.fx;hh.fy=+p.fy||hh.fy;hh.mv=!!p.mv;L.gone[s]=performance.now();}
-  else if(p.k==="pk"){if(K.pick(L.R,s,String(p.id)))SND.sfx("click");}
+  else if(p.k==="pk"){if(K.pick(L.R,s,String(p.id),p.d==null?null:String(p.d)))SND.sfx("click");}
   else if(p.k==="cb"){K.combine(L.R,s,p.ri|0);}
 }
 /* 이어지는 소리(광선·블랙홀·숨결): 내 둘레 14칸 안에서 켜진 것만, 가까울수록 크게. 판 화면이 아니면 0.5초 안에 끔 */
@@ -430,11 +430,19 @@ function affHTML(c,h){
   return '<span class="aff">'+o.join('<br>')+'</span>';
 }
 function cardHTML(id,h,i){
-  var c=K.cardInfo(id,h),ri=id.slice(0,2)==="c:"?+id.slice(2):-1;
+  var nl=lastHudSt?K.learnLv(lastHudSt):1,c=K.cardInfo(id,h,nl),sw=K.needDrop(id,h),ri=id.slice(0,2)==="c:"?+id.slice(2):-1;
   if(ri>=0&&!MM.known(ri)){var rr=K.RC[ri];c.n="❔ ???";c.d=K.SP[rr.a].n+" + "+K.SP[rr.b].n+" → 처음 만드는 조합";c.aff="";c.fit=false;}
   var tp=ri>=0?mixTip(ri):c.kind==="w"?spTip(c.key,h,c.lv):"";var T=c.tier!=null?K.TIER[c.tier]:null,ic=c.el?MM.elTag(c.el):ICON[c.key]||"✨";
-  var lv=c.kind==="x"?"":c.kind==="c"?(c.hid?"숨은 조합!":"조합!"):c.isNew?"새로 배움":"Lv "+c.lv+(c.lv>=c.max?" (최대)":"");
+  var lv=c.kind==="x"?"":c.kind==="c"?(c.hid?"숨은 조합!":"조합!"):sw?"바꾸기 · Lv "+c.lv:c.isNew?(c.lv>1?"새로 배움 · Lv "+c.lv:"새로 배움"):"Lv "+c.lv+(c.lv>=c.max?" (최대)":"");
   return '<button data-card="'+esc(id)+'"'+(tp?' data-tip="'+esc(tp)+'"':'')+' class="k-'+c.kind+(c.hid?" hid":"")+'"'+(T?' style="--tc:'+T.c+'"':'')+'>'+(T?'<span class="tier">'+T.n+'</span>':'')+'<span class="ic">'+ic+'</span><b>'+esc(c.n)+'</b><span class="lv'+(c.isNew&&c.kind!=="c"?" nw":"")+'">'+lv+'</span><small>'+esc(c.d)+'</small>'+affHTML(c,h)+'<kbd>'+(i+1)+'</kbd></button>';
+}
+/* 바꾸기 카드를 고른 뒤: 가진 마법 가운데 내놓을 것 하나 고르기 */
+var swapFor=null;
+function swapHTML(h){
+  var nk=swapFor.slice(2),pair=function(k){return K.RC.some(function(r,i){return (!r.hid||MM.known(i))&&((r.a===k&&r.b===nk)||(r.b===k&&r.a===nk));});};
+  return Object.keys(h.W).map(function(k,i){var S=K.SP[k],T=K.TIER[S.tier],lv=h.W[k];
+    return '<button data-drop="'+k+'" data-tip="'+esc(spTip(k,h,lv))+'" class="k-w" style="--tc:'+T.c+'"><span class="tier">'+T.n+'</span><span class="ic">'+MM.elTag(S.el)+'</span><b>'+esc(S.n)+'</b><span class="lv">Lv '+lv+(lv>=K.MAXLV[S.tier]?" (최대)":"")+'</span>'+(pair(k)?'<span class="aff">⚗️ 새 마법의 조합 재료</span>':'')+'<kbd>'+(i+1)+'</kbd></button>';}).join("")+
+    '<button data-back="1" class="k-x"><span class="ic">↩️</span><b>돌아가기</b><kbd>'+(Object.keys(h.W).length+1)+'</kbd></button>';
 }
 var hSpK="",hmK="",mixK="";
 /* 설명 글: "제목|본문|본문…" */
@@ -472,11 +480,14 @@ function hud(st,mine){lastHudSt=st;
   /* 카드 */
   var h=hm,off=h&&!h.down&&G.phase==="play"?h.offer:null,key=off?off.join(",")+"|"+h.pend:"";
   if(key&&key===L.picked)off=null;
+  if(swapFor&&(!off||off.indexOf(swapFor)<0||!K.needDrop(swapFor,h)))swapFor=null;
+  if(swapFor)key+="|"+swapFor+JSON.stringify(h.W);
   if(!off){$("cards").hidden=true;cardKey="";document.body.classList.remove("mgcards");}
   else if(key!==cardKey){cardKey=key;
-    $("cTitle").textContent=(h.spq>0?"🎃 새 라운드! 마법 3개 중 하나를 골라요":"레벨 업! 배울 마법을 하나 골라요")+(h.pend>1?" ("+h.pend+"번 남음)":"")+(G.solo?"":" · 판은 계속 흘러가요");
-    $("cList").innerHTML=off.map(function(id,i){return cardHTML(id,h,i);}).join("");
-    $("cards").hidden=false;$("fHint").hidden=true;document.body.classList.add("mgcards");SND.sfx("good");
+    $("cards").classList.toggle("swap",!!swapFor);
+    $("cTitle").textContent=swapFor?K.SP[swapFor.slice(2)].n+": 어느 마법과 바꿀까요?":(h.spq>0?"🎃 새 마법 고르기! 하나를 골라요":"레벨 업! 배울 마법을 하나 골라요")+(h.pend>1?" ("+h.pend+"번 남음)":"")+(G.solo?"":" · 판은 계속 흘러가요");
+    $("cList").innerHTML=swapFor?swapHTML(h):off.map(function(id,i){return cardHTML(id,h,i);}).join("");
+    $("cards").hidden=false;$("fHint").hidden=true;document.body.classList.add("mgcards");if(!swapFor&&!swapBack)SND.sfx("good");swapBack=false;
   }
   var t="";
   if(G.phase==="over")t=G.res&&G.res.win?"새벽이 왔어요!":"판이 끝났어요";
@@ -499,10 +510,13 @@ function mini(st,mine){
     x.fillStyle=h.down?"#888":V.COLS[s];x.beginPath();x.arc(W/2+dx,W/2-dy,s===mine?4.5:3.8,0,7);x.fill();if(s===mine){x.strokeStyle="#fff";x.lineWidth=1.5;x.stroke();}});
 }
 var ICON={might:"🪄",haste:"⏳",swift:"🧹",vigor:"🍲",magnet:"🍬",regen:"🍵",armor:"🧥",heal:"🥧",gold:"🎃"};
-function pickCard(id){
+var swapBack=false;
+function pickCard(id,drop){
   if(!L||!L.st) return;var mine=myPi();if(mine<0) return;
-  if(L.R){if(K.pick(L.R,mine,id))SND.sfx("click");}
-  else{var h=L.st.H[mine];L.picked=(h.offer||[]).join(",")+"|"+h.pend;rtSend({t:"rt",g:L.gid,k:"pk",f:me,id:id});SND.sfx("click");}
+  if(!drop&&K.needDrop(id,L.st.H[mine])){swapFor=id;SND.sfx("click");tipHide();return;}
+  swapFor=null;
+  if(L.R){if(K.pick(L.R,mine,id,drop))SND.sfx("click");}
+  else{var h=L.st.H[mine];L.picked=(h.offer||[]).join(",")+"|"+h.pend;rtSend({t:"rt",g:L.gid,k:"pk",f:me,id:id,d:drop||null});SND.sfx("click");}
   cardKey="";$("cards").hidden=true;document.body.classList.remove("mgcards");
 }
 /* 이름표(머리 위) + 화면 밖 동료는 가장자리 표: 고양이 얼굴·방향 화살표·거리(칸), 쓰러진 동료는 "살려 줘요" 표시(번쩍임 없이) */
@@ -560,7 +574,7 @@ $("cv").addEventListener("pointerup",dragEnd);$("cv").addEventListener("pointerc
 window.addEventListener("keydown",function(e){if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||""))return;
   if(MS.open())return;
   if(/^(Arrow|Key[WASD])/.test(e.code)){keys[e.code]=1;stickSet();if(L)e.preventDefault();}
-  if(L&&!$("cards").hidden&&/^Digit[1-4]$/.test(e.code)){var b=$("cList").children[+e.code.slice(5)-1];if(b)pickCard(b.dataset.card);}
+  if(L&&!$("cards").hidden&&/^Digit[1-6]$/.test(e.code)){var b=$("cList").children[+e.code.slice(5)-1];if(b)b.click();}
   if(L&&(e.code==="KeyP"||e.code==="Escape")&&G&&G.solo&&G.phase==="play"){e.preventDefault();togglePause();}
   if(L&&e.code==="KeyR"){$("dexP").hidden?dexOpen():dexClose();}
   if(L&&e.code==="KeyC"){$("mixP").hidden?mixOpen():mixClose();}
@@ -581,14 +595,14 @@ function pauseShow(on){
 function togglePause(){if(!L||!G||!G.solo)return;L.paused=!L.paused;$("bPause").innerHTML=L.paused?"<i>▶</i><span>이어서</span>":"<i>⏸</i><span>멈춤</span>";pauseShow(L.paused);}
 /* 조합식(도감): 언제든 열기. 혼자 하기는 여는 동안 멈춤 */
 function dexOpen(){
-  $("dexP").hidden=false;var hw=L&&lastHudSt?lastHudSt.H[myPi()]:null;$("dexB").innerHTML=MM.dexHTML(hw?hw.W:null);
+  $("dexP").hidden=false;var hw=L&&lastHudSt?lastHudSt.H[myPi()]:null;$("dexB").innerHTML=MM.dexHTML(hw?hw.W:null,hw);
   if(L&&G&&G.solo)L.dex=true;
 }
 function mixHTML(h,rc,nc){
   var row=function(ri,ok,need){var r=K.RC[ri],o=K.SP[r.o],T=K.TIER[o.tier],kn=MM.known(ri),ing=function(x){var q=K.SP[x];return '<span class="mxI" style="--tc:'+K.TIER[q.tier].c+'" data-tip="'+esc(spTip(x,h,h.W[x]))+'">'+MM.elTag(q.el)+' '+esc(q.n)+' <u>Lv'+h.W[x]+'</u></span>';};
     return '<div class="mx'+(ok?"":" no")+'">'+ing(r.a)+'<b>+</b>'+ing(r.b)+'<b>→</b><span class="mxO'+(kn?"":" q")+'" style="--tc:'+T.c+'" data-tip="'+esc(mixTip(ri))+'"><small>'+T.n+'</small>'+(kn?MM.elTag(o.el)+' '+esc(o.n):'❔ ???')+'</span>'+
-      (ok?'<button class="btn pri sm" data-mix="'+ri+'">조합</button>':'<small class="dim">둘 다 Lv'+need+' 이상이면 돼요</small>')+'</div>';};
-  var a=rc.map(function(id){return row(+id.slice(2),true);}).join(""),b=nc.map(function(x){return row(x[0],false,x[1]);}).join("");
+      (ok?'<button class="btn pri sm" data-mix="'+ri+'">조합</button>':'<small class="dim">Lv'+need[1]+' + Lv'+need[2]+' 이상이면 돼요</small>')+'</div>';};
+  var a=rc.map(function(id){return row(+id.slice(2),true);}).join(""),b=nc.map(function(x){return row(x[0],false,x);}).join("");
   return (a||'<p class="dim">지금 바로 만들 수 있는 조합은 없어요.</p>')+(b?'<h2>조금만 더 키우면</h2>'+b:"");
 }
 function mixOpen(){if(!L)return;mixK="";$("mixP").hidden=false;var st=lastHudSt,h=st&&st.H[myPi()];if(h){mixK="x";$("mixB").innerHTML=mixHTML(h,K.combos(h),K.nearCombos(h));}if(G&&G.solo)L.dex=true;}
@@ -812,7 +826,7 @@ on("storyT","toggle",function(){store("mage-story",$("storyT").open?"1":"0");});
 on("oMin","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",min:+b.dataset.v});});
 on("oLv","click",function(e){var b=e.target.closest("[data-v]");if(b)room.act({t:"opts",lv:+b.dataset.v});});
 on("oPub","change",function(e){room.act({t:"opts",pub:e.target.checked});});
-on("cList","click",function(e){var b=e.target.closest("[data-card]");if(b)pickCard(b.dataset.card);});
+on("cList","click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.back){swapFor=null;swapBack=true;SND.sfx("click");tipHide();}else if(b.dataset.drop)pickCard(swapFor,b.dataset.drop);else if(b.dataset.card)pickCard(b.dataset.card);});
 on("bCopy","click",function(){
   var u=location.origin+location.pathname+location.search+"#"+G.code;
   if(navigator.clipboard) navigator.clipboard.writeText(u).then(function(){say("초대 링크를 복사했습니다.");},function(){say(u);}); else say(u);

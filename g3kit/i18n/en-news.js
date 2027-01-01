@@ -1,5 +1,6 @@
 /* 영어 사전: 업데이트 내역(news.json 의 글 한 줄 = 여기 한 줄). 없는 줄은 한국어 그대로 나옵니다 */
 G3I18N.add({
+"견습 냥법사: 마법 칸이 꽉 차도 새 마법 카드가 나오고, 고르면 가진 마법 하나와 바꿀 수 있어요. 조합에 필요한 레벨이 낮아지고 조합할 때마다 새 마법을 한 번 더 골라요. 태초와 초월도 노려 보세요. 로그인하면 상위 조합도 도감에 모두 남아요.":"Apprentice Cat Mage: new spell cards now appear even when your slots are full, and you can swap one in for a spell you have. Mixing needs lower levels, and every mix gives one more new-spell pick. Try for Primal and Transcendent! When logged in, all higher mixes now stay in your spellbook.",
 "견습 냥법사: 판이 길어지면 몹을 쓰러뜨려도 사탕이 안 나오고 사탕 막대가 안 오르던 문제를 고쳤어요.":"Apprentice Cat Mage: fixed candy no longer dropping, and the candy bar not filling, in longer runs.",
 "퀴즈쇼: 버저 모드에 가끔 함정 문제가 나와요. \"이탈리아의 수도는 로마죠? 그럼 프랑스의 수도는?\"처럼 앞부분만 듣고 누르면 틀릴 수 있어요.":"Quiz Show: buzzer mode now has occasional trap questions, like \"The capital of Italy is Rome, right? Then what is the capital of France?\" Buzz too early and you may be wrong.",
 "첫 화면의 양궁 카드 그림을 새 선수와 새 활 모습으로 바꿨어요.":"The archery card on the home screen now shows the new archers and the new bow.",
